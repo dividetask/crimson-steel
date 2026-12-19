@@ -16,6 +16,9 @@ Attributes:
 # ui_conventions.md.
 Tiers: [0, 1, 2, 3, 4, 5]
 
+# Tier 0 counts as this in every formula that multiplies by Tier.
+Tier Zero Value: 0.5
+
 # Rate formulas for the three Proficiency Categories. Each formula
 # takes a Class Level (`level`) and returns the ranks contributed by
 # that Class Level. The category names are the canonical vocabulary
@@ -65,3 +68,18 @@ Per-Tier Inherent Chosen Bonus Amount: 2
 # A stat chosen again at the same tier is increased by the amount
 # above divided by this, rounded down.
 Repeated Chosen Bonus Divisor: 2
+
+# Speed in feet for a Creature whose race gives none.
+Default Base Speed: 30
+
+# Effective attributes never drop below the minimum. The maximum is the highest
+# Intelligence the creation tables (skill picks, point-buy budget) cover.
+Minimum Attribute Score: 1
+Maximum Attribute Score: 40
+
+# Cleric level at which the deity's Channel Divinity is granted.
+Deity Channel Divinity Level: 4
+
+# Level a new Character starts at, and the highest level.
+Creation Level: 1
+Maximum Level: 20

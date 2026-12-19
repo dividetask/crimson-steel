@@ -46,12 +46,12 @@
     <div class="tk-controls-main">
       <form method="post" action="/chronicle/advance-time" class="tk-advance">
         <span class="tk-advance-label">Advance time:</span>
-        <button type="submit" name="rounds" value="10" class="ce-btn">+1 min</button>
-        <button type="submit" name="rounds" value="100" class="ce-btn">+10 min</button>
-        <button type="submit" name="rounds" value="600" class="ce-btn">+1 hour</button>
-        <button type="submit" name="rounds" value="2400" class="ce-btn">+4 hours</button>
+        <button type="submit" name="rounds" value="<%= Timekeeping.rounds_for_minutes(1) %>" class="ce-btn">+1 min</button>
+        <button type="submit" name="rounds" value="<%= Timekeeping.rounds_for_minutes(10) %>" class="ce-btn">+10 min</button>
+        <button type="submit" name="rounds" value="<%= Timekeeping.rounds_for_minutes(60) %>" class="ce-btn">+1 hour</button>
+        <button type="submit" name="rounds" value="<%= Timekeeping.rounds_for_minutes(240) %>" class="ce-btn">+4 hours</button>
         <button type="submit" name="days"   value="1"    class="ce-btn">+1 day</button>
-        <button type="submit" name="rounds" value="-600" class="ce-btn">−1 hour</button>
+        <button type="submit" name="rounds" value="<%= Timekeeping.rounds_for_minutes(-60) %>" class="ce-btn">−1 hour</button>
       </form>
       <%# Set date/time: jump straight to an absolute Calendar Date + clock
           time. Prefilled with the current moment. %>

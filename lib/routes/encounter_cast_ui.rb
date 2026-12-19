@@ -933,7 +933,7 @@ helpers do
       end
     end
     near_step = unless near_map.empty?
-                  { key: 'near', label: 'Within 5 feet', options_by: %w[spell target], options_map: near_map, pick_many: true }
+                  { key: 'near', label: "Within #{Encounter::Config.burst_radius_feet} feet", options_by: %w[spell target], options_map: near_map, pick_many: true }
                 end
 
     defense_map = {}
@@ -1025,10 +1025,10 @@ helpers do
     end
 
     out = []
-    aff_max = (2..cap).select { |n| speed + n <= pool }.max
+    aff_max = (Encounter::Config.reaction_action_minimum..cap).select { |n| speed + n <= pool }.max
     out << mk.call(aff_max || cap, "#{name} (speed #{speed})", aff_max.nil?)
-    names = key == 'block' ? light_heavy_names(2, cap) : nil
-    (2..cap).each { |n| out << mk.call(n, dice_count_label(n, names), speed + n > pool) }
+    names = key == 'block' ? light_heavy_names(Encounter::Config.reaction_action_minimum, cap) : nil
+    (Encounter::Config.reaction_action_minimum..cap).each { |n| out << mk.call(n, dice_count_label(n, names), speed + n > pool) }
     out << { kind: 'info', group: key, value: "#{key}|info",
              label: (dcmp.empty? ? 'no bonuses' : dcmp.map { |type, amt| "#{amt >= 0 ? '+' : ''}#{amt} #{type}" }.join(' ')) }
     out
@@ -1102,10 +1102,13 @@ helpers do
     false
   end
 
+  # A reaction with no mana_cost of its own costs the Mana Cost Per Tier of
+  # its Tier (Tier 1 when it has none).
   def reaction_mana_cost(ability_name)
     cost = (Abilities.lookup(ability_name)&.dig('mana_cost') rescue nil)
     cost ||= (Abilities.catalog.ability(ability_name)&.dig('mana_cost') rescue nil)
-    cost.to_i
+    return cost.to_i if cost.to_i.positive?
+    mana_cost_for_tier((Abilities.catalog.ability(ability_name)&.dig('tier') rescue nil) || 1)
   end
 
 end

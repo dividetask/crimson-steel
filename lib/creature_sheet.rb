@@ -40,7 +40,7 @@ module CreatureSheet
       vitals:       vitals(accessor, tier),
       initiative:   { dice_count: (Encounter::Initiative.dice_count_for(accessor) rescue 0) },
       perception:   perception(accessor),
-      speed:        (accessor.speed rescue 30),
+      speed:        (accessor.speed rescue Creatures::Config.default_base_speed),
       actions:      actions(accessor),
       attributes_table: attributes_table(accessor, attrs),
       items:        items(accessor),
@@ -65,7 +65,7 @@ module CreatureSheet
       { name: titleize_ability(name), category: (rule['category'] || 'other').to_s,
         tier: entry[:inflicting_tier], potency: potency,
         save: "#{save} save each #{rule['save_frequency'] || 'round'}#{" (−#{penalty})" if penalty.positive?}",
-        effect: affliction_effect_text(rule['effect'], 1 + penalty),
+        effect: affliction_effect_text(rule['effect'], cat.base_affliction_magnitude + penalty),
         next_round: entry[:next_resolution_round] }
     end
   rescue StandardError
@@ -182,7 +182,7 @@ module CreatureSheet
     max_mana = (accessor.max_mana rescue 0)
     cond     = conditions_for(accessor.id)
     st       = cond&.state
-    cha      = (accessor.attribute_value(:cha) rescue 0)
+    cha      = (accessor.attribute_value(Conditions::Catalog.shared.toxicity_threshold_attribute) rescue 0)
     hp_dmg   = st ? st.hp_damage.values.sum : 0
     defense  = defensive_totals(accessor)
     # Damage Reduction / Resilience = equipped Armor (the base) + active-

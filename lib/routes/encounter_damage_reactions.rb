@@ -56,7 +56,6 @@ helpers do
           next unless abilities.include?(name)
           next if name == 'Primal Tenacity' && !creature_raging?(c[:creature_id])
           cost = reaction_mana_cost(name)
-          cost = 4 if cost.zero?
           next unless mana_left.nil? || mana_left >= cost
           offer[:options] << { value: "#{key}|#{target[:id]}", label: name, summary: "#{name} (#{cost} mana)",
                                group: key, group_label: name, dice: nil, disabled: false }
@@ -81,11 +80,11 @@ helpers do
     { 'name' => hw[:spell_name].to_s, 'creature_name' => tracker_name(combatant), 'tn' => roll[:tn],
       'starting_value' => roll[:starting_value], 'positive_reroll' => 0, 'negative_reroll' => 0,
       'speed' => 0, 'side' => '', 'what' => "#{Encounter::Special.pretty_skill(skill)} (#{hw[:spell_name]})",
-      'bonus' => Array(ri[:competency_modifier])[1].to_i, 'failure_modifier' => -1, 'dice_cap' => ri[:dice_cap].to_i }
+      'bonus' => Array(ri[:competency_modifier])[1].to_i, 'failure_modifier' => DiceResolution.config.failure_modifier, 'dice_cap' => ri[:dice_cap].to_i }
   end
 
   # Karthak's Resolve: known, paid for, and only against a higher-Tier attacker
-  # or when surrounded — two or more enemies within 5 feet and no ally within 15.
+  # or when surrounded (talents.yaml → Karthak's Resolve → surrounded).
   def karthak_eligible?(combatant, acc, attacker_id)
     return false unless (acc.granted_abilities rescue []).any? { |g| g[:name] == KARTHAKS_RESOLVE }
     cost = reaction_mana_cost(KARTHAKS_RESOLVE)
@@ -95,12 +94,14 @@ helpers do
     tier = ->(c) { (Creatures.lookup(c[:creature_id])&.tier rescue 0).to_i }
     return true if attacker && tier.(attacker) > tier.(combatant)
     side = creature_is_pc?(combatant[:creature_id])
+    rule = (Abilities.catalog.ability(KARTHAKS_RESOLVE)&.dig('surrounded') rescue nil) || {}
     near = combatants_within_squares(combatant[:id], 0)
     enemies = near.count { |id| (c = encounter_state.combatant(id)) && creature_is_pc?(c[:creature_id]) != side }
-    allies = combatants_within_squares(combatant[:id], 2).count do |id|
+    ally_gap = Atlas::Config.squares_between_within(rule['no_allies_within_feet'].to_i)
+    allies = combatants_within_squares(combatant[:id], ally_gap).count do |id|
       (c = encounter_state.combatant(id)) && creature_is_pc?(c[:creature_id]) == side
     end
-    enemies >= 2 && allies.zero?
+    enemies >= rule['adjacent_enemies'].to_i && allies.zero?
   rescue StandardError
     false
   end
@@ -206,7 +207,7 @@ helpers do
         name = POST_ROLL_REACTIONS[key] or next
         mod = Array((Abilities.catalog.ability(name) rescue nil)&.dig('modifiers')).first || {}
         cost = reaction_mana_cost(name)
-        { target: mod['target'].to_s, amount: mod['add'].to_i, cost: cost.zero? ? 4 : cost }
+        { target: mod['target'].to_s, amount: mod['add'].to_i, cost: cost }
       end
       [tid.to_s, { 'reduce' => specs.select { |s| s[:target] == 'damage_reduction' }.sum { |s| s[:amount] },
                    'resilience' => specs.select { |s| s[:target] == 'damage_resilience' }.sum { |s| s[:amount] },

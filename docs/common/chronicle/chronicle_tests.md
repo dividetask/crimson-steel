@@ -2,6 +2,8 @@
 
 Tests for the public entry points of the Chronicle domain.
 
+Tests use Round Length 6 (`timekeeping_config.yaml`), so a Day is 14400 rounds.
+
 Unless a test specifies otherwise, tests start from a baseline state with: `campaign_name = "Test Campaign"`, an arbitrary Timestamp, two Chapters (numbered 1 and 2), and no Entries.
 
 ---

@@ -25,6 +25,11 @@ module Atlas
 
     # ---- Zones ----
     def cone_angle = (data['Cone Angle'] || 90)
+    def feet_per_square = Integer(data['Feet Per Square'] || 5)
+
+    # Whole squares that may lie between two tokens for them to be within
+    # +feet+ of each other (0 = touching).
+    def squares_between_within(feet) = [(feet.to_i / feet_per_square) - 1, 0].max
 
     # ---- Grid ----
     def default_grid_type = (data['Default Grid Type'] || 'square').to_s

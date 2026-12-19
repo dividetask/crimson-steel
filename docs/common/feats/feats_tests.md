@@ -2,6 +2,15 @@
 
 Canonical cases for `feats_design.md`. Fixtures are those of `creatures_tests.md`: Korth (hill dwarf Cleric 4), Brenna (human Barbarian 4), Vex (high elf Arcane Trickster 4), Birch (satyr Bard 4).
 
+## Test config
+
+Tests use the values in `feats_config.yaml`:
+
+- Skill Ranks Per Feat: 5
+- Feat Power Attribute Equivalent: 4, Feat Power Item Equivalent: 1
+- Default Attribute Prerequisite: 14
+- Default Feat Grant Count: 1
+
 ## Feat Lists
 
 **Any Generic Feat.** `Human Bonus Feats` offers every Feat without a `skill`, the Racial Feats of every Race included, and Armor Training, which it names. It does not offer Weapon Focus or Spell Focus.

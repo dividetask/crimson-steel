@@ -40,12 +40,28 @@ module Creatures
       data['Multiclass Skill Pick Formula'] || skill_pick_formula
     end
 
+    # Tier 0 counts as this in every formula that multiplies by Tier.
+    def tier_zero_value = Float(data['Tier Zero Value'] || 0.5)
+
+    # The Tier as a formula multiplier: Tier 0 becomes Tier Zero Value.
+    def tier_multiplier(tier)
+      t = tier.to_i
+      t.zero? ? tier_zero_value : t
+    end
+
+    def default_base_speed         = Integer(data['Default Base Speed'] || 30)
+    def minimum_attribute_score    = Integer(data['Minimum Attribute Score'] || 1)
+    def maximum_attribute_score    = Integer(data['Maximum Attribute Score'] || 40)
+    def deity_channel_divinity_level = Integer(data['Deity Channel Divinity Level'] || 4)
+    def creation_level             = Integer(data['Creation Level'] || 1)
+    def maximum_level              = Integer(data['Maximum Level'] || 20)
+
     def archetype_level
       Integer(data['Archetype Level'] || 3)
     end
 
     def archetype_required_count
-      Integer(data['Archetype Required Count'] || 3)
+      Integer(data['Archetype Required Count'] || 1)
     end
 
     def tier_minimum_inherent_bonus
@@ -70,7 +86,7 @@ module Creatures
       again   = amount / Integer(data['Repeated Chosen Bonus Divisor'] || 2)
       chosen  = Hash.new(0)
       offset  = 0
-      (2..tier.to_i).each do |t|
+      (0..tier.to_i).each do |t|
         take = tier_inherent_chosen_bonus_count[t] || 0
         (list[offset, take] || []).map(&:to_sym).tally.each { |attr, n| chosen[attr] += amount + (n - 1) * again }
         offset += take

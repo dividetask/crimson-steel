@@ -83,7 +83,7 @@ module Creatures
     # Chosen bonuses the Tier grants that the Creature's list does not hold yet.
     def tier_picks_owed(rec, tier)
       counts = Config.tier_inherent_chosen_bonus_count
-      [(2..tier).sum { |t| counts[t].to_i } - rec[:tier_attribute_advancement].length, 0].max
+      [(0..tier).sum { |t| counts[t].to_i } - rec[:tier_attribute_advancement].length, 0].max
     end
 
     # Skills a Class Entry is expected to train, by its Class and the

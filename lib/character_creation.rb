@@ -24,7 +24,7 @@ module CharacterCreation
     '../docs/common/creatures/character_creation.yaml', __dir__
   )
   # A new Player Character starts at level 1 / Tier 0.
-  CREATION_LEVEL = 1
+  def self.creation_level = Creatures::Config.creation_level
   CREATION_TIER  = 0
   # New PCs persist to the Player Character data file (data/ overlay).
   PC_SOURCE = 'creatures_data_pcs.yaml'.freeze
@@ -58,7 +58,7 @@ module CharacterCreation
   def blob
     {
       create_url:           '/character-creation',
-      level:                CREATION_LEVEL,
+      level:                CharacterCreation.creation_level,
       attributes:           attribute_keys,
       attribute_allocation: attribute_allocation,
       # Every attribute gains this inherent bonus at the creation Tier;
@@ -76,7 +76,7 @@ module CharacterCreation
   # granted at that Tier.
   def creation_tier
     bps = Creatures::Advancement.breakpoints['player_character'] || [0]
-    (0...bps.length).select { |i| Integer(bps[i]) <= CREATION_LEVEL }.max || 0
+    (0...bps.length).select { |i| Integer(bps[i]) <= CharacterCreation.creation_level }.max || 0
   end
 
   def inherent_bonus
@@ -145,7 +145,7 @@ module CharacterCreation
   # Abilities a Class grants by its creation level.
   def level_one_abilities(cls)
     prog = cls['ability_progression'] || {}
-    prog.select { |lvl, _| lvl.to_i <= CREATION_LEVEL }.values.flatten
+    prog.select { |lvl, _| lvl.to_i <= CharacterCreation.creation_level }.values.flatten
   end
 
   # Categorize every Skill in the catalog into the Class's Aligned /
@@ -219,16 +219,16 @@ module CharacterCreation
   def spell_pool(filter) = Creatures::Advancement.spell_pool(filter)
 
   def eval_budget(expr)
-    Creatures::Formula.eval(expr, level: CREATION_LEVEL)
+    Creatures::Formula.eval(expr, level: CharacterCreation.creation_level)
   end
 
   # Per-Tier spell caps for a `tiered_count` Class at the creation level:
   # { tier => number of that Tier's spells the Creature may pick }. Reads the
-  # `by_level` row for CREATION_LEVEL, paired positionally with `tiers`.
+  # `by_level` row for the Creation Level, paired positionally with `tiers`.
   def tier_caps(sel)
     tiers  = Array(sel['tiers'])
     by_lv  = sel['by_level'] || {}
-    counts = Array(by_lv[CREATION_LEVEL.to_s] || by_lv[CREATION_LEVEL])
+    counts = Array(by_lv[CharacterCreation.creation_level.to_s] || by_lv[CharacterCreation.creation_level])
     tiers.each_with_index.each_with_object({}) do |(tier, i), caps|
       caps[tier.to_i] = counts[i].to_i
     end
@@ -307,7 +307,7 @@ module CharacterCreation
       'advancement' => {
         'classes' => {
           class_key => {
-            'level'   => CREATION_LEVEL,
+            'level'   => CharacterCreation.creation_level,
             'skills'  => skills,
             'choices' => build_choices(class_key, params)
           }
@@ -364,10 +364,10 @@ module CharacterCreation
   # the Class has no points at creation (Arcane Tricksters start at 3).
   def spell_points_blob(sel)
     points = Creatures::SpellPoints
-    by_int = (0..40).to_h { |i| [i, points.budget(sel, level: CREATION_LEVEL, int: i)] }
+    by_int = (0..Creatures::Config.maximum_attribute_score).to_h { |i| [i, points.budget(sel, level: CharacterCreation.creation_level, int: i)] }
     return nil if by_int.values.all?(&:zero?)
     series = points.allowed_series(sel).sort.filter_map do |name|
-      vs = points.buyable_versions(sel, name, level: CREATION_LEVEL, tier: creation_tier)
+      vs = points.buyable_versions(sel, name, level: CharacterCreation.creation_level, tier: creation_tier)
       next if vs.empty?
       { series: name, versions: vs.map { |v| { name: v[:name], tier: v[:tier], cost: points.cost(sel, v[:tier]) } } }
     end

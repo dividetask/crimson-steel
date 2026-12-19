@@ -112,7 +112,7 @@ Mana doesn't have Severities. It doesn't cascade. It's just a number that goes u
 - **Potions**, on whoever drinks one; a healing potion adds more.
 - **Scrolls**, which count as casting the spell.
 
-Each Creature has a **Toxicity Threshold**: Charisma × Tier, rounded down (Tier 0 counts as 0.5). It is never below 1.
+Each Creature has a **Toxicity Threshold**: Charisma × Tier, rounded down (Tier 0 counts as {{Tier Zero Value}}). It is never below {{Toxicity Threshold > Minimum}}.
 
 - **Over the threshold**, magical healing and potions no longer work on the Creature.
 - **Every point that lands past the threshold** is {{Toxicity Damage Severity}} Charisma damage.
@@ -171,7 +171,7 @@ flowchart LR
 
 **The Potency Save Penalty** is a Focus Penalty equal to `floor(potency / Potency Divisor)` — the worse your Affliction has gotten, the harder it is to save against it. It's auto-merged into the save Roll's modifier list; the caller doesn't add it.
 
-**Magnitude** is `1 + floor(potency / Potency Divisor)` — the `+1` ensures a fresh Potency-1 Affliction still produces magnitude 1. **Net Magnitude** is `max(0, magnitude − successes)` — every Success on the save shaves a point off how much damage you take. A fully-saved resolution lands at Net Magnitude 0 and applies nothing.
+**Magnitude** is `{{Base Affliction Magnitude}} + floor(potency / Potency Divisor)` — the base ensures a fresh Potency-1 Affliction still produces magnitude {{Base Affliction Magnitude}}. **Net Magnitude** is `max(0, magnitude − successes)` — every Success on the save shaves a point off how much damage you take. A fully-saved resolution lands at Net Magnitude 0 and applies nothing.
 
 **Effect dispatch** depends on the Affliction Rule:
 
@@ -191,7 +191,7 @@ So Affliction Rules tune how the Potency moves over time: some shrink slowly und
 
 `bleeding` is defined as `category: "bleed", potency_per_success: "tier", potency_per_failure: 0`, with a `hit_point_damage` effect at `minor` Severity. The literal `"tier"` substitutes the Creature's Tier at resolution time.
 
-A Tier 2 Creature carries Bleeding at Potency 3 and resolves it. The save Roll (with a `-floor(3 / Potency Divisor)` Focus Penalty already merged) produces DoIS = +1, so successes = 1, failures = 0. Magnitude = `1 + floor(3 / Potency Divisor)`. Net Magnitude = magnitude − 1. The Creature takes that many Minor HP. Then Potency evolves: `−floor(potency_decay) − floor(1 × 2) + floor(0 × 0) = −potency_decay − 2`. With the default `potency_decay = 0`, Potency drops from 3 to 1. Bleeding survives; it gets rescheduled to the next round.
+A Tier 2 Creature carries Bleeding at Potency 3 and resolves it. The save Roll (with a `-floor(3 / Potency Divisor)` Focus Penalty already merged) produces DoIS = +1, so successes = 1, failures = 0. Magnitude = `{{Base Affliction Magnitude}} + floor(3 / Potency Divisor)`. Net Magnitude = magnitude − 1. The Creature takes that many Minor HP. Then Potency evolves: `−floor(potency_decay) − floor(1 × 2) + floor(0 × 0) = −potency_decay − 2`. Bleeding sets no `potency_decay`, so it takes the Default Potency Decay, `"{{Default Potency Decay}}"` — 2 for this Creature. Potency drops by 4, from 3 to 0 (clamped), and Bleeding is removed.
 
 ## Active Effects
 
@@ -221,11 +221,11 @@ That excess is the rule that says "if a fighter was extremely shaken, they'll lo
 
 A simple non-negative integer with hardcoded behavior. Acid damage lands like any other, and the amount dealt is *added* to the counter as well. Then, at the start of the affected Creature's turn:
 
-1. The counter is **halved** (floored).
-2. The post-halving value is dealt as **Minor HP damage** to the Creature. This damage is not added to the counter.
+1. The counter is **divided by {{Acid Counter Decay Divisor}}** (rounded down).
+2. The new value is dealt as **Minor HP damage** to the Creature. This damage is not added to the counter.
 3. If the counter is now zero, the field is cleared.
 
-A counter at 7 halves to 3, deals 3 Minor, and the Creature carries 3 into the next turn. Halving comes first, so the acid left on a Creature bites for half of what the hit dealt, then half of that, until nothing is left.
+With the divisor at 2, a counter at 7 drops to 3, deals 3 Minor, and the Creature carries 3 into the next turn. The division comes first, so the acid left on a Creature bites for a share of what the hit dealt, then a share of that, until nothing is left.
 
 ## Natural Recovery
 
@@ -269,7 +269,7 @@ Well short of death, an attribute is **at zero** once the Ability Damage to it h
 
 Either way it cannot act. Undead have no Constitution: they use Charisma in its place, so only Charisma can drop them. Magic Toxicity is the usual road to a Charisma at zero — every point past the Toxicity Threshold is a point of Charisma lost. Every Creature has a Charisma of at least 1.
 
-`Death Multiplier` is a number in config — fractional values let a project tune lethality without altering any Creature-side maximum. A `Death Multiplier` of 2 means a Creature can soak twice their Max HP before dying; a `Death Multiplier` of 1.5 makes them die at +50%.
+`Death Multiplier` is a number in config — fractional values let a project tune lethality without altering any Creature-side maximum. The default `Death Multiplier` of {{Death Multiplier}} means a Creature can soak {{Death Multiplier}} × their Max HP before dying; a `Death Multiplier` of 1.5 would make them die at +50%.
 
 ## What lives in the next chapter
 
@@ -589,7 +589,7 @@ Inputs: none.
 
 Behavior: At the start of the affected Creature's turn:
 
-1. `acid_counter = floor(acid_counter / 2)`.
+1. `acid_counter = floor(acid_counter / Acid Counter Decay Divisor)` ({{Acid Counter Decay Divisor}}).
 2. Deal `acid_counter` Minor HP damage to this Creature (via *Apply Hit Point Damage* internally).
 3. If `acid_counter == 0`, the field is cleared.
 
@@ -865,7 +865,7 @@ The result is never less than `Toxicity Threshold.Minimum`: the floor of the Tie
 
 1. **Potency Save Penalty.** Append a `("Competency", −floor(potency_before / Potency Divisor))` entry to the Save Input's `modifiers` list rather than overwriting any existing Competency entry. Dice Resolution's per-type stacking handles "lowest Penalty of each type wins."
 2. **Roll the save** via Dice Resolution. `successes = max(0, dois)`; `failures = max(0, −dois)`.
-3. **Compute Magnitude.** `magnitude = 1 + floor(potency_before / Potency Divisor)`. The `+1` makes a fresh Potency-1 Affliction still produce magnitude 1.
+3. **Compute Magnitude.** `magnitude = Base Affliction Magnitude + floor(potency_before / Potency Divisor)` (Base Affliction Magnitude = {{Base Affliction Magnitude}}). The base makes a fresh Potency-1 Affliction still produce a magnitude.
 4. **Apply the effect** at `net_magnitude = max(0, magnitude − successes)`. A fully-saved resolution lands at net magnitude 0, which short-circuits to a no-op. Effect dispatch:
    - `hit_point_damage` → call *Apply Hit Point Damage* with `{severity: net_magnitude}`.
    - `ability_damage` → call *Apply Ability Damage* with the named attribute and `{severity: net_magnitude}`.
@@ -877,7 +877,7 @@ Inflicter Tier and Creature Tier modifiers are **caller-supplied** in the Save I
 
 ### Tier Substitution
 
-Potency Per Success / Potency Per Failure / Potency Decay each accept either an integer or the literal `"tier"`. At resolution time, `"tier"` is replaced with the Creature's Tier (Tier 0 → 0.5 per project convention). Final Potency deltas always go through `floor()`.
+Potency Per Success / Potency Per Failure / Potency Decay each accept either an integer or the literal `"tier"`. At resolution time, `"tier"` is replaced with the Creature's Tier (Tier 0 → {{Tier Zero Value}}, `Tier Zero Value`). Final Potency deltas always go through `floor()`.
 
 ### Effect Storage and Stacking
 
@@ -889,7 +889,7 @@ This split keeps *Apply Effect* cheap and lets callers compose modifiers by appe
 
 ### Acid Counter
 
-A non-negative integer field with hardcoded behavior — no generic counter framework. Apply increments; *Resolve Acid Turn Start* halves-and-deals at the start of the affected Creature's turn; *Clear Acid Counter* empties it. A counter that drops to zero is removed.
+A non-negative integer field with hardcoded behavior — no generic counter framework. Apply increments; *Resolve Acid Turn Start* divides-and-deals at the start of the affected Creature's turn; *Clear Acid Counter* empties it. A counter that drops to zero is removed.
 
 Like Shock, the Acid Counter earns its own top-level field. Adding a future damage-type counter with similarly distinctive behavior means adding another top-level field plus apply/resolve operations — a code change, not a config change.
 
@@ -911,13 +911,13 @@ The rates are tabular rather than a single divisor because different Severities 
 
 `mode = slow` represents recovery while travelling or otherwise active. `mode = fast` represents bed rest with active care from a healer. The two modes share the same `[amount, tick_length]` shape; the default config sets each Fast rate to exactly twice the corresponding Slow rate, but a consuming project may break that symmetry.
 
-The duration of one Recovery Tick is configurable via `Recovery Tick` in `conditions_config.yaml` — the value is the round count of one Recovery Tick. In the tabletop game one Recovery Tick equals one Day (14400 rounds at the default Round Length); a real-time game may set the Recovery Tick to a much smaller number of rounds and adjust the `[amount, tick_length]` rates accordingly. Conditions never reads the wall clock; the caller is responsible for converting elapsed time into Recovery Ticks before calling *Apply Natural Recovery*.
+The duration of one Recovery Tick is configurable via `Recovery Tick` in `conditions_config.yaml` — the value is the round count of one Recovery Tick. In the tabletop game one Recovery Tick equals one Day ({{Natural Recovery > Recovery Tick}} rounds at the default Round Length); a real-time game may set the Recovery Tick to a much smaller number of rounds and adjust the `[amount, tick_length]` rates accordingly. Conditions never reads the wall clock; the caller is responsible for converting elapsed time into Recovery Ticks before calling *Apply Natural Recovery*.
 
 ### Regeneration
 
 The `regeneration` Ability (`stateful_abilities.yaml`) states the rates; the consuming domain calls *Regenerate Turn* once on each of the Creature's turns.
 
-- Each turn mends `minor_amount` Minor Damage. On every turn that completes the Ability's Moderate interval, 1 Moderate Damage mends as well. Major Damage mends by the clock, not by turns (the hourly Regeneration).
+- Each turn mends `minor_amount` Minor Damage: the consuming domain passes the Creature's Tier + {{Regeneration Minor Per Turn Bonus}} (`Regeneration Minor Per Turn Bonus`). On every turn that completes the Moderate interval of {{Regeneration Moderate Interval Turns}} turns (`Regeneration Moderate Interval Turns`), 1 Moderate Damage mends as well. Major Damage mends by the clock, not by turns (the hourly Regeneration).
 - Each Severity mends only its own counter: nothing cascades, and a Moderate is never turned into Minor.
 - `regen_turns` counts the turns toward the next Moderate and returns to zero when the interval completes. It counts every turn — also a turn on which nothing mends.
 - While the Creature carries an unhealed acid or fire wound, Regeneration is suppressed: nothing mends, and the suppressed turns bank nothing.
@@ -975,7 +975,7 @@ True when *Creature Can Act?* is false, or when the Creature carries an Effect f
 - Affliction inflict / resolve: Potency Save Penalty injection, Magnitude formula, Tier substitution, Potency evolution, removal at zero, Inflicter Tier accumulation, per-Affliction Next Resolution Round scheduling, due-affliction enumeration and bulk resolution.
 - Active Effect storage with replace-by-Source-ID; stacking computed at lookup via *Get Modifiers*.
 - Bulk removal by Source ID prefix.
-- Acid Counter: per-Creature accumulation, halve-and-deal-Minor at turn start, automatic removal at zero.
+- Acid Counter: per-Creature accumulation, divide-and-deal-Minor at turn start, automatic removal at zero.
 - Mana operations: cost, restore, set.
 - Natural Recovery: rolls HP, Ability Damage, Mana, Magic Toxicity forward by N Periods; Temporary HP clears.
 - Named Effect dispatch with per-Mechanic Source IDs; raise on unknown names.

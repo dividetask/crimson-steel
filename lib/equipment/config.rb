@@ -83,6 +83,12 @@ module Equipment
       @data['Innately Usable Price Multiplier'] || 2.0
     end
 
+    def scroll_price_fraction = Float(@data['Scroll Price Fraction'] || 0.5)
+    def hardness_per_tier     = Integer(@data['Hardness Per Tier'] || 2)
+    def max_held_weapons      = Integer(@data['Max Held Weapons'] || 2)
+    # Items a slot holds at once; a slot not listed holds one.
+    def slot_capacity(slot)   = Integer((@data['Slot Capacity'] || {})[slot.to_s] || 1)
+
     # ---- display tunables ----------------------------------------------
 
     def tier_prefix_format

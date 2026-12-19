@@ -144,13 +144,13 @@ helpers do
         mode: :fast,
         character_tier: (acc.tier rescue 0) || 0,
         mana_max: (acc.max_mana rescue 0) || 0,
-        magic_toxicity_attribute_score: (acc.attribute_value(:cha) rescue 0) || 0
+        magic_toxicity_attribute_score: (acc.attribute_value(Conditions::Catalog.shared.toxicity_threshold_attribute) rescue 0) || 0
       )
     end
     Conditions.store.persist!
     ts = chronicle_store.timestamp
     day_index = (ts[:day_index] || ts['day_index']).to_i + 1
-    chronicle_store.set_time(day_index: day_index, round_of_day: Timekeeping.round_of_day_for(hour: 8))
+    chronicle_store.set_time(day_index: day_index, round_of_day: Timekeeping.round_of_day_for(hour: Timekeeping.config.rest_wake_hour))
   end
 end
 

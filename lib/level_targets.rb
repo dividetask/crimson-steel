@@ -10,7 +10,7 @@ require 'fileutils'
 # { "party" => 5 | nil, "players" => { "<creature id>" => 7 } }.
 class LevelTargets
   DATA_PATH = DataDir.path('level_targets.json').freeze
-  MAX = 20
+  def self.max = Creatures::Config.maximum_level
 
   class << self
     attr_writer :instance
@@ -60,7 +60,7 @@ class LevelTargets
 
   def level(value)
     n = Integer(value.to_s, exception: false)
-    n if n && n.between?(1, MAX)
+    n if n && n.between?(1, LevelTargets.max)
   end
 
   def update

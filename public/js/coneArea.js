@@ -1,10 +1,9 @@
 // An aimed cone (atlas_design.md → An aimed cone): its geometry, in Map Units.
 
-const DEFAULT_ANGLE = 90;
-
-// Half the cone's angle, in radians: it lies to either side of where the cone is aimed.
+// Half the cone's angle, in radians: it lies to either side of where the cone
+// is aimed. The caller supplies the angle (atlas_config.yaml → Cone Angle).
 export function halfAngleOf(degrees) {
-  return (Number(degrees) || DEFAULT_ANGLE) * Math.PI / 360;
+  return Number(degrees) * Math.PI / 360;
 }
 
 // +origin+: { x, y, half } — the center of the caster's Token and half its Size.

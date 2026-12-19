@@ -181,7 +181,7 @@ helpers do
       formula = raw_v.dig('channel', 'effect_hash', 'bleed_reduction')
       if formula
         tier       = spell['tier'].to_i
-        tier_value = tier.zero? ? 0.5 : tier
+        tier_value = Creatures::Config.tier_multiplier(tier)
         succ       = (caster['successes'] || 0).to_i
         amt        = (Abilities::Formula.evaluate(formula.to_s, 'tier' => tier_value, 'success' => succ) rescue 0)
         spell['bleed_reduction'] = [amt.floor, 0].max
@@ -224,9 +224,9 @@ helpers do
     minimum = [hash['minimum_saturation'].to_f.floor, amount].min
     if item_toxicity.nil? && amount.positive? && (spell['polarity'] || variant['polarity']).to_s != 'forced' &&
        improved_healing?(payload)
-      tier = spell['tier'].to_i
-      cut  = tier.zero? ? 1 : tier * 2
-      amount = [amount - cut, 1].max
+      ih   = (Abilities.catalog.ability('Improved Healing') rescue nil) || {}
+      cut  = (Creatures::Config.tier_multiplier(spell['tier']) * ih['toxicity_reduction_per_tier'].to_i).floor
+      amount = [amount - cut, ih['toxicity_minimum'].to_i].max
       minimum = [minimum, amount].min
     end
     if item_toxicity
@@ -389,20 +389,21 @@ helpers do
     variant['area'] || (raw['aspects'] ? listed : nil)
   end
 
-  # The other living Combatants within 5 feet of this one on the active Map:
-  # the squares around its own, diagonals included (abilities_design.md →
-  # Elemental Ladder, burst). None when it has no Token there.
-  def combatants_within_five_feet(combatant_id)
+  # The other living Combatants within Burst Radius Feet of this one on the
+  # active Map, diagonals included (abilities_design.md → Elemental Ladder,
+  # burst). None when it has no Token there.
+  def combatants_within_burst(combatant_id)
     target = encounter_state.combatant(combatant_id) or return []
     map_id = Atlas.state.active_map_id or return []
     tokens = Atlas.state.list_tokens(map_id: map_id)
     mine   = tokens.find { |t| t[:creature_id].to_s == target[:creature_id].to_s } or return []
     # Squares between two spans; none when they touch or overlap.
     gap  = ->(a, asz, b, bsz) { [b - (a + asz), a - (b + bsz)].max }
+    reach = Atlas::Config.squares_between_within(Encounter::Config.burst_radius_feet)
     near = tokens.select do |t|
       t[:id] != mine[:id] &&
-        gap.call(mine[:x], mine[:size], t[:x], t[:size]) <= 0 &&
-        gap.call(mine[:y], mine[:size], t[:y], t[:size]) <= 0
+        gap.call(mine[:x], mine[:size], t[:x], t[:size]) <= reach &&
+        gap.call(mine[:y], mine[:size], t[:y], t[:size]) <= reach
     end
     ids = near.map { |t| t[:creature_id].to_s }
     encounter_state.combatants
@@ -422,7 +423,7 @@ helpers do
   # Token for that creature there is no Map to read them from: the Game
   # Master names them (+named+, Combat IDs).
   def burst_neighbours(target_id, named = [])
-    return combatants_within_five_feet(target_id) if combatant_on_map?(target_id)
+    return combatants_within_burst(target_id) if combatant_on_map?(target_id)
     ids = Array(named).map(&:to_i)
     encounter_state.combatants
                    .select { |c| c[:id] != target_id && ids.include?(c[:id]) }

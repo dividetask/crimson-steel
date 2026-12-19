@@ -21,7 +21,8 @@ A step indicator runs across the top; a single **Back** / **Next**
 is disabled until the current step is valid.
 
 1. **Attribute Allocation (Point Buy).** The six attributes, each
-   starting at the configured `starting_value` (10). A `−` / value / `+`
+   starting at the configured `starting_value`
+   ({{character_creation.yaml > Attribute Allocation > starting_value}}). A `−` / value / `+`
    control per attribute, with a box showing the cost of the next point.
    Costs come from `creatures/character_creation.yaml`'s cumulative cost
    table; the marginal cost of raising an attribute from V to V+1 is
@@ -39,7 +40,7 @@ is disabled until the current step is valid.
    of its spell-selection rule).
 4. **Skill Selection.** Skills grouped into **Aligned**, **Unaligned**,
    and **Opposed** for the chosen Class (Proficiencies' Skill Rate
-   Resolution). The Skill Pick budget is `floor(int / 4) + bonus_skills`
+   Resolution). The Skill Pick budget is `{{Skill Pick Formula}}`
    (`creatures_config.yaml`'s Skill Pick Formula), evaluated on the
    Effective Intelligence (point-buy + racial + the Tier inherent bonus).
    A Set Skill (key ending `_`) carries an instance text box; its concrete

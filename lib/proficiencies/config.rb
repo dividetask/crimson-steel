@@ -32,6 +32,10 @@ module Proficiencies
       data['Floor Ability']
     end
 
+    def floor_ability_level_divisor
+      Integer(data['Floor Ability Level Divisor'] || 2)
+    end
+
     def substitution_ability
       data['Substitution Ability']
     end

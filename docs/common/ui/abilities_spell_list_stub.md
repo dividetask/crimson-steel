@@ -10,7 +10,7 @@ A two-region card:
 
 1. **Filter row** — three dropdowns plus a Clear button.
    - **School** — every Spell School from `abilities_config.yaml`'s `Spell Schools`.
-   - **Tier** — `0` through `5` (the Tiers the Abilities domain recognizes).
+   - **Tier** — each of {{Tiers}} (`Tiers` in `creatures_config.yaml`).
    - **Skill** — every Casting Skill that appears on at least one Spell.
    - **Clear** — resets all three dropdowns.
 2. **Spell table** — one row per **individual Spell Variant**: a Tier-axis Spell is expanded to one row per Tier (Heal → Heal Petty Wounds, Heal Lesser Wounds, …), an aspect-axis Spell to one row per aspect (Elemental Dart → Fire / Acid / Electricity / Cold Dart); a single-Variant Spell is one row. Rows are **sorted by Tier, lowest first** — there is no Tier column. Clicking a spell name opens its detail popup (`abilities_spell_detail_stub`); clicking its **School** badge opens the School's description (from `abilities_config.yaml` → `Spell Schools`).

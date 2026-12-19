@@ -134,7 +134,9 @@ module ClassList
   end
 
   def skills_line(cls)
-    "Gain #{cls['bonus_skills'].to_i} + ¼ Intelligence skills. " \
+    formula = Creatures::Config.skill_pick_formula.to_s
+                               .gsub('bonus_skills', cls['bonus_skills'].to_i.to_s).gsub(/\bint\b/, 'Intelligence')
+    "Gain #{formula} skills. " \
       '(Optional Rule) Gain an additional background skill.'
   end
 
@@ -352,7 +354,7 @@ module ClassList
     "#{n}#{suffix}"
   end
 
-  def archetypes_lead(name) = "On reaching level 3, a #{name} must choose one of these archetypes:"
+  def archetypes_lead(name) = "On reaching level #{Creatures::Config.archetype_level}, a #{name} must choose one of these archetypes:"
 
   def signed(n) = n.to_i >= 0 ? "+#{n.to_i}" : n.to_i.to_s
 

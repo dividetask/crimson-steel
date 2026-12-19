@@ -30,7 +30,7 @@ Every Spell on the Spell list is described by the same entries.
 
 | Entry | What it tells you |
 |---|---|
-| **Tier** | The Spell's magical density ({{Tiers}}). It sets the Mana cost and adds to the casting check. Tier 0 counts as 0.5 in formulas. |
+| **Tier** | The Spell's magical density ({{Tiers}}). It sets the Mana cost and adds to the casting check. Tier 0 counts as {{Tier Zero Value}} in formulas. |
 | **School** | Its discipline, sometimes with a **subschool** written after it in brackets — see the Schools below. |
 | **Casting Skills** | The Skills the Spell lists — Arcana if none is named. They decide which Classes can learn it, and which Skill casts it from an item or as a spell-like ability, where the universal casting Skill ({{Universal Spell Casting Skills}}) serves as well. A Class casts its own Spells with its own Skill, whatever is listed here (see *Casting a Spell*). |
 | **Activation time** | A Main Action unless stated; otherwise Bonus, Reaction, Free, a full turn, several turns, or minutes and more. A time may be random: dice of turns or minutes, rolled as the cast begins. |
@@ -141,7 +141,7 @@ Effects an entry lists outside its save apply however the save goes. Some lastin
 A damaging Spell that states a formula uses it. One that states none deals the **default Spell damage**. Add together:
 
 - a mod of the casting Attribute, the Attribute behind the Skill you cast with: its **Quarter Mod**, unless the Spell's entry gives the **Half Mod** or no mod at all;
-- the Spell's Tier (Tier 0 counts as 0.5);
+- the Spell's Tier (Tier 0 counts as {{Tier Zero Value}});
 - that Skill's Competency, which therefore counts for the Roll and for the damage — or, where the entry says so, the Skill's total bonus: its Competency and every other bonus on that Skill, such as an instrument's;
 - your Successes: for a save Spell, your casting Roll's DoIS; for an attack-roll Spell, the Degree of Success of the hit. Where the entry says only Aces count, each Ace adds 2 and your other Successes add nothing.
 
@@ -225,7 +225,7 @@ If you **cannot act** — paralyzed, unconscious, Dying or Dead — you lose eve
 ## Long Casts and Rituals
 
 @player
-An activation of a **full turn** takes both of your turn's Main Actions, and the Spell is resolved on that turn. A Spell whose casting time is longer than the turn it is cast in — two turns or more, or a time in minutes — is a **Long Cast**, and is cast in three steps:
+An activation of a **full turn** takes all {{Main Actions Per Turn}} of your turn's Main Actions, and the Spell is resolved on that turn. A Spell whose casting time is longer than the turn it is cast in — two turns or more, or a time in minutes — is a **Long Cast**, and is cast in three steps:
 
 1. **Begin** it with a Main Action. You pay the Mana and the casting time is settled: a random time is rolled now. Nothing else happens yet — no dice are committed, nothing is rolled, no target is chosen.
 2. **Maintain** it on each of your turns after that, which takes every Main Action of the turn.
@@ -399,7 +399,7 @@ Field on a Catalog Ability or on an entry in `modifier_abilities.yaml`. Shape:
 
 The Abilities module validates `type` against the `Bonus Types List` and returns the Modifier Entry verbatim. Aggregation across Abilities, type-stacking rules, and Formula evaluation against the Creature's level happen in Creatures and Combat.
 
-A Spell's own `tier` in an `add` Formula is the `tier` its Effect Hash reads (*Effect Hash resolution*): Tier 0 counts as 0.5, so a bonus written on `tier` is halved, not lost, at Tier 0.
+A Spell's own `tier` in an `add` Formula is the `tier` its Effect Hash reads (*Effect Hash resolution*): Tier 0 counts as {{Tier Zero Value}}, so a bonus written on `tier` is halved, not lost, at Tier 0.
 
 ### Save Spec
 
@@ -459,7 +459,7 @@ Presence of a Channel Block makes a Catalog Ability a Channeled Ability. The Com
 - **fire**: each turn's channel fuels the spell's effect directly. The channeled dice serve as the Roll (when `attack_roll` or a Save is involved) or drive the effect formula (e.g. Heal's bleed reduction scales with successes on the casting check). Channel dice are Main Action Minimum to Combat Pool Remaining; the Dice Cap does not apply, because the dice are poured straight into the effect rather than rolled as a skill Check.
 - **reservoir**: each turn's channel fills an associated Reservoir Block. With `fill.source: channel_dice` the channeled dice are poured into the Reservoir (Dice Cap does not apply, as in *fire*). With **`fill.source: check_successes`** (Bardic Inspiration) the channel instead rolls a real **skill Check** — each Success fills the Reservoir — so the dice **are** bounded by that skill's **Dice Cap** (Main Action Minimum up to `min(Dice Cap, Combat Pool Remaining)`). The Reservoir is consumed by its Discharge.
 - **maintain**: channel is upkeep only. No fueled effect, no Reservoir. Channel always costs exactly Main Action Minimum dice. The spell's text and the GM resolve what the maintained effect looks like.
-- **auto**: the cast conjures the effect and it self-sustains — no Main Action channel is required each turn to keep it. On any turn the caster may spend a Main Action to channel it (Spiritual Weapon: an attack spending 4 Combat Pool dice up to the casting skill's Dice Cap). The spell ends when its declared `duration` expires or Concentration breaks. A Reservoir Block is optional; when present the cast fills it (`reset: persistent`).
+- **auto**: the cast conjures the effect and it self-sustains — no Main Action channel is required each turn to keep it. On any turn the caster may spend a Main Action to channel it (Spiritual Weapon: an attack spending {{Main Action Minimum}} Combat Pool dice up to the casting skill's Dice Cap). The spell ends when its declared `duration` expires or Concentration breaks. A Reservoir Block is optional; when present the cast fills it (`reset: persistent`).
 
 ### Reservoir Block
 
@@ -477,7 +477,7 @@ Presence of a Reservoir Block gives a Catalog Ability a Reservoir — a tagged c
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `action` | enum | required | Action category for the Discharge — `bonus`, `reaction`, `free`, or `main`. |
-| `amount` | int or range | `"2..dice_cap"` | The amount of Reservoir consumed per Discharge. May be a fixed integer or a range. The default `"2..dice_cap"` lets the caller spend anywhere from Reaction Action Minimum dice up to the Dice Cap. Fixed amounts (e.g. `1`) are valid for Abilities where each Discharge costs a constant. |
+| `amount` | int or range | `"{{Reaction Action Minimum}}..dice_cap"` | The amount of Reservoir consumed per Discharge. May be a fixed integer or a range. The default `"{{Reaction Action Minimum}}..dice_cap"` lets the caller spend anywhere from Reaction Action Minimum dice up to the Dice Cap. Fixed amounts (e.g. `1`) are valid for Abilities where each Discharge costs a constant. |
 | `description` | string | absent | What the Discharge does. May reference the chosen amount via `{amount}`. |
 | `attack_roll` | bool | `false` | Whether the Discharge resolves as an attack roll. |
 | `save` | list of Save Spec | empty | Saves evaluated on the Discharge effect. |
@@ -670,7 +670,7 @@ Every elemental attack Spell (one per damage type) shares this ladder. The ladde
 **Saves against the ladder.**
 
 - **Tiers 0 and 1 (single target):** the target defends as against any other ranged attack — a **Combat Save** (its Dodge, or a Block with a shield). Its successes are subtracted from the caster's. This is the *save to reduce*.
-- **Tier 2 (burst):** the targeted creature makes a Combat Save but takes **at least half damage** whatever it rolls. Every other creature within 5 feet of the target, diagonals included, makes a Dexterity save for half.
+- **Tier 2 (burst):** the targeted creature makes a Combat Save but takes **at least half damage** whatever it rolls. Every other creature within {{Burst Radius Feet}} feet of the target, diagonals included, makes a Dexterity save for half.
 - **Tiers 3–5:** every creature in the area makes a Dexterity save to halve the damage and avoid the spell's conditions. A save on the cast does not reappear on later rolls where the table says "only the first roll allows a save".
 
 **In the catalog.** A burst is a Variant with `attack_roll: true` and an Area whose `anchor` is `target`. A Variant with an Area and no `target` is placed by its caster (Tiers 3 and 4). A Variant with `target: all` reaches every creature in range (Tier 5). Combat resolves the damage and the saves from those fields (`../encounter/encounter_design.md` → *Attack / Cast / Use Item* → *A burst*). Tier 3's *After the cast* is the Area's `linger: quarter`, which Combat applies (`../encounter/encounter_design.md` → *Lingering Areas*); the Tier 4 and Tier 5 rows of that column are applied by the DM.
@@ -702,7 +702,7 @@ The Effect Hash is a flat dictionary, but its values cross-reference each other 
 - A string-valued entry is treated as a Formula and evaluated.
 - Any other value is taken verbatim.
 
-`tier` is always present (Tier 0 → 0.5 per project convention). `rank` is always present. `caster_tier` — the casting Creature's Tier — is supplied by the casting pipeline at cast time; it differs from `tier` (the Ability's own Tier) and lets an Effect scale with whoever cast it rather than with the affected Creature. An Ability whose `modifiers` must resolve against the caster (e.g. Magic Weapon, whose bonus follows the *caster's* Tier even when the weapon's wielder is someone else) plumbs `caster_tier` into the Active Effect's `metadata` through an Effect Hash entry, the same way `rage` plumbs `level`. Names from the Effect Hash become available as soon as they're resolved, so a later entry's Formula may reference an earlier entry's value.
+`tier` is always present (Tier 0 → {{Tier Zero Value}}, `Tier Zero Value`). `rank` is always present. `caster_tier` — the casting Creature's Tier — is supplied by the casting pipeline at cast time; it differs from `tier` (the Ability's own Tier) and lets an Effect scale with whoever cast it rather than with the affected Creature. An Ability whose `modifiers` must resolve against the caster (e.g. Magic Weapon, whose bonus follows the *caster's* Tier even when the weapon's wielder is someone else) plumbs `caster_tier` into the Active Effect's `metadata` through an Effect Hash entry, the same way `rage` plumbs `level`. Names from the Effect Hash become available as soon as they're resolved, so a later entry's Formula may reference an earlier entry's value.
 
 Damage-expression-only variables (`success`, `critical`, `attribute`) must **not** appear in Effect Hash Formulas, Range Formulas, or Target Formulas — those are resolved before any roll. The validator does not catch this; it surfaces as an unresolved-name error at evaluation time.
 

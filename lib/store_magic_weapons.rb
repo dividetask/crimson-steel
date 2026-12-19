@@ -32,7 +32,7 @@ module StoreMagicWeapons
         [base.merge(subtype: nil, label: name)]
       end
     end
-    tiers = (1..5).map { |t| { tier: t, surcharge: (catalog.default_tier_surcharge[t] || 0) } }
+    tiers = Creatures::Config.tiers.select(&:positive?).map { |t| { tier: t, surcharge: (catalog.default_tier_surcharge[t] || 0) } }
     { weapons: weapons, properties: properties, tiers: tiers }
   end
 

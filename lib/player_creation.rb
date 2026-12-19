@@ -166,7 +166,7 @@ module PlayerCreation
       required_skills: required_skills(c[:key]),
       recommended_skills: recommended_skills(c[:key]),
       bonus_skills: c[:bonus_skills],
-      skill_picks_by_int: (0..40).to_h { |i| [i.to_s, skill_picks(i, c[:bonus_skills])] },
+      skill_picks_by_int: (0..Creatures::Config.maximum_attribute_score).to_h { |i| [i.to_s, skill_picks(i, c[:bonus_skills])] },
       saves: c[:saves],
       features: features(cls),
       archetypes: archetypes(c[:key]),
@@ -390,7 +390,7 @@ end
       costs = sel[:series].flat_map { |s| s[:versions] }.to_h { |v| [v[:name], v[:cost]] }
       bad = spells.reject { |s| costs.key?(s) }
       return ["Not on offer: #{bad.join(', ')}."] if bad.any?
-      budget = sel[:budget_by_int][[[effective(c, 'int'), 0].max, 40].min]
+      budget = sel[:budget_by_int][[[effective(c, 'int'), 0].max, Creatures::Config.maximum_attribute_score].min]
       spent = spells.uniq.sum { |s| costs[s] }
       spent == budget ? [] : ["Spend every spell point (#{budget - spent} left)."]
     when 'divine'
@@ -510,7 +510,7 @@ end
       'id' => DRAFT_ID, 'name' => p['name'], 'race' => p['race'],
       'attributes' => p['attributes'], 'tags' => ['player_character'],
       'advancement' => { 'classes' => { p['class'] => {
-        'level' => CharacterCreation::CREATION_LEVEL, 'skills' => p['skills'],
+        'level' => CharacterCreation.creation_level, 'skills' => p['skills'],
         'choices' => CharacterCreation.build_choices(p['class'], p)
       } } }
     }
@@ -622,7 +622,7 @@ end
   def levels_owed(rebuild_id = nil)
     t = LevelTargets.instance
     target = [rebuild_id ? t.target(rebuild_id) : t.party, rebuild_id && Rebuilds.old_level(rebuild_id)].compact.max
-    target ? [[target, LevelTargets::MAX].min - CharacterCreation::CREATION_LEVEL, 0].max : 0
+    target ? [[target, LevelTargets.max].min - CharacterCreation.creation_level, 0].max : 0
   end
 
   # The levels' questions, on the level-1 draft: LevelUpSeries.walk, or nil

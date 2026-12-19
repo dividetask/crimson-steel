@@ -64,7 +64,7 @@ Defines the vocabulary used by the Creatures design and tests. Creatures owns id
 
 **Trained Skill**: A Skill the Creature has chosen to invest in under a given Class. Stored in that Class Entry's `skills:` list.
 
-**Skill Pick Budget**: The number of Skill choices a Creature is *expected* to have in a Class, computed from `Skill Pick Formula` (`floor(int/4) + bonus_skills`) against the Creature's Intelligence and the chosen Class's `bonus_skills` field. The count is fixed for the Class — it does *not* scale with Class Level (a higher-level Creature advances the same Skills further rather than training more of them) — and rises only with Intelligence: *Level Up* then asks for one new Skill for each point it rose, counting Intelligence without items, Abilities or Conditions. Nothing else enforces the count. *(configurable)*
+**Skill Pick Budget**: The number of Skill choices a Creature is *expected* to have in a Class, computed from `Skill Pick Formula` (`{{Skill Pick Formula}}`) against the Creature's Intelligence and the chosen Class's `bonus_skills` field. The count is fixed for the Class — it does *not* scale with Class Level (a higher-level Creature advances the same Skills further rather than training more of them) — and rises only with Intelligence: *Level Up* then asks for one new Skill for each point it rose, counting Intelligence without items, Abilities or Conditions. Nothing else enforces the count. *(configurable)*
 
 **Multiclass Skill Pick Formula**: The count of Skills the first level in a further Class trains, read like the `Skill Pick Formula`. *(configurable)*
 

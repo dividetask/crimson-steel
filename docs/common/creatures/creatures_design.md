@@ -228,7 +228,7 @@ A Creature's **Granted Abilities** are everything it can do beyond the basic rul
 - **its deity and domains**, for a Cleric — their Channel Divinity;
 - **its Feats** — whatever each Feat it holds grants, such as a spell held as a spell-like ability. A Feat whose Prerequisites are no longer met grants nothing (the **Feats** chapter).
 
-An ability gained twice is still one ability. One that grows with level reads the level of the Class that granted it; a racial ability reads Tier, and in any formula Tier 0 counts as 0.5. What each ability does is on the Class and Spell lists and in the Magic and Abilities chapter.
+An ability gained twice is still one ability. One that grows with level reads the level of the Class that granted it; a racial ability reads Tier, and in any formula Tier 0 counts as {{Tier Zero Value}}. What each ability does is on the Class and Spell lists and in the Magic and Abilities chapter.
 
 ### Deities and domains
 
@@ -238,7 +238,7 @@ A Cleric draws power from a deity. Every deity favours certain **domains**, and 
 - Any domain may be chosen except one that is anathema to the deity.
 - A domain grants no spells of its own. It widens what the Cleric may choose from. A **Spell series** is one spell in all its versions, Spell Tier by Spell Tier; the Cleric picks {{creatures_advancement.yaml > Classes > cleric > spell_selection > series_picks}} series from those cast with Invocation that belong to no domain and those that belong to a chosen domain — or all of them, where fewer are on offer — and knows each at every Spell Tier up to the Cleric's own Tier.
 - A chosen domain that the deity favours also grants that domain's **Channel Divinity**.
-- At Cleric level 4, the Cleric also gains the deity's own Channel Divinity.
+- At Cleric level {{Deity Channel Divinity Level}}, the Cleric also gains the deity's own Channel Divinity.
 
 The deities:
 
@@ -318,7 +318,7 @@ The on-disk shape persisted in the `creatures_data_*.example.{json,yaml}` files 
 | `spell_loadout` | string or null | null | Optional Spell Loadout ID (`spell_loadouts.yaml`) rolled **once at spawn time** into the spells of the spawn's caster Class Entry; see *Roll Spell Loadout*. The spawn does not keep the field. |
 | `race_table` | list of `{race, chance}` | `[]` | Optional weighted race list rolled **once at spawn time** to choose the spawn's `race` (e.g. a Slaver that is 50% orc, else human/elf/dwarf). `chance` values are absolute and conventionally sum to 1; leftover probability falls through to the last entry. Every `race` must resolve in `creatures_race.yaml`. The template's own `race` field is the default shown before any spawn. *Spawn Creature From Template* resolves the table to a concrete `race` and clears it on the spawn. |
 | `class_table` | list of `{class, chance, level?, skills?, choices?, domain_picks?}` | `[]` | Optional weighted class list rolled **once at spawn time** to choose the spawn's class (e.g. a Slaver that is 50% warrior, else fighter/cleric/rogue). The chosen entry **replaces** `advancement.classes` with a single Class Entry (`level` defaults to 1; `skills`/`choices` optional). `chance` semantics match `race_table`. Every `class` must resolve in `creatures_advancement.yaml`. The template's own `advancement.classes` is the default shown before any spawn. An optional `domain_picks` (list of `{count, from}`) rolls that many **distinct** Cleric domains from each pool (never repeating across draws) and writes them to the spawn's `choices.domains` — used to give a cleric spawn a randomized domain spread. |
-| `skill_table` | list of skill keys | `[]` | Optional candidate skill list. At spawn the list is shuffled and the first **N** are assigned to the spawn's (single) class, where N is the Skill Pick Budget — `Skill Pick Formula` (`floor(int/4) + bonus_skills`) evaluated against the spawn's resolved Effective Intelligence and the rolled class's `bonus_skills`. The count does **not** scale with Class Level (higher level advances the chosen skills, it does not grant more of them). Entries may be Set Instances (`perform_percussion`) but not bare Set Skill keys. |
+| `skill_table` | list of skill keys | `[]` | Optional candidate skill list. At spawn the list is shuffled and the first **N** are assigned to the spawn's (single) class, where N is the Skill Pick Budget — `Skill Pick Formula` (`{{Skill Pick Formula}}`) evaluated against the spawn's resolved Effective Intelligence and the rolled class's `bonus_skills`. The count does **not** scale with Class Level (higher level advances the chosen skills, it does not grant more of them). Entries may be Set Instances (`perform_percussion`) but not bare Set Skill keys. |
 | `tier_advancement_table` | `{count, from}` or null | null | Optional spec rolled **once at spawn time** to fill Tier Attribute Advancement: `count` picks, each chosen uniformly (repeats allowed) from the `from` attribute list, appended to `tier_attribute_advancement`. Used to randomize a tiered creature's chosen attribute bonuses (e.g. a Tier-2 Lieutenant's two picks across Str/Con/Cha/Dex). |
 | `metadata` | dict | `{}` | Caller-supplied free-form data. Creatures does not interpret. Used by consuming projects for portrait paths, custom flags, etc.: `creature_token` is the map token image, `portrait` the picture at the top of the sheet (both web paths). |
 
@@ -357,7 +357,7 @@ The schema for entries in `creatures_race.yaml`. Looked up by the `race` key. Ra
 |---|---|---|---|
 | `parent` | string or null | null | Key of the parent Race entry. The chain ends at an entry whose `parent` is null. |
 | `size` | string | from parent (first-in-chain wins) | Creature size category (`small`, `medium`, etc.). |
-| `speed` | integer | `Default Base Speed` config (first-in-chain wins) | Base speed in feet. |
+| `speed` | integer | `Default Base Speed` config ({{Default Base Speed}}; first-in-chain wins) | Base speed in feet. |
 | `attribute_adjustments` | map of attribute key → integer | `{}` | Adjustments to attributes contributed by this Race entry. `all: N` is shorthand for `+N` to every attribute and is mutually exclusive with per-attribute entries on the same entry. Adjustments accumulate down the chain (root + intermediate + leaf). |
 | `attribute_substitution` | map of attribute key → attribute key | `{}` (first-in-chain wins) | An attribute the Race has no score in, mapped to the attribute used everywhere in its place. Undead: `{ con: cha }`. See *Attribute substitution*. |
 | `abilities` | list of Race Ability Entry | `[]` | Race Granted Abilities. Concatenates down the chain with child-wins dedup on ability name. |
@@ -401,7 +401,7 @@ The schema for entries in `creatures_advancement.yaml`'s `Classes:` map. Looked 
 | `granted_spells` | list of Catalog Ability name | `[]` | Spells every Creature of this Class learns regardless of their `choices`. Domain-specific or otherwise choice-dependent spells live elsewhere (e.g. the Cleric Class resolves additional spells from `deities.yaml` via the Creature's `choices.deity` and `choices.domain`). |
 | `casting_skill` | Skill key | none | The Skill the Class casts its own Spells with, whatever Skills a Spell lists. A bare Set Skill key (`perform_`) stands for any Skill of the set its caster has trained. Absent on a Class that casts nothing. See *Casting Skill*. |
 
-A non-Archetype Class that declares neither `aligned_proficiencies` nor `unaligned_proficiencies` has no inclusion / exclusion declaration: every trained Skill advances at the `Default Skill Rate` (`unaligned`) unless it appears in `opposed_proficiencies`. Declaring both `aligned_proficiencies` and `unaligned_proficiencies` on a non-Archetype Class is a configuration error.
+A non-Archetype Class that declares neither `aligned_proficiencies` nor `unaligned_proficiencies` has no inclusion / exclusion declaration: every trained Skill advances at the `unaligned` rate unless it appears in `opposed_proficiencies`. Declaring both `aligned_proficiencies` and `unaligned_proficiencies` on a non-Archetype Class is a configuration error.
 
 A Class entry that omits `mana_per_level` is treated as `mana_per_level: 0`.
 
@@ -550,7 +550,7 @@ Returns: a list of `{ name, source }` records. `source` is one of `race`, `class
 
 #### Kesser — Reversal Table (d10)
 
-The deity Kesser's 4th-level Channel Divinity, **Kesser's Gambit** (`talents.yaml`, `roll_table: Kesser Reversal Table`), is a Reaction triggered on an attack or spell roll. The channeler rolls a d10 here; **Channel Successes** scale the entries. The table below is the canonical description; it is provided as data in `../abilities/roll_tables.yaml` and rolled in combat through the Roll Table Stub (`../ui/encounter_roll_table_stub.md`). Kesser's Ring (`../equipment/equipment_config.yaml` → *Unique Items*) grants the same Gambit, rolled with **Evocation** rather than a Cleric's **Invocation**.
+The deity Kesser's level-{{Deity Channel Divinity Level}} Channel Divinity, **Kesser's Gambit** (`talents.yaml`, `roll_table: Kesser Reversal Table`), is a Reaction triggered on an attack or spell roll. The channeler rolls a d10 here; **Channel Successes** scale the entries. The table below is the canonical description; it is provided as data in `../abilities/roll_tables.yaml` and rolled in combat through the Roll Table Stub (`../ui/encounter_roll_table_stub.md`). Kesser's Ring (`../equipment/equipment_config.yaml` → *Unique Items*) grants the same Gambit, rolled with **Evocation** rather than a Cleric's **Invocation**.
 
 | d10 | Effect |
 |---|---|
@@ -762,7 +762,7 @@ Reads the Creature Record. For each attribute `a`:
 5a. Ability Damage: `effective = max(0, effective − damage)`, `damage` being Conditions' Ability Damage to `a`, all Severities summed. Every reader — Checks, Saves, Hit Points, Mana Max, the Toxicity Threshold — gets the lowered score. The score before this step is the *Undamaged Attribute*.
 6. An attribute in the Race's `attribute_substitution` takes the effective value of the attribute it maps to (Undead: Constitution = Charisma). Its own `attributes` value is ignored.
 
-With the default `Tier Minimum Inherent Bonus: [0, 1, 2, 3, 4, 5]`, step 3 produces +0 at Tier 0, +1 at Tier 1, +2 at Tier 2, and so on. Tier 1 is the first Tier with a non-zero Per-Tier Inherent Bonus; Tier 2 is the first Tier with chosen bonus picks (per `Tier Inherent Chosen Bonus Count: [0, 0, 2, 2, 2, 2]`).
+With the default `Tier Minimum Inherent Bonus: {{Tier Minimum Inherent Bonus}}`, step 3 produces +{{Tier Minimum Inherent Bonus > 0}} at Tier 0, +{{Tier Minimum Inherent Bonus > 1}} at Tier 1, +{{Tier Minimum Inherent Bonus > 2}} at Tier 2, and so on. Tier 1 is the first Tier with a non-zero Per-Tier Inherent Bonus; Tier 2 is the first Tier with chosen bonus picks (per `Tier Inherent Chosen Bonus Count: {{Tier Inherent Chosen Bonus Count}}`).
 
 ### Attribute substitution
 
@@ -797,7 +797,7 @@ Given a queried Skill key `k` and a resolved Class entry (Archetype-merged when 
 
 1. If `k` is not in the Creature's `skills` list for this Class Entry, the rate is null. Untrained Skills accrue no ranks regardless of how the Class categorizes them.
 2. Otherwise, if `k` (or `k`'s longest matching Set Skill prefix) appears in the resolved Class's `opposed_proficiencies`, the rate is `opposed` — unless the Class Entry's `choices.deity` lists `k` in its `unaligned_proficiencies` ([deities.yaml](deities.yaml)), which makes it `unaligned`.
-3. Otherwise, if the resolved Class effectively declares `aligned_proficiencies` (inclusion form): if `k` (or its prefix) appears in the list, the rate is `aligned`; otherwise `unaligned` (the `Default Skill Rate`).
+3. Otherwise, if the resolved Class effectively declares `aligned_proficiencies` (inclusion form): if `k` (or its prefix) appears in the list, the rate is `aligned`; otherwise `unaligned`.
 4. Otherwise, if the resolved Class effectively declares `unaligned_proficiencies` (inverse form): if `k` (or its prefix) appears in the list, the rate is `unaligned`; otherwise `aligned` (the inverse-form default).
 5. Otherwise (the resolved Class declares neither inclusion nor inverse form): the rate is `unaligned`.
 

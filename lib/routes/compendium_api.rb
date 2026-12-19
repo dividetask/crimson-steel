@@ -15,7 +15,7 @@ get '/api/compendium' do
         spells: @spells_list.map { |r| r.merge(school_label: titl.call(r[:school])) },
         schools: @spell_schools.map { |k| { key: k, label: titl.call(k) } },
         skills: @spell_skills.map { |k| { key: k, label: titl.call(k) } },
-        tiers: (0..5).to_a }
+        tiers: Creatures::Config.tiers.to_a }
     when 'classes'
       { kind: 'classes', title: 'Classes', lead: ClassList::LEAD, classes: @classes_list }
     else

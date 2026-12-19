@@ -395,7 +395,7 @@ helpers do
     max_mana = (creature.max_mana rescue nil)
     row[:mana] = { remaining: [max_mana - state.mana_spent, 0].max, max: max_mana } if max_mana
 
-    cha = (creature.attribute_value(:cha) rescue nil)
+    cha = (creature.attribute_value(inst.catalog.toxicity_threshold_attribute) rescue nil)
     tier = (creature.tier rescue nil)
     row[:tier] = tier
     if cha && tier
@@ -647,7 +647,7 @@ helpers do
       tier:        acc.tier,
       max_hp:      (acc.max_hit_points rescue 0),
       mana_max:    (acc.max_mana rescue 0),
-      charisma:    (acc.attribute_value(:cha) rescue 0),
+      charisma:    (acc.attribute_value(Conditions::Catalog.shared.toxicity_threshold_attribute) rescue 0),
       consumables: downtime_consumables(creature_id),
       state:       inst.state
     }

@@ -109,7 +109,7 @@ class DeityPicker(private val ctx: Context, private val sel: () -> JSONObject?,
         para(card, "Favored: " + d.optJSONArray("favored").strs().joinToString(", "), 14f, DOMAIN_FAVORED, top = 4)
         para(card, "Forbidden: " + d.optJSONArray("anathema").strs().joinToString(", "), 14f, CreationScreen.PENALTY, top = 2)
         d.optString("channel").takeIf { it.isNotBlank() && it != "null" }
-            ?.let { para(card, "Unique ability (level 4): $it", 14f, CreationScreen.HIGHLIGHT, top = 2) }
+            ?.let { para(card, "Unique ability (level ${com.dividetask.crimsonsteel.data.GameRules.deityChannelDivinityLevel}): $it", 14f, CreationScreen.HIGHLIGHT, top = 2) }
     }
 
     /** A domain's Channel Divinity, struck through unless the chosen deity favors the domain. */

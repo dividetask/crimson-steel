@@ -151,7 +151,7 @@ helpers do
     { task_id: row[:task_id], owner: row[:owner], owner_id: combatant[:id], name: row[:roll_name],
       what: "#{row[:label]}: #{row[:roll_name]}", bonus: row[:bonus], dice_count: row[:dice], tn: row[:tn],
       starting_value: row[:starting_value], positive_reroll: 0, negative_reroll: 0,
-      failure_modifier: ROLL_FAILURE_MODIFIER, rider: false, extra: false,
+      failure_modifier: DiceResolution.config.failure_modifier, rider: false, extra: false,
       status: v[:final] ? 'approved' : 'waiting', summary: nil,
       dice: v[:dice], rerolled: v[:rerolled], final: v[:final], successes: v[:successes],
       color: roll_color(combatant[:id]) }
@@ -167,7 +167,7 @@ helpers do
     heading = "#{tracker_name(c)}'s saves"
     rows.map do |r|
       roll = { 'name' => r[:roll_name], 'dice_count' => r[:dice], 'tn' => r[:tn], 'starting_value' => r[:starting_value],
-               'positive_reroll' => 0, 'negative_reroll' => 0, 'failure_modifier' => ROLL_FAILURE_MODIFIER }
+               'positive_reroll' => 0, 'negative_reroll' => 0, 'failure_modifier' => DiceResolution.config.failure_modifier }
       roll['fudge'] = r[:fudge] if r[:approved] && r[:fudge] != 'none'
       roll['locked'] = true unless r[:approved]
       { flow_id: r[:flow_id], task_id: r[:task_id], kind: 'roll', step: 'roll:save', title: "Roll #{r[:roll_name]}",
@@ -294,7 +294,7 @@ post '/api/prompts/:flow_id/:task_id' do
   rerolled = Array(v['rerolled'] || Array.new(dice.length)).map { |x| x.nil? ? nil : x.to_i }
   api_error(422, "expected #{row[:dice]} dice") unless dice.length == row[:dice] && final.length == dice.length
   api_error(422, 'dice out of range') unless (dice + final).all? { |d| d.between?(1, ActionFlow.die_size) }
-  dois = ActionFlow.dois(final, row[:tn], row[:starting_value], ROLL_FAILURE_MODIFIER)
+  dois = ActionFlow.dois(final, row[:tn], row[:starting_value], DiceResolution.config.failure_modifier)
   rolled = { dice: dice, rerolled: rerolled, final: final, successes: dois, crits: final.count(ActionFlow.die_size) }
   record_turn_save!(c, row[:name], dois, by: 'player', dice: rolled)
   turn_save_feed.add(flow_id: row[:flow_id], action_line: "#{tracker_name(c)}'s saves", clears: action_flows.clears,

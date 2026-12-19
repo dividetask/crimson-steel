@@ -55,6 +55,13 @@ function isPointMode(sel) {
 }
 
 class CharacterCreator {
+  // A by-Intelligence table from the server (keys 0..Maximum Attribute Score),
+  // read at the Intelligence clamped into its range.
+  static byInt(table, int) {
+    const max = Object.keys(table || {}).length - 1;
+    return (table || {})[Math.max(0, Math.min(max, int))] || 0;
+  }
+
   constructor(root, blob) {
     this.root = root;
     this.blob = blob;
@@ -142,7 +149,7 @@ class CharacterCreator {
     const cls = this.currentClass();
     if (!cls) return 0;
     const effInt = this.state.attrs.int + this.raceAdj('int') + (this.blob.inherent_bonus || 0);
-    return Math.floor(effInt / 4) + cls.bonus_skills;
+    return CharacterCreator.byInt(cls.skill_picks_by_int, effInt);
   }
 
   // ---- skill / spell collection ------------------------------------
@@ -179,7 +186,7 @@ class CharacterCreator {
   // Point modes (spontaneous, prepared): the pool for the current
   // Intelligence (only Arcane Study reads it), and the points spent on picks.
   pointsBudget(sel) {
-    return sel.budget_by_int[Math.max(0, Math.min(40, this.effectiveInt()))] || 0;
+    return CharacterCreator.byInt(sel.budget_by_int, this.effectiveInt());
   }
 
   pointsSpent(sel) {

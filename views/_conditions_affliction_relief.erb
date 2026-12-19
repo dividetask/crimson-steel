@@ -40,7 +40,7 @@
       <label class="ar-aider" data-aider="<%= ai[:creature_id] %>">
         <input type="checkbox" class="ar-aider-on">
         <span class="ar-aider-name"><%= Rack::Utils.escape_html(ai[:name].to_s) %><%= ai[:channeling] ? ' · channeling' : '' %></span>
-        <select class="ar-aider-tier" title="Heal tier (sets the mana cost and the tier×2 bleed reduction per success)">
+        <select class="ar-aider-tier" title="Heal tier: sets the mana cost and the Potency removed per success">
           <% (ai[:tiers] || []).each do |t| %>
             <option value="<%= t %>">Tier <%= t %></option>
           <% end %>
