@@ -2,6 +2,7 @@
 # Part 1: proposed series (drafts, not in the catalog), Mage Hand first.
 # Part 2: Detect Magic as changed by claude/gallant-heisenberg-w7id8c.
 # Part 3: catalog spells not yet approved.
+# Part 4: drafts proposed on claude/wizardly-allen-y2tj56 (Hideous Laughter's higher Tiers, Rally, Jeer).
 # Catalog spells replaced by a draft in part 1 (left out of part 3):
 #   Mage Hand -> Mage Hand (draft)
 #   Grease -> Grease (draft)
@@ -715,3 +716,67 @@ Trailsense:
       description: "Detects the frequency of travel in the target area over a number of days equal to rank. You cannot see which creatures passed through but you can see their vague outline, aura rank, travel direction, and any large objects (such as wagons) that accompanied them. In addition you can detect, within a few hours, when they were in this area last."
     - activation_time: "2 turns"
       description: "Detects the frequency of travel in the target area over a number of days equal to rank. You cannot see creatures of your rank or higher that passed through but you can see their vague outline, aura rank, travel direction, and any large objects (such as wagons) that accompanied them. In addition you can detect, within a few hours, when they were in this area last. Creatures of a lower rank can be seen clearly and you can glimpse faint emotions they had while passing through."
+
+# ---------------------------------------------------------------------------
+# PART 4: PROPOSED ON claude/wizardly-allen-y2tj56
+# ---------------------------------------------------------------------------
+
+Hideous Laughter Higher Tiers:
+  type: spell
+  tier: [3, 4]
+  name: [Hysterical Laughter, Cruel Laughter]
+  school: enchantment
+  range: Medium
+  properties: [language_dependent]
+  save:
+    - attribute: wis
+      fail: [stunned, prone]
+      success: distracted
+  duration: rank turns
+  skills: [arcana, perform_]
+  variant_overrides:
+    - target: null
+      area: { shape: square, size: 6, anchor: point }
+      description: "Every creature in a 30-foot square within range makes a save or is stunned and prone in a laughing fit; one that succeeds is distracted."
+    - target: null
+      area: { shape: square, size: 6, anchor: point }
+      damage_type: emotional
+      damage_mod: quarter
+      description: "As Hysterical Laughter, and each creature in a laughing fit takes emotional damage at the start of each turn it spends laughing."
+  description: "Laughter that leaves its targets helpless."
+
+Rally:
+  type: spell
+  tier: [0, 1, 2]
+  prefix: [Trivial, Lesser, Standard]
+  school: enchantment
+  polarity: positive
+  range: Close
+  target: "1"
+  duration: rank turns
+  skills: [perform_]
+  variant_overrides:
+    - description: "One ally within range has its fear condition reduced by one step: shaken ends, frightened becomes shaken, and panicked becomes frightened."
+    - { target: null, area: { shape: square, size: 2, anchor: point }, description: "Every ally in a 10-foot square within range has its fear condition reduced by one step, and makes another save to reduce it by a second step." }
+    - { target: all, range: Medium, description: "Every ally within range loses its fear condition completely and gains a +1 Morale bonus to checks for the duration." }
+  description: "Steady allies against fear."
+
+Jeer:
+  type: spell
+  tier: [0, 1, 2]
+  prefix: [Trivial, Lesser, Standard]
+  school: enchantment
+  range: Close
+  target: "1"
+  properties: [language_dependent]
+  save:
+    - attribute: wis
+      fail: "0"
+      success: "0"
+  duration: "1 turn"
+  skills: [arcana, perform_]
+  variant_overrides:
+    - description: "One creature within range makes a save or takes a -1 Luck penalty to all checks on its next turn."
+    - description: "One creature within range makes a save or rerolls all its successes on its next turn."
+    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: point }, duration: rank turns, description: "Every enemy in a 10-foot square within range makes a save or rerolls all its successes for the duration." }
+  description: "Curse an enemy's luck with mockery."

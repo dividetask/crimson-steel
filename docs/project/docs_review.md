@@ -12,7 +12,7 @@ The tablet layout's own gaps are in [app_layout.md](app_layout.md) → *Not buil
 |---|---|---|---|
 | `cd2f8bba` | `claude/hopeful-gauss-q09eqb` | **Security:** the inventory routes refuse a device that does not play the Character (`spec/inventory_ownership_spec.rb`). `claude/temp-main` does not have it. | Brought over. The code is to be ported. |
 | `368994ee` | `claude/nice-tesla-ln9n7a` | Rulings after review, and input cleaning (`lib/input_cleaning.rb`). | Brought over ([input_cleaning.md](input_cleaning.md)). The code is to be ported. |
-| `e78e9809` | `claude/practical-hypatia-9ewapj` | Nine Spells added to the Healing domain's list in `deities.yaml`. | **Cannot be applied:** on `claude/temp-main` a domain has a description and no Spell list (*a Cleric's domains grant no Spells*). It needs the author's ruling first. |
+| `e78e9809` | `claude/practical-hypatia-9ewapj` | Nine Spells added to the Healing domain's list in `deities.yaml`. | Not applied as written: a domain opens Spells to pick and grants none (author, 2026-12-19), and `deities.yaml` has no Spell lists. To do with `spells.yaml`: [open_items.md](open_items.md) → *Spells awaiting the author*. |
 | — | `claude/friendly-mendel-yarzhf` | The scenario test harness (`test/scenarios/`, `lib/test_dice.rb`). | Brought over ([scenarios/](scenarios/README.md)). The code is to be ported. |
 
 ## YAML and JSON: what `main` can take now
@@ -43,26 +43,25 @@ With all 53 files but Hearsay and the new roll tables in place, `main` has 80 ne
 
 ### Files that could be merged
 
-None is merged yet: every one but the first needs a change in the code that reads it, so it belongs with the code.
+Only the first is done. Each of the others needs a change in the code that reads it, or in the campaign's `data/`, so it belongs with the code.
 
 | Merge | Into | Lines | Read by |
 |---|---|---|---|
-| `spell_review/spells_proposed_next_session.yaml` | `spell_review/spells_not_approved.yaml` (one drafts file; 25 of its 40 Spells are in the catalog already and could go) | 59 + 717 | Nothing. |
-| `creatures/creatures_data.example.json` | Delete: six stub creatures, read by nothing. | 11 | Nothing. |
+| `spell_review/spells_proposed_next_session.yaml` | **Done:** it is Part 4 of `spell_review/spells_not_approved.yaml`. | 59 + 717 | Nothing. |
+| `creatures/creatures_data.example.json` | Delete, with the campaign's copy `data/creatures_data.json`: six stub creatures no code reads. | 11 | Nothing. |
 | `abilities/tier_words.yaml` | `abilities_config.yaml` → `Tier Words` | 13 | One `{{table:}}` in abilities_design.md. |
 | `creatures/template_categories.yaml` | `creatures_config.yaml` → `Template Categories` | 12 | 1 file. |
 | `feats/feats_config.yaml` | Keep; or fold `feat_lists.yaml` into it | 18 + 166 | 1 file each. |
 | `abilities/stateful_abilities.yaml` | `talents.yaml` | 22 | 2 files. |
 | `creatures/class_descriptions.yaml`, `race_descriptions.yaml` | `creatures_advancement.yaml`, `creatures_race.yaml` (a `description` on each entry) | 124, 60 | 1 file each. |
 | `abilities/spell_icons.yaml`, `equipment/item_icons.yaml` | One `icons.yaml`, or a field on each Spell and Item | 115, 101 | 3 and 2 files. |
-| The four `creatures_data_general_*_tier` and four `creatures_data_bestiary_tier_*` example files | One file each, with the `category:` tag the templates already carry | 247, 840 | Loaded by pattern; no code change. |
+| The four `creatures_data_general_*_tier` and four `creatures_data_bestiary_tier_*` example files | One file each, with the `category:` tag the templates already carry. **Not safe by itself:** the campaign's `data/creatures_data_general_red_tier.yaml` replaces the example of the same name, so after a merge both would load and every Red Tier creature would be there twice. It needs the campaign's file renamed in the same step. | 247, 840 | Loaded by pattern. |
 
 ## Changed in this pass without a ruling
 
 Each follows the code. Say if the other reading was meant.
 
 - **A Creature that cannot act keeps its turn** (encounter_design.md → *Conditions on a turn*; it said both).
-- **A Cleric's domains grant no Spells, and their number is the Class's** (creatures_design.md → *Get Granted Abilities*, *Class Entry*).
 - **An Action is Main, Bonus, Free or Reaction** (encounter_glossary.md; it listed three).
 - **A weapon without proficiency costs a Competency (Training) penalty** (equipment_glossary.md → Proficient; it said Focus).
 - **The Potency Save Penalty is a Focus entry** (conditions_design.md, conditions_tests.md; they said Competency in one place and Focus in another).

@@ -89,3 +89,33 @@ was bumped and the build automation has nothing to build.
 **Open:** whether domains grant Spells again (for `e78e9809`); the stamps;
 whether 0.2 is written `v0.200`; the 16 YAML files and the three code ports wait
 for the code pieces; the two app fixes wait for the app piece.
+
+## 3. Domains, the version, the merges (2026-12-19)
+
+**Decided:**
+
+1. The stamps: the author still does not know what they are. Explained again.
+2. **A domain grants Spell options, not Spells:** it lets Spells be picked and
+   grants none.
+3. The APK's number is not this task's: the docs do not carry it.
+4. Merge the YAML files.
+
+**Done:**
+
+- The rules already said this of domains (creatures_design.md → *Deities and
+  domains*); one stale sentence in the same document now agrees. `e78e9809`
+  is not applied as written: its Spells are to take `Healing` in their
+  `domains` when `spells.yaml` reaches `main` (`open_items.md` → *Spells
+  awaiting the author*).
+- `spell_review/spells_proposed_next_session.yaml` is Part 4 of
+  `spell_review/spells_not_approved.yaml`.
+- **Not merged, and a correction:** the eight creature example files. Entry 2
+  called that merge free of code. It is not: the campaign's
+  `data/creatures_data_general_red_tier.yaml` stands in for the example of the
+  same name, so a merged example would load beside it and double every Red
+  Tier creature. `creatures_data.example.json` is read by no code, but the
+  campaign's `data/` holds a copy of it, so it is the author's to drop. Both
+  stay as they are.
+
+**Open:** the stamps; Surgery for the Healing domain (the whole series, or the
+Standard version alone, as the commit had it); the other merges, with the code.

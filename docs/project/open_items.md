@@ -6,7 +6,7 @@ Issues found while testing, with their status: [troubleshooting_issues.md](troub
 
 What the review of the whole document set found (2026-12-19), and the work that is on no branch `main` will get: [docs_review.md](docs_review.md).
 
-The author's rulings on how Spells are written and resolved: [spell_rework_context.md](spell_rework_context.md). Drafts the author has not approved: [spell_review/spells_not_approved.yaml](spell_review/spells_not_approved.yaml) and [spell_review/spells_proposed_next_session.yaml](spell_review/spells_proposed_next_session.yaml); the server loads neither.
+The author's rulings on how Spells are written and resolved: [spell_rework_context.md](spell_rework_context.md). Drafts the author has not approved: [spell_review/spells_not_approved.yaml](spell_review/spells_not_approved.yaml); the server does not load it.
 
 ## Data
 
@@ -151,7 +151,8 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 - **Mage Hand** needs the arcane trickster interaction (its strength values are in the catalog); **Illusion of Calm** (tiers 0–1) needs expanding (Silent Portal is done: the Muffle series, Tiers 0–4); drafts are in [spell_review/spells_not_approved.yaml](spell_review/spells_not_approved.yaml).
 - **Sacred Bolt** (Sacred Flame Tier 1) has no rider yet. Offered: outlined in light, so it cannot hide or be invisible until its next turn; dazzled until the end of its next turn; an adjacent ally heals Minor damage equal to the net Successes; an undead or demon hit cannot react until its next turn.
 - **Riders for the attribute Spells:** Grace (+10/+20 ft Speed, ignore difficult terrain, or move through enemy spaces), Vigor (Temporary HP, or bleeding does not worsen), Wit (recall a fact a scholar of the Tier would know, or +1 die on Knowledge), Insight (cannot be surprised, senses lies), Presence (allies in Close range gain +1/+2 Morale to saves against fear and charm).
-- **Rally and Jeer** are drafted ([spell_review/spells_proposed_next_session.yaml](spell_review/spells_proposed_next_session.yaml)) and not approved. **Search** is not written: the author has not approved merging Sift into it.
+- **Rally and Jeer** are drafted ([spell_review/spells_not_approved.yaml](spell_review/spells_not_approved.yaml) → Part 4) and not approved. **Search** is not written: the author has not approved merging Sift into it.
+- **The Healing domain's Spells.** A domain grants no Spell; it opens Spells to pick (author, 2026-12-19). `e78e9809` meant the Healing domain to offer Healing Word, Surgery (it named the Standard version alone), Protection from Poison and Resistance: when `spells.yaml` reaches `main`, each takes `Healing` in its `domains`. Today only Heal, Restoration and Cleanse list it.
 - **The Druid knows no Spell** (`mode: attuned` grants nothing yet). **Repair**'s Tiers 1–5 read "TBD".
 - **Signature Spell** halves a Spell's Mana cost; the mana code does not, and with `floor()` a Tier 0 Spell would be free.
 - **Skill Specialization** can be picked and does nothing.
@@ -215,7 +216,6 @@ Found while the rulebook chapters were brought up to date (2026-12-15). Each cha
 
 **Characters and Skills**
 
-- **Domains.** A Cleric picks two, and they grant no Spells. creatures_design.md → *Get Granted Abilities* and *Class Entry* said "each chosen domain's bonus spells" and "up to three domains"; both were brought in line with the same document's *Level Up*, `creatures_advancement.yaml` and `deities.yaml` (2026-12-19, not ruled by the author). → *Spell Selection* still says the Cleric "resolves additional spells from `deities.yaml`".
 - **A new character's Tier.** "Level-1 (Tier 0)" in the header of `character_creation.yaml`; Tier 1 by its player section and the Tier Breakpoints.
 - **Effective Attribute.** creatures_design.md → *Effective Attribute Computation* leaves out the Feat bonus that [feats_design.md](../common/feats/feats_design.md) → *Effects* and the engine add, and → *Attribute substitution* names the Combat Pool as a reader of Constitution, where `Combat Pool Attribute` is Wisdom.
 - **Level Up** in creatures_design.md has no Feat step; [level_up.md](level_up.md) fills open Slots after each level.
