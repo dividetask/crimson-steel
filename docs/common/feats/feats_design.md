@@ -21,6 +21,12 @@ A Feat is a Catalog entry with a name, a description, an optional Prerequisite l
 
 **Feat Competency.** Before a roll's Bonus/Penalty list goes to Dice Resolution, the highest Focus Bonus among the Feats that apply to the roll is added to the roll's own Competency entry (Proficiencies → *Competency Modifier*), and the sum is given as one Competency entry. A Feat's Focus bonus is the sum over every time it is held when it is `repeatable` (Skill Focus), its `add` otherwise. A roll with no Competency of its own (damage) carries the Feat's as its Competency entry. No Feat Modifier has a type outside the Bonus Types List.
 
+**Skill Feats in the dice.** Every roll with the Bound Skill applies them wherever it is rolled (a tablet's check, the DM's skill roll, a group check, an opposed check, a combat Roll):
+
+- **Fortune's Favor** is +1 Luck: a positive reroll of one die (Dice Resolution → *Reroll*). It does not stack with other Luck on the roll: the highest Luck counts, then any hampering Luck cancels it as usual.
+- **Methodical** sets the roll's Fumble Threshold to 3 in place of {{Default Fumble Threshold}}; the outcome label (Success / Failure / Fumble) is read with it.
+- A combat Roll checks a Skill as follows: an attack, a Block or a Parry the martial skill; Break Free athletics; a casting the Skill its dice name; a Performance its Perform skill; Dodging the Skill the Creature dodges with. Saves are not Skills.
+
 ## Earning Feats
 
 @player

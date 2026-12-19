@@ -131,3 +131,24 @@ Training + Focus). The ability remembered was Foretold.
   the existing skill Grants offer Skill Feats too.
 - Fortune's Favor and Methodical are applied from their text (by the DM) for
   now.
+
+## 9. Build Fortune's Favor and Methodical into the dice (2026-12-19)
+
+**Asked:** "Build both into dice."
+
+**Done:**
+- Server: a Skill's roll carries `luck` (Fortune's Favor, 1) and
+  `fumble_threshold` (Methodical, 3). Group checks reroll with the Luck and
+  label with the threshold; the Roll Log keeps `fumble_threshold` and the
+  History labels with it; the DM's compact skill roll and opposed checks
+  reroll with it.
+- Combat builder: `ActionFlow#sync!` takes `traits:`; each Roll's Skill
+  (attack/Block/Parry → martial, Break Free → athletics, casting → its dice's
+  Skill, Performance → its Perform, Dodge → the dodging Skill) gets
+  Fortune's Favor as Luck that does not stack (highest Luck, then the
+  hampering cancels) and Methodical's threshold.
+- App: RollSpec reads `luck`/`fumble_threshold`; the Roller rerolls with the
+  Luck and labels with the threshold; a Lore (any) check takes the picked
+  Lore's. The roll shows "n rerolled (Fortune's Favor)".
+- Docs: feats_design.md → *Skill Feats in the dice*. Spec:
+  `spec/feats/skill_feats_dice_spec.rb`.

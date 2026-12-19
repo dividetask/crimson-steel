@@ -108,6 +108,29 @@ module Feats
     entry ? [entry[0], entry[1].to_i + add, *entry[2..]] : ['Competency', add]
   end
 
+  # Fortune's Favor: the +1 Luck its Skill's checks carry (a positive reroll
+  # of one die), 0 without it. Luck does not stack: the caller takes the
+  # highest of it and any other Luck.
+  def fortune(accessor, key) = held_for_skill?(accessor, "Fortune's Favor", key) ? 1 : 0
+
+  # Methodical: the Fumble Threshold of its Skill's checks; nil (the Default)
+  # without it.
+  def fumble_threshold(accessor, key)
+    held_for_skill?(accessor, 'Methodical', key) ? METHODICAL_FUMBLE_THRESHOLD : nil
+  end
+
+  METHODICAL_FUMBLE_THRESHOLD = 3
+
+  # Read from the record: Feats.held can ask for ranks.
+  def held_for_skill?(accessor, name, key)
+    key = key.to_s
+    return false if key.empty? || !accessor.respond_to?(:record)
+    Array(accessor.record[:feats]).any? do |f|
+      bound = f[:name].to_s == name ? bound_skill(f).to_s : ''
+      !bound.empty? && (bound == key || (bound.end_with?('_') && key.start_with?(bound)))
+    end
+  end
+
   # What a Feat's Focus `bonus` adds over the Focus a roll already carries.
   def focus_over(bonus, already) = [bonus.to_i - already.to_i, 0].max
 

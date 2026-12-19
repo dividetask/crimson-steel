@@ -331,6 +331,9 @@ class ServerBuilder
       net = agg.key?(r['id'].to_s) ? agg[r['id'].to_s]['pos'] - agg[r['id'].to_s]['neg'] : 0
       r['positive_reroll'] = [net, 0].max
       r['negative_reroll'] = [-net, 0].max
+      # Kept apart for Fortune's Favor, whose Luck does not stack with these (ActionFlow#sync_roll).
+      r['luck_pos'] = agg.key?(r['id'].to_s) ? agg[r['id'].to_s]['pos'] : 0
+      r['luck_neg'] = agg.key?(r['id'].to_s) ? agg[r['id'].to_s]['neg'] : 0
     end
   end
 
@@ -473,6 +476,7 @@ class ServerBuilder
         'roll_name' => strip(r['roll_name']).delete('()').strip,
         'dice_count' => r['dice_count'], 'tn' => r['tn'], 'starting_value' => r['starting_value'].to_i, 'speed' => r['speed'],
         'positive_reroll' => r['positive_reroll'].to_i, 'negative_reroll' => r['negative_reroll'].to_i,
+        'luck_pos' => r['luck_pos'].to_i, 'luck_neg' => r['luck_neg'].to_i,
         'condition_reroll' => cond['scope'], 'condition_reroll_label' => cond['label'],
         'bonus_penalty_list' => r['bonus_penalty_list'] || [], 'circumstance' => r['circumstance'].to_i,
         'failure_modifier' => nil }

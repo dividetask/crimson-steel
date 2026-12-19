@@ -73,6 +73,8 @@ module RollLog
         'dice'               => Array(e['dice']).map { |d| d.nil? ? nil : d.to_i },
         'dois'               => e['dois'].to_i,
         'critical_count'     => e['critical_count'].to_i,
+        # Methodical's (feats.yaml); nil is the Default Fumble Threshold.
+        'fumble_threshold'   => (e['fumble_threshold'].nil? ? nil : e['fumble_threshold'].to_i),
         'at'                 => (e['at'] || 0).to_i
       }
     end

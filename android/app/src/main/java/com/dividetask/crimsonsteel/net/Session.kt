@@ -655,7 +655,9 @@ object Session {
     data class CheckStatus(val status: String, val fudge: String? = null,
                            val tn: Int? = null, val startingValue: Int? = null,
                            val bonusPenaltyList: List<Pair<String, Int>>? = null,
-                           val diceCount: Int? = null)
+                           val diceCount: Int? = null,
+                           /** Lore (any): the picked Lore's Fortune's Favor and Methodical (null: keep the ask's). */
+                           val luck: Int? = null, val fumbleThreshold: Int? = null)
 
     fun checkStatus(id: String, done: (Result<CheckStatus>) -> Unit) = withApi({
         val j = it.get("/api/checks/$id")
@@ -665,7 +667,9 @@ object Session {
         CheckStatus(j.optString("status"), j.optString("fudge").takeIf { f -> f.isNotEmpty() && f != "null" },
             if (j.isNull("tn")) null else j.optInt("tn"),
             if (j.isNull("starting_value")) null else j.optInt("starting_value"), list,
-            if (j.isNull("dice_count")) null else j.optInt("dice_count"))
+            if (j.isNull("dice_count")) null else j.optInt("dice_count"),
+            if (j.isNull("luck")) null else j.optInt("luck"),
+            if (j.isNull("fumble_threshold")) null else j.optInt("fumble_threshold"))
     }, done)
 
     fun cancelCheck(id: String) = withApi({ it.postJson("/api/checks/$id/cancel"); Unit }) { }

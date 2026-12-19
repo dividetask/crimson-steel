@@ -27,6 +27,7 @@ post '/dm/roll' do
     'dice'               => payload['dice'],
     'dois'               => payload['dois'],
     'critical_count'     => payload['critical_count'],
+    'fumble_threshold'   => payload['fumble_threshold'],
     'at'                 => Time.now.to_i
   )
   # A public check the DM approved (lib/check_requests.rb) is done once rolled.
@@ -197,6 +198,8 @@ helpers do
       acc = Creatures.lookup(c[:creature_id]) rescue nil
       sr  = acc && (CreatureSheet.skill_roll(acc, skill) rescue nil)
       next unless sr
+      # Fortune's Favor (feats.yaml): its +1 Luck as the Roll's reroll.
+      sr = sr.merge(reroll: { sign: :pos, amount: sr[:luck], label: "Fortune's Favor" }) if sr[:luck].to_i.positive?
       sr.merge(id: "#{prefix}-#{c[:id]}", side: side)
     end
     rolls.each_with_index.map { |r, i| i.zero? ? r : r.merge(starting_value: 0) }

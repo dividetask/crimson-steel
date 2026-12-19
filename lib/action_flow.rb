@@ -294,8 +294,11 @@ class ActionFlow
   # +claimed+: ->(combatant_id) { true when that Combatant is a player with a phone }.
   # +player+: ->(combatant_id) { true when a player's phone rolls for them }:
   # those Rolls wait for the DM's Approve (#release).
-  def sync!(s, claimed:, player: ->(_) { false })
+  # +traits+: ->(combatant_id, skill_key) { { luck:, fumble_threshold: } }, the
+  # Skill Feats that change the dice (Fortune's Favor, Methodical).
+  def sync!(s, claimed:, player: ->(_) { false }, traits: nil)
     @player_check = player
+    @traits = traits
     @last_sync = Time.now.to_f
     @page_left = false
     @needs_open = false
@@ -940,10 +943,11 @@ class ActionFlow
              'title' => roll_title(r), 'bonuses' => roll_bonuses(r['bonus_penalty_list']),
              'circumstance' => r['circumstance'].to_i,
              'failure_modifier' => r.key?('failure_modifier') && !r['failure_modifier'].nil? ? r['failure_modifier'].to_i : -1 }
+    apply_traits!(spec, r, owner)
     t = roll_tasks.find { |x| x['roll']['roll_id'] == rid } ||
         new_task('builder', "roll:#{rid}", owner, 'kind' => 'roll', 'roll' => spec)
     # The dice or TN changed under it (the DM changed a step): roll again.
-    same = %w[dice_count tn starting_value positive_reroll negative_reroll condition_reroll].all? { |k| t['roll'][k] == spec[k] }
+    same = %w[dice_count tn starting_value positive_reroll negative_reroll condition_reroll fumble_threshold].all? { |k| t['roll'][k] == spec[k] }
     t.merge!('status' => 'waiting', 'value' => nil, 'summary' => nil, 'by' => nil) unless same && t['owner_id'] == owner
     t.merge!('roll' => spec, 'owner_id' => owner, 'owner_name' => owner ? name_of(owner) : r['creature_name'].to_s,
              'claimed' => !owner.nil? && claimed.call(owner))
@@ -960,6 +964,38 @@ class ActionFlow
     # its fudge and Circumstance (action_flow.md → Fudging).
     t['released'] ||= true if @request_approved && owner == @actor_id && !@hold_request_rolls
     t
+  end
+
+  # Fortune's Favor's +1 Luck does not stack with other Luck: the highest
+  # counts, then the hampering cancels it (ServerBuilder#recompute_luck).
+  def apply_traits!(spec, r, owner)
+    skill = roll_skill(r)
+    tr = skill && owner && @traits && (@traits.call(owner, skill) rescue nil)
+    return unless tr
+    if tr[:luck].to_i.positive? && r.key?('luck_pos')
+      net = [r['luck_pos'].to_i, tr[:luck].to_i].max - r['luck_neg'].to_i
+      spec['positive_reroll'] = [net, 0].max
+      spec['negative_reroll'] = [-net, 0].max
+    end
+    spec['fumble_threshold'] = tr[:fumble_threshold].to_i if tr[:fumble_threshold]
+  end
+
+  # The Skill a Roll checks, for its Skill Feats; :dodge for Dodging (its
+  # Skill is the Creature's best, Feats.dodge_proficiency); nil for none.
+  def roll_skill(r)
+    c = @declare.to_h.merge(@choices)
+    case r['id'].to_s
+    when 'attacker' then 'martial'
+    when 'break_free' then 'athletics'
+    when 'caster' then c['dice'].to_s.split('|')[1].to_s.then { |k| k.empty? ? nil : k }
+    when 'performance' then c['performance']&.to_s
+    when /\Arider-/, 'enchant' then nil
+    else
+      case r['roll_name'].to_s.delete('()').strip
+      when 'Dodge' then :dodge
+      when 'Block', /\AParry with /, /\ARing of Parry/ then 'martial'
+      end
+    end
   end
 
   def step_def(key) = Array(@blob && @blob[:steps]).find { |s| s[:key].to_s == key }

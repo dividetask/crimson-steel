@@ -98,7 +98,7 @@ helpers do
     s['step'] = r[:ask] if r[:ask]
     s['step'] = s['step'].merge('dm' => true) if s['step']
     action_flows.synchronize do
-      f.sync!(s, claimed: ->(_) { true }, player: ->(cid) { claimed_combatant?(cid) })
+      f.sync!(s, claimed: ->(_) { true }, player: ->(cid) { claimed_combatant?(cid) }, traits: flow_traits)
     end
   end
 

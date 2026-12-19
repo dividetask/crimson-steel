@@ -44,7 +44,7 @@ helpers do
              action_line: flow.title_line(viewer_ids), luck_remaining: t['luck_amount'] }
     if t['kind'] == 'roll'
       view[:roll] = t['roll'].slice('name', 'dice_count', 'tn', 'starting_value', 'positive_reroll', 'negative_reroll',
-                                    'condition_reroll', 'condition_reroll_label', 'failure_modifier')
+                                    'condition_reroll', 'condition_reroll_label', 'failure_modifier', 'fumble_threshold')
       # The DM's fudge, if any: the phone lands its dice in that band (never shown).
       view[:roll]['fudge'] = t['fudge'] if t['fudge']
       # Not approved by the DM yet: the phone waits to roll.
@@ -149,6 +149,17 @@ helpers do
 
   # A Combatant whose Character is assigned to a phone: its choices and dice
   # go to that phone. Everyone else's are the DM's.
+  # ActionFlow#sync!'s +traits+: a Combatant's Fortune's Favor and Methodical
+  # for a Skill (feats.yaml → Skill Feats).
+  def flow_traits
+    lambda do |combatant_id, skill|
+      c = encounter_state.combatants.find { |x| x[:id] == combatant_id.to_i } or return nil
+      acc = Creatures.lookup(c[:creature_id]) or return nil
+      key = skill == :dodge ? Feats.dodge_proficiency(acc) : skill.to_s
+      { luck: Feats.fortune(acc, key), fumble_threshold: Feats.fumble_threshold(acc, key) }
+    end
+  end
+
   def claimed_combatant?(combatant_id)
     c = encounter_state.combatants.find { |x| x[:id] == combatant_id.to_i }
     return false unless c
@@ -307,10 +318,7 @@ helpers do
     lore = !dm && e['roll_name'] == 'Lore check'
     bonus = Array(e['bonus_penalty_list']).sum { |_, v| v.to_i }
     dois = e['dois'].to_i
-    outcome = if dois >= DiceResolution.config.default_success_threshold then 'Success'
-              elsif dois <= -DiceResolution.config.default_fumble_threshold then 'Fumble'
-              else 'Failure'
-              end
+    outcome = DiceResolution.outcome_label(dois, e['fumble_threshold'])
     { flow_id: "roll-#{e['id']}", text: "#{e['creature_name']}: #{e['roll_name']} — #{outcome} (#{dois})",
       action_line: '', round: nil, yours: yours,
       rolls: [{ task_id: "roll-#{e['id']}", owner: e['creature_name'], name: e['roll_name'], what: e['roll_name'],
@@ -838,7 +846,7 @@ post '/encounter/live/sync' do
                                         names: flow_names, dm_started: true))
   end
   action_flows.synchronize do
-    f.sync!(s, claimed: ->(cid) { prompt_claimed?(cid) }, player: ->(cid) { claimed_combatant?(cid) })
+    f.sync!(s, claimed: ->(cid) { prompt_claimed?(cid) }, player: ->(cid) { claimed_combatant?(cid) }, traits: flow_traits)
     offer_reactions!(f) unless s['idle']
   end
   # A builder the DM closed without committing: nothing was spent.

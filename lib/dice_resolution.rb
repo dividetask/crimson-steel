@@ -58,6 +58,16 @@ module DiceResolution
     degree_of_success.to_i >= cfg.default_success_threshold
   end
 
+  # A Roll's Outcome in words. +fumble_threshold+: the Roll's own (Methodical,
+  # feats.yaml), the Default Fumble Threshold when nil.
+  def outcome_label(degree_of_success, fumble_threshold = nil, cfg: config)
+    dos = degree_of_success.to_i
+    if dos >= cfg.default_success_threshold then 'Success'
+    elsif dos <= -(fumble_threshold || cfg.default_fumble_threshold).to_i then 'Fumble'
+    else 'Failure'
+    end
+  end
+
   # A Critical (dice_resolution_design.md → Tell a Critical).
   def critical?(ace_count:, degree_of_success:, cfg: config)
     ace_count.to_i >= cfg.critical_ace_threshold &&
