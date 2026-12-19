@@ -1,6 +1,6 @@
 # Thread log
 
-- **Branch:** `temp-main`
+- **Branch:** `claude/temp-main` (was `temp-main`)
 - **Session:** `session_013XLu2Ze1rGPePSsfxb7DzU`
 
 ## 1. Merge TEMP-PRODUCTION; save points to replay last session (2026-12-19)
@@ -26,3 +26,17 @@ Combat* (then the Phase moved to Combat), *Stumpy's Dream (Fey Tollmaster)*
 
 **Open:** Tiger Combat sets the Phase only; Start Combat (Initiative) is left
 to the DM.
+
+## 2. Rename the branch to `claude/temp-main` (2026-12-19)
+
+**Asked:** rename `temp-main` to start with `claude`, and whether that changes
+other Claude threads.
+
+**Answers:** `claude/temp-main`; delete the old `temp-main`.
+
+**Done:** pushed `claude/temp-main` (including the other thread's 19 commits up
+to `v0.101 q`), deleted `temp-main` on GitHub, renamed this log. Version
+`v0.101 r`; the build automation now builds this branch.
+
+**Open:** a thread still set to `temp-main` (e.g. `session_013XLu2Ydtcvavzowc3SAFDA`)
+would recreate it on its next push.
