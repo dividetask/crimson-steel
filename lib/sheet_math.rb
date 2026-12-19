@@ -103,7 +103,7 @@ module SheetMath
       next nil unless breakdown
       turns = breakdown[:turns]
       lines = [
-        "#{breakdown[:martial_ranks]} martial × 2 + #{breakdown[:attribute]} " \
+        "#{breakdown[:martial_ranks]} martial × #{Encounter::Config.combat_pool_martial_multiplier} + #{breakdown[:attribute]} " \
         "#{breakdown[:attribute_key].to_s.upcase} = #{breakdown[:before_turns]}",
         "#{breakdown[:before_turns]} ÷ #{turns} #{turns == 1 ? 'turn' : 'turns'} per round = #{breakdown[:budget]} Budget"
       ]

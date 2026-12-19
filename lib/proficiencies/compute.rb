@@ -10,6 +10,7 @@ module Proficiencies
       bonus_penalty = b[:bonus] + b[:penalty]
       modifier = bonus_penalty.zero? ? nil : ['Competency', bonus_penalty]
       out = { dice_cap: b[:dice_cap], competency_modifier: modifier }
+      out[:focus] = b[:focus] if b[:focus].positive?
       skill_mods = skill_modifiers_for(creature, b[:key])
       out[:skill_modifiers] = skill_mods unless skill_mods.empty?
       out
@@ -19,10 +20,11 @@ module Proficiencies
     # source's ranks and attribute, then the translation into dice and bonus.
     # `source_key` differs from `key` when the Substitution Ability's source
     # won. `penalty` (the Non-Proficiency Penalty, or 0) is kept apart from
-    # `bonus`; roll_inputs' Competency Modifier is their sum. It is the worst of
-    # the Competency penalties on the roll, named by `penalty_source`: untrained,
-    # Armor worn without proficiency (Saving Throws too), and `extra_penalty`
-    # ([amount, source] — a weapon wielded without proficiency).
+    # `bonus` (the Prowess bonus plus Skill Focus); roll_inputs' Competency
+    # Modifier is their sum. `penalty` is the worst Focus penalty (untrained,
+    # or `extra_penalty`: [amount, source], a weapon wielded without
+    # proficiency) plus the Circumstance penalty of Armor worn without
+    # proficiency (Saving Throws too), named by `penalty_source`.
     def breakdown(key:, creature:, attribute_override: nil, extra_penalty: nil)
       key = key.to_s
       raise ArgumentError, "bare Set Skill key #{key.inspect}" if key.end_with?('_')
@@ -38,11 +40,26 @@ module Proficiencies
       used = substituted && substituted[:prowess] > direct[:prowess] ? substituted : direct
 
       dice_cap, bonus = DiceResolution.translate_prowess(used[:prowess])
-      penalties = [[armor_penalty(creature), 'Armor without proficiency']]
-      penalties << [Config.non_proficiency_penalty, 'Untrained'] if !used[:trained] && !key.end_with?('_save')
-      penalties << extra_penalty if extra_penalty
-      penalty, source = penalties.select { |amount, _| amount.to_i.negative? }.min_by { |amount, _| amount.to_i }
-      used.merge(key: key, dice_cap: dice_cap, bonus: bonus, penalty: penalty.to_i, penalty_source: source)
+      # Untrained and a weapon without proficiency are Focus penalties: only
+      # the worst counts. Armor without proficiency is Circumstance and adds.
+      focus_penalties = []
+      focus_penalties << [Config.non_proficiency_penalty, 'Untrained'] if !used[:trained] && !key.end_with?('_save')
+      focus_penalties << extra_penalty if extra_penalty
+      worst = focus_penalties.select { |amount, _| amount.to_i.negative? }.min_by { |amount, _| amount.to_i }
+      armor = armor_penalty(creature)
+      parts = [worst, (armor.negative? ? [armor, 'Armor without proficiency'] : nil)].compact
+      penalty = parts.sum { |amount, _| amount.to_i }
+      source  = parts.empty? ? nil : parts.map(&:last).join(' + ')
+      used.merge(key: key, dice_cap: dice_cap, bonus: bonus + skill_focus(creature, key),
+                 prowess_bonus: bonus, focus: skill_focus(creature, key), penalty: penalty, penalty_source: source)
+    end
+
+    # Skill Focus (feats.yaml): +1 Focus for each time it is held for the Skill.
+    def skill_focus(creature, key)
+      return 0 unless defined?(::Feats) && creature.respond_to?(:record)
+      ::Feats.skill_focus(creature, key)
+    rescue StandardError
+      0
     end
 
     def armor_penalty(creature)
@@ -70,7 +87,7 @@ module Proficiencies
       prowess = effective_ranks + attribute_contribution(creature.attribute_value(attribute))
 
       dice_cap, bonus_penalty = DiceResolution.translate_prowess(prowess)
-      bonus_penalty += [effective_ranks.zero? ? Config.non_proficiency_penalty : 0, armor_penalty(creature)].min
+      bonus_penalty += (effective_ranks.zero? ? Config.non_proficiency_penalty : 0) + armor_penalty(creature)
       modifier = bonus_penalty.zero? ? nil : ['Competency', bonus_penalty]
       { dice_cap: dice_cap, competency_modifier: modifier }
     end

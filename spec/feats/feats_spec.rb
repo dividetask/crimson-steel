@@ -74,7 +74,7 @@ RSpec.describe Feats do
       expect(grants).to eq('martial_feat' => 'martial', 'arcana_feat' => 'arcana',
                            'restricted_magic_feat' => 'restricted_magic', 'evocation_feat' => 'evocation',
                            'invocation_feat' => 'invocation', 'druidic_feat' => 'druidic',
-                           'perform_feat' => 'perform_', 'healing_feat' => 'healing')
+                           'perform_feat' => 'perform_', 'healing_feat' => 'healing', 'skill_feat' => 'any')
       per = described_class.config['Skill Ranks Per Feat']
       korth = acc(F.korth.merge(classes: F.normalize_classes(cleric: { level: 6, skills: %w[invocation arcana] })))
       expect(described_class.slots(korth).map { |s| s.values_at(:grant, :count) })
@@ -82,14 +82,14 @@ RSpec.describe Feats do
       expect(korth.ranks_for('invocation')).to be >= per
     end
 
-    it 'offers a Magical Skill the Magical and the Ritual Magic Feats, and Healing the Ritual Magic Feats alone' do
+    it 'offers a Magical Skill the Magical, Ritual Magic and Skill Feats, and Healing the Ritual Magic and Skill Feats' do
       lists = ->(key) { described_class.grant_lists(described_class.grant(key)) }
       %w[arcana_feat restricted_magic_feat evocation_feat invocation_feat druidic_feat perform_feat].each do |key|
-        expect(lists.call(key)).to eq(['Magical Feats', 'Ritual Magic Feats']), key
+        expect(lists.call(key)).to eq(['Magical Feats', 'Ritual Magic Feats', 'Skill Feats']), key
       end
-      expect(lists.call('healing_feat')).to eq(['Ritual Magic Feats'])
+      expect(lists.call('healing_feat')).to eq(['Ritual Magic Feats', 'Skill Feats'])
       expect(described_class.magical_skills).to eq(%w[arcana restricted_magic evocation invocation druidic perform_])
-      expect(described_class.list_label(described_class.grant('arcana_feat'))).to eq('Magical Feats and Ritual Magic Feats')
+      expect(described_class.list_label(described_class.grant('arcana_feat'))).to eq('Magical Feats and Ritual Magic Feats and Skill Feats')
     end
 
     it 'earns each Perform skill its own Slots, bound to that Perform skill alone' do
@@ -122,14 +122,14 @@ RSpec.describe Feats do
       names = described_class.offered('Martial Feats').map { |o| o[:name] }
       expect(names).not_to include('Weapon Focus')
       fighter = F.record(race: 'human', classes: { fighter: 12 })
-      expect(described_class.refused(acc(fighter), 'martial_feat', 'Weapon Focus', 'Axes')).to match(/not on the Martial Feats list/)
+      expect(described_class.refused(acc(fighter), 'martial_feat', 'Weapon Focus', 'Axes')).to match(/not on the Martial Feats and Skill Feats list/)
       expect(described_class.active?(acc(fighter), feat('Weapon Focus', 'martial_feat', 'Axes'))).to be(false)
     end
 
     it 'offers a Healing Slot the Ritual Magic Feats' do
       healer = acc(F.korth.merge(classes: F.normalize_classes(cleric: { level: 6, skills: %w[invocation healing] })))
       slot = described_class.pickable_slots(healer).find { |s| s[:grant] == 'healing_feat' }
-      expect(slot[:feats].map { |f| f[:name] }).to eq(['Spend Thrift', 'Memorized Rituals'])
+      expect(slot[:feats].map { |f| f[:name] }).to eq(['Spend Thrift', 'Memorized Rituals', 'Skill Focus', "Fortune's Favor", 'Methodical', 'Multidisciplinary'])
     end
 
     it 'binds a Class Slot to the Skill of the Class that gives it' do
@@ -347,7 +347,7 @@ RSpec.describe Feats do
     it 'asks for one Slot at a time, named by its kind, then the Feat\'s Choice' do
       rec = F.vex
       feats = walk(rec)
-      expect(feats[:question]).to include(title: 'Elven Feat · 2 Feats left', kind: 'one')
+      expect(feats[:question]).to include(title: 'Elven Feat · 7 Feats left', kind: 'one')
       expect(feats[:summary]).to eq(['Elven Feat'])
       expect(feats[:question][:options].map { |o| o[:value] }).to include('Elven Study', 'Envoy')
       expect(feats[:question][:options].first).to include(:detail, group: 'Elf Feats')

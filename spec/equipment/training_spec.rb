@@ -76,10 +76,11 @@ RSpec.describe EquipmentTraining do
       expect(b).to include(penalty: -2, penalty_source: 'Armor without proficiency')
     end
 
-    it 'does not add to the penalty of an untrained Skill: the worst Competency penalty counts' do
+    it 'adds to the Focus penalty of an untrained Skill: Armor is Circumstance' do
       armored = wear(wizard, 'Chain mail')
       b = Proficiencies::Compute.breakdown(key: 'stealth', creature: armored)
-      expect(b[:penalty]).to eq([Proficiencies::Config.non_proficiency_penalty, -2].min)
+      expect(b[:penalty]).to eq(Proficiencies::Config.non_proficiency_penalty - 2)
+      expect(b[:penalty_source]).to eq('Untrained + Armor without proficiency')
     end
   end
 
@@ -102,6 +103,14 @@ RSpec.describe EquipmentTraining do
       expect(described_class.weapon_penalty(wizard(held('Weapon Training', 'Light Blades')), 'Long sword')).to eq(0)
       expect(described_class.weapon_penalty(wizard(held('Weapon Training', 'Light Blades')), 'Great axe')).to eq(-2)
       expect(described_class.weapon_penalty(wizard(held('Weapon Training', 'Whip')), 'Whip')).to eq(0)
+    end
+
+    it 'counts the Race: every Elf is proficient with the Longbow and the Rapier (author, 2026-12-18)' do
+      elf = ->(race) { acc(FT.record(id: 9305, race: race, classes: { wizard: { level: 6, skills: %w[arcana] } })) }
+      expect(described_class.weapon_penalty(elf.('high_elf'), 'Longbow')).to eq(0)
+      expect(described_class.weapon_penalty(elf.('high_elf'), 'Rapier')).to eq(0)
+      expect(described_class.weapon_penalty(elf.('high_elf'), 'Long sword')).to eq(-2)
+      expect(described_class.weapon_penalty(elf.('human'), 'Longbow')).to eq(-2)
     end
   end
 

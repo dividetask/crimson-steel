@@ -24,7 +24,7 @@ module Feats
   end
 
   def reset!
-    @config = @catalog = @lists_file = nil
+    @config = @catalog = @lists_file = @kept_lists = nil
   end
 
   def feat(name)  = catalog[name.to_s]
@@ -39,7 +39,25 @@ module Feats
 
   # The Feats a Feat List offers: [{ name:, choice: }], `choice` set where the
   # list fixes it (Spell Focus: enchantment).
-  def offered(list_name)
+  def offered(list_name) = live(kept_offered(list_name)).map(&:dup)
+
+  # A list as the Feat files give it, before its pending Feats are left out
+  # (`live`): worked out once and kept until the files are loaded again
+  # (docs/project/server_performance.md → Rules files). The kept lists are
+  # frozen: what leaves this module is a copy.
+  def kept_offered(list_name)
+    key = list_name.to_s
+    return read_offered(key) unless lists.key?(key)
+    kept_lists[[:list, key]] ||= read_offered(key)
+  end
+
+  def kept_lists
+    kept = @kept_lists
+    return kept[:lists] if kept && kept[:file].equal?(lists_file) && kept[:catalog].equal?(catalog)
+    (@kept_lists = { file: lists_file, catalog: catalog, lists: {} })[:lists]
+  end
+
+  def read_offered(list_name)
     list = lists[list_name.to_s] || {}
     out = Array(list['feats']).map do |f|
       f.is_a?(Hash) ? { name: f['feat'].to_s, choice: f['choice']&.to_s } : { name: f.to_s, choice: nil }
@@ -53,18 +71,25 @@ module Feats
       end
     end
     catalog.each { |name, e| out << { name: name, choice: nil } unless e['skill'] } if list['any_generic']
-    out.uniq.reject { |o| pending?(o[:name]) }
+    out.uniq.each(&:freeze).freeze
   end
+
+  def live(list) = list.reject { |o| pending?(o[:name]) }
 
   # A Grant may name several lists (a Magical Skill: Magical Feats and Ritual
   # Magic Feats); its Slots choose from all of them.
   def grant_lists(grant_entry) = Array(grant_entry['list']).map(&:to_s)
-  def grant_offered(grant_entry) = grant_lists(grant_entry).flat_map { |l| offered(l) }.uniq
+  def grant_offered(grant_entry) = live(kept_grant_offered(grant_entry)).map(&:dup)
+
+  def kept_grant_offered(grant_entry)
+    names = grant_lists(grant_entry)
+    kept_lists[[:grant, names]] ||= names.flat_map { |l| kept_offered(l) }.uniq.freeze
+  end
 
   # The Grant's lists in words, leaving out one that has no Feat yet.
   def list_label(grant_entry)
     names = grant_lists(grant_entry)
-    live  = names.reject { |l| offered(l).empty? }
+    live  = names.select { |l| kept_offered(l).any? { |o| !pending?(o[:name]) } }
     (live.empty? ? names : live).join(' and ')
   end
 
@@ -150,10 +175,19 @@ module Feats
   # The Creature's Skills a Skill Grant counts ranks in. A Set Skill
   # (`perform_`) is a category: each instance the Creature has trained is a
   # Skill of its own, earning its own Slots.
+  # `any` is every trained Skill no other Skill Grant counts (the Skill Feats).
   def skill_instances(accessor, key)
     key = key.to_s
+    return other_skills(accessor) if key == ANY_SKILL
     return [key] unless key.end_with?('_')
     accessor.trained_skills.select { |s| s.start_with?(key) }.sort
+  end
+
+  ANY_SKILL = 'any'
+
+  def other_skills(accessor)
+    own = grants.values.select { |g| g['source'].to_s == 'skill' && g['skill'].to_s != ANY_SKILL }.map { |g| g['skill'].to_s }
+    accessor.trained_skills.reject { |s| own.any? { |o| s == o || (o.end_with?('_') && s.start_with?(o)) } }.sort
   end
 
   # The Skill a Slot's Feat is saved with: nil when the Grant alone says it.
@@ -169,10 +203,21 @@ module Feats
     accessor.trained_skills.select { |s| s.start_with?(key) }.max_by { |s| [accessor.ranks_for(s), s] }
   end
 
+  # Total Competency in a Skill: Prowess + Training + Focus bonuses, no
+  # penalties (feats_design.md → Prerequisites, Skill bonus).
   def skill_competency(accessor, name)
     skill = trained_skill(accessor, name) or return 0
-    mod = Proficiencies::Compute.roll_inputs(key: skill, creature: accessor)[:competency_modifier]
-    mod ? mod[1].to_i : 0
+    Proficiencies::Compute.breakdown(key: skill, creature: accessor)[:bonus].to_i + training_bonus(accessor, skill)
+  rescue StandardError
+    0
+  end
+
+  # The highest Training bonus the Creature's Abilities give to checks with the Skill.
+  def training_bonus(accessor, skill)
+    accessor.aggregated_modifiers(target: 'skill').filter_map do |m|
+      next unless m[:type] == 'Training' && m[:amount].positive?
+      m[:amount] if m[:descriptors].empty? || m[:descriptors].include?(skill.to_s)
+    end.max.to_i
   rescue StandardError
     0
   end
@@ -360,8 +405,10 @@ module Feats
   # Prerequisites met, not held already for its Skill unless Repeatable.
   def selectable(accessor, grant_key, skill = nil)
     g = grant(grant_key.to_s.split('@').first) or return []
+    slot = nil # boxed, and looked up once: every Feat on the list is taken from the same Slot
     grant_offered(g).select do |o|
-      refused(accessor, grant_key, o[:name], o[:choice], skill: skill, check_choice: !o[:choice].nil?).nil?
+      slot ||= [open_slot(accessor, grant_key, skill)] if feat(o[:name])
+      refused(accessor, grant_key, o[:name], o[:choice], skill: skill, check_choice: !o[:choice].nil?, slot: slot).nil?
     end
   end
 
@@ -376,14 +423,15 @@ module Feats
 
   # Why the Creature cannot take the Feat from a Slot of the Grant, or nil.
   # `grant_key` is a Grant or a Slot row's key; `skill` picks the row of a
-  # Class Grant several of the Creature's Classes give.
-  def refused(accessor, grant_key, name, choice = nil, skill: nil, check_choice: true)
+  # Class Grant several of the Creature's Classes give. `slot` is the open
+  # Slot in a one-element Array, when the caller has looked it up already.
+  def refused(accessor, grant_key, name, choice = nil, skill: nil, check_choice: true, slot: nil)
     g = grant(grant_key.to_s.split('@').first) or return "#{grant_key} is not a Feat Grant."
     entry = feat(name) or return "#{name} is not a Feat."
-    slot = open_slot(accessor, grant_key, skill)
+    slot = slot ? slot.first : open_slot(accessor, grant_key, skill)
     return "#{accessor.name} has no open Feat Slot from #{label(grant_key.to_s.split('@').first)}." unless slot
 
-    on_list = grant_offered(g).select { |o| o[:name] == name.to_s }
+    on_list = kept_grant_offered(g).select { |o| o[:name] == name.to_s && !pending?(o[:name]) }
     return "#{name} is not on the #{list_label(g)} list." if on_list.empty?
     fixed = on_list.map { |o| o[:choice] }
     if check_choice && !fixed.include?(nil) && fixed.none? { |c| same_choice?(c, choice) }
@@ -403,7 +451,7 @@ module Feats
 
     min = entry['minimum_skill_bonus']
     if min && slot[:skill] && skill_competency(accessor, slot[:skill]) < min.to_i
-      return "#{name} requires a +#{min} Competency bonus in #{skill_label(slot[:skill])}."
+      return "#{name} requires a +#{min} total Competency bonus in #{skill_label(slot[:skill])}."
     end
     need = unmet(accessor, name, check_choice ? choice : nil)
     need ? "#{name} requires #{need}." : nil

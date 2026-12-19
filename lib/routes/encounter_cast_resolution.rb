@@ -201,9 +201,10 @@ helpers do
     if spell['cast_competency'].nil? && caster['id']
       ccomb = (encounter_state.combatant(caster['id'].to_i) rescue nil)
       cacc  = ccomb && (Creatures.lookup(ccomb[:creature_id]) rescue nil)
-      comp  = cacc ? roll_inputs_for(cacc, spell['cast_skill'])[:competency_modifier] : nil
+      cri   = cacc ? roll_inputs_for(cacc, spell['cast_skill']) : {}
+      comp  = cri[:competency_modifier]
       spell['cast_competency'] = (comp ? comp[1].to_i : 0) +
-                                 spell_feat_competency(cacc, spell['cast_skill'], spell_variant_definition(spell['name'], spell['tier']))
+                                 Feats.focus_over(spell_feat_competency(cacc, spell['cast_skill'], spell_variant_definition(spell['name'], spell['tier'])), cri[:focus])
       spell['cast_competency'] += cast_skill_modifier_total(caster, spell['cast_skill']) if spell['damage_bonus'].to_s == 'skill_total'
     end
   end
@@ -566,14 +567,29 @@ helpers do
   end
 
   # A turn ended before it was started is started first (Encounter::State#advance_turn).
-  def end_turn!
+  # +kept+: the fight before this End Turn did anything, when the caller
+  # took it earlier (encounter_design.md → Back A Turn).
+  def end_turn!(kept = TurnUndo.open!)
     id = encounter_state.acting_combatant_id
     unstarted = id && !encounter_state.turn_started?(id)
     roll_due_saves_of!(id) if unstarted
     new_id = encounter_state.advance_turn
     begin_turn_side_effects!(id) if unstarted
+    # Part of the End Turn, so Back a Turn still takes it back whole.
+    auto_start_turn!
     Conditions.store.persist!
+    TurnUndo.close!(kept)
     new_id
+  end
+
+  # A turn with no Affliction save due starts by itself: Start Turn is only
+  # for a turn whose saves are rolled first (author, 2026-12-18).
+  def auto_start_turn!
+    es = encounter_state
+    return false unless es.combat_active?
+    c = es.combatant(es.acting_combatant_id) or return false
+    return false if es.turn_started?(c[:id]) || start_of_turn_saves(c).any?
+    start_turn!
   end
 
   def grant_defend_reaction!(payload)

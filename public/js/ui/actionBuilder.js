@@ -47,7 +47,14 @@ export class ActionBuilder {
       let c; try { c = JSON.parse(g.dataset.config); } catch (e) { return; }
       if (c.condition_reroll) RollRows.syncRerollRow(g, c);
     });
-    // The server rendered the first step active; nothing to do until a pick.
+    // The server rendered the first step active; nothing to do until a pick —
+    // unless that step is forced (a single `auto` option, e.g. a Spiritual
+    // Weapon already aimed at its target): apply it and go on, as for any
+    // later step, so the strike opens on its dice against that target.
+    const first = root._cb.steps[0];
+    const firstOpts = first && Array.isArray(first.options)
+      ? first.options.filter((o) => !o.header_only && o.kind !== 'info') : [];
+    if (firstOpts.length === 1 && firstOpts[0].auto) ActionBuilder._activateFrom(root, 0);
   }
 
   static _bind(root) {
@@ -630,6 +637,8 @@ export class ActionBuilder {
     // Bonus Types on this Roll that Check Resolution must NOT propagate to the
     // other side (e.g. a Dodge's Competency). Empty by default.
     (patch.set_no_propagate || []).forEach((p) => ActionBuilder._mutate(root, p.id, (c) => { c.no_propagate = p.types || []; }));
+    // Who keeps a Starting Value (check_resolution_design.md → Primary rollers).
+    (patch.set_primary || []).forEach((p) => ActionBuilder._mutate(root, p.id, (c) => { c.primary = !!p.primary; }));
     (patch.set_reroll || []).forEach((p) => ActionBuilder._mutate(root, p.id, (c) => { c.reroll = p.clear ? null : { sign: p.sign, count: p.count, max: !!p.max }; }));
     (patch.set_nudge || []).forEach((p) => ActionBuilder._mutate(root, p.id, (c) => { c.nudge = p.clear ? null : { sign: p.sign, count: p.count, max: !!p.max }; }));
     // A Condition's reroll on an attack roll (blind; the target's concealment
@@ -671,7 +680,7 @@ export class ActionBuilder {
       let c; try { c = JSON.parse(g.dataset.config); } catch (e) { return null; }
       return { _g: g, side: g.dataset.side, baseTn: c.base_tn, extraDice: !!c.extra_dice,
                bonusPenaltyList: c.bonus_penalty_list || [], noPropagate: c.no_propagate || [],
-               startingContribution: 0 };
+               startingContribution: 0, ...(typeof c.primary === 'boolean' ? { primary: c.primary } : {}) };
     };
     const supporting = groups.filter((g) => g.dataset.side === 'supporting').map(rollFor);
     const opposing   = groups.filter((g) => g.dataset.side === 'opposing').map(rollFor);

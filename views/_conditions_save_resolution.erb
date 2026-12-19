@@ -92,7 +92,7 @@
   creature_tier   = c[:tier].to_i
   bonus_penalty_list = Array(s[:save_modifiers]).map { |m| m.is_a?(Array) ? m : [m[:type] || m['type'], m[:amount] || m['amount']] }
   bonus_penalty_list << ['Inherent', creature_tier] if creature_tier.positive?
-  bonus_penalty_list << ['Competency', -potency_penalty] if potency_penalty.positive?
+  bonus_penalty_list << ['Focus', -potency_penalty] if potency_penalty.positive?
   bonus_penalty_list << ['Inherent', -inflicter_tier]
   tn_calc = DiceResolution.compute_target_number(bonus_penalty_list)
 

@@ -2,6 +2,7 @@ require_relative 'doc_markdown'
 require_relative 'config_tables'
 require_relative 'catalog_tables'
 require_relative 'rule_charts'
+require_relative 'file_memo'
 
 # The Common Rules: one page per concept folder under docs/common/.
 #
@@ -74,14 +75,40 @@ module CommonDocs
 
   # ---- discovery -------------------------------------------------------
 
-  # Every concept folder, alphabetical by key. Rebuilt per call so a doc
-  # edit shows up on reload without restarting the server.
+  # What has been worked out from the files under docs/common/: a new, empty
+  # one whenever a file there changes, appears or goes (looked at once a
+  # second at most), so a doc edit still shows without restarting the server
+  # (docs/project/server_performance.md → Rules files).
+  def memo
+    FileMemo.fetch(:common_docs, glob: File.join(ROOT, '**', '*')) { {} }
+  end
+
+  # The block's answer, kept in `memo`. +path+ is the file it is read from:
+  # one outside docs/common/ is not watched, so it is read every time.
+  def kept(key, path)
+    return yield unless path.to_s.start_with?("#{ROOT}/")
+    (memo[key] ||= [deep_freeze(yield)]).first # boxed: nil is an answer too
+  end
+
+  def deep_freeze(value)
+    case value
+    when Hash  then value.each { |k, v| deep_freeze(k); deep_freeze(v) }
+    when Array then value.each { |v| deep_freeze(v) }
+    end
+    value.freeze
+  end
+
+  # Every concept folder, alphabetical by key.
   def concepts
+    (memo[:concepts] ||= read_concepts).map(&:dup)
+  end
+
+  def read_concepts
     Dir.children(ROOT)
        .select { |name| File.directory?(File.join(ROOT, name)) }
        .reject { |name| NON_CONCEPT_DIRS.include?(name) }
        .sort
-       .map    { |name| build_concept(name) }
+       .map    { |name| build_concept(name).each(&:freeze) }
   end
 
   def build_concept(name)
@@ -238,7 +265,11 @@ module CommonDocs
   # Config values visible to {{Key}} in this concept's docs: the concept's
   # own config wins, every other concept's config is the fallback.
   def substitution_values(concept)
-    derived(global.merge(ConfigTables.values_for(concept.config_path)))
+    derived(global.merge(config_values(concept.config_path)))
+  end
+
+  def config_values(path)
+    kept([:config_values, path], path) { ConfigTables.values_for(path) }
   end
 
   # Values worked out from two config keys, so prose can name them
@@ -250,9 +281,10 @@ module CommonDocs
   end
 
   def global
-    concepts.each_with_object({}) do |concept, acc|
-      acc.merge!(ConfigTables.values_for(concept.config_path)) { |_k, old, _new| old }
-    end
+    paths = concepts.map(&:config_path)
+    memo[[:global, paths]] ||= paths.each_with_object({}) do |path, acc|
+      acc.merge!(config_values(path)) { |_k, old, _new| old }
+    end.freeze
   end
 
   # What a path resolves to when it names nothing.
@@ -386,6 +418,18 @@ module CommonDocs
   def render_design(concept, audience:)
     return nil unless concept.design?
 
+    kept_page(concept, [:design, audience]) { build_design(concept, audience) }
+  end
+
+  # A rendered page of the concept, kept like everything else worked out from
+  # docs/common/ (`kept`). The caller gets a String of its own.
+  def kept_page(concept, part, &build)
+    paths = [concept.dir, concept.design_path, concept.config_path, concept.tests_path]
+    return build.call unless paths.all? { |path| path.to_s.start_with?("#{ROOT}/") }
+    kept([part, concept.to_a], concept.dir, &build).dup
+  end
+
+  def build_design(concept, audience)
     md     = strip_directives(File.read(concept.design_path, encoding: 'UTF-8'))
     values = substitution_values(concept)
     blocks = blocks_for(parse_blocks(md), audience)
@@ -419,7 +463,9 @@ module CommonDocs
   # Tests are implementer material and never reach a player page.
   def render_tests(concept)
     return '' unless concept.tests?
-    DocMarkdown.render(strip_directives(File.read(concept.tests_path, encoding: 'UTF-8')))
+    kept_page(concept, :tests) do
+      DocMarkdown.render(strip_directives(File.read(concept.tests_path, encoding: 'UTF-8')))
+    end
   end
 
   def humanize(name)

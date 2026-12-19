@@ -141,6 +141,13 @@ helpers do
     spec['kind'].to_s == 'heavy' ? dice_cap.to_i : Encounter::Config.main_action_minimum
   end
 
+  # Free attacks a player has asked for and the DM has not resolved yet: they
+  # are spoken for, so the next strike is offered as what it will be when it
+  # is made (a Main Action once none is left).
+  def free_attacks_asked(combatant_id, spell_name)
+    action_flows.active.count { |f| f.actor_id == combatant_id && f.strike_spell == spell_name.to_s && f.category == 'free' }
+  end
+
   # " · 1 free" (or " · free" when unlimited) for a label, or "".
   def free_uses_note(combatant_id, spell_name, kind)
     left = free_uses_left(combatant_id, spell_name, kind)
@@ -149,13 +156,12 @@ helpers do
   end
 
   # The attacker's equipped weapons (plus natural attacks and Unarmed), each
-  # with its Martial Dice Cap and Competency — Dexterity drives a ranged
-  # weapon's Martial, Strength a melee one. Shared by the DM's Attack builder
+  # with its Martial Dice Cap and Competency (Dexterity). Shared by the DM's Attack builder
   # and the Android app's turn options (lib/routes/api.rb).
   # Roll inputs with their Competency raised by a Feat's (Feat Competency).
   def feat_competency_inputs(inputs, bonus)
     return inputs if bonus.to_i.zero?
-    inputs.merge(competency_modifier: Feats.raise_competency(inputs[:competency_modifier], bonus))
+    inputs.merge(competency_modifier: Feats.raise_competency(inputs[:competency_modifier], bonus, inputs[:focus]))
   end
 
   def attack_weapons(attacker, acc = (Creatures.lookup(attacker[:creature_id]) rescue nil))
@@ -165,15 +171,15 @@ helpers do
       ri = weapon_roll_inputs(acc, w)
       w.merge(dice_cap: ri[:dice_cap].to_i, guidance: w[:enhancement].to_i,
               competency: Feats.raise_competency(ri[:competency_modifier],
-                                                 Feats.competency(acc, 'weapon_attack', weapon_groups: w[:groups])))
+                                                 Feats.competency(acc, 'weapon_attack', weapon_groups: w[:groups]), ri[:focus]))
     end
   end
 
-  # Martial with this weapon: Dexterity drives a ranged weapon, Strength a
-  # melee one, and one wielded without proficiency takes its penalty.
+  # Martial with this weapon: Dexterity, as for every Martial Roll (author,
+  # 2026-12-18); one wielded without proficiency takes its penalty.
   def weapon_roll_inputs(acc, w)
     penalty = acc ? EquipmentTraining.weapon_penalty(acc, w[:item_type]) : 0
-    roll_inputs_for(acc, 'martial', attribute_override: (w[:ranged] ? :dex : :str),
+    roll_inputs_for(acc, 'martial', attribute_override: :dex,
                                     extra_penalty: penalty.zero? ? nil : [penalty, 'Weapon without proficiency'])
   end
 
@@ -212,7 +218,7 @@ helpers do
 
   # Bonus Types that never cross from the enchantment-dice Roll to the
   # defender: the attacker's own Roll already carries the same list.
-  ENCHANT_NO_CROSS = %w[Competency Guidance Inherent Ascendancy Circumstance Morale Racial Luck].freeze
+  ENCHANT_NO_CROSS = %w[Competency Prowess Training Focus Guidance Inherent Ascendancy Circumstance Morale Racial Luck].freeze
 
   # The weapon's +X extra dice against this target, rolled with the attack
   # at the attacker's TN (equipment_design.md → Enhancement and Enchantment):
@@ -245,7 +251,8 @@ helpers do
     a.merge(b) { |_k, x, y| Array(x) + Array(y) }
   end
 
-  def attack_builder_blob(attacker, active_spells: false, strike_spell: nil)
+  # +free_asked+: free attacks already asked for (a new request's builder).
+  def attack_builder_blob(attacker, active_spells: false, strike_spell: nil, free_asked: 0)
     acc      = Creatures.lookup(attacker[:creature_id]) rescue nil
     die      = DiceResolution.config.die_size
     base_tn  = DiceResolution.config.base_target_number
@@ -302,7 +309,7 @@ helpers do
         # casting Skill's Dice Cap.
         strike_skill = sw[:cast_skill].to_s
         strike_in    = strike_skill.empty? ? {} : roll_inputs_for(acc, strike_skill)
-        free = free_uses_left(attacker[:id], sw[:spell_name], :attack).positive? ?
+        free = (free_uses_left(attacker[:id], sw[:spell_name], :attack) - free_asked).positive? ?
                  free_use_dice(sw[:spell_name], :attack, strike_in[:dice_cap]) : 0
         weapons << { item_type: 'spiritual_weapon', display_name: sw[:spell_name].to_s, ranged: false,
                      speed: 0, damage_types: ['force'], threshold: 0, bleed: 0, base_damage: 0,
@@ -329,7 +336,7 @@ helpers do
         category: (creature_is_pc?(c[:creature_id]) ? 'pc' : (((tacc&.group rescue nil) == 'npc') ? 'npc' : 'enemy')),
         tier: (tacc&.tier rescue 0) || 0,
         pool: (encounter_state.combat_pool_remaining(c[:id]) rescue 0) || 0,
-        martial: (tmartial = roll_inputs_for(tacc, 'martial', attribute_override: :str)),
+        martial: (tmartial = roll_inputs_for(tacc, 'martial', attribute_override: :dex)),
         block:   feat_competency_inputs(tmartial, Feats.competency(tacc, 'block')),
         dodge:   roll_inputs_for(tacc, Feats.dodge_proficiency(tacc), attribute_override: :dex),
         parry_weapons: equipped_melee_weapons(c[:creature_id]),
@@ -517,7 +524,7 @@ helpers do
           # applies only to the No-defense option (atk_none_bpl above).
           atk_branch_bpl = comp + atk_tier_def + against + Encounter::Attack.attacker_bonuses(
             flatfooted: false, unaware: false, helpless: t[:helpless])
-          def_no_prop = b[:key] == 'dodge' ? ['Competency'] : []
+          def_no_prop = b[:key] == 'dodge' ? %w[Competency Prowess Training Focus] : []
           mk = lambda do |dice, label, disabled|
             { value: "#{b[:key]}|#{dice}", group: b[:group], label: label,
               summary: "#{b[:name]} — #{dice} dice", disabled: disabled,
@@ -760,15 +767,49 @@ helpers do
     # applies to both the attack Roll and the damage. It is kept apart from
     # the base damage because a typed weapon converts it to its enchantment's
     # damage (equipment_design.md → Enhancement and Enchantment).
-    mcomp = acc ? weapon_roll_inputs(acc, w)[:competency_modifier] : nil
-    focus = acc ? Feats.competency(acc, 'weapon_damage', weapon_groups: w[:groups]) : 0
+    wri   = acc ? weapon_roll_inputs(acc, w) : {}
+    mcomp = wri[:competency_modifier]
+    focus = acc ? Feats.focus_over(Feats.competency(acc, 'weapon_damage', weapon_groups: w[:groups]), wri[:focus]) : 0
+    focus += sneak_attack_raise(acc, payload)
     payload['weapon'] = { 'damage_types' => w[:damage_types], 'threshold' => w[:threshold],
                           'bleed' => w[:bleed], 'affliction' => w[:affliction],
                           'affliction_potency' => w[:affliction_potency],
                           'base_damage' => evaluate_weapon_damage(w[:damage_formula], acc) + power,
                           'base_label' => damage_formula_label(w[:damage_formula]),
                           'bonus_damage' => (mcomp ? mcomp[1].to_i : 0) + focus + w[:enhancement].to_i,
+                          # Named on the DM's damage card: a Feat's or Sneak Attack's raise is Competency too.
+                          'bonus_parts' => { 'competency' => (mcomp ? mcomp[1].to_i : 0) + focus, 'guidance' => w[:enhancement].to_i },
                           'enchantment' => w[:enchantment] }
+  end
+
+  # Sneak Attack (talents.yaml): a Training Bonus to weapon damage against a
+  # flat-footed target — one that declares no defense and has no Uncanny Dodge.
+  # Training stacks with the Martial Prowess and Focus bonuses. The 30-foot
+  # limit is the DM's call.
+  def sneak_attack_raise(acc, payload)
+    sneak = sneak_attack_bonus(acc)
+    sneak.positive? && flatfooted_target?(payload) ? sneak : 0
+  rescue StandardError
+    0
+  end
+
+  def sneak_attack_bonus(acc)
+    g = acc && acc.granted_abilities.find { |x| x[:name].to_s == 'sneak_attack' } or return 0
+    cls   = g[:source].to_s[/\Aclass:(.+)\z/, 1]
+    level = cls ? acc.level_for_class(cls) : acc.total_level
+    formula = (Abilities.catalog.ability('Sneak Attack') || {}).dig('trigger', 'effect', 'damage') || '1'
+    Abilities::Formula.evaluate(formula.to_s, 'level' => level).to_i
+  rescue StandardError
+    0
+  end
+
+  def flatfooted_target?(payload)
+    choice = (payload['defense'] || {})['choice'].to_s
+    return false unless choice.empty? || choice == 'none'
+    target = encounter_state.combatant(payload['target_id'].to_i) or return false
+    !flatfooted_immune?(Creatures.lookup(target[:creature_id]))
+  rescue StandardError
+    false
   end
 
   # "Strength" for a formula such as "str / 4": the DM tablet's damage card
@@ -787,11 +828,12 @@ helpers do
     [held, held * per]
   end
 
-  # Base damage for a Spiritual Weapon strike: a +N one-handed weapon (N = the
-  # Spell's Tier) using the casting stat instead of Strength — the One Handed
-  # formula on the casting stat, + N Guidance, + the casting Skill's Competency
-  # (which, like a weapon's Martial Competency, rides both roll and damage).
-  # Net Successes are added by resolve_attack_payload. 0 when the entry is gone.
+  # Base damage for a Spiritual Weapon strike: the default Spell damage
+  # (Encounter::Cast.default_spell_damage) — Quarter Mod of the casting stat,
+  # or Half Mod where the version declares `damage_mod: half` (Tier 2 and up),
+  # + the Spell's Tier + the casting Skill's Competency, which rides both roll
+  # and damage. Net Successes are added by resolve_attack_payload. 0 when the
+  # entry is gone.
   def spiritual_weapon_base_damage(combatant_id:, spell_name:)
     combatant = encounter_state.combatant(combatant_id) or return 0
     entry = Array(combatant[:concentration]).find do |e|
@@ -803,10 +845,9 @@ helpers do
     attr  = (Proficiencies.attribute_for(skill) || :cha)
     cstat = (acc&.attribute_value(attr) rescue 0).to_i
     comp  = skill.empty? ? nil : roll_inputs_for(acc, skill)[:competency_modifier]
-    one_handed = (Equipment.catalog.weapon_categories['One Handed'] rescue nil)
-    formula    = (one_handed && one_handed['base_damage']) || 'str / 4 - 2'
-    weapon_dmg = [(Abilities::Formula.evaluate(formula.to_s, 'str' => cstat).floor rescue 0), 0].max
-    weapon_dmg + entry[:spell_tier].to_i + (comp ? comp[1].to_i : 0)
+    variant = (spell_variant_definition(spell_name, entry[:spell_tier]) rescue nil) || {}
+    Encounter::Cast.default_spell_damage(casting_stat: cstat, tier: entry[:spell_tier], successes: 0,
+                                         competency: comp ? comp[1].to_i : 0, damage_mod: variant['damage_mod'])
   end
 
   POST_ROLL_REACTIONS = {

@@ -321,6 +321,13 @@ RSpec.describe 'Android app JSON API', type: :request do
       expect(last_response.content_type).to include('audio/mpeg')
     end
 
+    it 'shows an action ending an Ability with the Ability\'s icon, greyed' do
+      app = Sinatra::Application.new!
+      allow(SpellIcons).to receive(:web_path) { |n, *| n == 'Rage' ? '/spell_images/rage.png' : nil }
+      expect(app.send(:api_ability_icon, 'Rage')).to eq(icon: '/spell_images/rage.png')
+      expect(app.send(:api_ability_icon, 'End Rage')).to eq(icon: '/spell_images/rage.png', icon_ended: true)
+    end
+
     it 'says how many creatures act before the player' do
       mine = start_combat_on_my_turn!
       expect(api_get('/api/initiative')['me']['creatures_before']).to eq(0)
@@ -448,7 +455,7 @@ RSpec.describe 'Android app JSON API', type: :request do
       end
     end
 
-    it 'gives an item only once the DM approves it (out of combat)' do
+    it 'gives an item at once, with no approval (out of combat)' do
       api_get('/api/initiative')
       GIVE_REQUESTS.clear
       owner = "creature:#{pc[:id]}"
@@ -457,16 +464,8 @@ RSpec.describe 'Android app JSON API', type: :request do
       skip 'the Character carries nothing' unless ref
       type = stacks[ref].item_type
       other = Encounter.state.combatants.find { |c| c[:creature_id].to_s != pc[:id].to_s }
-      api_post('/api/downtime/give', ref: ref, combatant_id: other[:id], quantity: 1)
-      expect(last_response.status).to eq(200)
-      expect(GIVE_REQUESTS.size).to eq(1)
       before = Equipment.instance.get_inventory("creature:#{other[:creature_id]}").select { |st| st.item_type == type }.sum { |st| st.quantity.to_i }
-
-      tablet = 'abcdef0123456789'
-      DeviceRegistry.instance.create(tablet)
-      DeviceRegistry.instance.assign_dm(tablet)
-      dm_env = { 'REMOTE_ADDR' => '192.168.1.60', 'HTTP_COOKIE' => "crimson_device_id=#{tablet}", 'CONTENT_TYPE' => 'application/json' }
-      post "/api/dm/gives/#{GIVE_REQUESTS.first['id']}/approve", '{}', dm_env
+      api_post('/api/downtime/give', ref: ref, combatant_id: other[:id], quantity: 1)
       expect(last_response.status).to eq(200)
       after = Equipment.instance.get_inventory("creature:#{other[:creature_id]}").select { |st| st.item_type == type }.sum { |st| st.quantity.to_i }
       expect(after).to eq(before + 1)
@@ -498,18 +497,13 @@ RSpec.describe 'Android app JSON API', type: :request do
   describe 'turn requests' do
     before { assign_device! }
 
-    it 'records a request without spending anything, and lets the player withdraw it' do
+    it 'applies a Move at once, with no approval, spending its cost' do
       mine = start_combat_on_my_turn!
       pool_before = Encounter.state.combat_pool_remaining(mine[:id])
       j = api_post('/api/turn/requests', key: 'move')
       expect(last_response.status).to eq(200)
-      expect(j['requests'].length).to eq(1)
-      expect(j['requests'].first).to include('label' => 'Move', 'dice' => nil, 'pool_cost' => Encounter::Config.move_cost)
-      expect(Encounter.state.combat_pool_remaining(mine[:id])).to eq(pool_before)
-
-      id = j['requests'].first['id']
-      j = api_post("/api/turn/requests/#{id}/delete")
       expect(j['requests']).to eq([])
+      expect(Encounter.state.combat_pool_remaining(mine[:id])).to eq(pool_before - Encounter::Config.move_cost)
     end
 
     it 'rejects a dice count outside the choices' do
@@ -531,34 +525,6 @@ RSpec.describe 'Android app JSON API', type: :request do
       key = PlayerRequests.turn_key(Encounter.state, mine[:id])
       expect(PlayerRequests.instance.for_turn(mine[:id], key)).to eq([])
     end
-
-    it "shows the acting player's requests on the DM's turn panel" do
-      mine = start_combat_on_my_turn!
-      api_post('/api/turn/requests', key: 'move')
-      header 'Host', 'localhost'
-      get '/encounter', {}, 'REMOTE_ADDR' => '127.0.0.1'
-      expect(last_response.body).to include('Player requests')
-      expect(last_response.body).to include('Move')
-      expect(mine).not_to be_nil
-    end
-  end
-
-  describe 'POST /encounter/player_requests/:id/dismiss' do
-    before { assign_device! }
-
-    it 'lets the DM dismiss a request but not a player' do
-      start_combat_on_my_turn!
-      id = api_post('/api/turn/requests', key: 'move')['requests'].first['id']
-
-      post "/encounter/player_requests/#{id}/dismiss", {}, player_env
-      expect(last_response.status).to eq(403)
-
-      header 'Host', 'localhost'
-      post "/encounter/player_requests/#{id}/dismiss", {}, 'REMOTE_ADDR' => '127.0.0.1'
-      expect(last_response.status).to eq(302)
-      header 'Host', '192.168.1.10:4567'
-      expect(api_get('/api/initiative')['requests']).to eq([])
-    end
   end
 
   describe 'player-driven attack flow' do
@@ -576,8 +542,9 @@ RSpec.describe 'Android app JSON API', type: :request do
       with_session(:other) do
         header 'Host', '192.168.1.10:4567'
         get '/api/hello', {}, 'REMOTE_ADDR' => '192.168.1.51'
-        device = last_response.headers['set-cookie'].to_s[/crimson_device_id=([^;]+)/, 1]
-        DeviceRegistry.instance.assign_character(device, other_pc[:id])
+        # Issued on the first request only.
+        @other_device ||= last_response.headers['set-cookie'].to_s[/crimson_device_id=([^;]+)/, 1]
+        DeviceRegistry.instance.assign_character(@other_device, other_pc[:id])
         yield
       end
     end
@@ -594,8 +561,34 @@ RSpec.describe 'Android app JSON API', type: :request do
 
     before { assign_device! }
 
-    def attack_other_pc!
-      start_combat_on_my_turn!
+    # The DM tablet: a device the DM made a DM device (device_assignment.md).
+    let(:tablet_env) do
+      tab = '0123456789abcdef'
+      DeviceRegistry.instance.touch(tab)
+      DeviceRegistry.instance.assign_dm(tab)
+      { 'REMOTE_ADDR' => '192.168.1.60', 'HTTP_COOKIE' => "crimson_device_id=#{tab}" }
+    end
+
+    def tablet_get(path)
+      get path, {}, tablet_env
+      JSON.parse(last_response.body)
+    end
+
+    def tablet_post(path, body = {})
+      post path, JSON.generate(body), tablet_env.merge('CONTENT_TYPE' => 'application/json')
+      JSON.parse(last_response.body)
+    end
+
+    # +defend+: give the target a turn first, so it has Combat Pool to defend with.
+    def attack_other_pc!(defend: false)
+      mine = start_combat_on_my_turn!
+      if defend
+        es = Encounter.state
+        theirs = es.combatants.find { |c| c[:creature_id].to_s == other_pc[:id].to_s }
+        es.begin_turn_for(theirs[:id])
+        es.set_acting_combatant(mine[:id])
+        es.begin_turn_for(mine[:id])
+      end
       ini = api_get('/api/initiative')
       target = ini['targets'].find { |t| t['name'] == other_pc[:name] }
       expect(ini['targets'].last['self']).to be true
@@ -644,92 +637,54 @@ RSpec.describe 'Android app JSON API', type: :request do
          bonus_penalty_list: [] }]
     end
 
-    it 'runs request -> DM approval -> the builder, with the target and attacker answering on their phones' do
-      flow = attack_other_pc!
-      expect(flow.stage).to eq('declare')
-      target_id = flow.target_id
+    def target_defends!(flow, value)
+      as_other_phone do
+        d = other_get('/api/prompts')['prompts'].find { |p| p['step'] == 'defense' }
+        other_post("/api/prompts/#{flow.id}/#{d['task_id']}", value: value)
+      end
+    end
 
-      # The DM sees it and approves: the builder opens by itself on the page.
-      header 'Host', 'localhost'
-      get '/encounter', {}, dm_env
-      expect(last_response.body).to include('class="af-title">Player actions')
-      expect(last_response.body).to include('/js/ui/liveSync.js')
-      dm_post("/encounter/flows/#{flow.id}/tasks/#{flow.tasks.first['id']}/approve")
+    def roll_task(flow, id) = flow.roll_tasks.find { |t| t['roll']['roll_id'] == id }
+    def release!(flow, id, body = {}) = tablet_post("/api/dm/flows/#{flow.id}/rolls/#{roll_task(flow, id)['id']}/release", body)
+
+    def faces(flow, id, die)
+      n = roll_task(flow, id)['roll']['dice_count']
+      { roll: { dice: [die] * n, final: [die] * n } }
+    end
+
+    it 'runs a request on the server at once, the target and the attacker answering on their phones' do
+      flow = attack_other_pc!(defend: true)
       expect(flow.stage).to eq('builder')
-      header 'Host', 'localhost'
-      get '/encounter/flows_panel', {}, dm_env
-      expect(last_response.body).to include('data-open-now="1"')
-      get "/encounter/flows/#{flow.id}/prefill", {}, dm_env
-      expect(JSON.parse(last_response.body)['choices'].map(&:first)).to eq(%w[target action])
-
-      as_other_phone { other_get('/api/hello') } # the target has the app too
-      # The builder reaches the Defense: the target's phone is asked.
-      res = dm_sync(flow_id: flow.id, kind: 'attack', actor_id: flow.actor_id, choices: { target: target_id.to_s },
-                    target_id: target_id, step: defense_step)
-      expect(res).to include('flow_id' => flow.id, 'waiting_on' => other_pc[:name])
-      as_other_phone do
-        defense = other_get('/api/prompts')['prompts'].find { |p| p['step'] == 'defense' }
-        expect(defense['options'].map { |o| o['value'] }).to eq(%w[none dodge|2])
-        other_post("/api/prompts/#{flow.id}/#{defense['task_id']}", value: 'dodge|2')
-      end
-      # The attacker cannot answer the defender's step.
-      t = flow.choice_tasks.first
-      api_post("/api/prompts/#{flow.id}/#{t['id']}", value: 'none')
+      expect(flow.server_run?).to be true
+      # The target is asked for a Defense; the attacker cannot answer it.
+      defense = as_other_phone { other_get('/api/prompts')['prompts'].find { |p| p['step'] == 'defense' } }
+      expect(defense['options'].map { |o| o['value'] }).to include('none', 'dodge|2')
+      api_post("/api/prompts/#{flow.id}/#{defense['task_id']}", value: 'none')
       expect(last_response.status).to eq(403)
-      # The builder picks the phone's answer.
-      res = dm_sync(flow_id: flow.id, kind: 'attack', actor_id: flow.actor_id, choices: { target: target_id.to_s },
-                    target_id: target_id, step: defense_step)
-      expect(res['answer']).to eq('step' => 'defense', 'value' => 'dodge|2')
+      target_defends!(flow, 'dodge|2')
 
-      # The dice are up: both players have their own roll.
-      n = 3
-      res = dm_sync(flow_id: flow.id, kind: 'attack', actor_id: flow.actor_id, target_id: target_id,
-                    choices: { target: target_id.to_s, defense: 'dodge|2' }, step: nil, rolls: builder_rolls(n))
-      expect(res['rolls'].values.map { |r| r['claimed'] }).to eq([true, true])
-      expect(as_other_phone { other_get('/api/prompts')['prompts'].map { |p| p['kind'] } }).to eq(['roll'])
-      roll = api_get('/api/prompts')['prompts'].find { |p| p['kind'] == 'roll' }
+      # Both Rolls wait for the DM tablet's Approve.
+      roll = api_get('/api/prompts')['prompts'].find { |p| p['step'] == 'roll:attacker' }
+      expect(roll['roll']['locked']).to be true
       expect(roll['headline']).to start_with('Attacking with')
-      api_post("/api/prompts/#{flow.id}/#{roll['task_id']}", roll: { dice: [10] * n, final: [10] * n })
+      release!(flow, 'attacker')
+      release!(flow, 'defender')
+      api_post("/api/prompts/#{flow.id}/#{roll['task_id']}", faces(flow, 'attacker', 10))
       expect(last_response.status).to eq(200)
+      as_other_phone { other_post("/api/prompts/#{flow.id}/#{roll_task(flow, 'defender')['id']}", faces(flow, 'defender', 1)) }
+      enchant = roll_task(flow, 'enchant')
+      api_post("/api/prompts/#{flow.id}/#{enchant['id']}", faces(flow, 'enchant', 10)) if enchant
 
-      # Not shared with the target until the DM confirms (there is no approving one Roll).
-      seen = lambda do
-        as_other_phone do
-          other_get('/api/prompts')['prompts'].first['all_rolls'].find { |r| r['task_id'] == roll['task_id'] }
-        end
-      end
-      expect(seen.call['final']).to be_nil
-      expect(dm_sync(flow_id: flow.id, kind: 'attack', actor_id: flow.actor_id, target_id: target_id,
-                     choices: { target: target_id.to_s, defense: 'dodge|2' }, rolls: builder_rolls(n))['rolls']['attacker'])
-        .to include('by' => 'player', 'final' => [10] * n)
-
-      # The DM rolls the target's dice: only the DM sees them; Confirm shares them.
-      dfn = flow.roll_tasks.find { |x| x['roll']['roll_id'] == 'defender' }
-      res = dm_json("/encounter/live/#{flow.id}/rolls/#{dfn['id']}/roll")
-      expect(res['rolls']['defender']).to include('by' => 'dm', 'status' => 'submitted')
-      mine_view = api_get('/api/prompts')['prompts'].first['all_rolls'].find { |r| r['task_id'] == dfn['id'] }
-      expect(mine_view['final']).to be_nil
-      as_other_phone do
-        own = other_get('/api/prompts')['prompts'].first
-        expect(own['status']).to eq('waiting') # still theirs to roll
-      end
-      dm_json("/encounter/live/#{flow.id}/share", rolls: {})
-      mine_view = api_get('/api/prompts')['prompts'].first['all_rolls'].find { |r| r['task_id'] == dfn['id'] }
-      expect(mine_view['final']).not_to be_nil
-      expect(seen.call['final']).to eq([10] * n) # Confirm shared the player's own roll too
-
-      # A committed attack carrying the flow id closes it.
-      payload = { target_id: target_id, weapon_type: flow.prefill[:choices][1][1].split('|').first, commit: true,
-                  flow_id: flow.id, luck: [], defense: { choice: 'none' },
-                  attacker: { id: flow.attacker_id, dice: n, speed: 0, successes: 2 * n } }
-      post '/encounter/resolve_attack', JSON.generate(payload), dm_env.merge('CONTENT_TYPE' => 'application/json')
-      expect(last_response.status).to eq(200), last_response.body[0, 300]
+      # A hit waits for the DM tablet to apply it.
+      expect(flow.status).to eq('active')
+      expect(tablet_get('/api/initiative')['dm']['actions'].find { |a| a['flow_id'] == flow.id }).to include('commit' => true)
+      tablet_post("/api/dm/flows/#{flow.id}/command", action: 'commit')
       expect(flow.status).to eq('done')
       # Everyone hears what happened.
       news = as_other_phone { other_get('/api/prompts')['news'] }
-      expect(news.map { |n| n['text'] }.first).to match(/\A#{Regexp.escape(flow.actor_name)} (hit|missed) /)
+      expect(news.map { |n| n['text'] }.first).to start_with("#{flow.actor_name} hit #{other_pc[:name]}")
       expect(api_get('/api/initiative')['news'].first['yours']).to be true
-      # And it is in the History, under its Round, with the attacker's shared dice.
+      # And it is in the History, under its Round, with the attacker's dice.
       past = api_get('/api/history')['actions'].first
       expect(past).to include('flow_id' => flow.id, 'text' => news.first['text'], 'round' => Encounter.state.round_label, 'yours' => true)
       expect(past['rolls'].map { |r| r['final'] }).to all(be_an(Array))
@@ -775,13 +730,12 @@ RSpec.describe 'Android app JSON API', type: :request do
       expect(res2['answer']).to eq('step' => 'defense', 'value' => 'none')
     end
 
-    it 'shows the DM what the players are waiting on, on every DM page' do
-      flow = attack_other_pc!
+    it 'leaves a request run on the DM tablet out of the notices on every DM page' do
+      attack_other_pc!
       header 'Host', 'localhost'
       get '/status', {}, dm_env
-      expect(last_response.body).to include('id="dm-notices"', 'Player actions <b>1</b>', "/approve?go=encounter")
-      dm_post("/encounter/flows/#{flow.id}/tasks/#{flow.tasks.first['id']}/approve?go=encounter")
-      expect(last_response.headers['Location']).to end_with('/encounter')
+      expect(last_response.body).to include('id="dm-notices"')
+      expect(last_response.body).not_to include('Player actions <b>', '/approve?go=encounter')
     end
 
     it 'lets a player ask for a Free action on someone else’s turn, but nothing else' do
@@ -863,37 +817,29 @@ RSpec.describe 'Android app JSON API', type: :request do
       expect(past.first['rolls'].first).to include('successes' => 1, 'tn' => 7)
     end
 
-    it 'fudges a player’s roll on their phone only, set with the request or in the builder' do
-      flow = attack_other_pc!
-      header 'Host', 'localhost'
-      get '/encounter/flows_panel', {}, dm_env
-      expect(last_response.body).to include('name="fudge"', '>Critical<')
-      dm_post("/encounter/flows/#{flow.id}/tasks/#{flow.tasks.first['id']}/approve", fudge: 'crit')
-      as_other_phone { other_get('/api/hello') }
-      dm_sync(flow_id: flow.id, kind: 'attack', actor_id: flow.actor_id, target_id: flow.target_id,
-              choices: { target: flow.target_id.to_s }, rolls: builder_rolls(3))
-      mine = api_get('/api/prompts')['prompts'].find { |p| p['kind'] == 'roll' }
+    it 'fudges a player’s roll on their phone only, set when the DM tablet approves it' do
+      flow = attack_other_pc!(defend: true)
+      target_defends!(flow, 'dodge|2')
+      # Each Roll waits for the DM tablet's Approve, the target's too.
+      dfn = roll_task(flow, 'defender')
+      early = as_other_phone { other_post("/api/prompts/#{flow.id}/#{dfn['id']}", faces(flow, 'defender', 1)) }
+      expect(early['error']).to eq('wait for the DM to approve your roll')
+      release!(flow, 'attacker', fudge: 'crit')
+      mine = api_get('/api/prompts')['prompts'].find { |p| p['step'] == 'roll:attacker' }
       expect(mine['roll']['fudge']).to eq('crit')
+      expect(mine['roll']['locked']).to be_falsey
       # Nobody else learns of it: not in anyone's list of rolls, nor the target's own prompt.
       expect(mine['all_rolls'].map(&:keys).flatten).not_to include('fudge')
-      theirs = as_other_phone { other_get('/api/prompts')['prompts'].first }
+      theirs = as_other_phone { other_get('/api/prompts')['prompts'].find { |p| p['step'] == 'roll:defender' } }
       expect(theirs['roll']).not_to have_key('fudge')
-      # The DM fudges the target's Dodge in the builder, until it is rolled.
-      dfn = flow.roll_tasks.find { |t| t['roll']['roll_id'] == 'defender' }
-      res = dm_json("/encounter/live/#{flow.id}/rolls/#{dfn['id']}/fudge", fudge: 'fumble')
-      expect(res['rolls']['defender']['fudge']).to eq('fumble')
-      expect(as_other_phone { other_get('/api/prompts')['prompts'].first['roll']['fudge'] }).to eq('fumble')
-      # The requester's own Roll was approved with the request; the target's waits for the DM.
-      expect(mine['roll']).not_to have_key('locked')
-      expect(as_other_phone { other_get('/api/prompts')['prompts'].first['roll']['locked'] }).to be(true)
-      expect(res['rolls']['defender']['locked']).to be(true)
-      early = as_other_phone { other_post("/api/prompts/#{flow.id}/#{dfn['id']}", roll: { dice: [1, 1], final: [1, 1] }) }
-      expect(early['error']).to eq('wait for the DM to approve your roll')
-      res = dm_json("/encounter/live/#{flow.id}/rolls/#{dfn['id']}/release", fudge: 'fumble')
-      expect(res['rolls']['defender']['locked']).to be(false)
-      rolled = as_other_phone { other_post("/api/prompts/#{flow.id}/#{dfn['id']}", roll: { dice: [1, 1], final: [1, 1] }) }
+      expect(theirs['roll']['locked']).to be(true)
+      release!(flow, 'defender', fudge: 'fumble')
+      theirs = as_other_phone { other_get('/api/prompts')['prompts'].find { |p| p['step'] == 'roll:defender' } }
+      expect(theirs['roll']['fudge']).to eq('fumble')
+      expect(theirs['roll']['locked']).to be_falsey
+      rolled = as_other_phone { other_post("/api/prompts/#{flow.id}/#{dfn['id']}", faces(flow, 'defender', 1)) }
       expect(rolled['ok']).to be(true)
-      dm_json("/encounter/live/#{flow.id}/rolls/#{dfn['id']}/fudge", fudge: 'success')
+      release!(flow, 'defender', fudge: 'success')
       expect(last_response.status).to eq(422) # already rolled
     end
 
@@ -913,30 +859,25 @@ RSpec.describe 'Android app JSON API', type: :request do
       [opt, ActionFlows.instance.active.last]
     end
 
-    def approve_request!(flow)
-      dm_post("/encounter/flows/#{flow.id}/tasks/#{flow.tasks.first['id']}/approve")
-    end
-
-    it 'opens a spell or ability request in its own builder once approved' do
+    it 'runs a spell or ability request on the server at once, listed on the DM’s page as on the DM tablet' do
       start_combat_on_my_turn!
       target = api_get('/api/initiative')['targets'].find { |t| t['name'] == other_pc[:name] }
       opt, flow = request_option(->(o) { o['kind'] == 'cast' && o['name'] == 'Biting Words' && !o['disabled'] },
                                  dice: nil, target_id: target['combatant_id'])
       expect(opt['target']).to eq('creature')
-      approve_request!(flow)
-      expect(flow.prefill[:choices].map(&:first)).to eq(%w[spell dice target])
+      expect(flow).to have_attributes(stage: 'builder', server_run?: true)
+      expect(flow.prefill[:choices].map(&:first).first(3)).to eq(%w[spell dice target])
       header 'Host', 'localhost'
       get '/encounter/flows_panel', {}, dm_env
-      expect(last_response.body).to include('data-open-now="1"')
-      # Not opened (no sync yet), e.g. after a reload: the DM can open it by hand.
-      expect(last_response.body).to include('Open in Cast builder')
+      expect(last_response.body.force_encoding('UTF-8')).to include('On the DM tablet')
+      expect(last_response.body).not_to include('Open in Cast builder')
     end
 
-    it 'applies an approved Move; End Turn happens at once, with no approval' do
+    it 'applies a Move and End Turn at once, with no approval' do
       mine = start_combat_on_my_turn!
       pool = Encounter.state.combat_pool_remaining(mine[:id])
-      id = api_post('/api/turn/requests', key: 'move')['requests'].last['id']
-      dm_post("/encounter/player_requests/#{id}/apply")
+      api_post('/api/turn/requests', key: 'move')
+      expect(last_response.status).to eq(200)
       expect(Encounter.state.combat_pool_remaining(mine[:id])).to eq(pool - Encounter::Config.move_cost)
       expect(api_get('/api/initiative')['requests']).to eq([])
       header 'Host', 'localhost'
@@ -960,38 +901,42 @@ RSpec.describe 'Android app JSON API', type: :request do
       flow = attack_other_pc!
       api_post('/api/turn/requests', key: 'end_turn')
       expect(last_response.status).to eq(409)
-      expect(JSON.parse(last_response.body)['error']).to include('still in progress')
+      expect(JSON.parse(last_response.body)['error']).to start_with('roll your dice first')
       expect(Encounter.state.acting_combatant_id).to eq(flow.actor_id)
     end
 
     it 'holds up new requests only while a die roll waits on the player' do
-      flow = attack_other_pc!
-      expect(api_get('/api/initiative')['busy']).to be false # requested, nothing to roll yet
-      dm_post("/encounter/flows/#{flow.id}/tasks/#{flow.tasks.first['id']}/approve")
-      dm_sync(flow_id: flow.id, kind: 'attack', actor_id: flow.actor_id, target_id: flow.target_id,
-              choices: { target: flow.target_id.to_s }, rolls: builder_rolls(3))
-      expect(api_get('/api/initiative')['busy']).to be true
+      flow = attack_other_pc!(defend: true)
+      expect(api_get('/api/initiative')['busy']).to be false # the target is choosing its Defense
+      target_defends!(flow, 'none')
+      expect(api_get('/api/initiative')['busy']).to be true # the attack waits on the DM's Approve, then the player
       api_post('/api/turn/requests', key: 'move')
       expect(last_response.status).to eq(409)
       expect(JSON.parse(last_response.body)['error']).to include('roll your dice first')
-      roll = api_get('/api/prompts')['prompts'].find { |p| p['kind'] == 'roll' }
-      api_post("/api/prompts/#{flow.id}/#{roll['task_id']}", roll: { dice: [5, 5, 5], final: [5, 5, 5] })
+      release!(flow, 'attacker')
+      api_post("/api/prompts/#{flow.id}/#{roll_task(flow, 'attacker')['id']}", faces(flow, 'attacker', 5))
+      enchant = roll_task(flow, 'enchant')
+      api_post("/api/prompts/#{flow.id}/#{enchant['id']}", faces(flow, 'enchant', 5)) if enchant
       expect(api_get('/api/initiative')['busy']).to be false
     end
 
-    it 'does not hold up actions for a spell that rolls nothing' do
+    it 'does not hold up actions for a spell that rolls nothing: it is cast at once' do
       start_combat_on_my_turn!
       me_id = api_get('/api/initiative')['me']['combatant_id']
-      _, light = request_option(->(o) { o['kind'] == 'cast' && o['name'] == 'Light' && !o['disabled'] }, target_id: me_id)
-      expect(light.blocking?).to be false
+      light = api_get('/api/initiative')['options'].find { |o| o['kind'] == 'cast' && o['name'] == 'Light' && !o['disabled'] }
+      skip 'no Light for this character' unless light
+      j = api_post('/api/turn/requests', key: light['key'], target_id: me_id)
+      expect(last_response.status).to eq(200), j.inspect
+      expect(ActionFlows.instance.find(j.dig('flow', 'flow_id')).status).to eq('done')
       expect(api_get('/api/initiative')['busy']).to be false
     end
 
-    it 'keeps the DM actions DM-only' do
+    it 'keeps the DM tablet’s actions DM-only' do
       flow = attack_other_pc!
-      post "/encounter/flows/#{flow.id}/tasks/#{flow.tasks.first['id']}/approve", {}, player_env
+      post "/api/dm/flows/#{flow.id}/rolls/#{roll_task(flow, 'attacker')['id']}/release", '{}',
+           player_env.merge('CONTENT_TYPE' => 'application/json')
       expect(last_response.status).to eq(403)
-      expect(flow.stage).to eq('declare')
+      expect(api_get('/api/prompts')['prompts'].find { |p| p['step'] == 'roll:attacker' }['roll']['locked']).to be true
     end
   end
 

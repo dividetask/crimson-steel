@@ -38,6 +38,10 @@ object Session {
     /** This player's dice colour (from /api/hello; changed in Settings). */
     var diceColor: Int = com.dividetask.crimsonsteel.ui.Ui.DICE_DEFAULT
 
+    /** This tablet is the DM tablet (from /api/hello): Settings then has Devices. */
+    var dm: Boolean = false
+        private set
+
     /** Last sheet fetched — used for the character name and to label public rolls. */
     var sheet: Sheet? = null
 
@@ -166,6 +170,7 @@ object Session {
     private fun adopt(a: Api): Hello {
         val h = Hello.from(a.get("/api/hello"))
         h.diceColor?.let { diceColor = it }
+        dm = h.dm
         // The server has seen the phone's own id (and carried over the old one): stop sending the old one.
         if (phoneId != null && prefs.contains(KEY_COOKIE)) {
             DebugLog.i(TAG, "device id is now this phone's own (${phoneId!!.take(8)})")
@@ -258,7 +263,7 @@ object Session {
     private fun SharedPreferences.Editor.put(key: String, value: String?): SharedPreferences.Editor =
         if (value != null) putString(key, value) else remove(key)
 
-    fun hello(done: (Result<Hello>) -> Unit) = withApi({ Hello.from(it.get("/api/hello")).also { h -> h.diceColor?.let { c -> diceColor = c } } }, done)
+    fun hello(done: (Result<Hello>) -> Unit) = withApi({ Hello.from(it.get("/api/hello")).also { h -> h.diceColor?.let { c -> diceColor = c }; dm = h.dm } }, done)
 
     /** This player's dice colour and every colour on offer (Settings). */
     fun diceColors(done: (Result<com.dividetask.crimsonsteel.data.DiceColors>) -> Unit) =
@@ -512,6 +517,10 @@ object Session {
     fun dmRollAllInitiative(done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/dm/roll_all_initiative"); Unit }, done)
 
+    /** Start Combat once every Initiative is shown: the first turn begins. */
+    fun dmStartFirstTurn(done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/dm/start_first_turn"); Unit }, done)
+
     /** Roll this tablet's Initiative: each Character it rolls for, with its dice and its dice colour. */
     fun rollInitiative(done: (Result<List<com.dividetask.crimsonsteel.data.RolledInitiative>>) -> Unit) = withApi({ api ->
         val a = api.postJson("/api/initiative/roll").optJSONArray("rolls") ?: org.json.JSONArray()
@@ -528,6 +537,31 @@ object Session {
 
     fun dmAutomateTurn(done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/dm/automate_turn"); Unit }, done)
+
+    /** This tablet, playing nobody, picks [choice] for itself (a key of Hello.choices). */
+    fun pick(choice: String, done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/assignment", JSONObject().put("choice", choice)); Unit }, done)
+
+    /** The DM tablet's Devices: every tablet, and what the DM may set one to. */
+    fun dmDevices(done: (Result<com.dividetask.crimsonsteel.data.DmDevices>) -> Unit) =
+        withApi({ com.dividetask.crimsonsteel.data.DmDevices.from(it.get("/api/dm/devices")) }, done)
+
+    fun dmSetDevice(id: String, choice: String, done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/dm/devices/$id", JSONObject().put("choice", choice)); Unit }, done)
+
+    /** Back a Turn: the turn goes back to the creature whose turn ended last. */
+    fun dmBackTurn(done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/dm/back_turn"); Unit }, done)
+
+    /** A creature's numbers as the DM may set them by hand. */
+    fun dmAdjustFields(combatantId: Int, done: (Result<com.dividetask.crimsonsteel.data.AdjustView>) -> Unit) =
+        withApi({ com.dividetask.crimsonsteel.data.AdjustView.from(it.get("/api/dm/adjust/$combatantId")) }, done)
+
+    /** Set them: [values] holds only the ones the DM changed (the field's key to its new value). */
+    fun dmAdjust(combatantId: Int, values: Map<String, Int>, done: (Result<Unit>) -> Unit) = withApi({
+        val v = JSONObject().apply { values.forEach { (key, n) -> put(key, n) } }
+        it.postJson("/api/dm/adjust/$combatantId", JSONObject().put("values", v)); Unit
+    }, done)
 
     /** Roll, without dice, the saves due before the turn starts: the one named, or all of them. */
     fun dmRollSaves(affliction: String?, done: (Result<Unit>) -> Unit) = withApi({
@@ -621,7 +655,9 @@ object Session {
     data class CheckStatus(val status: String, val fudge: String? = null,
                            val tn: Int? = null, val startingValue: Int? = null,
                            val bonusPenaltyList: List<Pair<String, Int>>? = null,
-                           val diceCount: Int? = null)
+                           val diceCount: Int? = null,
+                           /** Lore (any): the picked Lore's Fortune's Favor and Methodical (null: keep the ask's). */
+                           val luck: Int? = null, val fumbleThreshold: Int? = null)
 
     fun checkStatus(id: String, done: (Result<CheckStatus>) -> Unit) = withApi({
         val j = it.get("/api/checks/$id")
@@ -631,7 +667,9 @@ object Session {
         CheckStatus(j.optString("status"), j.optString("fudge").takeIf { f -> f.isNotEmpty() && f != "null" },
             if (j.isNull("tn")) null else j.optInt("tn"),
             if (j.isNull("starting_value")) null else j.optInt("starting_value"), list,
-            if (j.isNull("dice_count")) null else j.optInt("dice_count"))
+            if (j.isNull("dice_count")) null else j.optInt("dice_count"),
+            if (j.isNull("luck")) null else j.optInt("luck"),
+            if (j.isNull("fumble_threshold")) null else j.optInt("fumble_threshold"))
     }, done)
 
     fun cancelCheck(id: String) = withApi({ it.postJson("/api/checks/$id/cancel"); Unit }) { }

@@ -106,19 +106,6 @@ RSpec.describe 'The DM tablet', type: :request do
   end
 
   # A player's request approved on the DM's page: its builder runs there.
-  def lira_attack_approved_on_page
-    es.set_acting_combatant(lira[:id])
-    es.begin_turn_for(lira[:id])
-    _, init = get_json('/api/initiative', phone)
-    opt = init['options'].find { |o| o['kind'] == 'attack' }
-    post_json('/api/turn/requests', { key: opt['key'], dice: opt['dice'].first['dice'], target_id: wolf[:id] }, phone)
-    f = ActionFlows.instance.active.first
-    header 'Host', 'localhost'
-    post "/encounter/flows/#{f.id}/tasks/#{f.tasks.first['id']}/approve", {}, host
-    header 'Host', '192.168.1.10:4567'
-    f
-  end
-
   it "asks the NPC's roll on the tablet and the player's on their phone; fudges the player's" do
     f, view = wolf_bites_lira('ui' => { 'confirm' => true, 'result' => [] })
     expect(view['rolls'].values.map { |r| r['claimed'] }).to eq([true, true])
@@ -163,9 +150,8 @@ RSpec.describe 'The DM tablet', type: :request do
   end
 
   it "asks the DM's page to open an action again" do
-    f = lira_attack_approved_on_page
+    f, = wolf_bites_lira
     expect(f.server_run?).to be(false)
-    expect(f.needs_open).to be(true)
     seq = f.open_seq.to_i
     expect(post_json("/api/dm/flows/#{f.id}/open", {}, tab)[0]).to eq(200)
     expect(f.open_seq).to eq(seq + 1)
@@ -246,25 +232,23 @@ RSpec.describe 'The DM tablet', type: :request do
     header 'Host', '192.168.1.10:4567'
   end
 
-  it "approves and denies a player's request, with a fudge" do
+  # Author, 2026-12-18: nothing a player asks for waits for the DM's Approve.
+  it "runs a player's request at once, and applies a Move at once" do
     es.set_acting_combatant(lira[:id])
     es.begin_turn_for(lira[:id])
     _, init = get_json('/api/initiative', phone)
     opt = init['options'].find { |o| o['kind'] == 'attack' }
     post_json('/api/turn/requests', { key: opt['key'], dice: opt['dice'].first['dice'], target_id: wolf[:id] }, phone)
     _, init = get_json('/api/initiative', tab)
-    req = init['dm']['requests'].first
-    expect(req).to include('kind' => 'action', 'actor' => 'Lira Duskmoor', 'fudge' => true)
-    expect(post_json("/api/dm/flows/#{req['id']}/approve", { fudge: 'crit' }, tab)[0]).to eq(200)
-    f = ActionFlows.instance.find(req['id'])
-    expect(f.stage).to eq('builder')
-    expect(f.instance_variable_get(:@request_fudge)).to eq('crit')
+    expect(init['dm']['requests']).to eq([])
+    f = ActionFlows.instance.active.first
+    expect(f).to have_attributes(stage: 'builder', server_run?: true)
+    f.cancel!
 
-    post_json('/api/turn/requests', { key: 'move' }, phone)
-    _, init = get_json('/api/initiative', tab)
-    move = init['dm']['requests'].find { |r| r['kind'] == 'request' }
-    expect(post_json("/api/dm/requests/#{move['id']}/deny", {}, tab)[0]).to eq(200)
+    pool = es.combat_pool_remaining(lira[:id])
+    expect(post_json('/api/turn/requests', { key: 'move' }, phone)[0]).to eq(200)
     expect(PlayerRequests.instance.for_turn(lira[:id], PlayerRequests.turn_key(es, lira[:id]))).to be_empty
+    expect(es.combat_pool_remaining(lira[:id])).to be < pool
   end
 
   it "holds a player's roll until the tablet approves it, with its fudge" do
@@ -283,16 +267,18 @@ RSpec.describe 'The DM tablet', type: :request do
     expect(post_json("/api/prompts/#{f.id}/#{dodge}", { roll: { dice: [5, 5], final: [5, 5] } }, phone)[0]).to eq(200)
   end
 
-  # Author, 2026-12-16: the request's Approve asks no fudge; the Roll waits for
+  # Author, 2026-12-16 / 12-18: the request runs at once; the Roll waits for
   # its own Approve, where fudge and Circumstance are asked once.
-  it "holds the requester's own roll when the tablet approves the request, asking its fudge once" do
+  it "holds the requester's own roll until the tablet approves it, asking its fudge once" do
+    # The Wolf's Combat Pool fills on its own turn, so it has a defense to pick.
+    es.set_acting_combatant(wolf[:id])
+    es.begin_turn_for(wolf[:id])
     es.set_acting_combatant(lira[:id])
     es.begin_turn_for(lira[:id])
     _, init = get_json('/api/initiative', phone)
     opt = init['options'].find { |o| o['kind'] == 'attack' }
     post_json('/api/turn/requests', { key: opt['key'], dice: opt['dice'].first['dice'], target_id: wolf[:id] }, phone)
     f = ActionFlows.instance.active.first
-    expect(post_json("/api/dm/flows/#{f.id}/approve", { hold: true }, tab)[0]).to eq(200)
     # The Wolf's defense is the DM's to pick, on the tablet.
     defense = get_json('/api/initiative', tab)[1]['prompts'].find { |p| p['step'] == 'defense' }
     expect(post_json("/api/prompts/#{f.id}/#{defense['task_id']}", { value: 'none' }, tab)[0]).to eq(200)

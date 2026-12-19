@@ -28,6 +28,10 @@ const BASE_CELL = 28;          // CSS px per Map Unit at zoom factor 1.0.
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const XLINK_NS = 'http://www.w3.org/1999/xlink';
 const ENC = (s) => encodeURIComponent(s);
+// The versioned prefix (lib/static_assets.rb) for the texture URLs built here,
+// from <html data-asset-root>; empty without it, which gives the plain path.
+const ASSET_ROOT = (typeof document !== 'undefined' && document.documentElement &&
+                    document.documentElement.dataset.assetRoot) || '';
 
 export const AtlasMap = {
   initAll() {
@@ -238,7 +242,7 @@ class AtlasCanvas {
       width: BASE_CELL, height: BASE_CELL, x: svg._origin[0], y: svg._origin[1] });
     const img = svgEl('image', { x: 0, y: 0, width: BASE_CELL, height: BASE_CELL,
       preserveAspectRatio: 'none', class: 'atlas-terrain-tile' });
-    const href = '/images/terrain/' + encodeURIComponent(texture);
+    const href = ASSET_ROOT + '/images/terrain/' + encodeURIComponent(texture);
     img.setAttributeNS(XLINK_NS, 'href', href);
     img.setAttribute('href', href);
     pat.appendChild(img);
@@ -388,7 +392,7 @@ class AtlasCanvas {
     const clip = svgEl('clipPath', { id: clipId });
     clip.appendChild(makeShape());
     defs.appendChild(clip);
-    const href = '/images/zones/' + z.texture;
+    const href = ASSET_ROOT + '/images/zones/' + z.texture;
     const img = svgEl('image', { x: bx, y: by, width: bw, height: bh,
       preserveAspectRatio: 'xMidYMid slice', 'clip-path': 'url(#' + clipId + ')' });
     img.setAttributeNS(XLINK_NS, 'href', href);

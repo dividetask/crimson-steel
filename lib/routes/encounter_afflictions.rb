@@ -134,7 +134,7 @@ helpers do
       m.is_a?(Array) ? m : [m[:type] || m['type'], m[:amount] || m['amount']]
     end
     list << ['Inherent', creature_tier] if creature_tier.positive?
-    list << ['Competency', -potency_penalty] if potency_penalty.positive?
+    list << ['Focus', -potency_penalty] if potency_penalty.positive?
     list << ['Inherent', -inflicter_tier]
     list
   end

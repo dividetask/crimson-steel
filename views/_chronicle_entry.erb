@@ -42,6 +42,9 @@
       <% if is_scene && encounter_state.current_scene_id == entry['id'] %>
         <span class="ce-tag ce-tag-active">Current scene</span>
       <% end %>
+      <% entry_sessions(entry).each do |s| %>
+        <span class="ce-tag ce-tag-session">Session: <%= h Chronicle::Session.readable_date(s['date']) %></span>
+      <% end %>
     </div>
   </header>
 
@@ -54,11 +57,11 @@
               source; browsers that can't decode WebP (Safari 12 / iOS 12)
               fall back to the <img>. %>
           <picture>
-            <source srcset="<%= h entry['image'] %>" type="image/webp">
-            <img src="<%= h img_fallback %>" alt="" data-lightbox="1">
+            <source srcset="<%= h asset_path(entry['image']) %>" type="image/webp">
+            <img src="<%= h asset_path(img_fallback) %>" alt="" data-lightbox="1" loading="lazy">
           </picture>
         <% else %>
-          <img src="<%= h entry['image'] %>" alt="" data-lightbox="1">
+          <img src="<%= h asset_path(entry['image']) %>" alt="" data-lightbox="1" loading="lazy">
         <% end %>
         <button type="button" class="ce-expand-btn ce-expand-btn-image" data-expand-image="1" aria-label="Expand image">⤢</button>
       </div>

@@ -1,4 +1,5 @@
 require 'yaml'
+require_relative '../file_memo'
 
 module Equipment
   # Read-only catalog of Loot Tables and reusable Option Lists, loaded
@@ -29,6 +30,12 @@ module Equipment
         (data['option_lists'] || {}).each { |id, list| option_lists[id] = list }
       end
       new(tables: tables, option_lists: option_lists)
+    end
+
+    # The default Loot Tables, read again only when a loot table file
+    # changes, appears or goes. Shared between requests: for reading only.
+    def self.shared
+      FileMemo.fetch(:equipment_loot_tables, glob: DEFAULT_GLOB) { load }
     end
 
     def table(id)       ; @tables[id.to_s]       ; end

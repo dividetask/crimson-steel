@@ -16,6 +16,28 @@ module Creatures
       arcane_study combat_trickery domain
     ].freeze
 
+    GRANTED_CACHE_LIMIT = 2_000
+
+    class << self
+      # Started again whenever a rules file it was read from is loaded again.
+      def granted_cache
+        sources = [Creatures::Races.data, Creatures::Advancement.data, Creatures::Deities.data, Abilities.catalog]
+        cache = @granted_cache
+        unless cache && cache[:sources].each_with_index.all? { |src, i| src.equal?(sources[i]) }
+          cache = @granted_cache = { sources: sources, entries: {} }
+        end
+        cache[:entries]
+      end
+
+      def deep_freeze(value)
+        case value
+        when Hash  then value.each { |k, v| deep_freeze(k); deep_freeze(v) }
+        when Array then value.each { |v| deep_freeze(v) }
+        end
+        value.freeze
+      end
+    end
+
     def initialize(record)
       @record = record
     end
@@ -218,8 +240,9 @@ module Creatures
     def rank_sources(key)
       key = key.to_s
       always = key == 'martial' || key.end_with?('_save')
+      best = multidisciplinary?(key) ? fastest_category(key) : nil
       leveling_classes.map do |class_key, entry|
-        category = proficiency_category(class_key, key)
+        category = best || proficiency_category(class_key, key)
         rate = always || trained?(class_key, key) ? category : nil
         { class_key: class_key, level: entry[:level], category: category, rate: rate,
           ranks: Proficiencies::Ranks.apply_rate(entry[:level], rate || :_none) }
@@ -227,6 +250,55 @@ module Creatures
     end
 
     def granted_abilities(source: nil)
+      list = rules_granted_abilities.map(&:dup)
+      seen = list.to_h { |g| [g[:name], true] }
+      # What the Feats it holds grant (feats_design.md → Spells from Feats).
+      Feats.granted_abilities(self).each do |g|
+        next if seen[g[:name]]
+        list << { name: g[:name], source: g[:source] }
+        seen[g[:name]] = true
+      end
+
+      filter_by_source(list, source)
+    end
+
+    # What the Race and the Classes grant. The same for every Creature with
+    # this Race, Tier and Class Entries, and asked for dozens of times a page,
+    # so each is worked out once (docs/project/server_performance.md →
+    # Creature values).
+    def rules_granted_abilities
+      key = granted_key or return derive_rules_granted_abilities
+      cache = Accessor.granted_cache
+      cache[key] || remember_granted(cache, key)
+    end
+
+    # nil for a record the key cannot be read from: the list is then worked
+    # out as before, with whatever error that raises.
+    def granted_key
+      classes = @record[:classes]
+      [@record[:race], tier, classes.keys, classes]
+    rescue StandardError
+      nil
+    end
+
+    # The record may change later, or right now on another request's thread:
+    # the key kept is a copy made before the record is read, and nothing is
+    # kept from a record that changed meanwhile. The list is shared: frozen.
+    def remember_granted(cache, key)
+      kept = begin
+        Accessor.deep_freeze(Marshal.load(Marshal.dump(key)))
+      rescue TypeError
+        return derive_rules_granted_abilities
+      end
+      list = Accessor.deep_freeze(Marshal.load(Marshal.dump(derive_rules_granted_abilities)))
+      if kept == granted_key
+        cache.clear if cache.size >= GRANTED_CACHE_LIMIT
+        cache[kept] = list
+      end
+      list
+    end
+
+    def derive_rules_granted_abilities
       list = []
       seen = {}
       push = lambda do |name, src|
@@ -272,7 +344,7 @@ module Creatures
 
         # A second list (a Mystic Theurge's arcane spells), cast with its own Skill.
         Creatures::Advancement.spell_lists(key).drop(1).each do |list, _, choice|
-          Array(entry[:choices][choice]).each { |name| push.call(name, "class:#{list}") }
+          Array(entry[:choices][choice]).each { |name| push.call(name, "class:#{list}") if known_spell?(name) }
         end
 
         casting_picks = Array(entry[:choices]['spellcasting'])
@@ -284,17 +356,15 @@ module Creatures
         casting_picks.each do |name|
           if series_picks && Creatures::Deities.candidate_series?(name)
             series_versions(name).each { |v| push.call(v, "class:#{key}") }
-          else
+          elsif known_spell?(name)
             push.call(name, "class:#{key}")
           end
         end
       end
 
-      # What the Feats it holds grant (feats_design.md → Spells from Feats).
-      Feats.granted_abilities(self).each { |g| push.call(g[:name], g[:source]) }
-
-      filter_by_source(list, source)
+      list
     end
+    private :rules_granted_abilities, :granted_key, :remember_granted, :derive_rules_granted_abilities
 
     # The Feats the Creature holds: [{ name:, grant:, choice: }].
     def feats = Array(@record[:feats])
@@ -342,6 +412,13 @@ module Creatures
     end
 
     # A picked Cleric series is known at every Tier up to the Creature's.
+    # A spell a Class Entry lists is granted only while the catalog has it: a
+    # name it no longer has is ignored, never read as another spell.
+    def known_spell?(name)
+      require_relative '../creature_sheet' unless defined?(CreatureSheet)
+      !CreatureSheet.spell_info(name.to_s).nil?
+    end
+
     def series_versions(series)
       count = Abilities.catalog.ability(series)['tier'].size
       Array.new(count) { |i| Abilities.lookup(series, axis_index: i) }
@@ -431,8 +508,10 @@ module Creatures
     def compute_effective_attributes(damaged: true)
       base = @record[:attributes]
       damage = damaged ? ability_damage : {}
-      out = Creatures::Config.attribute_keys.each_with_object({}) do |a, h|
-        raw = base[a] + racial_adjustment(a) + inherent_bonus(a) + Feats.attribute_bonus(self, a) + attribute_modifier(a)
+      keys = Creatures::Config.attribute_keys
+      modifiers = attribute_modifiers(keys)
+      out = keys.each_with_object({}) do |a, h|
+        raw = base[a] + racial_adjustment(a) + inherent_bonus(a) + Feats.attribute_bonus(self, a) + modifiers[a]
         # Every Effective Attribute floors at 1 — racial penalties (notably
         # beasts' -8 Int) never drop a score below 1 — before Ability Damage
         # and Conditions' fatigue / unconscious adjustments (which may take
@@ -464,11 +543,13 @@ module Creatures
         Creatures::Config.chosen_bonuses(@record[:tier_attribute_advancement], tier)
     end
 
-    def attribute_modifier(attr)
-      return 0 unless defined?(::CreatureModifiers)
-      ::CreatureModifiers.attribute_bonus(self, attr)
+    # attribute key => its Aggregated Modifier, the Creature's equipment and
+    # abilities read once for all of them.
+    def attribute_modifiers(keys)
+      return keys.to_h { |a| [a, 0] } unless defined?(::CreatureModifiers)
+      ::CreatureModifiers.attribute_bonuses(self, keys)
     rescue StandardError
-      0
+      keys.to_h { |a| [a, 0] }
     end
 
     def attribute_modifier_tokens(attr)
@@ -481,6 +562,22 @@ module Creatures
     # The Proficiency Category a Class gives a key: Martial from
     # `martial_advancement`, a Save from the Class's `saves` lists, a Skill by
     # Skill Rate Resolution (as if trained). nil for a Skill of an unknown Class.
+    RATE_ORDER = %i[opposed unaligned aligned].freeze
+
+    # Multidisciplinary (feats.yaml): the Skill it is bound to advances in
+    # every Class at the fastest rate any of the Creature's Classes gives it.
+    # Read from the record, not Feats.held, which can ask for ranks.
+    def multidisciplinary?(key)
+      Array(@record[:feats]).any? do |f|
+        f[:name].to_s == 'Multidisciplinary' && (bound = Feats.bound_skill(f).to_s) != '' &&
+          (bound == key || (bound.end_with?('_') && key.start_with?(bound)))
+      end
+    end
+
+    def fastest_category(key)
+      leveling_classes.keys.map { |c| proficiency_category(c, key) }.compact.max_by { |r| RATE_ORDER.index(r).to_i }
+    end
+
     def proficiency_category(class_key, key)
       cls = Creatures::Advancement.look_up_class(class_key) || {}
       if key == 'martial'

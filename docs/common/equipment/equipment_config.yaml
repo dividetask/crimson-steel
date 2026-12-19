@@ -195,10 +195,10 @@ Weapon Categories:
     base_damage: "str / 2"
     speed: 3
 
-# Competency penalty on every check and Saving Throw of a Creature wearing
-# Armor or a shield it is not proficient with, and on attacks made with a
-# weapon it is not proficient with (equipment_design.md → Armor and Weapon
-# Proficiency).
+# Armor or a shield worn without proficiency: a Circumstance penalty on every
+# check and Saving Throw. A weapon wielded without proficiency: a Focus
+# penalty on its attacks, which does not stack with the untrained penalty
+# (equipment_design.md → Armor and Weapon Proficiency).
 Non-Proficient Armor Penalty: -2
 Non-Proficient Weapon Penalty: -2
 
@@ -279,7 +279,7 @@ Weapons:
     category: One Handed
     damage_type: Piercing
     base_damage: "str / 8"
-    speed: 0
+    speed: 2
     natural: true
     affliction: spider_venom
     affliction_potency: 5   # injected Potency = this + damage dealt
@@ -288,7 +288,7 @@ Weapons:
     category: One Handed
     damage_type: Piercing
     base_damage: "str / 2"
-    speed: 0
+    speed: 2
     natural: true
     base_price: 0
 
@@ -296,7 +296,7 @@ Weapons:
     category: One Handed
     damage_type: Piercing
     base_damage: "str / 2"
-    speed: 0
+    speed: 2
     natural: true
     intrinsic_properties:
       - { name: Elemental, subtype: Acid }
@@ -311,7 +311,7 @@ Weapons:
   Claw:
     category: One Handed
     damage_type: Slashing
-    base_damage: "str / 2"
+    base_damage: "str / 4"
     speed: 0
     natural: true
     base_price: 0
@@ -334,6 +334,7 @@ Weapons:
     category: Ranged
     damage_type: Piercing
     ammo_type: Arrow
+    speed: 1
     base_price: 50
   Short bow:
     proficiency: simple

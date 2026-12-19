@@ -16,11 +16,11 @@ get '/status' do
     @characters = Creatures.player_controlled
     @hotspot    = Hotspot.instance.status if dm_host?
   elsif @view == 'conditions'
-    @catalog = Conditions::Catalog.load
+    @catalog = Conditions::Catalog.shared
     @creatures = Status::SampleConditions.creatures
     @save_examples = Status::SampleConditions.save_resolution_examples(@catalog)
   elsif @view == 'check'
-    @catalog = Conditions::Catalog.load
+    @catalog = Conditions::Catalog.shared
     # Check Resolution sub-view shows just the multi-source demo (the
     # save with both a Reroll source and a Blessing Nudge source).
     # The other Conditions-tied saves live under the Conditions

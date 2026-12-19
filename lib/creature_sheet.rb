@@ -237,7 +237,7 @@ module CreatureSheet
       attribute_key: attr_key, attribute: attribute, turns: turns, step: step,
       # The sum before the Turns Per Round division, so the popup can split
       # the Budget across two short lines instead of one that wraps.
-      before_turns: (martial * 2) + attribute,
+      before_turns: (martial * Encounter::Config.combat_pool_martial_multiplier) + attribute,
       cost: cost, blocks: combat_pool_blocks(size, step, budget),
       # What stopped the Buy where it did: the price of the next die, and the
       # Budget left over (too little to pay it).
@@ -416,9 +416,9 @@ module CreatureSheet
     atk_mod = cond ? (condition_modifier_total(cond, 'attack') rescue 0) : 0
     rows = equipped_weapons(accessor).map do |w|
       ri, groups = weapon_roll_inputs(accessor, w)
-      attack = competency_bonus(ri) + Feats.competency(accessor, 'weapon_attack', weapon_groups: groups)
+      attack = competency_bonus(ri) + Feats.focus_over(Feats.competency(accessor, 'weapon_attack', weapon_groups: groups), ri[:focus])
       damage = weapon_damage(w, accessor)
-      damage += Feats.competency(accessor, 'weapon_damage', weapon_groups: groups) if damage
+      damage += Feats.focus_over(Feats.competency(accessor, 'weapon_damage', weapon_groups: groups), ri[:focus]) if damage
       { name: w[:display_name], speed: w[:speed], roll: "#{ri[:dice_cap]}d",
         attack_bonus: attack + atk_mod, dmg_bonus: damage,
         bleed: w[:bleed], mt: w[:threshold], notes: Array(w[:damage_types]).join('/') }
@@ -429,19 +429,14 @@ module CreatureSheet
     rows
   end
 
-  # As the Attack builder rolls it (Encounter#weapon_roll_inputs): the
-  # weapon's attribute, its proficiency penalty, and its weapon groups.
+  # As the Attack builder rolls it (Encounter#weapon_roll_inputs): Dexterity,
+  # the weapon's proficiency penalty, and its weapon groups.
   def weapon_roll_inputs(accessor, weapon)
     penalty = (EquipmentTraining.weapon_penalty(accessor, weapon[:item_type]) rescue 0)
-    ri = roll_inputs(accessor, 'martial', ranged_weapon?(weapon) ? :dex : :str,
+    ri = roll_inputs(accessor, 'martial', :dex,
                      penalty.zero? ? nil : [penalty, 'Weapon without proficiency'])
     groups = (EquipmentTraining.weapon_groups(weapon[:item_type], weapon[:definition] || {}) rescue [])
     [ri, groups]
-  end
-
-  def ranged_weapon?(weapon)
-    defn = weapon[:definition]
-    defn.is_a?(Hash) && defn['category'] == 'Ranged'
   end
 
   # Proficiencies *Compute Roll inputs*, tolerant of a creature with no
@@ -899,7 +894,10 @@ module CreatureSheet
       prowess: (Proficiencies::Compute.breakdown(key: key, creature: accessor)[:prowess] rescue nil),
       dice_count: ri[:dice_cap].to_i, die_size: cfg.die_size,
       tn: tn_info[:tn], starting_value: tn_info[:starting_value],
-      base_tn: base_tn, bonus_penalty_list: bpl }
+      base_tn: base_tn, bonus_penalty_list: bpl,
+      # Fortune's Favor and Methodical (feats.yaml → Skill Feats).
+      luck: Feats.fortune(accessor, key),
+      fumble_threshold: Feats.fumble_threshold(accessor, key) || cfg.default_fumble_threshold }
   rescue StandardError
     nil
   end

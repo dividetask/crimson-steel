@@ -207,7 +207,7 @@
             <% items.each do |it| %>
               <div class="provision-card" data-item="<%= esc.call(it[:name]) %>" data-price="<%= it[:price] %>">
                 <div class="provision-pic<%= ' provision-pic-empty' unless it[:icon] %>" title="<%= esc.call(it[:name]) %>">
-                  <% if it[:icon] %><img src="<%= it[:icon] %>" alt="" loading="lazy"><% end %>
+                  <% if it[:icon] %><img src="<%= asset_path(it[:icon]) %>" alt="" loading="lazy"><% end %>
                 </div>
                 <div class="provision-card-body">
                   <div class="provision-card-name"><%= esc.call(it[:name]) %></div>
@@ -239,7 +239,7 @@
           <% alchemy.each do |it| %>
             <div class="provision-card provision-card-batch" data-item="<%= esc.call(it[:name]) %>" data-price="<%= it[:price] %>">
               <div class="provision-pic<%= ' provision-pic-empty' unless it[:icon] %>" title="<%= esc.call(it[:name]) %>">
-                <% if it[:icon] %><img src="<%= it[:icon] %>" alt="" loading="lazy"><% end %>
+                <% if it[:icon] %><img src="<%= asset_path(it[:icon]) %>" alt="" loading="lazy"><% end %>
               </div>
               <div class="provision-card-body">
                 <div class="provision-card-name"><%= esc.call(it[:name]) %></div>
@@ -282,7 +282,7 @@
             <div class="provision-card provision-card-batch provision-card-guidance"
                  data-item="<%= esc.call(it[:name]) %>" data-price="<%= first[:price] %>">
               <div class="provision-pic<%= ' provision-pic-empty' unless it[:icon] %>" title="<%= esc.call(it[:name]) %>">
-                <% if it[:icon] %><img src="<%= it[:icon] %>" alt="" loading="lazy"><% end %>
+                <% if it[:icon] %><img src="<%= asset_path(it[:icon]) %>" alt="" loading="lazy"><% end %>
               </div>
               <div class="provision-card-body">
                 <div class="provision-card-name"><%= esc.call(it[:name]) %></div>
@@ -337,5 +337,5 @@
     </aside>
   </div>
 
-  <script type="module" src="/js/store_cart.js"></script>
+  <script type="module" src="<%= asset_path('/js/store_cart.js') %>"></script>
 </section>

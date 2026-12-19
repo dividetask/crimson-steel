@@ -148,7 +148,9 @@ object RollFlow {
                         if (st.tn != null) spec = request.copy(tn = st.tn,
                             diceCount = st.diceCount ?: request.diceCount,
                             startingValue = st.startingValue ?: request.startingValue,
-                            bonusPenaltyList = st.bonusPenaltyList ?: request.bonusPenaltyList)
+                            bonusPenaltyList = st.bonusPenaltyList ?: request.bonusPenaltyList,
+                            luck = st.luck ?: request.luck,
+                            fumbleThreshold = st.fumbleThreshold ?: request.fumbleThreshold)
                         fudge = st.fudge
                         badge("Approved", Ui.CRIMSON)
                         blank()
@@ -243,6 +245,8 @@ object RollFlow {
             },
         )
         val crits = if (r.criticalCount > 0) " · ${r.criticalCount} crit${if (r.criticalCount == 1) "" else "s"}" else ""
-        detailView.text = crits.removePrefix(" · ").ifEmpty { " " }
+        val rerolls = r.rerolled.count { it != null }
+        val luck = if (rerolls > 0) " · $rerolls rerolled (Fortune's Favor)" else ""
+        detailView.text = (crits + luck).removePrefix(" · ").ifEmpty { " " }
     }
 }

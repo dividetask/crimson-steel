@@ -33,7 +33,7 @@
 # The `severity` key inside an `effect` block refers to the Damage
 # Severity Category owned by Combat, not to Potency.
 #
-# A Competency Penalty equal to floor(potency / Potency Divisor) is
+# A Focus Penalty equal to floor(potency / Potency Divisor) is
 # auto-merged into the save. Inflicter Tier and Creature Tier are NOT
 # auto-injected — callers fold those into their own modifier dict.
 #

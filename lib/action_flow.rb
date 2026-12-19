@@ -227,6 +227,12 @@ class ActionFlow
 
   def name_of(cid) = cid.nil? ? 'DM' : (@names[cid.to_i] || "Combatant ##{cid}")
 
+  # The item type of the weapon an attack declared, or nil.
+  def declared_weapon_type
+    v = @declare.to_h['action'].to_s
+    v.empty? ? nil : v.split('|').first
+  end
+
   # A choice task's options, for the phone: a flat list of
   # { value, label, summary, group, group_label, dice, disabled }.
   def options_for(t) = Array(t['options'])
@@ -251,6 +257,7 @@ class ActionFlow
       v = t['value'] || {}
       { task_id: t['id'], owner: t['owner_name'], owner_id: t['owner_id'], name: r['name'],
         what: r['what'], bonus: r['bonus'].to_i, dice_count: r['dice_count'], tn: r['tn'],
+        title: r['title'], bonuses: Array(r['bonuses']),
         starting_value: r['starting_value'], positive_reroll: r['positive_reroll'], negative_reroll: r['negative_reroll'],
         condition_reroll: r['condition_reroll'], condition_reroll_label: r['condition_reroll_label'],
         failure_modifier: r.fetch('failure_modifier', -1),
@@ -287,8 +294,11 @@ class ActionFlow
   # +claimed+: ->(combatant_id) { true when that Combatant is a player with a phone }.
   # +player+: ->(combatant_id) { true when a player's phone rolls for them }:
   # those Rolls wait for the DM's Approve (#release).
-  def sync!(s, claimed:, player: ->(_) { false })
+  # +traits+: ->(combatant_id, skill_key) { { luck:, fumble_threshold: } }, the
+  # Skill Feats that change the dice (Fortune's Favor, Methodical).
+  def sync!(s, claimed:, player: ->(_) { false }, traits: nil)
     @player_check = player
+    @traits = traits
     @last_sync = Time.now.to_f
     @page_left = false
     @needs_open = false
@@ -928,12 +938,16 @@ class ActionFlow
              # For the roll prompt: what is rolled in words and its own bonus,
              # e.g. "Arcana" +3, "Dodging" +2, "Wisdom save" +1.
              'what' => roll_what(r), 'bonus' => competency_of(r['bonus_penalty_list']),
+             # The Pending Roll card's weapon line and its Bonus breakdown (android_app.md → Pending Roll);
+             # the Circumstance is shown from its own field.
+             'title' => roll_title(r), 'bonuses' => roll_bonuses(r['bonus_penalty_list']),
              'circumstance' => r['circumstance'].to_i,
              'failure_modifier' => r.key?('failure_modifier') && !r['failure_modifier'].nil? ? r['failure_modifier'].to_i : -1 }
+    apply_traits!(spec, r, owner)
     t = roll_tasks.find { |x| x['roll']['roll_id'] == rid } ||
         new_task('builder', "roll:#{rid}", owner, 'kind' => 'roll', 'roll' => spec)
     # The dice or TN changed under it (the DM changed a step): roll again.
-    same = %w[dice_count tn starting_value positive_reroll negative_reroll condition_reroll].all? { |k| t['roll'][k] == spec[k] }
+    same = %w[dice_count tn starting_value positive_reroll negative_reroll condition_reroll fumble_threshold].all? { |k| t['roll'][k] == spec[k] }
     t.merge!('status' => 'waiting', 'value' => nil, 'summary' => nil, 'by' => nil) unless same && t['owner_id'] == owner
     t.merge!('roll' => spec, 'owner_id' => owner, 'owner_name' => owner ? name_of(owner) : r['creature_name'].to_s,
              'claimed' => !owner.nil? && claimed.call(owner))
@@ -950,6 +964,38 @@ class ActionFlow
     # its fudge and Circumstance (action_flow.md → Fudging).
     t['released'] ||= true if @request_approved && owner == @actor_id && !@hold_request_rolls
     t
+  end
+
+  # Fortune's Favor's +1 Luck does not stack with other Luck: the highest
+  # counts, then the hampering cancels it (ServerBuilder#recompute_luck).
+  def apply_traits!(spec, r, owner)
+    skill = roll_skill(r)
+    tr = skill && owner && @traits && (@traits.call(owner, skill) rescue nil)
+    return unless tr
+    if tr[:luck].to_i.positive? && r.key?('luck_pos')
+      net = [r['luck_pos'].to_i, tr[:luck].to_i].max - r['luck_neg'].to_i
+      spec['positive_reroll'] = [net, 0].max
+      spec['negative_reroll'] = [-net, 0].max
+    end
+    spec['fumble_threshold'] = tr[:fumble_threshold].to_i if tr[:fumble_threshold]
+  end
+
+  # The Skill a Roll checks, for its Skill Feats; :dodge for Dodging (its
+  # Skill is the Creature's best, Feats.dodge_proficiency); nil for none.
+  def roll_skill(r)
+    c = @declare.to_h.merge(@choices)
+    case r['id'].to_s
+    when 'attacker' then 'martial'
+    when 'break_free' then 'athletics'
+    when 'caster' then c['dice'].to_s.split('|')[1].to_s.then { |k| k.empty? ? nil : k }
+    when 'performance' then c['performance']&.to_s
+    when /\Arider-/, 'enchant' then nil
+    else
+      case r['roll_name'].to_s.delete('()').strip
+      when 'Dodge' then :dodge
+      when 'Block', /\AParry with /, /\ARing of Parry/ then 'martial'
+      end
+    end
   end
 
   def step_def(key) = Array(@blob && @blob[:steps]).find { |s| s[:key].to_s == key }
@@ -1065,6 +1111,21 @@ class ActionFlow
   end
 
   # The Roll's own Competency bonus (before anything crosses from the other side).
+  # The weapon an attack declared ("Gary Axe"), for the attacker's Roll; nil for any other Roll.
+  def roll_title(r)
+    return nil unless r['id'].to_s == 'attacker'
+    opt = raw_options('action').find { |o| o[:value].to_s == @declare.to_h['action'].to_s }
+    opt && clean(opt[:summary] || opt[:label]).split(' — ').first
+  end
+
+  # Every Bonus and Penalty but Circumstance, by Type: [[Type, amount], …].
+  def roll_bonuses(list)
+    Array(list).filter_map do |type, amount|
+      n = amount.to_i
+      [type.to_s, n] unless n.zero? || type.to_s == 'Circumstance'
+    end
+  end
+
   def competency_of(list)
     entry = Array(list).find { |type, _| type.to_s == 'Competency' }
     entry ? entry[1].to_i : 0
@@ -1122,6 +1183,9 @@ class ActionFlows
   # How many times the table was cleared: a phone takes its own thrown dice
   # off the screen when this moves on.
   attr_reader :clears
+
+  # When the table was last cleared (a turn ended): what came before is gone from the screens.
+  def cleared_at = @mutex.synchronize { @cleared_at }
 
   # A turn ended: the dice shared so far leave every phone, so the next
   # Combatant's screen shows whose turn it is (docs/project/action_flow.md →

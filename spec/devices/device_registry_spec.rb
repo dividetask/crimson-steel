@@ -104,6 +104,46 @@ RSpec.describe DeviceRegistry do
     end
   end
 
+  describe 'a Character on one device' do
+    it 'leaves the device that had it with none' do
+      r = registry
+      r.assign_character('old', 3)
+      r.assign_character('other', 4)
+      r.assign_character('new', 3)
+      expect(r.character_id_for('old')).to be_nil
+      expect(r.character_id_for('new')).to eq(3)
+      expect(r.character_id_for('other')).to eq(4)
+    end
+  end
+
+  describe 'records from before 2026-12-18' do
+    def old_file(records)
+      File.write(data_path, JSON.generate(records))
+      registry
+    end
+
+    it 'drops the browsers once, keeping the app’s tablets and a DM device' do
+      ua = 'Mozilla/5.0 (Linux; Android 16) Chrome/140'
+      r = old_file([
+        { 'device_id' => '0123456789abcdef', 'character_id' => 3, 'user_agent' => 'Dalvik/2.1.0 (Linux; U; Android 16)' },
+        { 'device_id' => 'uuid-app', 'character_id' => nil, 'user_agent' => 'Dalvik/2.1.0 (Linux; U; Android 5.1.1)' },
+        { 'device_id' => 'uuid-browser', 'character_id' => 4, 'user_agent' => ua },
+        { 'device_id' => 'uuid-dm-browser', 'character_id' => nil, 'dm' => true, 'user_agent' => ua },
+        { 'device_id' => 'fedcba9876543210', 'character_id' => nil, 'npcs' => true, 'user_agent' => nil }
+      ])
+      expect(r.list.map { |d| d['device_id'] })
+        .to contain_exactly('0123456789abcdef', 'uuid-app', 'uuid-dm-browser', 'fedcba9876543210')
+      expect(r.find('fedcba9876543210')).not_to include('npcs')
+      expect(JSON.parse(File.read(data_path)).length).to eq(4)
+    end
+
+    it 'keeps every record written since, whatever it is' do
+      r = registry
+      r.touch('abc', 'Mozilla/5.0')
+      expect(registry.find('abc')).not_to be_nil
+    end
+  end
+
   describe '#assign_dm' do
     it 'marks the device a DM device with no Character, across reloads' do
       r = registry
@@ -134,10 +174,27 @@ RSpec.describe DeviceRegistry do
 
     it 'keeps a DM device when the unassigned ones are removed' do
       r = registry
-      %w[dm-tablet stray mine].each { |id| r.touch(id) }
+      %w[dm-tablet stray played].each { |id| r.touch(id) }
       r.assign_dm('dm-tablet')
-      expect(r.remove_unassigned(keep: 'mine')).to eq(1)
-      expect(r.list.map { |d| d['device_id'] }).to contain_exactly('dm-tablet', 'mine')
+      r.assign_character('played', 3)
+      expect(r.remove_unassigned).to eq(1)
+      expect(r.list.map { |d| d['device_id'] }).to contain_exactly('dm-tablet', 'played')
+    end
+
+    it 'is one device: making another the DM device unassigns the first' do
+      r = registry
+      r.assign_dm('first')
+      r.assign_dm('second')
+      expect(r.dm?('first')).to be(false)
+      expect(r.dm?('second')).to be(true)
+    end
+
+    it 'is claimed by a tablet only while there is none' do
+      r = registry
+      expect(r.claim_dm('first')).to be(true)
+      expect(r.claim_dm('second')).to be(false)
+      expect(r.dm?('second')).to be(false)
+      expect(r.claim_dm('first')).to be(true)
     end
 
     it 'is carried over when the app adopts the record' do

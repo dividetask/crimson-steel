@@ -232,6 +232,17 @@ RSpec.describe ActionFlow do
       expect(rolls['defender']).to include(status: 'waiting')
     end
 
+    # android_app.md → Pending Roll: the weapon on the attacker's Roll, and its Bonuses but Circumstance.
+    it 'names the declared weapon on the attacker’s Roll and lists its Bonuses' do
+      f = flow
+      atk = roll('attacker').merge('bonus_penalty_list' => [['Competency', '1'], ['Guidance', 1], ['Circumstance', 2], ['Morale', 0]])
+      f.sync!({ 'choices' => { 'target' => '9' }, 'rolls' => [atk] }, claimed: claimed)
+      r = f.public_roll_overview([1]).find { |x| x[:what] == 'Martial' }
+      expect(r[:title]).to eq('Rapier')
+      expect(r[:bonuses]).to eq([['Competency', 1], ['Guidance', 1]])
+      expect(f.declared_weapon_type).to eq('Rapier')
+    end
+
     it 'rolls again when the dice or TN change under a roll' do
       f = dm_flow
       rolling(f)

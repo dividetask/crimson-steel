@@ -15,6 +15,18 @@ helpers do
     Rack::Utils.escape_html(text.to_s)
   end
 
+  # The versioned URL of a file under public/ ("/style.css" ->
+  # "/assets/<version>/style.css", lib/static_assets.rb), which a browser keeps
+  # instead of asking again. For display only: store and post the plain path.
+  def asset_path(path)
+    StaticAssets.url(path, asset_bundle)
+  end
+
+  # One bundle version for the whole page, even if a file changes mid-render.
+  def asset_bundle
+    @asset_bundle ||= StaticAssets.bundle
+  end
+
   # For an image URL path that points at a WebP file, return the URL of a
   # sibling JPG/PNG fallback if one exists on disk (same basename), else
   # nil. Older browsers (Safari 12 / iOS 12) cannot decode WebP, so the
@@ -45,12 +57,9 @@ helpers do
     request.env['REMOTE_ADDR'].to_s
   end
 
-  # All a player's browser is shown: who the device is, its id, and the
-  # Android app's download (docs/project/menu_layout.md → Players).
+  # All a player's browser is shown: the Android app's download
+  # (docs/project/menu_layout.md → Players).
   def player_status_page
-    cid = assigned_character_id
-    @player_character = cid && (Creatures.get(cid) rescue nil)
-    @device_short = assignment_short_id(current_device_id)
     @app_release = AppRelease.latest
     erb :status_player
   end
@@ -58,35 +67,64 @@ helpers do
   # A device the DM made a DM device on the Status page
   # (docs/project/device_assignment.md → DM devices).
   def dm_device?
+    dm_tablet? && dm_viewing_as.nil?
+  end
+
+  # The device is the DM tablet, whether or not it is viewing as a Character.
+  def dm_tablet?
     current_device['dm'] == true
+  end
+
+  # The Player Character the DM tablet is viewing as (X-Crimson-As), or nil:
+  # it then behaves exactly as that Character's own tablet
+  # (docs/project/device_assignment.md → DM devices → Character bar).
+  def dm_viewing_as
+    return @dm_viewing_as if defined?(@dm_viewing_as)
+    picked = request.env['HTTP_X_CRIMSON_AS'].to_i
+    @dm_viewing_as = if dm_tablet? && picked.positive? &&
+                        Creatures.player_controlled.any? { |c| c[:id].to_i == picked }
+                       picked
+                     end
+  rescue StandardError
+    @dm_viewing_as = nil
   end
 
   def dm?
     dm_host? || dm_device?
   end
 
-  # The record for the device making this request. The server hands
-  # every device a random UUID in a long-lived cookie and remembers it
-  # in the DeviceRegistry; this resolves (and lazily creates) that
-  # record, stamping last_seen. Memoized per request.
+  # The record for the tablet making this request, by the id in its cookie.
+  # Only the app is a device: a record is made on its first `/api` request.
+  # A browser gets none, and an unsaved blank one here
+  # (docs/project/device_assignment.md → Device identity). Memoized per request.
   def current_device
     @current_device ||= begin
-      device_id = request.cookies[DeviceRegistry::COOKIE]
-      if device_id.to_s.match?(DeviceRegistry::APP_ID) && !DeviceRegistry.instance.find(device_id)
-        # The Android app's own per-phone id: never replaced by a random one,
-        # so a phone stays one device. Its old id, if any, carries over.
-        DeviceRegistry.instance.adopt(device_id, from: request.env['HTTP_X_CRIMSON_PREVIOUS_DEVICE'])
+      registry = DeviceRegistry.instance
+      device_id = request.cookies[DeviceRegistry::COOKIE].to_s
+      known = !registry.find(device_id).nil?
+      if !known && app_request?
+        if device_id.match?(DeviceRegistry::APP_ID)
+          # The Android app's own per-phone id: never replaced by a random one,
+          # so a phone stays one device. Its old id, if any, carries over.
+          registry.adopt(device_id, from: request.env['HTTP_X_CRIMSON_PREVIOUS_DEVICE'])
+        else
+          device_id = SecureRandom.uuid
+          response.set_cookie(DeviceRegistry::COOKIE,
+                              value:    device_id,
+                              path:     '/',
+                              httponly: true,
+                              expires:  Time.now + (60 * 60 * 24 * 365 * 5))
+        end
+        known = true
       end
-      unless device_id && DeviceRegistry.instance.find(device_id)
-        device_id = SecureRandom.uuid
-        response.set_cookie(DeviceRegistry::COOKIE,
-                            value:    device_id,
-                            path:     '/',
-                            httponly: true,
-                            expires:  Time.now + (60 * 60 * 24 * 365 * 5))
-      end
-      DeviceRegistry.instance.touch(device_id, request.user_agent)
+      known ? registry.touch(device_id, request.user_agent) : DeviceRegistry.blank
     end
+  end
+
+  # The app's own routes; the APK's download is the browser's too.
+  def app_request?
+    path = request.path_info
+    path.start_with?('/api/') && !path.start_with?('/api/app/')
   end
 
   def current_device_id
@@ -97,6 +135,7 @@ helpers do
   # assignment.
   def assigned_character_id
     return shared_perspective_id if shared_device?
+    return dm_viewing_as if dm_tablet?
     current_device['character_id']
   end
 

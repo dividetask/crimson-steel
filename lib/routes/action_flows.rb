@@ -44,7 +44,7 @@ helpers do
              action_line: flow.title_line(viewer_ids), luck_remaining: t['luck_amount'] }
     if t['kind'] == 'roll'
       view[:roll] = t['roll'].slice('name', 'dice_count', 'tn', 'starting_value', 'positive_reroll', 'negative_reroll',
-                                    'condition_reroll', 'condition_reroll_label', 'failure_modifier')
+                                    'condition_reroll', 'condition_reroll_label', 'failure_modifier', 'fumble_threshold')
       # The DM's fudge, if any: the phone lands its dice in that band (never shown).
       view[:roll]['fudge'] = t['fudge'] if t['fudge']
       # Not approved by the DM yet: the phone waits to roll.
@@ -56,8 +56,11 @@ helpers do
       # Everyone's roll in this action, so the player sees the whole picture
       # (and each phone can show the others' dice rolling as they arrive).
       # A roll the DM has not approved is shown as not rolled.
+      flavor = nil
       view[:all_rolls] = flow.public_roll_overview(viewer_ids).map do |r|
-        r.except(:claimed, :by).merge(color: roll_color(r[:owner_id]))
+        r = r.except(:claimed, :by).merge(color: roll_color(r[:owner_id]))
+        # A weapon's extra dice: flavored by its enchantment, plain (Enhancement) without one.
+        r[:extra] ? r.merge(flavor: (flavor ||= weapon_flavor_view(flow))) : r
       end
       view[:headline] = flow.headline(viewer_ids)
     else
@@ -71,6 +74,41 @@ helpers do
       end
     end
     view
+  end
+
+  # The enchantment of the weapon an attack declared, for its extra dice on the Pending Roll card:
+  # { type:, label:, note: } — note says what the Damage Type does. An unenchanted weapon's extra
+  # dice are Enhancement dice: { type: nil, label: 'Enhancement', note: nil }.
+  def weapon_flavor_view(flow)
+    c = encounter_state.combatant(flow.actor_id)
+    type = flow.declared_weapon_type
+    w = c && type && attack_weapons(c).find { |x| x[:item_type].to_s == type }
+    ench = w && w[:enchantment]
+    return { type: nil, label: 'Enhancement', note: nil } unless ench
+    dt = ench[:damage_type].to_s.downcase
+    # Glorious dice keep the weapon's own type: they go by the enchantment's name.
+    label = ench[:only_vs_higher_tier] ? ench[:label].to_s : dt.capitalize
+    { type: dt, label: label, note: damage_type_note(dt, ench) }
+  rescue StandardError
+    { type: nil, label: 'Enhancement', note: nil }
+  end
+
+  # A Damage Type's rules in a line, from its mechanics (encounter_config.yaml → damage_types).
+  def damage_type_note(dt, ench = {})
+    name = dt.capitalize
+    parts = Encounter::Severity.resolve_type(dt)[:mechanics].filter_map do |m|
+      case m['kind']
+      when 'damage_per_hit' then "#{name} does #{m['amount']} more damage on a hit"
+      when 'critical_value' then "#{name} dice deal #{m['amount']} damage on an Ace instead of 2"
+      when 'inflict' then "#{name} inflicts #{m['effect'].to_s.capitalize} equal to the damage dealt" if m['amount'].to_s == 'damage_dealt'
+      when 'apply_acid_counter' then "#{name} adds its damage to the target's Pain"
+      when 'bonus_successes_from' then "#{name} gains Successes from the target's metal armor"
+      when 'upgrade_severity' then "#{name} damage is #{m['to'].to_s.capitalize} against #{m['when'].to_s.split(':').last}"
+      end
+    end
+    parts << "the dice are rolled only against a higher Tier" if ench[:only_vs_higher_tier]
+    parts << "their damage is multiplied by #{ench[:multiplier]}" if ench[:multiplier].to_i > 1
+    parts.empty? ? nil : parts.join('; ').then { |t| t[0].upcase + t[1..] }
   end
 
   # "Wolf hits Lira Duskmoor for 7." — the damage a damage reaction answers.
@@ -111,9 +149,21 @@ helpers do
 
   # A Combatant whose Character is assigned to a phone: its choices and dice
   # go to that phone. Everyone else's are the DM's.
+  # ActionFlow#sync!'s +traits+: a Combatant's Fortune's Favor and Methodical
+  # for a Skill (feats.yaml → Skill Feats).
+  def flow_traits
+    lambda do |combatant_id, skill|
+      c = encounter_state.combatants.find { |x| x[:id] == combatant_id.to_i } or return nil
+      acc = Creatures.lookup(c[:creature_id]) or return nil
+      key = skill == :dodge ? Feats.dodge_proficiency(acc) : skill.to_s
+      { luck: Feats.fortune(acc, key), fumble_threshold: Feats.fumble_threshold(acc, key) }
+    end
+  end
+
   def claimed_combatant?(combatant_id)
     c = encounter_state.combatants.find { |x| x[:id] == combatant_id.to_i }
-    return false unless c && creature_is_pc?(c[:creature_id])
+    return false unless c
+    return false unless creature_is_pc?(c[:creature_id])
     DeviceRegistry.instance.list.any? { |d| d['character_id'].to_s == c[:creature_id].to_s } ||
       (DeviceRegistry.instance.any_shared? && shared_character_ids.include?(c[:creature_id].to_i))
   end
@@ -192,6 +242,47 @@ helpers do
     end
   end
 
+  # The one thing every screen shows under whose turn it is (action_flow.md →
+  # Latest): the newest of an action with dice (under way or committed), an
+  # action committed without dice, a public roll, damage no action dealt
+  # (Burning, a fall) and a turn's saves. A newer one replaces it; a turn
+  # ending clears it. +mine+: the viewer's Combatant ids. nil when nothing.
+  def latest_view(mine, dm: false)
+    since = action_flows.cleared_at
+    found = []
+    flows = action_flows.active.select { |f| f.stage == 'builder' && f.roll_tasks.any? } + action_flows.recent_done(3600)
+    flows.uniq(&:id).each do |f|
+      at = [f.created_at, f.shared_at, f.finished_at].compact.max.to_f
+      next if at <= since
+      rolls = f.public_roll_overview(mine).map { |r| r.except(:claimed, :by).merge(color: roll_color(r[:owner_id])) }
+      done = f.status == 'done'
+      next if rolls.empty? && !done
+      text = [f.runner && f.runner[:cannot], (f.outcome if done)].compact.join("\n")
+      found << [at, { flow_id: f.id, action_line: f.title_line(mine), headline: f.headline(mine), rolls: rolls,
+                      done: done, text: text.empty? ? nil : text, yours: mine.include?(f.actor_id) }]
+    end
+    scene = encounter_state.current_scene_id
+    RollLog.store.recent(20).each do |e|
+      next if e['at'].to_f <= since || e['scene_id'] != scene
+      v = history_check_view(e, mine.include?(e['creature_id'].to_i), dm: dm)
+      found << [e['at'].to_f, v.merge(action_line: v[:text], headline: v[:text], done: true, text: nil)]
+    end
+    DamageFeed.recent.each do |e|
+      # An action's damage is in its own line.
+      next if e[:by_id] || e[:at].to_f <= since
+      amounts = e[:damage].map { |d| "#{d[:amount]} #{d[:type]}".strip }.join(' + ')
+      text = "#{e[:by]} did #{amounts} damage to #{e[:target]}"
+      text += " (#{e[:afflictions].join(', ')})" if e[:afflictions].any?
+      found << [e[:at].to_f, { flow_id: "damage-#{e[:id]}", action_line: '', headline: '', rolls: [], done: true, text: text,
+                               yours: mine.include?(e[:target_id]) }]
+    end
+    turn_save_feed.recent(action_flows.clears).each do |e|
+      found << [e[:at].to_f, { flow_id: e[:flow_id], action_line: e[:action_line], headline: e[:action_line],
+                               rolls: e[:rolls], done: true, text: nil, yours: false }]
+    end
+    found.max_by(&:first)&.last
+  end
+
   # Damage dealt in the last minute, for every phone's damage cards
   # (action_flow.md → Damage cards): "Garroth Vask did 7 slashing damage to Wolf".
   def damage_view(acc)
@@ -228,10 +319,7 @@ helpers do
     lore = !dm && e['roll_name'] == 'Lore check'
     bonus = Array(e['bonus_penalty_list']).sum { |_, v| v.to_i }
     dois = e['dois'].to_i
-    outcome = if dois >= DiceResolution.config.default_success_threshold then 'Success'
-              elsif dois <= -DiceResolution.config.default_fumble_threshold then 'Fumble'
-              else 'Failure'
-              end
+    outcome = DiceResolution.outcome_label(dois, e['fumble_threshold'])
     { flow_id: "roll-#{e['id']}", text: "#{e['creature_name']}: #{e['roll_name']} — #{outcome} (#{dois})",
       action_line: '', round: nil, yours: yours,
       rolls: [{ task_id: "roll-#{e['id']}", owner: e['creature_name'], name: e['roll_name'], what: e['roll_name'],
@@ -537,7 +625,7 @@ helpers do
   end
 
   # Free actions that are still the player's own turn only.
-  OWN_TURN_FREE = %w[end_turn draw attack stop_cast].freeze
+  OWN_TURN_FREE = %w[end_turn draw attack stop_cast active_spell].freeze
 
   # What a player may ask for right now: everything on their own turn; on
   # anyone else's, Free actions (Rage…) — never End Turn, a Draw or a
@@ -571,24 +659,30 @@ helpers do
   # +strike+: the phone's option for an active Spell's attack (Spiritual
   # Weapon), which runs in that Spell's own builder; nil for a weapon.
   def start_attack_flow(combatant, weapon_type, dice, target_id, strike: nil)
-    blob = strike ? attack_builder_blob(combatant, active_spells: true, strike_spell: strike[:name]) : attack_builder_blob(combatant)
+    blob = if strike
+             attack_builder_blob(combatant, active_spells: true, strike_spell: strike[:spell],
+                                 free_asked: free_attacks_asked(combatant[:id], strike[:spell]))
+           else
+             attack_builder_blob(combatant)
+           end
     action_value = "#{weapon_type}|#{dice.to_i}"
     action = Array(blob[:steps].find { |s| s[:key] == 'action' }&.dig(:options))
              .find { |o| o[:value].to_s == action_value && !o[:auto] }
     return [nil, 'choose a weapon and dice count'] unless action
     return [nil, 'not enough Combat Pool'] if action[:disabled]
+    choice = strike && strike[:dice].find { |d| d[:dice] == dice.to_i }
     targets = Array(blob[:steps].find { |s| s[:key] == 'target' }&.dig(:options))
     unless targets.any? { |o| o[:value].to_s == target_id.to_s }
       # A conjured weapon already aimed at someone strikes only that target.
       aimed = strike && targets.length == 1 && targets.first[:auto] && targets.first[:label]
-      return [nil, aimed ? "#{strike[:name]} is aimed at #{aimed}: retarget it first" : 'choose a target']
+      return [nil, aimed ? "#{strike[:spell]} is aimed at #{aimed}: retarget it first" : 'choose a target']
     end
 
     flow = ActionFlow.new(attacker_id: combatant[:id], attacker_name: tracker_name(combatant),
                           turn_key: PlayerRequests.turn_key(encounter_state, combatant[:id]), blob: blob,
                           target_id: target_id.to_i, action_value: action_value, names: flow_names,
-                          strike_spell: strike && strike[:name], category: strike && strike[:category],
-                          pool_cost: strike && strike[:dice].find { |d| d[:dice] == dice.to_i }&.dig(:pool_cost))
+                          strike_spell: strike && strike[:spell], category: strike && strike[:category],
+                          pool_cost: choice && choice[:pool_cost])
     [action_flows.add(flow), nil]
   end
 end
@@ -662,6 +756,9 @@ helpers do
     elsif req['key'].to_s.start_with?('retarget:')
       result = retarget_active_spell!(acting, req['spell_name'], req['target_id'], strict: true)
       err = "#{req['label']}: #{result[:error]}" unless result[:ok]
+    elsif req['key'].to_s.start_with?('active:')
+      # Ending a Spell needs no approval (author, 2026-12-18); a Refill stays the DM's.
+      end_active_spell!(acting, req['key'].to_s.delete_prefix('active:')) or err = "#{req['label']}: not active"
     end
     PlayerRequests.instance.remove(req['id'])
     err
@@ -750,7 +847,7 @@ post '/encounter/live/sync' do
                                         names: flow_names, dm_started: true))
   end
   action_flows.synchronize do
-    f.sync!(s, claimed: ->(cid) { prompt_claimed?(cid) }, player: ->(cid) { claimed_combatant?(cid) })
+    f.sync!(s, claimed: ->(cid) { prompt_claimed?(cid) }, player: ->(cid) { claimed_combatant?(cid) }, traits: flow_traits)
     offer_reactions!(f) unless s['idle']
   end
   # A builder the DM closed without committing: nothing was spent.

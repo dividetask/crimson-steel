@@ -68,13 +68,15 @@ Defines the vocabulary used by the Creatures design and tests. Creatures owns id
 
 **Multiclass Skill Pick Formula**: The count of Skills the first level in a further Class trains, read like the `Skill Pick Formula`. *(configurable)*
 
-**Prepared Caster**: A caster who memorizes spells from a fixed budget instead of choosing freely each cast. To learn a spell version, the caster must first know every lower version of that spell. Advanced spells cannot be learned unless the ability says so. One day of study (8 hours) lets the caster forget one spell and/or learn one new spell, provided the memorized spells stay within the budget and no remaining spell depends on the forgotten one.
+**Prepared Caster**: A caster (Wizard, Arcane Trickster) who memorizes spells from a fixed budget instead of choosing freely each cast. To learn a spell version, the caster must first know every lower version of that spell. Advanced spells cannot be learned unless the ability says so. One day of study (8 hours) lets the caster forget one spell and/or learn one new spell, provided the memorized spells stay within the budget and no remaining spell depends on the forgotten one.
 
 **Arcane Study**: The way Wizards and Arcane Tricksters prepare spells: by spending Arcane Study points on individual spell versions, as a Prepared Caster.
 
 **Arcane Study Points (AP)**: The budget for Arcane Study, set per Class from Effective Intelligence and Class Level. A version costs 1 AP at Tier 0, doubling each Tier (2, 4, 8, 16, 32). *(configurable)*
 
 **Spontaneous Caster**: A caster who buys spell versions with Spell Points and casts them without preparing (Sorcerer, Bard). A version needs no lower version of its spell. Advanced spells cannot be learned unless the Class says so.
+
+**Divine Caster**: A caster who knows every version of each spell series it picks (Cleric). Its series come from its Class and the domains of its deity.
 
 **Spell Points**: The budget a Spontaneous Caster spends on spell versions, set per Class from Class Level. A version costs the same as it does in Arcane Study Points. Points spent always equal the cost of the versions held, so swapping a version for a higher version of the same spell costs the difference; a caster who wants both pays for both. *(configurable)*
 

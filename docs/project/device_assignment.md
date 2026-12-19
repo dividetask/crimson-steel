@@ -1,18 +1,18 @@
 # Device Tracking and Character Assignment
 
-Crimson Steel identifies a *viewer's role* (DM vs. player) from where the request originates — see `CLAUDE.md` and [menu_layout.md](menu_layout.md). That rule answers "is this the DM?" but it does not answer "**which** player Character is this person?". A household may have several player devices on the LAN, and each player's app must show their own Character.
+Crimson Steel identifies a *viewer's role* (DM vs. player) from where the request originates — see `CLAUDE.md` and [menu_layout.md](menu_layout.md). That rule answers "is this the DM?" but it does not answer "**which** player Character is this person?". Each player's tablet must show their own Character.
 
-Device tracking fills that gap. The server remembers every device that connects and lets the DM bind a player Character to each one, so a returning device plays its assigned Character. The DM can also make a device a **DM device** (below), so the DM is not tied to the server's own machine.
+Device tracking fills that gap. The server remembers every tablet that connects with the app, and each tablet picks what it plays: a Player Character, **DM**, **New Character** or **Shared**. After that first pick, the DM changes it.
 
 ## Device identity
 
-Identity is a per-device cookie, independent of the DM/player rule:
+A device is a tablet running the Android app ([android_app.md](android_app.md)), recognized by the id it sends in the `crimson_device_id` cookie (see *Android app*, below).
 
-- On a device's first request the server mints a random UUID and sets it in a long-lived `crimson_device_id` cookie (`HttpOnly`, root path, multi-year expiry).
-- Subsequent requests present the cookie, so the server recognizes the device.
-- The server's own machine is the DM by its request origin (loopback), whatever its device record says. Any other device is a player unless its record marks it a DM device.
+- A record is made the first time the app calls an `/api` route (`current_device` in `lib/helpers.rb`), and its `last_seen` is refreshed on every request.
+- **A browser is not a device** (author, 2026-12-18). It gets no record and no cookie, is not listed, and plays nobody: a player's browser is only offered the app's download ([menu_layout.md](menu_layout.md) → Players). The APK's routes (`/api/app/…`) make no record either.
+- The server's own machine is the DM by its request origin (loopback) and has no record. Any other request is a player's unless it comes from the DM device.
 
-The lookup runs in a `before` filter (see `lib/routes/devices.rb`) so any device that loads any page is recorded the first time it is seen and has its `last_seen` refreshed on return. Static assets do not trigger it.
+Records written before this rule are cleaned once, when the server first loads them (`DeviceRegistry#migrate!`): a browser's record is dropped unless it is a DM device, and an NPCs tablet becomes unassigned.
 
 ## Device Registry
 
@@ -20,40 +20,52 @@ The `DeviceRegistry` class (`lib/device_registry.rb`) owns the device list and p
 
 | Field          | Meaning                                                            |
 |----------------|-------------------------------------------------------------------|
-| `device_id`    | The UUID from the cookie (the primary key).                       |
-| `character_id` | The assigned player Character's id, or `null` when unassigned.    |
-| `dm`           | `true` on a DM device; absent otherwise.                          |
+| `device_id`    | The id from the cookie (the primary key).                         |
+| `character_id` | The Player Character's id, or `null` when it plays none.          |
+| `dm`           | `true` on the DM device; absent otherwise.                        |
 | `new_character` | `true` while the device builds a new Character ([player_creation.md](player_creation.md)); absent otherwise. |
-| `last_seen`    | ISO-8601 timestamp of the device's most recent request. Kept in memory only, since the server started: not saved, so the committed `data/devices.json` does not change on every request. |
-| `user_agent`   | The browser User-Agent string from the device's most recent request, or `null` if none was sent. A diagnostic aid for device-specific display problems. |
+| `shared`       | `true` on a Shared tablet; absent otherwise.                      |
+| `last_seen`    | ISO-8601 timestamp of the device's most recent request. Kept in memory only, since the server started: not saved, so `data/devices.json` does not change on every request. |
+| `user_agent`   | The User-Agent string from the device's most recent request (the app's HTTP client), or `null` if none was sent. |
+| `v`            | The record's format (2). A record without it is from before 2026-12-18 and is cleaned as above. |
 
-The registry starts empty and contains only devices that have genuinely connected — the DM's own machine appears on first load, and each player device is added on its first request. The stub shortens device ids to eight characters for display.
+Two rules hold whoever makes the change (the tablet, the Status page, the DM tablet):
+
+- **A Character is on one device.** Giving a device a Character takes it from the device that had it, which plays nobody again and picks anew.
+- **One DM device.** Making a device the DM device unassigns the one that was.
+
+## Picking on the tablet
+
+A tablet that plays nobody shows **Who plays on this tablet?** (author, 2026-12-18):
+
+- Each Player Character (those tagged `player_character`). One that is on another tablet which is on (heard from in the last 90 seconds) reads *(on another tablet)*; it can still be picked, and that tablet then picks again.
+- **DM**, only while no device is the DM device.
+- **New Character**: the tablet builds one ([player_creation.md](player_creation.md)).
+- **Shared**: a Shared tablet (below).
+
+The pick is confirmed once on the tablet and takes effect at once: nobody approves it, DM included. From then on the tablet is not asked again, and only the DM changes what it plays — on the Status page or on the DM tablet (**Settings → Devices**, below). A tablet the DM unassigns picks again.
+
+`GET /api/hello` lists the choices as `choices: [{ key, label, taken }]` (a Character's id, `dm`, `new`, `shared`), or `null` once the tablet plays someone. `POST /api/assignment` `{ choice }` takes one of those keys: 409 `assigned` when the tablet may not pick, 422 `not offered` for anything else, 409 `taken` when another tablet became the DM device first.
 
 ## Device Assignment Stub
 
 The Status page's default landing pane ([menu_layout.md](menu_layout.md), Status page layout) renders the assignment table from `views/_assignment_stub.erb`. Columns:
 
-- **Device** — the eight-character id preview; the viewing device is badged **this device**.
-- **Browser** — the device's recorded `user_agent` string (a dash when none has been captured), so the DM can see what each device is running.
+- **Device** — the eight-character id preview; a DM device looking at the page in its own browser is badged **this device**.
+- **App** — the device's recorded `user_agent` string (a dash when none has been captured).
 - **Last Seen** — the formatted `last_seen` timestamp.
-- **Assigned Character** — the bound Character's name, **DM** for a DM device, or *unassigned*.
-- **Change** — a Character dropdown per row, and **Remove** — a checkbox per row (none on the DM's own device). One **Save** under the table posts every row to `/devices/save`: each row whose Character changed is assigned, and each ticked row removed, after a confirmation. A DM device is changed only from the server's own machine; from elsewhere its row is skipped.
+- **Assigned Character** — the Character's name, **DM**, *new character*, *shared*, or *unassigned*.
+- **Change** — a dropdown per row: `(unassign)`, **DM**, **New character**, **Shared**, and each Player Character. **Remove** — a checkbox per row. One **Save** under the table posts every row to `/devices/save`: each row that changed is set, and each ticked row removed, after a confirmation.
 
-The dropdown is populated from the live player Characters (those tagged `player_character`). Choosing `(unassign)` clears the binding. On the server's own machine it also offers **DM** (see *DM devices*). **New character** has the device's player build a new Character in the app; once it is made, the device is assigned to it ([player_creation.md](player_creation.md)). The row then reads *new character*.
+**Remove unassigned devices** forgets every device that plays nobody. A removed device that connects again simply appears again, and picks.
 
-**Shared** makes the device a Shared tablet (below); the row reads *shared*.
-
-`POST /devices/assign` answers the DM only: a player device cannot reassign itself or anyone else. It takes a `device_id` and a `character_id` (empty = unassign, `dm` = make it a DM device), writes through the registry, and redirects back.
+`POST /devices/assign` answers the DM only. It takes a `device_id` and a `character_id` (a Character's id, `dm`, `new`, `shared`, or empty to unassign), writes through the registry, and redirects back.
 
 ## DM devices
 
-A device whose record carries `dm` is the DM: its browser gets the DM's menu, pages and controls, exactly as the server's own machine does. It plays no Character — making a device a DM device clears its Character, and giving it a Character (or `(unassign)`) ends its being one.
+The device whose record carries `dm` is the DM: the app on it is the **DM tablet**, which runs combat so the DM does nothing on the server's machine. `/api/hello` then answers `dm: true`, and the app shows its own Initiative screen, the player's screen with more information and options, a **Sheet** tab, and the **Compendium** tab with the DM's groups. The Sheet tab shows the acting creature's sheet and follows the turn; **Other sheets** opens any creature's (this encounter, the Player Characters, everyone else) and **Current turn** goes back to following. Checks and saves roll from it as they do on a player's sheet, in that creature's name. `GET /api/sheet?creature_id=` and `GET /api/dm/sheets` serve it. It plays no Character while it is the DM device.
 
-Only the server's own machine (a loopback request) makes a device a DM device, and only it changes or removes one. So on a DM device the dropdown has no **DM** choice, a DM device's row has no controls, and the routes refuse both. A DM device does everything else on the page: assigning Characters, removing other devices, dice colours.
-
-Not offered, and refused: **the row of the server's own machine** — it is the DM already.
-
-The **Android app** can be a DM device too: the **DM tablet**, which runs combat so the DM does nothing on the server's machine. `/api/hello` then answers `dm: true`, and the app shows its own Initiative screen, the player's screen with more information and options, a **Sheet** tab, and the **Compendium** tab with the DM's groups (no other tabs, no web pages — those stay in a browser). The Sheet tab shows the acting creature's sheet and follows the turn; **Other sheets** opens any creature's (this encounter, the Player Characters, everyone else) and **Current turn** goes back to following. Checks and saves roll from it as they do on a player's sheet, in that creature's name. `GET /api/sheet?creature_id=` and `GET /api/dm/sheets` serve it. It never plays a Character while it is a DM device; giving it one (or `(unassign)`) brings back the player screens. A record the app adopts (its old id renamed to its own) keeps the mark.
+There is one DM device. A tablet makes itself the DM device from the picker while there is none; the DM — the server's own machine, or the DM tablet — hands the role to another device, or ends it by giving the device a Character or `(unassign)`. A record the app adopts (its old id renamed to its own) keeps the mark.
 
 ### The DM tablet
 
@@ -64,7 +76,12 @@ The **Android app** can be a DM device too: the **DM tablet**, which runs combat
 - **On a creature's turn that it plays**, it offers that creature's actions, as a player's phone does. **On a player's turn** it offers that player's actions too, so the DM can step in when needed (author, 2026-12-16); the player's tablet can still act, and the steps and Rolls of the acting player are asked on both — whichever answers first. What it asks for is approved at once: an action starts on the server; a Move or a Retarget is applied. Before a creature's turn is started, each Affliction save it owes (a bleeding save) is a Roll on the tablet, scored as on the DM page's Start of Turn pane and applied as soon as it is rolled. Start Turn rolls the ones nobody rolled.
 - **Requests**: each player's request with **Approve** and **Deny**; a public check from a player's sheet also offers the fudge and Circumstance for that roll (*No fudge, Success, Failure, Critical, Fumble* — [action_flow.md](action_flow.md) → Fudging). An action's Approve asks neither: its Roll waits under *Being resolved* for its own Approve, where both are asked once (author, 2026-12-16). The Initiative tab's badge counts what waits on the DM's Approve, from any tab.
 - **Being resolved**: each action open in a builder — who rolls what and how many Successes (*not shared* until Confirm), a fudge for a player's Roll waiting for the DM and **Approve \<player\>'s roll**, which lets their phone roll it (a Roll already approved, or a weapon's extra dice rolled with the attack, asks no fudge); the Roll's Circumstance (**−** / **+**) on the same line, for the DM's own Rolls not rolled yet and a player's while it waits ([action_flow.md](action_flow.md) → Fudging); the damage screen's lines once there — tap a number the page lets the DM change (damage, an affliction's amount such as Bleed or Poison, Combat Pool…) to change it, and the page's field takes the new value (`POST /api/dm/flows/:id/field`); and **Approve rolls** (the builder's Confirm, rolling any Roll nobody is asked for first; **Approve Changes** for an action with no Roll, such as a Spell cast without one, whose Mana and dice it approves), **Approve rider rolls**, **Approve damage** (Commit, once the damage screen is up; **Approve** for an action with no damage) and **Cancel**, as the builder offers them. The buttons belong to the action open in the builder now: one the builder left for another action, or the page has not had open lately, shows **Open on the DM's page** instead, which opens it there again. When the page runs code from before the tablet (open since before the server was updated), the tablet says to reload it.
+- **DM tools** (author, 2026-12-18): buttons at the top of Initiative, under the turn's heading, on anyone's turn. Adjust is there out of combat too.
+  - **Adjust a creature** lists the creatures of the encounter, the acting one first. Picking one opens its numbers, each a field to type over: **Minor**, **Moderate** and **Major damage**; **Mana** and **Combat Pool** (what is left, up to the most it can hold; a creature without one has no field); **Main Actions** (the acting creature only, once its turn is started); **Bleeding** (its Potency: 0 ends it, and a creature that was not bleeding bleeds at its own Tier); **Magic toxicity**. **Set** sends the fields that changed. `GET /api/dm/adjust/:combatant_id` answers `{ combatant_id, name, fields: [{ key, label, value, max }] }`; `POST` to it takes `{ values: { <key>: <whole number> } }`. A value under 0, not a whole number, or for a field that creature is not offered refuses the whole request (422) and sets nothing. What is typed lands as written ([encounter_initiative_stub.md](../common/ui/encounter_initiative_stub.md) → *Editing*).
+  - **Back to \<name\>'s turn** is for an End Turn made by mistake ([encounter_design.md](../common/encounter/encounter_design.md) → *Back A Turn*): that creature has the turn again and goes on acting. Nobody's actions are undone. Pressed before anything else has happened, it takes the End Turn itself back, with whatever that End Turn ended. After that, the creature acts with what it has left, and its End Turn returns to the turn that was under way. Pressing it again goes back one turn more. Shown while there is a turn to give back (`dm.back_turn` `{ combatant_id, name }` in `GET /api/initiative`); one press, nothing asked, `POST /api/dm/back_turn` (409 with the reason when there is none). An action in progress stays in progress; what the creature that was up had asked for and the DM had not answered is asked again. The DM's Encounter page has the same button.
+- **Devices** (author, 2026-12-18) is a section of the tablet's **Settings**, on the DM tablet only, not on Initiative. It lists every tablet as *\<what it plays\> · \<short id\>*, with *(this tablet)* on its own and *off* on one not heard from lately. Tapping one lists what it may be set to — `(unassign)`, DM, New Character, Shared, each Player Character — and picking that sets it at once. Changing the DM tablet itself, or making another tablet the DM, asks first: this tablet stops being the DM tablet, and Settings closes. `GET /api/dm/devices` answers `{ devices: [{ id, short, label, value, on, mine }], options: [{ key, label }] }`; `POST /api/dm/devices/:id` takes `{ choice }`.
 - No dice animations are thrown on the tablet for other people's Rolls.
+- **Character bar** (author, 2026-12-19): under the title bar, **DM** then every Player Character (`dm_tablet: true` and `characters` in `/api/hello`, also while viewing as one). Tapping a Character makes the tablet behave exactly as that Character's own tablet: the app sends `X-Crimson-As` with its id, and the server answers the DM tablet as that Character's device (`assigned_character_id`; `dm: false`, so no DM view, DM routes or DM-only data), so the DM sees what the player sees. It never levels up or rebuilds the Character. The title bar still reads *DM*. **DM** goes back; so does **Phase**, before listing the Phases. While it views as a Character the server still counts it as the DM tablet that plays the monsters, so their steps wait until it is back on DM.
 
 The **Hotspot** switch stays on the server's own machine: it changes that computer's Wi-Fi ([hotspot.md](hotspot.md)). A DM device's Status page leaves the card out.
 
@@ -72,10 +89,8 @@ A DM device is recognized by its device cookie alone, sent over the LAN unencryp
 
 ## Shared tablets
 
-A device marked **Shared** plays every Player Character no device is assigned, for players who share one tablet. Under the app's top bar a second row reads **Current**, then each of those Characters (*Current, Olga, Stumpy*). Current is the default: the tablet shows whichever of them is acting, else one a step waits on (a defense), else the one it showed last. When it moves to another Character by itself, the name at the top flashes. Tapping a name shows that Character until Current is tapped again (the app sends `X-Crimson-As` with the Character's id; the server answers as them when the id is one the tablet plays). Its Characters' steps and Rolls are asked on it, as a phone is asked for its player's. Start Combat gives it one **Roll Initiative** button that rolls them all.
+A device marked **Shared** plays every Player Character no device is assigned, for players who share one tablet. Under the app's top bar the Character bar reads **Shared**, then each of those Characters (*Shared, Olga, Stumpy*). Shared is the default: the tablet shows whichever of them is acting, else one a step waits on (a defense), else the one it showed last. When it moves to another Character by itself, the name at the top flashes. Tapping a name shows that Character until Shared is tapped again (the app sends `X-Crimson-As` with the Character's id; the server answers as them when the id is one the tablet plays). Its Characters' steps and Rolls are asked on it, as a phone is asked for its player's. Start Combat gives it one **Roll Initiative** button that rolls them all. With every Character on a tablet of its own, it reads *Every Character is on a tablet of its own.*
 
 ## Android app
 
-The Android app ([android_app.md](android_app.md)) does not take a random id: it sends **its own per-phone id** in the `crimson_device_id` cookie — Android's per-app id, 16 hex digits, the same for every install of this app on that phone and different for other apps. The server accepts such an id (`DeviceRegistry::APP_ID`) as the device id, so a phone is always one device and never turns into a new one. The first time it connects with that id, the app also sends its old, server-issued id (`X-Crimson-Previous-Device`), and the server renames that row to the new id so its Character assignment carries over. It appears in the assignment table like any device (its Browser column shows the app's HTTP client). Until the DM assigns it a Character, the app shows a waiting screen with the device's eight-character id so the DM can find the right row.
-
-The DM can **Remove** any device on the Status page (except their own; tick its box, then Save), or **Remove unassigned devices** in one go, which keeps DM devices. A removed device that connects again simply appears again.
+The Android app ([android_app.md](android_app.md)) does not take a random id: it sends **its own per-phone id** in the `crimson_device_id` cookie — Android's per-app id, 16 hex digits, the same for every install of this app on that phone and different for other apps. The server accepts such an id (`DeviceRegistry::APP_ID`) as the device id, so a phone is always one device and never turns into a new one. The first time it connects with that id, the app also sends its old, server-issued id (`X-Crimson-Previous-Device`), and the server renames that row to the new id so its Character assignment carries over. An app Android gives no such id is issued a random one on its first request and keeps it. On Android 8 and later that id also depends on the key the app is signed with, so every build is signed with the one key in the repo ([app_updates.md](app_updates.md) → Signing).

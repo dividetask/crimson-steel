@@ -154,6 +154,47 @@ Every entry below was seen on this build, as the device logs report it. If the a
   - Creatures hit in the current data, among others: Tiger, Mother Bear, Boar, Yoked Ox (#390–394), Carnivorous Ape, Winter Wolf, Ankheg, Troll, Rock Troll, Cloaker, Ogre, Ogre Brute, The Executioner (natural armor); every orc, the Boar and the Wolverine (Ferocity); every fighter NPC, e.g. Fort Commander Icar (Armor Training).
 - **Fix:** none yet.
 
+### 9 — App very slow; a "waiting for server" message keeps popping up
+- **Reported:** 2026-12-17
+- **Device / version:** not stated; the server on `TEMP-PRODUCTION`. Checked against commit `3c56f86` (v0.101 g).
+- **What happened:** "The app is very slow. The message waiting for server is constantly popping up and taking a long time to resolve."
+- **Logs:** none sent.
+- **Status:** fix pushed, awaiting test (server at v0.101 l; first part v0.101 h, commit `5f89991`). Measured on the development machine only, with simulated phones: no phone, tablet or the author's server was tested.
+- **Cause:**
+  - *Slow.* Every POST that succeeds wakes every phone ([live_updates.md](live_updates.md)), the DM's builder posting its state on each click included. Each phone then sends three requests (its tab, `/api/hello`, `/api/prompts`), and the app drops none of them when the next notice comes. In a fight of 18 combatants one phone's `/api/initiative` took 110–120 ms and its `/api/sheet` 150–215 ms, and Ruby works them out one thread at a time: one change kept the server busy 0.6 s with 4 phones, 0.8 s with 6 and 1.0 s with 8, and the DM's Encounter page took 0.55–0.95 s in that time instead of 0.1 s. Twenty changes in five seconds left 6 phones 6.7 s behind and 8 phones 9.0 s behind after the last one, each with up to 35 requests queued, ahead of anything the player tapped. A slower laptop takes longer still.
+  - *Where the time went.* The same rules were worked out again for every request: every version of every Spell series resolved from the catalog (over half of a spell-point caster's sheet), the open Feat Slots looked up once for each Feat on a list, Granted Abilities, the six Effective Attributes each reading the equipment, the glossary and rules files read from disk for each sheet card, the Conditions catalog and Loot Tables parsed on each page. The website also compiled its templates on every request and asked the server about each script and image on every page view (64 requests for the Encounter page).
+  - *Late notices.* Every live notice left the server 0.2 s late: the web server corks a connection while it writes a response, and an event stream is one long response ([live_updates.md](live_updates.md) → A notice leaves at once). A phone, and the DM's page, heard of a change 0.36 s after it.
+  - *The message.* Not identified. No screen says "waiting for server". The nearest is the app's *Looking for the Crimson Steel server…* (`MainActivity.search`), shown when a request fails or gets no answer within 8 seconds (`readTimeout` in `Api.kt`). No answer took that long in the measurements (the slowest was 1.5 s), so either the author's server is much slower than the development machine, or the message comes from the network (issue 1). A device log taken when it shows would settle it.
+- **Fix:** v0.101 h (commit `5f89991`), server only ([server_performance.md](server_performance.md)). To get it: server update (pull, restart `ruby app.rb` — a restart drops any action in progress). The installed app keeps working: no `/api` answer changed.
+  - What the rules files say is worked out once and kept until a file changes; nothing about one Creature is kept between requests.
+  - The app's reads are answered one at a time, so the DM's page shares the processor with one phone instead of all (`ApiQueue`).
+  - Scripts, stylesheets and images are kept by the browser (versioned URLs); templates are compiled once; pages are gzipped for a browser on another device.
+  - Measured after, same fight: `/api/initiative` 34–35 ms, `/api/sheet` 24–29 ms. One change: phones up to date after 0.16 s (4 phones), 0.22 s (6), 0.32 s (8); the DM's Encounter page 0.09–0.10 s in that time. Twenty changes in five seconds: 6 phones 0.4 s behind after the last one, 8 phones 1.2 s. Encounter page 102 → 23 ms, a caster's sheet page 230 → 16 ms, and 7 requests instead of 64 after the first visit. With 12 clients asking at once: 93 answers a second instead of 15.
+  - Checked: 793 pages and `/api` answers (DM, four phones, an unassigned device) are the same before and after; the specs pass except `pending_issues_spec.rb:88`, which fails without this change too (it expects the `development` channel; this branch says `production`).
+  - v0.101 k (commit `08a8827`): the app is told of changes at most once every half second ([live_updates.md](live_updates.md)); a change after a quiet moment is told as fast as before. Twenty changes in five seconds with 8 phones: 264 requests instead of 480, at most one round (3 requests) waiting on a phone instead of 15, the phones up to date 0.6 s after the last change instead of 1.2 s. With 6 phones 198 requests instead of 342, up to date after 0.5 s (0.4 s before).
+  - v0.101 l (commit `3bdedf3`): a notice leaves the server when it is written. A phone and the DM's page hear of a change after 0.15 s instead of 0.36 s; with that, twenty changes in five seconds leave 8 phones up to date 0.4 s after the last one and 6 phones 0.3 s.
+- **Still open:**
+  - Which message the author sees, and why (above).
+  - The app still sends three requests for every notice and drops none; merging them in the app needs an APK this branch cannot build.
+  - The app treats one slow answer as a lost server and replaces the whole screen (not changed: the app cannot be built or tested from this branch).
+  - The Notes page is 1.7 MB of HTML and the attack builder up to 1.3 MB.
+
+### 10 — About 15 devices listed for 5 tablets; a tablet got a new id on an update
+- **Reported:** 2026-12-18
+- **Device / version:** all tablets, session of 2026-12-17 (apps v0.100 to v0.103, server `de17319`)
+- **What happened:** "We only had 5 tablets total, yet we saw something like 15 listed. When updating a tablet, on one of the updates, it seemed like the tablet got a new id."
+- **Logs:** [20261217-205613-device-a026e713.log](../../device-logs/20261217-205613-device-a026e713.log) (a tablet that kept its id from v0.101 to v0.103). `data/devices.json` is not in git, so the rows themselves were not read.
+- **Status:** fix pushed, awaiting test (APK v0.104).
+- **Cause:** up to three rows per tablet, and no row is ever dropped by itself.
+  - **Two signing keys.** The build automation's APKs (`v0.100.apk`, `latest.apk`, every `claude/*` build) are signed with one debug key (certificate from 2026-06-30, SHA-256 `05:5E:3F:4C…`). `v0.101.apk` to `v0.103.apk`, built on 2026-12-17, are signed with another (certificate from 2020-01-17, SHA-256 `76:56:95:A3…`): each machine signs with its own `~/.android/debug.keystore`. Android refuses to install one over the other, so the app is uninstalled first. On Android 8 and later the app's own id (`ANDROID_ID`, the device id since the per-phone id) depends on the signing key, so the reinstalled app has a new id; the uninstall also wiped the old id, so nothing carried the assignment over. On Android 5 (Fire 7) the id is the tablet's own and stays.
+  - **The browser is a device too.** The app is installed from the Status page in the tablet's browser. That browser gets a random id of its own (and the page shows it, not the app's). The id is a cookie kept per server address, so the same browser is one device at `192.168.1.18` and another at the hotspot's `10.42.0.1`; both were used that evening.
+  - **Nothing is forgotten.** Old rows stay in `data/devices.json` until the DM removes them.
+- **Fix:** v0.104 v:
+  - Every build is signed with `android/keystore/debug.keystore`, the key of v0.101–v0.103 ([app_updates.md](app_updates.md) → Signing), so a tablet keeps its id through any update or reinstall. A `claude/*` branch signs with it once it has this change.
+  - A browser is no device any more, and the browsers' old rows are dropped when the server starts ([device_assignment.md](device_assignment.md) → Device identity).
+  - A tablet picks what it plays, and a Character is on one device: a tablet with a new id takes its Character back by picking it, which leaves the old row unassigned for **Remove unassigned devices**.
+  - To get it: server update, then build and install the APK. The tablets' old rows (the ids from before v0.101) are still listed until removed.
+
 ## Earlier issues (T-01 to T-15)
 
 Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a0` (this file was rewritten in `e638ba7`). No logs were sent with T-01 to T-14.

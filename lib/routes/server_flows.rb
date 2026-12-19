@@ -78,7 +78,17 @@ helpers do
       r[:circumstances] = b.circumstances = set
       return true
     end
-    server_flow_answer!(f) || server_flow_command!(f) || server_flow_edits!(f) || server_flow_auto!(f)
+    server_cannot_defend!(f) || server_flow_answer!(f) || server_flow_command!(f) || server_flow_edits!(f) || server_flow_auto!(f)
+  end
+
+  # A target with no defense to pick is not asked: No defense is taken for it,
+  # and every screen says why (author, 2026-12-18).
+  def server_cannot_defend!(f)
+    b = f.runner[:builder]
+    c = b.cannot_defend or return false
+    return false unless b.pick('defense', c[:value])
+    f.runner[:cannot] = "#{f.name_of(f.target_id)} cannot defend (#{c[:why]})"
+    true
   end
 
   def server_flow_sync!(f)
@@ -88,7 +98,7 @@ helpers do
     s['step'] = r[:ask] if r[:ask]
     s['step'] = s['step'].merge('dm' => true) if s['step']
     action_flows.synchronize do
-      f.sync!(s, claimed: ->(_) { true }, player: ->(cid) { claimed_combatant?(cid) })
+      f.sync!(s, claimed: ->(_) { true }, player: ->(cid) { claimed_combatant?(cid) }, traits: flow_traits)
     end
   end
 
@@ -164,10 +174,31 @@ helpers do
   def server_flow_auto!(f)
     r = f.runner
     b = r[:builder]
-    return false if r[:phase] == :result || !b.dice_up?
+    return server_auto_commit!(f) if r[:phase] == :result
+    return false unless b.dice_up?
     return false unless b.no_roll || server_flow_ui(f)['confirm']
     server_confirm!(f, auto: b.no_roll)
     true
+  end
+
+  # The outcome applies by itself unless it is a hit: the DM approves a hit's
+  # damage, Threshold, Bleed and the rest on the tablet; anything else (a
+  # miss, a heal, a buff, Break Free) needs no approval (author, 2026-12-18).
+  def server_auto_commit!(f)
+    r = f.runner
+    return false if r[:error] || r[:ask] || r[:auto_committed] || !(r[:commit] || r[:confirm]) || server_hit?(f)
+    r[:auto_committed] = true
+    server_commit!(f)
+    true
+  end
+
+  def server_hit?(f)
+    res = f.runner[:res] || {}
+    case f.kind
+    when 'attack' then !!res['hit']
+    when 'cast', 'item' then Array(f.runner[:fields]).any? { |x| x[:key].to_s.start_with?('damage:') && x[:value].to_i.positive? }
+    else false
+    end
   end
 
   # Confirm: the Rolls are shared, and the outcome is worked out without
@@ -304,7 +335,11 @@ helpers do
         fields << { key: 'self_damage', label: 'Self damage (wielder)', value: self_damage['amount'].to_i, suffix: self_damage['severity'] }
       end
     end
-    fields << { key: 'bleed', label: 'Bleed', value: res['bleed'].to_i }
+    bm = res.dig('damage_math', 'bleed') || {}
+    fields << { key: 'bleed', label: 'Bleed', value: res['bleed'].to_i,
+                after: if bm['immune'] then "(immune: #{bm['immune'].to_s.split('_').map(&:capitalize).join(' ')})"
+                       elsif res['bleed'].to_i.positive? then "(#{bm['weapon'].to_i} weapon Bleed + #{bm['damage'].to_i} damage)"
+                       end }
     fields << { key: 'poison', label: 'Poison', value: res['poison'].to_i, suffix: res['poison_name'] } if res['poison_name']
     r[:fields] = fields + server_pool_fields(f, res)
     r[:notes] = server_ends_notes(res)

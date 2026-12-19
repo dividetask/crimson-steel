@@ -16,8 +16,9 @@ RSpec.describe DamageFeed do
     FileUtils.remove_entry(tmpdir) if File.exist?(tmpdir)
   end
 
-  def creature_for(tier)
+  def creature_for(tier, abilities = [])
     obj = Object.new
+    obj.define_singleton_method(:granted_abilities) { abilities.map { |n| { name: n } } }
     obj.define_singleton_method(:tier) { tier }
     obj.define_singleton_method(:attribute_value) { |_a| 10 }
     obj.define_singleton_method(:ranks_for) { |_k| 4 }
@@ -30,9 +31,9 @@ RSpec.describe DamageFeed do
 
   let(:conds) { Hash.new { |h, k| h[k] = Conditions::Instance.new(catalog: Conditions::Catalog.load) } }
 
-  def build(tiers)
+  def build(tiers, abilities = {})
     Encounter::State.new({}, data_path: data_path,
-                         creature_lookup: ->(id) { (t = tiers[id.to_s]) && creature_for(t) },
+                         creature_lookup: ->(id) { (t = tiers[id.to_s]) && creature_for(t, abilities.fetch(id.to_s, [])) },
                          conditions_for: ->(id) { conds[id.to_s] },
                          current_timestamp_fn: -> { { day_index: 0, round_of_day: 0 } },
                          rounds_per_day: 10_000)
@@ -57,6 +58,37 @@ RSpec.describe DamageFeed do
     expect(ev[0][:afflictions]).to eq(['Bleed 9'])
   end
 
+  it 'a hit that deals no physical damage opens no wound: Bleed 0, and the reckoning says how Bleed is reached' do
+    s = build('1' => 1, '2' => 1)
+    atk = s.add_combatant('1'); dfn = s.add_combatant('2')
+    res = attack(s, atk, dfn, successes: 4, commit: false,
+                 weapon: { base_damage: 3, damage_types: ['slashing'], bleed: 2 })
+    expect([res[:bleed], res[:damage_math][:bleed]]).to eq([9, { weapon: 2, damage: 7 }])
+    allow(s).to receive(:defender_reduction).and_return(50)
+    res = attack(s, atk, dfn, successes: 4, commit: false,
+                 weapon: { base_damage: 3, damage_types: ['slashing'], bleed: 2 })
+    expect([res[:damage], res[:bleed]]).to eq([0, 0])
+  end
+
+  it 'an Undead target never bleeds, and the reckoning names the Ability' do
+    s = build({ '1' => 1, '2' => 1 }, { '2' => ['undead_traits'] })
+    atk = s.add_combatant('1'); dfn = s.add_combatant('2')
+    res = attack(s, atk, dfn, successes: 4, commit: true,
+                 weapon: { base_damage: 3, damage_types: ['slashing'], bleed: 2 })
+    expect([res[:damage], res[:bleed]]).to eq([7, 0])
+    expect(res[:damage_math][:bleed]).to include(immune: 'undead_traits')
+    expect(conds[dfn[:creature_id].to_s].state.afflictions).not_to have_key('bleeding')
+  end
+
+  it 'names the bonus damage: Competency and Guidance' do
+    s = build('1' => 1, '2' => 1)
+    atk = s.add_combatant('1'); dfn = s.add_combatant('2')
+    res = attack(s, atk, dfn, successes: 3, commit: false,
+                 weapon: { base_damage: 3, bonus_damage: 3, bonus_parts: { 'competency' => 2, 'guidance' => 1 },
+                           damage_types: ['slashing'] })
+    expect(res[:damage_math]).to include(bonus: 3, bonus_parts: { 'competency' => 2, 'guidance' => 1 })
+  end
+
   it 'a preview, a miss or no damage makes none' do
     s = build('1' => 1, '2' => 1)
     atk = s.add_combatant('1'); dfn = s.add_combatant('2')
@@ -78,11 +110,12 @@ RSpec.describe DamageFeed do
       .to eq([["C#{caster[:id]}", "C#{tgt[:id]}", [{ amount: 6, type: 'fire' }]]]) # fire adds 1 per hit
   end
 
-  it 'events older than a minute are gone' do
+  it 'events older than an hour are gone' do
     s = build('1' => 1, '2' => 1)
     atk = s.add_combatant('1'); dfn = s.add_combatant('2')
     attack(s, atk, dfn, successes: 4, commit: true)
-    expect(DamageFeed.recent(Time.now + 61)).to be_empty
+    expect(DamageFeed.recent(Time.now + 61)).not_to be_empty
+    expect(DamageFeed.recent(Time.now + 3601)).to be_empty
   end
 
   it 'the attack result carries the damage math' do

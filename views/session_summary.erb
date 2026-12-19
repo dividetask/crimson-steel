@@ -1,0 +1,95 @@
+<%# docs/project/session_summary.md %>
+<section class="session-summary">
+  <h2>Session Summary</h2>
+
+  <form method="post" action="/chronicle/session-summary" class="ss-form">
+    <div class="ss-date">
+      <label for="ss-date">Session date</label>
+      <select name="date" id="ss-date">
+        <% (-7..7).each do |offset| %>
+          <% day = @today + offset %>
+          <option value="<%= day.iso8601 %>"<%= ' selected' if offset.zero? %>>
+            <%= h Chronicle::Session.readable_date(day) %><%= ' (today)' if offset.zero? %>
+          </option>
+        <% end %>
+        <option value="other">Other date…</option>
+      </select>
+      <input type="date" name="other_date" id="ss-other-date" value="<%= @today.iso8601 %>" aria-label="Other date" hidden>
+    </div>
+
+    <% if @notes.empty? && @scenes.empty? %>
+      <p class="ss-empty">No active notes or scenes.</p>
+    <% else %>
+      <div class="ss-bulk">
+        <button type="button" class="ss-btn" data-ss-select="all">Select all</button>
+        <button type="button" class="ss-btn" data-ss-select="none">Select none</button>
+      </div>
+    <% end %>
+
+    <% [['Notes', @notes], ['Scenes', @scenes]].each do |heading, list| %>
+      <% next if list.empty? %>
+      <h3><%= heading %></h3>
+      <% list.each do |e| %>
+        <% field = "entries[#{e['id']}]" %>
+        <article class="ss-row">
+          <header class="ss-row-head">
+            <label class="ss-pick">
+              <input type="checkbox" name="<%= field %>[selected]" value="1">
+              <span class="ss-title"><%= e['title'].to_s.empty? ? '(untitled)' : h(e['title']) %></span>
+            </label>
+            <label class="ss-public">
+              <input type="checkbox" name="<%= field %>[shared]" value="1"<%= ' checked' if e['shared'] %>>
+              <span>Public</span>
+            </label>
+          </header>
+          <div class="ss-texts">
+            <label class="ss-text">
+              <span>Public</span>
+              <textarea name="<%= field %>[public_description]" rows="7"><%= h e['public_description'] %></textarea>
+            </label>
+            <label class="ss-text ss-text-dm">
+              <span>DM only</span>
+              <textarea name="<%= field %>[dm_description]" rows="7"><%= h e['dm_description'] %></textarea>
+            </label>
+          </div>
+        </article>
+      <% end %>
+    <% end %>
+
+    <section class="ss-new">
+      <h3>Summary note</h3>
+      <div class="ss-texts">
+        <label class="ss-text">
+          <span>Public</span>
+          <textarea name="summary_public" rows="12"></textarea>
+        </label>
+        <label class="ss-text ss-text-dm">
+          <span>DM only</span>
+          <textarea name="summary_dm" rows="12"></textarea>
+        </label>
+      </div>
+    </section>
+
+    <div class="ss-actions">
+      <button type="submit" class="ss-btn ss-submit">Submit Session Summary</button>
+      <a href="/notes" class="ss-btn">Cancel</a>
+    </div>
+  </form>
+</section>
+
+<script>
+  (function () {
+    var date = document.getElementById('ss-date');
+    var other = document.getElementById('ss-other-date');
+    date.addEventListener('change', function () {
+      other.hidden = date.value !== 'other';
+      other.required = !other.hidden;
+    });
+    document.querySelectorAll('[data-ss-select]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var on = btn.getAttribute('data-ss-select') === 'all';
+        document.querySelectorAll('.ss-pick input').forEach(function (box) { box.checked = on; });
+      });
+    });
+  })();
+</script>

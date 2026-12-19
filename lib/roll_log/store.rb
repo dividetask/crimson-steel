@@ -73,7 +73,11 @@ module RollLog
         'dice'               => Array(e['dice']).map { |d| d.nil? ? nil : d.to_i },
         'dois'               => e['dois'].to_i,
         'critical_count'     => e['critical_count'].to_i,
-        'at'                 => (e['at'] || 0).to_i
+        # Methodical's (feats.yaml); nil is the Default Fumble Threshold.
+        'fumble_threshold'   => (e['fumble_threshold'].nil? ? nil : e['fumble_threshold'].to_i),
+        'at'                 => (e['at'] || 0).to_i,
+        # The Scene it was rolled in: a Recent Action from another Scene is not shown.
+        'scene_id'           => (e['scene_id'].nil? ? nil : e['scene_id'].to_i)
       }
     end
 

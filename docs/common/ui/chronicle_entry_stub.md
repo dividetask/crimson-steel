@@ -33,6 +33,7 @@ Status tags are small label chips inside the header strip, shown in this order:
 
 - **Visibility tag** — `Public` when the Entry's `shared` flag is true, `Private` when false. This tag reflects only the `shared` flag; the actual visibility for any specific player also depends on `hidden_from` and `owner_id`.
 - **Activity tag** — `Active` when the Entry's `active` flag is true. When the Entry is inactive, no Activity tag is rendered.
+- **Session tag** — `Session: <date>` for each Session that holds the Entry or has it as its Session Summary (Chronicle's *Sessions for an Entry*), the date written as in the Session Summary title.
 
 ## Edit affordance
 

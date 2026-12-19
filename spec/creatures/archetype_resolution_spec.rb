@@ -15,9 +15,10 @@ RSpec.describe 'Creatures::Advancement Archetype Resolution', type: :model do
     expect(cls['parent_class']).to eq('rogue')
     # Archetype overrides mana_per_level.
     expect(cls['mana_per_level']).to eq(2)
-    # Archetype adds arcana to aligned, and removes it from rogue's unaligned.
-    expect(cls['aligned_proficiencies']).to include('arcana')
-    expect(cls['unaligned_proficiencies']).not_to include('arcana')
+    # Keeps rogue's inverse form; moves arcana from opposed to unaligned.
+    expect(cls).not_to have_key('aligned_proficiencies')
+    expect(cls['unaligned_proficiencies']).to include('arcana')
+    expect(cls['opposed_proficiencies']).not_to include('arcana')
   end
 
   it 'Archetype ability_progression merges with the parent (archetype features at level 3)' do

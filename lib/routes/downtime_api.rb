@@ -116,7 +116,7 @@ helpers do
       roll['dice'] = Array.new(roll['dice_count']) { rand(1..ActionFlow.die_size) }
       dois = ActionFlow.dois(roll['dice'], roll['tn'], roll['starting_value'])
       text = object_throw_result!(roll['throw'], dois)
-      RollLog.store.add('creature_id' => acc.id, 'creature_name' => acc.name, 'roll_name' => text, 'tn' => roll['tn'],
+      RollLog.store.add('scene_id' => encounter_state.current_scene_id, 'creature_id' => acc.id, 'creature_name' => acc.name, 'roll_name' => text, 'tn' => roll['tn'],
                         'bonus_penalty_list' => roll['bonus_penalty_list'], 'dice_count' => roll['dice_count'],
                         'starting_value' => roll['starting_value'], 'dice' => roll['dice'], 'dois' => dois, 'at' => Time.now.to_i)
       api_json(ok: true, used: text)
@@ -153,8 +153,9 @@ helpers do
     use_up_thrown!(cid, th['item_type'])
     name = w ? w[:display_name] : th['item_type']
     return "#{name} at an object: miss" unless w && DiceResolution.success?(dois)
-    mcomp = acc ? weapon_roll_inputs(acc, w)[:competency_modifier] : nil
-    bonus = (mcomp ? mcomp[1].to_i : 0) + (acc ? Feats.competency(acc, 'weapon_damage', weapon_groups: w[:groups]) : 0) + w[:enhancement].to_i
+    wri   = acc ? weapon_roll_inputs(acc, w) : {}
+    mcomp = wri[:competency_modifier]
+    bonus = (mcomp ? mcomp[1].to_i : 0) + (acc ? Feats.focus_over(Feats.competency(acc, 'weapon_damage', weapon_groups: w[:groups]), wri[:focus]) : 0) + w[:enhancement].to_i
     dmg = [evaluate_weapon_damage(w[:damage_formula], acc) + bonus + dois, 0].max
     "#{name} at an object: #{dmg} #{Array(w[:damage_types]).first || 'physical'} damage"
   end
@@ -262,10 +263,11 @@ post '/api/downtime/give' do
   api_error(422, 'that is you') if to[:id].to_s == acc.id.to_s
   qty = b['quantity'].to_i.clamp(1, stack.quantity.to_i)
   item = (downtime_items(mine, acc).find { |it| it[:ref] == ref } || {})[:name] || stack.item_type
-  GIVE_REQUESTS << { 'id' => SecureRandom.hex(4), 'from_id' => acc.id.to_s, 'from_name' => acc.name, 'to_id' => to[:id].to_s,
-                     'to_name' => to[:name], 'ref' => ref, 'item_type' => stack.item_type, 'tier' => stack.tier,
-                     'item' => item, 'quantity' => qty }
-  api_json(ok: true)
+  # Given at once: nothing to roll, so nothing for the DM to approve (author, 2026-12-18).
+  from = "creature:#{acc.id}"
+  Equipment.instance.transfer_stack(from, "creature:#{to[:id]}", ref, quantity: qty)
+  Equipment.instance.cleanup(from)
+  api_json(ok: true, item: item)
 end
 
 post '/api/dm/gives/:id/approve' do

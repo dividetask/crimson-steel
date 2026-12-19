@@ -147,7 +147,7 @@ get '/encounter' do
   end
 
   if @phase != :combat
-    @conditions_catalog = Conditions::Catalog.load
+    @conditions_catalog = Conditions::Catalog.shared
     @downtime_cards     = downtime_cards
     @relief_groups      = affliction_relief_groups
   else
@@ -191,13 +191,21 @@ helpers do
     tablet_rollers.map { |c| names[c[:id]].to_s }
   end
 
-  # Show every held-back Initiative and hand the first turn over.
+  # Show every held-back Initiative. The first turn waits for the DM's
+  # Start Combat (start_first_turn!), so everyone sees the rolls first.
   def finish_initiative!
+    encounter_state.reveal_initiative
+  end
+
+  # The DM's Start Combat once the rolls are up: hand the first turn over.
+  def start_first_turn!
     es = encounter_state
     es.reveal_initiative
+    es.close_initiative!
     return if es.acting_combatant_id
     first = es.acting_combatants.first
     es.set_acting_combatant(first[:id]) if first
+    auto_start_turn!
   end
 
   # A tablet rolled: once no tablet is left to roll, the rest are shown.
@@ -954,6 +962,13 @@ post '/encounter/roll_all_initiative' do
   redirect back || '/encounter'
 end
 
+# Hand the first turn over once every Initiative is shown.
+post '/encounter/start_first_turn' do
+  require_dm!
+  start_first_turn!
+  redirect back || '/encounter'
+end
+
 post '/encounter/end_combat' do
   require_dm!
   encounter_state.end_combat
@@ -1094,28 +1109,16 @@ post '/encounter/set_initiative' do
 end
 
 # The DM sets what a Combatant has left by hand (encounter_initiative_stub.md
-# → Editing): field is pool, mana (what remains of each) or toxicity.
+# → Editing): field is pool, mana (what remains of each), toxicity, or any
+# other the DM tablet sets (lib/routes/dm_adjust.rb).
 post '/encounter/set_resource' do
   require_dm!
   c = encounter_state.combatant(params[:combatant_id].to_i)
   value = Integer(params[:value].to_s.strip, 10, exception: false)
   halt 422, 'unknown combatant or value' unless c && value
-  inst = Conditions.store.instance_for(c[:creature_id])
-  case params[:field]
-  when 'pool'
-    encounter_state.set_combat_pool_remaining(c[:id], value)
-  when 'mana'
-    max = Creatures.lookup(c[:creature_id]).max_mana.to_i
-    inst.set_mana_spent(amount: max - value, mana_max: max)
-    Conditions.store.persist!
-  when 'toxicity'
-    inst.set_magic_toxicity(value)
-    Conditions.store.persist!
-    # Enough to kill is the one thing a typed value does by itself.
-    encounter_state.end_channels_and_casts_of_those_who_cannot_act
-  else
-    halt 422, 'unknown field'
-  end
+  err = adjust!(c, params[:field], [value, 0].max)
+  halt 422, err if err
+  adjusted!
   redirect back || '/encounter'
 end
 
@@ -1124,6 +1127,7 @@ end
 post '/encounter/set_acting' do
   require_dm!
   encounter_state.set_acting_combatant(params[:combatant_id].to_i)
+  auto_start_turn!
   action_flows.clear_table!
   redirect back || '/encounter'
 end
@@ -1169,8 +1173,10 @@ end
 # instant they are taken, so nothing extra is replayed here.
 post '/encounter/end_turn' do
   require_dm!
+  # Before the saves: they are part of what this End Turn does.
+  kept = TurnUndo.open!
   roll_due_saves!
-  end_turn! if encounter_state.combat_active?
+  end_turn!(kept) if encounter_state.combat_active?
   action_flows.clear_table!
   redirect back || '/encounter'
 end
@@ -1423,23 +1429,27 @@ end
 # dismisses one.
 post '/encounter/end_active_spell' do
   require_dm!
-  combatant_id = params[:combatant_id].to_i
-  spell_name   = params[:spell_name].to_s
-  combatant    = encounter_state.combatant(combatant_id)
-  # A cast held on its own (Active Spells → Channel) is ended by its id.
-  entry_id     = params[:entry_id].to_s
-  ended        = encounter_state.end_concentration(combatant_id, entry_id.empty? ? spell_name : entry_id.to_i)
-  if ended && combatant && ended[:source]
-    inst = (Conditions.store.instance_for(combatant[:creature_id]) rescue nil)
-    if inst.respond_to?(:remove_effects_by_prefix)
-      inst.remove_effects_by_prefix("#{ended[:source]}:")
-      Conditions.store.persist!
-    end
-  end
-  # A protective Spell also carries a granted defend-action + a shielded marker
-  # on its ally; drop both so the block is no longer offered.
-  retarget_end_defend_action!(combatant_id, spell_name)
+  end_active_spell!(params[:combatant_id].to_i, params[:spell_name].to_s, params[:entry_id].to_s)
   redirect back || '/encounter'
+end
+
+helpers do
+  # End an active persistent Spell: its Effects come off, and a protective
+  # Spell's granted defend-action and shielded marker on its ally go with it.
+  # A cast held on its own (Active Spells → Channel) is ended by +entry_id+.
+  def end_active_spell!(combatant_id, spell_name, entry_id = '')
+    combatant = encounter_state.combatant(combatant_id)
+    ended     = encounter_state.end_concentration(combatant_id, entry_id.to_s.empty? ? spell_name : entry_id.to_i)
+    if ended && combatant && ended[:source]
+      inst = (Conditions.store.instance_for(combatant[:creature_id]) rescue nil)
+      if inst.respond_to?(:remove_effects_by_prefix)
+        inst.remove_effects_by_prefix("#{ended[:source]}:")
+        Conditions.store.persist!
+      end
+    end
+    retarget_end_defend_action!(combatant_id, spell_name)
+    ended
+  end
 end
 
 # Redirect an active persistent Spell to a new target (turn_action_stub.md →

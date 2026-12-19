@@ -21,6 +21,10 @@ data class RollSpec(
     val prowess: Int? = null,
     /** Lore (any): the DM picks the Lore on approval, so the dice and TN come only then. */
     val loreAny: Boolean = false,
+    /** Fortune's Favor: Luck, a positive reroll of this many dice. */
+    val luck: Int = 0,
+    /** Methodical raises it (feats.yaml → Skill Feats). */
+    val fumbleThreshold: Int = DiceConfig.FUMBLE_THRESHOLD,
 ) {
     /** The net Bonus (B) of the Bonus/Penalty list: what moved the TN, Starting Value included. */
     val netBonus: Int get() = baseTn - tn + startingValue
@@ -41,6 +45,8 @@ data class RollResult(
     val dois: Int,
     val criticalCount: Int,
     val outcome: Outcome,
+    /** Per die, the value a Luck reroll gave it, or null. */
+    val rerolled: List<Int?> = emptyList(),
 ) {
     val tn: Int get() = spec.tn
     val startingValue: Int get() = spec.startingValue
@@ -61,14 +67,16 @@ data class RollResult(
         put("dice", JSONArray().apply { dice.forEach { put(it) } })
         put("dois", dois)
         put("critical_count", criticalCount)
+        put("fumble_threshold", spec.fumbleThreshold)
     }
 }
 
 object Roller {
     /** [fudge]: the DM's, landed before scoring (DiceRules.fudge); never shown. */
     fun roll(spec: RollSpec, visibility: RollVisibility, random: Random = Random.Default, fudge: String? = null): RollResult {
-        val dice = DiceRules.fudge(List(spec.diceCount) { random.nextInt(1, DiceConfig.DIE_SIZE + 1) },
+        val thrown = DiceRules.fudge(List(spec.diceCount) { random.nextInt(1, DiceConfig.DIE_SIZE + 1) },
             spec.tn, spec.startingValue, fudge, random)
+        val (dice, rerolled) = DiceRules.applyRerolls(thrown, spec.tn, spec.luck, 0) { random.nextInt(1, DiceConfig.DIE_SIZE + 1) }
         val dois = DiceRules.dois(dice, spec.tn, spec.startingValue)
         return RollResult(
             spec = spec,
@@ -76,7 +84,8 @@ object Roller {
             dice = dice,
             dois = dois,
             criticalCount = dice.count { it == DiceConfig.DIE_SIZE },
-            outcome = DiceRules.outcome(dois),
+            outcome = DiceRules.outcome(dois, fumbleThreshold = spec.fumbleThreshold),
+            rerolled = rerolled,
         )
     }
 }

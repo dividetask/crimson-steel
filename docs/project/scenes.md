@@ -25,10 +25,11 @@ Picking a Scene:
 2. makes the Scene **public** (`shared` true) — it stays public afterwards;
 3. **replaces the encounter's creatures**: every Combatant but the Player Characters is removed (a monster spawned from a template is deleted with it, as the roster's − does), then each of the Scene's creatures joins *count* times — a monster template spawns that many, an NPC is added that many times;
 4. makes the Scene's map the **Active Map**, when it has one.
+5. clears the **Recent Action** on every tablet, as a turn ending does; a public roll made in another Scene is never shown as one (author, 2026-12-19).
 
 If combat is then started, those creatures are in it.
 
-Picking **None** clears the current Scene and changes nothing else: the Social Encounter is then just like Downtime. Moving to another Phase clears nothing: the Scene, creatures and map stay as they were, and the Scene shows again when the Phase is back to Social Encounter (an older app that sends no Scene leaves it as it is).
+Picking **None** clears the current Scene and the Recent Action, and changes nothing else: the Social Encounter is then just like Downtime. Moving to another Phase clears nothing: the Scene, creatures and map stay as they were, and the Scene shows again when the Phase is back to Social Encounter (an older app that sends no Scene leaves it as it is).
 
 ## What the tablets show
 

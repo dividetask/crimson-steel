@@ -97,7 +97,7 @@
     #   24 / 1 turn per round = 24 Budget
     # The division is shown even at 1 turn per round so the formula reads the
     # same on every sheet and the Tier's role stays visible.
-    budget_sum = %(#{brk[:martial_ranks]} martial &times; 2 + #{brk[:attribute]} #{akey} = #{brk[:before_turns]})
+    budget_sum = %(#{brk[:martial_ranks]} martial &times; #{Encounter::Config.combat_pool_martial_multiplier} + #{brk[:attribute]} #{akey} = #{brk[:before_turns]})
     budget_div = %(#{brk[:before_turns]} &divide; #{turns} #{turns == 1 ? 'turn' : 'turns'} per round ) +
                  %(= <strong>#{brk[:budget]}</strong> <span class="cs-def-note">Budget</span>)
 

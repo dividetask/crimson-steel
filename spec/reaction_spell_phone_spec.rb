@@ -97,17 +97,15 @@ RSpec.describe 'A Reaction Spell on the phone', type: :request do
       expect(flow.category).to eq('reaction')
       expect(flow.blob[:title]).to end_with(' reacts')
       expect(flow.prefill).to include(reaction: true, actor_id: @mine[:id])
-      expect(flow.prefill[:choices]).to eq([['spell', 'Faint Glamour'], ['dice', 'Faint Glamour|arcana|2'], ['target', @other[:id].to_s]])
+      expect(flow.prefill[:choices].first(3)).to eq([['spell', 'Faint Glamour'], ['dice', 'Faint Glamour|arcana|2'], ['target', @other[:id].to_s]])
     end
 
-    it 'opens from the Player actions panel on the acting Combatant\'s turn' do
+    it 'runs on the server at once, listed on the DM\'s page as on the DM tablet' do
       flow = flow_of(ask)
-      get '/encounter/flows_panel', {}, dm_env
-      expect(last_response.body).to include('Approve')
-      flow.approve(flow.tasks.first['id'])
+      expect(flow).to have_attributes(stage: 'builder', server_run?: true)
       get '/encounter/flows_panel', {}, dm_env
       body = last_response.body.force_encoding('UTF-8')
-      expect(body).to include('data-open-now="1"', 'Open in Cast builder')
+      expect(body).to include('On the DM tablet')
       expect(body).not_to include('Open the turn of')
     end
 

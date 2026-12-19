@@ -1,0 +1,5 @@
+title: "Save point: Tiger Combat"
+session: session_013XLu2Ze1rGPePSsfxb7DzU
+test: |
+  As Tiger Arrives, then the Phase moved to Combat. Combat is not started:
+  press Start Combat to roll Initiative.

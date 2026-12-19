@@ -1,3 +1,5 @@
+require_relative '../file_memo'
+
 module Conditions
   # Read-only view onto the three YAML files Conditions consults:
   #   conditions_config.yaml        — tunables
@@ -26,6 +28,14 @@ module Conditions
         afflictions: afflictions_doc['Afflictions'] || {},
         effect_names: effect_names_doc['Effect Names'] || {}
       )
+    end
+
+    FILES = %w[conditions_config.yaml conditions_afflictions.yaml conditions_effect_names.yaml].freeze
+
+    # The default catalog, read again only when one of its files changes.
+    # Shared between requests: for reading only (`load` builds a private one).
+    def self.shared
+      FileMemo.fetch(:conditions_catalog, files: FILES.map { |f| File.join(DEFAULT_DIR, f) }) { load }
     end
 
     # ---- Magnitude / save penalty ----

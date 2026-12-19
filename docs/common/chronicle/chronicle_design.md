@@ -60,6 +60,11 @@ Entries are kept in two orders, both set by hand: their order among the notes of
 
 The Scene is separate from the map on the table. Changing one does not change the other.
 
+## Sessions
+
+@player
+A **Session** is one sitting at the table, known by the real-world day it was played. When a sitting ends the DM files the notes it used under that Session — they leave the Scene, since their part is played — and writes a **Session Summary**: a note every player can read, named for the day, with the DM's own remarks kept on its DM side.
+
 ## The rest of the book
 
 @player
@@ -111,6 +116,15 @@ Scene-specific fields (when `entry_type = scene`). A Scene is a note for a place
 | `number` | integer | Chapter number. Determines display order. |
 | `name` | string | Human-readable Chapter name. |
 
+### Session
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | integer | Unique within the Campaign. Assigned by Chronicle. |
+| `date` | calendar date | The real-world day the Session was played (`YYYY-MM-DD`). Not a Timestamp. |
+| `entry_ids` | list of Entry IDs | The Entries filed under the Session. An Entry may be filed under more than one. |
+| `summary_entry_id` | Entry ID or null | The Session Summary Note. Null once that Note is deleted. |
+
 ### Chronicle State
 
 | Field | Type | Description |
@@ -121,6 +135,8 @@ Scene-specific fields (when `entry_type = scene`). A Scene is a note for a place
 | `chapters` | list of Chapter | All Chapters that exist. |
 | `entries` | list of Entry | All Entries. |
 | `next_id` | integer | Next ID to assign when creating an Entry. |
+| `sessions` | list of Session | All Sessions. |
+| `next_session_id` | integer | Next ID to assign when recording a Session. |
 
 ## Public entry points
 
@@ -152,13 +168,24 @@ Returns: the new Timestamp.
 
 - **Add Entry** — creates a new Entry with all fields supplied. Chronicle assigns the ID. Returns the assigned ID.
 - **Edit Entry** — updates one or more fields of an existing Entry by ID.
-- **Delete Entry** — removes an Entry by ID.
+- **Delete Entry** — removes an Entry by ID, and from every Session that holds it.
 - **Get Entry** — returns a single Entry by ID.
 - **List Entries** — returns Entries filtered by the parameters below. All filters are optional and combine conjunctively.
   - `chapter` — restrict to Entries in this Chapter.
   - `entry_type` — restrict to Notes, Creature References or Scenes.
   - `active_only` — when true, return only Entries with `active = true`.
   - `visible_to` — a Creature ID. Returns Entries the player controlling that Creature would see; that means: not hidden from them, not owned by another player, and either Public or owned by them. The Game Master sees everything regardless and does not need this filter.
+
+### Manage Sessions
+
+- **Record a Session** — in one write:
+  1. applies the supplied edits to existing Entries (`entry_updates`, fields by Entry ID);
+  2. creates a Session for `date` holding `entry_ids`, and makes each of those Entries inactive;
+  3. adds the Session Summary: a Note in the Current Chapter titled `Session Summary <date>`, with the supplied public and DM descriptions, `shared = true`, `active = false`, `owner_id = null`.
+
+  The title's date is the weekday, month and ordinal day, without the year (`Session Summary Friday November 3rd`). Unknown Entry IDs are skipped. A `date` that is not a calendar date is refused and nothing changes. Returns the Session.
+- **List Sessions** — returns all Sessions in date order.
+- **Sessions for an Entry** — returns the Sessions that hold the Entry or have it as their Session Summary.
 
 ### Reorder Entries
 

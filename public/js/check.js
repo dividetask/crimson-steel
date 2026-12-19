@@ -15,8 +15,23 @@ export class CheckResolution {
   // uses the same bidirectional preparation (the caster and every Opposer
   // exchange bonuses) and differs only in how `resolveCheck` aggregates
   // (per-Opposer, below).
+  //
+  // Only a primary roller keeps its Starting Value
+  // (check_resolution_design.md → Primary rollers): each Roll is marked
+  // `primary` here, and TN computation drops the Starting Value of the rest.
   static prepare(check) {
-    return Propagation.apply(check);
+    const out = Propagation.apply(check);
+    const mark = (side) => (roll, i) => (roll ? { ...roll, primary: CheckResolution.isPrimary(roll, side, i, !!check.spread) } : roll);
+    return { ...out, supporting: out.supporting.map(mark('supporting')), opposing: out.opposing.map(mark('opposing')) };
+  }
+
+  // A Roll's own `primary` flag wins (a save is primary, the casting check it
+  // answers is not). Otherwise: in a Spread Check each Opposer is a separate
+  // saver and primary; in any other Check only the Initiating Roll is.
+  static isPrimary(roll, side, index, spread) {
+    if (typeof roll.primary === 'boolean') return roll.primary;
+    if (spread) return side === 'opposing';
+    return side === 'supporting' && index === 0;
   }
   // Pure preview: per-Roll { tn, startingValue } after propagation. No
   // dice rolled. Lists align with the input lists.

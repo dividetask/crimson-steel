@@ -488,7 +488,7 @@ helpers do
     candidate_skills = ['evocation'] if candidate_skills.empty?
     skopts = candidate_skills.uniq.map do |sk|
       r = roll_inputs_for(acc, sk)
-      comp = Feats.raise_competency(r[:competency_modifier], spell_feat_competency(acc, sk, v))
+      comp = Feats.raise_competency(r[:competency_modifier], spell_feat_competency(acc, sk, v), r[:focus])
       { skill: sk, label: Encounter::Special.pretty_skill(sk),
         dice_cap: r[:dice_cap].to_i, competency: comp, bonus: (comp ? comp[1].to_i : 0) }
     end
@@ -713,12 +713,13 @@ helpers do
         pool: (encounter_state.combat_pool_remaining(c[:id]) rescue 0) || 0,
         tier: (tacc&.tier rescue nil),
         dodge:   roll_inputs_for(tacc, Feats.dodge_proficiency(tacc), attribute_override: :dex),
-        martial: (tmartial = roll_inputs_for(tacc, 'martial', attribute_override: :str)),
+        martial: (tmartial = roll_inputs_for(tacc, 'martial', attribute_override: :dex)),
         block:   feat_competency_inputs(tmartial, Feats.competency(tacc, 'block')),
         has_shield: equipped_shield?(c[:creature_id]),
         # No Reaction — so no Dodge or Block — while helpless or distracted. A Save is not one.
         no_reactions: !(encounter_state.creature_can_react?(c[:id]) rescue true),
         helpless: (encounter_state.creature_helpless?(c[:id]) rescue false),
+        flatfooted_immune: flatfooted_immune?(tacc),
         against: %w[melee ranged].to_h { |kind| [kind, attacks_against_modifiers(c[:id], kind)] },
         saves: %i[str dex con int wis cha].each_with_object({}) { |a, h| h[a] = roll_inputs_for(tacc, "#{a}_save", attribute_override: a) } }
     end
@@ -752,8 +753,11 @@ helpers do
       br  = gi.zero? ? '' : '<br>'
       spell_opts << { kind: 'info', group: hdr, value: "#{hdr}|label", label: %(#{br}<span class="cb-tier-head tier-#{tier}">Tier #{tier}</span>) }
       group_spells.each do |sp|
+        # Against a save the saver is the primary roller, not the caster
+        # (check_resolution_design.md → Primary rollers).
         patch = { set_speed: [{ id: 'caster', speed: 0 }],
-                  set_name:  [{ id: 'caster', roll_name: "#{cast_verb} #{sp[:display]}" }] }
+                  set_name:  [{ id: 'caster', roll_name: "#{cast_verb} #{sp[:display]}" }],
+                  set_primary: [{ id: 'caster', primary: !(sp[:save] && !sp[:attack_roll]) }] }
         unless has_skill_step
           bpl = []
           bpl << sp[:competency] if sp[:competency]
@@ -782,7 +786,7 @@ helpers do
         free = o[:category] == 'free' ? ' (free)' : ''
         why = o[:disabled_reason] || calm
         spell_opts << { value: o[:key], key: o[:key], group: grp, label: "#{o[:label]}#{free}", summary: o[:label],
-                        strike: o[:name], disabled: !why.nil?, title: (why || o[:detail]).to_s }
+                        strike: o[:spell], disabled: !why.nil?, title: (why || o[:detail]).to_s }
       end
     end
     spell_step = { key: 'spell', label: spell_label, options: spell_opts }
@@ -947,8 +951,11 @@ helpers do
           # encounter_design.md → Helpless, Attacks against a Condition.
           caster_bpl += t[:against][sp[:touch] ? 'melee' : 'ranged'] +
                         Encounter::Attack.attacker_bonuses(flatfooted: false, unaware: false, helpless: t[:helpless])
-          # No defense: the target does not roll, so nothing propagates
+          # No defense: the target does not roll, so nothing propagates, and it
+          # is Flatfooted against a Spell's attack as against any attack
+          # (author, 2026-12-18) — unless Helpless, which supersedes it.
           none_bpl = caster_bpl + def_inh.map { |type, amt| [type, -amt] }
+          none_bpl += Encounter::Attack.attacker_bonuses(flatfooted: true, unaware: false) unless t[:helpless] || t[:flatfooted_immune]
           opts << { value: 'none', group: 'none', summary: 'No defense',
                     label: (t[:no_reactions] ? 'No defense (no reactions)' : 'No defense'),
                     patch: { set_bpl: [{ id: 'caster', bonus_penalty_list: none_bpl }],
@@ -1003,8 +1010,9 @@ helpers do
       { value: "#{key}|#{dice}", group: key, label: label, summary: "#{name} — #{dice} dice", disabled: disabled,
         patch: { set_bpl: set_bpl,
                  # A Dodge's Competency stays on the dodger's Roll (encounter_design.md → Defensive Actions).
-                 set_no_propagate: [{ id: 'target', types: key == 'dodge' ? ['Competency'] : [] }],
+                 set_no_propagate: [{ id: 'target', types: key == 'dodge' ? %w[Competency Prowess Training Focus] : [] }],
                  set_dice: [{ id: 'target', count: dice }],
+                 set_primary: [{ id: 'target', primary: save }, { id: 'caster', primary: !save }],
                  set_speed: [{ id: 'target', speed: speed }],
                  set_name: [{ id: 'target', roll_name: name }],
                  set_excluded: [{ id: 'target', excluded: false }] } }

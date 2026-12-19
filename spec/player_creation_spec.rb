@@ -111,6 +111,8 @@ RSpec.describe 'Player Character creation from the app', type: :request do
       v = JSON.parse(last_response.body)['versions']
       expect(v.map { |x| x['name'] }).to eq(['Trivial Healing Word', 'Lesser Healing Word', 'Standard Healing Word',
                                             'Improved Healing Word', 'Advanced Healing Word', 'Superior Healing Word'])
+      get '/api/creation/spell_versions', { 'name' => 'Lesser Healing Word' }, phone
+      expect(JSON.parse(last_response.body)['versions'].map { |x| x['name'] }).to eq(v.map { |x| x['name'] })
     end
 
     it 'lets one Craft, Game or Profession skill be taken free' do

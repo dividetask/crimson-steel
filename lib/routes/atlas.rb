@@ -54,7 +54,7 @@ helpers do
       size:         token[:size],
       label:        name,
       subtitle:     show_sub ? atlas_subtitle(creature) : nil,
-      image:        image,
+      image:        atlas_image_url(image, viewer),
       hidden:       token[:hidden],
       tier:         creature ? (creature.tier rescue nil) : nil,
       combatant_id: combatant && combatant[:id],
@@ -66,6 +66,12 @@ helpers do
       ring:         token_color(token[:creature_id], assigned),
       unknown:      creature.nil?
     }
+  end
+
+  # The website only displays the image, so it gets the versioned URL
+  # (lib/static_assets.rb); the app's snapshot keeps the stored path.
+  def atlas_image_url(path, viewer)
+    viewer == :dm ? asset_path(path) : path
   end
 
   # Race + class summary and Tier label, e.g. "Human Bard 3 · Tier 2"
@@ -107,7 +113,7 @@ helpers do
       ok:          true,
       viewer:      viewer.to_s,
       active:      map[:id] == atlas_state.active_map_id,
-      map:         { id: map[:id], name: map[:name], image: map[:image],
+      map:         { id: map[:id], name: map[:name], image: atlas_image_url(map[:image], viewer),
                      width: map[:width], height: map[:height],
                      grid: map[:grid], archived: map[:archived] },
       tokens:      tokens.map { |t| atlas_token_view(t, acting_id, viewer, assigned) },

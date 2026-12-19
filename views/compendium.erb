@@ -34,7 +34,7 @@
 </div>
 
 <% if has_mermaid %>
-  <script src="/vendor/mermaid.min.js"></script>
+  <script src="<%= asset_path('/vendor/mermaid.min.js') %>"></script>
   <script>
     mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'strict' });
   </script>
@@ -43,11 +43,11 @@
 <% if @view == 'spells' %>
   <%# Loads the shared spell-detail modal (clicking a spell opens its popup)
       and the local filter controller. %>
-  <script type="module" src="/app.js"></script>
-  <script type="module" src="/js/ui/spellList.js"></script>
+  <script type="module" src="<%= asset_path('/app.js') %>"></script>
+  <script type="module" src="<%= asset_path('/js/ui/spellList.js') %>"></script>
 <% end %>
 
 <% if @view == 'classes' %>
   <%# app.js delegates the .cs-class-link clicks that open the class-detail modal. %>
-  <script type="module" src="/app.js"></script>
+  <script type="module" src="<%= asset_path('/app.js') %>"></script>
 <% end %>

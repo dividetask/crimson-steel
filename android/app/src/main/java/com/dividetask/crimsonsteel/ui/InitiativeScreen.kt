@@ -17,20 +17,19 @@ import com.dividetask.crimsonsteel.data.TurnOption
 import com.dividetask.crimsonsteel.net.Session
 
 /**
- * Combat screen. Top to bottom:
- *  - anything waiting on this player (a defense, Luck, a roll), on anyone's turn;
- *  - **Status**: the player's own row — the name in its Tier colour, the
- *    Combat Pool dice, and *Acted* or *Waiting*. Tap it to open HP, Mana,
- *    Combat Pool and Conditions; tap again to close it;
- *  - **Initiative**: "<name>'s Turn" with that Combatant's Combat Pool dice
- *    under it; tap for the whole order, tap again to close;
- *  - the action panel, the same in combat and out of it ([actionPanel]):
- *    **Spells** as a tile per Spell group, **Actions** (in combat grouped as
- *    Melee, Ranged, Move, Special and End Turn) and **Consumables** as tiles.
+ * The first tab (Initiative / Encounter), docs/project/android_app.md → Combat and Social Encounter.
  *
- * Picking an action and its dice sends a *request* to the DM (it appears on
- * the DM's turn panel). Nothing is spent until the DM resolves it, so the
- * pool shown here subtracts this turn's pending requests.
+ * Combat, top to bottom: pinned, "INITIATIVE — ROUND n" and whose turn it is (a tap shows the
+ * turn order with each creature's conditions); the Active Box — one of an Approval Request (DM),
+ * a Pending Roll or Choice, Your Turn (Abilities, Mundane, Items) or the Recent Action; pinned at
+ * the bottom, the player's own row with *Waiting for …* or End Turn.
+ *
+ * Social Encounter: the Downtime bar (title, date, the sun or moon), the Scene, the Recent
+ * Action, then the second box (an Approval Request, what waits on the player, else Skills and
+ * actions without Move; the DM's group checks and time controls).
+ *
+ * Picking an action and its dice sends a *request* to the DM. Nothing is spent until the DM
+ * resolves it, so the pool shown here subtracts this turn's pending requests.
  */
 class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<Initiative>(ctx, onError) {
 
@@ -120,21 +119,13 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         if (historyOpen) return historyView()
         val col = Ui.vertical(ctx, 12)
         if (toTop) { toTop = false; scrollToTop(col) }
-        // Whose turn always comes first; Rolls and news go under it (author, 2026-12-16).
-        if (d.combatActive) initiativeSection(col, d)
-        // What the DM just committed, for everyone — until the player closes it (or a couple of minutes pass).
-        val news = d.news.filter { it.flowId !in closedNews }
-        if (news.isNotEmpty()) {
-            col.addView(Ui.sectionHeader(ctx, "Just happened"))
-            val card = Ui.card(ctx)
-            val lines = Ui.vertical(ctx)
-            for (n in news.reversed()) lines.addView(Ui.text(ctx, n.text, 15f, if (n.yours) Ui.GOLD else Ui.TEXT, bold = n.yours),
-                Ui.matchWidth(Ui.dp(ctx, 3)))
-            card.addView(withClose(lines) { closedNews += news.map { it.flowId }; render() })
-            col.addView(card, Ui.matchWidth())
+        if (!d.combatActive) {
+            encounterBody(col, d)
+            return col
         }
+        d.dm?.let { dmTools(col, d, it) }
         if (d.dm != null && d.initiativePending) {
-            // Start Combat waits on the players' tablets (the "Waiting for:" line); Roll All rolls the rest
+            // Start Combat waits on the players' tablets; Roll All rolls the rest
             // (encounter_design.md → Rolling Initiative).
             val card = Ui.card(ctx)
             card.addView(Button(ctx).apply {
@@ -145,25 +136,30 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             }, Ui.wrap())
             col.addView(card, Ui.matchWidth())
         }
-        d.dm?.let { dmSections(col, it) }
-        // Steps of an action waiting on this player — on anyone's turn.
-        if (d.prompts.isNotEmpty()) promptsSection(col, d)
-        // Every other action with dice on the table: everyone sees it, rolling or not.
-        val asked = d.prompts.map { it.flowId }.toSet()
-        val watching = d.actions.filter { it.flowId !in asked && it.rolls.isNotEmpty() && it.flowId !in closedActions }
-        if (watching.isNotEmpty()) {
-            col.addView(Ui.sectionHeader(ctx, "In play"))
-            // A finished action (the DM committed it) may be closed; one still under way stays.
-            for (a in watching) col.addView(
-                rollCard(viewOf(a), onClose = if (a.done) ({ closedActions += a.flowId; render() }) else null),
-                Ui.matchWidth(Ui.dp(ctx, 6)))
+        if (d.dm != null && d.initiativeReady) {
+            // Every roll is up and stays on every screen until the DM hands the first turn over.
+            col.addView(Ui.bigButton(ctx, "Start Combat", filled = true, sizeSp = 18f, padDp = 14) {
+                send { Session.dmStartFirstTurn(it) }
+            }, Ui.matchWidth(Ui.dp(ctx, 10)))
         }
-        d.scene?.let { col.addView(sceneCard(it), Ui.matchWidth()) }
-        if (!d.combatActive) {
-            historyShown = false
-            outOfCombat(col, d)
-            if (!historyShown) col.addView(historyPill(), Ui.wrap().apply { topMargin = Ui.dp(ctx, 14) })
-            return col
+        activeBox(col, d)
+        return col
+    }
+
+    /**
+     * The Active Box (android_app.md → Combat): one thing at a time, first that applies —
+     * an Approval Request (DM), a Pending Roll or Pending Choice, the turn's saves before it
+     * starts, Your Turn, else the Recent Action. A Recent Action stays until a newer one, the
+     * player's turn or a roll of theirs replaces it (author, 2026-12-19).
+     */
+    private fun activeBox(col: LinearLayout, d: Initiative) {
+        if (approvalBox(col, d)) return
+        if (pendingBox(col, d)) return
+        val acting = d.order.find { it.acting }
+        if (acting == null) {
+            latestCard(col, d)
+            initiativeRollSection(col, d)
+            return
         }
         if (d.awaitingStart) {
             if (d.dm != null) {
@@ -177,36 +173,78 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 col.addView(Ui.bigButton(ctx, "Automate Turn", sizeSp = 16f) {
                     val go = { send { Session.dmAutomateTurn(it) } }
                     // A player's turn is theirs: never automated by a stray tap.
-                    val pc = d.order.find { it.acting }
-                    if (pc?.isPc == true) AlertDialog.Builder(ctx).setMessage("Automate ${pc.name}'s turn? Their saves are rolled and their turn ends.")
+                    if (acting.isPc) AlertDialog.Builder(ctx).setMessage("Automate ${acting.name}'s turn? Their saves are rolled and their turn ends.")
                         .setPositiveButton("Automate") { _, _ -> go() }.setNegativeButton("Cancel", null).show()
                     else go()
                 }, Ui.matchWidth(Ui.dp(ctx, 10)))
-            } else {
-                playerTurnSaves(col, d.turnSaves)
-                col.addView(Ui.text(ctx, "Waiting for the DM to start your turn.", 22f, Ui.TEXT, bold = true).apply { gravity = Gravity.CENTER },
-                    Ui.matchWidth(Ui.dp(ctx, 14)))
-            }
-            return col
+            } else playerTurnSaves(col, d.turnSaves)
+            return
         }
-        if (!d.myTurn) {
-            // Large: no mistaking that it is not this player's turn.
-            val acting = d.order.find { it.acting }
-            val ahead = d.creaturesBefore
-            val waiting = when {
-                acting == null && d.initiativeWaiting.isNotEmpty() -> "Waiting for: ${andList(d.initiativeWaiting)}"
-                acting == null -> "Waiting for the DM."
-                ahead != null && ahead > 0 -> "$ahead ${if (ahead == 1) "creature" else "creatures"} before you"
-                else -> "Waiting for ${acting.name}."
-            }
-            // A tablet still to roll Initiative shows only its button: it is not waiting on anyone yet.
-            if (d.initiativeRoll == null) col.addView(Ui.text(ctx, waiting, 22f, Ui.TEXT, bold = true).apply { gravity = Gravity.CENTER },
-                Ui.matchWidth(Ui.dp(ctx, 14)))
-            if (acting == null) initiativeRollSection(col, d)
+        if (d.myTurn) {
+            actionPanel(col, d)
+            return
         }
-        // Everything on the player's turn; on anyone else's, their Free actions (Rage…) and Reaction Spells.
-        if (d.myTurn || d.options.isNotEmpty() || d.busy) actionPanel(col, d)
-        return col
+        latestCard(col, d)
+        // On another creature's turn: Free actions (Rage…) and the Spells cast as a Reaction.
+        if (d.options.isNotEmpty() || d.busy) actionPanel(col, d)
+    }
+
+    /** Approve / Deny taken on this tablet, kept until the server answers (ApprovalOutbox). */
+    private fun approvalKey(r: com.dividetask.crimsonsteel.data.DmRequest) = "request:${r.id}"
+
+    /** An action changes stage (rolls approved, then damage): each stage is its own approval. */
+    private fun approvalKey(a: com.dividetask.crimsonsteel.data.DmAction) =
+        "action:${a.flowId}:${a.confirm}:${a.riderConfirm}:${a.commit}:${a.live}:" +
+            a.rolls.joinToString(",") { "${it.taskId}/${it.locked}/${it.successes}/${it.status}" }
+
+    /**
+     * Approval Request (DM only): the first request or action waiting on the DM, one at a time.
+     * Once answered it gives way to the next at once; the answer is sent in the background.
+     */
+    private fun approvalBox(col: LinearLayout, d: Initiative): Boolean {
+        val dm = d.dm ?: return false
+        ApprovalOutbox.prune(dm.requests.map { approvalKey(it) } + dm.actions.map { approvalKey(it) })
+        val left = dm.requests.filter { !ApprovalOutbox.answered(approvalKey(it)) }.map { requestCard(it) } +
+            dm.actions.filter { !ApprovalOutbox.answered(approvalKey(it)) }.map { dmActionCard(it) }
+        if (left.isEmpty()) return false
+        if (left.size > 1) col.addView(Ui.text(ctx, "1 of ${left.size} waiting", 13f, Ui.TEXT_DIM).apply { gravity = Gravity.END },
+            Ui.matchWidth())
+        col.addView(left.first(), Ui.matchWidth(Ui.dp(ctx, 4)))
+        return true
+    }
+
+    /**
+     * Pending Roll / Pending Choice: what waits on this tablet's input (a roll; a defense, a
+     * shield, Luck). The first one only; the next comes up once it is answered.
+     */
+    private fun pendingBox(col: LinearLayout, d: Initiative): Boolean {
+        if (d.prompts.isEmpty()) return false
+        val rolls = d.prompts.filter { it.kind == "roll" && it.roll != null }
+        myRollTasks = rolls.map { it.taskId }.toSet()
+        val first = d.prompts.firstOrNull { it.waiting } ?: d.prompts.first()
+        if (first in rolls) {
+            val own = rolls.filter { it.flowId == first.flowId }
+            val primary = own.firstOrNull { it.waiting } ?: own.last()
+            col.addView(pendingRollCard(primary, own) ?: rollCard(primary, own), Ui.matchWidth())
+        } else col.addView(promptCard(first), Ui.matchWidth())
+        return true
+    }
+
+    /**
+     * Who this tablet waits on, for the bottom bar; null when it waits on nobody (its own turn,
+     * nothing under way: End Turn instead).
+     */
+    private fun waitingOn(d: Initiative): List<String>? {
+        val acting = d.order.find { it.acting }
+        if (acting == null) return d.initiativeWaiting.ifEmpty { listOf("the DM") }
+        if (!d.myTurn) return listOf(acting.name)
+        if (d.awaitingStart) return listOf("the DM")
+        val players = d.flows.flatMap { f -> f.steps.filter { it.status == "waiting" }.map { it.owner } }
+        val dmToo = d.requests.isNotEmpty() || d.flows.any { f -> f.stage == "declare" || f.steps.any { it.status == "submitted" } }
+        val names = (players + if (dmToo || (d.busy && players.isEmpty())) listOf("the DM") else emptyList()).distinct()
+        if (names.isNotEmpty()) return names
+        if (d.prompts.any { it.waiting }) return listOf("you")
+        return null
     }
 
     /**
@@ -235,12 +273,13 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         for (r in board) {
             val row = Ui.horizontal(ctx).apply { gravity = Gravity.CENTER_VERTICAL }
             row.addView(Ui.text(ctx, r.name, 15f, if (r.rolled) Ui.TEXT else Ui.TEXT_DIM, bold = r.rolled),
-                LinearLayout.LayoutParams(Ui.dp(ctx, 130), LinearLayout.LayoutParams.WRAP_CONTENT))
+                LinearLayout.LayoutParams(Ui.dp(ctx, 120), LinearLayout.LayoutParams.WRAP_CONTENT))
             row.addView(DiceView(ctx).apply {
-                neutral = true; perRow = 10
+                neutral = true; perRow = 10; alignStart = true
                 if (r.rolled) { bodyColor = r.color ?: Session.diceColor; show(r.dice, 1) }
                 else { bodyColor = Ui.SURFACE_HI; showBlank(r.diceCount) }
             }, Ui.weighted())
+            r.hpBar?.let { row.addView(HpBarView.row(ctx, it), Ui.wrap().apply { leftMargin = Ui.dp(ctx, 8) }) }
             card.addView(row, Ui.matchWidth(Ui.dp(ctx, 4)))
         }
         col.addView(card, Ui.matchWidth(Ui.dp(ctx, 10)))
@@ -254,6 +293,19 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             RollTable.throwDice(act, "initiative", zones, "init:${r.name}", r.dice, null, r.dice, 1, 0, title = "Initiative")
     }
 
+    /**
+     * Recent Action (android_app.md → Combat): one line saying what just happened — no dice; History
+     * has those. The player's own roll card (a prompt) already shows its action.
+     */
+    private fun latestCard(col: LinearLayout, d: Initiative) {
+        val l = d.latest ?: return
+        if (d.prompts.any { it.flowId == l.action.flowId }) return
+        val line = listOf(l.text, l.action.headline, l.action.actionLine).firstOrNull { !it.isNullOrBlank() } ?: return
+        val card = Ui.vertical(ctx, 8).apply { background = Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 8f)) }
+        card.addView(Ui.text(ctx, line, 15f, if (l.yours) Ui.GOLD else Ui.TEXT, bold = true), Ui.matchWidth())
+        col.addView(card, Ui.matchWidth(Ui.dp(ctx, 6)))
+    }
+
     /** "Olga", "Olga and Stumpy", "Olga, Lysander, and Stumpy". */
     private fun andList(names: List<String>) = when (names.size) {
         1 -> names[0]
@@ -261,16 +313,31 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         else -> names.dropLast(1).joinToString(", ") + ", and " + names.last()
     }
 
-    // --- Out of combat (troubleshooting T-08; android_app.md → Out of combat) ----------
+    // --- Out of combat (troubleshooting T-08; android_app.md → Social Encounter) ----------
+
+    /**
+     * Under the Downtime bar: the Scene, then the Recent Action when there is one, then the
+     * second box — an Approval Request (DM), what waits on this tablet, else the skills and
+     * actions (the DM's group checks and time controls).
+     */
+    private fun encounterBody(col: LinearLayout, d: Initiative) {
+        d.scene?.let { col.addView(sceneCard(it), Ui.matchWidth()) }
+        latestCard(col, d)
+        if (approvalBox(col, d)) return
+        if (pendingBox(col, d)) return
+        outOfCombat(col, d)
+    }
 
     private fun outOfCombat(col: LinearLayout, d: Initiative) {
         if (dmMode) {
             d.dm?.groupPanel?.let { groupPanel(col, it) }
-            d.dm?.groupChecks?.let { checks -> for (g in checks.reversed()) col.addView(dmGroupCheckCard(g), Ui.matchWidth(Ui.dp(ctx, 6))) }
+            // The newest check only, until the next replaces it.
+            d.dm?.groupChecks?.lastOrNull()?.let { col.addView(dmGroupCheckCard(it), Ui.matchWidth(Ui.dp(ctx, 6))) }
             timeControls(col)
             actorPicker(col, d)
         }
-        val asked = d.groupChecks.filter { it.id !in closedGroupChecks }
+        // Every check still to roll, else the newest one rolled.
+        val asked = d.groupChecks.filter { it.dice == null }.ifEmpty { listOfNotNull(d.groupChecks.lastOrNull()) }
         // A check the DM asked for and not yet rolled: the vitals, the check, and nothing else (author, 2026-12-16).
         val mustRoll = asked.any { it.dice == null }
         val dt = d.downtime
@@ -347,28 +414,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             if (v.effects.isNotEmpty()) add(Ui.text(ctx, v.effects.joinToString(", "), 13f, Ui.GOLD))
         }
         for (n in notes) card.addView(n, Ui.matchWidth(Ui.dp(ctx, 4)))
-        // History at the top right, beside the vitals (author, 2026-12-16); the DM's is beside Group checks.
-        val row = Ui.horizontal(ctx).apply { gravity = Gravity.TOP }
-        row.addView(card, Ui.weighted())
-        if (!dmMode) {
-            row.addView(historyPill(), Ui.wrap().apply { marginStart = Ui.dp(ctx, 10) })
-            historyShown = true
-        }
-        col.addView(row, Ui.matchWidth(Ui.dp(ctx, 8)))
-    }
-
-    /** Set while a screen is built, once it has its History button. */
-    private var historyShown = false
-
-    /** History; on the DM tablet, Phase to its left (author, 2026-12-16). */
-    private fun historyPill(): View {
-        val history = pill("History") { openHistory() }
-        if (!dmMode) return history
-        return Ui.horizontal(ctx).apply {
-            addView(pill("Phase") { (ctx as? com.dividetask.crimsonsteel.MainActivity)?.showPhaseDialog() })
-            addView(history, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = Ui.dp(ctx, 8) })
-        }
+        col.addView(card, Ui.matchWidth(Ui.dp(ctx, 8)))
     }
 
     /** Consumable tiles to a row: four on a phone, more on a tablet. */
@@ -376,23 +422,6 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
 
     private fun consumableTile(icon: String?, name: String, quantity: Int, dim: Boolean = false, onTap: () -> Unit): View =
         Tiles.tile(ctx, icon, name, count = if (quantity > 1) "\u00d7$quantity" else null, dim = dim, onTap = onTap)
-
-    /** Out of combat a Consumable's tile opens its own buttons (Quaff, Read, Throw / Apply, Use; Give). */
-    private fun consumableSection(col: LinearLayout, d: Initiative, dt: com.dividetask.crimsonsteel.data.Downtime) {
-        col.addView(Ui.sectionHeader(ctx, "Consumables"))
-        col.addView(Tiles.grid(ctx, consumablesAcross(), dt.items.map { item ->
-            consumableTile(item.icon, item.name, item.quantity) { itemDialog(d, item) }
-        }), Ui.matchWidth())
-    }
-
-    /** In combat a Consumable is an action as any other: its tile opens its card (dice, target), as a Spell's does. */
-    private fun itemSection(col: LinearLayout, d: Initiative, items: List<TurnOption>) {
-        if (items.isEmpty()) return
-        col.addView(Ui.sectionHeader(ctx, "Consumables"))
-        tilePicker(col, d, items.map { o ->
-            OptionTile(o.key, listOf(o)) { tap -> consumableTile(o.icon, o.name, o.quantity, blocker(d, o, null) != null, tap) }
-        }, consumablesAcross())
-    }
 
     /** The item's description and its buttons (Quaff, Read, Throw / Apply, Use; Give); then who, then a confirmation. */
     private fun itemDialog(d: Initiative, item: com.dividetask.crimsonsteel.data.DowntimeItem) {
@@ -434,7 +463,6 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 busy = true
                 Session.giveItem(item.ref, to.combatantId, q) { r ->
                     busy = false
-                    if (r.isSuccess) toast("Asked the DM to give ${to.name} ${if (q > 1) "$q \u00d7 " else ""}${item.name}")
                     afterChange(r)
                 }
             }
@@ -583,7 +611,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             for (a in g.against) body.addView(Ui.text(ctx, a, 15f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 2)))
             body.addView(pill("Replay") { dv.roll(dice, g.tn) }, Ui.wrap().apply { topMargin = Ui.dp(ctx, 8) })
         }
-        card.addView(if (dice == null) body else withClose(body) { closedGroupChecks += g.id; render() })
+        card.addView(body)
         return card
     }
 
@@ -595,8 +623,6 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     private fun groupPanel(col: LinearLayout, p: com.dividetask.crimsonsteel.data.GroupPanel) {
         val top = Ui.horizontal(ctx).apply { gravity = Gravity.BOTTOM }
         top.addView(Ui.sectionHeader(ctx, "Group checks"), Ui.weighted())
-        top.addView(historyPill(), Ui.wrap().apply { bottomMargin = Ui.dp(ctx, 4) })
-        historyShown = true
         col.addView(top, Ui.matchWidth())
         val card = Ui.card(ctx)
         fun chipRows(chips: List<Pair<String, Pair<Boolean, () -> Unit>>>) =
@@ -682,7 +708,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             }
             body.addView(Ui.text(ctx, text, 15f, Ui.GOLD, bold = true), Ui.matchWidth(Ui.dp(ctx, 4)))
         }
-        card.addView(withClose(body) { Session.dmCloseGroupCheck(g.id) { r -> afterChange(r) } })
+        card.addView(body)
         return card
     }
 
@@ -757,24 +783,10 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         col.addView(card, Ui.matchWidth(Ui.dp(ctx, 8)))
     }
 
-    /** [content] with a close button to its right: a finished card the player may put away. */
-    private fun withClose(content: View, onClose: () -> Unit): View = Ui.horizontal(ctx).apply {
-        gravity = Gravity.TOP
-        addView(content, Ui.weighted())
-        addView(Ui.text(ctx, "\u2715", 18f, Ui.TEXT_DIM, bold = true).apply {
-            contentDescription = "Close"
-            setPadding(Ui.dp(ctx, 14), Ui.dp(ctx, 2), Ui.dp(ctx, 4), Ui.dp(ctx, 10))
-            Ui.makeTappable(this, ctx, onClose)
-        })
-    }
-
     private companion object {
+        /** Never under Items: worn, not used (Tattoos, Armor, Shields, Clothing). */
+        val NOT_ITEMS = setOf("Tattoo", "Light", "Medium", "Heavy", "Shield", "Clothing")
         val SEVERITY_COLORS = mapOf("Minor" to 0xFFFCA5A5.toInt(), "Moderate" to 0xFFEF4444.toInt(), "Major" to 0xFFB91C1C.toInt())
-        // Kept for as long as the app runs, so a closed card stays closed when the tab is left and reopened.
-        /** "Just happened" lines the player closed (flow ids). */
-        val closedNews = mutableSetOf<String>()
-        /** Finished "In play" cards the player closed (flow ids). */
-        val closedActions = mutableSetOf<String>()
         // The screen is built again on every tab change: what was thrown stays thrown.
         /** Shared Rolls already thrown ("task id:final dice"). */
         val thrownShared = mutableSetOf<String>()
@@ -783,8 +795,6 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         const val RITUAL_ICON = "/item_images/ritual_book.svg"
         /** The tile opened onto its action cards: a Spell group's key, or a Consumable's option key. */
         var openTile: String? = null
-        /** Group checks the player closed (ids). */
-        val closedGroupChecks = mutableSetOf<String>()
         /** The DM's group checks panel: Silent / Public, the players picked (none: All), the NPCs picked, the Circumstance. */
         var gcPublic = false
         val gcPlayers = mutableSetOf<String>()
@@ -793,6 +803,13 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         val FUDGES = listOf("none" to "No fudge", "success" to "Success", "failure" to "Failure", "crit" to "Critical", "fumble" to "Fumble")
         /** Marks a weapon's extra dice ("Flaming dice"): on their line under the action and on each die on the dice table. */
         const val EXTRA_MARK = "\u2726"
+        /** Flavored dice by Damage Type (android_app.md → Pending Roll). */
+        val FLAVOR_COLORS = mapOf(
+            "fire" to 0xFFF97316.toInt(), "cold" to 0xFF7DD3FC.toInt(), "electricity" to 0xFFFACC15.toInt(),
+            "acid" to 0xFF84CC16.toInt(), "emotional" to 0xFFEC4899.toInt(), "radiant" to 0xFFFDE68A.toInt(),
+            "demonic" to 0xFF991B1B.toInt(), "force" to 0xFF8B5CF6.toInt(),
+        )
+        val FLAVOR_DEFAULT = 0xFFA78BFA.toInt()
     }
 
     // --- DM tablet (docs/project/device_assignment.md → DM devices) ------------------
@@ -805,12 +822,64 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         if (dm.actions.isNotEmpty()) {
             col.addView(Ui.sectionHeader(ctx, "Being resolved"))
             for (a in dm.actions) col.addView(dmActionCard(a), Ui.matchWidth(Ui.dp(ctx, 6)))
-        }        // A player's public roll, once rolled (author, 2026-12-16).
-        if (dm.rolls.isNotEmpty()) {
-            col.addView(Ui.sectionHeader(ctx, "Rolled"))
-            for (h in dm.rolls) col.addView(rollCard(pastView(h), past = true,
-                onClose = { Session.dmCloseRoll(h.flowId.removePrefix("roll-")) { r -> afterChange(r) } }), Ui.matchWidth(Ui.dp(ctx, 6)))
         }
+    }
+
+    /**
+     * The DM's own corrections (docs/project/device_assignment.md → DM tools): a creature's
+     * numbers set by hand, and Back a Turn while there is a turn to give back. Back a Turn
+     * undoes nobody's actions and End Turn returns from it, so it asks nothing.
+     */
+    private fun dmTools(col: LinearLayout, d: Initiative, dm: com.dividetask.crimsonsteel.data.DmView) {
+        val buttons = mutableListOf<Pair<String, () -> Unit>>()
+        if (d.order.isNotEmpty()) {
+            val adjust: () -> Unit = {
+                // The creature whose turn it is leads the list.
+                val creatures = d.order.sortedByDescending { it.acting }
+                Popup.pick(ctx, "Adjust", creatures.map { it.name }) { i -> openAdjust(creatures[i].combatantId) }
+            }
+            buttons.add(Pair("Adjust a creature", adjust))
+        }
+        dm.backTurn?.let { name ->
+            val back: () -> Unit = { send { Session.dmBackTurn(it) } }
+            buttons.add(Pair("Back to $name's turn", back))
+        }
+        if (buttons.isNotEmpty()) col.addView(buttonRow(*buttons.toTypedArray()), Ui.matchWidth(Ui.dp(ctx, 8)))
+    }
+
+    private fun openAdjust(combatantId: Int) {
+        if (busy) return
+        busy = true
+        Session.dmAdjustFields(combatantId) { r ->
+            busy = false
+            r.onSuccess { adjustDialog(it) }
+                .onFailure { e -> toast((e as? com.dividetask.crimsonsteel.net.ApiException)?.error ?: "Connection problem") }
+        }
+    }
+
+    /** A creature's numbers, one field each; Set sends the ones that were changed. */
+    private fun adjustDialog(a: com.dividetask.crimsonsteel.data.AdjustView) {
+        val box = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(Ui.dp(ctx, 20), Ui.dp(ctx, 8), Ui.dp(ctx, 20), 0)
+        }
+        val inputs = a.fields.map { f ->
+            val row = Ui.horizontal(ctx).apply { gravity = Gravity.CENTER_VERTICAL }
+            row.addView(android.widget.TextView(ctx).apply { text = f.label + (f.max?.let { " (of $it)" } ?: "") }, Ui.weighted())
+            val field = numberField(f.value)
+            row.addView(field, LinearLayout.LayoutParams(Ui.dp(ctx, 96), LinearLayout.LayoutParams.WRAP_CONTENT))
+            box.addView(row)
+            Pair(f, field)
+        }
+        AlertDialog.Builder(ctx).setTitle(a.name).setView(android.widget.ScrollView(ctx).apply { addView(box) })
+            .setPositiveButton("Set") { _, _ ->
+                val changed = inputs.mapNotNull { (f, field) ->
+                    val n = field.text.toString().trim().toIntOrNull()
+                    if (n == null || n == f.value) null else Pair(f.key, if (f.max != null) minOf(n, f.max) else n)
+                }.toMap()
+                if (changed.isNotEmpty()) send { Session.dmAdjust(a.combatantId, changed, it) }
+            }
+            .setNegativeButton("Cancel", null).show()
     }
 
     /** The fudge and the Circumstance picked for a player's save before it is approved (Affliction -> value). */
@@ -913,12 +982,13 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 { requestFudge[r.id] = it; render() }, { requestCircumstance[r.id] = it; render() }), Ui.matchWidth(Ui.dp(ctx, 8)))
         }
         val needsLore = r.loreOptions.isNotEmpty() && requestLore[r.id] == null
+        val key = approvalKey(r)
         card.addView(buttonRow(
             "Approve" to approve@{
                 if (needsLore) { toast("Choose the Lore first"); return@approve }
                 val fudge = requestFudge[r.id]?.takeIf { it != "none" }
                 val circ = requestCircumstance[r.id]
-                send { sent ->
+                answer(key) { sent ->
                     val done: (Result<Unit>) -> Unit = { res ->
                         requestFudge.remove(r.id); requestCircumstance.remove(r.id); requestLore.remove(r.id); sent(res)
                     }
@@ -931,7 +1001,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 }
             },
             "Deny" to {
-                send { done ->
+                answer(key) { done ->
                     when {
                         r.isCheck -> Session.dmCheck(r.id, false, null, done)
                         r.isGive -> Session.dmGive(r.id, false, done)
@@ -955,7 +1025,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
 
     private fun confirmCancel(a: com.dividetask.crimsonsteel.data.DmAction) {
         AlertDialog.Builder(ctx).setMessage("Cancel ${a.actionLine}?")
-            .setPositiveButton("Cancel it") { _, _ -> send { Session.dmCancel(a.flowId, it) } }
+            .setPositiveButton("Cancel it") { _, _ -> answer(approvalKey(a)) { Session.dmCancel(a.flowId, it) } }
             .setNegativeButton("Keep", null).show()
     }
 
@@ -981,7 +1051,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 send { Session.dmCircumstance(a.flowId, r.taskId, n, it) }
             }), Ui.matchWidth(Ui.dp(ctx, 4)))
             if (r.locked) card.addView(buttonRow("Approve ${r.owner}'s roll" to {
-                send { Session.dmRelease(a.flowId, r.taskId, it) }
+                answer(approvalKey(a)) { Session.dmRelease(a.flowId, r.taskId, it) }
             }), Ui.matchWidth(Ui.dp(ctx, 4)))
         }
         for (line in a.result) {
@@ -995,7 +1065,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             }
             card.addView(row, Ui.matchWidth(Ui.dp(ctx, 3)))
         }
-        val command: (String) -> Unit = { action -> send { Session.dmCommand(a.flowId, action, it) } }
+        val command: (String) -> Unit = { action -> answer(approvalKey(a)) { Session.dmCommand(a.flowId, action, it) } }
         val buttons = mutableListOf<Pair<String, () -> Unit>>()
         if (!a.live)
  buttons.add(Pair("Open on the DM's page") { send { Session.dmOpen(a.flowId, it) } })
@@ -1051,7 +1121,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             row.addView(if (key != null) chip(x.value, x.label, key) else Ui.text(ctx, x.value, 14f, Ui.TEXT, bold = true), wrap)
             card.addView(row, Ui.matchWidth(Ui.dp(ctx, 4)))
         }
-        card.addView(buttonRow("Confirm" to { send { Session.dmCommand(a.flowId, "commit", it) } }, "Cancel" to { confirmCancel(a) }),
+        card.addView(buttonRow("Confirm" to { answer(approvalKey(a)) { Session.dmCommand(a.flowId, "commit", it) } }, "Cancel" to { confirmCancel(a) }),
             Ui.matchWidth(Ui.dp(ctx, 10)))
         return card
     }
@@ -1136,7 +1206,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
 
     private fun pill(label: String, onTap: () -> Unit): View = Ui.pill(ctx, label, onTap)
 
-    private fun openHistory() {
+    /** From the title bar's History button. */
+    fun openHistory() {
         historyOpen = true
         history = null
         historyFailed = false
@@ -1200,7 +1271,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
 
     /** The player's own status, pinned at the bottom of the screen during combat. */
     override fun buildFooter(d: Initiative): View? {
-        if (!d.combatActive) return null
+        if (!d.combatActive || historyOpen) return null
         val me = d.order.find { it.isYou } ?: return null
         return Ui.vertical(ctx, 8).apply {
             setBackgroundColor(Ui.SURFACE)
@@ -1220,7 +1291,18 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         val top = Ui.horizontal(ctx)
         val nameColor = e.tier?.let { Ui.tierColor(it) } ?: Ui.TEXT
         top.addView(Ui.text(ctx, e.name + if (e.isYou && !dmMode) "  (you)" else "", 16f, nameColor, bold = true), Ui.weighted())
-        top.addView(Ui.text(ctx, if (e.acted) "Acted" else "Waiting", 13f, if (e.acted) Ui.TEXT_DIM else Ui.GOLD, bold = true))
+        if (e.isYou) {
+            // Waiting for whoever this tablet waits on; on its own turn with nothing under way, End Turn.
+            val names = waitingOn(d)
+            val end = d.options.find { it.isEndTurn }
+            if (names == null && end != null) {
+                top.addView(Ui.pill(ctx, "End Turn") { if (!busy) request(end) })
+            } else if (names != null) {
+                top.addView(Ui.text(ctx, "Waiting for ${andList(names)}", 13f, Ui.GOLD, bold = true).apply {
+                    gravity = Gravity.END
+                }, Ui.weighted())
+            }
+        }
         card.addView(top, Ui.matchWidth())
         val pool = poolOf(d, e)
         if (pool != null && !pool.hidden) {
@@ -1259,24 +1341,42 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
 
     // --- Initiative order ---------------------------------------------------------
 
-    private fun initiativeSection(col: LinearLayout, d: Initiative) {
+    /**
+     * Pinned at the top in combat, never pushed down: "INITIATIVE — ROUND 1 0/2", then whose turn it
+     * is. A tap on either shows or hides the turn order under them.
+     */
+    override fun buildHeader(d: Initiative): View? {
+        if (historyOpen) return null
+        if (!d.combatActive) return d.clock?.let { c ->
+            Ui.vertical(ctx, 8).apply { addView(SkyBar(ctx, c.title, c.date, c.minute), Ui.matchWidth()) }
+        }
+        val col = Ui.vertical(ctx, 12).apply { setBackgroundColor(Ui.BG) }
         val acting = d.order.find { it.acting }
-        val top = Ui.horizontal(ctx).apply { gravity = Gravity.BOTTOM }
-        // Before Initiative is rolled there is no Round and no turn: only History.
-        // A bare View would take all the height it is offered: zero height pushes History to the right only.
-        if (acting == null) top.addView(View(ctx), LinearLayout.LayoutParams(0, 0, 1f))
-        else top.addView(Ui.sectionHeader(ctx, "Initiative \u2014 ${d.roundLabel}"), Ui.weighted())
-        top.addView(historyPill(), Ui.wrap().apply { bottomMargin = Ui.dp(ctx, 4) })
-        col.addView(top, Ui.matchWidth())
-        if (acting == null) return
+        val title = listOfNotNull("INITIATIVE", d.roundLabel.takeIf { acting != null && it.isNotBlank() }?.uppercase())
+            .joinToString(" \u2014 ")
+        col.addView(Ui.text(ctx, title, 22f, Ui.GOLD, bold = true), Ui.matchWidth())
+        if (acting != null) col.addView(turnCard(d, acting), Ui.matchWidth(Ui.dp(ctx, 6)))
+        Ui.makeTappable(col, ctx) { orderOpen = !orderOpen; render() }
+        if (orderOpen && d.order.isNotEmpty()) {
+            val list = Ui.vertical(ctx)
+            fullOrder(list, d)
+            // The order scrolls on its own, so a long one leaves the Active Box in view.
+            val max = (ctx.resources.displayMetrics.heightPixels * 0.45f).toInt()
+            col.addView(object : android.widget.ScrollView(ctx) {
+                override fun onMeasure(w: Int, h: Int) =
+                    super.onMeasure(w, View.MeasureSpec.makeMeasureSpec(max, View.MeasureSpec.AT_MOST))
+            }.apply { addView(list) }, Ui.matchWidth(Ui.dp(ctx, 4)))
+        }
+        return col
+    }
+
+    /** Whose turn it is: their name, what the player has left to act with, and the acting creature's dice. */
+    private fun turnCard(d: Initiative, acting: InitiativeEntry): View {
         val card = Ui.vertical(ctx, 12).apply {
             background = Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 10f), if (orderOpen) Ui.GOLD else null, Ui.dp(ctx, 1))
         }
         val head = Ui.horizontal(ctx)
-        val who = when {
-            acting.isYou && !dmMode -> "Your Turn"
-            else -> "${acting.name}'s Turn"
-        }
+        val who = if (acting.isYou && !dmMode) "Your Turn" else "${acting.name}'s Turn"
         // On the DM tablet: the creature the DM is playing now.
         val mine = acting.isYou && (!dmMode || d.myTurn)
         head.addView(Ui.text(ctx, who, 16f, if (mine) Ui.GOLD else Ui.TEXT, bold = true), Ui.weighted())
@@ -1286,13 +1386,11 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         head.addView(Ui.text(ctx, if (orderOpen) "\u25b4" else "\u25be", 16f, Ui.TEXT_DIM))
         card.addView(head, Ui.matchWidth())
         if (mine) myStats(d)?.let { card.addView(it, Ui.matchWidth(Ui.dp(ctx, 4))) }
-        // The acting Combatant's Combat Pool dice (the player's own are in Status).
+        // The acting Combatant's Combat Pool dice (the player's own are in the bottom bar).
         acting.takeIf { !it.isYou }?.pool?.takeIf { !it.hidden }?.let { pool ->
             card.addView(PoolView(ctx).apply { max = pool.max; remaining = pool.current }, Ui.matchWidth(Ui.dp(ctx, 6)))
         }
-        Ui.makeTappable(card, ctx) { orderOpen = !orderOpen; render() }
-        col.addView(card, Ui.matchWidth())
-        if (orderOpen) fullOrder(col, d)
+        return card
     }
 
     /** "HP 30/40   Mana 5/8   Toxicity 2/10" under "Your Turn"; what the server does not send is left out. */
@@ -1336,9 +1434,16 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 e.tier?.let { Ui.tierColor(it) } ?: Ui.TEXT, bold = e.acting || e.isYou))
             names.addView(Ui.text(ctx, if (e.isPc) "Player character" else "Enemy", 12f,
                 if (e.isPc) Ui.TEXT_DIM else Ui.DIE_FAIL))
+            if (e.states.isNotEmpty()) names.addView(Ui.text(ctx, e.states.joinToString(", "), 12f, Ui.AMBER), Ui.wrap(Ui.dp(ctx, 2)))
             card.addView(names, Ui.weighted())
-            card.addView(Ui.text(ctx, if (e.acting) "Turn" else if (e.acted) "Acted" else "Waiting", 13f,
-                if (e.acting) Ui.GOLD else Ui.TEXT_DIM, bold = e.acting))
+            if (e.initiativeDice.isNotEmpty()) card.addView(DiceView(ctx).apply {
+                neutral = true; perRow = e.initiativeDice.size; bodyColor = Ui.SURFACE_HI; show(e.initiativeDice, 1)
+            }, LinearLayout.LayoutParams(Ui.dp(ctx, 20) * e.initiativeDice.size, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = Ui.dp(ctx, 8) })
+            val side = Ui.vertical(ctx).apply { gravity = Gravity.END }
+            side.addView(Ui.text(ctx, if (e.acting) "Turn" else if (e.acted) "Acted" else "Waiting", 13f,
+                if (e.acting) Ui.GOLD else Ui.TEXT_DIM, bold = e.acting), Ui.wrap())
+            e.hpBar?.let { side.addView(HpBarView.row(ctx, it), Ui.wrap(Ui.dp(ctx, 4))) }
+            card.addView(side, Ui.wrap())
             Ui.makeTappable(card, ctx) { orderOpen = false; render() }
             col.addView(card, Ui.matchWidth(Ui.dp(ctx, 6)))
         }
@@ -1346,8 +1451,11 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
 
     // --- Actions --------------------------------------------------------------------
 
-    /** The groups every action but a Spell or a Consumable is listed under, in order. */
-    private val groups = listOf("Melee", "Ranged", "Move", "Special", "End Turn")
+    /**
+     * The groups every action but a Spell, a special action or a Consumable is listed under, in
+     * order. What [groupOf] calls "Special" is a tile in the Special section instead (author, 2026-12-17).
+     */
+    private val groups = listOf("Melee", "Ranged", "Move", "End Turn")
 
     private fun groupOf(o: TurnOption): String = when (o.kind) {
         "attack" -> if (o.ranged) "Ranged" else "Melee"
@@ -1358,42 +1466,77 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     }
 
     /**
-     * What the creature can do, in combat and out of it (android_app.md → Actions): what it
-     * has asked for, its Spells by Spell group, every other action, then its Consumables.
+     * Your Turn (android_app.md → Actions), as tiles: **Abilities** (special abilities and
+     * Spells), **Mundane** (melee and ranged attacks by their weapon's icon, Draw, Move) and
+     * **Items** (Consumables, then everything else carried). Out of combat Move is left out and
+     * Skills come first. End Turn is the bottom bar's.
      */
     private fun actionPanel(col: LinearLayout, d: Initiative) {
         actionMenuStatus(col, d)
         // A die roll waiting on this player comes first: the actions come back once it is rolled.
-        if (d.busy) {
-            col.addView(Ui.card(ctx).apply {
-                addView(Ui.text(ctx, "Roll your dice first (under Your move). Your actions come back once it is rolled.", 14f, Ui.TEXT_DIM))
-            }, Ui.matchWidth(Ui.dp(ctx, 8)))
-            return
-        }
+        if (d.busy) return
         val dt = d.downtime
         // On another creature's turn: Free actions and the Spells cast as a Reaction, nothing else.
         val offTurn = d.combatActive && !d.myTurn
         // A cast under way (Finish) and a held cast's channel are actions of their own, not versions to pick.
-        // A conjured weapon's strike is on its Spell's tile, activated like a channeled Spell (author, 2026-12-17).
-        val spells = d.options.filter {
-            (it.kind == "cast" || it.key.startsWith("strike:")) && it.group != null && !it.label.startsWith("Finish")
-        }
+        val spells = d.options.filter { it.kind == "cast" && it.group != null && !it.label.startsWith("Finish") }
         val items = d.options.filter { it.kind == "item" }
-        val others = d.options.filter { it !in spells && it !in items }
-        if (openTile != null && spells.none { it.group == openTile } && items.none { it.key == openTile }) openTile = null
+        // The special actions (Abilities, Retarget, a held Spell's channel, Break Free…) are tiles
+        // beside the Spells; so is a conjured weapon's strike (author, 2026-12-18).
+        val specials = d.options.filter {
+            it !in spells && it !in items && (groupOf(it) == "Special" || it.strikeSpell != null)
+        }
+        val mundane = d.options.filter { it !in spells && it !in items && it !in specials && !it.isEndTurn }
+            .filter { d.combatActive || it.kind != "move" }
+            .sortedBy { groups.indexOf(groupOf(it)) }
+        if (openTile != null && spells.none { it.group == openTile } && specials.none { specialTileKey(it) == openTile } &&
+            items.none { it.key == openTile } && mundane.none { it.key == openTile }) openTile = null
 
-        spellSection(col, d, spells, dt, if (offTurn) "Reactions" else "Spells")
-        if (others.isNotEmpty()) {
-            col.addView(Ui.sectionHeader(ctx, if (offTurn) "Free actions" else "Actions"))
+        spellSection(col, d, spells, specials, dt, if (offTurn && specials.isEmpty()) "Reactions" else "Abilities")
+        if (mundane.isNotEmpty()) {
+            col.addView(Ui.sectionHeader(ctx, if (offTurn) "Free actions" else "Mundane"))
             if (d.myTurn && fullRound(d) && (mainLeft(d) ?: 1) <= 0) {
                 col.addView(Ui.text(ctx, "Full round attack: keep attacking while your Combat Pool lasts.", 13f, Ui.GOLD),
                     Ui.matchWidth(Ui.dp(ctx, 2)))
             }
-            if (d.combatActive) actionGroups(col, d, others)
-            else for (o in others) col.addView(optionCard(d, o), Ui.matchWidth(Ui.dp(ctx, 4)))
+            tilePicker(col, d, mundane.map { o ->
+                OptionTile(o.key, listOf(o)) { tap ->
+                    Tiles.tile(ctx, o.icon, o.name, sub = o.detail.ifBlank { null }, subLines = 2, iconDp = 40,
+                        dim = blocker(d, o, null) != null, onTap = tap)
+                }
+            }, 3)
         }
-        // Out of combat a Consumable has its own buttons (Quaff, Read, Give…).
-        if (dt == null) itemSection(col, d, items) else if (dt.items.isNotEmpty()) consumableSection(col, d, dt)
+        if (!offTurn) itemsSection(col, d, items, dt)
+    }
+
+    /**
+     * Items: Consumables first (an action in combat; their own buttons out of it), then whatever
+     * else is carried, for its description — not what is worn or equipped, Tattoos, Armor or the
+     * sell pile, nor a weapon already under Mundane.
+     */
+    private fun itemsSection(col: LinearLayout, d: Initiative, items: List<TurnOption>, dt: com.dividetask.crimsonsteel.data.Downtime?) {
+        val consumableNames = (items.map { it.name } + dt?.items.orEmpty().map { it.name }).toSet()
+        val weaponNames = d.options.filter { it.kind == "attack" || it.kind == "draw" }.map { it.name }.toSet()
+        val carried = if (dmMode) emptyList() else Session.sheet?.inventory?.carried.orEmpty().filter {
+            it.category !in NOT_ITEMS && !it.equipped && it.name !in consumableNames && it.name !in weaponNames
+        }
+        val consumableTiles = if (dt == null) items.map { o ->
+            OptionTile(o.key, listOf(o)) { tap -> consumableTile(o.icon, o.name, o.quantity, blocker(d, o, null) != null, tap) }
+        } else emptyList()
+        val outOfCombat = dt?.items.orEmpty().map { item -> consumableTile(item.icon, item.name, item.quantity) { itemDialog(d, item) } }
+        val others = carried.map { row ->
+            Tiles.tile(ctx, row.icon, row.name, count = if (row.quantity > 1) "\u00d7${row.quantity}" else null) { carriedDialog(row) }
+        }
+        if (consumableTiles.isEmpty() && outOfCombat.isEmpty() && others.isEmpty()) return
+        col.addView(Ui.sectionHeader(ctx, "Items"))
+        tilePicker(col, d, consumableTiles, consumablesAcross(), outOfCombat + others)
+    }
+
+    /** A carried Item that is no action: what it is. */
+    private fun carriedDialog(row: com.dividetask.crimsonsteel.data.InventoryRow) {
+        val text = (listOf(row.description) + row.mechanics).filter { it.isNotBlank() }.joinToString("\n\n")
+        Popup.alert(ctx).setTitle(row.kind ?: row.name).setMessage(text.ifBlank { row.category })
+            .setPositiveButton("OK", null).show()
     }
 
     /** A tile that opens onto action cards: its key, those options, and the tile itself, given its tap. */
@@ -1439,10 +1582,10 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
      * has of it; one of a single version goes by that version's name. Out of combat the Rituals
      * tile sits beside them.
      */
-    private fun spellSection(col: LinearLayout, d: Initiative, spells: List<TurnOption>,
+    private fun spellSection(col: LinearLayout, d: Initiative, spells: List<TurnOption>, specials: List<TurnOption>,
                              dt: com.dividetask.crimsonsteel.data.Downtime?, header: String) {
         val rituals = dt?.ritualFamilies.orEmpty()
-        if (spells.isEmpty() && rituals.isEmpty()) return
+        if (spells.isEmpty() && specials.isEmpty() && rituals.isEmpty()) return
         col.addView(Ui.sectionHeader(ctx, header))
         val tiles = spells.groupBy { it.group!! }.map { (key, opts) ->
             OptionTile(key, opts) { tap ->
@@ -1454,10 +1597,25 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                     dim = opts.none { blocker(d, it, null) == null }, tiers = opts.mapNotNull { it.tier }, onTap = tap)
             }
         }
+        // A special action: a tile of its own, opening straight onto its card. What one active Spell
+        // offers (its strike, Retarget, channel, End…) is one tile opening onto all of them (author, 2026-12-18).
+        val specialTiles = specials.groupBy { specialTileKey(it) }.map { (key, opts) ->
+            val o = opts.first()
+            OptionTile(key, opts) { tap ->
+                val spell = o.tileSpell
+                val tier = opts.firstNotNullOfOrNull { it.tier }
+                Tiles.tile(ctx, opts.firstNotNullOfOrNull { it.icon }, spell ?: o.name, tier?.let { Ui.tierColor(it) } ?: Ui.TEXT,
+                    if (spell != null) "Active" else o.detail.ifBlank { o.description }, subLines = 2, iconDp = 40,
+                    dim = opts.all { blocker(d, it, null) != null }, iconEnded = spell == null && o.iconEnded, onTap = tap)
+            }
+        }
         val ritualTile = if (dt == null || rituals.isEmpty()) null else
             Tiles.tile(ctx, RITUAL_ICON, "Rituals", Ui.GOLD, count = "\u00d7${rituals.size}", iconDp = 40) { ritualPicker(dt) }
-        tilePicker(col, d, tiles, 3, listOfNotNull(ritualTile), meta = true)
+        tilePicker(col, d, tiles + specialTiles, 3, listOfNotNull(ritualTile), meta = true)
     }
+
+    /** The Special section's tile for a special action: its active Spell's, else its own. */
+    private fun specialTileKey(o: TurnOption) = o.tileSpell?.let { "active:$it" } ?: "special:${o.key}"
 
     /** What the player has asked for and what is under way. */
     private fun actionMenuStatus(col: LinearLayout, d: Initiative) {
@@ -1465,8 +1623,6 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             col.addView(Ui.sectionHeader(ctx, "Sent to the DM this turn"))
             val card = Ui.card(ctx)
             for (r in d.requests) card.addView(Ui.text(ctx, "\u2022 ${r.summary}", 14f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 2)))
-            card.addView(Ui.text(ctx, "Shown on the DM's turn panel. The DM resolves each one.", 12f, Ui.TEXT_FAINT),
-                Ui.matchWidth(Ui.dp(ctx, 6)))
             card.addView(Button(ctx).apply {
                 text = "Undo last"
                 isEnabled = !busy
@@ -1480,38 +1636,6 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         }
 
         flowsSection(col, d)
-    }
-
-    /** A turn's other actions, by group; a tap opens a group, and a group of one opens straight onto its option. */
-    private fun actionGroups(col: LinearLayout, d: Initiative, options: List<TurnOption>) {
-        val byGroup = options.groupBy { groupOf(it) }
-        if (openGroup != null && byGroup[openGroup].isNullOrEmpty()) openGroup = null
-        for (g in groups) {
-            val opts = byGroup[g].orEmpty()
-            if (opts.isEmpty()) continue
-            val open = g == openGroup
-            val usable = opts.any { blocker(d, it, null) == null }
-            val head = Ui.horizontal(ctx).apply {
-                setPadding(Ui.dp(ctx, 14), Ui.dp(ctx, 12), Ui.dp(ctx, 14), Ui.dp(ctx, 12))
-                background = Ui.rounded(if (open) Ui.SURFACE_HI else Ui.SURFACE, Ui.dpf(ctx, 10f),
-                    if (open) Ui.GOLD else null, Ui.dp(ctx, 1))
-            }
-            head.addView(Ui.text(ctx, g, 16f, if (usable) Ui.TEXT else Ui.TEXT_FAINT, bold = true), Ui.weighted())
-            if (opts.size > 1) head.addView(Ui.text(ctx, "${opts.size}", 13f, Ui.TEXT_DIM))
-            head.addView(Ui.text(ctx, if (open) "  \u25b4" else "  \u25be", 16f, Ui.TEXT_DIM))
-            Ui.makeTappable(head, ctx) {
-                openGroup = if (open) null else g
-                openTile = null
-                if (open || opts.none { it.key == selectedKey }) clearSelection()
-                if (!open && opts.size == 1) { selectedKey = opts.first().key; selectedDice = null; selectedSkill = null }
-                // Opening a group brings it to the top of the screen.
-                scrollTarget = when { open -> null; opts.size == 1 -> opts.first().key; else -> "group:$g" }
-                render()
-            }
-            col.addView(head, Ui.matchWidth(Ui.dp(ctx, 6)))
-            if (scrollTarget == "group:$g") { scrollTarget = null; scrollToTop(head) }
-            if (open) for (opt in opts) col.addView(optionCard(d, opt), Ui.matchWidth(Ui.dp(ctx, 4)))
-        }
     }
 
     /** Why [opt] can't be requested with [dice] right now, or null if it can. */
@@ -1649,7 +1773,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 text = when {
                     needsTarget -> "Choose a target"
                     needsDice -> "Choose dice"
-                    opt.kind == "attack" -> "Attack $targetName with ${opt.name}"
+                    opt.kind == "attack" -> "Attack $targetName with ${opt.strikeSpell ?: opt.name}"
                     opt.kind == "retarget" -> "${opt.name} to ${targetWord(d)}"
                     opt.needsTarget -> "${opt.actionText} on ${targetWord(d)}"
                     else -> opt.actionText
@@ -1693,6 +1817,12 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             }
         }
         if (opt.isEndTurn) Popup.confirm(ctx, "End your turn?", null, "End turn") { ask() } else ask()
+    }
+
+    /** An Approval Request answered: the next shows at once; the answer goes out through [ApprovalOutbox]. */
+    private fun answer(key: String, call: ((Result<Unit>) -> Unit) -> Unit) {
+        ApprovalOutbox.add(key, call) { r -> afterChange(r) }
+        render()
     }
 
     /** One request at a time: [call] is handed the callback that ends it and refreshes the screen. */
@@ -1754,6 +1884,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     private fun targetPicker(
 card: LinearLayout, d: Initiative, opt: TurnOption) {
         val all = targetsFor(d, opt)
+        // A conjured weapon already aimed strikes its own target: picked for the player.
+        if (selectedTarget == null && all.size == 1 && opt.key.startsWith("strike:")) selectedTarget = all.first().combatantId
         val map = d.map
         val onMap = map?.tokens?.mapNotNull { it.combatantId }?.toSet().orEmpty()
         val mapped = all.filter { it.combatantId in onMap }
@@ -1832,22 +1964,8 @@ card: LinearLayout, d: Initiative, opt: TurnOption) {
         else -> stage
     }
 
-    /** Steps waiting on this player: defense, ally shield, Luck, or a roll. */
     /** Every roll this player owns in the actions on screen (task ids): "You", Roll buttons. */
     private var myRollTasks: Set<String> = emptySet()
-
-    private fun promptsSection(col: LinearLayout, d: Initiative) {
-        col.addView(Ui.sectionHeader(ctx, "Your move"))
-        val rolls = d.prompts.filter { it.kind == "roll" && it.roll != null }
-        myRollTasks = rolls.map { it.taskId }.toSet()
-        for (p in d.prompts.filter { it !in rolls }) col.addView(promptCard(p), Ui.matchWidth(Ui.dp(ctx, 6)))
-        // One card per action, however many of its rolls are this player's
-        // (the attack roll, then its Damage Riders…): a Roll button under each.
-        for ((_, own) in rolls.groupBy { it.flowId }) {
-            val primary = own.firstOrNull { it.waiting } ?: own.last()
-            col.addView(rollCard(primary, own), Ui.matchWidth(Ui.dp(ctx, 6)))
-        }
-    }
 
     /**
      * A choice waiting on the player (a defense, an ally's shield, Luck):
@@ -2001,7 +2119,7 @@ card: LinearLayout, d: Initiative, opt: TurnOption) {
 
     /** Each roller's own dice colour, as the server sends it (the same on every phone). */
     private fun diceColorOf(p: com.dividetask.crimsonsteel.data.Prompt, r: com.dividetask.crimsonsteel.data.RollLine, i: Int): Int =
-        r.color ?: if (r.taskId in myRollTasks || r.taskId == p.taskId) com.dividetask.crimsonsteel.net.Session.diceColor else RollTable.colorFor(i)
+        flavorColor(r) ?: r.color ?: if (r.taskId in myRollTasks || r.taskId == p.taskId) com.dividetask.crimsonsteel.net.Session.diceColor else RollTable.colorFor(i)
 
     /**
      * The roll card: the action as a header ("Casting Fire Dart"), then each
@@ -2017,18 +2135,125 @@ card: LinearLayout, d: Initiative, opt: TurnOption) {
         actionLine = a.actionLine,
     )
 
+    /** A weapon's flavored extra dice take their Damage Type's colour; Enhancement dice the roller's own. */
+    private fun flavorColor(r: com.dividetask.crimsonsteel.data.RollLine): Int? =
+        r.flavor?.type?.let { FLAVOR_COLORS[it] ?: FLAVOR_DEFAULT }.takeIf { r.extra }
+
+    /**
+     * Pending Roll (android_app.md → Pending Roll): this player's own Roll of an action, e.g.
+     *
+     *   Ash attacks The Banshee with Gary Axe                     (the action)
+     *   Gary Axe (TN 4)          Bonus +4 (+1 Competency +1 Guidance +2 Circumstance)
+     *   2 Additional Fire Dice (Fire does 1 more damage on a hit)
+     *   [dice in the player's colour][dice in Fire's colour]
+     *   [ Roll ]
+     *
+     * Null when the action has no Roll of this player's but its extra dice (the old card shows it).
+     */
+    private fun pendingRollCard(p: com.dividetask.crimsonsteel.data.Prompt,
+                                own: List<com.dividetask.crimsonsteel.data.Prompt>): View? {
+        val ownIds = own.map { it.taskId }.toSet()
+        val lines = p.allRolls.filter { it.taskId in ownIds }
+        val main = lines.firstOrNull { !it.extra } ?: return null
+        val extras = lines.filter { it.extra && it.diceCount > 0 }
+        val ownById = own.associateBy { it.taskId }
+        val card = Ui.vertical(ctx, 14).apply {
+            background = Ui.rounded(Ui.CRIMSON_DARK, Ui.dpf(ctx, 10f), if (p.waiting) Ui.GOLD else Ui.SURFACE_HI, Ui.dp(ctx, 2))
+        }
+        card.addView(Ui.text(ctx, p.actionLine ?: p.headline ?: p.title, 22f, Ui.GOLD, bold = true))
+        own.firstNotNullOfOrNull { it.waitingFor }?.let { card.addView(Ui.text(ctx, it, 14f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 4))) }
+
+        val tnUnknown = own.any { it.roll?.tnUnknown == true }
+        val head = Ui.horizontal(ctx).apply { gravity = Gravity.BOTTOM }
+        val name = main.title ?: main.what.ifBlank { main.name }
+        head.addView(Ui.text(ctx, "$name (TN ${if (tnUnknown) "?" else main.tn})", 18f, Ui.TEXT, bold = true),
+            Ui.wrap().apply { marginEnd = Ui.dp(ctx, 24) })
+        val parts = main.bonuses + listOf("Circumstance" to main.circumstance).filter { it.second != 0 }
+        val total = parts.sumOf { it.second }
+        val bonus = android.text.SpannableStringBuilder("${if (total < 0) "Penalty" else "Bonus"} ${Ui.signed(total)}")
+        if (parts.isNotEmpty()) {
+            val at = bonus.length
+            bonus.append("  (" + parts.joinToString(" ") { (type, n) -> "${Ui.signed(n)} $type" } + ")")
+            bonus.setSpan(android.text.style.RelativeSizeSpan(0.75f), at, bonus.length, 0)
+            bonus.setSpan(android.text.style.ForegroundColorSpan(Ui.TEXT_DIM), at, bonus.length, 0)
+        }
+        if (parts.isNotEmpty()) head.addView(Ui.text(ctx, "", 16f, Ui.TEXT, bold = true).apply { text = bonus }, Ui.weighted())
+        card.addView(head, Ui.matchWidth(Ui.dp(ctx, 10)))
+        if (main.positiveReroll > 0 || main.negativeReroll > 0 || main.conditionReroll != null) {
+            card.addView(Ui.text(ctx, (conditionText(main) + luckText(main.positiveReroll, main.negativeReroll)).removePrefix(", "), 12f, Ui.TEXT_FAINT), Ui.matchWidth(Ui.dp(ctx, 2)))
+        }
+        for (x in extras) {
+            val f = x.flavor
+            val label = f?.label ?: x.what.ifBlank { x.name }.removeSuffix(" dice")
+            val line = android.text.SpannableStringBuilder(
+                "${x.diceCount} Additional $label ${if (x.diceCount == 1) "Die" else "Dice"}")
+            f?.note?.let {
+                val at = line.length
+                line.append("  ($it)")
+                line.setSpan(android.text.style.ForegroundColorSpan(Ui.TEXT_DIM), at, line.length, 0)
+                line.setSpan(android.text.style.RelativeSizeSpan(0.85f), at, line.length, 0)
+            }
+            card.addView(Ui.text(ctx, "", 15f, flavorColor(x) ?: Ui.TEXT, bold = true).apply { text = line },
+                Ui.matchWidth(Ui.dp(ctx, 6)))
+        }
+
+        // Both sets of dice in one row, each die the same size.
+        val row = Ui.horizontal(ctx)
+        val result = Ui.text(ctx, "", 14f, Ui.TEXT_DIM)
+        val toRoll = mutableListOf<() -> Unit>()
+        val locked = own.any { it.roll?.locked == true }
+        val shown = listOf(main) + extras
+        val across = maxOf(8, shown.sumOf { it.diceCount })
+        for (line in shown) {
+            val dice = DiceView(ctx).apply {
+                perRow = line.diceCount.coerceAtLeast(1); alignStart = true; startingValue = line.startingValue
+                bodyColor = diceColorOf(p, line, 0)
+            }
+            row.addView(dice, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, line.diceCount.coerceAtLeast(1).toFloat()))
+            val fin = line.final
+            if (fin != null) {
+                inFlightRolls -= line.taskId
+                dice.colorByResult = true
+                dice.showHistory(line.dice ?: fin, line.rerolled, fin, line.tn)
+                if (line === main) result.text = resultText(line, fin)
+                continue
+            }
+            dice.showBlank(line.diceCount)
+            val mineP = ownById[line.taskId]
+            val inFlight = line.taskId in inFlightRolls
+            if (!inFlight) shownRolling -= line.taskId
+            if (line === main) result.text = when {
+                inFlight -> "Rolling\u2026"
+                locked -> "Waiting for DM to calculate modifiers"
+                else -> ""
+            }
+            if (mineP != null && mineP.waiting && !inFlight && !locked) {
+                val out = if (line === main) result else Ui.text(ctx, "", 1f, Ui.TEXT_DIM)
+                toRoll += { dice.colorByResult = true; rollMine(mineP, line, dice, out) }
+            }
+        }
+        val used = shown.sumOf { it.diceCount.coerceAtLeast(1) }
+        if (across > used) row.addView(View(ctx), LinearLayout.LayoutParams(0, 0, (across - used).toFloat()))
+        card.addView(row, Ui.matchWidth(Ui.dp(ctx, 10)))
+        card.addView(result, Ui.matchWidth(Ui.dp(ctx, 2)))
+        if (toRoll.isNotEmpty() || (p.waiting && locked)) card.addView(Button(ctx).apply {
+            text = "Roll"
+            isEnabled = !busy && toRoll.isNotEmpty()
+            setOnClickListener { isEnabled = false; toRoll.forEach { it() } }
+        }, Ui.matchWidth(Ui.dp(ctx, 8)))
+        return card
+    }
+
     private fun rollCard(p: com.dividetask.crimsonsteel.data.Prompt,
                          own: List<com.dividetask.crimsonsteel.data.Prompt> = listOf(p),
                          /** From the History: its dice are only drawn, never thrown again. */
-                         past: Boolean = false,
-                         /** A finished action: a close button beside its header. */
-                         onClose: (() -> Unit)? = null): View {
+                         past: Boolean = false): View {
         val ownById = own.associateBy { it.taskId }
         val card = Ui.vertical(ctx, 12).apply {
             background = Ui.rounded(Ui.CRIMSON_DARK, Ui.dpf(ctx, 10f), if (p.waiting) Ui.GOLD else Ui.SURFACE_HI, Ui.dp(ctx, 2))
         }
         val head = Ui.text(ctx, p.headline ?: p.title, 19f, Ui.GOLD, bold = true)
-        card.addView(if (onClose != null) withClose(head, onClose) else head)
+        card.addView(head)
         val waitingFor = own.firstNotNullOfOrNull { it.waitingFor }
         if (!past) waitingFor?.let { card.addView(Ui.text(ctx, it, 14f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 4))) }
         val tnUnknown = own.any { it.roll?.tnUnknown == true }

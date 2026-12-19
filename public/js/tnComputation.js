@@ -27,7 +27,14 @@ export class TnComputation {
   }
 
   // roll: { bonusPenaltyList?: [[typeName, value], ...], startingContribution?: number }
+  // A Roll marked `primary: false` (a helper, or the casting check a save
+  // answers) keeps no Starting Value: overflow and contribution both drop.
   static compute(roll, config = DiceConfig.default()) {
+    const res = TnComputation._compute(roll, config);
+    return roll.primary === false ? { ...res, startingValue: 0 } : res;
+  }
+
+  static _compute(roll, config) {
     const list = roll.bonusPenaltyList || [];
     const startingContribution = roll.startingContribution || 0;
 

@@ -140,22 +140,38 @@ picked (*Forest Gnome Sorcerer*).
    domain's ability (struck through the same way), definition and spells. Next needs a
    deity and every domain.
 6. **Spells**, for a class that picks them at level 1: spell points (Bard,
-   Sorcerer), Arcane Study (Wizard: a version brings its lower versions), or
-   spell series from the class and the chosen domains (Cleric). Next needs
-   every point or pick spent. The spells are tiles, three to a row, in a box
-   that scrolls on its own, with the description fixed below it, always in
-   view: the spell's icon (catalog → `spell_icons`), its name under it in its
-   Tier Color; a picked one is highlighted. Tapping a spell (even one that
-   can't be taken now) shows its description below the list: its Tier,
-   school, range, duration, action and save, and its text (the Compendium's
-   spell popup). A Cleric's series shows every version, lowest Tier first,
-   since a Cleric knows each (`GET /api/creation/spell_versions?name=`), each
-   in its Tier Color, a Tier above the level-1 character's marked with the
-   level that opens it: *(Unlocked Cleric Level 4)* (catalog → `tier_levels`,
-   the Player Character Tier breakpoints).
-   When every version takes minutes or hours to cast, an amber warning says
-   the series is not an ideal choice: it can be cast as a Ritual without
-   picking it.
+   Sorcerer), Arcane Study (Wizard), or spell series from the class and the
+   chosen domains (Cleric). Next needs every point or pick spent. The same
+   screen serves level up and the Spot Check (author, 2026-12-18):
+   - At the top, what is left to spend (*3 of 5 spell points remaining*).
+   - Below, a box that scrolls on its own holding every **spell group** (a
+     series: *Healing Word*) as a tile, three to a row: its icon (catalog →
+     `spell_icons`), its name in the Tier Color of its lowest version, gold-
+     framed once any of it is picked (*2 picked* under a group whose versions
+     are picked one by one). Tapping a group picks nothing: it only changes the
+     group shown below. The first group with a pick, else the first group, is
+     shown to start with.
+   - Below that, every spell (version) of the group in view, lowest Tier
+     first, each with *Tier 2 — Standard Healing Word* in its Tier Color (a
+     Tier above the character's marked with the level that opens it:
+     *(Unlocked Cleric Level 4)*, catalog → `tier_levels`), its cost, its
+     school, range, duration, action and save, and its text
+     (`GET /api/creation/spell_versions?name=`). A picked one is gold-framed.
+     A spell that takes a minute or longer to cast says in red: *You can
+     already cast this spell using a ritual. Choosing this spell will allow
+     you to cast it without spending gold*.
+   - Tapping a spell picks by the caster type
+     ([creatures_glossary.md](../common/creatures/creatures_glossary.md)):
+     - **Divine Caster** (Cleric): any version picks or drops the whole
+       series.
+     - **Prepared Caster** (Wizard, Arcane Trickster): a version and every
+       lower version of its series; dropping one drops it and every higher
+       version.
+     - **Spontaneous Caster** (Sorcerer, Bard, and the Bloodrager, which
+       knows a number of each Tier): just that spell.
+     - A Mystic Theurge picks twice: as a Divine Caster, then its arcane
+       spells as a Prepared Caster.
+   - A Feat's spell choice keeps its own tiles (Feats, above).
 7. **Levels**, when the character starts above level 1: the party's level
    (Status → Player options), or a rebuilt character's own level if higher
    ([level_up.md](level_up.md), [rebuild_characters.md](rebuild_characters.md)).

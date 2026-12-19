@@ -129,8 +129,9 @@ object DiceRules {
     fun dois(dice: List<Int>, tn: Int, startingValue: Int, failureModifier: Int = DiceConfig.FAILURE_MODIFIER): Int =
         startingValue + dice.sumOf { if (it == 1 && it != DiceConfig.DIE_SIZE) failureModifier else contribution(it, tn) }
 
-    fun outcome(dois: Int, canFumble: Boolean = DiceConfig.FAILURE_MODIFIER != 0): Outcome = when {
-        canFumble && dois <= -DiceConfig.FUMBLE_THRESHOLD -> Outcome.FUMBLE
+    fun outcome(dois: Int, canFumble: Boolean = DiceConfig.FAILURE_MODIFIER != 0,
+                fumbleThreshold: Int = DiceConfig.FUMBLE_THRESHOLD): Outcome = when {
+        canFumble && dois <= -fumbleThreshold -> Outcome.FUMBLE
         dois >= DiceConfig.SUCCESS_THRESHOLD -> Outcome.SUCCESS
         else -> Outcome.FAILURE
     }

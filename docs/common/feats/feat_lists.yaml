@@ -13,7 +13,8 @@
 # Grant forms:
 #   list:   one list, or several; the Slot chooses from all of them
 #   skill:  source skill — the Skill whose ranks earn the Slot, and the Skill
-#           its Feats are bound to. A Set Skill (`perform_`) is a category: each
+#           its Feats are bound to. `any` is every trained Skill no other
+#           Skill Grant names. A Set Skill (`perform_`) is a category: each
 #           instance the Creature has trained earns its own Slots and
 #           binds to itself.
 #           source class — the Skill its Feats are bound to; `casting` is the
@@ -27,6 +28,8 @@ Feat Lists:
     skill: magical
   Ritual Magic Feats:
     skill: ritual
+  Skill Feats:
+    skill: any_skill
   Human Bonus Feats:
     any_generic: true
     feats: [Armor Training]
@@ -50,7 +53,7 @@ Feat Grants:
   martial_feat:
     source: skill
     skill: martial
-    list: Martial Feats
+    list: [Martial Feats, Skill Feats]
   # The Magical Skills earn Magical Feats and Ritual Magic Feats. A Feat taken
   # from one of these Slots works only on Spells and Rituals cast with that
   # Skill. Invocation and Evocation are to get Feats of their own besides
@@ -58,32 +61,37 @@ Feat Grants:
   arcana_feat:
     source: skill
     skill: arcana
-    list: [Magical Feats, Ritual Magic Feats]
+    list: [Magical Feats, Ritual Magic Feats, Skill Feats]
   restricted_magic_feat:
     source: skill
     skill: restricted_magic
-    list: [Magical Feats, Ritual Magic Feats]
+    list: [Magical Feats, Ritual Magic Feats, Skill Feats]
   evocation_feat:
     source: skill
     skill: evocation
-    list: [Magical Feats, Ritual Magic Feats]
+    list: [Magical Feats, Ritual Magic Feats, Skill Feats]
   invocation_feat:
     source: skill
     skill: invocation
-    list: [Magical Feats, Ritual Magic Feats]
+    list: [Magical Feats, Ritual Magic Feats, Skill Feats]
   druidic_feat:
     source: skill
     skill: druidic
-    list: [Magical Feats, Ritual Magic Feats]
+    list: [Magical Feats, Ritual Magic Feats, Skill Feats]
   perform_feat:
     source: skill
     skill: perform_
-    list: [Magical Feats, Ritual Magic Feats]
+    list: [Magical Feats, Ritual Magic Feats, Skill Feats]
   # No Class casts Spells with Healing, but it casts Rituals (Surgery, Heal).
   healing_feat:
     source: skill
     skill: healing
-    list: Ritual Magic Feats
+    list: [Ritual Magic Feats, Skill Feats]
+  # Every other trained Skill earns Skill Feats (author, 2026-12-19).
+  skill_feat:
+    source: skill
+    skill: any
+    list: Skill Feats
 
   # Race grants, taken at character creation. A Race with no Grant (Satyr)
   # gets no starting Feat.

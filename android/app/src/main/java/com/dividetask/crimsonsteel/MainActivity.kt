@@ -24,15 +24,15 @@ import com.dividetask.crimsonsteel.ui.CompendiumScreen
 import com.dividetask.crimsonsteel.ui.InitiativeScreen
 import com.dividetask.crimsonsteel.ui.LiveScreen
 import com.dividetask.crimsonsteel.ui.NotesScreen
-import com.dividetask.crimsonsteel.ui.SceneScreen
 import com.dividetask.crimsonsteel.ui.SheetScreen
 import com.dividetask.crimsonsteel.ui.Ui
 
 /**
  * Single-activity app with three states:
  *  1. Searching — looking for the server on the Wi-Fi network (no IP to type).
- *  2. Waiting — connected, but the DM has not assigned this device a Character
- *     yet (Status page on the web). Re-checks every few seconds.
+ *  2. Picking — connected, but the tablet plays nobody yet: it picks its
+ *     Character, DM, New Character or Shared (docs/project/device_assignment.md
+ *     → Picking on the tablet). Re-checks every few seconds.
  *  3. Playing — the Character's name at the top and five tabs, each refreshed
  *     from the server while it is on screen.
  */
@@ -42,7 +42,6 @@ class MainActivity : Activity() {
         INITIATIVE("Initiative", 2000),
         SHEET("Sheet", 5000),
         NOTES("Notes", 10000),
-        SCENE("Scene", 5000),
         COMPENDIUM("Compendium", 60_000),
     }
 
@@ -54,8 +53,13 @@ class MainActivity : Activity() {
     private var headerName: TextView? = null
     /** The Initiative tab's title, after the Phase (Initiative, Encounter, Loot…). */
     private var initiativeTitle = Tab.INITIATIVE.label
-    /** A Shared tablet's Characters (docs/project/device_assignment.md → Shared tablets); null on any other device. */
+    /**
+     * The Character bar's Characters: a Shared tablet's, or every Player Character on the DM tablet
+     * (docs/project/device_assignment.md); null on any other device.
+     */
     private var sharedOptions: List<com.dividetask.crimsonsteel.data.CharacterRef>? = null
+    /** The DM tablet, also while it views as a Character: the bar's first choice reads DM, not Shared. */
+    private var dmTablet = false
     private var content: FrameLayout? = null
     private var playing = false
     private var resumed = false
@@ -84,19 +88,6 @@ class MainActivity : Activity() {
         root.addView(bar.view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
             gravity = Gravity.BOTTOM
             val m = Ui.dp(this@MainActivity, 8)
-            setMargins(m, m, m, m)
-        })
-    }
-
-    /** Damage cards, over the middle of every screen. */
-    private var damageCards: com.dividetask.crimsonsteel.ui.DamageCards? = null
-
-    private fun attachDamageCards() {
-        val cards = damageCards ?: com.dividetask.crimsonsteel.ui.DamageCards(this).also { damageCards = it }
-        (cards.view.parent as? ViewGroup)?.removeView(cards.view)
-        root.addView(cards.view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-            gravity = Gravity.CENTER
-            val m = Ui.dp(this@MainActivity, 16)
             setMargins(m, m, m, m)
         })
     }
@@ -148,7 +139,6 @@ class MainActivity : Activity() {
      */
     /** Outcomes already announced (flow ids), so each is announced once. */
     private val announcedNews = mutableSetOf<String>()
-    private var newsPrimed = false
 
     /**
      * From any tab: when a step waits on this player (choose a defense,
@@ -161,11 +151,8 @@ class MainActivity : Activity() {
             now.tableClears?.let { com.dividetask.crimsonsteel.ui.RollTable.sync(it) }
             val (prompts, news) = now
             val waiting = prompts.filter { it.waiting }
-            val badge = waiting.size + now.dmWaiting
-            tabViews[Tab.INITIATIVE]?.let { tv ->
-                tv.text = if (badge == 0) initiativeTitle else "$initiativeTitle \u25CF$badge"
-                tv.setTextColor(if (badge == 0) (if (current == Tab.INITIATIVE) Ui.TEXT else Ui.TEXT_DIM) else Ui.GOLD)
-            }
+            waitingCount = waiting.size + now.dmWaiting
+            paintFirstTab()
             if (current != Tab.INITIATIVE) {
                 val fresh = waiting.filter { announced.add(it.taskId) }
                 if (fresh.isNotEmpty()) {
@@ -174,21 +161,22 @@ class MainActivity : Activity() {
                         android.widget.Toast.LENGTH_LONG).show()
                 }
             }
-            // What just happened — not the outcomes from before the app opened.
-            val freshNews = news.filter { announcedNews.add(it.flowId) }
-            val cards = damageCards
-            val carded = when {
-                cards == null -> false
-                newsPrimed -> cards.show(now.damage)
-                else -> { cards.skip(now.damage); false }
-            }
-            if (newsPrimed) freshNews.forEach {
-                DebugLog.i(TAG, "news: ${it.text}")
-                // A hit's line would repeat its damage card.
-                if (!carded) android.widget.Toast.makeText(this, it.text, android.widget.Toast.LENGTH_LONG).show()
-            }
-            newsPrimed = true
+            // What happened is on the Initiative screen (Latest), not in a pop-up.
+            news.filter { announcedNews.add(it.flowId) }.forEach { DebugLog.i(TAG, "news: ${it.text}") }
         }
+    }
+
+    /** Steps waiting on this tablet's input (or the DM's Approve): the first tab turns red. */
+    private var waitingCount = 0
+
+    private fun paintFirstTab() {
+        val tv = tabViews[Tab.INITIATIVE] ?: return
+        tv.text = initiativeTitle
+        tv.setTextColor(when {
+            waitingCount > 0 -> Ui.RED
+            current == Tab.INITIATIVE -> Ui.TEXT
+            else -> Ui.TEXT_DIM
+        })
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -508,12 +496,14 @@ class MainActivity : Activity() {
         updateStatus = null
         if (h.tabTitle != initiativeTitle) {
             initiativeTitle = h.tabTitle
-            tabViews[Tab.INITIATIVE]?.text = initiativeTitle
+            paintFirstTab()
         }
-        val sharedChanged = h.shared?.map { it.id } != sharedOptions?.map { it.id }
-        sharedOptions = h.shared
-        // The Character picked on a Shared tablet left it (assigned a device of its own): follow the turn again.
-        if (h.shared == null || h.shared.none { it.id == com.dividetask.crimsonsteel.net.Api.sharedAs }) {
+        val options = h.shared ?: h.characters?.takeIf { h.dmTablet }
+        val sharedChanged = options?.map { it.id } != sharedOptions?.map { it.id } || h.dmTablet != dmTablet
+        sharedOptions = options
+        dmTablet = h.dmTablet
+        // The Character picked on the bar left it (assigned a device of its own): back to DM / Shared.
+        if (options == null || options.none { it.id == com.dividetask.crimsonsteel.net.Api.sharedAs }) {
             com.dividetask.crimsonsteel.net.Api.sharedAs = null
         }
         val c = h.character
@@ -543,23 +533,23 @@ class MainActivity : Activity() {
         }
         if (h.dm) {
             if (!playing || !playingDm) { playingId = null; showPlaying("DM", dm = true) }
+        } else if (c == null && h.choices != null) {
+            if (h.choices != picking) showPicker(h.choices)
+        } else if (c == null && h.shared != null) {
+            showMessage("Shared tablet", "Every Character is on a tablet of its own.")
         } else if (c == null) {
-            playing = false
-            showMessage("Connected to ${h.campaign.ifBlank { "Crimson Steel" }}",
-                "Waiting for the DM to assign this device a character.\n\n" +
-                    "DM: open the Status page on the server and assign this device:",
-                big = h.device)
+            showMessage("Connected to ${h.campaign.ifBlank { "Crimson Steel" }}", "This tablet plays nobody yet.")
         } else if (!playing || playingDm || sharedChanged) {
             playingId = c.id
             showPlaying(c.name)
-        } else if (c.id != playingId && h.shared != null) {
+        } else if (c.id != playingId && options != null) {
             // A Shared tablet moved to whoever's turn it is, or the one picked on it.
             DebugLog.i(TAG, "shared tablet shows ${c.name} (#${c.id})")
             val followed = com.dividetask.crimsonsteel.net.Api.sharedAs == null
             playingId = c.id
             Session.sheet = null
             showPlaying(c.name)
-            if (followed) flashName()
+            if (followed && !dmTablet) flashName()
             return
         } else if (c.id != playingId) {
             // Assigned another Character: start over as them, on the same tab.
@@ -613,11 +603,69 @@ class MainActivity : Activity() {
         }
     }
 
-    /** [big]: shown large under the body (the device id the DM assigns by). */
-    private fun showMessage(title: String, body: String, action: String? = null, big: String? = null,
+    /** The choices the picker on screen shows; null while another screen is up. */
+    private var picking: List<com.dividetask.crimsonsteel.data.DeviceChoice>? = null
+
+    /**
+     * The tablet plays nobody: it picks for itself, with no approval. After
+     * that only the DM changes it (docs/project/device_assignment.md → Picking on the tablet).
+     */
+    private fun showPicker(choices: List<com.dividetask.crimsonsteel.data.DeviceChoice>) {
+        playing = false
+        screen = null
+        creation = null
+        levelUp = null
+        spotCheck = false
+        if (picking == null) DebugLog.i(TAG, "screen: picking who plays")
+        lastMessage = null
+        picking = choices
+        val col = Ui.vertical(this, 20)
+        col.addView(Ui.text(this, "Who plays on this tablet?", 20f, Ui.GOLD, bold = true).apply { gravity = Gravity.CENTER },
+            Ui.matchWidth(Ui.dp(this, 8)))
+        var roles = false
+        for (choice in choices) {
+            // Characters first; DM, New Character and Shared set apart below them.
+            val role = choice.key.toIntOrNull() == null
+            val gap = if (role && !roles) 28 else 10
+            roles = roles || role
+            val label = if (choice.taken) "${choice.label}  (on another tablet)" else choice.label
+            col.addView(Ui.bigButton(this, label, filled = !role, sizeSp = 18f, padDp = 16) { confirmPick(choice) },
+                Ui.matchWidth(Ui.dp(this, gap)))
+        }
+        val page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        page.addView(Ui.topBar(this, "Crimson Steel", ::openSettings).first, Ui.matchWidth())
+        page.addView(android.widget.ScrollView(this).apply { addView(col) },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        root.removeAllViews()
+        root.addView(page, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        attachAudioBar()
+        tabViews.clear()
+        headerName = null
+        content = null
+    }
+
+    /** One tap too many is the DM's to undo, so every pick is confirmed. */
+    private fun confirmPick(choice: com.dividetask.crimsonsteel.data.DeviceChoice) {
+        val note = if (choice.taken) "${choice.label} is on another tablet, which will pick again." else null
+        com.dividetask.crimsonsteel.ui.Popup.confirm(this, "This tablet: ${choice.label}?", note, choice.label) {
+            DebugLog.i(TAG, "picked ${choice.label} (${choice.key})")
+            Session.pick(choice.key) { r ->
+                r.onFailure { e ->
+                    val why = (e as? ApiException)?.error
+                    android.widget.Toast.makeText(this, if (why == null) "Connection problem" else "Not available any more",
+                        android.widget.Toast.LENGTH_SHORT).show()
+                }
+                picking = null
+                checkAssignment()
+            }
+        }
+    }
+
+    private fun showMessage(title: String, body: String, action: String? = null,
                             second: Pair<String, () -> Unit>? = null, third: Pair<String, () -> Unit>? = null,
                             onAction: (() -> Unit)? = null) {
         playing = false
+        picking = null
         screen = null
         creation = null
         levelUp = null
@@ -632,13 +680,6 @@ class MainActivity : Activity() {
             Ui.matchWidth())
         col.addView(Ui.text(this, body, 15f, Ui.TEXT_DIM).apply { gravity = Gravity.CENTER },
             Ui.matchWidth(Ui.dp(this, 10)))
-        if (big != null) {
-            col.addView(Ui.text(this, big, 44f, Ui.TEXT, bold = true).apply {
-                gravity = Gravity.CENTER
-                typeface = android.graphics.Typeface.create(android.graphics.Typeface.MONOSPACE, android.graphics.Typeface.BOLD)
-                setTextIsSelectable(true)
-            }, Ui.matchWidth(Ui.dp(this, 14)))
-        }
         if (action != null && onAction != null) {
             col.addView(Button(this).apply { text = action; setOnClickListener { onAction() } },
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
@@ -661,7 +702,6 @@ class MainActivity : Activity() {
         root.removeAllViews()
         root.addView(page, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         attachAudioBar()
-        attachDamageCards()
         tabViews.clear()
         headerName = null
         content = null
@@ -676,6 +716,7 @@ class MainActivity : Activity() {
 
     private fun showCreation(rebuild: Int? = null) {
         playing = false
+        picking = null
         screen = null
         DebugLog.i(TAG, "screen: new character")
         levelUp = null
@@ -706,6 +747,7 @@ class MainActivity : Activity() {
 
     private fun showLevelUp(characterName: String, aspect: String? = null) {
         playing = false
+        picking = null
         screen = null
         creation = null
         DebugLog.i(TAG, "screen: " + (aspect?.let { "spot check $it" } ?: "level up"))
@@ -740,6 +782,7 @@ class MainActivity : Activity() {
 
     private fun showPlaying(characterName: String, dm: Boolean = false) {
         playing = true
+        picking = null
         creation = null
         levelUp = null
         spotCheck = false
@@ -752,10 +795,12 @@ class MainActivity : Activity() {
 
         DebugLog.i(TAG, "screen: playing as $characterName")
         lastMessage = null
-        val (header, nameView) = Ui.topBar(this, characterName, ::openSettings)
-        headerName = nameView
+        // The DM tablet's title bar stays the DM's while it views as a Character.
+        val (header, nameView) = Ui.topBar(this, if (dmTablet) "DM" else characterName, ::openSettings,
+            onHistory = ::openHistory, onPhase = if (dmTablet) ::showPhaseDialog else null)
+        headerName = nameView.takeIf { !dmTablet }
         col.addView(header, Ui.matchWidth())
-        sharedOptions?.takeIf { !dm }?.let { col.addView(sharedRow(it), Ui.matchWidth()) }
+        sharedOptions?.let { col.addView(sharedRow(it), Ui.matchWidth()) }
 
         val tabs = Ui.horizontal(this).apply { setBackgroundColor(Ui.SURFACE) }
         tabViews.clear()
@@ -764,10 +809,7 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER
                 setPadding(0, Ui.dp(context, 12), 0, Ui.dp(context, 12))
             }
-            Ui.makeTappable(tv, this) {
-                // The DM sets the Phase by tapping the tab's title once it is open (android_app.md → Phase).
-                if (dm && tab == Tab.INITIATIVE && current == Tab.INITIATIVE) showPhaseDialog() else select(tab)
-            }
+            Ui.makeTappable(tv, this) { select(tab) }
             tabViews[tab] = tv
             tabs.addView(tv, Ui.weighted())
         }
@@ -779,22 +821,40 @@ class MainActivity : Activity() {
         root.removeAllViews()
         root.addView(col, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         attachAudioBar()
-        attachDamageCards()
         select(current)
     }
 
-    /** The DM tablet's Phase list (android_app.md → Phase): the Initiative tab's title, or the Phase button. */
-    fun showPhaseDialog() =
+    /**
+     * The DM tablet's Phase list (android_app.md → Phase). Viewing as a Character, the tablet
+     * first goes back to DM: only the DM's view knows the Phases and Scenes.
+     */
+    fun showPhaseDialog() {
+        if (dmTablet && com.dividetask.crimsonsteel.net.Api.sharedAs != null) {
+            com.dividetask.crimsonsteel.net.Api.sharedAs = null
+            playingId = null
+            checkAssignment()
+        }
         com.dividetask.crimsonsteel.ui.PhaseDialog.show(this) { checkAssignment(); screen?.refresh(force = true) }
+    }
 
-    /** A Shared tablet's second row: Current (follows the turn), then each Character it plays. */
+    /** History, from the title bar: shown on the first tab, in place of its live view. */
+    private fun openHistory() {
+        if (current != Tab.INITIATIVE) select(Tab.INITIATIVE)
+        (screen as? InitiativeScreen)?.openHistory()
+    }
+
+    /**
+     * The Character bar (docs/project/device_assignment.md): DM (the DM tablet) or Shared (a Shared
+     * tablet, following the turn) first, then each Character. A Character picked here makes the
+     * tablet behave exactly as that Character's own.
+     */
     private fun sharedRow(options: List<com.dividetask.crimsonsteel.data.CharacterRef>): View {
         val row = Ui.horizontal(this).apply {
             setBackgroundColor(Ui.SURFACE)
             setPadding(Ui.dp(context, 8), Ui.dp(context, 6), Ui.dp(context, 8), Ui.dp(context, 6))
         }
         val picked = com.dividetask.crimsonsteel.net.Api.sharedAs
-        val choices = listOf<Pair<Int?, String>>(null to "Current") + options.map { it.id to it.name }
+        val choices = listOf<Pair<Int?, String>>(null to if (dmTablet) "DM" else "Shared") + options.map { it.id to it.name }
         for ((id, label) in choices) {
             val on = id == picked
             val chip = Ui.text(this, label, 14f, if (on) Ui.GOLD else Ui.TEXT_DIM, bold = on).apply {
@@ -826,12 +886,12 @@ class MainActivity : Activity() {
 
     private fun select(tab: Tab) {
         current = tab
-        tabViews[Tab.INITIATIVE]?.text = initiativeTitle
         for ((t, tv) in tabViews) {
             val on = t == tab
             tv.setTextColor(if (on) Ui.TEXT else Ui.TEXT_DIM)
             tv.background = if (on) Ui.rounded(Ui.SURFACE_HI, 0f) else null
         }
+        paintFirstTab()
         val onError: (Throwable) -> Unit = { onApiError(it) }
         val s: LiveScreen<*> = when (tab) {
             Tab.SHEET -> SheetScreen(this, onError, onSpotCheck = { aspect ->
@@ -839,7 +899,6 @@ class MainActivity : Activity() {
             })
             Tab.INITIATIVE -> InitiativeScreen(this, onError)
             Tab.NOTES -> NotesScreen(this, onError)
-            Tab.SCENE -> SceneScreen(this, onError)
             Tab.COMPENDIUM -> CompendiumScreen(this, onError)
         }
         screen = s

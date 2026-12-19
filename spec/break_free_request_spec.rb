@@ -221,42 +221,48 @@ RSpec.describe 'Break Free requests', type: :request do
       expect(ActionFlows.instance.active).to be_empty
     end
 
-    it 'is asked of the DM with its dice, then rolled on the phone and committed by the DM' do
+    def player_roll_prompt
+      get '/api/prompts', {}, player_env
+      JSON.parse(last_response.body)['prompts'].find { |p| p['kind'] == 'roll' }
+    end
+
+    def roll_on_phone(flow, prompt, faces)
+      post "/api/prompts/#{flow.id}/#{prompt['task_id']}", JSON.generate(roll: { dice: faces, final: faces }),
+           player_env.merge('CONTENT_TYPE' => 'application/json')
+      expect(last_response.status).to eq(200), last_response.body
+      get '/api/prompts', {}, player_env
+    end
+
+    # The DM tablet approves the Roll (action_flow.md → Fudging).
+    def release(flow, prompt)
+      tab = '0123456789abcdef'
+      DeviceRegistry.instance.touch(tab)
+      DeviceRegistry.instance.assign_dm(tab)
+      post "/api/dm/flows/#{flow.id}/rolls/#{prompt['task_id']}/release", '{}',
+           { 'REMOTE_ADDR' => '192.168.1.60', 'HTTP_COOKIE' => "crimson_device_id=#{tab}", 'CONTENT_TYPE' => 'application/json' }
+      expect(last_response.status).to eq(200), last_response.body
+    end
+
+    it 'runs on the server at once: the DM approves the Roll, the phone rolls it, and it applies by itself' do
       lay('held')
       before = pool
       asked = ask('break_free', dice: minimum + 1)
-      expect(asked['flow']).to include('kind' => 'break_free', 'category' => 'main', 'stage' => 'declare',
+      expect(asked['flow']).to include('kind' => 'break_free', 'category' => 'main', 'stage' => 'builder',
                                        'summary' => "Break Free (Held) — #{minimum + 1} dice",
                                        'pool_cost' => minimum + 1, 'blocking' => true)
       flow = ActionFlows.instance.active.last
-      get '/encounter/flows_panel', {}, dm_env
-      expect(last_response.body.force_encoding('UTF-8'))
-        .to include("rolls: Break Free (Held) — #{minimum + 1} dice", 'Approve')
-      # Nothing is spent until the DM commits it.
+      expect(flow.server_run?).to be(true)
+      # Nothing is spent until it applies.
       expect([pool, names, es.main_actions_remaining(@mine[:id])]).to eq([before, ['held'], 2])
 
-      dm_post("/encounter/flows/#{flow.id}/tasks/#{flow.tasks.first['id']}/approve")
-      expect(flow.stage).to eq('builder')
-      expect(flow.prefill).to include(kind: 'break_free', actor_id: @mine[:id], choices: [['dice', (minimum + 1).to_s]])
-      get '/encounter/flows_panel', {}, dm_env
-      expect(last_response.body).to include('data-open-now="1"', 'Open in Break Free')
+      prompt = player_roll_prompt
+      expect(prompt).to include('headline' => 'Break Free (Held)', 'action_line' => 'You Break Free (Held)',
+                                'waiting_for' => 'Waiting on the DM')
+      expect(prompt['roll']).to include('name' => 'Athletics check', 'dice_count' => minimum + 1, 'locked' => true)
+      release(flow, prompt)
+      expect(player_roll_prompt['roll']).not_to have_key('locked')
+      roll_on_phone(flow, prompt, Array.new(minimum + 1, DiceResolution.config.die_size))
 
-      # The DM's builder reaches the dice (public/js/ui/liveSync.js): the Roll goes to the phone.
-      roll = builder['rolls'].first.merge('dice_count' => minimum + 1)
-      dm_post('/encounter/live/sync', flow_id: flow.id, kind: 'break_free', actor_id: @mine[:id],
-                                      action_label: 'Break Free (Held)', choices: { dice: (minimum + 1).to_s }, rolls: [roll])
-      get '/api/prompts', {}, player_env
-      prompt = JSON.parse(last_response.body)['prompts'].find { |p| p['kind'] == 'roll' }
-      expect(prompt).to include('headline' => 'Break Free (Held)', 'action_line' => 'You Break Free (Held)')
-      expect(prompt['roll']).to include('name' => 'Athletics check', 'dice_count' => minimum + 1)
-      expect(prompt['all_rolls'].first).to include('what' => 'Athletics')
-      faces = Array.new(minimum + 1, DiceResolution.config.die_size)
-      post "/api/prompts/#{flow.id}/#{prompt['task_id']}", JSON.generate(roll: { dice: faces, final: faces }),
-           player_env.merge('CONTENT_TYPE' => 'application/json')
-      expect(last_response.status).to eq(200)
-
-      out = JSON.parse(break_free(minimum + 1, dice: minimum + 1, flow_id: flow.id).body)
-      expect(out).to include('ok' => true, 'freed' => true, 'pool_spent' => minimum + 1)
       expect([pool, names]).to eq([before - (minimum + 1), []])
       expect(flow.status).to eq('done')
       expect(flow.outcome).to eq("#{flow.actor_name} broke free: no longer held.")
@@ -266,8 +272,9 @@ RSpec.describe 'Break Free requests', type: :request do
       lay('pinned')
       ask('break_free', dice: minimum)
       flow = ActionFlows.instance.active.last
-      dm_post("/encounter/flows/#{flow.id}/tasks/#{flow.tasks.first['id']}/approve")
-      break_free(0, flow_id: flow.id)
+      prompt = player_roll_prompt
+      release(flow, prompt)
+      roll_on_phone(flow, prompt, Array.new(minimum, 1))
       expect(flow.outcome).to eq("#{flow.actor_name} did not break free: still pinned.")
     end
 

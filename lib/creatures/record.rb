@@ -238,7 +238,7 @@ module Creatures
           class:        class_key,
           chance:       h['chance'].to_f,
           level:        h.key?('level') ? Integer(h['level']) : 1,
-          skills:       Proficiencies.current_keys(h['skills']),
+          skills:       Proficiencies.known_keys(h['skills']),
           choices:      stringify_keys(h['choices'] || {}),
           domain_picks: normalize_domain_picks(h['domain_picks'])
         }
@@ -247,7 +247,7 @@ module Creatures
 
     def normalize_skill_table(list, cid, source)
       return [] if list.nil?
-      Proficiencies.current_keys(list).map do |key|
+      Proficiencies.known_keys(list).map do |key|
         if key.end_with?('_')
           raise ArgumentError, "Creature #{cid}: `skill_table` entry #{key.inspect} is a bare " \
                                "Set Skill key (not allowed)#{source ? " (in #{source})" : ''}"
@@ -303,8 +303,8 @@ module Creatures
         if level < 0
           raise ArgumentError, "Creature #{cid}: class #{class_key} has negative level"
         end
-        # A merged Skill reads as its successor (skills.yaml → Merged Skills).
-        skills = Proficiencies.current_keys(entry['skills'])
+        # A Skill the catalog no longer has is ignored, never converted.
+        skills = Proficiencies.known_keys(entry['skills'])
         skills.each do |s|
           if s.end_with?('_')
             raise ArgumentError, "Creature #{cid}: class #{class_key} skills entry " \

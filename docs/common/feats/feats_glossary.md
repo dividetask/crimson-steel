@@ -44,7 +44,7 @@ Defines the vocabulary used by `feats_design.md`. *(configurable)* values come f
 
 **Repeatable Feat**: A Feat that may be taken more than once for the same Bound Skill. Some require a different Choice each time.
 
-**Skill Bonus Prerequisite**: A Feat's minimum Competency bonus in a Skill, needed to take the Feat and to use it on a Spell.
+**Skill Bonus Prerequisite**: A Feat's minimum total Competency bonus (Prowess + Training + Focus) in a Skill, needed to take the Feat and to use it on a Spell.
 
 **Inactive Feat**: A held Feat whose Prerequisites are no longer met. It keeps its Slot and gives nothing until they are met again.
 

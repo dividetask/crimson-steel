@@ -1,6 +1,7 @@
 import { DiceConfig } from '../config.js';
 import { RandomRng } from '../randomRng.js';
 import { Scoring } from '../scoring.js';
+import { Reroll } from '../reroll.js';
 import { DiceRenderer } from './diceRenderer.js';
 
 // Drives the compact Skill-Roll stub (_compact_roll_stub.erb). It is rolled
@@ -15,12 +16,21 @@ export class CompactRoll {
 
     const cfg = JSON.parse(el.dataset.config);
     const meta = JSON.parse(el.dataset.meta || '{}');
-    const config = new DiceConfig({ dieSize: cfg.die_size });
+    // Methodical (feats.yaml) raises the Roll's own Fumble Threshold.
+    const config = new DiceConfig(cfg.fumble_threshold
+      ? { dieSize: cfg.die_size, defaultFumbleThreshold: cfg.fumble_threshold }
+      : { dieSize: cfg.die_size });
     const dieSize = config.dieSize;
     const tn = cfg.tn;
     const startingValue = parseInt(cfg.starting_value, 10) || 0;
 
-    const dice = new RandomRng().rollDice(cfg.dice_count, dieSize);
+    const rng = new RandomRng();
+    let dice = rng.rollDice(cfg.dice_count, dieSize);
+    // Fortune's Favor: +1 Luck rerolls one die that is not a Success.
+    if (cfg.luck > 0) {
+      const changes = Reroll.applyWithTn(dice, { positiveReroll: { count: cfg.luck, max: false } }, tn, rng, config);
+      dice = dice.map((v, i) => (changes[i] === null ? v : changes[i]));
+    }
 
     const diceEl = el.querySelector('.compact-roll-dice');
     if (diceEl) diceEl.innerHTML = DiceRenderer.renderDice(dice, tn, dieSize, startingValue);
@@ -55,6 +65,7 @@ export class CompactRoll {
         dice,
         dois,
         critical_count: criticalCount,
+        fumble_threshold: cfg.fumble_threshold,
       }),
     }).catch(function () { /* log delivery is best-effort */ });
   }

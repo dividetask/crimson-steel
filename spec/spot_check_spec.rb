@@ -45,6 +45,14 @@ RSpec.describe 'Spot Check', type: :request do
     JSON.parse(last_response.body)
   end
 
+  # Thora trained exactly as many Skills as the rules give her Cleric.
+  def thora_at_budget!
+    rec = Creatures::Dataset.get(thora)
+    budget = Creatures::LevelUp.skill_budget(Creatures::Accessor.new(rec), 'cleric')
+    rec[:classes]['cleric'][:skills] = rec[:classes]['cleric'][:skills].first(budget)
+    budget
+  end
+
   def sheet = (get('/api/sheet', {}, phone) && JSON.parse(last_response.body))
 
   # Every question answered with the pick held now, else the first on offer.
@@ -112,6 +120,7 @@ RSpec.describe 'Spot Check', type: :request do
     end
 
     it 'asks the Skills again, the held ones suggested, and clears the flag once confirmed' do
+      thora_at_budget!
       before = Creatures::Dataset.get(thora)[:classes].transform_values { |e| e[:skills] }
       answers, questions = kept('skills')
       expect(questions.map { |q| q['stage'] }.uniq).to eq(['Confirm Skills'])
@@ -122,7 +131,33 @@ RSpec.describe 'Spot Check', type: :request do
       expect(sheet['spot_checks']).to eq(%w[feats spells archetype])
     end
 
+    it 'asks for as many Skills as the rules give, not as many as are held' do
+      budget = thora_at_budget!
+      rec = Creatures::Dataset.get(thora)
+      extra = (%w[stealth survival athletics] - rec[:classes]['cleric'][:skills]).first
+      rec[:classes]['cleric'][:skills] += [extra]
+      q = post_json('/api/spot_check', 'aspect' => 'skills', 'answers' => [])['question']
+      expect(q['title']).to include("#{budget} Skill")
+      expect(q['suggested'].split(';').length).to eq(budget)
+      post_json('/api/spot_check', 'aspect' => 'skills', 'answers' => [q['suggested']], 'commit' => true)
+      expect(Creatures::Dataset.get(thora)[:classes]['cleric'][:skills].length).to eq(budget)
+    end
+
+    it 'keeps the free Optional Skill on top of the budget, and no more' do
+      budget = thora_at_budget!
+      rec = Creatures::Dataset.get(thora)
+      rec[:classes]['cleric'][:skills] += ['game_chess']
+      q = post_json('/api/spot_check', 'aspect' => 'skills', 'answers' => [])['question']
+      expect(q['title']).to include("#{budget + 1} Skills")
+      held = q['suggested'].split(';')
+      expect(held).to include('game_chess')
+      other = q['options'].map { |o| o['value'] }.find { |v| !held.include?(v) && !v.end_with?('_') && !v.start_with?('craft_', 'game_', 'profession_') }
+      j = post_json('/api/spot_check', 'aspect' => 'skills', 'answers' => [(held - ['game_chess'] + [other]).join(';')])
+      expect(j['error']).to include('plus one Craft, Game or Profession')
+    end
+
     it 'marks the last question, and lists the changes once nothing is left to ask' do
+      thora_at_budget!
       q = post_json('/api/spot_check', 'aspect' => 'skills', 'answers' => [])['question']
       expect(q['last']).to be(true)
       held = q['suggested'].split(';')
@@ -144,7 +179,7 @@ RSpec.describe 'Spot Check', type: :request do
     it 'asks each Feat Slot in turn, one Feat at a time' do
       expect(Creatures::Dataset.get(thora)[:feats]).to eq([])
       answers, questions = kept('feats')
-      expect(questions.first['title']).to eq('Dwarven Feat · 4 Feats left')
+      expect(questions.first['title']).to eq('Dwarven Feat · 5 Feats left')
       post_json('/api/spot_check', 'aspect' => 'feats', 'answers' => answers, 'commit' => true)
       expect(last_response.status).to eq(200)
       held = Creatures::Dataset.get(thora)[:feats].map { |f| f[:name] }

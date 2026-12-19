@@ -3,10 +3,16 @@ require 'spell_icons'
 require 'spell_list'
 
 RSpec.describe SpellIcons do
-  it 'points every entry at a file that exists' do
+  it 'points every Spell at a file that exists' do
     dir = File.expand_path('../public/spell_images', __dir__)
-    missing = SpellIcons.map.values.uniq.reject { |f| File.exist?(File.join(dir, f)) }
-    expect(missing).to eq([])
+    spells = YAML.safe_load_file(File.expand_path('../docs/common/abilities/spells.yaml', __dir__)).keys
+    missing = SpellIcons.map.select { |name, f| spells.include?(name) && !File.exist?(File.join(dir, f)) }
+    expect(missing).to eq({})
+  end
+
+  it 'gives no icon for an entry whose file is not made yet' do
+    allow(SpellIcons).to receive(:map).and_return('Rage' => 'not_made_yet.png')
+    expect(SpellIcons.web_path('Rage')).to be_nil
   end
 
   it 'prefers the Variant name over the catalog Spell name' do

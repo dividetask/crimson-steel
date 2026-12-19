@@ -99,7 +99,7 @@ module Creatures
     rec = Dataset.get(id) or raise ArgumentError, "no Creature with id #{id}"
     key = class_key.to_s
     raise ArgumentError, "Creature does not have class #{key.inspect}" unless rec[:classes].key?(key)
-    skills = Proficiencies.current_keys(skills)
+    skills = Proficiencies.known_keys(skills)
     skills.each do |s|
       raise ArgumentError, "bare Set Skill key #{s.inspect} not allowed" if s.end_with?('_')
     end
@@ -206,8 +206,19 @@ module Creatures
     RandomEncounter.spawn_from_template(template_id, name_override: name_override, loot_table: loot_table, rng: rng)
   end
 
+  # Everything kept elsewhere under the Creature's id goes too: Dataset.next_id
+  # hands the id to the next spawn, which would inherit it (a Scene's fox
+  # showing the damage of the tiger it replaced).
   def delete(id)
-    RandomEncounter.delete_creature(id)
+    deleted = RandomEncounter.delete_creature(id)
+    forget_creature(id) if deleted
+    deleted
+  end
+
+  def forget_creature(id)
+    Conditions.store.forget!(id) if defined?(Conditions) && Conditions.respond_to?(:store)
+    return unless defined?(Atlas) && Atlas.respond_to?(:state)
+    Atlas.state.list_tokens.select { |t| t[:creature_id].to_s == id.to_s }.each { |t| Atlas.state.remove_token(t[:id]) }
   end
 
   def roll_random_encounter(table_id, seed: nil)

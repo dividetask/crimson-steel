@@ -43,7 +43,7 @@ RSpec.describe 'CreatureSheet Combat Pool' do
   end
 
   it 'carries the sum before the division, so the Budget can split over two lines' do
-    expect(breakdown[:before_turns]).to eq((breakdown[:martial_ranks] * 2) + breakdown[:attribute])
+    expect(breakdown[:before_turns]).to eq((breakdown[:martial_ranks] * Encounter::Config.combat_pool_martial_multiplier) + breakdown[:attribute])
     expect(breakdown[:budget]).to eq(breakdown[:before_turns] / breakdown[:turns])
   end
 

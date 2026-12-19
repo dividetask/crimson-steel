@@ -14,4 +14,9 @@ regeneration:
   description: "Each turn the creature mends minor damage equal to its tier plus 1, every 5 turns it also mends 1 moderate damage, and every hour it mends 1 major damage. While regenerating the creature carries a visible regenerating condition. Regeneration stops working while the creature has unhealed acid or fire damage; that acid or fire damage still heals normally through natural healing, and once it is gone regeneration resumes."
 
 undead_traits:
-  description: "The creature has the immunities and weaknesses typical of the undead."
+  description: "The creature has the immunities and weaknesses typical of the undead. Immune to Bleeding."
+  modifiers:
+    - target: immunity
+      type: Inherent
+      descriptors: [bleeding]
+      add: 1

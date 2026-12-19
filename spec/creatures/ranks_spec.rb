@@ -62,6 +62,15 @@ RSpec.describe 'Creatures ranks_for', type: :model do
       end
     end
 
+    it 'Game is aligned for Wizard, Rogue and Bard (and their Archetypes), unaligned for every other Class' do
+      rate = ->(c) { Proficiencies::Ranks.skill_rate(c, 'game_chess', trained: true) }
+      Creatures::Advancement.classes.each_key do |c|
+        family = [c, Creatures::Advancement.classes[c]['parent_class']]
+        want = (family & %w[wizard rogue bard]).any? ? :aligned : :unaligned
+        expect(rate.call(c)).to eq(want), c
+      end
+    end
+
     it 'a Cleric of Drennar or Nyrene advances Druidic at the unaligned rate' do
       rate = ->(d) { Proficiencies::Ranks.skill_rate('cleric', 'druidic', trained: true, deity: d) }
       expect([rate.call('Drennar'), rate.call('Nyrene'), rate.call('Karthak'), rate.call(nil)])
@@ -79,17 +88,17 @@ RSpec.describe 'Creatures ranks_for', type: :model do
       expect(a.ranks_for('craft_blacksmith')).to eq(6)
     end
 
-    it 'archetype-merged aligned list: Vex arcana → aligned' do
-      # Arcane Trickster adds `arcana` to aligned. Aligned at level 4 = 6.
+    it 'archetype unaligned list lifts a parent-opposed Skill: Vex arcana → unaligned' do
+      # Rogue opposes arcana; Arcane Trickster makes it unaligned = level = 4.
       a = Creatures::Accessor.new(vex)
-      expect(a.ranks_for('arcana')).to eq(6)
+      expect(a.ranks_for('arcana')).to eq(4)
+      expect(Proficiencies::Ranks.skill_rate('rogue', 'arcana', trained: true)).to eq(:opposed)
     end
 
-    it 'archetype default (now inclusion form) for trained but unlisted: Vex stealth → unaligned' do
-      # The merged Arcane Trickster effective aligned list = [arcana].
-      # stealth is not in it → unaligned default = level = 4.
+    it 'archetype keeps the inverse-form parent default: Vex stealth → aligned' do
       a = Creatures::Accessor.new(vex)
-      expect(a.ranks_for('stealth')).to eq(4)
+      expect(a.ranks_for('stealth')).to eq(6)
+      expect(Proficiencies::Ranks.skill_rate('arcane_trickster', 'game_chess', trained: true)).to eq(:aligned)
     end
 
     it 'multi-class summation: Fighter 3 + Rogue 2 trained in athletics on both' do

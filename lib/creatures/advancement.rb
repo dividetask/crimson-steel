@@ -121,23 +121,17 @@ module Creatures
       added_unaligned = archetype['unaligned_proficiencies'] || []
       added_opposed   = archetype['opposed_proficiencies']   || []
 
-      base_aligned   = parent['aligned_proficiencies']
-      base_unaligned = parent['unaligned_proficiencies']
-      base_opposed   = parent['opposed_proficiencies'] || []
-
-      # Additive merge with cross-removal on aligned/unaligned per the
-      # design's "removed from Aligned if present there" rule.
-      if base_aligned || added_aligned.any?
-        eff_aligned = (base_aligned || []) + added_aligned
-        eff_aligned -= added_unaligned
-        merged['aligned_proficiencies'] = eff_aligned
+      # The parent's form (inclusion or inverse) is kept; the Archetype's
+      # lists only move Skills between rates (creatures_design.md → Archetype).
+      merged['opposed_proficiencies'] =
+        (parent['opposed_proficiencies'] || []) + added_opposed - added_aligned - added_unaligned
+      if parent['unaligned_proficiencies']
+        merged['unaligned_proficiencies'] = parent['unaligned_proficiencies'] + added_unaligned - added_aligned
+        merged.delete('aligned_proficiencies')
+      elsif parent['aligned_proficiencies'] || added_aligned.any?
+        merged['aligned_proficiencies'] =
+          (parent['aligned_proficiencies'] || []) + added_aligned - added_unaligned - added_opposed
       end
-      if base_unaligned || added_unaligned.any?
-        eff_unaligned = (base_unaligned || []) + added_unaligned
-        eff_unaligned -= added_aligned
-        merged['unaligned_proficiencies'] = eff_unaligned
-      end
-      merged['opposed_proficiencies'] = base_opposed + added_opposed
 
       ap = (parent['ability_progression'] || {}).each_with_object({}) do |(k, v), h|
         h[k] = v.dup

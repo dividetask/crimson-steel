@@ -248,7 +248,7 @@ module Conditions
 
       # 1. Potency Save Penalty (appended, not merged).
       modifiers = (save_input[:modifiers] || save_input['modifiers'] || []).dup
-      modifiers << ['Competency', -(potency_before / divisor)]
+      modifiers << ['Focus', -(potency_before / divisor)]
       modified_input = save_input.merge(modifiers: modifiers)
 
       outcome = affliction_outcome(name, dois: dois, creature_tier: creature_tier)
@@ -616,6 +616,34 @@ module Conditions
     # Set by hand: none of what crossing the threshold does is applied.
     def set_magic_toxicity(amount)
       @state.magic_toxicity = [amount.to_i, 0].max
+    end
+
+    # ===== Set Hit Point Damage =====
+    # One Severity's counter, set by hand: no Temporary Hit Points absorb it
+    # and nothing a hit does (Shock, a Concentration save) follows.
+    def set_hit_point_damage(severity, amount)
+      sev = severity.to_sym
+      raise ArgumentError, "unknown severity: #{severity}" unless SEVERITIES.include?(sev)
+      set_hp_counter(sev, [amount.to_i, 0].max)
+      @state.hp_damage[sev] || 0
+    end
+
+    # ===== Set Affliction Potency =====
+    # An Affliction's Potency, set by hand: 0 ends it, and one the Creature
+    # does not have is inflicted at that Potency (its first save scheduled
+    # from +current_round+, as *Inflict Affliction* does). Returns the Potency.
+    def set_affliction_potency(name, potency, inflicter_tier: 0, current_round: nil)
+      name = name.to_s
+      potency = [potency.to_i, 0].max
+      entry = @state.afflictions[name]
+      if potency.zero?
+        @state.afflictions.delete(name)
+      elsif entry
+        entry[:potency] = potency
+      else
+        inflict_affliction(name, inflicter_tier: inflicter_tier, delta: potency, current_round: current_round)
+      end
+      potency
     end
 
     # ===== Apply Natural Recovery =====

@@ -27,11 +27,27 @@ module Conditions
     def initialize(raw = {}, data_path: DATA_PATH, catalog: nil)
       @data_path = data_path
       @catalog   = catalog || Catalog.load
-      @states    = {}
+      load_raw(raw)
+    end
+
+    # What a saved store holds (to_h), read into this one.
+    def load_raw(raw)
+      @states = {}
       (raw['creatures'] || {}).each do |id, state_hash|
         @states[id.to_s] = State.load(state_hash)
       end
       @zone_effects = (raw['zone_effects'] || []).map { |z| normalize_zone_effect(z) }
+    end
+    private :load_raw
+
+    # Every Creature's Conditions as they would be saved, to take back later (TurnUndo).
+    def snapshot = JSON.parse(JSON.generate(to_h))
+
+    # Go back to what +snapshot+ returned.
+    def restore!(raw)
+      load_raw(raw)
+      persist!
+      self
     end
 
     # ---------- Zone Effects (module-level, not per-Creature) ----------
@@ -119,6 +135,17 @@ module Conditions
     def state?(creature_id)
       @states.key?(creature_id.to_s)
     end
+
+    # A deleted Creature's Conditions go with it: its id is handed out again
+    # to the next spawn, which would otherwise inherit them.
+    def forget!(creature_id)
+      return false unless @states.delete(creature_id.to_s)
+      persist!
+      true
+    end
+
+    # Creature ids that hold Conditions, as strings.
+    def creature_ids = @states.keys
 
     # A Conditions::Instance pairing this Creature's State with the
     # shared Catalog, for running the documented operations.

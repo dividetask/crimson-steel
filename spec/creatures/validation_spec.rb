@@ -17,15 +17,15 @@ RSpec.describe 'Creatures::Record validation', type: :model do
     }.to raise_error(ArgumentError, /attributes/)
   end
 
-  # skills.yaml → Merged Skills: campaign data written before a merge still loads.
-  it 'gives a Creature that lists a merged Skill the Skill it was merged into, once' do
+  # proficiencies_design.md → Skills no longer in the catalog: ignored, never converted.
+  it 'ignores a Skill the catalog no longer has, without converting it' do
     rec = Creatures::Record.normalize({
       'id' => 1, 'name' => 'X', 'race' => 'human', 'attributes' => ATTRS,
-      'advancement' => { 'classes' => { 'rogue' => { 'level' => 2, 'skills' => %w[larceny sleight_of_hand survival history] } } },
+      'advancement' => { 'classes' => { 'rogue' => { 'level' => 2, 'skills' => %w[larceny sleight_of_hand survival history nature] } } },
       'skill_table' => %w[religion escape_artist acrobatics]
     })
-    expect(rec[:classes]['rogue'][:skills]).to eq(%w[larceny survival lore_history])
-    expect(rec[:skill_table]).to eq(%w[lore_religion acrobatics])
+    expect(rec[:classes]['rogue'][:skills]).to eq(%w[larceny survival])
+    expect(rec[:skill_table]).to eq(%w[acrobatics])
   end
 
   it 'rejects unknown race' do

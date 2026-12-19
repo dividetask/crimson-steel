@@ -36,10 +36,12 @@ Prowess uses the Attribute's *Effective* value — after Race, Tier, anything wo
 ## From Prowess to dice
 
 @player
-Prowess is spent in blocks of {{Dice Count Range}} — the **Dice Count Range**. Increases to Prowess increase the number of dice you may roll, up to a maximum of {{Maximum Dice Count}} dice. Increasing it past {{Maximum Dice Count}} dice resets the number of dice back to the minimum of {{Minimum Dice Count}}, but grants a +1 bonus to **Competency** to make up for the decrease. Every {{Dice Count Range}} points of Prowess therefore increase the Competency bonus by 1.
+Prowess is spent in blocks of {{Dice Count Range}} — the **Dice Count Range**. Increases to Prowess increase the number of dice you may roll, up to a maximum of {{Maximum Dice Count}} dice. Increasing it past {{Maximum Dice Count}} dice resets the number of dice back to the minimum of {{Minimum Dice Count}}, but grants a +1 **Prowess bonus** to make up for the decrease. Every {{Dice Count Range}} points of Prowess therefore increase the Prowess bonus by 1.
+
+Your **Competency** with a skill is the sum of three Bonus Types, which stack with each other: **Prowess** (from your ranks and Attribute), **Training** (from your Abilities — class and archetype features, spells) and **Focus** (from your Feats).
 
 ```
-Competency = Prowess ÷ {{Dice Count Range}}, rounded down
+Prowess bonus = Prowess ÷ {{Dice Count Range}}, rounded down
 Dice Cap   = {{Minimum Dice Count}} + (Prowess mod {{Dice Count Range}})
 ```
 
@@ -48,10 +50,10 @@ Dice Cap   = {{Minimum Dice Count}} + (Prowess mod {{Dice Count Range}})
 ## Acting untrained
 
 @player
-A Skill you have no ranks in is **untrained**. You may still attempt it, but with a {{Non-Proficiency Penalty Value}} penalty on top of any bonus or penalty from your Prowess. It is the same penalty some equipment imposes when you lack proficiency with it, and it does not stack with itself: only the worst one counts.
+A Skill you have no ranks in is **untrained**. You may still attempt it, but with a {{Non-Proficiency Penalty Value}} Focus penalty on top of any bonus or penalty from your Prowess. A weapon you are not proficient with gives the same Focus penalty, and the two do not stack: only the worst Focus penalty counts.
 
 @implementation
-The penalty moves the Target Number only, never the dice, and Saving Throws never take it. Armor without proficiency (equipment_design.md) falls on every Check and Saving Throw, the Dodge included; it does not add to the untrained penalty — of the untrained, Armor and weapon penalties only the worst counts, added to the Competency Prowess produced.
+The penalty moves the Target Number only, never the dice, and Saving Throws never take it. Armor without proficiency (equipment_design.md) is a Circumstance penalty on every Check and Saving Throw, the Dodge included, and adds to the untrained penalty. Of the untrained and weapon penalties (both Focus) only the worst counts. All are added to the Prowess bonus in the Competency Modifier.
 
 ## Required Skills
 
@@ -135,7 +137,7 @@ There is no difficulty number to roll against. The bar never moves: a Check need
 
 ### Opposed Skill Checks
 
-When someone is actively working against you, both sides roll and the Check is resolved as in the **Check Resolution** chapter: your Bonuses become their Penalties and theirs become yours, and their Degree of Individual Success is subtracted from yours. The DM names the Skill the other side answers with. Two pairings are fixed:
+When someone is actively working against you, both sides roll and the Check is resolved as in the **Check Resolution** chapter. Both of you are primary rollers and keep your Starting Values: your Bonuses become their Penalties and theirs become yours, and their Degree of Individual Success is subtracted from yours. The DM names the Skill the other side answers with. Two pairings are fixed:
 
 - **Deception** is opposed by the listener's **Sense Motive**.
 - **Persuasion** is opposed by the listener's **Persuasion** or **Sense Motive**, whichever serves the listener better.
@@ -144,7 +146,7 @@ A Skill Roll carries no Inherent Bonus, so a difference in Tier is *not* amplifi
 
 ### Working together
 
-Allies who can genuinely contribute add their own Rolls to your side of the Check as Supporting Rolls. Each helper rolls their own Skill with their own numbers, and their Degree of Individual Success — good or bad — is added to the side's total. A clumsy helper can sink the attempt.
+Allies who can genuinely contribute add their own Rolls to your side as Supporting Rolls, making it an **Assisted Check**. Each helper rolls their own Skill with their own numbers, but takes no Starting Successes or Starting Failures: only you, the one attempting, keep yours (see *Kinds of Check and the primary roller* in **Check Resolution**). Their Degree of Individual Success, good or bad, is added to the side's total. A helper rolling 1s can still cost you, but help is always the better bet.
 
 ## Common types
 
@@ -163,7 +165,7 @@ A **Defined Skill** is a Set Instance the catalog names. It differs from any oth
 
 A Defined Skill may share its name with another Skill (`lore_arcana`, `lore_nature`): it covers that Skill's knowledge and nothing else the Skill does. No `lore_` Skill is a casting skill.
 
-`skills.yaml` also holds **Merged Skills**: a map of a key that is no longer a Skill → the Skill that took its place. A Creature Record that lists a merged key has its successor instead, once (Creatures applies this as it reads a Record). The merged key is not in the catalog.
+**Skills no longer in the catalog.** A Creature Record that lists a key the catalog no longer has (no Skill, and no Set Skill it is an instance of) is read without it: the key is ignored, never converted into another Skill. When a Skill is removed or merged, the campaign's data is updated by hand, and a Spot Check ([spot_check.md](../../project/spot_check.md)) asks a player to choose again where a count comes out wrong.
 
 ### Creature accessor
 
@@ -310,13 +312,13 @@ The Proficiency Prowess is fed to dice resolution's translator. *Compute Roll in
 A flat penalty (default `-2`) for acting **untrained** — using a Skill in which the winning Prowess source has zero effective ranks. Two rules govern it:
 
 - **It adjusts the Target Number, never the dice.** The penalty is added to the translated `bonus_penalty` (the Competency Modifier), *after* Prowess has set the dice count. Dice come only from ranks + attribute, so being untrained costs you accuracy, not dice. (This is the general rule for every bonus and penalty: only ranks and attribute move dice. A bonus *to an attribute* — a Belt of Strength, say — does change dice because it raises the attribute; a bonus *to the roll* never does.)
-- **It does not add to another Competency penalty.** Equipment's penalties for Armor worn, or a weapon wielded, without proficiency ([equipment_design.md](../equipment/equipment_design.md) → *Armor and Weapon Proficiency*) are Competency penalties too. The Creature accessor gives the Armor penalty (`armor_penalty`, zero when it has none); the caller of *Compute Roll inputs* may pass one more (`extra_penalty`: the amount and what it is for). Only the worst of them is added to `bonus_penalty`. The Armor penalty falls on Saving Throws as well, and on a pure Attribute Check.
+- **It does not add to another Focus penalty.** It is a Focus penalty, as is the penalty for a weapon wielded without proficiency, which the caller of *Compute Roll inputs* may pass (`extra_penalty`: the amount and what it is for); only the worst of the two counts. The Armor penalty ([equipment_design.md](../equipment/equipment_design.md) → *Armor and Weapon Proficiency*) is a Circumstance penalty from the Creature accessor (`armor_penalty`, zero when it has none) and is added as well. It falls on Saving Throws too, and on a pure Attribute Check.
 - **Saving Throws never take it.** A Saving Throw key (`*_save`) is exempt regardless of ranks: an untrained Save rolls its full ranks-plus-attribute Prowess with no Competency penalty. The penalty applies only to untrained Skill checks (including the Floor Ability's *untrained Skill* row).
 
 ## Cross-domain interactions
 
-- **Dice resolution.** Proficiencies calls *Translate Skill Prowess into Roll inputs* and labels the resulting bonus/penalty with the Type Name `Competency`. Proficiencies never assembles full Rolls; that is the caller's responsibility.
-- **Modifiers.** Proficiencies emits exactly one Bonus/Penalty Type — `Competency`. Other Types come from other producers and are aggregated into the Roll's `bonus_penalty_list` outside this domain.
+- **Dice resolution.** Proficiencies calls *Translate Skill Prowess into Roll inputs* and labels the resulting bonus/penalty `Competency`: the Prowess bonus with the Roll's Focus bonus and penalties and the Armor penalty folded in (one entry, so callers pass one value). Proficiencies never assembles full Rolls; that is the caller's responsibility.
+- **Modifiers.** Proficiencies emits exactly one Bonus/Penalty entry — `Competency`. Training bonuses and other Types come from other producers and are aggregated into the Roll's `bonus_penalty_list` outside this domain.
 - **Creatures.** Proficiencies depends on the Creature accessor. Concrete rank storage, level-per-class computation, and ability membership are Creatures concerns.
 - **Abilities.** Two abilities are referenced by configured name: the Floor Ability (default `jack_of_all_trades`) and the Substitution Ability (default `versatile_performance`). Proficiencies queries `creature.has_ability` rather than parsing ability data directly. When the Abilities domain lands, the Substitution Map may move there; Proficiencies will read it from the new location.
 - **Configuration.** Loaded from `proficiencies_config.yaml` and `skills.yaml` at boot.

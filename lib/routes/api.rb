@@ -36,6 +36,21 @@ helpers do
     acc
   end
 
+  # The Downtime bar's clock (docs/project/android_app.md → Social Encounter): the date, the
+  # minute of the day for the sun or moon's place, and the bar's title — the Scene's name, else
+  # the Phase's.
+  def api_clock_view
+    ts  = Chronicle.store.timestamp.transform_keys(&:to_sym)
+    cal = Timekeeping.calendar_date(ts[:day_index])
+    hh, mm, = Timekeeping.time_of_day(ts[:round_of_day]).split(':').map(&:to_i)
+    scene = encounter_state.phase == :social && (current_scene rescue nil)
+    { date: "#{cal[:day_of_week]}, #{cal[:day_of_month]} #{Timekeeping.month_name(cal[:month])} #{cal[:year]}",
+      minute: hh * 60 + mm,
+      title: scene ? scene['title'].to_s : encounter_phases.to_h[encounter_state.phase].to_s }
+  rescue StandardError
+    nil
+  end
+
   def api_time_label(ts)
     ts  = ts.transform_keys(&:to_sym)
     cal = Timekeeping.calendar_date(ts[:day_index])
@@ -61,7 +76,7 @@ helpers do
     r = CreatureSheet.skill_roll(acc, s[:key])
     s.merge(roll: r && { name: r[:roll_name], dice_count: r[:dice_count], tn: r[:tn], starting_value: r[:starting_value],
                          base_tn: r[:base_tn], bonus_penalty_list: r[:bonus_penalty_list], ranks: r[:ranks],
-                         prowess: r[:prowess] })
+                         prowess: r[:prowess], luck: r[:luck], fumble_threshold: r[:fumble_threshold] })
   end
 
   # docs/project/android_app.md → Initiative
@@ -229,6 +244,8 @@ helpers do
       held  = w[:draw] && draw.zero? ? " \u2014 #{w[:draw][:thrown] ? 'in hand' : "#{w[:draw][:label]} ready"}" : ''
       out << { key: "attack:#{w[:item_type]}", label: "Attack: #{w[:display_name]}", name: w[:display_name].to_s,
                kind: 'attack', category: 'main', tier: nil, ranged: !!w[:ranged],
+               # The weapon's own icon, for its tile in the app's Mundane section.
+               icon: (item_icon_web_path(w[:item_type]) rescue nil),
                skill: api_skill_view('Martial', cap, w[:competency]), speed: speed,
                detail: "Speed #{base}#{" + #{draw} to draw" if draw.positive?} + 1 per die#{held}",
                dice: api_dice_choices(Encounter::Config.main_action_minimum..cap, pool, speed: speed), pool_cost: nil, mana_cost: 0 }
@@ -248,6 +265,7 @@ helpers do
 
     move = Encounter::Config.move_cost
     move_opt = { key: 'move', label: 'Move', name: 'Move', kind: 'move', category: 'main',
+                 icon: (item_icon_web_path('Boots') rescue nil),
                  detail: "Costs #{move} Combat Pool dice", dice: [], pool_cost: move, mana_cost: 0 }
     move_opt[:disabled_reason] = 'you cannot move' unless es.can_move?(combatant[:id])
     out << move_opt
@@ -316,6 +334,7 @@ helpers do
       opt[:disabled_reason] ||= 'not enough Mana' unless sp[:affordable]
       opt[:disabled_reason] ||= "Dice Cap #{cap} is below the #{min}-dice minimum" if rolled && cap < min
       opt.merge!(api_spell_tile_fields(sp[:name])) if kind == 'cast' && !sp[:channeling]
+      opt[:tile_spell] = sp[:name].to_s if kind == 'cast' && sp[:channeling]
       opt
     end
     spells = spell_castables(combatant, acc, pool, mana)
@@ -329,7 +348,7 @@ helpers do
       # builder's dice counts (its Performance Dice Cap / Combat Pool bound).
       channel = s[:channeled] ? special_dice_counts(combatant, s[:name]) : []
       opt = { key: "special:#{s[:name]}", label: s[:label].to_s, name: s[:label].to_s, kind: 'special', category: s[:activation].to_s,
-              detail: s[:summary].to_s, mana_cost: s[:mana_cost].to_i,
+              detail: s[:summary].to_s, mana_cost: s[:mana_cost].to_i, **api_ability_icon(s[:name].to_s),
               dice: channel.map { |n| { dice: n, pool_cost: n, affordable: n <= pool } },
               pool_cost: s[:channeled] ? nil : cost }
       opt[:category] = 'main' unless %w[main bonus free minute].include?(opt[:category])
@@ -340,7 +359,8 @@ helpers do
     # End Rage: only while raging; takes 1 minute, approved by the DM.
     if (es.raging?(combatant[:creature_id]) rescue false)
       out << { key: 'special:End Rage', label: 'End Rage', name: 'End Rage', kind: 'special', category: 'minute',
-               detail: 'Ends your rage. You are exhausted for 10 minutes.', dice: [], pool_cost: 0, mana_cost: 0 }
+               detail: 'Ends your rage. You are exhausted for 10 minutes.', dice: [], pool_cost: 0, mana_cost: 0,
+               **api_ability_icon('End Rage') }
     end
 
     # A conjured weapon's strike is an attack of its own (action_flow.md): a
@@ -360,17 +380,22 @@ helpers do
       # Whom the picker leaves out (retarget_refusal).
       skip = [r[:aim_id], (combatant[:id] unless r[:protects])].compact.uniq
       out << { key: "retarget:#{r[:spell_name]}", label: "Retarget: #{r[:spell_name]}", name: "Retarget #{r[:spell_name]}",
-               kind: 'retarget', category: 'main', target: 'creature', not_targets: skip,
+               kind: 'retarget', category: 'main', target: 'creature', not_targets: skip, tile_spell: r[:spell_name].to_s,
                detail: [now, "costs #{retarget_cost} Combat Pool dice"].compact.join(" · "),
                dice: [], pool_cost: retarget_cost, mana_cost: 0 }
     end
     Array((active_persistent_spells(combatant) rescue [])).each do |e|
       # A cast kept up by hand has its own channel option, and ends when it is not channeled.
       next if e[:channel] || aimed_spell?(e[:spell_name].to_s)
-      strike = strikes.any? { |o| o[:name] == e[:spell_name].to_s }
+      strike = strikes.any? { |o| o[:spell] == e[:spell_name].to_s }
       # What has no option of its own is asked of the DM, who does it by hand.
-      out << { key: "active:#{e[:spell_name]}", label: "#{e[:spell_name]} (conc#{e[:free_note] unless strike})", name: "#{e[:spell_name]} (conc)", kind: 'active_spell', category: 'main',
-               detail: "Ask the DM to #{'refill or ' if e[:mode].to_s == 'reservoir'}end this Spell.",
+      # Ending a Spell takes no action; only a Refill does (turn_action_stub.md → Active Spells).
+      # A strike Spell's attack is its "(channel)", so this one only ends it.
+      refill = e[:mode].to_s == 'reservoir'
+      name = strike ? "End: #{e[:spell_name]}" : "#{e[:spell_name]} (conc)"
+      out << { key: "active:#{e[:spell_name]}", label: strike ? name : "#{name.delete_suffix(')')}#{e[:free_note]})", name: name,
+               kind: 'active_spell', category: 'free', tile_spell: e[:spell_name].to_s,
+               detail: "Ends this Spell.#{' The DM refills it.' if refill}",
                dice: [], pool_cost: 0, mana_cost: 0 }
     end
 
@@ -385,6 +410,7 @@ helpers do
       roll  = break_free_roll(combatant) || {}
       comp  = Array(roll[:bonus_penalty_list]).find { |type, _| type.to_s == 'Competency' }
       out.unshift({ key: 'break_free', label: label, name: label, kind: 'break_free', category: 'main',
+                    icon: SpellIcons.web_path('Break Free'),
                     skill: api_skill_view('Athletics', roll[:dice_count], comp), speed: 0,
                     detail: "1 Combat Pool die per die rolled · #{needs} #{needs == 1 ? 'Success' : 'Successes'} #{after}.",
                     dice: break_free_dice(roll[:dice_count].to_i, pool), pool_cost: nil, mana_cost: 0 })
@@ -408,14 +434,15 @@ helpers do
       # Maintaining (encounter_design.md → Long Cast): not offered once the turn is given.
       if cl[:maintained] == false
         held << { key: "maintain_cast:#{cl[:spell]}", label: "Maintain: #{cl[:spell]}", name: "Maintain #{cl[:spell]}",
-                  kind: 'maintain_cast', category: 'main', detail: 'Takes both Main Actions.',
+                  kind: 'maintain_cast', category: 'main', detail: 'Takes both Main Actions.', tile_spell: cl[:spell],
                   dice: [], pool_cost: 0, mana_cost: 0, disabled_reason: cl[:maintain_refusal] }.compact
         end_turn[:detail] = "#{cl[:spell]} is not maintained: it ends with your turn."
       end
       label = ['Stop casting', cl[:spell]].compact.join(': ')
       # `condition`: a `casting` laid by hand, which stopping takes off.
       held << { key: "stop_cast:#{cl[:spell] || cl[:condition]}", label: label, name: label, condition: cl[:condition],
-                kind: 'stop_cast', category: 'free', detail: cl[:text], dice: [], pool_cost: 0, mana_cost: 0 }.compact
+                kind: 'stop_cast', category: 'free', detail: cl[:text], dice: [], pool_cost: 0, mana_cost: 0,
+                tile_spell: cl[:spell] }.compact
     end
     out.concat(held)
 
@@ -429,6 +456,9 @@ helpers do
       end
     end
     out.each { |o| o[:disabled] = !o[:disabled_reason].nil? }
+    # Everything one active Spell offers (its strike, Retarget, channel, End…)
+    # is one tile on the tablets, under the Spell's icon (android_app.md → Spells).
+    out.each { |o| o[:icon] ||= api_spell_icon(o[:tile_spell]) if o[:tile_spell] }
     # A sound tied to the action (config/action_sounds.yml): the app offers a
     # button to play it on the device.
     out.each do |o|
@@ -448,18 +478,26 @@ helpers do
       ri    = skill.empty? ? {} : roll_inputs_for(acc, skill)
       cap   = ri[:dice_cap].to_i
       min   = Encounter::Config.main_action_minimum
-      free  = free_uses_left(combatant[:id], name, :attack).positive? ? free_use_dice(name, :attack, cap) : 0
+      frees = free_uses_left(combatant[:id], name, :attack) - free_attacks_asked(combatant[:id], name)
+      free  = frees.positive? ? free_use_dice(name, :attack, cap) : 0
       aim   = sw[:target_id] && es.combatant(sw[:target_id])
-      parts = [free.positive? ? "Free attack: #{free} dice free, 1 Combat Pool die per die above them" : '1 Combat Pool die per die']
+      parts = [if free.positive?
+                 "Free attack#{" (#{frees} left)" if frees > 1 && !frees.infinite?}: #{free} dice free, 1 Combat Pool die per die above them"
+               else
+                 'Main Action: 1 Combat Pool die per die'
+               end]
       parts << "aimed at #{tracker_name(aim)}" if aim
-      # Activated like a channeled Spell, listed with the Spells (author, 2026-12-17):
-      # on its Spell's tile.
-      opt = { key: "strike:#{name}", label: "#{name} (channel)", name: name, kind: 'attack',
+      # Activated like a channeled Spell (author, 2026-12-17) and named so; +spell+
+      # is the Spell it strikes with. A tile of its own on the tablets (android_app.md → Spells).
+      opt = { key: "strike:#{name}", label: "#{name} (channel)", name: "#{name} (channel)", spell: name, kind: 'attack',
               category: free.positive? ? 'free' : 'main', tier: sw[:spell_tier]&.to_i, ranged: false,
               skill: api_skill_view(Encounter::Special.pretty_skill(skill), cap, ri[:competency_modifier]), speed: 0,
               detail: parts.join(" \u00b7 "),
               dice: (min..cap).map { |n| { dice: n, pool_cost: [n - free, 0].max, affordable: [n - free, 0].max <= pool } },
-              pool_cost: nil, mana_cost: 0 }.merge(api_spell_tile_fields(name))
+              pool_cost: nil, mana_cost: 0, tile_spell: name }.merge(api_spell_tile_fields(name))
+      # A weapon already aimed strikes its target: the picker offers no one else,
+      # and the app picks it by itself (android_app.md → Spells).
+      opt[:not_targets] = es.combatants.map { |c| c[:id] } - [aim[:id]] if aim
       opt[:disabled_reason] = "Dice Cap #{cap} is below the #{min}-dice minimum" if cap < min
       # No weapon attack, so a full round attack does not carry it past the Main Actions.
       left = (es.main_actions_remaining(combatant[:id]) rescue nil)
@@ -520,6 +558,18 @@ helpers do
       icon: SpellIcons.web_path(name, info[:base]), group_icon: spell_group_icon(info[:base], []) }
   end
 
+  # An Ability's icon; an action that ends one ("End Rage") shows the
+  # Ability's icon greyed (`icon_ended`) unless it has its own (author, 2026-12-18).
+  def api_ability_icon(name)
+    own = SpellIcons.web_path(name)
+    return { icon: own } if own || !name.start_with?('End ')
+    { icon: SpellIcons.web_path(name.delete_prefix('End ')), icon_ended: true }
+  end
+
+  def api_spell_icon(name)
+    SpellIcons.web_path(name, (CreatureSheet.spell_info(name) rescue nil)&.dig(:base))
+  end
+
   def api_spell_group(base)
     entry = (Abilities.catalog.catalog[base] rescue nil) || {}
     { key: base.to_s, name: (CreatureSheet.send(:titleize_ability, base) rescue base.to_s), description: entry['description'].to_s.strip }
@@ -574,7 +624,7 @@ helpers do
   # before they can play (docs/project/app_updates.md).
   def api_app_release
     rel = AppRelease.latest
-    rel && { version: rel[:version], commit: rel[:commit] }
+    rel && { version: rel[:version], commit: rel[:commit], build: rel[:build] }
   end
 
   # A token's ring: the dice colour of the player whose phone has that
@@ -623,7 +673,7 @@ helpers do
   # redacted tracker row (Encounter::Visibility): what a player may not see
   # is marked hidden, and the app shows a "?" for it. Tier (for the name's
   # colour) is sent for Player Characters only.
-  def api_status_view(r, es, dm: false)
+  def api_status_view(r, es, dm: false, raw: nil)
     hp = r[:hp]
     tier = r[:is_pc] || dm ? ((Creatures.lookup(r[:creature_id]).tier rescue nil)) : nil
     {
@@ -631,9 +681,48 @@ helpers do
       acted: !r[:acting] && !es.turn_pending_this_round?(r[:combatant_id]),
       pool: r[:combat_pool],
       hp: hp && (hp[:hide_numbers] ? { hidden: true } : { current: hp[:current], max: hp[:max] }),
+      # The turn order's bar: players never see the numbers (author, 2026-12-18).
+      hp_bar: hp_bar_view(hp, numbers: dm),
       mana: r[:is_pc] || dm ? r[:mana] : { hidden: true },
-      conditions: r[:is_pc] || dm ? Array(r[:badges]).map { |b| b[:label].to_s } : nil
+      conditions: r[:is_pc] || dm ? Array(r[:badges]).map { |b| b[:label].to_s } : nil,
+      # The turn order's conditions, for everyone and for every creature (author, 2026-12-19):
+      # Afflictions without their Potency, and the states an attacker gains from. Read from the
+      # row before Encounter::Visibility hides an enemy's badges.
+      states: api_turn_order_states(raw || r, es)
     }
+  end
+
+  # Badge kinds that are counts or resources, not conditions: left out of the turn order.
+  TURN_ORDER_SKIPPED_BADGES = %w[major luck ready].freeze
+
+  def api_turn_order_states(r, es)
+    id = r[:combatant_id]
+    out = []
+    out << 'Unaware' if (es.unaware?(id) rescue false)
+    out << 'Helpless' if (es.creature_helpless?(id) rescue false)
+    pool = r[:combat_pool]
+    out << 'Flatfooted' if pool && pool[:remaining].to_i <= 0 && !out.include?('Helpless')
+    Array(r[:badges]).each do |b|
+      next if TURN_ORDER_SKIPPED_BADGES.include?(b[:kind].to_s)
+      clear = b[:clear] || {}
+      label = case b[:kind].to_s
+              when 'shock' then 'Shock'
+              when 'pain' then 'Pain'
+              else clear[:kind].to_s == 'affliction' ? clear[:name].to_s.tr('_', ' ').capitalize : b[:label].to_s
+              end
+      out << label unless label.empty? || out.include?(label)
+    end
+    out
+  end
+
+  # The HP bar as the Combat Tracker draws it: what is left, then Minor,
+  # Moderate and Major damage, each a percent of max HP. +numbers+ adds HP.
+  def hp_bar_view(hp, numbers:)
+    max = hp && hp[:max].to_i
+    return nil unless max&.positive?
+    pct = ->(v) { (100.0 * v.to_i / max).clamp(0, 100).round(1) }
+    bar = { current: pct.call(hp[:current]), minor: pct.call(hp[:minor]), moderate: pct.call(hp[:moderate]), major: pct.call(hp[:major]) }
+    numbers ? bar.merge(hp: hp[:current].to_i, max: max) : bar
   end
 
   # Whose dice colour this device sets: the DM's on a DM tablet, else its Character's.
@@ -665,14 +754,19 @@ get '/api/hello' do
            character: info ? { id: cid, name: info[:name] } : nil,
            # A DM device: the app is the DM tablet (docs/project/device_assignment.md).
            dm: dm_device?,
+           # The DM tablet, even while viewing as a Character: its Character bar lists every Player Character.
+           dm_tablet: dm_tablet?,
+           characters: (dm_tablet? ? Creatures.player_controlled.map { |c| { id: c[:id].to_i, name: c[:name] } } : nil),
            tab_title: phase_tab_title(encounter_state.phase),
            # A Shared tablet: the Characters it plays, for its picker (Current is the default).
            shared: (shared_device? ? Creatures.player_controlled.select { |c| shared_character_ids.include?(c[:id].to_i) }
                                                                  .map { |c| { id: c[:id].to_i, name: c[:name] } } : nil),
+           # A tablet that plays nobody yet picks for itself (docs/project/device_assignment.md → Picking on the tablet).
+           choices: device_choices,
            # Building a new Character in the app (docs/project/player_creation.md).
            new_character: DeviceRegistry.instance.new_character?(current_device_id),
            # Below the level the DM set: the app levels up before anything else (docs/project/level_up.md).
-           levels_owed: (info && !dm_device? ? levels_owed(cid) : 0),
+           levels_owed: (info && !dm_tablet? ? levels_owed(cid) : 0),
            # The DM asked for the character to be rebuilt (docs/project/rebuild_characters.md).
            rebuild: !rebuild_id.nil?,
            dice_color: (who = dm_device? ? DiceColors::DM : (info && cid)) && DiceColors.instance.hex_for(who),
@@ -759,7 +853,10 @@ get '/api/initiative' do
   mine   = api_my_combatant(acc)
   rows = es.combatants.map { |c| build_tracker_row(c, acting) }
   rows = rows.sort_by { |r| [r[:initiative].to_s.empty? ? 1 : 0, invert_init(r[:initiative].to_s), r[:combatant_id]] }
-  rows = Encounter::Visibility.redact_rows(rows, viewer: :player, sees_injury: viewer_sees_injury?)
+  # An NPC played on the NPCs tablet sees its own row in full, as a player sees theirs.
+  injury = viewer_sees_injury?
+  raw_rows = rows.to_h { |r| [r[:combatant_id], r] }
+  rows = rows.map { |r| mine && r[:combatant_id] == mine[:id] ? r : Encounter::Visibility.redact_row(r, sees_injury: injury) }
   my_turn = !!(mine && api_in_combat? && acting == mine[:id])
 
   me = nil
@@ -788,6 +885,7 @@ get '/api/initiative' do
     initiative_board: initiative_board_view,
     acting_combatant_id: acting, my_turn: my_turn, me: me, map: map,
     scene: api_scene_view(dm: false),
+    clock: api_clock_view,
     awaiting_start: my_turn && !es.turn_started?(mine[:id]),
     # Their own saves due before the turn starts: rolled on the phone
     # (prompts), or without dice (POST /api/turn/saves/automate).
@@ -800,7 +898,8 @@ get '/api/initiative' do
     group_checks: group_checks_for_player(acc.id),
     order: rows.map do |r|
       { combatant_id: r[:combatant_id], name: r[:name], is_pc: r[:is_pc], acting: r[:acting],
-        is_you: !!(mine && r[:combatant_id] == mine[:id]), initiative: r[:initiative] }.merge(api_status_view(r, es))
+        is_you: !!(mine && r[:combatant_id] == mine[:id]), initiative: r[:initiative],
+          initiative_dice: Encounter::Initiative.decode(r[:initiative].to_s) }.merge(api_status_view(r, es, raw: raw_rows[r[:combatant_id]]))
     end,
     # On their turn everything; on anyone else's, Free actions only.
     options: (offered = api_available_options(mine, my_turn)),
@@ -818,6 +917,7 @@ get '/api/initiative' do
     news: api_in_combat? ? news_view(acc) : [],
     # Every action with Rolls on the table, whether or not this player rolls in it.
     actions: api_in_combat? ? action_views(acc) : [],
+    latest: latest_view(my_combatant_ids(acc)),
     # Moves on when a turn ends: the phone takes its thrown dice off the screen.
     table_clears: action_flows.clears,
     requests: mine ? PlayerRequests.instance.for_turn(mine[:id], key).map { |r| api_request_view(r) } : []
@@ -863,7 +963,7 @@ post '/api/turn/requests' do
                   start_attack_flow(mine, opt[:key].sub('attack:', ''), body['dice'], body['target_id'])
                 end
     api_error(422, err) if err
-    dm_auto_approve!(flow) if dm_tablet
+    dm_auto_approve!(flow, hold: !dm_tablet)
     api_json(ok: true, flow: flow_status_view(flow))
   end
   # Spells, Potions / Scrolls and Special Abilities run the same way
@@ -871,19 +971,19 @@ post '/api/turn/requests' do
   if %w[cast item].include?(opt[:kind])
     flow, err = start_cast_flow(mine, opt, body['dice'], body['target_id'], skill: body['skill'])
     api_error(422, err) if err
-    dm_auto_approve!(flow) if dm_tablet
+    dm_auto_approve!(flow, hold: !dm_tablet)
     api_json(ok: true, flow: flow_status_view(flow))
   end
   if opt[:kind] == 'special'
     flow, err = start_special_flow(mine, opt, body['dice'])
     api_error(422, err) if err
-    dm_auto_approve!(flow) if dm_tablet
+    dm_auto_approve!(flow, hold: !dm_tablet)
     api_json(ok: true, flow: flow_status_view(flow))
   end
   if opt[:kind] == 'break_free'
     flow, err = start_break_free_flow(mine, opt, body['dice'])
     api_error(422, err) if err
-    dm_auto_approve!(flow) if dm_tablet
+    dm_auto_approve!(flow, hold: !dm_tablet)
     api_json(ok: true, flow: flow_status_view(flow))
   end
   # End Turn is the player's own call: it happens at once, with no DM approval
@@ -949,11 +1049,10 @@ post '/api/turn/requests' do
   PlayerRequests.instance.add({ combatant_id: mine[:id], creature_id: acc.id, turn_key: key,
                                 key: opt[:key], label: opt[:label], category: opt[:category],
                                 dice: dice, pool_cost: cost, mana_cost: opt[:mana_cost] }.merge(retarget || {}))
-  if dm_tablet
-    req = PlayerRequests.instance.for_turn(mine[:id], key).last
-    err = req && apply_player_request!(mine[:id], req)
-    api_error(422, err) if err
-  end
+  # Nothing to roll: it happens at once, for a player as for the DM (author, 2026-12-18).
+  req = PlayerRequests.instance.for_turn(mine[:id], key).last
+  err = req && apply_player_request!(mine[:id], req)
+  api_error(422, err) if err
   api_json(ok: true, requests: PlayerRequests.instance.for_turn(mine[:id], key).map { |r| api_request_view(r) })
 end
 
@@ -1023,7 +1122,8 @@ end
 # docs/project/app_updates.md). Any device: an unassigned phone may update too.
 get '/api/app/latest' do
   rel = AppRelease.latest
-  api_json(ok: true, version: rel && rel[:version], commit: rel && rel[:commit], size: rel && rel[:size], url: rel && '/api/app/apk')
+  api_json(ok: true, version: rel && rel[:version], commit: rel && rel[:commit], build: rel && rel[:build],
+           size: rel && rel[:size], url: rel && '/api/app/apk')
 end
 
 # The APK itself, for Settings → App updates on the phone.

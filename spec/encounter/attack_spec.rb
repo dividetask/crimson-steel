@@ -521,6 +521,17 @@ RSpec.describe 'Encounter::State#resolve_attack_payload (weapon-aware)' do
       expect(out[:enchantment][:severity_map]).to eq(moderate: 7) # fire: moderate, +1 per hit
     end
 
+    it 'takes Damage Reduction off the physical damage first, the rest off the enchantment (author, 2026-12-18)' do
+      cond = Conditions::Instance.new
+      s = state(cond)
+      atk = s.add_combatant('1'); tgt = s.add_combatant('2')
+      allow(s).to receive(:defender_reduction).and_return(6)
+      out = hit(s, atk, tgt, { enchantment: flaming })
+      expect(out[:damage]).to eq(0)                           # 2 base + 2 Successes, all reduced
+      expect(out[:enchantment][:damage]).to eq(3 + 1 + 2 - 2) # 2 of the 6 left over
+      expect(out[:enchantment][:math][:reduced]).to eq(2)
+    end
+
     it 'Merciful turns that damage into 2 Shock a point' do
       cond = Conditions::Instance.new
       s = state(cond)

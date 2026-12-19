@@ -66,6 +66,11 @@ module Encounter
       @current_timestamp_fn = current_timestamp_fn
       @rounds_per_day      = rounds_per_day
       @round_elapsed_fn    = round_elapsed_fn
+      load_raw(raw)
+    end
+
+    # What a saved state holds (to_h), read into this one.
+    def load_raw(raw)
       @combatants          = (raw['combatants'] || []).map { |c| normalize_combatant(c) }
       @next_combatant_id   = Integer(raw['next_combatant_id'] || ((@combatants.map { |c| c[:id] }.max || 0) + 1))
       # Each Concentration Entry has an id of its own (encounter_design.md →
@@ -79,6 +84,13 @@ module Encounter
       @combat_anchor       = raw['combat_anchor']
       @elapsed_time_ticks  = Integer(raw['elapsed_time_ticks'] || 0)
       @acting_combatant_id = raw['acting_combatant_id']
+      # Initiative stays on every screen from Start Combat until the DM hands
+      # the first turn over (encounter_design.md → Rolling Initiative).
+      @initiative_open     = !!raw['initiative_open']
+      # Back A Turn: the Combatants whose turns ended, oldest first, and who
+      # waits while a turn given back goes on ({ id, started }).
+      @ended_turns         = Array(raw['ended_turns']).map { |id| Integer(id) }
+      @turn_returns        = Array(raw['turn_returns']).map { |r| symbolize(r) }
       @granted_actions     = (raw['granted_actions'] || []).map { |g| symbolize(g) }
       @dm_luck_points      = Integer(raw['dm_luck_points'] || 0)
       # The Encounter Phase: a pure DM-set view selector (it does not drive
@@ -89,7 +101,19 @@ module Encounter
       @current_scene_id    = raw['current_scene_id'] && Integer(raw['current_scene_id'])
     end
 
+    private :load_raw
+
     # ---------- Snapshot / persistence ----------
+
+    # The whole state as it would be saved, to take back later (TurnUndo).
+    def snapshot = JSON.parse(JSON.generate(to_h))
+
+    # Go back to what +snapshot+ returned. The collaborators stay as they are.
+    def restore!(raw)
+      load_raw(raw)
+      persist!
+      self
+    end
 
     def to_h
       {
@@ -102,6 +126,9 @@ module Encounter
         'combat_anchor'        => @combat_anchor,
         'elapsed_time_ticks'   => @elapsed_time_ticks,
         'acting_combatant_id'  => @acting_combatant_id,
+        'initiative_open'      => @initiative_open,
+        'ended_turns'          => @ended_turns.dup,
+        'turn_returns'         => @turn_returns.map { |r| stringify(r) },
         'granted_actions'      => @granted_actions.map { |g| stringify(g) },
         'dm_luck_points'       => @dm_luck_points,
         'phase'                => @phase.to_s,
@@ -132,6 +159,8 @@ module Encounter
     def combatant(id)            = @combatants.find { |c| c[:id] == id }&.dup
     def excluded_pcs             = @excluded_pcs.dup
     def acting_combatant_id      = @acting_combatant_id
+    def ended_turns              = @ended_turns.dup
+    def turn_returns             = @turn_returns.map(&:dup)
     # Absolute Round number (day_index * rounds_per_day + round_of_day), or nil
     # outside any timeline. Public so the route can expire timed Zones.
     def current_round            = current_abs_round
@@ -177,6 +206,7 @@ module Encounter
       sync_casting_condition(removed[:creature_id])
       clear_granted_for(combatant_id)
       @acting_combatant_id = nil if @acting_combatant_id == combatant_id
+      @ended_turns.delete(combatant_id)
       recompute_schedules! if combat_active?
       persist!
       removed.dup
@@ -276,6 +306,9 @@ module Encounter
       @time_tick = 1
       @elapsed_time_ticks = 0
       @acting_combatant_id = nil
+      @initiative_open = false
+      @ended_turns = []
+      @turn_returns = []
       ts = current_timestamp
       @combat_anchor = { 'day_index' => ts[:day_index], 'round_of_day' => ts[:round_of_day] }
       @dm_luck_points = 0
@@ -306,6 +339,9 @@ module Encounter
       @combat_anchor = nil
       @elapsed_time_ticks = 0
       @acting_combatant_id = nil
+      @initiative_open = false
+      @ended_turns = []
+      @turn_returns = []
       @granted_actions = []
       @dm_luck_points = 0
       # Initiative is per-fight — clear every Combatant's roll so the
@@ -741,6 +777,7 @@ module Encounter
         c[:initiative_string]  = ''
         c[:initiative_preroll] = rolls[c[:id]] ? DiceResolution.dice_result_string(rolls[c[:id]]) : ''
       end
+      @initiative_open = true
       persist!
       self
     end
@@ -748,6 +785,17 @@ module Encounter
     # Combat has started and someone's rolled Initiative is still held back.
     def initiative_pending?
       combat_active? && @combatants.any? { |c| c[:initiative_string].to_s.empty? && !c[:initiative_preroll].to_s.empty? }
+    end
+
+    # From Start Combat until the DM starts the first turn: the rolls stay on screen.
+    def initiative_open? = combat_active? && @initiative_open
+
+    # Every roll is shown and the first turn waits on the DM's Start Combat.
+    def initiative_ready? = initiative_open? && !initiative_pending?
+
+    def close_initiative!
+      @initiative_open = false
+      persist!
     end
 
     def initiative_pending_for?(combatant_id)
@@ -796,7 +844,13 @@ module Encounter
 
     def set_acting_combatant(combatant_id)
       return nil unless @combatants.any? { |c| c[:id] == combatant_id }
-      hand_turn_to(combatant_id) unless @acting_combatant_id == combatant_id
+      # Naming who acts starts the fight: Initiative comes off the screens.
+      @initiative_open = false
+      unless @acting_combatant_id == combatant_id
+        hand_turn_to(combatant_id)
+        # The DM names who acts: nobody waits for a turn given back any more.
+        @turn_returns = []
+      end
       @acting_combatant_id = combatant_id
       persist!
       combatant_id
@@ -856,35 +910,69 @@ module Encounter
       start_turn(@acting_combatant_id) if @acting_combatant_id
       end_channels_and_casts_of_those_who_cannot_act
       out = @acting_combatant_id && combatant_for(@acting_combatant_id)
+      if out && !@turn_returns.empty?
+        end_turn_given_back(out)
       # A turn the DM stepped back to has been ended once already.
-      if out && out[:ended_tick] != @elapsed_time_ticks
+      elsif out && out[:ended_tick] != @elapsed_time_ticks
         apply_per_turn_cleanup(out[:id])
         out[:ended_tick] = @elapsed_time_ticks
       end
-      guard = 0
-      loop do
-        guard += 1
-        break if guard > (@combatants.length + 1) * (@time_ticks_per_round || 1) + 2
-        order = acting_combatants
-        idx = order.index { |c| c[:id] == @acting_combatant_id }
-        nxt = idx ? order[idx + 1] : order.first
-        if nxt.nil?
-          advance_time_tick
-          nxt = acting_combatants.first
+      note_ended_turn(out[:id]) if out
+      unless resume_waiting_turn
+        guard = 0
+        loop do
+          guard += 1
+          break if guard > (@combatants.length + 1) * (@time_ticks_per_round || 1) + 2
+          order = acting_combatants
+          idx = order.index { |c| c[:id] == @acting_combatant_id }
+          nxt = idx ? order[idx + 1] : order.first
+          if nxt.nil?
+            advance_time_tick
+            nxt = acting_combatants.first
+          end
+          if nxt.nil?
+            @acting_combatant_id = nil
+            break
+          end
+          @acting_combatant_id = nxt[:id]
+          break unless creature_dead?(nxt[:id])
+          # Its turn has come round all the same: what lasts until the start
+          # of its next turn (its Luck) ends here.
+          apply_per_turn_setup(nxt[:id])
         end
-        if nxt.nil?
-          @acting_combatant_id = nil
-          break
-        end
-        @acting_combatant_id = nxt[:id]
-        break unless creature_dead?(nxt[:id])
-        # Its turn has come round all the same: what lasts until the start
-        # of its next turn (its Luck) ends here.
-        apply_per_turn_setup(nxt[:id])
+        hand_turn_to(@acting_combatant_id) if @acting_combatant_id
       end
-      hand_turn_to(@acting_combatant_id) if @acting_combatant_id
       persist!
       @acting_combatant_id
+    end
+
+    # ---------- Back A Turn ----------
+
+    # The Combatant Back A Turn gives the turn back to: the one whose turn
+    # ended last. Nil when none has ended, when it is dead, or when its next
+    # turn is under way already (it is acting as it is).
+    def back_turn_to
+      return nil unless combat_active?
+      id = @ended_turns.last
+      return nil unless id && combatant_for(id)
+      return nil if id == @acting_combatant_id && turn_started?(id)
+      return nil if @turn_returns.any? { |r| r[:id] == id && r[:started] }
+      (creature_dead?(id) rescue false) ? nil : id
+    end
+
+    # The turn goes back to that Combatant as it stands now: nothing is
+    # refilled, started or undone. Who was up waits, and has the turn again
+    # when this one ends (advance_turn). Returns the Combat ID, or nil.
+    def back_turn
+      id = back_turn_to or return nil
+      @ended_turns.pop
+      up = @acting_combatant_id && combatant_for(@acting_combatant_id)
+      # Pushed with nobody up too: it is what marks the turn as given back.
+      @turn_returns << { id: up && up[:id], started: !up.nil? && up[:turn_started] != false }
+      @acting_combatant_id = id
+      combatant_for(id)[:turn_started] = true
+      persist!
+      id
     end
 
     # The Combatants whose turns come before this Combatant's next one, in
@@ -897,8 +985,17 @@ module Encounter
       return nil unless combat_active? && @acting_combatant_id
       return [] if @acting_combatant_id == combatant_id
       ahead = [@acting_combatant_id]
+      from  = @acting_combatant_id
+      # While a turn given back goes on (back_turn), who waits acts next and
+      # the order carries on from them.
+      @turn_returns.reverse_each do |waiting|
+        next unless combatant_for(waiting[:id])
+        return ahead if waiting[:id] == combatant_id
+        from = waiting[:id]
+        ahead << from unless (creature_dead?(from) rescue false)
+      end
       order = acting_combatants(@time_tick)
-      at    = order.index { |c| c[:id] == @acting_combatant_id }
+      at    = order.index { |c| c[:id] == from }
       queue = at ? order[(at + 1)..] : order
       tick  = @time_tick
       (@time_ticks_per_round + 1).times do
@@ -1268,14 +1365,20 @@ module Encounter
         # Primal Tenacity's one-shot Damage Reduction is subtracted here, like
         # the Tier-Mismatch Inherent DR, before the Severity split (floored at 0).
         # Passive Damage Reduction (Armor / attribute / Rage) is subtracted too.
-        computed = hit ? [base + phys_net - inherent_dr - passive_dr - extra_reduce, 0].max : 0
+        reductions = inherent_dr + passive_dr + extra_reduce
+        computed = hit ? [base + phys_net - reductions, 0].max : 0
+        # Reductions take the physical damage first; what is left of them
+        # comes off the enchantment's damage (author, 2026-12-18).
+        ench_reduce = hit && enchantment ? [reductions - (base + phys_net), 0].max : 0
         # Each claw's own reductions are taken before the two are added.
         computed += rend_held[:damage].to_i if rend_held
         # The DM's damage box shows the hit before Primal Tenacity, which is
         # answered afterwards (action_flow.md → Damage reactions).
         damage = over.key?(:damage) ? [over[:damage].to_i - extra_reduce, 0].max : computed
         # The DM's damage screen shows how `computed` was reached.
+        parts = (weapon[:bonus_parts] || {}).to_h { |k, v| [k.to_s, v.to_i] }
         math = { base: enchantment ? base : base - bonus_dmg, bonus: enchantment ? 0 : bonus_dmg,
+                 bonus_parts: enchantment ? {} : parts,
                  base_label: weapon[:base_label], successes: phys_net, inherent_dr: inherent_dr, passive_dr: passive_dr,
                  reaction_dr: extra_reduce, computed: computed }
         math[:rend_first] = rend_held[:damage].to_i if rend_held
@@ -1284,7 +1387,7 @@ module Encounter
                      bleed: weapon[:bleed].to_i, poison_name: poison_name,
                      poison_potency: weapon[:affliction_potency].to_i, extra_resilience: extra_resil)
           ench_out = enchantment && apply_enchantment_damage(
-            p[:target_id], attacker, enchantment, bonus_dmg, ench_roll, over, commit)
+            p[:target_id], attacker, enchantment, bonus_dmg, ench_roll, over, commit, reduce: ench_reduce)
           return { ok: true, hit: true, rend_held: true, damage: damage, severity_map: {}, net_dos: net,
                    damage_type: dtype, threshold: threshold, damage_resilience: resil, bleed: 0, poison: 0,
                    enchantment: ench_out, damage_math: math, pool_spends: pool_spends, committed: true }
@@ -1297,7 +1400,15 @@ module Encounter
           damage, out = apply_healing_word(hw, p[:target_id], damage, commit)
           hw_list << out if out
         end
-        bleed  = over.key?(:bleed)  ? over[:bleed].to_i  : weapon[:bleed].to_i + damage
+        # No physical damage, no wound: nothing bleeds (author, 2026-12-18).
+        bleed_immune = bleed_immunity(p[:target_id])
+        bleed  = if bleed_immune then 0
+                 elsif over.key?(:bleed) then over[:bleed].to_i
+                 elsif damage.positive? then weapon[:bleed].to_i + damage
+                 else 0
+                 end
+        math[:bleed] = { weapon: weapon[:bleed].to_i, damage: damage }
+        math[:bleed][:immune] = bleed_immune if bleed_immune
         # Poison potency = the weapon's Affliction Potency constant + the
         # damage dealt (the same "constant + damage" shape as Bleed), editable
         # by the DM. Only weapons carrying an Affliction offer it.
@@ -1318,7 +1429,8 @@ module Encounter
           sev = preview_severity(p[:target_id], damage, dtype, threshold, extra_resilience: extra_resil)
         end
         ench_out = hit && enchantment && apply_enchantment_damage(
-          p[:target_id], attacker, enchantment, bonus_dmg, ench_roll, over, commit)
+          p[:target_id], attacker, enchantment, bonus_dmg, ench_roll, over, commit, reduce: ench_reduce)
+        ench_out[:math][:bonus_parts] = parts if ench_out
         { ok: true, hit: true, damage: damage, severity_map: sev, net_dos: net, damage_type: dtype,
           threshold: threshold, damage_resilience: resil, inherent_dr: inherent_dr,
           passive_dr: passive_dr, bleed: bleed,
@@ -1665,7 +1777,7 @@ module Encounter
     # The DM may override `enchant_damage`, `shock` and `self_damage`.
     DEFAULT_ACE = 2
 
-    def apply_enchantment_damage(target_id, attacker, ench, bonus_dmg, roll, over, commit)
+    def apply_enchantment_damage(target_id, attacker, ench, bonus_dmg, roll, over, commit, reduce: 0)
       dtype = ench[:damage_type].to_s
       tn    = roll[:tn].to_i
       faces = Array(roll[:faces]).map(&:to_i)
@@ -1678,11 +1790,12 @@ module Encounter
                  end
       mult = [ench[:multiplier].to_i, 1].max
       flavored *= mult
-      amount = bonus_dmg.to_i + flavored
+      amount = [bonus_dmg.to_i + flavored - reduce.to_i, 0].max
       # The DM tablet's damage card: what the Damage Type adds for an Ace over
       # an ordinary Ace (critical_modifier 2, dice_resolution_design.md) apart.
       aces = faces.any? && tn.positive? ? faces.count(size) * [crit - DEFAULT_ACE, 0].max * mult : 0
-      out = { label: ench[:label], math: { bonus: bonus_dmg.to_i, successes: flavored - aces, aces: aces } }
+      out = { label: ench[:label], math: { bonus: bonus_dmg.to_i, successes: flavored - aces, aces: aces,
+                                           reduced: reduce.to_i } }
 
       if ench[:effect].to_s == 'shock'
         shock = over.key?(:shock) ? over[:shock].to_i : amount * ench[:amount].to_i
@@ -1770,12 +1883,22 @@ module Encounter
     # The first tick is scheduled to the victim's *next turn* — this Round if
     # the victim still has a turn coming, next Round if it has already acted.
     def apply_weapon_bleed(target_id, attacker_id, amount)
+      return nil if bleed_immunity(target_id)
       tc = combatant_creature(attacker_id)
       tier = (tc&.tier rescue 0) || 0
       conditions_for(combatant_for(target_id)[:creature_id])
         .inflict_affliction('bleeding', inflicter_tier: tier, delta: amount,
                             current_round: bleed_first_resolution_round(target_id))
       DamageFeed.affliction(target_id, "Bleed #{amount}")
+    rescue StandardError
+      nil
+    end
+
+    # Undead never bleed: the Ability that makes the target immune, or nil
+    # (stateful_abilities.yaml → undead_traits).
+    def bleed_immunity(target_id)
+      acc = combatant_creature(target_id)
+      acc && defined?(Abilities) ? Abilities.immunity_source(acc, 'bleeding')&.to_s : nil
     rescue StandardError
       nil
     end
@@ -2148,6 +2271,15 @@ module Encounter
     def spend_main_action(combatant_id)
       c = combatant_for(combatant_id) or return nil
       c[:main_actions_remaining] = c[:main_actions_remaining].to_i - 1
+      persist!
+      c[:main_actions_remaining]
+    end
+
+    # The DM sets the Main Actions left by hand: as written, never below 0.
+    # The full round attack is left as it stands. Returns what is left.
+    def set_main_actions_remaining(combatant_id, remaining)
+      c = combatant_for(combatant_id) or return nil
+      c[:main_actions_remaining] = [remaining.to_i, 0].max
       persist!
       c[:main_actions_remaining]
     end
@@ -2970,6 +3102,34 @@ module Encounter
 
     private
 
+    def note_ended_turn(combatant_id)
+      @ended_turns << combatant_id
+      @ended_turns.shift while @ended_turns.size > Config.turns_kept
+    end
+
+    # A turn given back (back_turn) was ended once already: nothing ends or
+    # counts down again. A Rend held since then still lands.
+    def end_turn_given_back(c)
+      land_rend!(c[:id])
+      c[:concentration].each { |e| e[:channeled_this_turn] = false }
+      c[:casting].each { |e| e[:committed_this_turn] = false }
+    end
+
+    # The turn returns to who was up when it was given back, their own turn
+    # as they left it. The Dead are passed over. False when nobody waits.
+    def resume_waiting_turn
+      while (waiting = @turn_returns.pop)
+        c = combatant_for(waiting[:id]) or next
+        @acting_combatant_id = c[:id]
+        unless creature_dead?(c[:id])
+          c[:turn_started] = waiting[:started]
+          return true
+        end
+        apply_per_turn_setup(c[:id]) unless waiting[:started]
+      end
+      false
+    end
+
     # End Concentration for every Entry +c+ holds. Does not persist.
     # A Spell's Effect, or one of an Ability that cost Mana.
     def magical_source?(src)
@@ -3609,11 +3769,11 @@ module Encounter
         req = defn['required_condition']
         next 0 if req && !active.include?(req.to_s)
         next 0 if defn['requires_weapon_attacks_only'] && !full_round
+        modifiers = Array(defn['modifiers']).select { |m| m['target'].to_s == 'combat_pool' }
+        next 0 if modifiers.empty? # most abilities: skip resolving their level
         binds = { 'level' => (creature.level_for_ability(name) rescue 0),
                   'tier'  => (creature.tier rescue 0) }
-        Array(defn['modifiers'])
-          .select { |m| m['target'].to_s == 'combat_pool' }
-          .sum { |m| eval_modifier_amount(m['add'], binds) || 0 }
+        modifiers.sum { |m| eval_modifier_amount(m['add'], binds) || 0 }
       end + feats
     rescue StandardError
       0

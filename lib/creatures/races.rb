@@ -26,10 +26,36 @@ module Creatures
     # attribute_adjustments: { str: int, ... }, attribute_substitution: { con: :cha },
     # abilities: [{name:, min_level:}] }
     # Returns nil when race_key doesn't exist.
+    #
+    # Resolved once per catalog and shared between callers, so it is frozen.
     def look_up(race_key)
       key = race_key.to_s
       return nil unless data.key?(key)
 
+      entries = resolved_entries
+      entries[key] ||= freeze_containers(resolve(key))
+    end
+
+    # Starts over when the race data or the attribute keys are loaded again.
+    def resolved_entries
+      races  = data
+      config = Creatures::Config.data
+      memo = @resolved
+      unless memo && memo[:races].equal?(races) && memo[:config].equal?(config)
+        memo = @resolved = { races: races, config: config, entries: {} }
+      end
+      memo[:entries]
+    end
+
+    def freeze_containers(value)
+      case value
+      when Hash  then value.each_value { |v| freeze_containers(v) }.freeze
+      when Array then value.each { |v| freeze_containers(v) }.freeze
+      else value
+      end
+    end
+
+    def resolve(key)
       chain = walk_chain(key)
       first_non_null = lambda do |field|
         # chain order is leaf → root: leaf wins.
@@ -47,7 +73,8 @@ module Creatures
         attribute_adjustments: attr_adj,
         attribute_substitution: (first_non_null.call('attribute_substitution') || {})
           .to_h { |from, to| [from.to_sym, to.to_sym] },
-        abilities: abilities
+        abilities: abilities,
+        weapon_proficiencies: chain.flat_map { |e| Array(e['weapon_proficiencies']).map(&:to_s) }.uniq
       }
     end
 
@@ -145,6 +172,7 @@ module Creatures
 
     def reset!
       @data = nil
+      @resolved = nil
     end
   end
 end

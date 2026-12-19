@@ -108,6 +108,7 @@ Your Classes list the Armor and the weapons you are **proficient** with (see **C
 
 - **Armor** is listed by category — Light, Medium, Heavy or Shield — and sometimes only that category's Armor that is not Metal Armor. Clothing needs no proficiency.
 - **Weapons** are listed by their proficiency — simple or martial, in the `Weapons` table — or one weapon by name. A natural weapon needs no proficiency.
+- **Your Race** can add weapons too: every Elf is proficient with the Longbow and the Rapier.
 - A Creature with no Class, or whose Class lists nothing — a monster's Class, say — is proficient with everything.
 - **Feats** add to the lists: an armor Feat gives the next of Light, Medium and Heavy after the last category your Classes give you in full, and a weapon Feat gives one weapon or one **Weapon Group**. No Weapon Group is defined yet, so the Feats that choose one wait on that list.
 
@@ -116,7 +117,7 @@ Without proficiency you can still use the gear, at a price:
 - **Armor or a shield** you are not proficient with puts the Non-Proficient Armor Penalty, {{Non-Proficient Armor Penalty}}, on every Check and every Saving Throw you make — the Dodge included — for as long as you wear it.
 - **A weapon** you are not proficient with puts the Non-Proficient Weapon Penalty, {{Non-Proficient Weapon Penalty}}, on the attacks you make with it. An attack's Competency Modifier is added to its damage, so the damage falls too.
 
-Both are Competency Penalties, like the Non-Proficiency Penalty of an untrained Skill (see **Skills**). They do not add up: of the Competency Penalties on one Roll only the worst counts, and it is summed with the Roll's Competency Bonus into the one Competency Modifier.
+The Armor penalty is a Circumstance penalty: the armor is in your way, whatever your skill. The weapon penalty is a Focus penalty, like the penalty for an untrained Skill (see **Skills**), and does not add to it: only the worst Focus penalty on a Roll counts. A Circumstance and a Focus penalty are different types, so they stack.
 
 ## Magical gear
 
@@ -858,7 +859,7 @@ A weapon's **+X** is its Tier. A weapon holds **at most one enchantment** — on
 
 - **+X (any weapon).** +X Guidance on the attack Roll (it lowers the TN) and +X bonus damage. The attack also rolls **X extra dice**, at the attack's TN. They are free: no Combat Pool, not limited by the Dice Cap, and they never get the attack's Starting Value. Their Successes count toward the attack.
 - **Untyped weapon.** The extra dice are plain: their Successes add physical damage like any other.
-- **Typed weapon (an enchantment).** The extra dice are **flavored**. All the bonus damage (Competency + the +X) converts to the flavor's Damage Type. A flavored die's Successes count toward the attack but add **no** physical damage; instead, when the attack hits, each flavored die that rolled a Success deals 1 damage of the flavor's type (a Critical deals the type's critical value, 2 by default). A +0 typed weapon rolls no extra dice; it only converts the bonus damage.
+- **Typed weapon (an enchantment).** The extra dice are **flavored**. All the bonus damage (Competency + the +X) converts to the flavor's Damage Type. A flavored die's Successes count toward the attack but add **no** physical damage; instead, when the attack hits, each flavored die that rolled a Success deals 1 damage of the flavor's type (a Critical deals the type's critical value, 2 by default). A +0 typed weapon rolls no extra dice; it only converts the bonus damage. Damage Reduction, Inherent damage reduction and a Reaction's reduction come off the physical damage first; what is left of them comes off the flavored damage, floored at 0 (author, 2026-12-18).
 
 The typed damage is its **own** Severity Calculation, separate from the weapon's physical damage.
 
@@ -893,17 +894,17 @@ The typed damage is its **own** Severity Calculation, separate from the weapon's
 A Creature is **proficient** with the Armor categories and the weapons its Classes list ([class_descriptions.yaml](../creatures/class_descriptions.yaml): `armor_proficiencies`, `weapon_proficiencies`; an archetype without an entry reads its parent Class's). The lists of all of its Classes count together.
 
 - **Armor.** An entry is an Armor category (`Light`, `Medium`, `Heavy`, `Shield`), or `{category, metal: false}` for that category's non-metal Armor only. Clothing needs no proficiency.
-- **Weapons.** An entry is a weapon's `proficiency` (`simple`, `martial`) or the name of one weapon. A natural weapon needs no proficiency.
+- **Weapons.** An entry is a weapon's `proficiency` (`simple`, `martial`) or the name of one weapon. A natural weapon needs no proficiency. The Race's `weapon_proficiencies` ([creatures_race.yaml](../creatures/creatures_race.yaml), joined down its chain) count with the Classes' lists (author, 2026-12-18).
 - **No list.** A Creature with no Class, or with a Class that has no entry (a monster's Class, an NPC Class), is proficient with everything.
 
 Feats add to it ([feats_design.md](../feats/feats_design.md) → *Effects*): each `armor_proficiency` step adds the next of Light, Medium, Heavy after the last category the Classes give in full; a `weapon_proficiency` Feat adds the weapons of its Choice, a weapon group or one weapon.
 
 **Without proficiency** (author, 2026-12-10):
 
-- A Creature wearing Armor or a shield it is not proficient with takes the `{{Non-Proficient Armor Penalty}}` as a Competency penalty on **every check and every Saving Throw**, the Dodge included, for as long as it wears it.
-- An attack made with a weapon the Creature is not proficient with takes the `{{Non-Proficient Weapon Penalty}}` as a Competency penalty. The weapon's bonus damage is the attack's Competency, so it falls with it.
+- A Creature wearing Armor or a shield it is not proficient with takes the `{{Non-Proficient Armor Penalty}}` as a Circumstance penalty on **every check and every Saving Throw**, the Dodge included, for as long as it wears it.
+- An attack made with a weapon the Creature is not proficient with takes the `{{Non-Proficient Weapon Penalty}}` as a Focus penalty. The weapon's bonus damage is the attack's Competency, so it falls with it.
 
-Both are Competency penalties, as Proficiencies' Non-Proficiency Penalty is: of the Competency penalties on one roll only the worst counts, and it is summed with the roll's Competency bonus into the one Competency Modifier ([proficiencies_design.md](../proficiencies/proficiencies_design.md) → *Non-Proficiency Penalty*). Unlike that penalty, the Armor penalty also falls on Saving Throws.
+The weapon penalty is a Focus penalty, as Proficiencies' Non-Proficiency Penalty is: of the two only the worst counts. The Armor penalty is a Circumstance penalty and adds to it. Both are summed with the roll's Prowess and Focus bonuses into the one Competency Modifier ([proficiencies_design.md](../proficiencies/proficiencies_design.md) → *Non-Proficiency Penalty*). The Armor penalty also falls on Saving Throws.
 
 ### Weapon groups
 

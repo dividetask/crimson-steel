@@ -29,7 +29,15 @@ RSpec.describe 'App updates from the server', type: :request do
     msg = `git -C #{File.dirname(AppRelease::DIR)} log -1 --format=%s -- #{File.join(AppRelease::DIR, j['version'] + '.apk')}`
     expect(j['commit']).to eq(msg[/\(from ([0-9a-f]+)\)/, 1])
     get '/api/hello', {}, 'REMOTE_ADDR' => '192.168.1.50'
-    expect(JSON.parse(last_response.body)['app']).to eq('version' => j['version'], 'commit' => j['commit'])
+    expect(JSON.parse(last_response.body)['app']).to eq('version' => j['version'], 'commit' => j['commit'], 'build' => j['build'])
+  end
+
+  it 'tells the app the version name the newest APK calls itself, read from the APK' do
+    get '/api/app/latest', {}, 'REMOTE_ADDR' => '192.168.1.50'
+    expect(JSON.parse(last_response.body)['build']).to match(/\Av\d+\.\d+ [a-z]+ \(\h{4,}\)\z/)
+    # v0.100.apk is a build of another branch under another name.
+    expect(AppRelease.build_name(File.join(AppRelease::DIR, 'v0.100.apk'))).to eq('v0.294 a (f948)')
+    expect(AppRelease.build_name(File.expand_path('../Gemfile', __dir__))).to be_nil
   end
 
   it 'reads the version the checkout builds as' do

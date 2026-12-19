@@ -1,10 +1,10 @@
-# Device tracking + Character assignment.
+# Device tracking + Character assignment
+# (docs/project/device_assignment.md).
 #
-# Every (non-static) request runs through the before filter so any
-# device that connects is recorded in the DeviceRegistry the first time
-# it is seen and has its last_seen stamped on return. Identity is purely
-# the per-device cookie; the DM is the server's own machine or a device
-# marked as a DM device here (see lib/helpers.rb).
+# Every (non-static) request runs through the before filter. A tablet's app
+# is recorded in the DeviceRegistry the first time it is seen; a browser is
+# not a device. The DM is the server's own machine or the DM device (see
+# lib/helpers.rb).
 
 # What a player's device may ask for: the app's routes, the two website routes
 # the app still posts to, and the Status page a new phone downloads the app
@@ -20,38 +20,17 @@ before do
 end
 
 helpers do
-  # Only the server's own machine makes a device a DM device, or changes or
-  # removes one: a DM device cannot hand the role on, or take it away.
-  def require_host_for_dm_device!(device_id)
-    halt 403 if DeviceRegistry.instance.dm?(device_id) && !dm_host?
-  end
-end
-
-# DM assigns (or clears) the player Character a device plays, or makes it
-# a DM device (`character_id=dm`).
-post '/devices/assign' do
-  halt 403 unless dm?
-  device_id = params[:device_id].to_s.strip
-  halt 400 if device_id.empty?
-  require_host_for_dm_device!(device_id)
-
-  apply_device_assignment(device_id, params[:character_id].to_s.strip)
-  redirect(request.referer || '/status?view=devices')
-end
-
-helpers do
-  def apply_device_assignment(device_id, character_id)
-    if character_id == 'dm'
-      halt 403 unless dm_host?
-      DeviceRegistry.instance.assign_dm(device_id)
-    elsif character_id == 'new'
-      DeviceRegistry.instance.assign_new_character(device_id)
-    elsif character_id == 'shared'
-      DeviceRegistry.instance.assign_shared(device_id)
-    elsif character_id.empty?
-      DeviceRegistry.instance.unassign_character(device_id)
+  # +choice+: a Character's id, "dm", "new", "shared", or "" to unassign.
+  def apply_device_assignment(device_id, choice)
+    registry = DeviceRegistry.instance
+    case choice
+    when 'dm'     then registry.assign_dm(device_id)
+    when 'new'    then registry.assign_new_character(device_id)
+    when 'shared' then registry.assign_shared(device_id)
+    when ''       then registry.unassign_character(device_id)
     else
-      DeviceRegistry.instance.assign_character(device_id, character_id.to_i)
+      halt 422 unless Creatures.player_controlled.any? { |c| c[:id].to_s == choice }
+      registry.assign_character(device_id, choice.to_i)
     end
   end
 
@@ -62,6 +41,89 @@ helpers do
     return 'shared' if d['shared'] == true
     d['character_id'].to_s
   end
+
+  # What a device's row reads, for the DM tablet's list.
+  def device_assignment_label(d)
+    case device_assignment_value(d)
+    when 'dm'     then 'DM'
+    when 'new'    then 'New Character'
+    when 'shared' then 'Shared'
+    when ''       then 'Unassigned'
+    else ((Creatures.get(d['character_id']) || {})[:name] rescue nil) || 'Unassigned'
+    end
+  end
+
+  # Heard from lately: the app fetches at least every 30 seconds on screen.
+  def device_on?(d)
+    (Time.iso8601(d['last_seen'].to_s) rescue Time.at(0)) > Time.now - DM_TABLET_SEEN_SECONDS
+  end
+
+  # What the DM may set a device to, on the Status page and the DM tablet.
+  def dm_device_options
+    [{ key: '', label: '(unassign)' }, { key: 'dm', label: 'DM' },
+     { key: 'new', label: 'New Character' }, { key: 'shared', label: 'Shared' }] +
+      Creatures.player_controlled.map { |c| { key: c[:id].to_s, label: c[:name] } }
+  end
+
+  # What a tablet that plays nobody may pick for itself; nil once it plays
+  # someone, when only the DM changes it
+  # (docs/project/device_assignment.md → Picking on the tablet).
+  def device_choices
+    d = current_device
+    return nil if d['device_id'].nil? || device_assignment_value(d).match?(/\A(dm|new|shared)\z/)
+    return nil if d['character_id'] && (Creatures.get(d['character_id']) rescue nil)
+    # A Character on a tablet that is on is marked: picking it takes it away.
+    on = DeviceRegistry.instance.list.select { |o| device_on?(o) }.filter_map { |o| o['character_id']&.to_s }
+    list = Creatures.player_controlled.map { |c| { key: c[:id].to_s, label: c[:name], taken: on.include?(c[:id].to_s) } }
+    list << { key: 'dm', label: 'DM' } unless DeviceRegistry.instance.dm_assigned?
+    list << { key: 'new', label: 'New Character' } << { key: 'shared', label: 'Shared' }
+  end
+end
+
+# A tablet that plays nobody picks for itself: no approval, DM included.
+# Body: { "choice": "<a key of /api/hello's choices>" }.
+post '/api/assignment' do
+  choices = device_choices or api_error(409, 'assigned')
+  body = (JSON.parse(request.body.read) rescue nil)
+  choice = body.is_a?(Hash) ? body['choice'].to_s : ''
+  api_error(422, 'not offered') unless choices.any? { |c| c[:key] == choice }
+  if choice == 'dm'
+    api_error(409, 'taken') unless DeviceRegistry.instance.claim_dm(current_device_id)
+  else
+    apply_device_assignment(current_device_id, choice)
+  end
+  api_json(ok: true)
+end
+
+# The DM tablet's Devices list: every tablet and what the DM may set it to.
+get '/api/dm/devices' do
+  api_dm!
+  devices = DeviceRegistry.instance.list.map do |d|
+    { id: d['device_id'], short: assignment_short_id(d['device_id']), label: device_assignment_label(d),
+      value: device_assignment_value(d), on: device_on?(d), mine: d['device_id'] == current_device_id }
+  end
+  api_json(ok: true, devices: devices, options: dm_device_options)
+end
+
+# Body: { "choice": "<a key of the options>" }.
+post '/api/dm/devices/:id' do
+  api_dm!
+  api_error(404, 'no such device') unless DeviceRegistry.instance.find(params[:id].to_s)
+  body = (JSON.parse(request.body.read) rescue nil)
+  choice = body.is_a?(Hash) ? body['choice'].to_s : nil
+  api_error(422, 'not offered') unless dm_device_options.any? { |o| o[:key] == choice }
+  apply_device_assignment(params[:id].to_s, choice)
+  api_json(ok: true)
+end
+
+# DM assigns (or clears) what a device plays. Params: device_id, character_id
+# (a Character's id, "dm", "new", "shared", or empty to unassign).
+post '/devices/assign' do
+  halt 403 unless dm?
+  device_id = params[:device_id].to_s.strip
+  halt 400 if device_id.empty?
+  apply_device_assignment(device_id, params[:character_id].to_s.strip)
+  redirect(request.referer || '/status?view=devices')
 end
 
 # The Status page's device table, saved at once (author, 2026-12-15): each
@@ -72,17 +134,14 @@ post '/devices/save' do
   removed = (params[:remove] || {}).keys.map(&:to_s)
   removed.delete(current_device_id.to_s)
   rows = DeviceRegistry.instance.list.to_h { |d| [d['device_id'].to_s, d] }
-  # A DM device, or making one, is the server's own machine's to change: skipped, not refused.
-  locked = ->(id) { DeviceRegistry.instance.dm?(id) && !dm_host? }
   (params[:assign] || {}).each do |device_id, character_id|
     device_id = device_id.to_s
     next if removed.include?(device_id)
     d = rows[device_id] or next
-    next if device_assignment_value(d) == character_id.to_s.strip || locked.call(device_id)
-    next if character_id.to_s.strip == 'dm' && !dm_host?
+    next if device_assignment_value(d) == character_id.to_s.strip
     apply_device_assignment(device_id, character_id.to_s.strip)
   end
-  removed.each { |device_id| DeviceRegistry.instance.remove(device_id) unless locked.call(device_id) }
+  removed.each { |device_id| DeviceRegistry.instance.remove(device_id) }
   redirect(request.referer || '/status')
 end
 
@@ -128,14 +187,13 @@ end
 # simply appears again.
 post '/devices/remove' do
   halt 403 unless dm?
-  require_host_for_dm_device!(params[:device_id].to_s)
   DeviceRegistry.instance.remove(params[:device_id].to_s)
   redirect(request.referer || '/status')
 end
 
-# DM forgets every device with no Character (not the DM's own, nor a DM device).
+# DM forgets every device that plays nobody (not the DM device).
 post '/devices/remove_unassigned' do
   halt 403 unless dm?
-  DeviceRegistry.instance.remove_unassigned(keep: current_device_id)
+  DeviceRegistry.instance.remove_unassigned
   redirect(request.referer || '/status')
 end

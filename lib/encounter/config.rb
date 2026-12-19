@@ -26,6 +26,7 @@ module Encounter
     # ---- Combat Pool ----
     def combat_pool_attribute = (data['Combat Pool Attribute'] || 'wis').to_sym
     def combat_pool_step      = Integer(data['Combat Pool Step'] || 5)
+    def combat_pool_martial_multiplier = Integer(data['Combat Pool Martial Multiplier'] || 4)
 
     # Granted-Ability names that suppress Flatfooted (and Unaware).
     def flatfooted_suppressors = Array(data['Flatfooted Suppressors']).map(&:to_s)
@@ -53,6 +54,9 @@ module Encounter
     # that redirects an active persistent Spell (Spiritual Weapon / Shield of
     # Faith) to a new target for a flat Combat Pool cost.
     def retarget_cost           = Integer(data['Retarget Cost'] || 4)
+
+    # Back A Turn (encounter_design.md): ended turns the DM can go back to.
+    def turns_kept              = Integer(data['Turns Kept'] || 10)
 
     # Draw (encounter_design.md → Draw): Combat Pool dice to draw a ranged
     # weapon's ammunition, or a thrown weapon that is not in hand.

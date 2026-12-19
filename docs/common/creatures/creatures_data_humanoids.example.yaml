@@ -133,7 +133,7 @@ characters:
       classes:
         ranger:
           level: 3
-          skills: [athletics, perception, stealth, survival]
+          skills: [athletics, perception, stealth, survival, druidic]
     equipment_table: raider_tracker_loadout
 
   - id: 713

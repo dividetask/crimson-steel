@@ -61,7 +61,7 @@ Your **Combat Pool** is the dice you have for one turn, and for reacting to othe
 @player
 First find your **Budget**:
 
-> Budget = floor((Martial ranks × 2 + Combat Pool Attribute score) / your Turns Per Round)
+> Budget = floor((Martial ranks × {{Combat Pool Martial Multiplier}} + Combat Pool Attribute score) / your Turns Per Round)
 
 The Combat Pool Attribute is {{Combat Pool Attribute}}; Martial ranks come from your Classes (see **Characters**). A Creature with several turns per Round has a smaller pool, refilled on every turn. Then spend the Budget on dice, {{Combat Pool Step}} at a time:
 
@@ -166,7 +166,7 @@ An attack is an opposed Check (see **Check Resolution**): your attack is the Ini
 |---|---|---|
 | Martial **Competency Modifier** | Competency | Your Prowess (see **Skills**), less any penalty for fighting without proficiency |
 | **Inherent Bonus** | Inherent | Your Tier |
-| **Attacker advantage** | Circumstance | A Flatfooted or Unaware target, on a weapon attack; a Helpless target, on a weapon or a spell attack |
+| **Attacker advantage** | Circumstance | A Flatfooted or Helpless target, on any attack; an Unaware target, on a weapon attack |
 | The target's Conditions | Circumstance | Prone or Held, for two (see *Attacker advantages*) |
 | Magic | Guidance | A magical weapon's +X, or a Spell's Tier on a spell attack |
 | Your conditions | Varies | Fear, for one, is a Morale Penalty |
@@ -219,7 +219,7 @@ A target that is not ready hands the attacker a Circumstance Bonus:
 
 All three are Circumstance Bonuses, so they never add together: only the largest that applies counts, and Helpless stands in place of the other two. The Flatfooted Bonus is {{Flatfooted Bonus > amount}}, the Unaware Bonus {{Unaware Bonus > amount}} and the Helpless Bonus {{Helpless Bonus > amount}}. A Creature with one of the **Flatfooted Suppressors** (`{{Flatfooted Suppressors}}`) is never caught Flatfooted or Unaware at all.
 
-Flatfooted and Unaware belong to weapon attacks alone. Helpless also applies to a Spell that makes an attack roll. None of the three touches a Spell resisted by a Saving Throw, which is not an attack.
+Flatfooted and Helpless apply to every attack: a weapon attack, a Spiritual Weapon's strike, and a Spell that makes an attack roll. Unaware belongs to weapon attacks alone. None of the three touches a Spell resisted by a Saving Throw, which is not an attack.
 
 Some Conditions on the target change attack rolls against it as well, whatever defense it declares:
 
@@ -243,7 +243,7 @@ Damage is never less than 0.
 - **Damage Reduction** is what the target's armor, abilities and conditions stop outright; a Reaction can add to it for one attack.
 - **Inherent damage reduction** applies only against a higher-Tier target (see *Fighting above or below your Tier*).
 
-Some Feats and abilities add bonus damage to a hit; their descriptions say when. Once you have the number, split it by Severity and apply it as **Conditions** describes — Temporary Hit Points soak it first.
+Some Feats and abilities add bonus damage to a hit; their descriptions say when. **Sneak Attack** is added for you when the target is flat-footed (it declared no defense and has no Uncanny Dodge). It is a Competency Bonus, so it replaces your Martial Competency Bonus when it is higher rather than adding to it; the 30-foot limit is the DM's call (author, 2026-12-18). Once you have the number, split it by Severity and apply it as **Conditions** describes — Temporary Hit Points soak it first.
 
 ### Severity of physical damage
 
@@ -290,11 +290,12 @@ Damage from Spells and abilities is reduced and split by the same rules.
 
 - On a weapon with no enchantment the extra dice are plain: their Successes add damage like any others.
 - On an **enchanted** weapon — a Flaming one, say — the extra dice take the enchantment's Damage Type, and so does all the bonus damage, your Competency Modifier and the +X together. Their Successes still count toward the attack, but add nothing to the weapon's own damage. When the attack hits, each extra die that rolled a Success deals 1 damage of the enchantment's Type, and an Ace more. That damage is a wound of its own, given its Severity separately (see **Equipment**).
+- **Reductions take the physical damage first.** Every reduction — armor, an ability, a condition, a Reaction, the Tier gap — comes off the weapon's own damage first; whatever is left over comes off the enchantment's damage. Where a reduction comes from decides only whether it stacks, never how it applies (author, 2026-12-18).
 
 ### Bleeding and venom
 
 @player
-A weapon hit also opens a wound: the target gains the **Bleeding** Affliction (see **Conditions**) at a Potency equal to the weapon's **Bleed** plus the damage dealt, added to any Bleeding it already has. A weapon that carries a poison or another Affliction delivers it the same way, at the weapon's own figure plus the damage dealt. Either first resolves at the start of the victim's next turn — this Round if it has yet to act, next Round if it has.
+A weapon hit that deals physical damage also opens a wound — one whose physical damage is all taken off, or all turned into its enchantment's damage, opens none: the target gains the **Bleeding** Affliction (see **Conditions**) at a Potency equal to the weapon's **Bleed** plus the damage dealt, added to any Bleeding it already has. A weapon that carries a poison or another Affliction delivers it the same way, at the weapon's own figure plus the damage dealt. Either first resolves at the start of the victim's next turn — this Round if it has yet to act, next Round if it has. The Undead never bleed: their Race grants *Undead Traits*, which makes them immune to Bleeding (`../abilities/stateful_abilities.yaml` → `undead_traits`).
 
 ### Worked example — a hit, start to finish
 
@@ -408,7 +409,7 @@ Play is always in one of five **Phases**: Combat, Looting, Traveling, Social, or
 | `combat_pool_spent` | integer | Combat Pool dice spent so far in this turn. At *Start Combat* it is set to the full pool size so every Combatant begins with an **empty** pool; the pool refills (reset to 0, then raised by the Shock consumed) when the Combatant's turn is started (*Start Turn*), **not** at end of turn and not when the turn comes round. Remaining is derived as `Get Combat Pool − combat_pool_spent`. |
 | `turn_started` | boolean | False from the moment the turn passes to the Combatant until the Game Master starts it (*Start Turn*). A Combatant stored without it counts as started. |
 | `upkeep_done` | boolean | True when the turn upkeep has run already for a turn that waits to be started. *Start Turn* then does not run it again. |
-| `turn_saves` | map | The Affliction Saves rolled, and the players' Rolls the Game Master approved, for a turn that waits to be started (*Saves at the start of a turn*), by Affliction name: `approved`, `fudge`, `circumstance`, `dois`, `amount`, `potency`. Emptied when the turn starts and when it passes to someone else. |
+| `turn_saves` | map | The Affliction Saves rolled, and the players' Rolls the Game Master approved, for a turn that waits to be started (*Saves at the start of a turn*), by Affliction name: `approved`, `fudge`, `circumstance`, `dois`, `amount`, `potency`. Emptied when the turn starts and when it passes to someone else — not while a turn given back goes on (*Back A Turn*). |
 | `started_tick` / `upkeep_tick` / `ended_tick` | integer or null | The Time Tick (counted from the start of Combat, `elapsed_time_ticks`) in which the Combatant's turn was last started, its turn upkeep last ran, and its turn was last ended. What the start and the end of a turn do happens once a Time Tick (*Start Turn* → Once a turn). Cleared at *Start Combat*. |
 | `main_actions_remaining` | integer | Main Actions the Combatant has left this turn. `-1` before the Combatant's first turn; set to `MAIN_ACTIONS_PER_TURN` (2) when the turn begins, or to fewer while a Condition limits them (*Conditions on a turn*); decremented by a committed Attack / Move / Cast / Item, and by a Special whose activation is a Main Action (Bardic Inspiration); set to 0 by *Maintain Long Cast*. The cap is **not** enforced (it may go negative) — it is tracked so the DM can see how many a Combatant has used. *Maintain Long Cast* alone asks for them. |
 | `weapon_attacks_only` | boolean | Full round attack: `true` when the Combatant's turn begins with all its Main Actions (a Condition that limits them leaves no full round attack — *Conditions on a turn*); set `false` by any committed Main Action other than a weapon attack — a Move (except by a Creature with Pounce), a Main-action Cast, an Item, a Main-action Special, a spell's strike (Spiritual Weapon), End Rage. Bonus, Reaction and Free actions leave it, a spell's free attack among them. While `true`, weapon attacks may continue past the two Main Actions, limited only by the Combat Pool. Abilities marked `requires_weapon_attacks_only` (Reckless Attacks) add their Combat Pool dice only while it is `true`; once those extra dice are spent, only weapon attacks are left that turn. |
@@ -477,6 +478,8 @@ One entry per Long Cast a Combatant is currently performing (*Long Cast*, under 
 | `combat_anchor` | Chronicle Timestamp or null | The Timestamp captured at *Start Combat*. `null` when no Combat is active. |
 | `elapsed_time_ticks` | integer | Cumulative Time Ticks completed since *Start Combat*. Used for the Stale Combat check. Reset to 0 at *Start Combat*. |
 | `acting_combatant_id` | integer or null | Combat ID of the Combatant whose turn it currently is. `null` when no Combat is active. Storing the Combat ID rather than a list index keeps the pointer stable across mid-Time Tick list reorderings (add/remove Combatant). |
+| `ended_turns` | list of Combat ID | The Combatants whose turns have ended, oldest first: the last {{Turns Kept}} (*Back A Turn*). Emptied at *Start Combat* and *End Combat*. |
+| `turn_returns` | list of `{ id, started }` | Who waits while a turn given back goes on (*Back A Turn*), the last to wait at the end: the Combat ID that was acting, null when nobody was, and whether its turn was started. Emptied at *Start Combat* and *End Combat*. |
 | `combatants` | list of Combatant | |
 | `granted_actions` | list of Granted Action | |
 | `dm_luck_points` | integer | Cleared only at *End Combat*. |
@@ -496,7 +499,7 @@ Behavior:
 2. Allocate Combat IDs and create one Combatant per input. Each Combatant starts with empty `initiative_string`.
 3. Compute Time Ticks Per Round = `max(Turns Per Round[tier])` across the Combatants (read each Tier through `creature_lookup`).
 4. Compute each Combatant's Time Tick Schedule.
-5. Reset `time_tick` to 1; `elapsed_time_ticks` to 0; `acting_combatant_id` to null; `dm_luck_points` to 0; per-Combatant `luck_points` to 0, `concentration` to empty. `casting` is left as it is: a Long Cast goes on into the fight. Each Combatant's Combat Pool starts **empty** (`combat_pool_spent` is set to the full pool size); the pool refills when the Combatant's turn is started (*Start Turn*).
+5. Reset `time_tick` to 1; `elapsed_time_ticks` to 0; `acting_combatant_id` to null; `ended_turns` and `turn_returns` to empty; `dm_luck_points` to 0; per-Combatant `luck_points` to 0, `concentration` to empty. `casting` is left as it is: a Long Cast goes on into the fight. Each Combatant's Combat Pool starts **empty** (`combat_pool_spent` is set to the full pool size); the pool refills when the Combatant's turn is started (*Start Turn*).
 6. Persist.
 
 #### Player Characters always belong in active Combat
@@ -516,7 +519,7 @@ Returns: the resulting Combat State.
 Inputs: none.
 
 Behavior:
-1. Clear the Combat-mode fields — `time_ticks_per_round`, `time_tick`, `combat_anchor`, `elapsed_time_ticks`, `acting_combatant_id`, `granted_actions`, `dm_luck_points` — and reset each Combatant's `initiative_string` (Initiative is per-fight).
+1. Clear the Combat-mode fields — `time_ticks_per_round`, `time_tick`, `combat_anchor`, `elapsed_time_ticks`, `acting_combatant_id`, `ended_turns`, `turn_returns`, `granted_actions`, `dm_luck_points` — and reset each Combatant's `initiative_string` (Initiative is per-fight).
 2. **Leave the Combatant roster in place.** The defeated enemies remain as Combatants so the consuming project can loot and clear them afterward (Crimson Steel does this through the *Looting* Phase and the post-combat creatures stub — see `equipment_post_combat_creatures_stub.md`). Combat itself neither removes nor loots Creatures.
 3. Persist.
 
@@ -542,7 +545,7 @@ A Combatant added while Combat is active is **joining**: it has no turn (it is l
 
 Inputs: Combat ID.
 
-Behavior: Drop the Combatant from the list. Recompute Time Ticks Per Round; if it dropped, recompute every remaining Combatant's Time Tick Schedule and clamp `time_tick` to the new range if needed. Clear any Granted Actions that referenced the removed Combatant as actor or eligible target. Notify each of the removed Combatant's Concentration sources that the spell has ended; notify each of their Casting sources via *Cancel Long Cast* with `reason: caller`. If `acting_combatant_id` matched the removed Combatant, set it to null (the caller is expected to call *Advance Turn* to find the next one). Persist.
+Behavior: Drop the Combatant from the list. Recompute Time Ticks Per Round; if it dropped, recompute every remaining Combatant's Time Tick Schedule and clamp `time_tick` to the new range if needed. Clear any Granted Actions that referenced the removed Combatant as actor or eligible target. Notify each of the removed Combatant's Concentration sources that the spell has ended; notify each of their Casting sources via *Cancel Long Cast* with `reason: caller`. If `acting_combatant_id` matched the removed Combatant, set it to null (the caller is expected to call *Advance Turn* to find the next one). Take the Combatant off `ended_turns` (*Back A Turn*). Persist.
 
 *Remove Combatant* only removes the Combatant from this Combat — the underlying Creature record is untouched. Deleting the Creature itself (e.g., when cleaning up a spawned enemy after looting) is Creatures' *Delete Creature*; the consuming loot stub composes the two in sequence.
 
@@ -591,7 +594,7 @@ While any held-back roll is not shown, Initiative is **pending** and there is no
 
 #### Rolling Initiative
 
-At Start Combat the consuming project seeds Initiative, then asks each player who plays a Player Character on a tablet to roll (a **Roll Initiative** card). Their own roll is shown on their tablet only. Once every one of them has rolled, the rest are shown at once, unseen, and the first Acting Combatant's turn waits for *Start Turn*. The Game Master may show all the rest at any time (**Roll All**). With no tablet player, everything is shown at Start Combat.
+At Start Combat the consuming project seeds Initiative, then asks each player who plays a Player Character on a tablet to roll (a **Roll Initiative** card). Their own roll is shown on their tablet only. Once every one of them has rolled, the rest are shown at once. The Game Master may show all the rest at any time (**Roll All**). With no tablet player, everything is shown at Start Combat. Every roll then stays on every screen until the Game Master starts the fight (**Start Combat**): only then is there a first Acting Combatant, whose turn waits for *Start Turn*.
 
 #### Fudged Initiative
 
@@ -602,7 +605,7 @@ The Game Master may pick a place in the turn order for any Combatant before Comb
 Inputs: none.
 
 Behavior:
-1. If the outgoing Combatant's turn was never started, *Start Turn* runs for it first: a turn ended before it was started still happens to its Creature. Then apply Per-Turn Cleanup to the Combatant identified by `acting_combatant_id` (the Combatant whose turn just ended) — unless its turn was ended already in this Time Tick (`ended_tick`): a turn the Game Master stepped back to is not ended twice.
+1. If the outgoing Combatant's turn was never started, *Start Turn* runs for it first: a turn ended before it was started still happens to its Creature. Then apply Per-Turn Cleanup to the Combatant identified by `acting_combatant_id` (the Combatant whose turn just ended) — unless its turn was ended already in this Time Tick (`ended_tick`): a turn the Game Master stepped back to is not ended twice. Nor is a turn that was given back (*Back A Turn* → Ending a turn given back), which also takes the place of steps 2–5. Either way the outgoing Combatant is added to `ended_turns`.
 2. Compute the Acting Combatants for the current Time Tick — every Combatant whose `time_tick_schedule` contains the current Time Tick (a joining Combatant excepted: *Add Combatant*), sorted by `initiative_string` ASCII-descending then by Combat ID. Combatants who have not rolled Initiative (empty `initiative_string`) sort **last**, so the turn order matches the Combat Tracker's display order — the bottom row is the last to act, and ending its turn rolls the Round over.
 3. Find the outgoing Acting Combatant's position in that list and pick the next entry as the new `acting_combatant_id`. If the move falls off the end of the list, call *Advance Time Tick* and pick the first Acting Combatant of the new Time Tick.
 4. **Pass over the Dead.** Before settling on a new `acting_combatant_id`, query *Creature Dead?*. If it returns true, *Apply Per-Turn Setup* runs for that Combatant — what lasts until the start of its next turn (its Luck Points) ends there — and steps 2–3 repeat to find the next one. Every other Combatant keeps its turn, one that cannot act included (Dying, paralyzed, unconscious): the turn stops on it and waits to be started or automated (*Automate Turn*), so its Saves are rolled and its upkeep runs in front of the Game Master.
@@ -640,7 +643,7 @@ While a turn waits to be started, the Game Master is shown each Affliction Save 
 - **A player rolls their own.** A Player Character's Saves go to that player's phone. They are rolled like any other check: the Game Master approves each Roll first, with a fudge and the Roll's Circumstance if they want either, and the dice are thrown for every player to see. The player may instead have all of them rolled without dice, for nobody to watch; so may the Game Master, for them.
 - **A rolled Save lands when the turn starts.** Rolling works out what the Save does — the Magnitude of the Affliction's effect (its damage) and the Potency the Affliction is left at — and keeps it on the Combatant (`turn_saves`). The Game Master may change either number until the turn starts. *Start Turn* then applies each Save with the numbers as they stand, through Conditions' *Resolve Affliction*: an effect of 0 does nothing, a Potency of 0 ends the Affliction. A Save nobody rolled is rolled then.
 - **Once every Save is rolled the turn can be started.** Until then the Game Master is offered to roll them, or to automate the turn (*Automate Turn*), which needs nothing more from anyone.
-- A roll is forgotten when the turn passes to another Combatant before it was started.
+- A roll is forgotten when the turn passes to another Combatant before it was started. A turn given back meanwhile (*Back A Turn*) is not that: the rolls are kept.
 
 **Old states.** A Combat saved before this rule has no `turn_started`: its turns count as started.
 
@@ -652,11 +655,33 @@ For a Combatant that does nothing with its turn — one that is incapacitated, m
 
 **Ending a turn.** A turn is ended only once it has been started: until then the Game Master is offered *Start Turn* and *Automate Turn*, and no way to end the turn.
 
+### Back A Turn
+
+Inputs: none.
+
+For an *Advance Turn* made by mistake. The Game Master gives the turn back to the Combatant whose turn ended last, so it can go on acting. Nothing any Creature has done is undone.
+
+**Whose turn.** `ended_turns` lists the Combatants whose turns have ended, oldest first: each *Advance Turn* adds the outgoing Combatant, and only the last {{Turns Kept}} are held. *Back A Turn* gives the turn to the last one listed and takes it off the list, so doing it again goes back one turn more. With the list empty there is no turn to give back.
+
+**Nothing has happened since.** Each turn that ends is kept twice: a copy taken before anything that ending it does, and one taken once all of it is done. A copy holds the whole Combat State; every Creature's Conditions State, and the Zone Effects; each Map's Tokens and Zones; Chronicle's current Timestamp. While all of these are exactly what the last ended turn left, *Back A Turn* takes that *Advance Turn* back whole: the copy from before it is put back, as if the turn had never been ended — what its Per-Turn Cleanup ended is held again, a Time Tick or Round that passed with it has not passed, and nothing is added to `turn_returns`. The last {{Turns Kept}} pairs of copies are held, in memory only: after a restart of the server the turn is given back as below.
+
+**Something has happened since.** Nothing is put back. There is then no turn to give back to a Combatant that is dead (*Creature Dead?*), nor to one whose next turn is under way already — it is the Acting Combatant with its turn started, or it waits in `turn_returns` with its turn started — since it is acting as it is. Otherwise:
+1. Take the Combatant off `ended_turns`.
+2. Add the Acting Combatant to the end of `turn_returns`, with whether its turn was started (null when nobody was acting).
+3. `acting_combatant_id` = the Combatant given the turn; its `turn_started` = true. Its Combat Pool, its Main Actions and everything else stand as they are: nothing is refilled, and no *Start Turn* is asked.
+4. Persist.
+
+What that turn's *Advance Turn* ended stays ended — a Concentration that was not channeled, a cast that was not kept up — and a Time Tick or Round that passed with it has passed.
+
+**Ending a turn given back.** While `turn_returns` is not empty the Acting Combatant's turn is one given back, and *Advance Turn* does not end it a second time: no Per-Turn Cleanup runs, so nothing ends or counts down again, and no Time Tick passes. A Rend held since then lands (*Rend*), and `channeled_this_turn` and `committed_this_turn` are cleared. The Combatant goes on `ended_turns` again. The turn then returns to the last entry of `turn_returns`, taken off it, with its turn as it was left: under way if it had been started; waiting for *Start Turn* if not, the Saves already rolled for it kept (`turn_saves`). One that has left the Combat is skipped. One that has died is passed over for the entry before it, and *Apply Per-Turn Setup* runs for it as in *Advance Turn* step 4 when its turn had not been started. When no entry is left, steps 2–5 of *Advance Turn* find the next Combatant, counting from the last one passed over — or, when none was, from the Combatant whose turn just ended.
+
+**Forgotten.** *Start Combat* and *End Combat* empty `ended_turns` and `turn_returns`. The Game Master naming another Acting Combatant by hand (*Start Turn* → Once a turn) empties `turn_returns`: the turn order carries on from the Combatant named. *Remove Combatant* takes the Combatant off `ended_turns`.
+
 ### Turns Before
 
 Input: Combat ID.
 
-Returns: the Combat IDs whose turns come before that Combatant's next one, in order, starting with the Acting Combatant. These are the turns *Advance Turn* would step through: the rest of the current Time Tick's Acting Combatants, then each following Time Tick's, on into the next Round. The Dead are left out, as *Advance Turn* passes over them. A Combatant with more than one turn in that stretch appears once per turn. Empty on the Combatant's own turn. Null when there is no Acting Combatant, or the Combatant has no turn scheduled.
+Returns: the Combat IDs whose turns come before that Combatant's next one, in order, starting with the Acting Combatant. These are the turns *Advance Turn* would step through: the rest of the current Time Tick's Acting Combatants, then each following Time Tick's, on into the next Round. While a turn given back goes on (*Back A Turn*), the Combatants waiting in `turn_returns` come right after the Acting Combatant, the last to wait first, and the order carries on from the last of them. The Dead are left out, as *Advance Turn* passes over them. A Combatant with more than one turn in that stretch appears once per turn. Empty on the Combatant's own turn. Null when there is no Acting Combatant, or the Combatant has no turn scheduled.
 
 A read: nothing changes.
 
@@ -697,6 +722,14 @@ Behavior: Set the Combatant's `combat_pool_spent` to 0 — refilling the pool. I
 Inputs: a Combat ID, the dice that are left.
 
 Behavior: The Game Master sets what is left of a Combat Pool by hand. The value is held between 0 and *Get Combat Pool*; `combat_pool_spent` becomes the pool less that value. Persist.
+
+### Set Main Actions Remaining
+
+Inputs: a Combat ID, the Main Actions that are left.
+
+Behavior: The Game Master sets by hand the Main Actions a Combatant has left in the turn under way: `main_actions_remaining` becomes that value, never below 0. It may be more than a turn gives. The full round attack (`weapon_attacks_only`) is left as it stands. Persist.
+
+Offered only for the Acting Combatant once its turn has been started: nobody else has Main Actions to set, and *Start Turn* sets them afresh.
 
 ### Draw
 
@@ -1051,11 +1084,11 @@ What a Critical adds is the Spell's to say and the Game Master's to apply: who f
 
 **A Roll Table Reaction answers an attack from the table.** A Reaction Ability that fires on a provided table (talents.yaml `roll_table:`, e.g. Kesser's Gambit → the Kesser Reversal Table) is offered, during an attack, to a Combatant **other than the attacker** — in the same place as the Spiritual Shield's ally block. The channeler spends Combat Pool dice (rolled for **Channel Successes** in its Evocation or Invocation skill — Kesser's Ring channels with Evocation, a Cleric's Channel Divinity with Invocation) plus the Ability's Mana; a die is rolled on the table (`Encounter::State#use_roll_table_payload`) and the matched entry reported for the DM. Combat does **not** apply the entry — the DM adjudicates it. See `../ui/encounter_roll_table_stub.md`.
 
-**Spiritual Weapon strikes with the caster's own dice.** An `auto`-channel Spell (Spiritual Weapon) costs 4 dice to cast (a Main Action) and does nothing on its own. While it lasts, the caster may spend a Main Action to strike: the attack builder offers a virtual **+N one-handed force weapon** (N = the Spell's Tier) whose dice run from 4 (Main Action Minimum) up to the **casting skill's Dice Cap**, paid from the caster's Combat Pool like any attack. The strike rolls the casting skill (never Martial) with its Competency and a Guidance Bonus of N; its base damage is the One Handed weapon formula on the **casting stat** instead of Strength, + N, + the casting-skill Competency. Standard and higher add free attacks each round (spells.yaml). The strike is a **melee** attack whatever is sent with it: its target may Parry it, as well as Dodge or Block it (*Defensive Actions*). It is a timed channel that also needs **Concentration**: a failed damage-break Save ends it, as does its `duration` running out.
+**Spiritual Weapon strikes with the caster's own dice.** An `auto`-channel Spell (Spiritual Weapon) costs 4 dice to cast (a Main Action) and does nothing on its own. While it lasts, the caster may spend a Main Action to strike: the attack builder offers a virtual **+N one-handed force weapon** (N = the Spell's Tier) whose dice run from 4 (Main Action Minimum) up to the **casting skill's Dice Cap**, paid from the caster's Combat Pool like any attack. The strike rolls the casting skill (never Martial) with its Competency and a Guidance Bonus of N; its base damage is the default Spell damage: the casting stat's **Quarter Mod** at Tiers 0 and 1, its **Half Mod** from Tier 2 (the version's `damage_mod: half`), + N, + the casting-skill Competency. Standard and higher add free attacks each round (spells.yaml). The strike is a **melee** attack whatever is sent with it: its target may Parry it, as well as Dodge or Block it (*Defensive Actions*). It is a timed channel that also needs **Concentration**: a failed damage-break Save ends it, as does its `duration` running out.
 
 **A ranged weapon draws before it attacks.** `enrich_attack_payload!` adds the Draw Cost to the attacker's Speed when the weapon's piece is not in hand, and the commit uses the piece up (`Encounter::State#use_draw`). See *Draw*.
 
-**Free attacks and blocks are used first.** A Spell version with `free_attacks` / `free_blocks` (Standard Spiritual Weapon and up, Standard Spiritual Shield and up) gives that many: free attacks per its caster's turn (reset when the caster's next turn begins), free blocks per round (reset when the round changes), counted on the Spell's concentration entry or defend-action. When its caster strikes or blocks with it and one is left, the builder uses it: its dice (light = Main Action Minimum, heavy = the Dice Cap) cost no Combat Pool, dice added on top do, and a free attack takes no Main Action — it is a Free action, so a full round attack carries on after it. Past its free ones the conjured weapon or shield acts only on its caster's own Combat Pool dice — **Direct Control** (`encounter_glossary.md`). The count shows on the Spell's button and its Conditions badge (`Standard Spiritual Weapon (conc · 1 free)`). A conjured weapon's strike is activated like any channeled Spell: it is listed with the caster's Spells as *Standard Spiritual Weapon (channel)* — in the Cast builder, and in the Spell group on the tablets — a Free action while a free attack is left, a Main Action after (author, 2026-12-17).
+**Free attacks and blocks are used first.** A Spell version with `free_attacks` / `free_blocks` (Standard Spiritual Weapon and up, Standard Spiritual Shield and up) gives that many: free attacks per its caster's turn (reset when the caster's next turn begins), free blocks per round (reset when the round changes), counted on the Spell's concentration entry or defend-action. When its caster strikes or blocks with it and one is left, the builder uses it: its dice (light = Main Action Minimum, heavy = the Dice Cap) cost no Combat Pool, dice added on top do, and a free attack takes no Main Action — it is a Free action, so a full round attack carries on after it. Past its free ones the conjured weapon or shield acts only on its caster's own Combat Pool dice — **Direct Control** (`encounter_glossary.md`). The count shows on the Spell's button and its Conditions badge (`Standard Spiritual Weapon (conc · 1 free)`). A conjured weapon's strike is activated like any channeled Spell: it is listed with the caster's Spells as *Standard Spiritual Weapon (channel)* — in the Cast builder, and as a button of its own on the tablets (author, 2026-12-18) — a Free action while a free attack is left, a Main Action after (author, 2026-12-17). A free attack asked for on a tablet and not resolved yet counts as used when the next strike is offered.
 
 **Healing Word answers a hit after its damage is rolled.** When an attack's preview lands damage, the result screen offers a Healing Word step: every Combatant on the target's side (the target included) who knows a Healing Word version and can pay its Mana. The DM picks the caster and enters the dice spent and Successes rolled; the commit prevents the version's damage per Success, up to its cap, before Bleed and the Severity split (`Encounter::State#apply_healing_word`). Advanced and Superior turn what the hit did not use into temporary hit points. The caster pays the dice from their Combat Pool and the Mana for the version's Tier.
 
@@ -1066,7 +1099,7 @@ What a Critical adds is the Spell's to say and the Game Master's to apply: who f
 
 **Spell Tier in a Formula.** Wherever a Formula of the Spell's own reads `tier` as it is cast — the amount of a `modifiers:` entry, a `duration` — a Tier 0 Spell's Tier counts as 0.5, as in its Effect Hash (`../abilities/abilities_design.md` → *Effect Hash resolution*). `caster_tier` is the caster's own Tier as it stands, `level` its total level, and `rank` its ranks in the Skill the Spell is cast with.
 
-**Competency applies to both the Roll and the damage.** The Competency Modifier — a Spell's casting-skill Competency, or a weapon attack's martial Competency — rides the attack/casting Roll *and* is added to the damage. For Spells this is the Competency term of the default-damage formula above; for weapon attacks it is folded into the weapon's base damage in `enrich_attack_payload!` (so `resolve_attack_payload`'s `base + net` already includes it). A **Spiritual Weapon** strike is an attack-roll Spell resolved through the Attack path: its base damage is the default Spell damage (`floor(casting stat / 4) + Tier + Competency`) computed in `enrich_attack_payload!`, with the net Successes added downstream — Competency and Guidance ride its strike Roll as well. The target usually either rolls a **Save for half** (the Cast path's `on_success: halved`) or takes a Defensive Action — **Dodge / Block**:
+**Competency applies to both the Roll and the damage.** The Competency Modifier — a Spell's casting-skill Competency, or a weapon attack's martial Competency — rides the attack/casting Roll *and* is added to the damage. For Spells this is the Competency term of the default-damage formula above; for weapon attacks it is folded into the weapon's base damage in `enrich_attack_payload!` (so `resolve_attack_payload`'s `base + net` already includes it). A **Spiritual Weapon** strike is an attack-roll Spell resolved through the Attack path: its base damage is the default Spell damage (Quarter Mod at Tiers 0–1, Half Mod from Tier 2, + Tier + Competency) computed in `enrich_attack_payload!`, with the net Successes added downstream — Competency and Guidance ride its strike Roll as well. The target usually either rolls a **Save for half** (the Cast path's `on_success: halved`) or takes a Defensive Action — **Dodge / Block**:
 
 - **Save-based Spells** net the casting check against the target's Save; on a successful Save the `on_success` directive (`halved` / `none`) reduces or negates the Effects.
 - **Attack-roll Spells** (`attack_roll: true`, e.g. Elemental Dart) resolve as a spell attack: `resolve_cast_payload` nets the casting check against the target's Defensive Action (Block / Dodge, eligibility + Combat-Pool cost reused from `Encounter::Attack`) and computes damage from the *net* Successes. The cast still debits Mana / Magic Toxicity and registers any sustain, so a spell attack is one unified action rather than a separate Attack.
@@ -1096,7 +1129,7 @@ Weapon-specific bonuses (e.g. Weapon Training for a particular weapon family) ap
 
 **Eligibility:** Combat refuses ineligible Defensive Action declarations up front — e.g., a Parry declared against a ranged attack is rejected before the Reaction allowance or dice are committed. The defender cannot "spend" a Reaction on an ineligible defense.
 
-**Helpless:** A target that **cannot act** — Conditions' *Creature Can Act?* is false (incapacitated, Paralyzed, or Dying) — or that carries a Condition flagged `helpless` (paralyzed, frozen, pinned, unconscious) is **Helpless** (Conditions' *Helpless?*). It is offered **no Defensive Action at all** (only *No defense*; `attack_builder_blob` builds no Dodge / Block / Parry branches for it), and attacks against it gain the **Helpless** attacker advantage: a single Circumstance Bonus (`Helpless Bonus`, `encounter_config.yaml`, default 3) that is **more severe than, and supersedes,** Flatfooted (+1) and Unaware (+2) — only the one Helpless advantage applies, not also the lesser two. Combat computes Helpless from `creature_helpless?`, and `Encounter::Attack.attacker_bonuses(helpless: true)` returns that single advantage. An attack-roll Spell gains the Helpless advantage too; Flatfooted and Unaware stay with weapon attacks. Helpless is the most an attacker gains from its target's state (author, 2026-12-10): no Condition carries a larger Bonus of its own, and one that leaves its Creature as exposed as that is flagged `helpless` instead.
+**Helpless:** A target that **cannot act** — Conditions' *Creature Can Act?* is false (incapacitated, Paralyzed, or Dying) — or that carries a Condition flagged `helpless` (paralyzed, frozen, pinned, unconscious) is **Helpless** (Conditions' *Helpless?*). It is offered **no Defensive Action at all** (only *No defense*; `attack_builder_blob` builds no Dodge / Block / Parry branches for it), and attacks against it gain the **Helpless** attacker advantage: a single Circumstance Bonus (`Helpless Bonus`, `encounter_config.yaml`, default 3) that is **more severe than, and supersedes,** Flatfooted (+1) and Unaware (+2) — only the one Helpless advantage applies, not also the lesser two. Combat computes Helpless from `creature_helpless?`, and `Encounter::Attack.attacker_bonuses(helpless: true)` returns that single advantage. An attack-roll Spell gains the Helpless advantage too, and the Flatfooted one when its target declares no defense (author, 2026-12-18); Unaware stays with weapon attacks. Helpless is the most an attacker gains from its target's state (author, 2026-12-10): no Condition carries a larger Bonus of its own, and one that leaves its Creature as exposed as that is flagged `helpless` instead.
 
 **Attacks against a Condition** (author, 2026-12-10). A Condition on the target may carry a Bonus or a Penalty for attack rolls made against it (`conditions_effect_names.yaml`: a `modifier` scoped `attacks_against`, `melee_attacks_against` or `ranged_attacks_against`). The attack builder reads them from Conditions' *Modifiers Against* for each target and adds them to the attacker's Bonus/Penalty list, named after their Condition, whatever defense the target declares. A weapon attack is melee or ranged as its weapon is; a Spiritual Weapon strike is melee; an attack-roll Spell is melee when its range is Touch and ranged otherwise. They are all Circumstance, as Flatfooted, Unaware and Helpless are, so per-Type stacking lets only the highest Bonus and the lowest Penalty count.
 
@@ -1176,7 +1209,7 @@ Two stages.
 
 **Stage 1 — Budget**:
 ```
-budget = floor(((martial_proficiency_ranks * 2) + combat_pool_attribute)
+budget = floor(((martial_proficiency_ranks * {{Combat Pool Martial Multiplier}}) + combat_pool_attribute)
                / Turns Per Round[tier])
 ```
 

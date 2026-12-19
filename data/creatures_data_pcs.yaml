@@ -1,0 +1,154 @@
+---
+characters:
+- id: 1
+  name: Stumpy
+  race: hill_dwarf
+  attributes:
+    str: 10
+    dex: 12
+    con: 11
+    int: 12
+    wis: 12
+    cha: 9
+  advancement:
+    classes:
+      cleric:
+        level: 4
+        skills:
+        - invocation
+        - sense_motive
+        - arcana
+        - survival
+        - intimidate
+        - perception
+        choices:
+          deity: Karthak
+          domains:
+          - War
+          - Healing
+          spellcasting:
+          - Ward
+          - Magic Vestments
+          - Command
+          - Healing Word
+          - Spiritual Shield
+          - Spiritual Weapon
+          - Silence
+          - Heal
+    tier_attribute_advancement:
+    - wis
+    - con
+  feats:
+  - feat: Armor Training
+    grant: bonus_racial_feat_dwarf
+  player: Jarett
+  metadata:
+    creature_token: "/images/characters/Stumpy.png"
+    spot_check:
+    - skills
+- id: 2
+  name: Olga
+  race: human
+  attributes:
+    str: 14
+    dex: 14
+    con: 12
+    int: 8
+    wis: 10
+    cha: 7
+  advancement:
+    classes:
+      barbarian:
+        level: 4
+        skills:
+        - athletics
+        - survival
+        - sense_motive
+        - stealth
+    tier_attribute_advancement:
+    - str
+    - con
+  player: Candace
+  metadata:
+    creature_token: "/images/characters/Olga.png"
+- id: 3
+  name: Lysander
+  race: high_elf
+  attributes:
+    str: 7
+    dex: 13
+    con: 11
+    int: 9
+    wis: 13
+    cha: 11
+  advancement:
+    classes:
+      arcane_trickster:
+        level: 4
+        skills:
+        - arcana
+        - stealth
+        - larceny
+        - deception
+        - persuasion
+        - perception
+        - game_chess
+        - acrobatics
+        choices:
+          spellcasting:
+          - fire_dart
+          - message
+          - silent_portal
+          - create_illusionary_sound
+          - mage_hand
+          - hideous_laughter
+          - illusion_of_calm
+          - auditory_hallucination
+    tier_attribute_advancement:
+    - dex
+    - cha
+  player: Zack
+  metadata:
+    creature_token: "/images/characters/Lysander.png"
+    spot_check:
+    - spells
+- id: 4
+  name: Cottonballs
+  race: satyr
+  attributes:
+    str: 9
+    dex: 12
+    con: 12
+    int: 10
+    wis: 11
+    cha: 12
+  advancement:
+    classes:
+      bard:
+        level: 4
+        skills:
+        - perform_sing
+        - perform_percussion
+        - handle_animal
+        - persuasion
+        - perception
+        - evocation
+        - survival
+        choices:
+          versatile_performance:
+          - sing
+          spellcasting:
+          - Detect Stationary Magic
+          - Grease
+          - Heal Lesser Wounds
+          - Lesser Rending Chord
+          - Lesser Restoration
+          - Minor Recharge
+    tier_attribute_advancement:
+    - dex
+    - cha
+  player: Dave
+  metadata:
+    creature_token: "/images/characters/Cottonballs.png"
+    spot_check:
+    - skills

@@ -41,6 +41,20 @@ class ServerBuilder
   def summary(key) = @summaries[key.to_s]
   def choice_values = @choices.transform_values { |c| c['value'] }
 
+  # A defense with nothing to pick: why ("flatfooted", "no dice") and the
+  # No defense option to answer it with; nil when there is a defense to pick.
+  def cannot_defend
+    st = active_step
+    return nil unless st && st['key'] == 'defense'
+    opts = interactive(st)
+    none = opts.find { |o| o['group'].to_s == 'none' } or return nil
+    real = opts.reject { |o| o['group'].to_s == 'none' }
+    why = if real.empty? then 'flatfooted'
+          elsif real.all? { |o| o['disabled'] } then 'no dice'
+          end
+    why && { why: why, value: none["value"] }
+  end
+
   # Answer the step +key+ with +value+. False when it is not the step being
   # asked, or not one of its options.
   def pick(key, value)
@@ -317,6 +331,9 @@ class ServerBuilder
       net = agg.key?(r['id'].to_s) ? agg[r['id'].to_s]['pos'] - agg[r['id'].to_s]['neg'] : 0
       r['positive_reroll'] = [net, 0].max
       r['negative_reroll'] = [-net, 0].max
+      # Kept apart for Fortune's Favor, whose Luck does not stack with these (ActionFlow#sync_roll).
+      r['luck_pos'] = agg.key?(r['id'].to_s) ? agg[r['id'].to_s]['pos'] : 0
+      r['luck_neg'] = agg.key?(r['id'].to_s) ? agg[r['id'].to_s]['neg'] : 0
     end
   end
 
@@ -345,6 +362,7 @@ class ServerBuilder
     each.call('set_speed') { |r, p| r['speed'] = p['speed'] }
     each.call('set_bpl') { |r, p| r['bonus_penalty_list'] = p['bonus_penalty_list'] || [] }
     each.call('set_no_propagate') { |r, p| r['no_propagate'] = p['types'] || [] }
+    each.call('set_primary') { |r, p| r['primary'] = !!p['primary'] }
     each.call('set_condition_reroll') do |r, p|
       p['clear'] ? r.delete('condition_reroll') : r['condition_reroll'] = { 'scope' => p['scope'], 'label' => p['label'] }
     end
@@ -375,8 +393,17 @@ class ServerBuilder
       tn = DiceResolution.compute_target_number(lists[r['id'].to_s])
       r['tn'] = tn[:tn]
       # A weapon's extra dice share the TN, not the Starting Value: it counts once per Check.
-      r['starting_value'] = r['extra_dice'] ? 0 : tn[:starting_value]
+      r['starting_value'] = r['extra_dice'] || !primary?(r, supporting, opposing) ? 0 : tn[:starting_value]
     end
+  end
+
+  # check_resolution_design.md → Primary rollers; mirrors CheckResolution.isPrimary
+  # (public/js/check.js). A Roll's own flag wins; in a Spread Check each Opposer
+  # is a separate saver; otherwise only the Initiating Roll keeps its Starting Value.
+  def primary?(r, supporting, opposing)
+    return r['primary'] if [true, false].include?(r['primary'])
+    return opposing.include?(r) if @spread
+    supporting.first.equal?(r)
   end
 
   # { roll id => its list after propagation }. The initiating Roll takes from
@@ -449,6 +476,7 @@ class ServerBuilder
         'roll_name' => strip(r['roll_name']).delete('()').strip,
         'dice_count' => r['dice_count'], 'tn' => r['tn'], 'starting_value' => r['starting_value'].to_i, 'speed' => r['speed'],
         'positive_reroll' => r['positive_reroll'].to_i, 'negative_reroll' => r['negative_reroll'].to_i,
+        'luck_pos' => r['luck_pos'].to_i, 'luck_neg' => r['luck_neg'].to_i,
         'condition_reroll' => cond['scope'], 'condition_reroll_label' => cond['label'],
         'bonus_penalty_list' => r['bonus_penalty_list'] || [], 'circumstance' => r['circumstance'].to_i,
         'failure_modifier' => nil }

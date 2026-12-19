@@ -22,6 +22,7 @@ object Ui {
     const val TEXT_FAINT = 0xFF6B7280.toInt()
     const val GOLD = 0xFFD4A84A.toInt()
     const val AMBER = 0xFFF59E0B.toInt()
+    const val RED = 0xFFEF4444.toInt()
 
     /** Combat Pool dice the selected action would spend. */
     const val POOL_SELECTED = 0xFFFACC15.toInt()
@@ -138,12 +139,20 @@ object Ui {
         val gap = dp(ctx, gapDp)
         for (chunk in cells.chunked(across)) {
             val row = horizontal(ctx).apply { gravity = Gravity.TOP }
-            for (i in 0 until across) {
+            if (equalHeight) {
+                // A LinearLayout sizes a row of MATCH_PARENT cells only when every child is one: a
+                // blank filler collapses a short row to nothing (Olga's lone Rage tile), and a
+                // MATCH_PARENT filler stretches it down the screen. So no fillers: weightSum keeps
+                // each cell a full row's width, the end padding stands for the missing gaps.
+                row.weightSum = across.toFloat()
+                if (chunk.size < across) row.setPaddingRelative(0, 0, (across - 1 - chunk.size) * gap, 0)
+                for ((i, cell) in chunk.withIndex()) row.addView(cell, LinearLayout.LayoutParams(0,
+                    ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { marginEnd = if (i < across - 1) gap else 0 })
+            } else for (i in 0 until across) {
                 val end = if (i < across - 1) gap else 0
                 val cell = chunk.getOrNull(i)
                 if (cell == null) filler(ctx, end).let { (v, lp) -> row.addView(v, lp) }
-                else row.addView(cell, LinearLayout.LayoutParams(0,
-                    if (equalHeight) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = end })
+                else row.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = end })
             }
             grid.addView(row, matchWidth(gap))
         }
@@ -215,16 +224,26 @@ object Ui {
      * small and grey (so screenshots show which build they came from), and a
      * gear button that opens Settings when [onSettings] is given.
      */
-    fun topBar(ctx: Context, title: String, onSettings: (() -> Unit)?): Pair<LinearLayout, TextView> {
+    /**
+     * Every screen's title bar: the title on the left; then, right-aligned,
+     * Phase (DM tablet only), History, the build number and Settings.
+     */
+    fun topBar(ctx: Context, title: String, onSettings: (() -> Unit)?,
+               onHistory: (() -> Unit)? = null, onPhase: (() -> Unit)? = null): Pair<LinearLayout, TextView> {
         val bar = horizontal(ctx).apply {
             setBackgroundColor(CRIMSON_DARK)
             setPadding(dp(ctx, 16), dp(ctx, 10), dp(ctx, 4), dp(ctx, 10))
+            gravity = Gravity.CENTER_VERTICAL
         }
         val titleView = text(ctx, title, 24f, TEXT, bold = true).apply {
             maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.END
         }
         bar.addView(titleView, weighted())
+        for ((label, onTap) in listOfNotNull(onPhase?.let { "Phase" to it }, onHistory?.let { "History" to it })) {
+            bar.addView(pill(ctx, label, onTap), LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(ctx, 8) })
+        }
         bar.addView(text(ctx, versionName, 11f, 0xFF9E9E9E.toInt()).apply {
             setPadding(dp(ctx, 8), 0, dp(ctx, 4), 0)
         })

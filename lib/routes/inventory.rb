@@ -64,7 +64,7 @@ helpers do
   # and whether the result is equipped. Option lists referenced by name
   # are resolved. Returns { id:, rows: [...] }, or nil for an unknown id.
   def equipment_loadout_summary(table_id)
-    lt    = (Equipment::LootTables.load rescue nil) or return { id: table_id, rows: [] }
+    lt    = (Equipment::LootTables.shared rescue nil) or return { id: table_id, rows: [] }
     table = lt.table(table_id) or return { id: table_id, rows: [] }
     rows = Array(table['rolls']).map do |row|
       opts = row['options']

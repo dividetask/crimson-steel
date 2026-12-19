@@ -19,7 +19,7 @@ import com.dividetask.crimsonsteel.ui.Ui
 /**
  * Settings, reached from the gear at the top of every screen (as in the
  * Sudoku Trainer): the app version, the player's dice colour, the
- * connection, and the debug log — which can be saved as a file to the
+ * connection, what each tablet plays (on the DM tablet), and the debug log — which can be saved as a file to the
  * phone's Downloads folder.
  */
 class SettingsActivity : Activity() {
@@ -88,6 +88,14 @@ class SettingsActivity : Activity() {
         col.addView(Ui.text(this,
             "Forgets the server used last time and searches the Wi-Fi network again.",
             12f, Ui.TEXT_FAINT), Ui.matchWidth(Ui.dp(this, 2)))
+
+        // --- Devices (the DM tablet only) ---------------------------------------------
+        if (Session.dm) {
+            col.addView(Ui.sectionHeader(this, "Devices"))
+            devicesBox = Ui.vertical(this, 0).also { it.addView(Ui.text(this, "Loading\u2026", 13f, Ui.TEXT_FAINT)) }
+            col.addView(devicesBox, Ui.matchWidth())
+            showDevices()
+        }
 
         // --- Debug log -------------------------------------------------------------
         col.addView(Ui.sectionHeader(this, "Debug log"))
@@ -165,13 +173,53 @@ class SettingsActivity : Activity() {
         )), Ui.matchWidth())
     }
 
+    private var devicesBox: LinearLayout? = null
+
+    /** A button per tablet, saying what it plays (docs/project/device_assignment.md → The DM tablet → Devices). */
+    private fun showDevices() {
+        val box = devicesBox ?: return
+        Session.dmDevices { r ->
+            if (isFinishing) return@dmDevices
+            box.removeAllViews()
+            val list = r.getOrElse {
+                box.addView(Ui.text(this, "Could not load the devices: ${apiError(it)}", 13f, Ui.TEXT_FAINT))
+                return@dmDevices
+            }
+            list.devices.forEach { d ->
+                val label = d.label + " \u00B7 " + d.short + (if (d.mine) " (this tablet)" else "") + (if (d.on) "" else " \u00B7 off")
+                box.addView(button(label) { pickForDevice(d, list.options) }, Ui.matchWidth(Ui.dp(this, 4)))
+            }
+        }
+    }
+
+    private fun pickForDevice(d: com.dividetask.crimsonsteel.data.DmDevice, options: List<com.dividetask.crimsonsteel.data.DeviceChoice>) {
+        val others = options.filter { it.key != d.value }
+        com.dividetask.crimsonsteel.ui.Popup.pick(this, d.label + " \u00B7 " + d.short, others.map { it.label }) { i ->
+            val choice = others[i]
+            // There is one DM tablet: changing this one, or making another the DM, takes the role from this one.
+            val leaves = d.mine || choice.key == "dm"
+            val set: () -> Unit = {
+                Session.dmSetDevice(d.id, choice.key) { r ->
+                    r.onFailure { e -> toast("Not sent: ${apiError(e)}") }
+                    // The main screen asks the server what this tablet is now.
+                    if (r.isSuccess && leaves) finish() else if (!isFinishing) showDevices()
+                }
+            }
+            if (leaves) {
+                com.dividetask.crimsonsteel.ui.Popup.confirm(this, "${d.short}: ${choice.label}?", "This tablet stops being the DM tablet.", choice.label, set)
+            } else set()
+        }
+    }
+
+    private fun apiError(e: Throwable) = (e as? com.dividetask.crimsonsteel.net.ApiException)?.error ?: "Connection problem"
+
     private var updateBox: LinearLayout? = null
 
     /**
      * This app's version next to the server's (the newest build in its
-     * checkout). When the server's is newer, Update downloads it from the
-     * server and hands it to Android's installer; the app never updates by
-     * itself.
+     * checkout). The button downloads the server's build and hands it to
+     * Android's installer, whether or not it differs from this one; the app
+     * never updates by itself.
      */
     /** Bumped on every redraw: an answer for an older one is dropped (it would add a second button). */
     private var updatesShown = 0
@@ -205,7 +253,12 @@ class SettingsActivity : Activity() {
                     box.addView(button("Update to ${rel.version}", primary = true) { startUpdate(rel.version) },
                         Ui.matchWidth(Ui.dp(this, 6)))
                 }
-                else -> serverLine.text = "Server: ${rel.version} \u2014 up to date."
+                else -> {
+                    serverLine.text = "Server: ${rel.version} \u2014 up to date."
+                    // Always on offer, whatever the comparison says (author, 2026-12-18).
+                    box.addView(button("Install ${rel.version} from the server") { startUpdate(rel.version) },
+                        Ui.matchWidth(Ui.dp(this, 6)))
+                }
             }
         }
     }

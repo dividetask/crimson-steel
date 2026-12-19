@@ -329,7 +329,7 @@ RSpec.describe 'Spiritual Weapon Option-2 flow', type: :request do
     expect(strike.call(parry, attack_kind: 'ranged')['damage']).to eq(open['damage'] - 2)
   end
 
-  it 'the strike is a +1 one-handed weapon on the casting stat: floor(stat / 4) - 2 + 1 + Competency + net Successes' do
+  it 'the strike adds Quarter Mod at Tier 1: floor(stat / 4) + 1 + Competency + net Successes' do
     # Route enrichment (weapon_type: spiritual_weapon) computes the base damage
     # from the strike's concentration entry (Tier 1, Invocation).
     allow_any_instance_of(Sinatra::Application).to receive(:roll_inputs_for).and_wrap_original do |orig, acc, key, **kw|
@@ -344,8 +344,8 @@ RSpec.describe 'Spiritual Weapon Option-2 flow', type: :request do
     ), 'CONTENT_TYPE' => 'application/json', 'REMOTE_ADDR' => '127.0.0.1'
     expect(last_response.status).to eq(200)
     res = JSON.parse(last_response.body)
-    # floor(14/4) - 2 = 1, +1 Guidance, + Competency 3, + net Successes 4 = 9.
-    expect(res['damage']).to eq(9)
-    expect(@cond['2'].state.hp_damage.values.sum).to eq(9)
+    # floor(14/4) = 3, + Tier 1, + Competency 3, + net Successes 4 = 11.
+    expect(res['damage']).to eq(11)
+    expect(@cond['2'].state.hp_damage.values.sum).to eq(11)
   end
 end

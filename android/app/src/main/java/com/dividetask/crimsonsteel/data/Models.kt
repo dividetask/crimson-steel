@@ -1,5 +1,6 @@
 package com.dividetask.crimsonsteel.data
 
+import com.dividetask.crimsonsteel.dice.DiceConfig
 import com.dividetask.crimsonsteel.dice.RollSpec
 import org.json.JSONArray
 import org.json.JSONObject
@@ -23,8 +24,31 @@ private fun JSONArray?.stringList(): List<String> =
 
 data class CharacterRef(val id: Int, val name: String)
 
-/** The newest app build on the server: its version ("v0.040") and the commit it was built from. */
-data class AppRelease(val version: String, val commit: String?)
+/** What a tablet that plays nobody may pick (docs/project/device_assignment.md → Picking on the tablet). */
+data class DeviceChoice(val key: String, val label: String,
+                        /** A Character on another tablet that is on: picking it takes it away. */
+                        val taken: Boolean = false)
+
+/** A tablet in the DM tablet's Devices list, and what it plays. */
+data class DmDevice(val id: String, val short: String, val label: String, val value: String, val on: Boolean, val mine: Boolean)
+
+data class DmDevices(val devices: List<DmDevice>, val options: List<DeviceChoice>) {
+    companion object {
+        fun from(j: JSONObject) = DmDevices(
+            j.optJSONArray("devices").mapObjects {
+                DmDevice(it.optString("id"), it.optString("short"), it.optString("label"), it.optString("value"),
+                    it.optBoolean("on", false), it.optBoolean("mine", false))
+            },
+            j.optJSONArray("options").mapObjects { DeviceChoice(it.optString("key"), it.optString("label")) })
+    }
+}
+
+/**
+ * The newest app build on the server: its file's version ("v0.040"), the commit it was built
+ * from when the build automation committed it, and [build], the version name that APK calls
+ * itself ("v0.040 a (7bca)"): this app's own when it is that very build.
+ */
+data class AppRelease(val version: String, val commit: String?, val build: String? = null)
 
 data class Hello(val campaign: String, val device: String, val character: CharacterRef?, val diceColor: Int? = null,
                  /** A DM device: the app shows the website's DM pages. */
@@ -43,15 +67,26 @@ data class Hello(val campaign: String, val device: String, val character: Charac
                  /** The Initiative tab's title, after the Phase (Initiative, Encounter, Loot…). */
                  val tabTitle: String = "Initiative",
                  /** A Shared tablet: the Characters it plays (docs/project/device_assignment.md → Shared tablets); null otherwise. */
-                 val shared: List<CharacterRef>? = null) {
+                 val shared: List<CharacterRef>? = null,
+                 /** The DM tablet, even while it views as a Character ([dm] is then false). */
+                 val dmTablet: Boolean = false,
+                 /** The DM tablet's Character bar: every Player Character; null on any other device. */
+                 val characters: List<CharacterRef>? = null,
+                 /** The tablet plays nobody yet: what it may pick. Null once it plays someone. */
+                 val choices: List<DeviceChoice>? = null) {
     companion object {
         fun from(j: JSONObject) = Hello(
+            choices = j.optJSONArray("choices")?.let { a ->
+                a.mapObjects { DeviceChoice(it.optString("key"), it.optString("label"), it.optBoolean("taken", false)) }
+            },
             tabTitle = j.optStringOrNull("tab_title") ?: "Initiative",
             shared = j.optJSONArray("shared")?.let { a -> a.mapObjects { CharacterRef(it.optInt("id"), it.optString("name")) } },
             campaign = j.optString("campaign"),
             device = j.optString("device"),
             character = j.optJSONObject("character")?.let { CharacterRef(it.optInt("id"), it.optString("name")) },
             dm = j.optBoolean("dm", false),
+            dmTablet = j.optBoolean("dm_tablet", false),
+            characters = j.optJSONArray("characters")?.let { a -> a.mapObjects { CharacterRef(it.optInt("id"), it.optString("name")) } },
             newCharacter = j.optBoolean("new_character", false),
             levelsOwed = j.optInt("levels_owed", 0),
             rebuild = j.optBoolean("rebuild", false),
@@ -60,7 +95,7 @@ data class Hello(val campaign: String, val device: String, val character: Charac
             hotspotPassword = j.optStringOrNull("hotspot_password"),
             hotspotBssid = j.optStringOrNull("hotspot_bssid"),
             app = j.optJSONObject("app")?.let { a ->
-                a.optStringOrNull("version")?.let { AppRelease(it, a.optStringOrNull("commit")) }
+                a.optStringOrNull("version")?.let { AppRelease(it, a.optStringOrNull("commit"), a.optStringOrNull("build")) }
             },
         )
     }
@@ -97,6 +132,8 @@ fun rollSpecFrom(j: JSONObject?): RollSpec? {
         ranks = j.optInt("ranks"),
         prowess = if (j.has("prowess") && !j.isNull("prowess")) j.optInt("prowess") else null,
         loreAny = j.optBoolean("lore_any"),
+        luck = j.optInt("luck"),
+        fumbleThreshold = if (j.has("fumble_threshold") && !j.isNull("fumble_threshold")) j.optInt("fumble_threshold") else DiceConfig.FUMBLE_THRESHOLD,
     )
 }
 
@@ -578,8 +615,15 @@ data class TurnOption(
     val meta: String = "",
     /** Consumables: how many are carried (the tile's ×N). */
     val quantity: Int = 1,
+    /** An active Spell's own actions (strike, Retarget, channel, End…): that Spell, whose one tile they share. */
+    val tileSpell: String? = null,
+    /** An action ending an Ability (End Rage): [icon] is the Ability's, shown greyed. */
+    val iconEnded: Boolean = false,
 ) {
     val isEndTurn: Boolean get() = kind == "end_turn"
+
+    /** A conjured weapon's attack (Spiritual Weapon): the Spell it strikes with, or null. */
+    val strikeSpell: String? get() = key.takeIf { it.startsWith("strike:") }?.removePrefix("strike:")
 
     /** Needs a creature picked in the app: an Attack, or a Spell / Item aimed at someone. */
     val needsTarget: Boolean get() = kind == "attack" || target == "creature"
@@ -690,9 +734,18 @@ data class RollLine(
     val circumstance: Int = 0,
     /** The DM has yet to approve it (and set its modifiers). */
     val locked: Boolean = false,
+    /** The weapon an attack's Roll is made with ("Gary Axe"); null for other Rolls. */
+    val title: String? = null,
+    /** Its Bonuses and Penalties but Circumstance, by Type, for the Pending Roll card's breakdown. */
+    val bonuses: List<Pair<String, Int>> = emptyList(),
+    /** A weapon's extra dice: their flavor (an enchantment's Damage Type), or Enhancement when plain. */
+    val flavor: DiceFlavor? = null,
 ) {
     val rolled: Boolean get() = final != null
 }
+
+/** [type] null: Enhancement dice (no enchantment). [note]: what the Damage Type does, in a line. */
+data class DiceFlavor(val type: String?, val label: String, val note: String?)
 
 private fun JSONArray?.ints(): List<Int>? = this?.let { a -> (0 until a.length()).map { a.optInt(it) } }
 private fun JSONArray?.intsOrNull(): List<Int?>? = this?.let { a -> (0 until a.length()).map { if (a.isNull(it)) null else a.optInt(it) } }
@@ -708,7 +761,12 @@ fun rollLine(it: JSONObject) = RollLine(it.optString("task_id"), it.optString("o
     failureModifier = if (it.has("failure_modifier") && !it.isNull("failure_modifier")) it.optInt("failure_modifier") else -1,
     rider = it.optBoolean("rider"), extra = it.optBoolean("extra"),
     conditionReroll = it.optStringOrNull("condition_reroll"), conditionRerollLabel = it.optStringOrNull("condition_reroll_label"),
-    circumstance = it.optInt("circumstance"), locked = it.optBoolean("locked"))
+    circumstance = it.optInt("circumstance"), locked = it.optBoolean("locked"),
+    title = it.optStringOrNull("title"),
+    bonuses = it.optJSONArray("bonuses")?.let { a ->
+        (0 until a.length()).mapNotNull { i -> a.optJSONArray(i)?.let { p -> p.optString(0) to p.optInt(1) } }
+    } ?: emptyList(),
+    flavor = it.optJSONObject("flavor")?.let { f -> DiceFlavor(f.optStringOrNull("type"), f.optString("label"), f.optStringOrNull("note")) })
 
 /** What a committed action did ("Garroth Vask hit Wolf…"); [yours] when this player took it. */
 data class NewsItem(val flowId: String, val text: String, val yours: Boolean) {
@@ -735,6 +793,9 @@ data class HistoryEntry(val flowId: String, val text: String, val actionLine: St
  * An action whose Rolls the DM just shared (Confirm): every phone in combat
  * throws them once. [version] goes up each time the DM shares again.
  */
+/** What just happened (docs/project/action_flow.md → Latest): an action and its dice, and what it did once committed. */
+data class Latest(val action: SharedAction, val text: String?, val yours: Boolean)
+
 data class SharedAction(val flowId: String, val version: Int, val actionLine: String, val rolls: List<RollLine>,
                         val headline: String? = null,
                         /** The DM committed it: nothing more will happen in it (its card may be closed). */
@@ -806,6 +867,13 @@ data class FlowStep(
     val successes: Int? = null, val tn: Int = 0, val startingValue: Int = 0,
 )
 
+/** The game's date and time of day for the Downtime bar; [title] is the Scene's name, else the Phase's. */
+data class Clock(val date: String, val minute: Int, val title: String) {
+    companion object {
+        fun from(j: JSONObject?) = j?.let { Clock(it.optString("date"), it.optInt("minute"), it.optString("title")) }
+    }
+}
+
 data class InitiativeEntry(
     val combatantId: Int, val name: String, val isPc: Boolean,
     val acting: Boolean, val isYou: Boolean, val initiative: String?,
@@ -816,7 +884,26 @@ data class InitiativeEntry(
     val pool: Stat? = null, val hp: Stat? = null, val mana: Stat? = null,
     /** Conditions, or null when they are hidden from players. */
     val conditions: List<String>? = null,
+    val hpBar: HpBar? = null,
+    val initiativeDice: List<Int> = emptyList(),
+    /** The turn order's conditions, shown to everyone: Afflictions without Potency, Unaware, Helpless, Flatfooted… */
+    val states: List<String> = emptyList(),
 )
+
+/**
+ * The Combat Tracker's HP bar: what is left, then Minor, Moderate and Major
+ * damage, each a percent of max HP. [hp] / [max] only on the DM tablet.
+ */
+data class HpBar(val current: Float, val minor: Float, val moderate: Float, val major: Float,
+                 val hp: Int? = null, val max: Int? = null) {
+    companion object {
+        fun from(j: JSONObject?): HpBar? = j?.let {
+            HpBar(it.optDouble("current").toFloat(), it.optDouble("minor").toFloat(),
+                it.optDouble("moderate").toFloat(), it.optDouble("major").toFloat(),
+                it.optIntOrNull("hp"), it.optIntOrNull("max"))
+        }
+    }
+}
 
 /** A value on a Status row; [hidden] when players may not see it (shown as "?"). */
 data class Stat(val current: Int, val max: Int, val hidden: Boolean = false) {
@@ -920,7 +1007,7 @@ data class DmDamageLine(val amount: Int, val key: String, val label: String, val
 /** The attack's damage card (lib/routes/dm_tablet.rb damage_card_view). */
 /** A Character's Initiative rolled on this tablet: "Olga rolled XX21 for Initiative". */
 data class RolledInitiative(val name: String, val string: String, val dice: List<Int>, val color: Int? = null,
-                            val rolled: Boolean = true, val diceCount: Int = 0)
+                            val rolled: Boolean = true, val diceCount: Int = 0, val hpBar: HpBar? = null)
 
 data class DmDamageCard(val title: String, val detail: String, val lines: List<DmDamageLine>, val threshold: Int?,
                         val extras: List<DmResultLine>, val thresholdMath: String? = null) {
@@ -937,12 +1024,25 @@ data class DmDamageCard(val title: String, val detail: String, val lines: List<D
     }
 }
 
+/** A number the DM may set on a creature by hand; [max] null where there is no upper limit. */
+data class AdjustField(val key: String, val label: String, val value: Int, val max: Int?)
+
+/** A creature's numbers as the DM may set them (GET /api/dm/adjust/<combatant id>). */
+data class AdjustView(val combatantId: Int, val name: String, val fields: List<AdjustField>) {
+    companion object {
+        fun from(j: JSONObject) = AdjustView(j.optInt("combatant_id"), j.optString("name"),
+            j.optJSONArray("fields").mapObjects { AdjustField(it.optString("key"), it.optString("label"), it.optInt("value"), it.optIntOrNull("max")) })
+    }
+}
+
 /** What only the DM tablet gets (docs/project/device_assignment.md → DM devices). */
 data class DmView(val requests: List<DmRequest>, val actions: List<DmAction>,
                   /** Out of combat: the group checks panel, and the checks made with it. */
                   val groupPanel: GroupPanel? = null, val groupChecks: List<DmGroupCheck> = emptyList(),
                   /** The players' public rolls the DM has yet to close (flow id "roll-<id>"). */
-                  val rolls: List<HistoryEntry> = emptyList()) {
+                  val rolls: List<HistoryEntry> = emptyList(),
+                  /** Back a Turn: the creature the turn goes back to; null when there is none. */
+                  val backTurn: String? = null) {
     companion object {
         fun from(j: JSONObject?): DmView? = j?.let { d ->
             DmView(
@@ -977,6 +1077,7 @@ data class DmView(val requests: List<DmRequest>, val actions: List<DmAction>,
                         })
                 },
                 rolls = HistoryEntry.list(d.optJSONArray("rolls")),
+                backTurn = d.optJSONObject("back_turn")?.optString("name"),
             )
         }
     }
@@ -1038,6 +1139,8 @@ data class Initiative(
     val actions: List<SharedAction> = emptyList(),
     /** What the DM committed lately. */
     val news: List<NewsItem> = emptyList(),
+    /** The one thing shown under whose turn it is: the newest action, roll or damage; null after a turn ends. */
+    val latest: Latest? = null,
     /** How many creatures act before the player's next turn; null when the server cannot say. */
     val creaturesBefore: Int? = null,
     /** The server's count of table clears: it moves on when a turn ends ([com.dividetask.crimsonsteel.ui.RollTable.sync]). */
@@ -1053,6 +1156,8 @@ data class Initiative(
     val activeMapId: Int? = null,
     /** The DM tablet: Start Combat waits on the players' tablets (Roll All). */
     val initiativePending: Boolean = false,
+    /** The DM tablet: every Initiative is shown; Start Combat hands the first turn over. */
+    val initiativeReady: Boolean = false,
     /** Start Combat asks this tablet to roll Initiative for these Characters; null when nothing to roll. */
     val initiativeRoll: List<String>? = null,
     /** Start Combat: the Characters whose tablets have yet to roll Initiative. */
@@ -1074,6 +1179,8 @@ data class Initiative(
     /** The DM tablet: the Scenes it can pick, and the one the party is in. */
     val scenes: List<Pair<Int, String>> = emptyList(),
     val sceneId: Int? = null,
+    /** The Downtime bar's clock: date, minute of the day and title; null from an older server. */
+    val clock: Clock? = null,
 ) {
     companion object {
         fun from(j: JSONObject): Initiative {
@@ -1081,19 +1188,21 @@ data class Initiative(
             val pool = me?.optJSONObject("pool")?.let { Meter(it.optInt("remaining"), it.optInt("max")) }
             return Initiative(
                 dm = DmView.from(j.optJSONObject("dm")),
+                clock = Clock.from(j.optJSONObject("clock")),
                 tabTitle = j.optStringOrNull("tab_title") ?: "Initiative",
                 phase = j.optString("phase"),
                 phases = j.optJSONArray("phases").mapObjects { it.optString("key") to it.optString("label") },
                 maps = j.optJSONArray("maps").mapObjects { it.optInt("id") to it.optString("name") },
                 activeMapId = j.optIntOrNull("active_map_id"),
                 initiativePending = j.optBoolean("initiative_pending"),
+                initiativeReady = j.optBoolean("initiative_ready"),
                 initiativeRoll = j.optJSONObject("initiative_roll")?.optJSONArray("names")?.stringList(),
                 initiativeWaiting = j.optJSONArray("initiative_waiting").stringList(),
                 initiativeBoard = j.optJSONArray("initiative_board").mapObjects { o ->
                     val dice = o.optJSONArray("dice") ?: JSONArray()
                     RolledInitiative(o.optString("name"), o.optString("string"), (0 until dice.length()).map { dice.optInt(it) },
                         com.dividetask.crimsonsteel.ui.Ui.parseHex(o.optStringOrNull("color")),
-                        o.optBoolean("rolled", true), o.optInt("dice_count"))
+                        o.optBoolean("rolled", true), o.optInt("dice_count"), HpBar.from(o.optJSONObject("hp_bar")))
                 },
                 initiativeRolled = j.optJSONArray("initiative_rolled").mapObjects { o ->
                     val dice = o.optJSONArray("dice") ?: JSONArray()
@@ -1120,7 +1229,10 @@ data class Initiative(
                         tier = it.optIntOrNull("tier"), acted = it.optBoolean("acted"),
                         pool = Stat.from(it.optJSONObject("pool")), hp = Stat.from(it.optJSONObject("hp")),
                         mana = Stat.from(it.optJSONObject("mana")),
-                        conditions = it.optJSONArray("conditions")?.let { a -> (0 until a.length()).map { i -> a.optString(i) } })
+                        conditions = it.optJSONArray("conditions")?.let { a -> (0 until a.length()).map { i -> a.optString(i) } },
+                        states = it.optJSONArray("states")?.let { a -> (0 until a.length()).map { i -> a.optString(i) } } ?: emptyList(),
+                        hpBar = HpBar.from(it.optJSONObject("hp_bar")),
+                        initiativeDice = it.optJSONArray("initiative_dice")?.let { a -> (0 until a.length()).map { i -> a.optInt(i) } } ?: emptyList())
                 },
                 options = j.optJSONArray("options").mapObjects { o ->
                     TurnOption(
@@ -1157,6 +1269,8 @@ data class Initiative(
                         groupIcon = o.optStringOrNull("group_icon"),
                         meta = o.optString("meta"),
                         quantity = o.optInt("quantity", 1),
+                        tileSpell = o.optStringOrNull("tile_spell"),
+                        iconEnded = o.optBoolean("icon_ended"),
                     )
                 },
                 requests = TurnRequest.list(j.optJSONArray("requests")),
@@ -1180,6 +1294,11 @@ data class Initiative(
                     SkillCategory(c.optString("name"), c.optJSONArray("skills").mapObjects { sheetSkillFrom(it) })
                 },
                 news = NewsItem.list(j.optJSONArray("news")),
+                latest = j.optJSONObject("latest")?.let { a ->
+                    Latest(SharedAction(a.optString("flow_id"), 0, a.optString("action_line"),
+                        a.optJSONArray("rolls").mapObjects { rollLine(it) }, a.optStringOrNull("headline"), a.optBoolean("done")),
+                        a.optStringOrNull("text"), a.optBoolean("yours"))
+                },
                 actions = j.optJSONArray("actions").mapObjects { a ->
                     SharedAction(a.optString("flow_id"), 0, a.optString("action_line"),
                         a.optJSONArray("rolls").mapObjects { rollLine(it) }, a.optStringOrNull("headline"), a.optBoolean("done"))

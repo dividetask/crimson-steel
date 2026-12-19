@@ -40,6 +40,12 @@ Defines the vocabulary used by `chronicle_design.md` and `chronicle_tests.md`. C
 
 **Active**: A marker that places an Entry in the Scene. Inactive Entries are archived — they record events that have already happened or information not currently relevant.
 
+## Sessions
+
+**Session**: One sitting of play, identified by the real-world date it was played. Holds the Entries filed under it and its Session Summary.
+
+**Session Summary**: The Note written when a Session is recorded. Always Shared; titled `Session Summary` followed by the Session's date.
+
 ## Position
 
 **Notes Position**: An Entry's order on the notes page within its Chapter. Always set; tie-breaker is the Entry's position in storage order (first encountered wins).

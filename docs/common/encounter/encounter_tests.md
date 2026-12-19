@@ -7,7 +7,7 @@ Externally-observable behavior of the Encounter domain's public entry points. Ea
 Tests use the defaults from `encounter_config.yaml` unless noted:
 
 - Initiative Attribute = `wis`, Initiative Divisor = 2.
-- Combat Pool Attribute = `wis`, Combat Pool Step = 5. Budget = `floor(((martial_ranks * 2) + wis) / Turns Per Round[tier])`.
+- Combat Pool Attribute = `wis`, Combat Pool Step = 5, Combat Pool Martial Multiplier = 4. Budget = `floor(((martial_ranks * Combat Pool Martial Multiplier) + wis) / Turns Per Round[tier])`.
 - Turns Per Round = `[1, 1, 1, 2, 4, 8]`.
 - Free Action Cost = 0, Bonus Action Minimum = 2, Main Action Minimum = 4.
 - Draw Cost = 1.
@@ -119,6 +119,42 @@ Cases:
 **Advance Time Tick wrapping the Round notifies Chronicle.** Active Combat with `time_ticks_per_round = 4`, `tick = 4`. Advance Time Tick sets `tick = 1`, calls Chronicle's *Advance current Timestamp* with `rounds = 1`, increments `elapsed_time_ticks` by 1.
 
 **Advance Time Tick wrapping the Round triggers Per-Round Cleanup.** Per-Round Cleanup runs cleanly with no Concentration housekeeping (per-turn channel tracking is handled by Per-Turn Cleanup).
+
+## Back A Turn
+
+**Nothing to go back to before a turn has ended.** A Combat that has just started: *Back A Turn* changes nothing and says there is no turn to go back to.
+
+**An Advance Turn made by mistake is taken back whole.** A has spent 5 Combat Pool dice and one Main Action, and holds a Concentration it has not channeled this turn. *Advance Turn* ends the Concentration and passes the turn to B. Nothing else happens; the Combat is only read. *Back A Turn*: `acting_combatant_id` = A with its turn started, its pool short the same 5 dice, one Main Action left and the Concentration held again; B is as it was before A's turn ended; `ended_turns` and `turn_returns` are empty.
+
+**It is taken back over the end of a Round.** The last Acting Combatant of the last Time Tick ends its turn: the Round and Chronicle's Timestamp move on. *Back A Turn* with nothing else done: both are what they were, and that Combatant acts again.
+
+**Whatever that Advance Turn did is taken back.** A's *Advance Turn* leaves A dead, and nothing else happens. *Back A Turn*: A is the Acting Combatant, with the damage it had before.
+
+**An Automate Turn is taken back the same way.** B's turn is automated. *Back A Turn* with nothing else done: B is the Acting Combatant and its turn waits to be started.
+
+**Once something has happened, nothing is undone.** A has spent 5 Combat Pool dice and one Main Action. *Advance Turn*; B's turn is started, B spends 3 dice, A takes damage. *Back A Turn*: `acting_combatant_id` = A, `turn_started` true, A's pool still short those 5 dice and one Main Action left; A's damage, B's pool and B's `turn_started` are unchanged; `time_tick`, the Round and the Timestamp are unchanged; `turn_returns` = [B, started]. A Token moved since stays where it is.
+
+**Ending the turn given back returns to who was up.** A holds two Concentrations, both channeled before its turn ended. After the *Back A Turn* above, A channels one of them again. *Advance Turn*: Conditions' end of turn has run once for A, not twice; both Concentrations are still held, neither marked channeled; `time_tick` and the Round have not moved; `acting_combatant_id` = B, its turn under way with the pool it had; `ended_turns` = [A]; `turn_returns` is empty.
+
+**Who was up had not started.** *Advance Turn* passes the turn to B, and a Save is rolled for B's turn. *Back A Turn*, then *Advance Turn*: B is the Acting Combatant, its turn still waits for *Start Turn*, and the Save is still rolled.
+
+**The turn that ended closed the Round.** C, last in the Round, ends its turn; A's turn in the new Round is started and A spends 2 dice. *Back A Turn* gives the turn to C; *Advance Turn* returns it to A with the pool it had: the Round and `elapsed_time_ticks` move neither time. Later in that Round C's own turn waits for *Start Turn* like any new turn.
+
+**Its own next turn is the one waiting.** A Combatant with two turns in a row has ended the first; the second waits to be started, and something else has happened. *Back A Turn*: it acts, its turn started, its Combat Pool as it stands. *Advance Turn*: it is still the Acting Combatant, waiting for *Start Turn* again, and no Time Tick has passed. Once that turn is started there is no turn to give back.
+
+**One turn a press.** A, then B, end their turns, and C's is started. *Back A Turn* gives the turn to B, a second to A, a third changes nothing. *Advance Turn* then gives it to B, then to C, each with its turn started.
+
+**No more than `Turns Kept` are held.** With `Turns Kept` = 2, after three turns have ended `ended_turns` holds the last two.
+
+**The Dead.** No turn is given back to a Combatant that has died since its turn ended. A Combatant waiting in `turn_returns` that has died is passed over when the turn given back ends: the next Combatant in the order acts. One removed from the Combat is skipped the same way, and the Combatant whose turn was given back is still not ended twice.
+
+**A Rend held during the turn given back lands when it ends.**
+
+**Forgotten.** *End Combat*, and *Start Combat*, empty `ended_turns` and `turn_returns`. With a turn given back, the Game Master names a third Combatant by hand: `turn_returns` is empty, and that Combatant's *Advance Turn* carries the order on from it.
+
+**Saved.** A Combat State saved with a turn given back and loaded again returns the turn, when it ends, to who was up.
+
+**Turns Before counts who waits.** W and G act in both Time Ticks of a Round, S after them in the first only. G closes the Round; W's turn in the new Round is started; *Back A Turn* gives the turn to G. *Turns Before* for W = [G]; for S = [G, W, G]: G's turn given back, W, then G's own turn.
 
 ## Is Stale?
 
@@ -323,7 +359,7 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 ## Get / Spend / Reset Combat Pool
 
-**Get Combat Pool runs the buy formula.** Combatant has Tier 0, `martial_proficiency_ranks = 4`, attribute = 12. Budget = `floor((4 + floor(12/2)) / 1) = 10`. The tiered Buy cost function (per *Combat Pool computation*: `Step·T(T-1)/2 + R·T` with `T = floor(P/Step)`, `R = P mod Step`) gives `cost(12) = 5·1 + 2·2 = 9 ≤ 10 < cost(13) = 5·1 + 3·2 = 11`. So P = 12 is the largest fit. Result: 12.
+**Get Combat Pool runs the buy formula.** Combatant has Tier 0, `martial_proficiency_ranks = 4`, attribute = 12. Budget = `floor(((4 * 4) + 12) / 1) = 28`. The tiered Buy cost function (per *Combat Pool computation*: `Step·T(T-1)/2 + R·T` with `T = floor(P/Step)`, `R = P mod Step`) gives `cost(19) = 5·3 + 4·3 = 27 ≤ 28 < cost(20) = 5·6 = 30`. So P = 19 is the largest fit. Result: 19.
 
 **Get Combat Pool guarantees at least Combat Pool Step.** Combatant with Budget = 0 still gets Combat Pool = 5 (Step's free tier).
 
@@ -336,6 +372,8 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 **Start Combat empties every Combatant's Combat Pool.** After *Start Combat*, each Combatant's `combat_pool_spent` equals its full *Get Combat Pool* size, so derived remaining is 0. The pool refills at the start of the Combatant's turn.
 
 **Start of Turn refills the Combat Pool.** A Combatant whose pool was emptied at *Start Combat* (derived remaining 0): the *Start of Turn* action sets `combat_pool_spent` to 0, so derived remaining returns to the full Combat Pool value.
+
+**Set Main Actions Remaining sets them as written.** The Acting Combatant, its turn started, has 2 Main Actions left and its full round attack. *Set Main Actions Remaining* with 0: `main_actions_remaining` = 0 and `weapon_attacks_only` is unchanged. With 3: 3. With -1: 0.
 
 **Apply Per-Turn Cleanup leaves combat_pool_spent untouched.** Outgoing Combatant had `combat_pool_spent` = 5. After cleanup, `combat_pool_spent` is still 5 — the pool is not refilled at end of turn; it refills at the start of the Combatant's next turn.
 

@@ -32,7 +32,8 @@ helpers do
     return false unless check_lore_options(e['creature_id']).any? { |o| o[:key] == key.to_s }
     r = CreatureSheet.skill_roll(Creatures.lookup(e['creature_id']), key) or return false
     { 'dice_count' => r[:dice_count], 'tn' => r[:tn], 'starting_value' => r[:starting_value],
-      'bonus_penalty_list' => r[:bonus_penalty_list].map { |t, v| [t.to_s, v.to_i] } }
+      'bonus_penalty_list' => r[:bonus_penalty_list].map { |t, v| [t.to_s, v.to_i] },
+      'luck' => r[:luck].to_i, 'fumble_threshold' => r[:fumble_threshold] }
   end
 
   def approve_check!(id, fudge, circumstance:, modifier: nil, lore: nil)
@@ -66,7 +67,8 @@ get '/api/checks/:id' do
   # (how far the DM moved it) is for apps from before v0.156.
   api_json({ ok: true, status: state, fudge: (e['fudge'] if ok), modifier: (e['modifier'].to_i if ok),
              dice_count: (e['roll']['dice_count'] if ok), tn: (e['roll']['tn'] if ok), starting_value: (e['roll']['starting_value'] if ok),
-             bonus_penalty_list: (e['roll']['bonus_penalty_list'] if ok) })
+             bonus_penalty_list: (e['roll']['bonus_penalty_list'] if ok),
+             luck: (e['roll']['luck'] if ok), fumble_threshold: (e['roll']['fumble_threshold'] if ok) })
 end
 
 post '/api/checks/:id/cancel' do

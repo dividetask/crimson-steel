@@ -8,7 +8,7 @@ See `ui_conventions.md` for shared rules, including the Tier Color mapping used 
 
 A vertical scroll of sections, stacked top-to-bottom:
 
-1. **Chapter filter tabs** — `All`, followed by one tab per Chapter from Chronicle's *List Chapters* entry point (in number order). The currently-selected Chapter tab is rendered in the selected state.
+1. **Chapter filter tabs** — `All`, followed by one tab per Chapter from Chronicle's *List Chapters* entry point (in number order). The currently-selected Chapter tab is rendered in the selected state. To the right of the last tab, in the tabs' font, a **Session Summary** button; it confirms, then opens the consuming project's page for Chronicle's *Record a Session*.
 2. **DM Notes** — every Entry with `entry_type = note` and `owner_id = null`, filtered by the chosen Chapter. Each Note is rendered with `chronicle_entry_stub`. Below the list, an Add Note form.
 3. **Characters of Interest** — Entries with `entry_type = creature`. With `All` selected, every Creature Reference is shown. With a specific Chapter selected, the list narrows to Creature References that are `active` **or** belong to that Chapter. Each is rendered with `chronicle_entry_stub`. Below the list, an Add Creature Reference form.
 

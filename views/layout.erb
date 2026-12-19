@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html>
+<%# data-asset-root: what atlasMap.js puts before the texture paths it builds (lib/static_assets.rb). %>
+<html data-asset-root="<%= StaticAssets.bundle_root(asset_bundle) %>">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Crimson Steel</title>
-  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="<%= asset_path('/style.css') %>">
 </head>
 <body>
   <nav class="menu">
@@ -49,16 +50,9 @@
           public/js/ui/dmNotices.js; docs/project/live_updates.md). %>
       <%= erb :_dm_notices, layout: false %>
       <span class="server-addr"><%= server_address %>:<%= request.port %></span>
-      <script type="module" src="/js/ui/dmNotices.js"></script>
+      <script type="module" src="<%= asset_path('/js/ui/dmNotices.js') %>"></script>
     <% else %>
       <ul class="menu-items"></ul>
-      <%# The Character this device plays, or its device id (as in the DM's
-          device table) when it has none. %>
-      <% if viewing_creature_name %>
-        <span class="player-creature" title="You are playing this Character"><%= h(viewing_creature_name) %></span>
-      <% else %>
-        <span class="player-device" title="This device is not assigned a Character — ask the DM to assign one"><%= h(assignment_short_id(current_device_id)) %></span>
-      <% end %>
     <% end %>
   </nav>
 

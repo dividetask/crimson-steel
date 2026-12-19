@@ -41,7 +41,12 @@
         <% if combat_active && Encounter.state.initiative_pending? %>
           <%# The players' tablets are still rolling (encounter_design.md → Rolling Initiative). %>
           <form method="post" action="/encounter/roll_all_initiative" class="initiative-ctl">
-            <button type="submit" class="ce-btn" title="Roll every Initiative not rolled yet and start the first turn">Roll All</button>
+            <button type="submit" class="ce-btn" title="Roll every Initiative not rolled yet">Roll All</button>
+          </form>
+        <% end %>
+        <% if combat_active && Encounter.state.initiative_ready? %>
+          <form method="post" action="/encounter/start_first_turn" class="initiative-ctl">
+            <button type="submit" class="ce-btn initiative-start-combat">Start Combat</button>
           </form>
         <% end %>
         <% if combat_active %>

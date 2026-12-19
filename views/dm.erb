@@ -237,5 +237,5 @@
 <%# Turn Action panel controllers (Item / Cast / Special) are wired in app.js
     via document-level delegation, so the out-of-combat action panel above
     behaves exactly like the Combat one. %>
-<script type="module" src="/app.js"></script>
-<script type="module" src="/js/ui/flowsPanel.js"></script>
+<script type="module" src="<%= asset_path('/app.js') %>"></script>
+<script type="module" src="<%= asset_path('/js/ui/flowsPanel.js') %>"></script>

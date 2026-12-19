@@ -88,7 +88,9 @@ RSpec.describe 'An aimed cone on the phone', type: :request do
     Atlas.state.set_active_map(map)
     Atlas.state.place_token(map_id: map, creature_id: pc[:id], x: 5, y: 5)
     flow = flow_of(ask(dice: 4))
-    expect(flow.prefill[:choices]).to include(%w[target place])
+    expect(flow.declared).to include('target' => 'place')
+    # Run on the server at once: the DM tablet ticks the creatures the cone catches (action_flow.md → On the server).
+    expect(flow.runner[:builder].active_step['key']).to eq('target')
   end
 
   describe 'held as Concentration' do

@@ -6,6 +6,8 @@
         <%= c[:number] %>. <%= Rack::Utils.escape_html(c[:name]) %>
       </a>
     <% end %>
+    <%# docs/project/session_summary.md %>
+    <a href="/notes/session-summary" class="notes-session-btn" onclick="return confirm('Start a Session Summary?');">Session Summary</a>
   </nav>
 
   <%
@@ -124,4 +126,4 @@
   </section>
 </section>
 
-<script type="module" src="/app.js"></script>
+<script type="module" src="<%= asset_path('/app.js') %>"></script>

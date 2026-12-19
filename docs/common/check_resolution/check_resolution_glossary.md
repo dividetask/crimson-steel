@@ -13,3 +13,10 @@ Defines the vocabulary used by `check_resolution_design.md` and `check_resolutio
 - **Degree of Success** — Sum of Supporting DoIS minus sum of Opposing DoIS. Its negative magnitude is the **Degree of Failure**.
 - **Check Outcome** — `success`, `failure`, or `fumble`, classified from the Degree of Success against the dice resolution thresholds. A Check can always Fumble.
 - **Spread Check** — An area-effect Check (`spread: true`): prepared like any other, but the Supporting total nets against **each** Opposing Roll independently — one Outcome per caught creature.
+- **Primary roller** — A Roll whose creature the Check is about: the only Rolls that keep a Starting Value. See `check_resolution_design.md` → *Kinds of Check and the primary roller*.
+- **Helper** — Any Roll in a Check that is not a primary roller. It rolls at its own TN but takes no Starting Value.
+- **Individual Check** — A Check with one Roll; its creature is the primary roller.
+- **Assisted Check** — One creature attempts and allies add Supporting Rolls; the creature attempting is the primary roller.
+- **Saving Throw (Check kind)** — A save, alone or against an opposing Roll (a casting check, a Combat Maneuver, a trap); the creature saving is the primary roller.
+- **Attack Roll (Check kind)** — An attack against a target's defense; the attacker is the primary roller.
+- **Opposed Skill Check** — Two creatures each working against the other; the first Roll on each side is a primary roller.

@@ -60,14 +60,6 @@ helpers do
     Conditions.store.persist!
   end
 
-  # The Character a player's device plays, for the nav of their Status page.
-  def viewing_creature_name
-    cid = assigned_character_id
-    return nil unless cid
-    info = (Creatures.get(cid) rescue nil)
-    info && info[:name]
-  end
-
   def player_creatures
     Creatures.player_controlled
   end

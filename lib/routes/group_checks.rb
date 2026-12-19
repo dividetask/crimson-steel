@@ -65,20 +65,19 @@ helpers do
     { 'creature_id' => creature_id.to_s, 'combatant_id' => combatant_id, 'name' => name, 'side' => side,
       'skill' => Proficiencies.pretty_name(key), 'dice_count' => spec[:dice_count].to_i,
       'tn' => tn[:tn], 'starting_value' => tn[:starting_value].to_i,
-      'bonus' => DiceResolution.net_modifier(bpl), 'dice' => nil }
+      'bonus' => DiceResolution.net_modifier(bpl), 'dice' => nil,
+      'luck' => spec[:luck].to_i, 'fumble_threshold' => spec[:fumble_threshold] }
   end
 
+  # Fortune's Favor's Luck rerolls one die that is not a Success.
   def group_check_throw!(r)
-    r['dice'] = Array.new(r['dice_count']) { rand(1..ActionFlow.die_size) }
+    dice = Array.new(r['dice_count']) { rand(1..ActionFlow.die_size) }
+    r['dice'], = ActionFlow.apply_rerolls(dice, r['tn'], r['luck'].to_i, 0)
     r['dois'] = ActionFlow.dois(r['dice'], r['tn'], r['starting_value'])
   end
 
-  def group_check_outcome(dois)
-    return nil if dois.nil?
-    if dois >= DiceResolution.config.default_success_threshold then 'Success'
-    elsif dois <= -DiceResolution.config.default_fumble_threshold then 'Fumble'
-    else 'Failure'
-    end
+  def group_check_outcome(dois, fumble_threshold = nil)
+    dois.nil? ? nil : DiceResolution.outcome_label(dois, fumble_threshold)
   end
 
   # Each player against each NPC: [player name, NPC name, net, whether the player's side won].
@@ -101,7 +100,7 @@ helpers do
       rolls: gc['rolls'].map do |r|
         { name: r['name'], side: r['side'], skill: r['skill'], dice_count: r['dice_count'], tn: r['tn'],
           starting_value: r['starting_value'], bonus: r['bonus'], dice: r['dice'], dois: r['dois'],
-          outcome: group_check_outcome(r['dois']) }
+          outcome: group_check_outcome(r['dois'], r['fumble_threshold']) }
       end,
       matches: group_check_matches(gc) }
   end
@@ -137,7 +136,7 @@ helpers do
       { id: gc['id'], title: group_check_title(gc, r), lore: lore,
         dice_count: r['dice_count'], tn: r['tn'], starting_value: (lore ? 0 : r['starting_value']),
         params: (lore ? nil : group_check_tn_line(r)),
-        dice: r['dice'], outcome: group_check_outcome(r['dois']),
+        dice: r['dice'], outcome: group_check_outcome(r['dois'], r['fumble_threshold']),
         against: mine.filter_map { |m| m[:player_wins].nil? ? nil : "#{m[:player_wins] ? 'Succeeded' : 'Failed'} against #{m[:npc]}" } }
     end
   end
@@ -209,10 +208,10 @@ post '/api/group_checks/:id/roll' do
   api_error(409, 'already rolled') if r['dice']
   group_check_throw!(r)
   # Into the Roll Log, so the DM Page and every tablet's History show it.
-  GROUP_CHECK_LOG_IDS << RollLog.store.add('creature_id' => r['creature_id'], 'creature_name' => r['name'],
+  GROUP_CHECK_LOG_IDS << RollLog.store.add('scene_id' => encounter_state.current_scene_id, 'creature_id' => r['creature_id'], 'creature_name' => r['name'],
                     'roll_name' => group_check_title(gc, r), 'tn' => r['tn'], 'dice_count' => r['dice_count'],
                     'starting_value' => r['starting_value'], 'dice' => r['dice'], 'dois' => r['dois'],
                     'bonus_penalty_list' => r['bonus'].to_i.zero? ? [] : [['Bonus', r['bonus']]],
-                    'at' => Time.now.to_i)['id']
+                    'fumble_threshold' => r['fumble_threshold'], 'at' => Time.now.to_i)['id']
   api_json(ok: true)
 end

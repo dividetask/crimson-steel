@@ -24,3 +24,4 @@ require 'timekeeping'
 
 require_relative 'chronicle/store'
 require_relative 'chronicle/entry'
+require_relative 'chronicle/session'

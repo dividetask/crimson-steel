@@ -5,7 +5,7 @@
 # Damage and Afflictions applied inside one `from` block are one event per
 # target, so a hit's weapon damage, rider damage and Bleed share a card.
 module DamageFeed
-  KEEP_SECONDS = 60
+  KEEP_SECONDS = 3600
 
   @events = []
   @next_id = 1
