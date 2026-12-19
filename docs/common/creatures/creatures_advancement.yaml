@@ -75,9 +75,10 @@ Tier Breakpoints:
 #                       with `skill` in `schools` (`any` for every school) or
 #                       `subschools` qualify, less `excluded_spells`,
 #                       plus `extra_spells`; drafts do not.
-#               auto    every spell matching `filter` is granted
-#                       automatically; the Creature picks nothing and the
-#                       Spell Selection step is skipped.
+#               attuned every spell matching `filter` is known (Attuned
+#                       Caster, Druid); the Creature picks nothing and the
+#                       Spell Selection step is skipped. Not granted yet:
+#                       an attuned Class knows no spell until it is built.
 #   budget  — formula giving the point pool (spontaneous, prepared) or the
 #             number of spells (count). Evaluated at the Creature's level.
 #   costs   — spontaneous and prepared: the cost of one version, by its Tier.
@@ -290,7 +291,7 @@ Classes:
     ability_progression:
       "1": [druidic_spellcasting]
     spell_selection:
-      mode: auto
+      mode: attuned
       filter: druidic
     aligned_proficiencies:
       - druidic

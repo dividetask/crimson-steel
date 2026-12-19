@@ -78,6 +78,8 @@ Defines the vocabulary used by the Creatures design and tests. Creatures owns id
 
 **Divine Caster**: A caster who knows every version of each spell series it picks (Cleric). Its series come from its Class and the domains of its deity.
 
+**Attuned Caster**: A caster who knows every spell of its Class's list without picking any (Druid).
+
 **Spell Points**: The budget a Spontaneous Caster spends on spell versions, set per Class from Class Level. A version costs the same as it does in Arcane Study Points. Points spent always equal the cost of the versions held, so swapping a version for a higher version of the same spell costs the difference; a caster who wants both pays for both. *(configurable)*
 
 **Spell Tier Limit**: The highest Tier of spell version a Class learns: the Creature's Tier, or lower for a Class that declares a limit until a set Class Level (Bard, Arcane Trickster). *(configurable)*

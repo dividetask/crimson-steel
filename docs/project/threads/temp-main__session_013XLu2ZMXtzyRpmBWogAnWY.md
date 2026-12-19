@@ -78,3 +78,14 @@ Bloodrager, without the Beguiler.
 
 **Open:** the Druid's casting type name (suggestions in chat); the Druid
 still gets no spells (entry 3).
+
+## 6. Attuned Caster (2026-12-19)
+
+**Asked:** the Druid's casting type is **Attuned Caster**. Granting the Druid
+its spells waits until the author is ready.
+
+**Done:** `spell_selection.mode: auto` → `attuned` (Druid; server, class page,
+spec, docs); glossary entry **Attuned Caster**. The `auto` of a spell's
+`channel` and of concentration is unrelated and unchanged.
+
+**Open:** an attuned Class still knows no spell (waiting on the author).

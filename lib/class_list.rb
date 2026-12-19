@@ -272,7 +272,7 @@ module ClassList
       extras = Array(sel['extra_spells'])
       "Spends Arcane Study points from level #{sel['starts_at_level'] || 1} on " \
         "#{pool}#{extras.empty? ? '' : ", plus #{extras.join(', ')}"}.#{tier_limit_note(sel)}"
-    when 'auto'   then "Automatically knows every #{scope}."
+    when 'attuned' then "Automatically knows every #{scope}."
     else ''
     end
   end
