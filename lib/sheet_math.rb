@@ -70,11 +70,12 @@ module SheetMath
   def toxicity(accessor, vitals)
     guard do
       cond = CreatureSheet.conditions_for(accessor.id) or next nil
-      cha  = accessor.attribute_value(:cha)
+      attr = cond.catalog.toxicity_threshold_attribute
+      score = "#{accessor.attribute_value(attr)} #{attr.to_s.upcase}"
       tier = accessor.tier
-      rule = if !cond.catalog.toxicity_threshold_tier_scaled? then "#{cha} CHA"
-             elsif tier.zero? then "#{cha} CHA × 0.5 (Tier 0)"
-             else "#{cha} CHA × Tier #{tier}"
+      rule = if !cond.catalog.toxicity_threshold_tier_scaled? then score
+             elsif tier.zero? then "#{score} × #{Creatures::Config.tier_zero_value} (Tier 0)"
+             else "#{score} × Tier #{tier}"
              end
       explanation('Magic Toxicity', ["Threshold: #{rule} = #{vitals.dig(:toxicity, :threshold)}"])
     end
@@ -135,7 +136,7 @@ module SheetMath
         "#{i.zero? ? amount : signed_term(amount)} #{c[:label]}"
       end.join(' ')
       lines = [parts.length > 1 ? "#{terms} = #{sum}" : terms]
-      lines << 'Never below 1' if sum < 1
+      lines << "Never below #{Creatures::Config.minimum_attribute_score}" if sum < Creatures::Config.minimum_attribute_score
       lines << "Conditions make it #{row[:score]}" if [sum, 1].max != row[:score]
       explanation(row[:attr], lines)
     end

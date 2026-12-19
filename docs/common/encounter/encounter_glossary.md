@@ -50,7 +50,7 @@ Defines the vocabulary used by `encounter_design.md` and `encounter_tests.md`. C
 
 **Action**: Anything a Combatant does during the active Combat. Every Action is categorized as Main, Bonus, or Free.
 
-**Main Action**: An Action with a minimum dice cost. A Combatant gets two Main Actions per turn and may take them only on their own turn. *(configurable: Main Action Minimum)*
+**Main Action**: An Action with a minimum dice cost. A Combatant gets {{Main Actions Per Turn}} Main Actions per turn and may take them only on their own turn. *(configurable: Main Action Minimum)*
 
 **Full Round Action**: An Action that uses both of a Combatant's Main Actions in one turn.
 
@@ -66,7 +66,7 @@ Defines the vocabulary used by `encounter_design.md` and `encounter_tests.md`. C
 
 **Bonus Action**: An Action with a minimum dice cost. Unlimited in count but limited in practice by the Combatant's remaining Combat Pool. *(configurable: Bonus Action Minimum)*
 
-**Free Action**: An Action with a fixed cost. Unlimited in count and timing. *(configurable: Free Action Cost)*
+**Free Action**: An Action with a fixed cost. Unlimited in count and timing. *(configurable: Free Action Minimum)*
 
 **Saving Throw**: A Free Action its roller takes against an effect that targets a Save Attribute. It costs nothing and spends no Reaction.
 

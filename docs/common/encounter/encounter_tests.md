@@ -9,9 +9,16 @@ Tests use the defaults from `encounter_config.yaml` unless noted:
 - Initiative Attribute = `wis`, Initiative Divisor = 2.
 - Combat Pool Attribute = `wis`, Combat Pool Step = 5, Combat Pool Martial Multiplier = 4. Budget = `floor(((martial_ranks * Combat Pool Martial Multiplier) + wis) / Turns Per Round[tier])`.
 - Turns Per Round = `[1, 1, 1, 2, 4, 8]`.
-- Free Action Cost = 0, Bonus Action Minimum = 2, Main Action Minimum = 4.
-- Draw Cost = 1.
-- Flatfooted Bonus = `{Circumstance, +1}`, Unaware Bonus = `{Circumstance, +2}`.
+- Free Action Minimum = 0, Reaction Action Minimum = 2, Bonus Action Minimum = 2, Main Action Minimum = 4.
+- Main Actions Per Turn = 2.
+- Draw Cost = 1, Move Cost = 4, Retarget Cost = 4.
+- Break Free Successes = 2.
+- Turns Kept = 10.
+- Flatfooted Bonus = `{Circumstance, +1}`, Unaware Bonus = `{Circumstance, +2}`, Helpless Bonus = `{Circumstance, +3}`.
+- Inherent Damage Reduction Per Tier = 5.
+- Falling Damage Per 10 Feet = 2, Falling Damage Distance Step = 10, Falling Damage Threshold = 5, Falling Damage Bleed Constant = 0.
+- Burst Radius Feet = 5, Sneak Attack Range Feet = 30, Rage Exhaustion Minutes = 10.
+- Cone Angle = 90 (`atlas_config.yaml`).
 - Set Value Spend Ratio = 1. (Set Value is read from Dice Resolution's Die Size at use time; tests assume Die Size = 10 per the dice_resolution test config.)
 
 Every test assumes Chronicle is present and `creature_lookup` resolves each Combatant's underlying Creature. Dice Resolution behavior is exercised through Combat — tests state rolled dice values rather than calling the random source.

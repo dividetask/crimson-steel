@@ -225,7 +225,7 @@ module Abilities
 
     def formula_tier(resolved)
       t = resolved['tier']
-      t == 0 ? 0.5 : t
+      t == 0 ? Creatures::Config.tier_zero_value : t
     end
 
     def resolve_variant(key, raw, axis_index, bindings)
@@ -288,7 +288,7 @@ module Abilities
       bindings.each { |k, v| ctx[k.to_s] = v }
       ctx['rank'] ||= 0
       tv = tier_value.nil? ? ctx['tier'] : tier_value
-      tv = 0.5 if tv == 0
+      tv = Creatures::Config.tier_zero_value if tv == 0
       ctx['tier'] = tv unless tv.nil?
       ctx
     end

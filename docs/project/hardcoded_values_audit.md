@@ -3,7 +3,14 @@
 A search of `lib/`, `views/`, `public/`, `android/` and `docs/` for rule tunables
 written as literals instead of read from a `*_config.yaml` (code) or written as
 `{{Config Key}}` (docs, see [file_conventions.md](../common/file_conventions.md)).
-Nothing here has been changed yet. **NEW** marks a proposed config key.
+**NEW** marks a proposed config key.
+
+**Status (2026-12-19):** fixed, except these, left on purpose: the Half/Quarter
+Mod divisors (the names are the rule), Power Attack's `[min_dice, 2]`, Affliction
+Relief's channels per round and default max rounds, `rounds_per_day / 24`,
+day/night shading, red HP under half, pool colours, and the app's stand-in dice
+values before its first `/api/hello`. Tier 6 stays in the compendium only; code
+handles `{{Tiers}}`.
 
 ## 1. Wrong today (the literal disagrees with the YAML)
 

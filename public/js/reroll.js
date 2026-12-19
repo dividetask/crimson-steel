@@ -22,11 +22,11 @@ export class Reroll {
     });
   }
 
-  // Without a TN: eligibility uses fixed quartile thresholds.
-  //   positive: value < floor(Die Size / 4) + 1
-  //   negative: value >= Die Size - floor(Die Size / 4)
+  // Without a TN: eligibility uses fixed thresholds, q = floor(Die Size / No TN Reroll Divisor).
+  //   positive: value < q + 1
+  //   negative: value >= Die Size - q
   static applyWithoutTn(dice, { positiveReroll, negativeReroll, criticalReroll, floorReroll } = {}, rng, config = DiceConfig.default(), skip = null) {
-    const q = Math.floor(config.dieSize / 4);
+    const q = Math.floor(config.dieSize / config.noTnRerollDivisor);
     const lowThreshold = q + 1;
     const highThreshold = config.dieSize - q;
     return Reroll._apply(dice, { positiveReroll, negativeReroll, criticalReroll, floorReroll }, rng, config, skip, {

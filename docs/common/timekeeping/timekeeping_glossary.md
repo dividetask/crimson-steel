@@ -6,7 +6,7 @@ Timekeeping is a pure-calculation domain. It holds no state — callers pass tim
 
 ## Time Units
 
-**Round**: The standard in-game time unit. Each Round represents a fixed real-world duration. *(configurable, default 6 seconds)*
+**Round**: The standard in-game time unit. Each Round represents a fixed real-world duration. *(configurable, default {{Round Length}} seconds)*
 
 **Day**: A calendar day.
 

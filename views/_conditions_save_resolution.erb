@@ -37,11 +37,16 @@
                                                      .map(&:capitalize)
                                                      .join(' ')
 
+  cond_cat = Conditions::Catalog.shared
   preview_data = {
     potency_before:  a[:potency],
     potency_divisor: s[:potency_divisor],
     effect: a[:rule]['effect'],
-    creature_tier:   c[:tier]
+    creature_tier:   c[:tier],
+    potency_decay:       a[:rule].fetch('potency_decay', cond_cat.default_potency_decay),
+    potency_per_success: a[:rule].fetch('potency_per_success', cond_cat.default_potency_per_success),
+    potency_per_failure: a[:rule].fetch('potency_per_failure', cond_cat.default_potency_per_failure),
+    base_magnitude:      cond_cat.base_affliction_magnitude
   }
 
   has_reroll      = !s[:reroll_sources].nil? && !s[:reroll_sources].empty?

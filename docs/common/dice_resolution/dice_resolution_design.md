@@ -51,8 +51,8 @@ The structure consumed by every public entry point. Constructed by the caller fr
 | `negative_reroll` | `(count, max)` pair or null | null | Rerolls Successes from highest first. `max = true` replaces `count` with Maximum Dice Count. |
 | `critical_reroll` | `(count, max)` pair or null | null | Rerolls dice equal to Die Size (Aces), lowest index first. Disadvantageous — strips Crits. `max = true` replaces `count` with Maximum Dice Count. |
 | `floor_reroll` | `(count, max)` pair or null | null | Rerolls dice equal to 1, lowest index first. Advantageous — strips natural 1s. `max = true` replaces `count` with Maximum Dice Count. |
-| `failure_modifier` | signed integer | -1 | Each Failure's contribution to DoIS. Set to 0 for Rolls that ignore Failures. |
-| `critical_modifier` | signed integer | 2 | Each Ace's contribution to DoIS. Replaces (does not stack with) the +1 a regular Success would contribute. |
+| `failure_modifier` | signed integer | {{Failure Modifier}} (`Failure Modifier`) | Each Failure's contribution to DoIS. Set to 0 for Rolls that ignore Failures. |
+| `critical_modifier` | signed integer | {{Critical Modifier}} (`Critical Modifier`) | Each Ace's contribution to DoIS. Replaces (does not stack with) the +1 a regular Success would contribute. |
 
 ### Per-die contribution to DoIS
 
@@ -112,8 +112,8 @@ You now roll your dice against TN {{Minimum Target Number}} and start with +{{Mi
 Once your dice have landed and any after-the-roll modifiers have fired, you tally:
 
 - **+1** for each Success
-- **+2** for each Ace (replaces the +1; they don't stack)
-- **−1** for each Failure
+- **+{{Critical Modifier}}** for each Ace (replaces the +1; they don't stack)
+- **{{Failure Modifier}}** for each Failure
 - **+ Starting Value** (positive or negative)
 
 The total is the Roll's **Degree of Individual Success** — **DoIS** for short.
@@ -123,16 +123,16 @@ The total is the Roll's **Degree of Individual Success** — **DoIS** for short.
 @player
 You roll six dice at TN 6 with no Starting Value and land:
 
-<span class="die success">7</span> <span class="die success">6</span> <span class="die neutral">3</span> <span class="die crit">10</span> <span class="die fail">1</span> <span class="die fail">1</span>
+<span class="die success">7</span> <span class="die success">6</span> <span class="die neutral">3</span> <span class="die crit">{{Die Size}}</span> <span class="die fail">1</span> <span class="die fail">1</span>
 
 | Die | State | Contribution |
 |---|---|---|
 | 7 | Success | +1 |
 | 6 | Success | +1 |
 | 3 | Neutral | 0 |
-| 10 | Ace | +2 |
-| 1 | Failure | −1 |
-| 1 | Failure | −1 |
+| {{Die Size}} | Ace | +{{Critical Modifier}} |
+| 1 | Failure | {{Failure Modifier}} |
+| 1 | Failure | {{Failure Modifier}} |
 
 **DoIS = 1 + 1 + 0 + 2 − 1 − 1 = +2**.
 
@@ -203,7 +203,7 @@ Used when a Roll only needs to be ordered against other Rolls — no Successes, 
 The pipeline matches the with-TN case but with TN-dependent steps removed:
 
 1. Roll `dice_count` dice.
-2. Apply Rerolls. Eligibility uses fixed quartile thresholds rather than a TN: positive rerolls dice with `value < floor(Die Size / 4) + 1`, negative rerolls dice with `value ≥ Die Size - floor(Die Size / 4)`.
+2. Apply Rerolls. Eligibility uses fixed thresholds rather than a TN: positive rerolls dice with `value < floor(Die Size / No TN Reroll Divisor) + 1`, negative rerolls dice with `value ≥ Die Size - floor(Die Size / No TN Reroll Divisor)` (No TN Reroll Divisor = {{No TN Reroll Divisor}}).
 3. Apply the Nudge. Standard-mode targeting differs: the target is the die whose post-shift value lands closest to Die Size (positive nudge) or closest to 1 (negative nudge); among dice that tie on closeness, the one that started furthest from that extreme wins. Max mode behaves the same as in the with-TN case.
 4. Compute the Dice Result String for the final dice.
 
@@ -314,13 +314,15 @@ Derived as the first step of **TN computation**, from the Roll's own `bonus_pena
 
 Compare the Roll's strongest **Inherent** Bonus `B` against its strongest **Inherent** Penalty `P` (both as magnitudes — the same per-Type stacking this operation uses). When they differ, fold one derived entry into the list:
 
-- `B > P` — an **Ascendancy Bonus** of `floor(2 × (B − P))`.
-- `P > B` — an **Ascendancy Penalty** of `floor(2 × (P − B))`.
+- `B > P` — an **Ascendancy Bonus** of `floor(Ascendancy Per Point × (B − P))`.
+- `P > B` — an **Ascendancy Penalty** of `floor(Ascendancy Per Point × (P − B))`.
+
+Ascendancy Per Point is {{Ascendancy Per Point}}.
 - `B = P` — no entry.
 
 **Gate.** The derivation runs only when the list carries an Inherent **Penalty** — an Inherent entry with value `≤ 0`. A Roll with an Inherent Bonus but no Inherent Penalty involves no other creature and derives nothing; a Roll with no Inherent entries at all (an opposed *skill* check) likewise derives nothing. A Penalty of exactly `0` still fires the gate: a combat builder injects a `+0` Inherent Penalty against a Tier-0 opponent precisely so the gap can be amplified.
 
-The Inherent value stands in for the Tier (the Tier Minimum Inherent Bonus table is `[0, 1, 2, 3, 4, 5]`), so the **Tier 0 counts as 0.5** convention applies: a side of the comparison that is zero reads as `0.5`. A Tier-2 Roll against a Tier-0 opponent (its `+0` Inherent Penalty) gains `floor(2 × (2 − 0.5)) = +3`; `+1` Inherent against `+4` yields `−6`. The amplification doubles the gap: fighting up hurts twice over (the Inherent Penalty *and* the Ascendancy Penalty), fighting down helps twice over.
+The Inherent value stands in for the Tier (the Tier Minimum Inherent Bonus table is `{{Tier Minimum Inherent Bonus}}`), so the **Tier 0 counts as {{Tier Zero Value}}** convention applies: a side of the comparison that is zero reads as `{{Tier Zero Value}}`. A Tier-2 Roll against a Tier-0 opponent (its `+0` Inherent Penalty) gains `floor(2 × (2 − 0.5)) = +3`; `+1` Inherent against `+4` yields `−6`. The amplification multiplies the gap by {{Ascendancy Per Point}}: fighting up hurts twice over (the Inherent Penalty *and* the Ascendancy Penalty), fighting down helps twice over.
 
 This is the Roll-Resolution half of the Tier Mismatch rule defined in `../encounter/encounter_design.md`; the Inherent damage-reduction half is applied server-side at damage time. How combat puts the Inherent entries on its Rolls — own Tier on each Roll, the opponent's crossed by propagation or injected against an undefended / Tier-0 target — is in `../check_resolution/check_resolution_design.md`.
 
@@ -348,9 +350,9 @@ A Roll has four slots: `positive_reroll`, `negative_reroll`, `critical_reroll`, 
 
 The positive/negative slots partition the dice into structurally disjoint sets (non-Successes vs. Successes), so a Roll using both never rerolls the same die twice. The critical/floor slots target exact extremes (`value = Die Size`, `value = 1`), which overlap those sets — a Crit is also a Success, a 1 is also a non-Success. To keep the "no die rerolled twice" guarantee, the extreme-value slots claim their dice first; `negative_reroll` and `positive_reroll` then select only from the Successes / non-Successes that remain.
 
-For Rolls without a TN, the positive/negative eligibility is restricted to the bottom and top quartiles of `[1, Die Size]`:
-- Positive eligible: `value < floor(Die Size / 4) + 1`.
-- Negative eligible: `value ≥ Die Size - floor(Die Size / 4)`.
+For Rolls without a TN, the positive/negative eligibility is restricted to the bottom and top `1 / No TN Reroll Divisor` of `[1, Die Size]` (No TN Reroll Divisor = {{No TN Reroll Divisor}}):
+- Positive eligible: `value < floor(Die Size / No TN Reroll Divisor) + 1`.
+- Negative eligible: `value ≥ Die Size - floor(Die Size / No TN Reroll Divisor)`.
 
 The critical/floor slots are TN-independent — their eligibility (`value = Die Size`, `value = 1`) is the same with or without a TN.
 

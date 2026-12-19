@@ -43,9 +43,9 @@ Any line of your Inventory can carry a **Restock Target** — the Quantity you l
 ## Wearing and wielding
 
 @player
-Worn Items occupy a **Slot**: {{Slots}}. Each Slot holds one Item. Armor fills the body Slot, weapons and shields are held rather than worn, and an Item that names no Slot — rations, a bedroll — is only carried. Ammunition, consumables, coins and gems are never equipped.
+Worn Items occupy a **Slot**: {{Slots}}. Each Slot holds one Item, except the finger Slot, which holds {{Slot Capacity > finger}}. Armor fills the body Slot, weapons and shields are held rather than worn, and an Item that names no Slot — rations, a bedroll — is only carried. Ammunition, consumables, coins and gems are never equipped.
 
-What you hold has limits of its own. A Two Handed weapon is equipped alone, with no other weapon beside it. Without one you may have two weapons equipped at most. You carry one shield. Natural weapons are part of you and are not counted. To equip an Item where one is already in the way, take the other off first.
+What you hold has limits of its own. A Two Handed weapon is equipped alone, with no other weapon beside it. Without one you may have {{Max Held Weapons}} weapons equipped at most. You carry one shield. Natural weapons are part of you and are not counted. To equip an Item where one is already in the way, take the other off first.
 
 An equipped Item works for as long as it stays equipped: its Bonuses apply, the Abilities it grants are yours, and the spell in a Wand is yours to cast. The stacking rule from **Dice Resolution** applies — of two Bonuses of the same Type, only the larger counts. The exception is a magical Item that has gone **dormant** — sworn to another bearer, or Mana-Bound and not fed that day. Equipped or not, it works only as the mundane Item it would be without its magic (see *Loot Economy*, later in this chapter).
 
@@ -97,7 +97,7 @@ A **shield** gives neither. It lets you **Block**, a Defensive Action that answe
 
 {{table: Armor | columns: category=Category, material=Material, metal=Metal Armor, base_price=Price in Gold | label: Armor}}
 
-A material gives the object a **Hardness** and **Hit Points** (the formula uses the category's Thickness); each Tier of a magical piece adds 2 to its Hardness. This book does not yet give rules for breaking gear. Armor marked as metal is **Metal Armor**, which matters to some Damage Types — Electricity above all (see **Combat**).
+A material gives the object a **Hardness** and **Hit Points** (the formula uses the category's Thickness); each Tier of a magical piece adds {{Hardness Per Tier}} to its Hardness. This book does not yet give rules for breaking gear. Armor marked as metal is **Metal Armor**, which matters to some Damage Types — Electricity above all (see **Combat**).
 
 {{table: Materials | columns: hardness=Hardness, hit_points=Hit Points | label: Material}}
 
@@ -110,7 +110,10 @@ Your Classes list the Armor and the weapons you are **proficient** with (see **C
 - **Weapons** are listed by their proficiency — simple or martial, in the `Weapons` table — or one weapon by name. A natural weapon needs no proficiency.
 - **Your Race** can add weapons too: every Elf is proficient with the Longbow and the Rapier.
 - A Creature with no Class, or whose Class lists nothing — a monster's Class, say — is proficient with everything.
-- **Feats** add to the lists: an armor Feat gives the next of Light, Medium and Heavy after the last category your Classes give you in full, and a weapon Feat gives one weapon or one **Weapon Group**. No Weapon Group is defined yet, so the Feats that choose one wait on that list.
+- **Feats** add to the lists: an armor Feat gives the next of Light, Medium and Heavy after the last category your Classes give you in full, and a weapon Feat gives one weapon or one **Weapon Group**:
+
+{{table: Weapon Groups | columns: weapons=Weapons | label: Weapon Group}}
+
 
 Without proficiency you can still use the gear, at a price:
 
@@ -251,7 +254,7 @@ An Item's **Unit Price** — the price of one — depends on what it is:
 - **Bonus Surcharge:** the entry for the size of the Guidance Bonus in `Default Bonus Surcharge`.
 - An Item anyone can use without magical knowledge — potion, oil, scroll, alchemical item — costs {{Innately Usable Price Multiplier}} times the result.
 - A **Mana-Bound** weapon or piece of armor is cheap: its Tier Surcharge and the cost of its Property, added together, are multiplied by {{Mana Upkeep Price Fraction}} and rounded down. Its Base Price and the cost of a Secondary Property are never reduced.
-- The spell Items have no price by Form yet. A Scroll, a Potion and an Oil of one spell and Tier come out alike from this table, and one of Tier 0 gets no surcharge from it at all; what each sells for is the DM's to set.
+- A **Potion** or an **Oil** of a spell costs the consumable price above for its Tier; a **Scroll** costs {{Scroll Price Fraction}} of that (`Scroll Price Fraction`). Tier 0 has no Tier Surcharge, so a Tier 0 Potion or Oil costs the Tier 1 price × {{Tier Zero Value}} (Tier 0 counts as {{Tier Zero Value}}) rather than nothing, and a Tier 0 Scroll {{Scroll Price Fraction}} of that.
 - The Unit Price is what an Item costs to buy. What a shop pays you for one is the DM's call (see *Loot Economy* for why it is usually little).
 
 {{table: Default Tier Surcharge | label: Tier | value: Tier Surcharge in Gold}}
@@ -526,7 +529,7 @@ A Weapon's `base_damage` is its **damage field** — the amount the weapon adds 
 
 Input: a Stack with `category == Armor`.
 
-Returns *Get Item Details* extended with: `damage_reduction`, `material`, `base_hardness`, `effective_hardness` (`base + 2 × tier`), `hit_points_formula`, `thickness`, `resilience_increment`, `resilience` (`tier × increment`; 0 for Shields and Armor with null increment), `is_metal_armor` (the catalog entry's `metal` flag; default false).
+Returns *Get Item Details* extended with: `damage_reduction`, `material`, `base_hardness`, `effective_hardness` (`base + Hardness Per Tier × tier`), `hit_points_formula`, `thickness`, `resilience_increment`, `resilience` (`tier × increment`; 0 for Shields and Armor with null increment), `is_metal_armor` (the catalog entry's `metal` flag; default false).
 
 ### Is Item-Only?
 
@@ -579,7 +582,7 @@ its user also has from a Class is cast as that Class casts it
 **Rank.** `rank` in a spell cast from an item is its user's ranks in that
 skill, as for any cast. A **Potion**'s is never below *Potion Minimum Rank*
 ({{Potion Minimum Rank}}, a Formula of the Potion's Tier; Tier 0 counts as
-0.5 and the result is rounded down): whoever drinks it, the spell lasts and
+{{Tier Zero Value}} and the result is rounded down): whoever drinks it, the spell lasts and
 reaches at least that far. The minimum applies to everything the cast reads
 `rank` for — durations, how long it is held, the creatures and the area it
 reaches — and to nothing else: the casting check keeps the drinker's own Dice
@@ -758,7 +761,7 @@ Returns: the Restock Cost paid, or an error sentinel.
 Input: `shop_id`.
 
 Behavior:
-1. For each Stack in the Shop's Inventory: roll a d2. On 1, remove the Stack entirely. On 2, set its Quantity to a uniform random integer in `[1, current Quantity]`. Currency Stacks are treated the same way.
+1. For each Stack in the Shop's Inventory, Currency Stacks included: roll a d`Die Size` (d{{Die Size}}). On a result `≤ floor(Die Size / 2)`, remove the Stack entirely. Otherwise roll percentile dice (a uniform integer `p` in `[1, 100]`) and set its Quantity to `ceil(current Quantity × p / 100)`, which is never below 1.
 2. *Roll Loot Table* against the Shop's `shop_template`.
 3. *Add Item* each rolled Stack into the Shop (Stack Identity governs merging).
 4. *Cleanup* the Shop.
@@ -868,20 +871,20 @@ The typed damage is its **own** Severity Calculation, separate from the weapon's
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `damage_type` | string | — | A Damage Type, or the sentinel `from_subtype` (the Stack's Subtype) or `from_weapon` (the weapon's own type). |
-| `effect` / `amount` | string / int | — | Instead of damage: a Conditions effect applied per point of typed damage. Merciful: `shock`, 2 — 2 Shock per point. |
+| `effect` / `amount` | string / int | — | Instead of damage: a Conditions effect applied per point of typed damage. Merciful: `shock`, {{Weapon Properties > Subdual > flavor > amount}} — {{Weapon Properties > Subdual > flavor > amount}} Shock per point. |
 | `severity` | string | derived | Forces the typed damage into one Severity bucket. Vicious: `major`. |
-| `multiplier` | int | 1 | Multiplies the flavored dice's damage. Glorious: 2. |
+| `multiplier` | int | 1 | Multiplies the flavored dice's damage. Glorious: {{Weapon Properties > Glory > flavor > multiplier}}. |
 | `only_vs_higher_tier` | bool | false | The extra dice are rolled only against a higher-Tier target. Glorious. |
-| `self_damage_per_one` | dict | — | `{ severity, amount }` dealt to the wielder for every 1 rolled on any die of the attack. Vicious: 1 minor. |
+| `self_damage_per_one` | dict | — | `{ severity, amount }` dealt to the wielder for every 1 rolled on any die of the attack. Vicious: {{Weapon Properties > Vicious > flavor > self_damage_per_one > amount}} {{Weapon Properties > Vicious > flavor > self_damage_per_one > severity}}. |
 
 | Enchantment | Type | Notes |
 |---|---|---|
 | Flaming / Corrosive / Shocking / Freezing | fire / acid / electricity / cold | `from_subtype` |
 | Wrathful | emotional | |
 | Radiant | radiant | Also what Divine Favor makes a weapon. |
-| Merciful (Subdual) | 2 Shock per point | Keeps its `threshold_delta`. |
-| Vicious | demonic, forced Major | 1 minor to the wielder per 1 rolled. |
-| Glorious | the weapon's own type, ×2 | Extra dice only against a higher-Tier target. |
+| Merciful (Subdual) | {{Weapon Properties > Subdual > flavor > amount}} Shock per point | Keeps its `threshold_delta`. |
+| Vicious | demonic, forced Major | {{Weapon Properties > Vicious > flavor > self_damage_per_one > amount}} {{Weapon Properties > Vicious > flavor > self_damage_per_one > severity}} to the wielder per 1 rolled. |
+| Glorious | the weapon's own type, ×{{Weapon Properties > Glory > flavor > multiplier}} | Extra dice only against a higher-Tier target. |
 
 **Divine Favor** (War) and **Glorious Weapon** (Glory) put a `radiant_weapon` / `glorious_weapon` modifier of their Tier on the wielder: their weapons become +N Radiant / Glorious weapons, N = the spell's Tier or the weapon's own +X, whichever is higher, superseding the weapon's enchantment. With both, the higher Tier wins.
 

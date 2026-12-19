@@ -55,7 +55,7 @@ RSpec.describe 'Encounter::State Start Turn' do
     expect(s.start_turn(a[:id])).to include(:cleared)
     expect(s.turn_started?(a[:id])).to be true
     expect(s.combat_pool_remaining(a[:id])).to eq(s.get_combat_pool(a[:id]))
-    expect(s.main_actions_remaining(a[:id])).to eq(Encounter::State::MAIN_ACTIONS_PER_TURN)
+    expect(s.main_actions_remaining(a[:id])).to eq(Encounter::Config.main_actions_per_turn)
     s.spend_combat_pool(a[:id], 2)
     expect(s.start_turn(a[:id])).to be_nil
     expect(s.combatant(a[:id])[:combat_pool_spent]).to eq(2)

@@ -27,7 +27,7 @@ module Encounter
     # Tier 0 -> 0.5 per project convention.
     def effective_tier(tier)
       t = tier.to_f
-      t.zero? ? 0.5 : t
+      t.zero? ? Creatures::Config.tier_zero_value : t
     end
 
     # Signed Tier difference actor - opponent (using the 0 -> 0.5 rule).

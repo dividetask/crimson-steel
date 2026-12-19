@@ -39,8 +39,9 @@ List). The page mirrors the design document's per-Class layout:
   - **Mana** — `level × mana_per_level`.
   - **Aligned** / **Unaligned** / **Opposed** — the ranks a Skill (or the
     bonus a Saving Throw) gains per level at each of the three Proficiency
-    Rates (`Proficiencies::Ranks.apply_rate`): 5·level/3, level, and
-    2·level/3 respectively.
+    Rates (`Proficiency Advancement Rates`): `{{Proficiency Advancement Rates > Aligned}}`,
+    `{{Proficiency Advancement Rates > Unaligned}}` and
+    `{{Proficiency Advancement Rates > Opposed}}` respectively.
   - **Spells Known** (only for a `tiered_count` Class — its
     `spell_selection` in creatures_advancement.yaml carries the per-Tier
     progression, e.g. the Bloodrager) — one column per tracked Spell Tier,

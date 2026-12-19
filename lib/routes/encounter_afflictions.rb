@@ -77,15 +77,13 @@ helpers do
     false
   end
 
-  ROLL_CRITICAL_MODIFIER = 2
-  ROLL_FAILURE_MODIFIER  = -1
   def roll_affliction_save_dois(save, circumstance: nil)
     calc = affliction_save_roll(save, circumstance: circumstance)
     die  = save[:die_size].to_i
     dice = Array.new(save[:save_dice].to_i) { rand(1..die) }
     calc[:starting_value] + dice.sum do |v|
-      if    v == die then ROLL_CRITICAL_MODIFIER
-      elsif v == 1   then ROLL_FAILURE_MODIFIER
+      if    v == die then DiceResolution.config.critical_modifier
+      elsif v == 1   then DiceResolution.config.failure_modifier
       elsif v >= calc[:tn] then 1
       else 0
       end

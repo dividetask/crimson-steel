@@ -192,7 +192,7 @@ helpers do
       spec = { 'name' => found[:ability].to_s, 'creature_name' => tracker_name(c), 'tn' => roll[:tn],
                'starting_value' => roll[:starting_value], 'positive_reroll' => 0, 'negative_reroll' => 0,
                'speed' => 0, 'side' => '', 'what' => "#{Encounter::Special.pretty_skill(info[:skill])} (channel)",
-               'bonus' => (info[:bpl].find { |b| b[0] == 'Competency' } || [nil, 0])[1].to_i, 'failure_modifier' => -1 }
+               'bonus' => (info[:bpl].find { |b| b[0] == 'Competency' } || [nil, 0])[1].to_i, 'failure_modifier' => DiceResolution.config.failure_modifier }
       flow.offer_reaction(c[:id], ability: found[:ability].to_s, mana_cost: cost, dice: (rmin..top).to_a, roll: spec)
     end
   rescue StandardError => e

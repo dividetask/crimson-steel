@@ -168,7 +168,7 @@ module Conditions
         [0, @state.magic_toxicity - threshold].max - [0, pre - threshold].max
 
       if charisma_damage > 0
-        apply_ability_damage(:cha, @catalog.toxicity_damage_severity => charisma_damage)
+        apply_ability_damage(@catalog.toxicity_threshold_attribute, @catalog.toxicity_damage_severity => charisma_damage)
       end
 
       { accepted: true, charisma_damage: charisma_damage }
@@ -176,7 +176,7 @@ module Conditions
 
     def toxicity_threshold(charisma, tier)
       threshold = if @catalog.toxicity_threshold_tier_scaled?
-                    (charisma * [0.5, tier].max).floor
+                    (charisma * [Creatures::Config.tier_zero_value, tier].max).floor
                   else
                     charisma.floor
                   end
@@ -310,7 +310,7 @@ module Conditions
       potency_before = entry[:potency]
       successes = [0, dois].max
       failures = [0, -dois].max
-      magnitude = 1 + (potency_before / @catalog.potency_divisor)
+      magnitude = @catalog.base_affliction_magnitude + (potency_before / @catalog.potency_divisor)
 
       per_success = tier_substitute(rule['potency_per_success'] || @catalog.default_potency_per_success, creature_tier)
       per_failure = tier_substitute(rule['potency_per_failure'] || @catalog.default_potency_per_failure, creature_tier)
@@ -493,7 +493,7 @@ module Conditions
 
     # ===== Resolve Acid Turn Start =====
     def resolve_acid_turn_start
-      @state.acid_counter = (@state.acid_counter / 2)
+      @state.acid_counter = (@state.acid_counter / @catalog.acid_counter_decay_divisor)
       damage = @state.acid_counter
       apply_hit_point_damage(minor: damage) if damage > 0
       damage
@@ -522,21 +522,17 @@ module Conditions
       @state.elemental_wound.positive?
     end
 
-    # Regeneration mends 1 Moderate on every this-many-th turn
-    # (stateful_abilities.yaml → regeneration).
-    REGEN_MODERATE_EVERY_TURNS = 5
-
     # ===== Regenerate (per turn) =====
     # Each turn, Regeneration mends `minor_amount` Minor hit-point damage (the
-    # Creature's Tier + 1, so faster, higher-Tier creatures — which take
-    # multiple turns per round — heal more), and on every fifth turn 1
-    # Moderate. Each Severity heals only its own counter (no cascade, no
+    # Creature's Tier + Regeneration Minor Per Turn Bonus, so faster,
+    # higher-Tier creatures — which take multiple turns per round — heal more),
+    # and every Regeneration Moderate Interval Turns turns 1 Moderate. Each Severity heals only its own counter (no cascade, no
     # Minor↔Moderate conversion). Major damage is left to the hourly
     # Regeneration. Nothing mends while the Creature carries unhealed acid or
     # fire damage; the turn count runs on, as the hourly schedule does.
     def regenerate_turn(minor_amount)
       @state.regen_turns += 1
-      fifth = @state.regen_turns >= REGEN_MODERATE_EVERY_TURNS
+      fifth = @state.regen_turns >= @catalog.regeneration_moderate_interval_turns
       @state.regen_turns = 0 if fifth
       return { regenerated: false, blocked: true } if regeneration_blocked?
 
@@ -1176,11 +1172,11 @@ module Conditions
       (rule['save_frequency'] || 'round').to_s
     end
 
-    # Substitute "tier" with the Creature's Tier (Tier 0 → 0.5).
+    # Substitute "tier" with the Creature's Tier (Tier 0 → Tier Zero Value).
     # Returns a Numeric (Integer or Float).
     def tier_substitute(value, creature_tier)
       if value.is_a?(String) && value.downcase == 'tier'
-        creature_tier <= 0 ? 0.5 : creature_tier
+        creature_tier <= 0 ? Creatures::Config.tier_zero_value : creature_tier
       else
         value
       end

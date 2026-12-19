@@ -56,7 +56,7 @@ module Equipment
     # (equipment_design.md → Item Forms → Rank). Tier 0 counts as 0.5.
     def potion_minimum_rank(item_tier)
       expr = @catalog.potion_minimum_rank or return 0
-      tier = item_tier.to_i.zero? ? 0.5 : item_tier.to_i
+      tier = Creatures::Config.tier_multiplier(item_tier)
       [Abilities::Formula.evaluate(expr.to_s, 'tier' => tier).floor, 0].max
     end
 

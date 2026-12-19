@@ -47,9 +47,11 @@ class AtlasCanvas {
   constructor(section) {
     this.section = section;
     this.viewer = section.dataset.viewer;
-    this.minZoom = parseFloat(section.dataset.minZoom) || 0.1;
-    this.maxZoom = parseFloat(section.dataset.maxZoom) || 32;
-    this.initialZoom = parseFloat(section.dataset.initialZoom) || 1;
+    this.minZoom = parseFloat(section.dataset.minZoom);
+    this.maxZoom = parseFloat(section.dataset.maxZoom);
+    this.initialZoom = parseFloat(section.dataset.initialZoom);
+    this.coneAngle = parseFloat(section.dataset.coneAngle);
+    this.defaultTokenSize = parseFloat(section.dataset.defaultTokenSize);
     this.viewport = section.querySelector('.atlas-viewport');
     this.snapshot = parseJSON(this.viewport.dataset.snapshot) || {};
     this.zoom = clamp(this.initialZoom, this.minZoom, this.maxZoom);
@@ -1128,9 +1130,9 @@ class AtlasCanvas {
     if (area.shape === 'cone') {
       const t = (this.snapshot.tokens || []).find((k) => k.combatant_id != null && Number(k.combatant_id) === Number(detail.origin));
       if (!t) return;
-      const half = (t.size || 1) / 2;
+      const half = (t.size || this.defaultTokenSize) / 2;
       area.origin = { x: (t.x || 0) + half, y: (t.y || 0) + half, half: half, combatant_id: t.combatant_id };
-      area.halfAngle = halfAngleOf(detail.angle);
+      area.halfAngle = halfAngleOf(detail.angle || this.coneAngle);
     }
     this.placingArea = area;
     this.placing = null;
@@ -1260,7 +1262,7 @@ class AtlasCanvas {
       const g = coneGeometry(area.origin, x, y, area.size);
       (this.snapshot.tokens || []).forEach((t) => {
         if (t.combatant_id == null || t.combatant_id === area.origin.combatant_id) return;
-        const half = (t.size || 1) / 2;
+        const half = (t.size || this.defaultTokenSize) / 2;
         if (!inCone(g, area.halfAngle, (t.x || 0) + half, (t.y || 0) + half)) return;
         out.push({ combatant_id: t.combatant_id, creature_id: t.creature_id, label: t.label });
       });
@@ -1268,8 +1270,8 @@ class AtlasCanvas {
     }
     (this.snapshot.tokens || []).forEach((t) => {
       if (t.combatant_id == null) return;
-      const tcx = (t.x || 0) + (t.size || 1) / 2;
-      const tcy = (t.y || 0) + (t.size || 1) / 2;
+      const tcx = (t.x || 0) + (t.size || this.defaultTokenSize) / 2;
+      const tcy = (t.y || 0) + (t.size || this.defaultTokenSize) / 2;
       let inside;
       if (area.shape === 'square') {
         inside = Math.abs(tcx - acx) <= r / 2 && Math.abs(tcy - acy) <= r / 2;

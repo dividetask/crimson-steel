@@ -18,7 +18,7 @@ module StoreMagicalArmor
     armor = catalog.item_types_in_category('Armor').map do |name|
       { name: name, base_price: catalog.base_price_for(name, 0) }
     end
-    tiers = (1..5).map { |t| { tier: t, surcharge: (catalog.default_tier_surcharge[t] || 0) } }
+    tiers = Creatures::Config.tiers.select(&:positive?).map { |t| { tier: t, surcharge: (catalog.default_tier_surcharge[t] || 0) } }
     { armor: armor, tiers: tiers }
   end
 

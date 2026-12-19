@@ -2,17 +2,15 @@
 # what an equip would break, and which equipped Stacks stand in its way.
 #
 #   * A two-handed weapon is equipped alone: no other weapon beside it.
-#   * At most two other weapons (one-handed or ranged).
+#   * At most Max Held Weapons other weapons (one-handed or ranged).
 #   * One Item per Slot: one body Armor, one Shield, one Item per worn Slot,
-#     one Tattoo per Tattoo Slot. Two rings (`finger`); the `bag` Slot holds
-#     any number (carried tools and instruments).
+#     one Tattoo per Tattoo Slot, except where Slot Capacity allows more
+#     (rings on `finger`); the `bag` Slot holds any number (carried tools and
+#     instruments).
 #
 # Natural weapons (a bite) are never counted.
 module EquipRules
-  MAX_HELD_WEAPONS = 2
   UNLIMITED_SLOTS = %w[bag].freeze
-  # A Slot that holds more than one: a ring on each hand.
-  SLOT_CAPACITY = { 'finger' => 2 }.freeze
 
   module_function
 
@@ -40,14 +38,14 @@ module EquipRules
         return { message: "#{list(two, catalog)} is two-handed: unequip it first.", unequip: two.map(&:last), choose: false }
       end
       held = equipped.select { |s, _| kind_of(s.item_type, catalog) == :held }
-      return nil if held.size < MAX_HELD_WEAPONS
-      return { message: "No more than #{MAX_HELD_WEAPONS} weapons: unequip #{list(held, catalog, 'or')}.",
+      return nil if held.size < catalog.max_held_weapons
+      return { message: "No more than #{catalog.max_held_weapons} weapons: unequip #{list(held, catalog, 'or')}.",
                unequip: held.map(&:last), choose: held.size > 1 }
     end
     slot = slot_of(item_type, catalog)
     return nil if slot.nil? || UNLIMITED_SLOTS.include?(slot.split(':').last)
     same = equipped.select { |s, _| slot_of(s.item_type, catalog) == slot }
-    room = SLOT_CAPACITY.fetch(slot, 1)
+    room = catalog.slot_capacity(slot)
     return nil if same.size < room
     if room > 1
       return { message: "Only #{room} items fit there: unequip #{list(same, catalog, 'or')}.", unequip: same.map(&:last), choose: true }

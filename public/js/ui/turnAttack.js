@@ -1,4 +1,5 @@
 import { ActionBuilder } from './actionBuilder.js';
+import { DiceConfig } from '../config.js';
 import { ActionResult } from './actionResult.js';
 import { RollController } from './rollController.js';
 import { RollsWrapper } from './rollsWrapper.js';
@@ -536,7 +537,7 @@ export class TurnAttack {
   // attacker roll-group config (where the rider dice are rolled).
   static _attackerTn(container) {
     const g = container.querySelector('.roll-group[data-roll-id="attacker"]');
-    let tn = 0; let dieSize = 6;
+    let tn = 0; let dieSize = DiceConfig.default().dieSize;
     if (g) { try { const c = JSON.parse(g.dataset.config); tn = c.tn; dieSize = c.die_size; } catch (e) { /* defaults */ } }
     return { tn: tn, dieSize: dieSize };
   }

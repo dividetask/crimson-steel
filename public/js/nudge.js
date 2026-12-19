@@ -16,7 +16,9 @@ export class Nudge {
   // (a positive nudge prefers creating a Crit, a negative one prefers
   // removing a Crit); then the die that started lowest (positive) /
   // highest (negative); still tied → lowest index.
-  static applyWithTn(dice, valueAdjustment, { tn, failureModifier = -1, criticalModifier = 2 } = {}, config = DiceConfig.default()) {
+  static applyWithTn(dice, valueAdjustment, { tn, failureModifier, criticalModifier } = {}, config = DiceConfig.default()) {
+    if (failureModifier === undefined) failureModifier = config.defaultFailureModifier;
+    if (criticalModifier === undefined) criticalModifier = config.defaultCriticalModifier;
     if (!valueAdjustment) return new Array(dice.length).fill(null);
     const { value, max } = valueAdjustment;
     if (max) return Nudge._applyMax(dice, value, config);

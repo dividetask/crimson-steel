@@ -7,10 +7,16 @@ Unless a test specifies otherwise, all tests use the values shipped in `creature
 - Default Base Speed: 30
 - Tier Minimum Inherent Bonus: `[0, 1, 2, 3, 4, 5]`
 - Tier Inherent Chosen Bonus Count: `[0, 0, 2, 2, 2, 2]`
-- Per-Tier Inherent Chosen Bonus Amount: 2
+- Per-Tier Inherent Chosen Bonus Amount: 2, Repeated Chosen Bonus Divisor: 2
+- Tier Zero Value: 0.5
+- Skill Pick Formula / Multiclass Skill Pick Formula: `floor(int / 4) + bonus_skills`
+- Archetype Level: 3, Archetype Required Count: 1 (the Character Creation and Level-Up cases below say where they assume otherwise)
+- Minimum / Maximum Attribute Score: 1 / 40
+- Deity Channel Divinity Level: 4
+- Creation Level: 1, Maximum Level: 20
 - Tier Breakpoints: as shipped in `creatures_advancement.yaml` — `player_character`, `hero`, `boss`, `noble`, `commoner`, `animal`, each carrying its full breakpoint list including the leading 0.
 - Proficiency Advancement Rates: `aligned = floor(5 × level / 3)`, `unaligned = level`, `opposed = floor(2 × level / 3)`.
-- Default Save Rate: `opposed`. Default Skill Rate: `unaligned`.
+- Not config keys, fixed in code: a Save Attribute in neither `saves.aligned` nor `saves.opposed`, and a trained Skill its Class does not categorize, advance at `unaligned` (`Creatures::Accessor#proficiency_category`, `Proficiencies::Ranks.skill_rate`).
 - HP Formula / Mana Base Formula: as shipped
 
 Test scenarios refer to named hypothetical creatures (Korth the dwarven cleric, Brenna the human barbarian, Vex the elven arcane trickster, Birch the satyr bard, Ghoul, Brown Bear) by name and supply the data each scenario needs inline. These names do not have to match the records shipped in the example data files (`creatures_data_pcs.example.yaml`, `creatures_data_enemies.example.yaml`, `creatures_data_npcs.example.yaml`) — they are fixtures local to the test cases, chosen for narrative continuity within the suite.
@@ -210,7 +216,7 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 **A trained Aligned Skill advances at the `aligned` rate.** Korth (Cleric 4) trains `healing`; cleric's `aligned_proficiencies` includes `healing`. Rate = `aligned = floor(5 × level / 3)`. Ranks = `floor(4 × 5 / 3) = 6`.
 
-**A trained Skill not categorized falls back to the `Default Skill Rate` (`unaligned`).** Korth trains `intimidate`; cleric uses `aligned_proficiencies` (inclusion form) and `intimidate` is not in the list. Default for trained-but-unlisted = `unaligned = level`. Ranks = `4`.
+**A trained Skill not categorized falls back to the `unaligned` rate.** Korth trains `intimidate`; cleric uses `aligned_proficiencies` (inclusion form) and `intimidate` is not in the list. Default for trained-but-unlisted = `unaligned = level`. Ranks = `4`.
 
 **An untrained Skill returns zero ranks.** Korth does not train `stealth`. *Get ranks* returns 0, regardless of how cleric categorizes the Skill.
 

@@ -101,9 +101,10 @@ RSpec.describe 'Shops' do
       })
     end
 
-    it 'flips a d2 per Stack, then rolls and merges the Template' do
-      # d2 draws: stack0 -> 1 (remove), stack1 -> 2 (keep) + reroll, stack2 -> 1 (remove).
-      rng = SequenceRng.new([0.0, 0.6, 0.4, 0.0])
+    it 'rolls a d(Die Size) per Stack, keeps a percentile share of the upper half, then merges the Template' do
+      # stack0: d10 1 (lower half: removed). stack1: d10 7 (kept), percentile
+      # dice 5 and 1 -> 41%, ceil(10 x 0.41) = 5. stack2: d10 1 (removed).
+      rng = SequenceRng.new([0.0, 0.6, 0.4, 0.0, 0.0])
       inst = Equipment::Instance.new(catalog: catalog, loot: loot, rng: rng,
                                      shops: { 'smith' => { template: nil } })
       inst.add_item('shop:smith', item: 'Mace', quantity: 1)
@@ -111,7 +112,7 @@ RSpec.describe 'Shops' do
       inst.add_item('shop:smith', item: 'Rapier', quantity: 1)
       inst.refresh_specific_shop('smith')
       inv = inst.get_inventory('shop:smith').map { |s| [s.item_type, s.quantity] }
-      expect(inv).to eq([['Spear', 5]]) # 1 + floor(0.4 * 10) = 5
+      expect(inv).to eq([['Spear', 5]])
     end
 
     it 'merges Template rolls back in via Stack Identity' do

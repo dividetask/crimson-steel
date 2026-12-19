@@ -13,6 +13,9 @@
 # explicit size. Tokens are square; this is the side length.
 Default Token Size: 1
 
+# Feet one Map Unit (one grid square) stands for.
+Feet Per Square: 5
+
 # ---- Zones ----
 
 # How wide a cone opens, in degrees: half to either side of where it is

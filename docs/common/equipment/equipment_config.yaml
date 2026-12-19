@@ -51,6 +51,9 @@ Consumable Surcharge Divisor: 10
 # (potions, oils — anything anyone can activate).
 Innately Usable Price Multiplier: 2.0
 
+# A Scroll costs this fraction of the Potion / Oil price of the same spell.
+Scroll Price Fraction: 0.5
+
 # =====================================================================
 # LOOT ECONOMY
 # =====================================================================
@@ -60,6 +63,14 @@ Innately Usable Price Multiplier: 2.0
 # Secondary Properties (Oathbound, Death Shatter, …) a Weapon or Armor
 # Stack may carry on top of its one primary Property.
 Max Secondary Properties: 1
+
+# An Item's Hardness is base_hardness + Hardness Per Tier x Tier.
+Hardness Per Tier: 2
+
+# Weapons held at once, and how many Items a slot takes (default 1).
+Max Held Weapons: 2
+Slot Capacity:
+  finger: 2
 
 # Death Shatter: the killer is hit only when within this many feet of
 # the bearer at the moment of death.

@@ -1,40 +1,40 @@
 package com.dividetask.crimsonsteel.dice
 
 /**
- * Single-Roll mechanics, mirroring docs/common/dice_resolution/dice_resolution_design.md
- * and the Prowess formula in docs/common/proficiencies/proficiencies_design.md.
+ * Single-Roll mechanics, mirroring docs/common/dice_resolution/dice_resolution_design.md.
  *
- * Config values are copied from dice_resolution_config.yaml and
- * proficiencies_config.yaml. Once the app talks to the server these should be
- * fetched from it instead of hard-coded here.
- *
- * Not implemented yet (no dummy Roll uses them): Rerolls, Nudges, Ascendancy.
+ * The rule values come from the server (/api/hello → dice_rules, read from
+ * dice_resolution_config.yaml) through [update]. The values below only stand in
+ * until the app first reaches a server; nothing is rolled before that.
  */
 object DiceConfig {
-    const val DIE_SIZE = 10
-    const val BASE_TN = 8
-    const val MIN_TN = 3
-    const val MAX_TN = 9
-    const val MIN_DICE = 6
-    const val DICE_COUNT_RANGE = 5
-    const val SUCCESS_THRESHOLD = 2
-    const val FUMBLE_THRESHOLD = 2
-    const val FAILURE_MODIFIER = -1
-    const val CRITICAL_MODIFIER = 2
+    @Volatile var DIE_SIZE = 10
+    @Volatile var BASE_TN = 8
+    @Volatile var MIN_TN = 3
+    @Volatile var MAX_TN = 9
+    @Volatile var SUCCESS_THRESHOLD = 2
+    @Volatile var FUMBLE_THRESHOLD = 2
+    @Volatile var CRITICAL_ACE_THRESHOLD = 3
+    @Volatile var CRITICAL_SUCCESS_THRESHOLD = 4
+    @Volatile var FAILURE_MODIFIER = -1
+    @Volatile var CRITICAL_MODIFIER = 2
 
-    const val ATTRIBUTE_BASELINE = 10
-    const val ATTRIBUTE_DIVISOR = 2
-    const val NON_PROFICIENCY_PENALTY = -2
+    /** Take the server's dice rules; a key it leaves out keeps its value. */
+    fun update(j: org.json.JSONObject?) {
+        j ?: return
+        fun int(key: String, current: Int) = if (j.has(key) && !j.isNull(key)) j.optInt(key, current) else current
+        DIE_SIZE = int("die_size", DIE_SIZE)
+        BASE_TN = int("base_target_number", BASE_TN)
+        MIN_TN = int("minimum_target_number", MIN_TN)
+        MAX_TN = int("maximum_target_number", MAX_TN)
+        SUCCESS_THRESHOLD = int("default_success_threshold", SUCCESS_THRESHOLD)
+        FUMBLE_THRESHOLD = int("default_fumble_threshold", FUMBLE_THRESHOLD)
+        CRITICAL_ACE_THRESHOLD = int("critical_ace_threshold", CRITICAL_ACE_THRESHOLD)
+        CRITICAL_SUCCESS_THRESHOLD = int("critical_success_threshold", CRITICAL_SUCCESS_THRESHOLD)
+        FAILURE_MODIFIER = int("failure_modifier", FAILURE_MODIFIER)
+        CRITICAL_MODIFIER = int("critical_modifier", CRITICAL_MODIFIER)
+    }
 }
-
-/** One Bonus (positive) or Penalty (negative) entry with its Bonus/Penalty Type. */
-data class Modifier(val type: String, val value: Int)
-
-/** Output of "Translate Skill Prowess into Roll inputs". */
-data class RollInputs(val diceCap: Int, val bonus: Int)
-
-/** Final TN and Starting Value after stacking and clamping. */
-data class TargetNumber(val tn: Int, val startingValue: Int)
 
 enum class DieState { FAILURE, NEUTRAL, SUCCESS, CRITICAL }
 
@@ -59,56 +59,6 @@ object DiceRules {
                 else -> null
             }
         }
-
-    /** Prowess -> {dice_cap, bonus_penalty}. Uses floor division, as the design requires. */
-    fun translateProwess(prowess: Int): RollInputs {
-        val bonus = Math.floorDiv(prowess, DiceConfig.DICE_COUNT_RANGE)
-        val remainder = prowess - bonus * DiceConfig.DICE_COUNT_RANGE
-        return RollInputs(DiceConfig.MIN_DICE + remainder, bonus)
-    }
-
-    /**
-     * What an attribute adds to Prowess: counted from the Attribute Baseline,
-     * so 10 adds nothing and a lower attribute takes away (6 gives -2).
-     */
-    private fun attributeContribution(attribute: Int) =
-        Math.floorDiv(attribute - DiceConfig.ATTRIBUTE_BASELINE, DiceConfig.ATTRIBUTE_DIVISOR)
-
-    /** Attribute Check: Prowess is the attribute's contribution alone; no ranks, no penalty. */
-    fun attributeCheck(attribute: Int): RollInputs =
-        translateProwess(attributeContribution(attribute))
-
-    /** Saving Throw: ranks + the attribute's contribution. Saves never take the Non-Proficiency Penalty. */
-    fun save(ranks: Int, attribute: Int): RollInputs =
-        translateProwess(ranks + attributeContribution(attribute))
-
-    /** Skill: ranks + the attribute's contribution; untrained adds the Non-Proficiency Penalty to the bonus only. */
-    fun skill(ranks: Int, attribute: Int): RollInputs {
-        val inputs = translateProwess(ranks + attributeContribution(attribute))
-        return if (ranks > 0) inputs
-        else inputs.copy(bonus = inputs.bonus + DiceConfig.NON_PROFICIENCY_PENALTY)
-    }
-
-    /**
-     * TN computation: per Bonus/Penalty Type only the highest Bonus and the
-     * lowest Penalty count; the sum shifts the Base TN; overflow past the
-     * bounds becomes Starting Successes (or Starting Failures).
-     */
-    fun computeTn(modifiers: List<Modifier>, startingContribution: Int = 0): TargetNumber {
-        val net = modifiers.groupBy { it.type }.values.sumOf { entries ->
-            val best = entries.filter { it.value > 0 }.maxOfOrNull { it.value } ?: 0
-            val worst = entries.filter { it.value < 0 }.minOfOrNull { it.value } ?: 0
-            best + worst
-        }
-        val raw = DiceConfig.BASE_TN - net
-        val tn = raw.coerceIn(DiceConfig.MIN_TN, DiceConfig.MAX_TN)
-        val overflow = when {
-            raw < DiceConfig.MIN_TN -> DiceConfig.MIN_TN - raw
-            raw > DiceConfig.MAX_TN -> -(raw - DiceConfig.MAX_TN)
-            else -> 0
-        }
-        return TargetNumber(tn, startingContribution + overflow)
-    }
 
     fun dieState(value: Int, tn: Int): DieState = when {
         value == DiceConfig.DIE_SIZE -> DieState.CRITICAL
@@ -182,22 +132,36 @@ object DiceRules {
     // --- Fudging (docs/project/action_flow.md → Fudging) ------------------------
 
     /**
-     * The DM's fudge for a roll (never shown to the player): "success" (a
-     * Degree of Success of at least 2), "failure" (−1 to 1), "crit" (at
-     * least 4, with at least one 10) or "fumble" (−2 or less), counting the
-     * Starting Value. Any other value (none, null) leaves the dice alone.
+     * The DM's fudge for a roll (never shown to the player), counting the
+     * Starting Value: "success" (at least the Success Threshold), "failure"
+     * (between the two thresholds), "crit" (a Critical: the Critical Success
+     * and Ace thresholds) or "fumble" (at most minus the Fumble Threshold).
+     * Any other value (none, null) leaves the dice alone.
      */
     fun fudgeFits(fudge: String?, dois: Int, crits: Int): Boolean = when (fudge) {
-        "success" -> dois >= 2
-        "failure" -> dois in -1..1
-        "crit" -> dois >= 4 && crits >= 1
-        "fumble" -> dois <= -2
+        "success" -> dois >= DiceConfig.SUCCESS_THRESHOLD
+        "failure" -> dois in fudgeLow("failure")..fudgeHigh("failure")
+        "crit" -> dois >= DiceConfig.CRITICAL_SUCCESS_THRESHOLD && crits >= DiceConfig.CRITICAL_ACE_THRESHOLD
+        "fumble" -> dois <= -DiceConfig.FUMBLE_THRESHOLD
         else -> true
+    }
+
+    private fun fudgeLow(fudge: String): Int = when (fudge) {
+        "success" -> DiceConfig.SUCCESS_THRESHOLD
+        "failure" -> -DiceConfig.FUMBLE_THRESHOLD + 1
+        "crit" -> DiceConfig.CRITICAL_SUCCESS_THRESHOLD
+        else -> Int.MIN_VALUE
+    }
+
+    private fun fudgeHigh(fudge: String): Int = when (fudge) {
+        "failure" -> DiceConfig.SUCCESS_THRESHOLD - 1
+        "fumble" -> -DiceConfig.FUMBLE_THRESHOLD
+        else -> Int.MAX_VALUE
     }
 
     /**
      * The dice as rolled, made to fit [fudge] by changing as few dice as
-     * possible, each to a random value of the kind it needs (a 10, a
+     * possible, each to a random value of the kind it needs (an Ace, a
      * Success, a plain miss, or a 1). Unchanged when they already fit, or
      * when no change could make them fit. Applied before any Luck reroll.
      */
@@ -215,8 +179,8 @@ object DiceRules {
             DiceConfig.FAILURE_MODIFIER to listOf(1),
         ).filterValues { it.isNotEmpty() }
         val kinds = faces.keys.toList()
-        val lo = when (fudge) { "success" -> 2; "failure" -> -1; "crit" -> 4; else -> Int.MIN_VALUE }
-        val hi = when (fudge) { "failure" -> 1; "fumble" -> -2; else -> Int.MAX_VALUE }
+        val lo = fudgeLow(fudge!!)
+        val hi = fudgeHigh(fudge)
         val maxK = kinds.max(); val minK = kinds.min()
         val n = dice.size
         for (k in 1..n) {

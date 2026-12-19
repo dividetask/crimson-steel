@@ -118,7 +118,7 @@ module Proficiencies
       ability = Config.floor_ability
       return 0 unless ability
       return 0 unless creature.has_ability(ability)
-      (creature.level_for_ability(ability).to_f / 2).floor
+      (creature.level_for_ability(ability).to_f / Config.floor_ability_level_divisor).floor
     end
 
     def substituted_prowess(key, creature)
