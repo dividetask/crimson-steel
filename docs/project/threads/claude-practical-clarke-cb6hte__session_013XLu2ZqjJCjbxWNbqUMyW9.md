@@ -144,3 +144,26 @@ Standard version alone, as the commit had it); the other merges, with the code.
 **Open:** fold `data/creatures_data_general_red_tier.yaml` into
 `data/creatures_data_general.yaml`, in `data/` and in `pending_issues/*/data/`,
 when those are brought (`open_items.md` → *Data*).
+
+## 5. The branch is `main` plus docs, nothing else (2026-12-19)
+
+**Asked:** why the reports spoke of other branches not being broken; this
+branch is not to modify `main` or `claude/temp-main`, and holds `main` plus the
+docs only.
+
+**Answered:** neither branch was pushed to. The specs ran on this branch, to
+show `main` still works once the docs are merged in; the newer loader ran in a
+scratch copy of `claude/temp-main`, since discarded. This branch differs from
+`main` in `CLAUDE.md`, `docs/` and `android/build-logs/build.log` (the build
+automation's, to be left out of `main`).
+
+**Open:** `claude/temp-main` moved after the import (to `87c8046f`; 7 files
+under `docs/` and `CLAUDE.md` changed). Whether to bring them was asked, not
+answered.
+
+## 6. A diff to review (2026-12-19)
+
+**Asked:** a diff of `main` and this branch.
+
+**Done:** the diff and a file list were made outside the repo and sent; the
+compare page on GitHub shows the same.
