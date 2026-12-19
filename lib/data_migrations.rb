@@ -65,6 +65,18 @@ module DataMigrations
       skills[skills.index('arcana')] = 'evocation'
       Creatures::Dataset.persist_source!(rec[:source])
       'Vessa Thornbridge trains Evocation in place of Arcana'
+    end,
+    # Deleted Creatures used to leave their Conditions and map tokens behind,
+    # and the next spawn took over their id and with it the damage (a Scene's
+    # fox wearing the tiger's wounds). Clears what deleted Creatures left.
+    '2026-12-19-forget-deleted-creatures' => lambda do
+      Creatures::Dataset.all # a dataset that does not load: try again next start
+      exists = ->(id) { id.to_s.match?(/\A\d+\z/) && Creatures::Dataset.get(Integer(id)) }
+      gone = Conditions.store.creature_ids.reject { |id| exists.call(id) }
+      gone.each { |id| Conditions.store.forget!(id) }
+      tokens = Atlas.state.list_tokens.reject { |t| t[:creature_id].nil? || exists.call(t[:creature_id]) }
+      tokens.each { |t| Atlas.state.remove_token(t[:id]) }
+      "cleared the Conditions of #{gone.size} and #{tokens.size} map tokens of deleted creatures"
     end
   }.freeze
 
