@@ -71,10 +71,10 @@ Feat is its text: the DM and the player apply it.
 | Saturation Resistance | The toxicity of a potion or oil, where it is shown and when it is drunk. Spells impose no toxicity yet. |
 | Extended Health | Temporary hit points from a Spell last twice as long on the holder. |
 | Rapid Shot | Drawing ammunition costs no Combat Pool dice. |
-| School Specialization | +1 Competency (Focus) on the casting roll and the Spell's damage, for the school or subschool chosen. |
+| School Specialization | +1 Competency (Focus) on the casting roll and the Spell's damage, for the school or subschool chosen; +1 more for each copy of the same school, up to the Tier (at least 1). |
 | Shield Focus | +1 Competency on a Block; +1 Damage Resilience against a hit the Block did not stop. |
 | Intuitive Caster | Offers the Spells of the Skill it is taken with, up to half its Competency bonus; the Spell is cast as a spell-like ability. |
-| Signature Spell | Offers only Spells of a school held with School Specialization. The halved mana cost is its text: the cost shown is not halved yet. |
+| Signature Spell | Offers only Spells of a school held with School Specialization once per Tier of the Spell (at least once), for one Bound Skill. The halved mana cost is its text: the cost shown is not halved yet. |
 | Blind Fight | A blind attacker rerolls each Ace of its attack roll instead of each Success. |
 | Armor Proficiency | One more Armor category worn without its penalty (below). |
 | Power Attack | A **Power Attack** step in the DM's Attack builder, after the weapon and dice: hold back 1 or more of the dice paid for, +2 damage each. The attack costs the same. Melee only. |
@@ -159,7 +159,8 @@ a part of a Skill only: an Affliction's penalty is Focus, as it counts only
 against that Affliction; a penalty on a whole Skill (untrained, a weapon or
 shield without proficiency) is Training.
 
-For now it can be taken, with its part typed in, and changes no roll.
+For now it can be taken, with its part typed in, and changes no roll. Like
+Weapon Specialization it is held up to the Tier (at least once) for one part.
 
 | Skill | Parts |
 |---|---|

@@ -32,7 +32,8 @@
 #                  `names`, all optional. `skill: grant` is the Skill whose
 #                  Slot the Feat is taken from, `max_tier: half_competency`
 #                  half that Skill's total Competency bonus, `school: school_specialization`
-#                  the schools held with School Specialization.
+#                  Spells of a school held with School Specialization once
+#                  per Tier of the Spell (at least once).
 #   grants         Abilities the Feat gives while it is active.
 #   grants_choice  true if the Choice itself is given as an Ability (a Spell
 #                  as a spell-like ability, a racial trait).
@@ -112,7 +113,7 @@ Weapon Specialization:
   stacks: tier
   choice: weapon_group
   effects: [{target: weapon_attack, type: Focus, add: 1, weapon_group: choice}]
-  description: "Choose a weapon group and gain a +1 Competency (Focus) bonus on all checks made with those weapons. Taking this feat again for the same group increases the bonus by 1, up to a maximum of your Tier."
+  description: "Choose a weapon group and gain a +1 Competency (Focus) bonus on all checks made with those weapons. Taking this feat again for the same group increases the bonus by 1, up to a maximum of your Tier (minimum 1)."
 
 Weapon Proficiency:
   skill: martial
@@ -293,9 +294,10 @@ School Specialization:
   skill: magical
   category: Magical
   repeatable: true
+  stacks: tier
   choice: school
   effects: [{target: spell_check, type: Focus, add: 1, school: choice}]
-  description: "You gain a +1 Competency (Focus) bonus when casting spells of the chosen school."
+  description: "You gain a +1 Competency (Focus) bonus when casting spells of the chosen school. Taking this feat again for the same school increases the bonus by 1, up to a maximum of your Tier (minimum 1)."
 
 Signature Spell:
   skill: magical
@@ -303,7 +305,7 @@ Signature Spell:
   prerequisites: [{feat: School Specialization}]
   choice: spell
   choice_filter: {school: school_specialization}
-  description: "Choose a single spell from a school you have School Specialization for. Its mana cost is halved."
+  description: "Choose a single spell from a school you have taken School Specialization for at least once per Tier of the spell (minimum 1). Its mana cost is halved."
 
 Spirit Trapper:
   skill: magical
@@ -428,8 +430,9 @@ Skill Specialization:
   skill: any_skill
   category: Skill
   repeatable: true
+  stacks: tier
   choice: part
-  description: "Choose one part of this skill, such as one game, one kind of item crafted or one spell school. You gain a +1 Competency (Focus) bonus on checks with that part of the skill."
+  description: "Choose one part of this skill, such as one game, one kind of item crafted or one spell school. You gain a +1 Competency (Focus) bonus on checks with that part of the skill. Taking this feat again for the same part increases the bonus by 1, up to a maximum of your Tier (minimum 1)."
 
 Methodical:
   skill: any_skill

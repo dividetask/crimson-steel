@@ -207,6 +207,12 @@ RSpec.describe Feats do
       expect(described_class.competency(with(fighter, spec.first), 'weapon_attack', weapon_groups: ['Light Blades'])).to eq(1)
     end
 
+    it 'holds Skill Specialization for one part up to the Tier' do
+      entry = described_class.feat('Skill Specialization')
+      expect(entry['stacks']).to eq('tier')
+      expect(described_class.stack_max(acc(F.record(race: 'human', classes: { fighter: 1 })), entry)).to eq(1)
+    end
+
     it 'holds a Feat once unless it is Repeatable, and a Repeatable one once per Choice' do
       fighter = F.record(race: 'human', classes: { fighter: 12 })
       careful = with(fighter, feat('Methodical', 'martial_feat'))
@@ -220,9 +226,12 @@ RSpec.describe Feats do
       silent = with(cleric, feat('Silent Spell', 'invocation_feat'))
       expect(refused(silent, 'arcana_feat', 'Silent Spell')).to be_nil
       expect(refused(silent, 'casting_feat', 'Silent Spell')).to eq("#{silent.name} has Silent Spell for Invocation already.")
-      both = with(cleric, feat('School Specialization', 'invocation_feat', 'enchantment'))
-      expect(refused(both, 'arcana_feat', 'School Specialization', 'enchantment')).to be_nil
-      expect(refused(both, 'casting_feat', 'School Specialization', 'enchantment')).to match(/for Invocation already/)
+      tier = [acc(cleric).tier, 1].max
+      full = with(cleric, *[feat('School Specialization', 'invocation_feat', 'enchantment')] * tier)
+      expect(refused(full, 'arcana_feat', 'School Specialization', 'enchantment')).to be_nil
+      expect(refused(full, 'casting_feat', 'School Specialization', 'enchantment')).to match(/#{tier} times already/)
+      expect(refused(with(cleric, *[feat('School Specialization', 'invocation_feat', 'enchantment')] * (tier - 1)),
+                     'casting_feat', 'School Specialization', 'enchantment')).to be_nil
     end
 
     it 'holds a Feat marked once only once, whatever Skill it is bound to' do

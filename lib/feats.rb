@@ -320,21 +320,24 @@ module Feats
   # `choice_filter`: { tier:, skill:, names:, max_tier:, school: }.
   # `skill: grant` is the Skill whose Slot the Feat is taken from,
   # `max_tier: half_competency` half the Competency bonus of that Skill, and
-  # `school: school_specialization` the schools the Creature holds School Specialization for.
+  # `school: school_specialization` the Spells of a school the Creature holds
+  # School Specialization for once per Tier of the Spell (at least once).
   def spell_options(entry, accessor = nil, grant_key = nil)
     filter = entry['choice_filter'] || {}
     names  = Array(filter['names']).map(&:to_s)
     bound  = slot_skill(grant_key, accessor)
     skill  = filter['skill'].to_s == 'grant' ? bound : filter['skill']
     max    = filter['max_tier'].to_s == 'half_competency' ? casting_competency(accessor, bound) / 2 : filter['max_tier']
-    focus  = filter['school'].to_s == 'school_specialization' ? focus_schools(accessor) : nil
+    focus  = filter['school'].to_s == 'school_specialization' ? school_specializations(accessor) : nil
     Abilities.list(type: 'spell').flat_map do |sp|
       next [] if sp['status'].to_s == 'draft'
       skills = Array(sp['skills']).map(&:to_s)
       skills = ['arcana'] if skills.empty?
       next [] if skill && skills.none? { |s| skill_match?(s, skill) || skill_match?(skill, s) }
-      next [] if focus && ([sp['school'], sp['subschool']].map { |x| normal(x) } & focus).empty?
+      held_for = focus && [sp['school'], sp['subschool']].map { |x| focus[normal(x)].to_i }.max
+      next [] if held_for&.zero?
       Creatures::SpellPoints.versions(sp['name']).filter_map do |v|
+        next if held_for && held_for < [v[:tier].to_i, 1].max
         next if filter.key?('tier') && v[:tier] != filter['tier'].to_i
         next if max && v[:tier] > max.to_i
         next unless names.empty? || names.include?(v[:name])
@@ -362,9 +365,13 @@ module Feats
     (skill ? [skill] : magical_skills).map { |s| skill_competency(accessor, s) }.max.to_i
   end
 
-  def focus_schools(accessor)
-    return [] unless accessor
-    held(accessor).select { |f| f[:name] == 'School Specialization' }.flat_map { |f| Array(f[:choice]).map { |c| normal(c) } }
+  # { school => times School Specialization is held for it }, the most for
+  # any one Bound Skill, as its bonus counts for that Skill's casting only.
+  def school_specializations(accessor)
+    return {} unless accessor
+    held(accessor).select { |f| f[:name] == 'School Specialization' }
+                  .flat_map { |f| Array(f[:choice]).map { |c| [normal(c), f[:skill]] } }
+                  .tally.each_with_object(Hash.new(0)) { |((school, _), n), out| out[school] = [out[school], n].max }
   end
 
   def weapon_group_options

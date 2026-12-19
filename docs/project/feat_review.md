@@ -276,15 +276,15 @@ You gain a familiar. This can be almost any natural creature no larger than smal
 
 #### School Specialization
 
-**Choice:** school · **Repeatable**
+**Choice:** school · **Repeatable** (up to your Tier for one school)
 
-You gain a +1 Competency (Focus) bonus when casting spells of the chosen school.
+You gain a +1 Competency (Focus) bonus when casting spells of the chosen school. Taking this feat again for the same school increases the bonus by 1, up to a maximum of your Tier (minimum 1).
 
 #### Signature Spell
 
-**Prerequisites:** School Specialization · **Choice:** spell (a school you have School Specialization for)
+**Prerequisites:** School Specialization · **Choice:** spell (a school you have School Specialization for once per Tier of the spell)
 
-Choose a single spell from a school you have School Specialization for. Its mana cost is halved.
+Choose a single spell from a school you have taken School Specialization for at least once per Tier of the spell (minimum 1). Its mana cost is halved.
 
 #### Spirit Trapper
 

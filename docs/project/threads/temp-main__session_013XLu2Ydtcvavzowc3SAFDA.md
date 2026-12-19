@@ -185,3 +185,15 @@ yet. Remind the author of the unconfirmed parts.
 
 **Open:** Signature Spell's halved cost in the mana-cost code; the Skill
 Specialization parts still to confirm (docs/project/feats.md).
+
+## 13. Specializations stack to the Tier; Signature Spell by Tier (2026-12-19)
+
+**Asked:** School Specialization and Skill Specialization are repeatable
+like Weapon Specialization: for one choice, up to the Tier (minimum 1).
+Signature Spell requires School Specialization taken once per Tier of the
+spell (minimum 1).
+
+**Done:** both are `stacks: tier`; School Specialization's casting bonus
+sums its copies up to the Tier. Signature Spell offers a Spell only when the
+school (or subschool) is held at least max(Tier of the Spell, 1) times for
+one Bound Skill. Descriptions, docs and specs updated.

@@ -144,11 +144,14 @@ RSpec.describe 'Feat effects' do
       expect(names.map { |o| o[:value] } - invocation).to eq([])
     end
 
-    it 'offers Signature Spell the Spells of a school held with School Specialization' do
-      a = with(FX.vex, feat('School Specialization', 'arcana_feat', 'illusion'))
-      names = Feats.choice_question(a, 'Signature Spell', 'arcana_feat')[:options].map { |o| o[:value] }
-      expect(names).to include('Faint Illusion')
-      expect(names).not_to include('Fire Dart')
+    it 'offers Signature Spell the Spells of a school held with School Specialization once per Tier' do
+      once = with(FX.vex, feat('School Specialization', 'arcana_feat', 'illusion'))
+      opts = Feats.choice_question(once, 'Signature Spell', 'arcana_feat')[:options]
+      expect(opts.map { |o| o[:value] }).to include('Faint Illusion')
+      expect(opts.map { |o| o[:value] }).not_to include('Fire Dart')
+      expect(opts.map { |o| o[:tier] }.max).to eq(1)
+      twice = with(FX.vex, *[feat('School Specialization', 'arcana_feat', 'illusion')] * 2)
+      expect(Feats.choice_question(twice, 'Signature Spell', 'arcana_feat')[:options].map { |o| o[:tier] }.max).to eq(2)
     end
   end
 

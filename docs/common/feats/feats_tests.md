@@ -107,7 +107,7 @@ Brenna is a human Barbarian 4 with 6 ranks in `martial` and 2 in `dex_save`.
 
 **Failed Block.** Holding Shield Focus: +1 Damage Resilience against a hit a Block did not stop; +0 while a Condition already gives a Circumstance +1 or more to Damage Resilience.
 
-**Spell choices.** Intuitive Caster taken from `invocation_feat` offers only Spells `invocation` casts, of a Tier up to half its Competency bonus. Signature Spell with School Specialization (illusion) offers Faint Illusion and not Fire Dart.
+**Spell choices.** Intuitive Caster taken from `invocation_feat` offers only Spells `invocation` casts, of a Tier up to half its Competency bonus. Signature Spell with School Specialization (illusion) once offers Faint Illusion (Tier 0) and Tier 1 illusions, not Tier 2 ones and not Fire Dart; held twice, it offers Tier 2 illusions too. School Specialization and Skill Specialization are held up to the Tier (at least once) for one Choice.
 
 ## The record
 
