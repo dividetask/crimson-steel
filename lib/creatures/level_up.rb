@@ -105,7 +105,7 @@ module Creatures
 
     def points_selection(key)
       sel = (Advancement.look_up_class(key) || {})['spell_selection']
-      sel if sel.is_a?(Hash) && sel['mode'].to_s == 'points'
+      sel if sel.is_a?(Hash) && sel['mode'].to_s == 'spontaneous'
     end
 
     # A copy of the record with one more level in the Class (its first, in a
@@ -269,7 +269,7 @@ module Creatures
 
       # A Class that picks a deity, domains and spell series, and has none yet.
       def deity_owed?
-        return false unless selection['mode'].to_s == 'domain'
+        return false unless selection['mode'].to_s == 'divine'
         choices = @work[:classes][@key][:choices]
         %w[deity domain domains spellcasting].all? { |c| Array(choices[c]).join.empty? }
       end
@@ -357,7 +357,7 @@ module Creatures
       def buying
         sel = selection
         return nil unless SpellPoints.mode?(sel)
-        sel if sel['mode'].to_s == 'points' || @first_spells
+        sel if sel['mode'].to_s == 'spontaneous' || @first_spells
       end
 
       # The points left at the new level and what they buy, or nil for a Class

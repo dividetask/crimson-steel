@@ -127,7 +127,7 @@ get '/character-sheets' do
   # make. A Spontaneous Caster buys only when it levels up.
   @spell_study = nil
   if accessor && manageable_creature?(@creature_id)
-    blocks = accessor.spell_study.select { |b| b[:mode] == 'arcane_study' }
+    blocks = accessor.spell_study.select { |b| b[:mode] == 'prepared' }
                      .reject { |b| b[:forget].empty? && b[:learn].empty? }
     @spell_study = { creature_id: @creature_id, blocks: blocks,
                      error: session.delete(:spell_study_error) } unless blocks.empty?
@@ -161,7 +161,7 @@ post '/character-sheets/study' do
   halt 404 unless manageable_creature?(cid)
   sel = (Creatures::Advancement.look_up_class(params[:class_key].to_s) || {})['spell_selection']
   reason = begin
-    if sel.is_a?(Hash) && sel['mode'].to_s == 'points'
+    if sel.is_a?(Hash) && sel['mode'].to_s == 'spontaneous'
       'A Spontaneous Caster buys spells only when it levels up.'
     else
       Creatures.study_spells(cid, params[:class_key], forget: params[:forget], learn: params[:learn])

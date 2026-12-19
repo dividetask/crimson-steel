@@ -287,7 +287,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     }
 
     private fun steps(): List<CreationStep> = CreationStep.entries.filter {
-        (it != CreationStep.EQUIPMENT || rebuild == null) && (it != CreationStep.SPELLS || spellMode() != null) && (it != CreationStep.DEITY || spellMode() == "domain") && (it != CreationStep.FEATS || st.featSlots.isNotEmpty()) && (it != CreationStep.LEVELS || st.levelsOwed > 0)
+        (it != CreationStep.EQUIPMENT || rebuild == null) && (it != CreationStep.SPELLS || spellMode() != null) && (it != CreationStep.DEITY || spellMode() == "divine") && (it != CreationStep.FEATS || st.featSlots.isNotEmpty()) && (it != CreationStep.LEVELS || st.levelsOwed > 0)
     }
 
     private fun spellMode(): String? = spellSel()?.optString("mode")?.takeIf { it in SPELL_MODES }
@@ -980,8 +980,8 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     private fun spellsDone(): Boolean {
         val sel = spellSel() ?: return true
         return when (spellMode()) {
-            "points", "arcane_study" -> spellPointsLeft(sel) == 0
-            "domain" -> st.spells.size == minOf(sel.optInt("series_picks"), domainCandidates(sel).size)
+            "spontaneous", "prepared" -> spellPointsLeft(sel) == 0
+            "divine" -> st.spells.size == minOf(sel.optInt("series_picks"), domainCandidates(sel).size)
             "count" -> st.spells.size == sel.optInt("budget")
             else -> true
         }
@@ -1015,8 +1015,8 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         val head = mutableListOf<View>()
         pickedLine()?.let { head += it }
         val groups = when (spellMode()) {
-            "points", "arcane_study" -> pointSpells(head, sel, sel.optString("mode") == "arcane_study")
-            "domain" -> domainSpells(head, sel)
+            "spontaneous", "prepared" -> pointSpells(head, sel, sel.optString("mode") == "prepared")
+            "divine" -> domainSpells(head, sel)
             "count" -> countSpells(head, sel)
             else -> emptyList()
         }
@@ -1197,7 +1197,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         const val CAP = 0.45f
         const val CHOICE_CAP = 0.3f
         const val FEAT_SPELL_COLUMNS = 3
-        val SPELL_MODES = setOf("points", "arcane_study", "domain", "count")
+        val SPELL_MODES = setOf("spontaneous", "prepared", "divine", "count")
         /** Steps that show the server's numbers, asked for again on the way in. */
         val PREVIEWED = setOf(CreationStep.RACE, CreationStep.CLASS, CreationStep.SKILLS, CreationStep.FEATS, CreationStep.REVIEW)
         /** Steps drawn on the character sheet. */

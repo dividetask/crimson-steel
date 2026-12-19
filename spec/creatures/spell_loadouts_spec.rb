@@ -103,7 +103,7 @@ RSpec.describe 'Spell Loadouts' do
           expect(key).not_to be_nil, t[:name]
           picks = Array(entry[:choices]['spellcasting'])
           expect(picks).not_to be_empty, t[:name]
-          if sel['mode'] == 'domain'
+          if sel['mode'] == 'divine'
             expect(picks - Creatures::Deities.candidate_series(nil, entry[:choices]['domains'])).to be_empty, t[:name]
           else
             sp = acc.spell_points.find { |x| x[:class_key] == key }

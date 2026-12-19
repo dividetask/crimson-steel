@@ -276,7 +276,7 @@ module LevelUpWizard
       return [] if offer.nil? || offer[:learn].empty?
 
       stage 'Buy Spells'
-      points = draft.buying['mode'].to_s == 'points' ? 'Spell Point' : 'Arcane Study Point'
+      points = draft.buying['mode'].to_s == 'spontaneous' ? 'Spell Point' : 'Arcane Study Point'
       options = offer[:learn].map do |e|
         { value: [e[:name], e[:replaces]].compact.join(REPLACES), label: e[:name], tier: e[:tier], cost: e[:cost],
           series: e[:series], replaces: e[:replaces] }.compact
@@ -284,7 +284,7 @@ module LevelUpWizard
       title = "#{offer[:free]} #{points}#{'s' unless offer[:free] == 1}"
       buys = step do
         picked = ask(title, 'buy', 0, options, points: offer[:free], **spell_extra(draft),
-                     lower_first: draft.buying['mode'].to_s != 'points', **suggest(old_buys(draft.key, options))) do |answer|
+                     lower_first: draft.buying['mode'].to_s != 'spontaneous', **suggest(old_buys(draft.key, options))) do |answer|
           values = answer.split(SEPARATOR)
           found = values.map { |v| options.find { |o| o[:value] == v } }
           found unless found.include?(nil) || values.uniq.length != values.length

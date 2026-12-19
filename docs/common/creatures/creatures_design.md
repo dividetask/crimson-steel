@@ -696,7 +696,7 @@ A template's `spell_loadout` names a **Spell Loadout** (`spell_loadouts.yaml`). 
 
 An entry is a spell series (a bare name, or `{ series:, weight: }`) or one version of a series (`{ spell:, weight: }`). `weight` defaults to 1. An entry the Class cannot learn is ignored.
 
-**Classes that buy versions with points** (`arcane_study`, `points`). Every purchase follows *Study Spells*: the Class's pool, its budget at the spawn's Class Level and Effective Intelligence, its costs, the Spell Tier Limit, and for a Prepared Caster the lower versions a version rests on. Picks the Class Entry already holds are kept and count against the budget.
+**Classes that buy versions with points** (`prepared`, `spontaneous`). Every purchase follows *Study Spells*: the Class's pool, its budget at the spawn's Class Level and Effective Intelligence, its costs, the Spell Tier Limit, and for a Prepared Caster the lower versions a version rests on. Picks the Class Entry already holds are kept and count against the budget.
 
 1. An entry's purchase is the highest version it covers that the points left can pay for, above any version of that series already held. A series covers all its versions; a `spell` entry covers that version and the ones below it. A Prepared Caster buys the lower versions it lacks with it, and the whole purchase must fit. A Spontaneous Caster holding a lower version buys the new one in its place, for the difference. Where a series has several versions at one Tier, one of them is drawn.
 2. Each `always` entry makes its purchase, in order. One that can buy nothing is skipped.
@@ -704,7 +704,7 @@ An entry is a spell series (a bare name, or `{ series:, weight: }`) or one versi
 
 Points left over stay unspent.
 
-**A Class that picks a deity** (`domain`).
+**A Class that picks a deity** (`divine`).
 
 1. **Deity**: the one the Class Entry already has (a `class_table` row may give one), else one drawn from the loadout's `deity` list.
 2. **Domains**, up to the Class's `spell_selection.domains`, none of them anathema to the deity: those the Class Entry already has, then draws from the loadout's `domains`, then draws from every other domain.
@@ -861,14 +861,14 @@ Two Archetypes of the same parent may not coexist either — a Creature cannot b
 
 ### Study Spells
 
-One change to the spell versions a Class Entry holds, for a Class whose `spell_selection.mode` is `arcane_study` or `points`. The budget, costs, pool and Spell Tier Limit are that Class's `spell_selection` (`creatures_advancement.yaml`).
+One change to the spell versions a Class Entry holds, for a Class whose `spell_selection.mode` is `prepared` or `spontaneous`. The budget, costs, pool and Spell Tier Limit are that Class's `spell_selection` (`creatures_advancement.yaml`).
 
-A **Prepared Caster** (`arcane_study`) studies for a day: it forgets one version, learns one, or both.
+A **Prepared Caster** (`prepared`) studies for a day: it forgets one version, learns one, or both.
 
 - A version can be forgotten only when the Class Entry holds no higher version of the same spell.
 - A version can be learned only when the Class Entry holds every lower version of the same spell. The version forgotten that day does not count as held.
 
-A **Spontaneous Caster** (`points`) buys only when it levels up, and forgets nothing. It learns one version, outright or in place of a lower version of the same spell that it holds; the lower version then leaves its picks.
+A **Spontaneous Caster** (`spontaneous`) buys only when it levels up, and forgets nothing. It learns one version, outright or in place of a lower version of the same spell that it holds; the lower version then leaves its picks.
 
 Either way the version learned must be one the Class can buy: in its pool, not already held, not above its Spell Tier Limit, and not advanced unless the Class learns advanced spells. The points spent afterwards — the cost of every version held — must not exceed the budget. A forgotten or replaced version stops counting first, so a replacement costs the difference between the two versions.
 
@@ -890,9 +890,9 @@ The level asks for these picks, in this order. Each is checked against the recor
 2. **Chosen bonuses.** The count owed is the sum of `Tier Inherent Chosen Bonus Count[t]` over Tiers `2..T`, less the length of `tier_attribute_advancement`, never below zero — `T` being the Tier the Creature has once the level is gained. Exactly that many attribute keys must be given; they are appended to the list. A Creature whose earlier picks were never made is so asked for them at its next level. Under a Tier Override the level reaches no new Tier, and `T` is the override.
 3. **Skills.** A new Class trains the Skills the `Multiclass Skill Pick Formula` counts for it. Every other Class Entry of the Creature's own trains one Skill for each point its Skill Pick Budget (`Skill Pick Formula`) rose by with the level. Both formulas read the Class's `bonus_skills` and the Creature's Intelligence as the record alone gives it once the chosen bonuses are in: Base, Racial Adjustment and the per-Tier bonuses — no Aggregated Modifier, no Condition. Exactly the Skills owed must be given for each Class Entry, under its key after the level: catalog Skills or Set Instances (never a bare Set Skill) that the entry does not train already. A Class Entry that took an Archetype with this level instead gives its whole list anew (author, 2026-12-14): as many Skills as it trains, plus those owed, any it trains now among them.
    **Versatile Performance.** When the level gives the Class the Substitution Ability, and the Creature trains a source of the Substitution Map: one such source, recorded as `choices.versatile_performance`, and for each Skill the entry trains that the source covers, that Skill kept or another the entry does not train in its place (author, 2026-12-14).
-4. **Deity**, for a Class whose `spell_selection.mode` is `domain` and whose entry holds no deity, domain or spell: a deity of `deities.yaml`, `spell_selection.domains` domains — any but the deity's `anathema` — and `spell_selection.series_picks` of the spell series those domains offer, or all of them when they offer fewer.
+4. **Deity**, for a Class whose `spell_selection.mode` is `divine` and whose entry holds no deity, domain or spell: a deity of `deities.yaml`, `spell_selection.domains` domains — any but the deity's `anathema` — and `spell_selection.series_picks` of the spell series those domains offer, or all of them when they offer fewer.
 5. **Spells**, for a Class that learns a count of each Tier (`spell_selection.mode: tiered_count`): for each Tier, the count its `by_level` row gives the new Class Level, less the spells of that Tier the entry holds. Exactly those must be given, from the Class's pool, none of them held.
-6. **Purchases**, for a Spontaneous Caster's Class (`spell_selection.mode: points`), and for a Prepared Caster's (`arcane_study`) while its entry holds no spell: any number of versions, each learned under *Study Spells* at the new Class Level, the Tier the level reaches, and the Effective Intelligence the chosen bonuses give. They are bought in the order given, each against the picks the one before left. Points left unspent stay in the budget.
+6. **Purchases**, for a Spontaneous Caster's Class (`spell_selection.mode: spontaneous`), and for a Prepared Caster's (`prepared`) while its entry holds no spell: any number of versions, each learned under *Study Spells* at the new Class Level, the Tier the level reaches, and the Effective Intelligence the chosen bonuses give. They are bought in the order given, each against the picks the one before left. Points left unspent stay in the budget.
 
 A level that breaks a rule — a Class the Creature neither levels in nor could add, an Archetype not on offer, a Perform not trained or a swap of a Skill it does not cover, an unknown attribute key, the wrong number of chosen bonuses, Skills, domains, series or spells, a purchase *Study Spells* refuses, a pick the level does not ask for — is refused whole, with the reason: nothing of it is kept.
 

@@ -1,0 +1,49 @@
+# Thread log
+
+- **Branch:** `temp-main`
+- **Session:** `session_013XLu2ZMXtzyRpmBWogAnWY`
+
+Entries 1–2 of this thread were on `TEMP-PRODUCTION`:
+[TEMP-PRODUCTION__session_013XLu2ZMXtzyRpmBWogAnWY.md](TEMP-PRODUCTION__session_013XLu2ZMXtzyRpmBWogAnWY.md).
+
+## 3. Move to temp-main; new mode keys; the Beguiler (2026-12-19)
+
+**Asked:** work on `temp-main` from now on, not `TEMP-PRODUCTION`. Answers to
+entry 2's questions:
+1. Druid stays as is for now; the class needs more thought.
+2. Use the new mode keys.
+3. The Beguiler knows its whole list.
+4. Name: Beguiler (but look for other options).
+5. Claude drafts the spell list.
+6. Charisma.
+
+A Spontaneous Caster always casts with Charisma, through Evocation or Perform.
+Arcane Trickster leans to theft and spells that aid theft, ranged; the Beguiler
+to sneak attack with spells and charming, melee: a wizard-rogue against a
+sorcerer-rogue, meant to feel very different. Beguiler abilities: casting
+covertly, and spells harder to resist when the target is Flatfooted or feinted.
+Asked for thoughts on further differences.
+
+**Done:**
+- Switched to `temp-main` (it already held entries 1–2).
+- `spell_selection.mode` keys renamed: `points` → `spontaneous`,
+  `arcane_study` → `prepared`, `domain` → `divine` (data, server, website,
+  app, specs, docs). `choices['domain']` and the `arcane_study` talent keep
+  their names.
+- Beguiler, a Rogue Archetype (`creatures_advancement.yaml`): Evocation,
+  2 Mana per level, 4 bonus Skills, `beguiler_spellcasting` at level 3, and
+  `mode: auto` with a `spells` list. Each listed spell is known at every
+  version up to the Tier (no higher than Tier 1 before level 6, as the Arcane
+  Trickster). Drafted list: Beguiling Gift, Charm, Command, Confusion, Daze,
+  Distract, Fear, Hideous Laughter, Hold Person, Lull, Phantasm, Blindspot,
+  Blur, Dazzle, Disguise, Glamour, Illusion of Calm. Talent text, class
+  summary, glossary (Spontaneous Caster), Class List note, specs.
+- With three Archetypes the Rogue now reaches the Archetype Required Count:
+  a Rogue reaching level 3 must take one. No player character is affected
+  (Lysander is already an Arcane Trickster).
+
+**Found:** a Druid (`auto` with only `filter`) is granted no spells at all:
+`auto` granted nothing before this change.
+
+**Open:** Beguiler abilities (proposed in chat, not built); other names;
+whether the Arcane Trickster's pool should narrow so the two differ.
