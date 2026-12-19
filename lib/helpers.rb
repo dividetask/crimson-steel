@@ -67,7 +67,26 @@ helpers do
   # A device the DM made a DM device on the Status page
   # (docs/project/device_assignment.md → DM devices).
   def dm_device?
+    dm_tablet? && dm_viewing_as.nil?
+  end
+
+  # The device is the DM tablet, whether or not it is viewing as a Character.
+  def dm_tablet?
     current_device['dm'] == true
+  end
+
+  # The Player Character the DM tablet is viewing as (X-Crimson-As), or nil:
+  # it then behaves exactly as that Character's own tablet
+  # (docs/project/device_assignment.md → DM devices → Character bar).
+  def dm_viewing_as
+    return @dm_viewing_as if defined?(@dm_viewing_as)
+    picked = request.env['HTTP_X_CRIMSON_AS'].to_i
+    @dm_viewing_as = if dm_tablet? && picked.positive? &&
+                        Creatures.player_controlled.any? { |c| c[:id].to_i == picked }
+                       picked
+                     end
+  rescue StandardError
+    @dm_viewing_as = nil
   end
 
   def dm?
@@ -116,6 +135,7 @@ helpers do
   # assignment.
   def assigned_character_id
     return shared_perspective_id if shared_device?
+    return dm_viewing_as if dm_tablet?
     current_device['character_id']
   end
 

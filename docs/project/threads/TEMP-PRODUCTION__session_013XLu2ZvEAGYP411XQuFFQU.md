@@ -1,0 +1,65 @@
+# Thread log
+
+- **Branch:** `TEMP-PRODUCTION`
+- **Session:** `session_013XLu2ZvEAGYP411XQuFFQU`
+
+## 1. Combat and Encounter interface redesign: questions (2026-12-18)
+
+**Asked:** one shared tablet interface for Combat, Downtime and Social Encounter:
+title bar (Phase, History, build, Settings), a Character bar (DM / Shared first),
+an Active Tab bar whose first tab turns red when input is waited on; in Combat a
+large *INITIATIVE — ROUND 1 0/2* heading pinned with the initiative data, a tap
+toggling the turn order with every creature's conditions (no Potency; Unaware,
+Flatfooted…); an Active Box (Approval Request, Pending Roll, Recent Action, Your
+Turn as icons under Abilities / Mundane / Items); a bottom bar with *Waiting for
+\<name\>* or End Turn; for Social Encounters a Downtime bar (title, date, a sun or
+moon on an arc for the time), the Scene, a Recent Action box and a second box
+with skill checks first and no Move.
+
+**Done:** questions only. The local branch was an old snapshot (equal to
+`PRODUCTION`); reset to `origin/TEMP-PRODUCTION`.
+
+## 2. Answers (2026-12-18)
+
+**Decided:** always `TEMP-PRODUCTION`; straight to code; title bar order Phase
+(DM only), History, build number, Settings; it is the tablet, not the website.
+
+## 3. More answers, and the redesign (2026-12-19)
+
+**Decided:** the bar's first choice always comes before the creatures; remove
+the Scene tab; keep the first tab's title following the Phase; players see every
+creature's conditions; Combat and Social Encounter only for now (Looting,
+Traveling, Downtime dropped from the Phase list, to come back later); a Recent
+Action stays until a newer one, the player's turn or a roll of theirs; the
+approval queue lives in memory, the server reasks; the extra dice shown on a roll
+are whatever the weapon has (Enhancement = unflavoured, e.g. Gary Axe); a Pending
+Choice is needed too (Luck, spiritual shields); Consumables go under Items with
+the obvious things (Tattoos, Armor) left out; the bottom bar lists everyone
+waited on; the sky copies the website's Timekeeping look (sun tops at noon, moon
+at midnight); the DM's social box keeps the group checks and time controls.
+
+**Done (v0.106 d):**
+- Title bar: Phase (DM tablet), History, build, gear. History moved off the
+  Initiative screen.
+- Character bar: DM or Shared first, then the Characters. The DM tablet can view
+  as any Player Character (`X-Crimson-As`; server `dm_tablet?` / `dm_viewing_as`,
+  `dm_tablet` and `characters` in `/api/hello`); it never levels up or rebuilds.
+- Tabs: Initiative (title by Phase), Sheet, Notes, Compendium; Scene tab removed;
+  the first tab turns red instead of the gold count.
+- Phase list: Combat and Social Encounter only.
+- Combat: pinned heading and turn card; turn order with `states` (Afflictions
+  without Potency, Shock, Pain, Conditions, Unaware, Helpless, Flatfooted = no
+  Combat Pool left), shown to everyone; one Active Box; DM approvals one at a time
+  through `ApprovalOutbox` (resent until the server answers); bottom bar *Waiting
+  for …* or End Turn; Abilities / Mundane (weapon icons, Move as boots) / Items
+  (Consumables, then carried items).
+- Social Encounter: `SkyBar` Downtime bar (`clock` in `GET /api/initiative`),
+  Scene, Recent Action, second box.
+- Docs: android_app.md (Layout, Phase, Combat, Social Encounter, action panel),
+  device_assignment.md (Shared, Character bar).
+
+**Left open:** the Pending Roll card's new format (H1 action, H2 weapon with TN
+and bonus breakdown, the extra-dice lines with the flavour's rule text, both dice
+sets in one row coloured by flavour) and the Recent Action's wording (*you
+cannot dodge (Flatfooted)*, *critically hit … (2 major damage)*) still use the
+existing roll card and server text; there is no Five-foot step option yet.

@@ -12,7 +12,7 @@ helpers do
   # The device's character, while the DM's rebuild waits on its New Character steps
   # (docs/project/rebuild_characters.md).
   def rebuild_id
-    return nil if dm_device?
+    return nil if dm_tablet?
     id = assigned_character_id
     id if id && Rebuilds.creating?(id)
   end

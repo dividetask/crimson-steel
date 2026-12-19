@@ -67,6 +67,10 @@ data class Hello(val campaign: String, val device: String, val character: Charac
                  val tabTitle: String = "Initiative",
                  /** A Shared tablet: the Characters it plays (docs/project/device_assignment.md → Shared tablets); null otherwise. */
                  val shared: List<CharacterRef>? = null,
+                 /** The DM tablet, even while it views as a Character ([dm] is then false). */
+                 val dmTablet: Boolean = false,
+                 /** The DM tablet's Character bar: every Player Character; null on any other device. */
+                 val characters: List<CharacterRef>? = null,
                  /** The tablet plays nobody yet: what it may pick. Null once it plays someone. */
                  val choices: List<DeviceChoice>? = null) {
     companion object {
@@ -80,6 +84,8 @@ data class Hello(val campaign: String, val device: String, val character: Charac
             device = j.optString("device"),
             character = j.optJSONObject("character")?.let { CharacterRef(it.optInt("id"), it.optString("name")) },
             dm = j.optBoolean("dm", false),
+            dmTablet = j.optBoolean("dm_tablet", false),
+            characters = j.optJSONArray("characters")?.let { a -> a.mapObjects { CharacterRef(it.optInt("id"), it.optString("name")) } },
             newCharacter = j.optBoolean("new_character", false),
             levelsOwed = j.optInt("levels_owed", 0),
             rebuild = j.optBoolean("rebuild", false),
@@ -844,6 +850,13 @@ data class FlowStep(
     val successes: Int? = null, val tn: Int = 0, val startingValue: Int = 0,
 )
 
+/** The game's date and time of day for the Downtime bar; [title] is the Scene's name, else the Phase's. */
+data class Clock(val date: String, val minute: Int, val title: String) {
+    companion object {
+        fun from(j: JSONObject?) = j?.let { Clock(it.optString("date"), it.optInt("minute"), it.optString("title")) }
+    }
+}
+
 data class InitiativeEntry(
     val combatantId: Int, val name: String, val isPc: Boolean,
     val acting: Boolean, val isYou: Boolean, val initiative: String?,
@@ -856,6 +869,8 @@ data class InitiativeEntry(
     val conditions: List<String>? = null,
     val hpBar: HpBar? = null,
     val initiativeDice: List<Int> = emptyList(),
+    /** The turn order's conditions, shown to everyone: Afflictions without Potency, Unaware, Helpless, Flatfooted… */
+    val states: List<String> = emptyList(),
 )
 
 /**
@@ -1147,6 +1162,8 @@ data class Initiative(
     /** The DM tablet: the Scenes it can pick, and the one the party is in. */
     val scenes: List<Pair<Int, String>> = emptyList(),
     val sceneId: Int? = null,
+    /** The Downtime bar's clock: date, minute of the day and title; null from an older server. */
+    val clock: Clock? = null,
 ) {
     companion object {
         fun from(j: JSONObject): Initiative {
@@ -1154,6 +1171,7 @@ data class Initiative(
             val pool = me?.optJSONObject("pool")?.let { Meter(it.optInt("remaining"), it.optInt("max")) }
             return Initiative(
                 dm = DmView.from(j.optJSONObject("dm")),
+                clock = Clock.from(j.optJSONObject("clock")),
                 tabTitle = j.optStringOrNull("tab_title") ?: "Initiative",
                 phase = j.optString("phase"),
                 phases = j.optJSONArray("phases").mapObjects { it.optString("key") to it.optString("label") },
@@ -1195,6 +1213,7 @@ data class Initiative(
                         pool = Stat.from(it.optJSONObject("pool")), hp = Stat.from(it.optJSONObject("hp")),
                         mana = Stat.from(it.optJSONObject("mana")),
                         conditions = it.optJSONArray("conditions")?.let { a -> (0 until a.length()).map { i -> a.optString(i) } },
+                        states = it.optJSONArray("states")?.let { a -> (0 until a.length()).map { i -> a.optString(i) } } ?: emptyList(),
                         hpBar = HpBar.from(it.optJSONObject("hp_bar")),
                         initiativeDice = it.optJSONArray("initiative_dice")?.let { a -> (0 until a.length()).map { i -> a.optInt(i) } } ?: emptyList())
                 },

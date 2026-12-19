@@ -36,6 +36,21 @@ helpers do
     acc
   end
 
+  # The Downtime bar's clock (docs/project/android_app.md → Social Encounter): the date, the
+  # minute of the day for the sun or moon's place, and the bar's title — the Scene's name, else
+  # the Phase's.
+  def api_clock_view
+    ts  = Chronicle.store.timestamp.transform_keys(&:to_sym)
+    cal = Timekeeping.calendar_date(ts[:day_index])
+    hh, mm, = Timekeeping.time_of_day(ts[:round_of_day]).split(':').map(&:to_i)
+    scene = encounter_state.phase == :social && (current_scene rescue nil)
+    { date: "#{cal[:day_of_week]}, #{cal[:day_of_month]} #{Timekeeping.month_name(cal[:month])} #{cal[:year]}",
+      minute: hh * 60 + mm,
+      title: scene ? scene['title'].to_s : encounter_phases.to_h[encounter_state.phase].to_s }
+  rescue StandardError
+    nil
+  end
+
   def api_time_label(ts)
     ts  = ts.transform_keys(&:to_sym)
     cal = Timekeeping.calendar_date(ts[:day_index])
@@ -229,6 +244,8 @@ helpers do
       held  = w[:draw] && draw.zero? ? " \u2014 #{w[:draw][:thrown] ? 'in hand' : "#{w[:draw][:label]} ready"}" : ''
       out << { key: "attack:#{w[:item_type]}", label: "Attack: #{w[:display_name]}", name: w[:display_name].to_s,
                kind: 'attack', category: 'main', tier: nil, ranged: !!w[:ranged],
+               # The weapon's own icon, for its tile in the app's Mundane section.
+               icon: (item_icon_web_path(w[:item_type]) rescue nil),
                skill: api_skill_view('Martial', cap, w[:competency]), speed: speed,
                detail: "Speed #{base}#{" + #{draw} to draw" if draw.positive?} + 1 per die#{held}",
                dice: api_dice_choices(Encounter::Config.main_action_minimum..cap, pool, speed: speed), pool_cost: nil, mana_cost: 0 }
@@ -248,6 +265,7 @@ helpers do
 
     move = Encounter::Config.move_cost
     move_opt = { key: 'move', label: 'Move', name: 'Move', kind: 'move', category: 'main',
+                 icon: (item_icon_web_path('Boots') rescue nil),
                  detail: "Costs #{move} Combat Pool dice", dice: [], pool_cost: move, mana_cost: 0 }
     move_opt[:disabled_reason] = 'you cannot move' unless es.can_move?(combatant[:id])
     out << move_opt
@@ -655,7 +673,7 @@ helpers do
   # redacted tracker row (Encounter::Visibility): what a player may not see
   # is marked hidden, and the app shows a "?" for it. Tier (for the name's
   # colour) is sent for Player Characters only.
-  def api_status_view(r, es, dm: false)
+  def api_status_view(r, es, dm: false, raw: nil)
     hp = r[:hp]
     tier = r[:is_pc] || dm ? ((Creatures.lookup(r[:creature_id]).tier rescue nil)) : nil
     {
@@ -666,8 +684,35 @@ helpers do
       # The turn order's bar: players never see the numbers (author, 2026-12-18).
       hp_bar: hp_bar_view(hp, numbers: dm),
       mana: r[:is_pc] || dm ? r[:mana] : { hidden: true },
-      conditions: r[:is_pc] || dm ? Array(r[:badges]).map { |b| b[:label].to_s } : nil
+      conditions: r[:is_pc] || dm ? Array(r[:badges]).map { |b| b[:label].to_s } : nil,
+      # The turn order's conditions, for everyone and for every creature (author, 2026-12-19):
+      # Afflictions without their Potency, and the states an attacker gains from. Read from the
+      # row before Encounter::Visibility hides an enemy's badges.
+      states: api_turn_order_states(raw || r, es)
     }
+  end
+
+  # Badge kinds that are counts or resources, not conditions: left out of the turn order.
+  TURN_ORDER_SKIPPED_BADGES = %w[major luck ready].freeze
+
+  def api_turn_order_states(r, es)
+    id = r[:combatant_id]
+    out = []
+    out << 'Unaware' if (es.unaware?(id) rescue false)
+    out << 'Helpless' if (es.creature_helpless?(id) rescue false)
+    pool = r[:combat_pool]
+    out << 'Flatfooted' if pool && pool[:remaining].to_i <= 0 && !out.include?('Helpless')
+    Array(r[:badges]).each do |b|
+      next if TURN_ORDER_SKIPPED_BADGES.include?(b[:kind].to_s)
+      clear = b[:clear] || {}
+      label = case b[:kind].to_s
+              when 'shock' then 'Shock'
+              when 'pain' then 'Pain'
+              else clear[:kind].to_s == 'affliction' ? clear[:name].to_s.tr('_', ' ').capitalize : b[:label].to_s
+              end
+      out << label unless label.empty? || out.include?(label)
+    end
+    out
   end
 
   # The HP bar as the Combat Tracker draws it: what is left, then Minor,
@@ -709,6 +754,9 @@ get '/api/hello' do
            character: info ? { id: cid, name: info[:name] } : nil,
            # A DM device: the app is the DM tablet (docs/project/device_assignment.md).
            dm: dm_device?,
+           # The DM tablet, even while viewing as a Character: its Character bar lists every Player Character.
+           dm_tablet: dm_tablet?,
+           characters: (dm_tablet? ? Creatures.player_controlled.map { |c| { id: c[:id].to_i, name: c[:name] } } : nil),
            tab_title: phase_tab_title(encounter_state.phase),
            # A Shared tablet: the Characters it plays, for its picker (Current is the default).
            shared: (shared_device? ? Creatures.player_controlled.select { |c| shared_character_ids.include?(c[:id].to_i) }
@@ -718,7 +766,7 @@ get '/api/hello' do
            # Building a new Character in the app (docs/project/player_creation.md).
            new_character: DeviceRegistry.instance.new_character?(current_device_id),
            # Below the level the DM set: the app levels up before anything else (docs/project/level_up.md).
-           levels_owed: (info && !dm_device? ? levels_owed(cid) : 0),
+           levels_owed: (info && !dm_tablet? ? levels_owed(cid) : 0),
            # The DM asked for the character to be rebuilt (docs/project/rebuild_characters.md).
            rebuild: !rebuild_id.nil?,
            dice_color: (who = dm_device? ? DiceColors::DM : (info && cid)) && DiceColors.instance.hex_for(who),
@@ -807,6 +855,7 @@ get '/api/initiative' do
   rows = rows.sort_by { |r| [r[:initiative].to_s.empty? ? 1 : 0, invert_init(r[:initiative].to_s), r[:combatant_id]] }
   # An NPC played on the NPCs tablet sees its own row in full, as a player sees theirs.
   injury = viewer_sees_injury?
+  raw_rows = rows.to_h { |r| [r[:combatant_id], r] }
   rows = rows.map { |r| mine && r[:combatant_id] == mine[:id] ? r : Encounter::Visibility.redact_row(r, sees_injury: injury) }
   my_turn = !!(mine && api_in_combat? && acting == mine[:id])
 
@@ -836,6 +885,7 @@ get '/api/initiative' do
     initiative_board: initiative_board_view,
     acting_combatant_id: acting, my_turn: my_turn, me: me, map: map,
     scene: api_scene_view(dm: false),
+    clock: api_clock_view,
     awaiting_start: my_turn && !es.turn_started?(mine[:id]),
     # Their own saves due before the turn starts: rolled on the phone
     # (prompts), or without dice (POST /api/turn/saves/automate).
@@ -849,7 +899,7 @@ get '/api/initiative' do
     order: rows.map do |r|
       { combatant_id: r[:combatant_id], name: r[:name], is_pc: r[:is_pc], acting: r[:acting],
         is_you: !!(mine && r[:combatant_id] == mine[:id]), initiative: r[:initiative],
-          initiative_dice: Encounter::Initiative.decode(r[:initiative].to_s) }.merge(api_status_view(r, es))
+          initiative_dice: Encounter::Initiative.decode(r[:initiative].to_s) }.merge(api_status_view(r, es, raw: raw_rows[r[:combatant_id]]))
     end,
     # On their turn everything; on anyone else's, Free actions only.
     options: (offered = api_available_options(mine, my_turn)),

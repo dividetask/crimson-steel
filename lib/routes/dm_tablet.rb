@@ -263,6 +263,7 @@ helpers do
       scenes: scene_choices.map { |s| { id: s['id'], title: scene_label(s) } },
       scene_id: encounter_state.current_scene_id,
       scene: api_scene_view(dm: true),
+      clock: api_clock_view,
       # Start Combat waits on the players' tablets; the DM may roll the rest (Roll All).
       initiative_pending: es.initiative_pending?,
       # Every roll is up: Start Combat hands the first turn over.

@@ -224,16 +224,26 @@ object Ui {
      * small and grey (so screenshots show which build they came from), and a
      * gear button that opens Settings when [onSettings] is given.
      */
-    fun topBar(ctx: Context, title: String, onSettings: (() -> Unit)?): Pair<LinearLayout, TextView> {
+    /**
+     * Every screen's title bar: the title on the left; then, right-aligned,
+     * Phase (DM tablet only), History, the build number and Settings.
+     */
+    fun topBar(ctx: Context, title: String, onSettings: (() -> Unit)?,
+               onHistory: (() -> Unit)? = null, onPhase: (() -> Unit)? = null): Pair<LinearLayout, TextView> {
         val bar = horizontal(ctx).apply {
             setBackgroundColor(CRIMSON_DARK)
             setPadding(dp(ctx, 16), dp(ctx, 10), dp(ctx, 4), dp(ctx, 10))
+            gravity = Gravity.CENTER_VERTICAL
         }
         val titleView = text(ctx, title, 24f, TEXT, bold = true).apply {
             maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.END
         }
         bar.addView(titleView, weighted())
+        for ((label, onTap) in listOfNotNull(onPhase?.let { "Phase" to it }, onHistory?.let { "History" to it })) {
+            bar.addView(pill(ctx, label, onTap), LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(ctx, 8) })
+        }
         bar.addView(text(ctx, versionName, 11f, 0xFF9E9E9E.toInt()).apply {
             setPadding(dp(ctx, 8), 0, dp(ctx, 4), 0)
         })

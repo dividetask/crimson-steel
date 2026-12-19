@@ -24,7 +24,6 @@ import com.dividetask.crimsonsteel.ui.CompendiumScreen
 import com.dividetask.crimsonsteel.ui.InitiativeScreen
 import com.dividetask.crimsonsteel.ui.LiveScreen
 import com.dividetask.crimsonsteel.ui.NotesScreen
-import com.dividetask.crimsonsteel.ui.SceneScreen
 import com.dividetask.crimsonsteel.ui.SheetScreen
 import com.dividetask.crimsonsteel.ui.Ui
 
@@ -43,7 +42,6 @@ class MainActivity : Activity() {
         INITIATIVE("Initiative", 2000),
         SHEET("Sheet", 5000),
         NOTES("Notes", 10000),
-        SCENE("Scene", 5000),
         COMPENDIUM("Compendium", 60_000),
     }
 
@@ -55,8 +53,13 @@ class MainActivity : Activity() {
     private var headerName: TextView? = null
     /** The Initiative tab's title, after the Phase (Initiative, Encounter, Loot…). */
     private var initiativeTitle = Tab.INITIATIVE.label
-    /** A Shared tablet's Characters (docs/project/device_assignment.md → Shared tablets); null on any other device. */
+    /**
+     * The Character bar's Characters: a Shared tablet's, or every Player Character on the DM tablet
+     * (docs/project/device_assignment.md); null on any other device.
+     */
     private var sharedOptions: List<com.dividetask.crimsonsteel.data.CharacterRef>? = null
+    /** The DM tablet, also while it views as a Character: the bar's first choice reads DM, not Shared. */
+    private var dmTablet = false
     private var content: FrameLayout? = null
     private var playing = false
     private var resumed = false
@@ -148,11 +151,8 @@ class MainActivity : Activity() {
             now.tableClears?.let { com.dividetask.crimsonsteel.ui.RollTable.sync(it) }
             val (prompts, news) = now
             val waiting = prompts.filter { it.waiting }
-            val badge = waiting.size + now.dmWaiting
-            tabViews[Tab.INITIATIVE]?.let { tv ->
-                tv.text = if (badge == 0) initiativeTitle else "$initiativeTitle \u25CF$badge"
-                tv.setTextColor(if (badge == 0) (if (current == Tab.INITIATIVE) Ui.TEXT else Ui.TEXT_DIM) else Ui.GOLD)
-            }
+            waitingCount = waiting.size + now.dmWaiting
+            paintFirstTab()
             if (current != Tab.INITIATIVE) {
                 val fresh = waiting.filter { announced.add(it.taskId) }
                 if (fresh.isNotEmpty()) {
@@ -164,6 +164,19 @@ class MainActivity : Activity() {
             // What happened is on the Initiative screen (Latest), not in a pop-up.
             news.filter { announcedNews.add(it.flowId) }.forEach { DebugLog.i(TAG, "news: ${it.text}") }
         }
+    }
+
+    /** Steps waiting on this tablet's input (or the DM's Approve): the first tab turns red. */
+    private var waitingCount = 0
+
+    private fun paintFirstTab() {
+        val tv = tabViews[Tab.INITIATIVE] ?: return
+        tv.text = initiativeTitle
+        tv.setTextColor(when {
+            waitingCount > 0 -> Ui.RED
+            current == Tab.INITIATIVE -> Ui.TEXT
+            else -> Ui.TEXT_DIM
+        })
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -483,12 +496,14 @@ class MainActivity : Activity() {
         updateStatus = null
         if (h.tabTitle != initiativeTitle) {
             initiativeTitle = h.tabTitle
-            tabViews[Tab.INITIATIVE]?.text = initiativeTitle
+            paintFirstTab()
         }
-        val sharedChanged = h.shared?.map { it.id } != sharedOptions?.map { it.id }
-        sharedOptions = h.shared
-        // The Character picked on a Shared tablet left it (assigned a device of its own): follow the turn again.
-        if (h.shared == null || h.shared.none { it.id == com.dividetask.crimsonsteel.net.Api.sharedAs }) {
+        val options = h.shared ?: h.characters?.takeIf { h.dmTablet }
+        val sharedChanged = options?.map { it.id } != sharedOptions?.map { it.id } || h.dmTablet != dmTablet
+        sharedOptions = options
+        dmTablet = h.dmTablet
+        // The Character picked on the bar left it (assigned a device of its own): back to DM / Shared.
+        if (options == null || options.none { it.id == com.dividetask.crimsonsteel.net.Api.sharedAs }) {
             com.dividetask.crimsonsteel.net.Api.sharedAs = null
         }
         val c = h.character
@@ -527,14 +542,14 @@ class MainActivity : Activity() {
         } else if (!playing || playingDm || sharedChanged) {
             playingId = c.id
             showPlaying(c.name)
-        } else if (c.id != playingId && h.shared != null) {
+        } else if (c.id != playingId && options != null) {
             // A Shared tablet moved to whoever's turn it is, or the one picked on it.
             DebugLog.i(TAG, "shared tablet shows ${c.name} (#${c.id})")
             val followed = com.dividetask.crimsonsteel.net.Api.sharedAs == null
             playingId = c.id
             Session.sheet = null
             showPlaying(c.name)
-            if (followed) flashName()
+            if (followed && !dmTablet) flashName()
             return
         } else if (c.id != playingId) {
             // Assigned another Character: start over as them, on the same tab.
@@ -780,10 +795,12 @@ class MainActivity : Activity() {
 
         DebugLog.i(TAG, "screen: playing as $characterName")
         lastMessage = null
-        val (header, nameView) = Ui.topBar(this, characterName, ::openSettings)
-        headerName = nameView
+        // The DM tablet's title bar stays the DM's while it views as a Character.
+        val (header, nameView) = Ui.topBar(this, if (dmTablet) "DM" else characterName, ::openSettings,
+            onHistory = ::openHistory, onPhase = if (dmTablet) ::showPhaseDialog else null)
+        headerName = nameView.takeIf { !dmTablet }
         col.addView(header, Ui.matchWidth())
-        sharedOptions?.takeIf { !dm }?.let { col.addView(sharedRow(it), Ui.matchWidth()) }
+        sharedOptions?.let { col.addView(sharedRow(it), Ui.matchWidth()) }
 
         val tabs = Ui.horizontal(this).apply { setBackgroundColor(Ui.SURFACE) }
         tabViews.clear()
@@ -792,10 +809,7 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER
                 setPadding(0, Ui.dp(context, 12), 0, Ui.dp(context, 12))
             }
-            Ui.makeTappable(tv, this) {
-                // The DM sets the Phase by tapping the tab's title once it is open (android_app.md → Phase).
-                if (dm && tab == Tab.INITIATIVE && current == Tab.INITIATIVE) showPhaseDialog() else select(tab)
-            }
+            Ui.makeTappable(tv, this) { select(tab) }
             tabViews[tab] = tv
             tabs.addView(tv, Ui.weighted())
         }
@@ -810,18 +824,37 @@ class MainActivity : Activity() {
         select(current)
     }
 
-    /** The DM tablet's Phase list (android_app.md → Phase): the Initiative tab's title, or the Phase button. */
-    fun showPhaseDialog() =
+    /**
+     * The DM tablet's Phase list (android_app.md → Phase). Viewing as a Character, the tablet
+     * first goes back to DM: only the DM's view knows the Phases and Scenes.
+     */
+    fun showPhaseDialog() {
+        if (dmTablet && com.dividetask.crimsonsteel.net.Api.sharedAs != null) {
+            com.dividetask.crimsonsteel.net.Api.sharedAs = null
+            playingId = null
+            checkAssignment()
+        }
         com.dividetask.crimsonsteel.ui.PhaseDialog.show(this) { checkAssignment(); screen?.refresh(force = true) }
+    }
 
-    /** A Shared tablet's second row: Current (follows the turn), then each Character it plays. */
+    /** History, from the title bar: shown on the first tab, in place of its live view. */
+    private fun openHistory() {
+        if (current != Tab.INITIATIVE) select(Tab.INITIATIVE)
+        (screen as? InitiativeScreen)?.openHistory()
+    }
+
+    /**
+     * The Character bar (docs/project/device_assignment.md): DM (the DM tablet) or Shared (a Shared
+     * tablet, following the turn) first, then each Character. A Character picked here makes the
+     * tablet behave exactly as that Character's own.
+     */
     private fun sharedRow(options: List<com.dividetask.crimsonsteel.data.CharacterRef>): View {
         val row = Ui.horizontal(this).apply {
             setBackgroundColor(Ui.SURFACE)
             setPadding(Ui.dp(context, 8), Ui.dp(context, 6), Ui.dp(context, 8), Ui.dp(context, 6))
         }
         val picked = com.dividetask.crimsonsteel.net.Api.sharedAs
-        val choices = listOf<Pair<Int?, String>>(null to "Current") + options.map { it.id to it.name }
+        val choices = listOf<Pair<Int?, String>>(null to if (dmTablet) "DM" else "Shared") + options.map { it.id to it.name }
         for ((id, label) in choices) {
             val on = id == picked
             val chip = Ui.text(this, label, 14f, if (on) Ui.GOLD else Ui.TEXT_DIM, bold = on).apply {
@@ -853,12 +886,12 @@ class MainActivity : Activity() {
 
     private fun select(tab: Tab) {
         current = tab
-        tabViews[Tab.INITIATIVE]?.text = initiativeTitle
         for ((t, tv) in tabViews) {
             val on = t == tab
             tv.setTextColor(if (on) Ui.TEXT else Ui.TEXT_DIM)
             tv.background = if (on) Ui.rounded(Ui.SURFACE_HI, 0f) else null
         }
+        paintFirstTab()
         val onError: (Throwable) -> Unit = { onApiError(it) }
         val s: LiveScreen<*> = when (tab) {
             Tab.SHEET -> SheetScreen(this, onError, onSpotCheck = { aspect ->
@@ -866,7 +899,6 @@ class MainActivity : Activity() {
             })
             Tab.INITIATIVE -> InitiativeScreen(this, onError)
             Tab.NOTES -> NotesScreen(this, onError)
-            Tab.SCENE -> SceneScreen(this, onError)
             Tab.COMPENDIUM -> CompendiumScreen(this, onError)
         }
         screen = s

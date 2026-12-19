@@ -16,14 +16,18 @@ import com.dividetask.crimsonsteel.net.Session
  */
 object PhaseDialog {
 
+    private val OFFERED = setOf("combat", "social")
+
     fun show(ctx: Context, done: () -> Unit) {
         Session.initiative { r ->
             val d = r.getOrNull()?.first ?: return@initiative
-            if (d.phases.isEmpty()) return@initiative
-            val labels = d.phases.map { (key, label) -> if (key == d.phase) "$label  ✓" else label }
+            // Combat and Social Encounter only for now; Looting, Traveling and Downtime come back later (author, 2026-12-19).
+            val phases = d.phases.filter { it.first in OFFERED }
+            if (phases.isEmpty()) return@initiative
+            val labels = phases.map { (key, label) -> if (key == d.phase) "$label  ✓" else label }
             Popup.alert(ctx)
                 .setTitle("Phase")
-                .setItems(labels.toTypedArray()) { _, i -> pick(ctx, d, d.phases[i].first, done) }
+                .setItems(labels.toTypedArray()) { _, i -> pick(ctx, d, phases[i].first, done) }
                 .setNegativeButton("Cancel", null)
                 .show()
         }

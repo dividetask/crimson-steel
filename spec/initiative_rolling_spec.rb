@@ -223,6 +223,39 @@ RSpec.describe 'Rolling Initiative at Start Combat', type: :request do
     end
   end
 
+  # android_app.md → Character bar: the DM tablet views as any Player Character.
+  it 'lets the DM tablet view as a Player Character, as that Character\'s own tablet' do
+    _, h = get_json('/api/hello', dmtab)
+    expect(h['dm']).to be(true)
+    expect(h['dm_tablet']).to be(true)
+    expect(h['characters'].map { |c| c['id'] }).to eq(pcs.map { |c| c[:id].to_i })
+    as = dmtab.merge('HTTP_X_CRIMSON_AS' => pcs.first[:id].to_s)
+    _, v = get_json('/api/hello', as)
+    expect(v['dm']).to be(false)
+    expect(v['dm_tablet']).to be(true)
+    expect(v['character']['id']).to eq(pcs.first[:id].to_i)
+    expect(v['levels_owed']).to eq(0)
+    _, init = get_json('/api/initiative', as)
+    expect(init['dm']).to be_nil
+    expect(init['character_name']).to eq(pcs.first[:name])
+    # Anyone else's X-Crimson-As changes nothing.
+    expect(get_json('/api/hello', phone.merge('HTTP_X_CRIMSON_AS' => pcs.last[:id].to_s))[1]['character']['id'])
+      .to eq(pcs.first[:id].to_i)
+  end
+
+  # android_app.md → Combat → turn order; Social Encounter → Downtime bar.
+  it 'gives every tablet each creature\'s conditions without Potency, and the clock' do
+    post_json('/api/dm/phase', { phase: 'combat' }, dmtab)
+    enemy = es.combatants.find { |c| c[:creature_id].to_s == '2003' }
+    Conditions.store.instance_for(enemy[:creature_id]).state.afflictions['bleed'] = { potency: 3 }
+    _, init = get_json('/api/initiative', phone)
+    row = init['order'].find { |r| r['combatant_id'] == enemy[:id] }
+    expect(row['conditions']).to be_nil
+    expect(row['states']).to include('Bleed')
+    expect(row['states'].join).not_to include('3')
+    expect(init['clock']).to include('date', 'minute', 'title')
+  end
+
   it 'gives the DM tablet every note with its DM text' do
     _, j = get_json('/api/notes', dmtab)
     expect(j['notes']).to be_an(Array)
