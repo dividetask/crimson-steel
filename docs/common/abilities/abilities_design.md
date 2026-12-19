@@ -261,7 +261,7 @@ The item's Tier decides which version of a series it holds. Prices are in the **
 @player
 Magic that pours energy into a body leaves **magic toxicity** behind (see **Magical Tier** and **Conditions**). Potions and Oils always add it, on top of whatever their Spell adds — more for a higher-Tier item, and more again when the item's Tier is above the drinker's. A Spell adds it when its entry says so, which chiefly means healing and restoring Mana; the toxicity goes to the creature that receives the magic. Scrolls and Wands add nothing of their own.
 
-What happens next depends on the magic. **Beneficial** magic is refused by an **Oversaturated** creature, one whose magic toxicity is already above its Toxicity Threshold: no effect, and no toxicity added. **Harmful** magic is never refused. Either way, every point that lands above the Threshold is dealt as Charisma Ability Damage. A Spell is harmful if it has an attack roll or deals damage, and beneficial otherwise, unless its entry says differently.
+What happens next depends on the magic. **Beneficial** magic is refused by an **Oversaturated** creature, one whose magic toxicity is already above its Toxicity Threshold: no effect of any kind (a healing Spell does not slow its bleeding either), and no toxicity added. **Harmful** magic is never refused, but a creature that makes its Save against it takes none of its toxicity. Either way, every point that lands above the Threshold is dealt as Charisma Ability Damage. A Spell is harmful if it has an attack roll or deals damage, and beneficial otherwise, unless its entry says differently.
 
 ## Talents
 

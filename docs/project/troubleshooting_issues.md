@@ -33,11 +33,11 @@ Every entry below was seen on this build, as the device logs report it. If the a
   - Screenshot, 12:01: a dialog over the Initiative tab reads "No devices found. Make sure devices are turned on and available to connect." with CANCEL / TRY AGAIN. The status bar shows the Wi-Fi icon with an x.
   - Log, 12:00:54–12:01:40: the app connected to http://10.42.0.1:4567, asked Android to join the hotspot "Crimson Steel" (12:00:55), and logged "Android did not join "Crimson Steel"" at 12:01:40.
   - Log, 11:19–11:27: "live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567)" every 15 s, "No reply to the discovery broadcast" at 11:20:15. Connected again at 11:32:22.
-- **Logs:**
-  - [20261210-120220-stumpy.log](../../device-logs/20261210-120220-stumpy.log)
-  - [20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs-1.jpg](../../device-logs/20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs-1.jpg)
-  - [20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs.log](../../device-logs/20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs.log)
-  - Other devices at the same time: [20261210-120157-olga.log](../../device-logs/20261210-120157-olga.log), [20261210-120157-olga.png](../../device-logs/20261210-120157-olga.png), [20261210-120237-device-d1a39f7d.log](../../device-logs/20261210-120237-device-d1a39f7d.log)
+- **Logs:** deleted once read, in git history.
+  - `20261210-120220-stumpy.log`
+  - `20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs-1.jpg`
+  - `20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs.log`
+  - Other devices at the same time: `20261210-120157-olga.log`, `20261210-120157-olga.png`, `20261210-120237-device-d1a39f7d.log`
 - **Status:** fix pushed, awaiting test (APK v0.175).
 - **Cause:** the dialog is Android's own. It comes from the app's request to hold the device on the hotspot (`HotspotHold`, `WifiNetworkSpecifier`), made at every connect since v0.159 (commit `5bddf52`). Android never matched the hotspot: every request on every device ended "Android did not join" after 45 s while the device was already on the hotspot — Stumpy (Android 10) at 11:16 and 12:00, Olga and device d1a39f7d (Android 16) at 12:01, and both again on 2026-12-09. Why it does not match is not known; first suspect: the access point's address the server sends (`hotspot_bssid`). The devices did not need the hold: Stumpy stayed on the hotspot, without internet, the whole session.
 - **Not this issue:** 11:19–11:32 was the server being restarted (connections refused, no broadcast reply); the tablet reconnected by itself.
@@ -128,7 +128,7 @@ Every entry below was seen on this build, as the device logs report it. If the a
 - **Device / version:** tablet; build under test as above
 - **What happened:** "The skill check buttons for out of combat should all be the same width"
   - In the Stumpy and Olga screenshots of the Initiative tab (issue 1), Observation, Social and Physical share one row and Knowledge fills the row below it.
-- **Logs:** [20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs-1.jpg](../../device-logs/20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs-1.jpg), [20261210-120157-olga.png](../../device-logs/20261210-120157-olga.png)
+- **Logs:** `20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs-1.jpg`, `20261210-120157-olga.png` (deleted once read, in git history)
 - **Reported again:** 2026-12-15 — "The knowledge button, on downtime, takes up the same space as three buttons. … Each button should be the same length regardless of how much empty space is left."
 - **Status:** fix pushed, awaiting test (v0.233 a)
 - **Cause:** each row split its width among the buttons it held, so a last row with one button filled the row.
