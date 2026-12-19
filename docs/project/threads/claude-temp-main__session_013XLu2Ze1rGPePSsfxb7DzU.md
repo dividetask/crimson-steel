@@ -35,7 +35,8 @@ other Claude threads.
 **Answers:** `claude/temp-main`; delete the old `temp-main`.
 
 **Done:** pushed `claude/temp-main` (including the other thread's 19 commits up
-to `v0.101 q`), deleted `temp-main` on GitHub, renamed this log. Version
+to `v0.101 q`), renamed this log. Deleting `temp-main` was refused (403); the author
+deletes it on GitHub. Version
 `v0.101 r`; the build automation now builds this branch.
 
 **Open:** a thread still set to `temp-main` (e.g. `session_013XLu2Ydtcvavzowc3SAFDA`)
