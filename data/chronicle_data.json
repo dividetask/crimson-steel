@@ -1262,7 +1262,7 @@
 
       ],
       "owner_id": null,
-      "active": true
+      "active": false
     },
     {
       "id": 72,
@@ -1296,7 +1296,7 @@
 
       ],
       "owner_id": null,
-      "active": true
+      "active": false
     },
     {
       "id": 75,
@@ -1313,7 +1313,7 @@
 
       ],
       "owner_id": null,
-      "active": true
+      "active": false
     },
     {
       "id": 78,
@@ -1330,7 +1330,7 @@
 
       ],
       "owner_id": null,
-      "active": true
+      "active": false
     },
     {
       "id": 79,
@@ -1500,7 +1500,7 @@
 
       ],
       "owner_id": null,
-      "active": true
+      "active": false
     },
     {
       "id": 89,
@@ -1774,7 +1774,7 @@
 
       ],
       "owner_id": null,
-      "active": true
+      "active": false
     },
     {
       "id": 103,
@@ -1791,7 +1791,7 @@
 
       ],
       "owner_id": null,
-      "active": true
+      "active": false
     },
     {
       "id": 104,
@@ -1825,7 +1825,7 @@
 
       ],
       "owner_id": null,
-      "active": true
+      "active": false
     },
     {
       "id": 106,
@@ -1868,7 +1868,7 @@
       "notes_position": 108,
       "scene_position": 93,
       "title": "Lysander's Dream (Tiger)",
-      "public_description": "A large menacing tiger stands before you.",
+      "public_description": "A large menacing tiger stands before you. It attacked and nearly killed Olga before you managed to kill it.",
       "dm_description": "",
       "image": "/uploads/7696628154b12e62.jpg",
       "shared": true,
@@ -1876,7 +1876,7 @@
 
       ],
       "owner_id": null,
-      "active": true,
+      "active": false,
       "scene_creatures": [
         {
           "creature_id": 390,
@@ -1892,7 +1892,7 @@
       "notes_position": 109,
       "scene_position": 94,
       "title": "Lysander's Dream (Mysterious Child)",
-      "public_description": "A strange child appears lost in the woods. He looks strangely familiar like Lysander might have when he was younger.",
+      "public_description": "A strange child appears lost in the woods. He looks strangely familiar like Lysander might have when he was younger. Upon approaching him he asked you if you have seen his mother. He said the colorful one promised to set her free. Your young guide encouraged you to hurry and the young child meekly followed.",
       "dm_description": "After the tiger the party found Orin wandering: a boy who looks like a young Lysander, with no tattoo on his neck. He asked whether they had seen his mother, and said the colorful one promised to set her free.",
       "image": "/uploads/7466c01571b93fc8.jpg",
       "shared": true,
@@ -1900,7 +1900,7 @@
 
       ],
       "owner_id": null,
-      "active": true,
+      "active": false,
       "scene_creatures": [
 
       ],
@@ -1913,7 +1913,7 @@
       "notes_position": 110,
       "scene_position": 95,
       "title": "Lysander's Dream (Slaver Camp)",
-      "public_description": "A familiar looking camp stands in front of you bringing back nightmares of your captivity. A guard stands on the opposite end, but walks into the woods soon after you approach. You suspect he will return soon after dealing with his bodily functions. A chest underneath the table holds stolen riches your former owners took from those they enslaved. While enslaved you were kept in the nearest tent and you have a feeling you still are.",
+      "public_description": "A familiar looking camp stands in front of you bringing back nightmares of your captivity. A guard stands on the opposite end, but walks into the woods soon after you approach. You suspect he will return soon after dealing with his bodily functions. A chest underneath the table holds stolen riches your former owners took from those they enslaved. While enslaved you were kept in the nearest tent and you have a feeling you still are.\r\n\r\nStumpy asked if anyone had lockpicks while Olga tried to smash the chest. Your guide pulled out lockpicks out of nowhere and offered it to you. Stumpy then asked the guide to use them and instead he turned and gave them to the young boy. The young boy refused stating 'Stealing is wrong'.",
       "dm_description": "The path led to a slave camp, the one Olga Stumpy and Lysander escaped. The slavers who held them were there, incorporeal, and chests stood where the party had seen the slavers stow valuables. Orin would not pick those locks.",
       "image": "/uploads/50c16c98747f4aec.jpg",
       "shared": true,
@@ -1921,7 +1921,7 @@
 
       ],
       "owner_id": null,
-      "active": true,
+      "active": false,
       "scene_creatures": [
 
       ],
@@ -1934,7 +1934,7 @@
       "notes_position": 111,
       "scene_position": 96,
       "title": "Lysander's Dream (Sleeping Forms)",
-      "public_description": "Inside the tent you see your sleeping forms with some magical effect floating over your heads, every head except Lysander's. The young Lysander, upon seeing Lysander's sleeping form, exclaims 'Father!' and runs to him, kneeling by his side. Your young guide informs you that elves do not need to sleep and thus cannot be trapped here. He turns to you and asks who should be released first?",
+      "public_description": "Inside the tent you see your sleeping forms with some magical effect floating over your heads, every head except Lysander's. The young Lysander, upon seeing Lysander's sleeping form, exclaims 'Father!' and runs to him, kneeling by his side. Your young guide informs you that elves do not need to sleep and thus cannot be trapped here. He turns to you and asks who should be released first?\r\n\r\nOlga was choosen and the young boy, using your guides lockpicks, unlocked Olga's shackles with practiced ease.",
       "dm_description": "The players must decide on which lock to open first.",
       "image": "/uploads/fb7f82ced313699e.jpg",
       "shared": true,
@@ -1942,7 +1942,7 @@
 
       ],
       "owner_id": null,
-      "active": true,
+      "active": false,
       "scene_creatures": [
 
       ],
@@ -1955,7 +1955,7 @@
       "notes_position": 112,
       "scene_position": 97,
       "title": "Olga's Dream (Campfire)",
-      "public_description": "A snowy pine forest at dusk. A young child looking like Olga might have is sitting near a fire in a heated argument with another noble child wearing a familiar holy symbol stitched into his clothes. She is speaking a strange language that you do not understand while the other child speaks in the common tongue..A small wolf pup stands between them clearly agitated.",
+      "public_description": "A snowy pine forest at dusk. A young child looking like Olga might have is sitting near a fire in a heated argument with another noble child wearing a familiar holy symbol stitched into his clothes. She is speaking a strange language that you do not understand while the other child speaks in the common tongue..A small wolf pup stands between them clearly agitated.\r\n\r\nLysander, assuming the young girl was Olga, tried to see if the recognized him but didn't see the recognition he would expect. He then produced a knife that Olga mentioned was important to her, but the child didn't seem to recognize it. She took it anyway. \r\n\r\nRealizing he was dreaming Stumpy conjured beer and offered it to the children. The boy was uninterested and slightly annoyed at the offer while the girl drank it heartily. Meat was then conjured and offered to the wolf who ate it as though it was starved.\r\n \r\nThe party then followed the young girl.",
       "dm_description": "A snowy pine forest at dusk: Olga's hunting grounds.\r\n\r\nMartha, a girl who looks like a young Olga, guides the party. She speaks a language none of them know.\r\nGary is here twice: a domineering boy who speaks Common and wants the party to follow him, not Martha, and a wolf pup who makes only wolf noises and is always hungry.\r\n\r\nBoth Garys understand Martha as if she spoke Common. The boy does not realise she is not speaking Common, so a request to translate confuses him.\r\nMartha and the boy do not get along. The boy and the pup do not get along. Martha may get along with the pup.\r\n\r\nBoth children insist on different directions. The wolf stands near ",
       "image": "/uploads/5501690fe025f535.jpg",
       "shared": true,
@@ -1963,7 +1963,7 @@
 
       ],
       "owner_id": null,
-      "active": true,
+      "active": false,
       "scene_creatures": [
 
       ],
@@ -1976,7 +1976,7 @@
       "notes_position": 113,
       "scene_position": 98,
       "title": "Olga's Dream (Bear)",
-      "public_description": "A large bear rears up as you approach. It looks surprised and angry at your approach. You see a small cub nearby.",
+      "public_description": "Olga's Loyalty\r\nA large bear rears up as you approach. It looks surprised and angry at your approach. You see a small cub nearby. The young child demanded the bear be destroyed, but Lysander instead succeeded in calming the creature and allowed the young girl to lead them around it.",
       "dm_description": "Olga's loyalty and urge to protect\r\n- Martha leads them around, but cannot be understood.\r\n- The boy insists on going straight through. Persuasion or Intimidate holds him back.\r\n- The pup runs at the cub. Food, Animal Handling or a firm grip holds it back.",
       "image": "/uploads/51312aca04572c31.jpg",
       "shared": true,
@@ -1984,7 +1984,7 @@
 
       ],
       "owner_id": null,
-      "active": true,
+      "active": false,
       "scene_creatures": [
         {
           "creature_id": 391,
@@ -2000,7 +2000,7 @@
       "notes_position": 114,
       "scene_position": 99,
       "title": "Olga's Dream (Boar)",
-      "public_description": "A boar charges out from the bushes towards the young girl who deftly dodges out of the way. It seems angry.",
+      "public_description": "Olga's Rage\r\nA boar charges out from the bushes towards the young girl who deftly dodges out of the way. It seems angry. After a quick fight the boar was killed and the young girl removed it's head.",
       "dm_description": "Both children agree on attacking it",
       "image": "/uploads/0cc80753b4991f46.jpg",
       "shared": true,
@@ -2008,7 +2008,7 @@
 
       ],
       "owner_id": null,
-      "active": true,
+      "active": false,
       "scene_creatures": [
         {
           "creature_id": 392,
@@ -2024,7 +2024,7 @@
       "notes_position": 115,
       "scene_position": 100,
       "title": "Olga's Dream (Barbarian Chief)",
-      "public_description": "A large imposing man stands behind the fire. The noble boy wilts under his glare, and the wolf seems to take on a submissive posture. He then turns his glare upon you. Behind him are several manacled and sleeping forms each with a red skull floating above their head.",
+      "public_description": "Olga's Impatience \r\nA large imposing man stands behind the fire. The noble boy wilts under his glare, and the wolf seems to take on a submissive posture. He then turns his glare upon you. Behind him are several manacled and sleeping forms each with a red skull floating above their head.\r\n\r\nLysander stood between the children and the man, but the young girl pushed past him to offer the boar head to the man. He reluctantly accepted it and allowed the party to pass. They then untied Stumpy.",
       "dm_description": "",
       "image": "/uploads/1d39d1f9790aa4b0.jpg",
       "shared": true,
@@ -2032,7 +2032,7 @@
 
       ],
       "owner_id": null,
-      "active": true,
+      "active": false,
       "scene_creatures": [
         {
           "creature_id": 393,
@@ -2048,7 +2048,7 @@
       "notes_position": 116,
       "scene_position": 101,
       "title": "Stumpy's Dream (Road)",
-      "public_description": "A young dwarven child looking similar to Stumpy stands on the side of a desert road.\r\n",
+      "public_description": "A young dwarven child looking similar to Stumpy stands on the side of a desert road. He told you that the colorful one promised he would fight along great warriors.\r\n",
       "dm_description": "Narn is waiting to guide the party. He might mention the colorful one promised that he would fight alongside great warriors.",
       "image": "/uploads/524a9a7a4a527a62.png",
       "shared": true,
@@ -2056,7 +2056,7 @@
 
       ],
       "owner_id": null,
-      "active": true,
+      "active": false,
       "scene_creatures": [
 
       ],
@@ -2069,7 +2069,7 @@
       "notes_position": 117,
       "scene_position": 102,
       "title": "Stumy's Dream (Ox)",
-      "public_description": "An ox in a heavy yoke stands across the path, snorting and stamping\r\n",
+      "public_description": "Stumpy's Enslavement\r\nAn ox in a heavy yoke stands across the path, snorting and stamping. Lysander grabbed the whip on the road and cowed the creature allowing the party to pass. Food was offered to the creature as you pass.\r\n",
       "dm_description": "The slave Stumpy still is inside\r\nIt is angry and blocks the path. Three ways past:\r\n- Fight it.\r\n- Use the whip: it obeys whoever uses it and moves aside. The wolverine then knows who used it.\r\n- Calm it (Animal Handling) and free it from the yoke (Athletics).\r\nLeaving the whip alone keeps a peaceful outcome with the wolverine possible.",
       "image": "/uploads/ef6cb97e375d969f.png",
       "shared": true,
@@ -2077,7 +2077,7 @@
 
       ],
       "owner_id": null,
-      "active": true,
+      "active": false,
       "scene_creatures": [
         {
           "creature_id": 394,
@@ -2093,7 +2093,7 @@
       "notes_position": 118,
       "scene_position": 103,
       "title": "Stumy's Dream (Mad Dwarf)",
-      "public_description": "An angry dwarf stands before you snarling with an axe raised to attack. Your guide mentions that he has been wronged and seeks his revenge.",
+      "public_description": "Stumpy's Need for Revenge\r\nAn angry dwarf stands before you snarling with an axe raised to attack. Seeing the whip in Lysander's hand he charges and you are forced to kill him\r\n\r\nYour guide mentions that he has been wronged and was seeking his revenge.",
       "dm_description": "",
       "image": "/uploads/268fdabe43e3ed74.jpg",
       "shared": true,
@@ -2101,7 +2101,7 @@
 
       ],
       "owner_id": null,
-      "active": true,
+      "active": false,
       "scene_creatures": [
 
       ],
@@ -2114,7 +2114,7 @@
       "notes_position": 119,
       "scene_position": 104,
       "title": "Stumpy's Dream (Fey Tollmaster)",
-      "public_description": "A smiling fey creature stands before you his clothing jingling in the breeze. Behind him are several manacled forms with glowing red skulls above their heads.\r\n\r\nHe wants memories. He lets the party pass for a memory from each of them",
+      "public_description": "Stumpy's Desire to Forget\r\nA smiling fey creature stands before you his clothing jingling in the breeze. Behind him are several manacled forms with glowing red skulls above their heads.\r\n\r\nHe wants memories. He lets the party pass for a memory from each of them",
       "dm_description": "Stumpy's wish to forget",
       "image": "/uploads/e9a736fa6eb58a41.png",
       "shared": true,
@@ -2122,7 +2122,7 @@
 
       ],
       "owner_id": null,
-      "active": true,
+      "active": false,
       "scene_creatures": [
         {
           "creature_id": 396,
@@ -2138,7 +2138,7 @@
       "notes_position": 120,
       "scene_position": 105,
       "title": "Cottonball's Dream (Fey Glade)",
-      "public_description": "A fey glade at the tail end of a revel.\r\n\r\nA boy who looks like a young Cottonballs offers to guide the party. As he leads he keeps pulling out food and offering it, but never eats any himself.\r\nA girl of nine or ten wants attention and pulls masks from nowhere. Some of the faces are unnervingly familiar.\r\n\r\nA table stands in the middle of the glade. On it lie a drum, a set of pan pipes and a broken fiddle.",
+      "public_description": "A fey glade at the tail end of a revel.\r\n\r\nA boy who looks like a young Cottonballs offers to guide the party. As he leads he keeps pulling out food and offering it, and offering it to the party.\r\nA girl of nine or ten wants attention and pulls masks from nowhere. Some of the faces are unnervingly familiar. \r\n\r\nA table stands in the middle of the glade. On it lie a drum, a set of pan pipes and a broken fiddle.\r\n\r\nLysander, after engaging with the young girl only succeeded in seeing her many masks. He saw his father, a former lover, and someone he robbed while in the fey wilds. He asked if she had a goat mask and she produced a mask mimicing their goat companion. To Stumpy she showed the Fey Queen.",
       "dm_description": "They will guide you down a path, while she will keep insisting you stop and look around. Despite traveling every time you stop they will see the table nearby, but items will start to go missing. This will cause Cottonballs to become distressed as some items he needs.",
       "image": "/uploads/b469cb9867d9ede0.png",
       "shared": true,
@@ -2146,7 +2146,7 @@
 
       ],
       "owner_id": null,
-      "active": true,
+      "active": false,
       "scene_creatures": [
         {
           "creature_id": 397,
@@ -2162,7 +2162,7 @@
       "notes_position": 121,
       "scene_position": 106,
       "title": "Cottonball's Dream (The Fey Host)",
-      "public_description": "A drunken satyr revels at the table to a band that is not there. He pours from a jug that never empties and offers everyone a drink.",
+      "public_description": "A drunken fey creature resembling a saytr revels at the table to a band that is not there. He pours from a jug that never empties and offers everyone a drink. The party want nothing to do with this man fearing the effects of his drinks and pass him by with little dialog.",
       "dm_description": "Cottonballs' love of a revel. Medium.\r\nCreature: The Fey Host (#398). Satyr bard 5, 32 HP. Wine Jug (club) 8d+1. Spells include Lesser Beguiling Gift, Lesser Lull, Hideous Laughter, Lesser Command.\r\n\r\n\r\nAnyone who drinks feels a strong desire to stay and drink, and slowly forgets why they wanted to leave. Each time a drinker tries to leave, a Wisdom save against his Persuasion; they must overcome the compulsion or lose.\r\nAnyone who refuses has to fight him, and the party must defeat him.\r\nThe drink dulls the banshee's keening: anyone who drank with him can bear to go near her.\r\nGoat hint option: he offers the goat a drink like any other guest.",
       "image": "/uploads/e16c5bbe3c4a1e4c.png",
       "shared": true,
@@ -2170,7 +2170,7 @@
 
       ],
       "owner_id": null,
-      "active": true,
+      "active": false,
       "scene_creatures": [
         {
           "creature_id": 398,
@@ -2186,7 +2186,7 @@
       "notes_position": 122,
       "scene_position": 107,
       "title": "Cottonballs Dream (The Banshee)",
-      "public_description": "A pale woman keens. The sound hurts, and drowns out everything else.",
+      "public_description": "A pale woman keens. The sound hurts, and drowns out everything else. Upon being given the broken fiddle her sorrow becomes much greater and she dissipates leaving you alone in the glade.",
       "dm_description": "A grief Cottonballs cannot explain. Medium.\r\nCreature: The Banshee (#399). Undead warrior 4, 36 HP. Claw 7d+1, 5 damage. Moan.\r\n\r\nHer keening: anyone within 60 feet who did not drink with the fey host makes a Wisdom save each round or is frightened and cannot approach her.\r\nShe can be fought. Otherwise the party has to help her finish mourning. A false name quiets her only for a moment.\r\nSuggestion: mourning ends when someone plays her a lament, on the broken fiddle once it is mended or on any instrument.",
       "image": "/uploads/2f7eb5932bc40351.jpg",
       "shared": true,
@@ -2194,7 +2194,7 @@
 
       ],
       "owner_id": null,
-      "active": true,
+      "active": false,
       "scene_creatures": [
         {
           "creature_id": 399,
@@ -2202,7 +2202,78 @@
         }
       ],
       "map_id": null
+    },
+    {
+      "id": 124,
+      "entry_type": "note",
+      "chapter": 5,
+      "notes_position": 123,
+      "scene_position": 108,
+      "title": "Session Summary Friday November 13th",
+      "public_description": "You encounter a group of natives that tried to capture you. You negotiated with them and learned they had lost several people to slavers and need to rescue them. You agreed to help. Lysander and  Caelian di Soliastres snuck in to scout and rescued Varen.",
+      "dm_description": "",
+      "image": null,
+      "shared": true,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": false
+    },
+    {
+      "id": 125,
+      "entry_type": "note",
+      "chapter": 5,
+      "notes_position": 124,
+      "scene_position": 86,
+      "title": "Session Summary Thursday December 17th",
+      "public_description": "You managed to escape the dream and awoke to find the shaman dead and the other wildlings looking terrified.",
+      "dm_description": "",
+      "image": null,
+      "shared": true,
+      "hidden_from": [
+
+      ],
+      "owner_id": null,
+      "active": false
     }
   ],
-  "next_id": 124
+  "next_id": 126,
+  "sessions": [
+    {
+      "id": 1,
+      "date": "2026-11-13",
+      "entry_ids": [
+        71,
+        74,
+        75,
+        88,
+        102
+      ],
+      "summary_entry_id": 124
+    },
+    {
+      "id": 2,
+      "date": "2026-12-17",
+      "entry_ids": [
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123
+      ],
+      "summary_entry_id": 125
+    }
+  ],
+  "next_session_id": 3
 }

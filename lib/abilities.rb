@@ -125,6 +125,19 @@ module Abilities
     []
   end
 
+  # The Granted Ability that makes the Creature immune to +descriptor+ (an
+  # `immunity` Modifier Entry naming it, e.g. undead_traits → bleeding), or nil.
+  def immunity_source(accessor, descriptor)
+    accessor.granted_abilities.map { |g| g[:name] }.find do |n|
+      entry = catalog.ability(n) || catalog.modifier_ability(n) || catalog.stateful_ability(n) || {}
+      Array(entry['modifiers']).any? do |m|
+        m['target'].to_s == 'immunity' && Array(m['descriptors']).map(&:to_s).include?(descriptor.to_s)
+      end
+    end
+  rescue StandardError
+    nil
+  end
+
   # Equipment item names a Natural Attack Talent grants (its
   # `grants_equipment` list). Always returns a list (empty when none /
   # unknown). The names resolve to Equipment catalog Weapons.

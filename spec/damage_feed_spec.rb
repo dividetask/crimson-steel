@@ -16,8 +16,9 @@ RSpec.describe DamageFeed do
     FileUtils.remove_entry(tmpdir) if File.exist?(tmpdir)
   end
 
-  def creature_for(tier)
+  def creature_for(tier, abilities = [])
     obj = Object.new
+    obj.define_singleton_method(:granted_abilities) { abilities.map { |n| { name: n } } }
     obj.define_singleton_method(:tier) { tier }
     obj.define_singleton_method(:attribute_value) { |_a| 10 }
     obj.define_singleton_method(:ranks_for) { |_k| 4 }
@@ -30,9 +31,9 @@ RSpec.describe DamageFeed do
 
   let(:conds) { Hash.new { |h, k| h[k] = Conditions::Instance.new(catalog: Conditions::Catalog.load) } }
 
-  def build(tiers)
+  def build(tiers, abilities = {})
     Encounter::State.new({}, data_path: data_path,
-                         creature_lookup: ->(id) { (t = tiers[id.to_s]) && creature_for(t) },
+                         creature_lookup: ->(id) { (t = tiers[id.to_s]) && creature_for(t, abilities.fetch(id.to_s, [])) },
                          conditions_for: ->(id) { conds[id.to_s] },
                          current_timestamp_fn: -> { { day_index: 0, round_of_day: 0 } },
                          rounds_per_day: 10_000)
@@ -67,6 +68,16 @@ RSpec.describe DamageFeed do
     res = attack(s, atk, dfn, successes: 4, commit: false,
                  weapon: { base_damage: 3, damage_types: ['slashing'], bleed: 2 })
     expect([res[:damage], res[:bleed]]).to eq([0, 0])
+  end
+
+  it 'an Undead target never bleeds, and the reckoning names the Ability' do
+    s = build({ '1' => 1, '2' => 1 }, { '2' => ['undead_traits'] })
+    atk = s.add_combatant('1'); dfn = s.add_combatant('2')
+    res = attack(s, atk, dfn, successes: 4, commit: true,
+                 weapon: { base_damage: 3, damage_types: ['slashing'], bleed: 2 })
+    expect([res[:damage], res[:bleed]]).to eq([7, 0])
+    expect(res[:damage_math][:bleed]).to include(immune: 'undead_traits')
+    expect(conds[dfn[:creature_id].to_s].state.afflictions).not_to have_key('bleeding')
   end
 
   it 'names the bonus damage: Competency and Guidance' do
