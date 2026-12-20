@@ -59,7 +59,7 @@ our own.
 
 1. **No Feat improves an Attribute Check** (ruled: the idea is dropped).
 2. **Disarm keeps the +2** that knocking an item away had under Steal (`Disarm Bonus`).
-3. **A Steal is resisted with Athletics**, as every Maneuver is: the target keeps its grip.
+3. **A Steal is defended with Athletics**, as every Maneuver is: the target keeps its grip.
 4. **Breaking a hold.** Break Free is Athletics; Acrobatics keeps bonds, nets and tight spaces. The Skill list still says Acrobatics slips grapples.
 5. **Noticing or searching.** Perception notices a trap or a secret door at a glance; Investigation searches by hand and works out how it opens. Which one finds it when both could is the DM's.
 6. **Auras** are a sixth Use of Perception, usable only with an ability that senses them (Trapfinding, See Injury).

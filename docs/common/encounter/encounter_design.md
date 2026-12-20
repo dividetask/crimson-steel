@@ -99,7 +99,7 @@ Everything you do in a fight is an **action** of one of four kinds:
 
 Attacking, moving, breaking free and using an item are Main Actions. Casting a Spell takes the action its casting time names — Main, Bonus, Free or Reaction — though from a Potion or a Scroll it is never less than a Main Action. An ability's description says which kind it takes.
 
-A **Combat Maneuver** — pushing a foe back, knocking away or taking what it holds — is an Athletics Check against an adjacent target (Larceny to take what it holds), which resists with an Athletics Check of its own (see **Combat Maneuvers**).
+A **Combat Maneuver** — pushing a foe back, knocking away or taking what it holds — is an Athletics Check against an adjacent target (Larceny to take what it holds), which defends with an Athletics Check of its own (see **Combat Maneuvers**).
 
 A **Reaction** answers another Creature's Main Action, or someone else's Reaction to it. You get one per Main Action: defending yourself, spending Luck on another Creature's Roll, and reacting with an ability all draw on the same one. You have none in your own action — your Main Action, or a Saving Throw you roll — and a Saving Throw spends none.
 

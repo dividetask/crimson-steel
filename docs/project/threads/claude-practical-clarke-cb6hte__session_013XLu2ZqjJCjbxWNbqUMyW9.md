@@ -329,3 +329,14 @@ an attack (the attacker must). A **resist** Roll answers a Skill with a Skill
   records what was found then.
 - `open_items.md`: the maneuver contradiction is settled and removed; the
   held-back `modifier_abilities.yaml` wording is noted.
+
+## 13. Two words, not three (2026-12-20)
+
+**Asked:** call it a defense roll, not a resist roll, to have fewer terms.
+
+**Done:** "resist Roll" is gone. The target's Roll is a **save** (its own
+Check) or a **defense** (someone else's Check: a Dodge, Block or Parry against
+an attack, or a Skill answering a Skill). Check Resolution, Proficiencies,
+Combat Maneuvers, the glossaries and `skill_uses.yaml` say "defends". A
+defense in an Opposed Skill Check still keeps its Starting Value; one against
+an attack does not.

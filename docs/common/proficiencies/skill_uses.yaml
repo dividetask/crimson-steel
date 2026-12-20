@@ -46,16 +46,16 @@ Skill Uses:
       # Strength Attribute Check, not a Use of Athletics.
       grappling:
         description: Seizing a creature and keeping hold of it, or getting loose.
-        checks: [A grapple, Pinning a held creature, Resisting either, Breaking Free when Held, Frozen or Pinned]
+        checks: [A grapple, Pinning a held creature, Defending against either, Breaking Free when Held, Frozen or Pinned]
       bull_rush:
         description: Driving a creature back.
-        checks: [A Bull Rush, Resisting one]
+        checks: [A Bull Rush, Defending against one]
       disarm:
         description: Knocking what a creature holds out of its hand, or keeping your own grip.
-        checks: [A Disarm, Resisting a Disarm, Resisting a Steal]
+        checks: [A Disarm, Defending against a Disarm, Defending against a Steal]
       trip:
         description: Putting a creature on the ground.
-        checks: [A Trip, Resisting one]
+        checks: [A Trip, Defending against one]
 
   # Dexterity
   acrobatics:
@@ -90,7 +90,7 @@ Skill Uses:
       sleight_of_hand:
         description: Hand-work nobody notices.
         checks: [Picking a pocket, Planting an object on someone, Palming or hiding a small object, Drawing a hidden weapon unseen]
-      # A Combat Maneuver. The target resists with Athletics (disarm).
+      # A Combat Maneuver. The target defends with Athletics (disarm).
       steal:
         description: Taking what a creature holds out of its hand, in a fight.
         checks: [A Steal]

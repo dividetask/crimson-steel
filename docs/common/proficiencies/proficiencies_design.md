@@ -243,7 +243,7 @@ There is no difficulty number to roll against. The bar never moves: a Check need
 
 ### Opposed Skill Checks
 
-When someone is actively working against you, both sides roll and the Check is resolved as in the **Check Resolution** chapter. The one attempting rolls first and must reach the Default Success Threshold of {{Default Success Threshold}}; the other **resists**, and that Roll is never called a save. Both of you are primary rollers and keep your Starting Values: your Bonuses become their Penalties and theirs become yours, and their Degree of Individual Success is subtracted from yours. The DM names the Skill the other side answers with. Two pairings are fixed:
+When someone is actively working against you, both sides roll and the Check is resolved as in the **Check Resolution** chapter. The one attempting rolls first and must reach the Default Success Threshold of {{Default Success Threshold}}; the other's Roll is a **defense**, never a save. Both of you are primary rollers and keep your Starting Values: your Bonuses become their Penalties and theirs become yours, and their Degree of Individual Success is subtracted from yours. The DM names the Skill the other side answers with. Two pairings are fixed:
 
 - **Deception** is opposed by the listener's **Sense Motive**.
 - **Persuasion** is opposed by the listener's **Persuasion** or **Sense Motive**, whichever serves the listener better.
