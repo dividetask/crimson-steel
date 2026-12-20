@@ -34,3 +34,27 @@ and the first chapter, pasted in chat for review.
 
 **Open:** the author's review of both; where Map/Chronicle and the DM sections
 go; whether Scrolls add Magic Toxicity (Ch 4 says yes, Ch 11 says no).
+
+## 3. A Dungeon Master's Guide document; Chapter 1 edits (2026-12-20)
+
+**Asked:** make a second document, the Dungeon Master's Guide, for the DM-only
+material (overlap with the Player's Manual is expected); keep working on the
+Player's Manual first. The author won't review the Contents: update it when a
+chapter's content calls for it. Chapter 1 edits: is "Character" capitalized;
+the DM "decides how the rules apply" (cut "when a moment is unusual"); new
+text on followers and familiars, no win or loss but character death and party
+wipes, cooperative storytelling and the DM's role; d10s optional, playable
+with paper sheets; "How play works" steps reworded (combat turn order, the
+tablet works out success); Tier 0 explained as an average of 0.5.
+
+**Done:**
+- Claude Doc *Dungeon Master's Guide*
+  (https://claude.ai/artifact/Swvb35p4hKaYuPbPeUbKUn), with a Contents of the
+  DM material the Compendium already holds (running the game, Creatures,
+  running a fight, adjudicating magic, treasure and trade).
+- Chapter 1 edited as asked, lightly reworded for grammar. "character" is
+  lower case (an ordinary word, not a Glossary term); "Creature" stays
+  capitalized (a Glossary term). The DM's Roll approval line and the separate
+  combat paragraph are gone (step 2 now covers Rounds and Initiative).
+
+**Open:** the author confirms the capitalization rule.
