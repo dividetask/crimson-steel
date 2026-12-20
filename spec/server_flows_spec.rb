@@ -163,7 +163,7 @@ RSpec.describe 'Actions run on the server', type: :request do
       f = bite
       expect(prompt(phone, f, 'defense')).to be_nil
       expect(f.runner[:builder].choice_values).to include('defense' => 'none')
-      expect(get_json('/api/initiative', phone)[1]['latest']).to include('flow_id' => f.id, 'text' => 'Lira Duskmoor cannot defend (no dice)')
+      expect(get_json('/api/initiative', phone)[1]['latest']).to include('flow_id' => f.id, 'text' => a_string_ending_with('attacking you, you cannot dodge (No dice)'))
     end
 
     it 'applies a miss by itself; only a hit waits for the commit' do

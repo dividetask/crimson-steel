@@ -72,6 +72,7 @@ helpers do
   # with no turn to be given (dead by its own End Turn).
   def back_turn_view
     es = encounter_state
+    return nil unless es.combat_active?
     last = es.ended_turns.last or return nil
     id = es.back_turn_to || (TurnUndo.untouched? ? last : nil)
     c = id && es.combatant(id) or return nil

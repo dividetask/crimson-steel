@@ -38,7 +38,7 @@ require 'cgi'
 # flow_id) closes the flow.
 class ActionFlow
   STAGES = %w[declare builder].freeze
-  KINDS = %w[attack cast item special break_free].freeze
+  KINDS = %w[attack cast item special break_free maneuver].freeze
   # A builder not heard from for this long (no change sent, no fetch — the
   # page fetches at least every 30 seconds) is treated as closed: the Player
   # actions panel offers "Open in … builder" again.
@@ -54,7 +54,7 @@ class ActionFlow
 
   # Steps the other players answer; every other step is the actor's own
   # choice, which the DM makes in the builder.
-  PLAYER_STEPS = /\A(defense|ally_defense|luck:.+|inspire:\d+)\z/
+  PLAYER_STEPS = /\A(defense|maneuver_item|charge|ally_defense|luck:.+|inspire:\d+)\z/
 
   attr_reader :id, :kind, :actor_id, :actor_name, :turn_key, :blob, :choices, :tasks, :rolls, :created_at, :ability,
               :last_sync
@@ -161,7 +161,7 @@ class ActionFlow
     when 'attack'
       opt = raw_options('action').find { |o| o[:value].to_s == d['action'] }
       clean(opt ? (opt[:summary] || opt[:label]) : d['action']).split(' — ').first
-    when 'special', 'break_free' then @ability.to_s
+    when 'special', 'break_free', 'maneuver' then @ability.to_s
     else
       opt = raw_options('spell').find { |o| o[:value].to_s == d['spell'] }
       opt ? clean(opt[:summary] || opt[:label]) : d['spell'].to_s
@@ -173,7 +173,7 @@ class ActionFlow
   def headline(viewer_ids)
     # "Break Free (Held)" reads by itself.
     return viewer_ids.include?(@actor_id) ? action_name : "#{@actor_name}: #{action_name}" if @kind == 'break_free'
-    gerund = { 'attack' => 'Attacking with', 'cast' => 'Casting', 'item' => 'Using', 'special' => 'Using' }[@kind]
+    gerund = { 'attack' => 'Attacking with', 'cast' => 'Casting', 'item' => 'Using', 'special' => 'Using', 'maneuver' => 'Using' }[@kind]
     return "#{gerund} #{action_name}" + (target_id ? " at #{name_of(target_id)}" : '') if viewer_ids.include?(@actor_id)
     at = if target_id.nil? then ''
          elsif viewer_ids.include?(target_id) then ' at you'
@@ -194,6 +194,7 @@ class ActionFlow
     when 'attack' then "#{actor} Attack#{actor == 'You' ? '' : 's'} #{tgt || 'a target'} with #{action_name}"
     when 'cast' then "#{actor} Cast#{actor == 'You' ? '' : 's'} #{action_name}#{tgt ? " at #{tgt}" : ''}"
     when 'break_free' then "#{actor} #{actor == 'You' ? action_name : action_name.sub('Break Free', 'Breaks Free')}"
+    when 'maneuver' then "#{actor} #{action_name} #{tgt || 'a target'}"
     else "#{actor} Use#{actor == 'You' ? '' : 's'} #{action_name}#{tgt ? " on #{tgt}" : ''}"
     end
   end
@@ -204,7 +205,7 @@ class ActionFlow
   def blocking?
     return true if @dm_started
     case @kind
-    when 'attack' then true
+    when 'attack', 'maneuver' then true
     when 'special', 'break_free' then !@blob.nil?
     else
       spell = raw_options('spell').find { |o| o[:value].to_s == @declare.to_h['spell'].to_s }
@@ -323,7 +324,7 @@ class ActionFlow
     @live_target = s['target_id'] if s.key?('target_id')
     @live_label = s['action_label'].to_s unless s['action_label'].to_s.empty?
     @strike_spell = s['strike_spell'].to_s unless s['strike_spell'].to_s.empty?
-    @ability ||= @live_label if %w[special break_free].include?(@kind) # a DM-started Ability: which one, for resuming
+    @ability ||= @live_label if %w[special break_free maneuver].include?(@kind) # a DM-started Ability: which one, for resuming
     # Reactions (Kesser's Gambit) are not builder steps: they stay.
     keep = @tasks.select { |t| t['kind'] == 'declare' || reaction_task?(t) }
     unless s['idle']
@@ -917,6 +918,7 @@ class ActionFlow
   def step_owner(step)
     case step['key'].to_s
     when 'defense' then target_id
+    when 'maneuver_item', 'charge' then @actor_id
     when 'ally_defense' then shield_caster(Array(step['options']).map { |o| o['value'].to_s })
     when /\Ainspire:(\d+)\z/ then Regexp.last_match(1).to_i
     else
@@ -934,8 +936,8 @@ class ActionFlow
   def roll_owner(r)
     id = r['id'].to_s
     case id
-    when 'attacker', 'caster', 'performance', 'break_free' then @actor_id
-    when 'defender', 'target' then target_id
+    when 'attacker', 'caster', 'performance', 'break_free', 'maneuver' then @actor_id
+    when 'defender', 'target', 'maneuver_defense' then target_id
     when 'shield' then shield_caster([@choices['ally_defense'].to_s])
     when 'enchant' then @actor_id # a weapon's +X extra dice, rolled with the attack
     when /\Arider-/ then @actor_id # a weapon's Damage Rider: the attacker's dice, once the hit lands
@@ -971,7 +973,7 @@ class ActionFlow
     t.merge!('roll' => spec, 'owner_id' => owner, 'owner_name' => owner ? name_of(owner) : r['creature_name'].to_s,
              'claimed' => !owner.nil? && claimed.call(owner))
     # The fudge chosen with the request applies to the requester's own roll.
-    own = owner == @actor_id && %w[attacker caster performance break_free].include?(rid)
+    own = owner == @actor_id && %w[attacker caster performance break_free maneuver].include?(rid)
     t['fudge'] ||= @request_fudge if @request_fudge && own
     if own && !t.key?('circumstance')
       t['circumstance'] = @request_circumstance || (@request_modifier && natural_circumstance(t) + @request_modifier)
@@ -998,6 +1000,7 @@ class ActionFlow
     case r['id'].to_s
     when 'attacker' then 'martial'
     when 'break_free' then (r['skill'] || 'athletics').to_s
+    when 'maneuver', 'maneuver_defense' then r['skill'].to_s
     when 'caster' then c['dice'].to_s.split('|')[1].to_s.then { |k| k.empty? ? nil : k }
     when 'performance' then c['performance']&.to_s
     when /\Arider-/, 'enchant' then nil
@@ -1096,6 +1099,7 @@ class ActionFlow
     when /\Arider-/ then r['creature_name'].to_s # "Vicious"
     when 'attacker' then 'Martial'
     when 'break_free' then pretty_skill((r['skill'] || 'athletics').to_s)
+    when 'maneuver', 'maneuver_defense' then pretty_skill(r['skill'].to_s)
     when 'caster'
       skill = c['dice'].to_s.split('|')[1].to_s
       skill.empty? ? r['roll_name'].to_s.delete('()') : pretty_skill(skill)

@@ -157,7 +157,7 @@ class MainActivity : Activity() {
                 val fresh = waiting.filter { announced.add(it.taskId) }
                 if (fresh.isNotEmpty()) {
                     DebugLog.i(TAG, "prompt: ${fresh.joinToString { it.title }}")
-                    android.widget.Toast.makeText(this, "Your move: ${fresh.first().title} (Initiative tab)",
+                    android.widget.Toast.makeText(this, "Your move: ${fresh.first().title} ($initiativeTitle tab)",
                         android.widget.Toast.LENGTH_LONG).show()
                 }
             }

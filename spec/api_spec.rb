@@ -682,7 +682,7 @@ RSpec.describe 'Android app JSON API', type: :request do
       expect(flow.status).to eq('done')
       # Everyone hears what happened.
       news = as_other_phone { other_get('/api/prompts')['news'] }
-      expect(news.map { |n| n['text'] }.first).to start_with("#{flow.actor_name} hit #{other_pc[:name]}")
+      expect(news.map { |n| n['text'] }.first).to match(/\A#{flow.actor_name} (critically )?hit #{other_pc[:name]}/)
       expect(api_get('/api/initiative')['news'].first['yours']).to be true
       # And it is in the History, under its Round, with the attacker's dice.
       past = api_get('/api/history')['actions'].first

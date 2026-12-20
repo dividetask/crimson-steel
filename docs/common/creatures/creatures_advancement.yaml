@@ -176,6 +176,7 @@ Classes:
       - healing
       - survival
       - restricted_magic
+      - endurance
     spell_selection:
       mode: spontaneous
       budget: "level * level / 2 + 4"
@@ -377,6 +378,7 @@ Classes:
       - survival
       - lore_religion
       - restricted_magic
+      - endurance
     opposed_proficiencies:
       - arcana
       - druidic

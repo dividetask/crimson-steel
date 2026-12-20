@@ -39,6 +39,11 @@ helpers do
     when 'item' then item_builder_blob(actor)
     when 'special' then special_builder_blob(actor, f.ability.to_s)
     when 'break_free' then break_free_builder_blob(actor)
+    when 'maneuver'
+      rules = (f.blob || {})[:maneuver] || (f.blob || {})['maneuver'] || {}
+      kind = rules[:kind] || rules['kind']
+      target = encounter_state.combatant((rules[:target_id] || rules['target_id']).to_i)
+      maneuver_builder_blob(actor, kind.to_s, target)
     else f.blob
     end
   end
@@ -88,6 +93,7 @@ helpers do
     c = b.cannot_defend or return false
     return false unless b.pick('defense', c[:value])
     f.runner[:cannot] = "#{f.name_of(f.target_id)} cannot defend (#{c[:why]})"
+    f.runner[:cannot_why] = c[:why]
     true
   end
 
@@ -248,6 +254,7 @@ helpers do
     when 'cast', 'item' then server_cast_preview!(f)
     when 'special' then server_special_preview!(f)
     when 'break_free' then server_break_free_preview!(f)
+    when 'maneuver' then server_maneuver_preview!(f)
     end
   end
 
@@ -263,6 +270,10 @@ helpers do
         use_special_request(r[:pending].merge('combatant_id' => f.actor_id, 'ability' => f.ability.to_s, 'flow_id' => f.id))
       when 'break_free'
         break_free_request(r[:pending].merge('combatant_id' => f.actor_id, 'pool' => server_field_values(f)['pool'], 'flow_id' => f.id))
+      when 'maneuver'
+        v = server_field_values(f)
+        maneuver_request(r[:pending].merge('combatant_id' => f.actor_id, 'pool' => v['pool'], 'defense_pool' => v['defense_pool'],
+                                           'flow_id' => f.id))
       end
     server_result(f, pair, 'Could not be applied.')
   end

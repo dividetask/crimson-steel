@@ -265,7 +265,7 @@ One panel serves Combat and Social Encounters, so a Spell or a Consumable is pic
 | Section | Tiles | On anyone else's turn |
 |---|---|---|
 | **Abilities** | One per Spell group, one per active Spell, one per other special action (an Ability such as Rage, **Break Free**, **Finish**, **Retarget**, **Maintain**, **Stop casting**), and **Rituals** out of combat. | Titled **Reactions** when only Spells are left to offer. |
-| **Mundane** | One per action, in this order: melee attacks, ranged attacks and **Draw**, **Move**. A weapon's tile carries the weapon's own icon; Move, the boots. | Titled **Free actions**. |
+| **Mundane** | One per action, in this order: melee attacks, **Bull Rush**, **Steal** and **Disarm**, ranged attacks and **Draw**, **Move**. A weapon's tile carries the weapon's own icon; Move, the boots. | Titled **Free actions**. |
 | **Items** | Consumables first, then everything else the Character carries (a tap shows its description). | Not shown. |
 
 Left out of **Items**: what is equipped, Tattoos, Armor, Shields, Clothing, the Sell Pile, and a weapon already under Mundane. Out of combat Move is left out. **End Turn** is the bottom bar's, never a tile.
@@ -386,9 +386,6 @@ What the server sends for each part. Routes are listed in [android_app.md](andro
 
 ## Not built yet
 
-- **Adjust a creature in a Social Encounter**. The app draws the DM tools in Combat only.
-- **The *Your move* notice names the tab by its title.** It says *(Initiative tab)* whatever the tab is titled.
-- **Recent Action wording.** Some lines still use the server's older text rather than the short form above (*… you cannot dodge (Flatfooted)*, *critically hit … (2 major damage)*).
 - **Five-foot step.** Not offered.
 - **Fire's bleeding reduction** is not in the Damage Type data, so the Fire dice note does not mention it.
 - **Flavour colours** were chosen without the author and are open to change.

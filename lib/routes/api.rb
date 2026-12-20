@@ -263,6 +263,9 @@ helpers do
                dice: [], pool_cost: draw_cost, mana_cost: 0 }
     end
 
+    # Combat Maneuvers (combat_maneuvers_design.md): Bull Rush, Steal, Disarm.
+    out.concat(maneuver_turn_options(combatant)) if api_in_combat?
+
     move = Encounter::Config.move_cost
     move_opt = { key: 'move', label: 'Move', name: 'Move', kind: 'move', category: 'main',
                  icon: (item_icon_web_path('Boots') rescue nil),
@@ -992,6 +995,13 @@ post '/api/turn/requests' do
   end
   if opt[:kind] == 'special'
     flow, err = start_special_flow(mine, opt, body['dice'])
+    api_error(422, err) if err
+    dm_auto_approve!(flow, hold: !dm_tablet)
+    api_json(ok: true, flow: flow_status_view(flow))
+  end
+  if opt[:kind] == 'maneuver'
+    api_error(422, 'choose a target') if body['target_id'].to_s.empty?
+    flow, err = start_maneuver_flow(mine, opt, body['dice'], body['target_id'])
     api_error(422, err) if err
     dm_auto_approve!(flow, hold: !dm_tablet)
     api_json(ok: true, flow: flow_status_view(flow))

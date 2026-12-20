@@ -262,9 +262,9 @@ helpers do
       rolls = f.public_roll_overview(mine).map { |r| r.except(:claimed, :by).merge(color: roll_color(r[:owner_id])) }
       done = f.status == 'done'
       next if rolls.empty? && !done
-      text = [f.runner && f.runner[:cannot], (f.outcome if done)].compact.join("\n")
+      text = done ? f.outcome : recent_cannot_line(f, mine)
       found << [at, { flow_id: f.id, action_line: f.title_line(mine), headline: f.headline(mine), rolls: rolls,
-                      done: done, text: text.empty? ? nil : text, yours: mine.include?(f.actor_id) }]
+                      done: done, text: text.to_s.empty? ? nil : text, yours: mine.include?(f.actor_id) }]
     end
     scene = encounter_state.current_scene_id
     unseen = hidden_combatant_ids
@@ -288,6 +288,17 @@ helpers do
                                rolls: e[:rolls], done: true, text: nil, yours: false }]
     end
     found.max_by(&:first)&.last
+  end
+
+  # An attack still under way whose target had no defense to pick, from the
+  # viewer's side: "Banshee is attacking you, you cannot dodge (Flatfooted)".
+  def recent_cannot_line(f, mine)
+    why = f.runner && f.runner[:cannot_why] or return nil
+    you = ->(id) { mine.include?(id) }
+    target = you.(f.target_id) ? 'you' : f.name_of(f.target_id)
+    return "#{target.capitalize} cannot defend (#{why})" unless f.kind == 'attack'
+    actor = you.(f.actor_id) ? 'You are' : "#{f.actor_name} is"
+    "#{actor} attacking #{target}, #{target} cannot dodge (#{why.capitalize})"
   end
 
   # Damage dealt in the last minute, for every phone's damage cards
@@ -360,7 +371,10 @@ helpers do
     line = if result[:rend_held]
              "#{flow.actor_name} hit #{target} with #{weapon}; the damage lands with the next claw (Rend)"
            elsif dmg.positive?
-             "#{flow.actor_name} hit #{target} with #{weapon} for #{dmg} #{result[:damage_type]} damage".squeeze(' ')
+             major = (result[:severity_map] || {})[:major].to_i
+             verb = major.positive? ? 'critically hit' : 'hit'
+             "#{flow.actor_name} #{verb} #{target} with #{weapon} for #{dmg} #{result[:damage_type]} damage".squeeze(' ') +
+               (major.positive? ? " (#{major} major damage)" : '')
            elsif result[:hit]
              "#{flow.actor_name} hit #{target} with #{weapon}, but did no damage"
            else
@@ -668,7 +682,7 @@ helpers do
   # How each kind reads in a sentence ("Ash casts at you: …").
   def flow_verb(flow)
     { 'attack' => 'attacks', 'cast' => 'casts', 'item' => 'uses an item', 'special' => 'uses an ability',
-      'break_free' => 'rolls' }[flow.kind]
+      'break_free' => 'rolls', 'maneuver' => 'uses a maneuver' }[flow.kind]
   end
 
   # Create an attack flow from a player's request. Returns [flow, error].

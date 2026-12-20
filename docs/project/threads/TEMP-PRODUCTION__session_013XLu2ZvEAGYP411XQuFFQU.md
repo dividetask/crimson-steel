@@ -171,3 +171,27 @@ tablets, Spells renamed). docs_review.md updated.
 **Left open:** the Maneuver as an action on the tablets; the tablet items
 marked *Not built yet* in app_layout.md (Social creature adjust, *Your move*
 tab name, Recent Action wording, Five-foot step).
+
+## 11. Build the Maneuver action and the tablet items; Bard and Rogue Endurance (2026-12-20)
+
+Asked: build the Combat Maneuver action and the four *Not built yet* tablet
+items; Bard and Rogue get Endurance as Unaligned (ruling point 6).
+
+**Done (v0.113 a):**
+- Endurance in the Bard's and Rogue's `unaligned_proficiencies` (their
+  Archetypes inherit it).
+- Bull Rush, Steal and Disarm on the tablets: Main Actions under Mundane at a
+  creature within Maneuver Reach on the Map. The player answers the charge
+  distance or the item; the target picks its Athletics defense dice (Combat
+  Pool, Reaction Action Minimum up) or No defense on its own tablet; both
+  Rolls keep their Starting Value. A success pushes the token directly away,
+  puts the item equipped in the attacker's hand, or drops it on the Map's
+  ground pile. Specs: `spec/maneuver_flow_spec.rb`.
+- *Your move* names the first tab by its title.
+- Recent Action: *… is attacking you, you cannot dodge (Flatfooted)*; a hit
+  that did major damage reads *critically hit … (N major damage)*.
+- Adjust a creature in a Social Encounter (DM tablet); Back a Turn only in
+  combat.
+
+**Left open:** Five-foot step (no rule defines it); Mage Hand's Maneuvers;
+a Disarmed item lands in the Map's ground pile, not the target's square.

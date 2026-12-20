@@ -330,6 +330,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
 
     private fun outOfCombat(col: LinearLayout, d: Initiative) {
         if (dmMode) {
+            d.dm?.let { dmTools(col, d, it) }
             d.dm?.groupPanel?.let { groupPanel(col, it) }
             // The newest check only, until the next replaces it.
             d.dm?.groupChecks?.lastOrNull()?.let { col.addView(dmGroupCheckCard(it), Ui.matchWidth(Ui.dp(ctx, 6))) }
@@ -1455,11 +1456,12 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
      * The groups every action but a Spell, a special action or a Consumable is listed under, in
      * order. What [groupOf] calls "Special" is a tile in the Special section instead (author, 2026-12-17).
      */
-    private val groups = listOf("Melee", "Ranged", "Move", "End Turn")
+    private val groups = listOf("Melee", "Maneuver", "Ranged", "Move", "End Turn")
 
     private fun groupOf(o: TurnOption): String = when (o.kind) {
         "attack" -> if (o.ranged) "Ranged" else "Melee"
         "draw" -> "Ranged"
+        "maneuver" -> "Maneuver"
         "move" -> "Move"
         "end_turn" -> "End Turn"
         else -> "Special"
@@ -1467,7 +1469,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
 
     /**
      * Your Turn (android_app.md → Actions), as tiles: **Abilities** (special abilities and
-     * Spells), **Mundane** (melee and ranged attacks by their weapon's icon, Draw, Move) and
+     * Spells), **Mundane** (melee attacks by their weapon's icon, Combat Maneuvers, ranged attacks, Draw, Move) and
      * **Items** (Consumables, then everything else carried). Out of combat Move is left out and
      * Skills come first. End Turn is the bottom bar's.
      */

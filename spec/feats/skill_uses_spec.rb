@@ -30,9 +30,10 @@ RSpec.describe Proficiencies::SkillUses do
       .to eq('Skill Specialization cannot take climbing.')
   end
 
-  it 'has Endurance, a Constitution Skill, Aligned for the Barbarian, Fighter and Ranger and Unaligned for the Druid' do
+  it 'has Endurance, a Constitution Skill, Aligned for the Barbarian, Fighter and Ranger and Unaligned for the Druid, Bard and Rogue' do
     expect(Proficiencies.attribute_for('endurance').to_s).to eq('con')
     rate = ->(c) { Proficiencies::Ranks.skill_rate(c, 'endurance', trained: true) }
-    expect(%w[barbarian fighter ranger druid].map(&rate)).to eq(%i[aligned aligned aligned unaligned])
+    expect(%w[barbarian fighter ranger druid bard rogue arcane_trickster].map(&rate))
+      .to eq(%i[aligned aligned aligned unaligned unaligned unaligned unaligned])
   end
 end
