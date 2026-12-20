@@ -69,6 +69,22 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 
 - **Saves are the saver's Check, in the docs only.** Ruled: the primary roller is listed first, so a save answered by a cast is the saver's Check, and the saver must net the Default Success Threshold to save; anything less and the Spell takes hold ([check_resolution_design.md](../common/check_resolution/check_resolution_design.md) → *Kinds of Check and the primary roller*). The code still lists the casting check first and makes the cast net the Threshold, on every branch. The held-back `modifier_abilities.yaml` says a bite's target "resists with a Strength save": by the naming rule (save, defense, resist) it is a save, and should read "makes a Strength save". Break Free is ruled Athletics or Acrobatics, whichever is better; the code and [turn_action_stub.md](../common/ui/turn_action_stub.md) roll Athletics. To change with it: the `margin` kept with an aimed cone's Saves (now the Save's Successes less the cast's), and the specs for the tests rewritten in `check_resolution_tests.md` and `encounter_tests.md`.
 
+- **Ruled on 2026-12-20, in the docs only.** The code on every branch still does otherwise ([docs_review.md](docs_review.md) → *Ruled on 2026-12-20*):
+  - The Main Action limit is not enforced for the DM's Creatures.
+  - Healing Word: no second approval of the damage after a cast, and none skipped when everyone declines.
+  - An area Spell crosses every save's bonuses onto one casting Target Number; ruled, a Target Number for each save.
+  - Break Free rolls Athletics only, with Held's penalty on it; ruled, the better of Athletics and Acrobatics, without Held's penalty. `conditions_effect_names.yaml` (held back) still says "An Athletics check".
+  - The Toxicity Block is strict (`>`), and blocks any beneficial Spell; ruled, at the Threshold, and only healing, Potions and Oils.
+  - A Class Feat Grant has its own Slot and list; ruled, a Slot of the Skill, the list added to that Skill's.
+  - The Skill-bonus Prerequisite counts Training and Focus; ruled, Prowess alone.
+  - Versatile Performance has the Bard pick its whole Skill list anew; ruled, keep or replace each Skill the Perform covers.
+  - Luck takes one source of each sign on a Roll; ruled, the largest of each.
+  - Training and Focus follow what gives the bonus; ruled, what it covers (whole Skill, or part of one).
+  - Combat Maneuvers are in no code; ruled, a Main Action resolved as an attack.
+  - A Tier 0 Roll shows a `0` Inherent entry; ruled, none shown.
+  - `data/` and the loot assignment use `character:<id>`; ruled, `creature:<id>` (the code takes both).
+  - An Attuned Caster's Class entry grants no Spells yet (`creatures_advancement.yaml`, held back).
+  - Dodge's catalog effect; `feats.yaml` now only describes it.
 - **Saves at the start of a turn — not built** ([encounter_design.md](../common/encounter/encounter_design.md) → *Saves at the start of a turn*):
   - The damage a save deals at Start Turn makes no damage card on the phones and no *Just happened* line.
   - A player's save takes no Luck: nobody is offered a reroll on it.
@@ -128,6 +144,10 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 - **A Saving Throw in the middle of a Long Cast** — undecided (TODO in the same section).
 - **Dodge without proficiency** — **not built.** Dodging any attack, a spell attack included, takes a −2 Circumstance penalty unless the Creature has the Dodge Feat, which gives the proficiency. A Dodge's Competency stays on the dodger's Roll and never crosses to the attacker; a Block's or a Parry's does (checked 2026-12-16: weapon attacks did this already; spell attacks let a Dodge's Competency cross, fixed in v0.274 a).
 
+## The Map — pending
+
+Ruled 2026-12-20: the Map needs significant work before it is built further. Player-drawn arrows and Tokens moved by their owners ([atlas_design.md](../common/atlas/atlas_design.md), [atlas_stub.md](../common/ui/atlas_stub.md)) stay planned: every `/atlas` route is the DM's and the app has no call for either.
+
 ## Phone connection and hotspot
 
 - **Nothing of the Wi-Fi-only connection has run on a phone** ([app_connecting.md](app_connecting.md) → Wi-Fi only). What a test should show on a phone with a firewall app (NetGuard), the hotspot up and the computer offline:
@@ -157,7 +177,7 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 - **Rally and Jeer** are drafted ([spell_review/spells_not_approved.yaml](spell_review/spells_not_approved.yaml) → Part 4) and not approved. **Search** is not written: the author has not approved merging Sift into it.
 - **The Healing domain's Spells.** A domain grants no Spell: it opens whole Spell series to pick, never single versions. `e78e9809` meant the Healing domain to offer Healing Word, Surgery, Protection from Poison and Resistance: when `spells.yaml` reaches `main`, each series takes `Healing` in its `domains`. Today only Heal, Restoration and Cleanse list it.
 - **The Druid knows no Spell** (`mode: attuned` grants nothing yet). **Repair**'s Tiers 1–5 read "TBD".
-- **Signature Spell** halves a Spell's Mana cost; the mana code does not, and with `floor()` a Tier 0 Spell would be free.
+- **Signature Spell** halves a Spell's Mana cost, rounded down, so a Tier 0 Spell is free (ruled: intended; the Feat is taken once). The mana code does not halve it.
 - **Skill Specialization** can be picked and does nothing. Its choices are now the Skill Uses (`skill_uses.yaml`); the rulings they still need are in [skill_uses.md](skill_uses.md), with the held-back YAML the new Endurance Skill needs.
 - **`bloodrager_spellcasting`** is not one of the Abilities that grant a Class's Spell picks (`Creatures::Accessor::SPELLCASTING_ABILITIES`), so a Bloodrager's picks give it no Spell.
 
@@ -213,7 +233,7 @@ Found while the rulebook chapters were brought up to date (2026-12-15). Each cha
 
 **Magic**
 
-- **Reservoirs.** abilities_design.md → *Channel Block* and *Reservoir Block*, and encounter_design.md, still describe Spells that keep a Reservoir, with Shield of Faith as the model; no Spell in the catalog has one. The same text gives `check_successes` to Bardic Inspiration; `talents.yaml` puts the Luck grant on Magical Performance.
+- **Reservoirs — ruled: remove them, and Shield of Faith.** Not done yet. abilities_design.md → *Channel Block* and *Reservoir Block*, and encounter_design.md, still describe Spells that keep a Reservoir, with Shield of Faith as the model; no Spell in the catalog has one. The same text gives `check_successes` to Bardic Inspiration; `talents.yaml` puts the Luck grant on Magical Performance.
 - **The Elemental Ladder** makes Tier 5 "every enemy in range" and says no elemental Spell needs concentration; Fire's Tier 5 is a placed circle and Elemental Dart is channeled (`spells.yaml`).
 - **Rituals.** abilities_design.md says nothing tracks a Ritual being drawn; the engine runs one as a Long Cast.
 

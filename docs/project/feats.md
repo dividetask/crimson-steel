@@ -68,13 +68,13 @@ Feat is its text: the DM and the player apply it.
 | Fleet of Foot | Speed 35. |
 | Dodge | The Dodge row of the sheet and the Dodge a target is offered roll with martial ranks when those are the higher. |
 | Improved Initiative | Applied when Initiative is rolled. A typed-in Initiative is left as typed. |
-| Saturation Resistance | The toxicity of a potion or oil, where it is shown and when it is drunk. Spells impose no toxicity yet. |
+| Saturation Resistance | The toxicity of a potion or oil, where it is shown and when it is drunk. |
 | Extended Health | Temporary hit points from a Spell last twice as long on the holder. |
 | Rapid Shot | Drawing ammunition costs no Combat Pool dice. |
 | School Specialization | +1 Competency (Focus) on the casting roll and the Spell's damage, for the school or subschool chosen; +1 more for each copy of the same school, up to the Tier (at least 1). |
 | Shield Focus | +1 Competency on a Block; +1 Damage Resilience against a hit the Block did not stop. |
 | Intuitive Caster | Offers the Spells of the Skill it is taken with, up to half its Competency bonus; the Spell is cast as a spell-like ability. |
-| Signature Spell | Offers only Spells of a school held with School Specialization once per Tier of the Spell (at least once), for one Bound Skill. The halved mana cost is its text: the cost shown is not halved yet. |
+| Signature Spell | Offers only Spells of a school held with School Specialization once per Tier of the Spell (at least once), for one Bound Skill. The halved mana cost (rounded down: a Tier 0 Spell is free) is its text: the cost shown is not halved yet. |
 | Blind Fight | A blind attacker rerolls each Ace of its attack roll instead of each Success. |
 | Armor Proficiency | One more Armor category worn without its penalty (below). |
 | Power Attack | A **Power Attack** step in the DM's Attack builder, after the weapon and dice: hold back 1 or more of the dice paid for, +2 damage each. The attack costs the same. Melee only. |

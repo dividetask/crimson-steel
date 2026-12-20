@@ -109,12 +109,13 @@ Mana doesn't have Severities. It doesn't cascade. It's just a number that goes u
 **Magic Toxicity** is the residue some magic leaves in a body. It comes from:
 
 - **Healing spells**, and the few other spells that say so, on the creature they target — never the caster. A spell that casts a buff adds none.
-- **Potions**, on whoever drinks one; a healing potion adds more.
-- **Scrolls**, which count as casting the spell.
+- **Potions and Oils**, on whoever drinks or wears one; a healing potion adds more.
+
+A Scroll or a Wand adds none of its own. A healing spell cast from one adds what the spell adds.
 
 Each Creature has a **Toxicity Threshold**: Charisma × Tier, rounded down (Tier 0 counts as {{Tier Zero Value}}). It is never below {{Toxicity Threshold > Minimum}}.
 
-- **Over the threshold**, magical healing and potions no longer work on the Creature.
+- **At the threshold or over it**, the Creature is **Oversaturated**: magical healing, potions and oils no longer restore anything to it. Other magic still works on it.
 - **Every point that lands past the threshold** is {{Toxicity Damage Severity}} Charisma damage.
 - **At {{Death Multiplier}} × the threshold**, the Creature dies.
 
@@ -123,9 +124,9 @@ Each Creature has a **Toxicity Threshold**: Charisma × Tier, rounded down (Tier
 Every call to apply Toxicity is tagged with a kind:
 
 - **`positive`** — a beneficial source the Creature accepts: magical healing, a potion.
-- **`forced`** — anything else, such as a harmful spell that says it inflicts Magic Toxicity.
+- **`forced`** — anything else, such as a harmful spell that says it inflicts Magic Toxicity. The caller does not make the call for a Creature that saved against the spell: a save against harmful magic takes none of its toxicity.
 
-**Toxicity Block.** A `positive` call against a Creature whose Magic Toxicity is **strictly above** the threshold is rejected outright: Magic Toxicity does not increase, the effect does not happen, and the caller decides what to do about it.
+**Toxicity Block.** A `positive` call against a Creature whose Magic Toxicity is **at or above** the threshold is rejected outright: Magic Toxicity does not increase, the effect does not happen, and the caller decides what to do about it.
 
 **Toxicity Damage.** An accepted call turns the part of the increase above the threshold into Charisma Ability Damage at the `Toxicity Damage Severity`:
 
@@ -391,8 +392,8 @@ The Dice-Resolution-bound data Conditions needs to roll a save on the caller's b
 
 A caller-supplied enum on every `Apply Magic Toxicity` call:
 
-- `positive` — the Magic-Toxicity-imposing effect is beneficial (magical healing, buff, voluntary attunement). Subject to Toxicity Block.
-- `forced` — any other source (harmful magic, environmental exposure). Always applies.
+- `positive` — the Magic-Toxicity-imposing effect is beneficial (magical healing, a potion, an oil). Subject to Toxicity Block.
+- `forced` — any other source (harmful magic, environmental exposure). Never blocked; a Creature that saved against the magic is not passed at all.
 
 Toxicity Damage is computed identically regardless of Source Kind; only Toxicity Block discriminates on kind.
 
@@ -840,7 +841,7 @@ Expiry is handled by *Clear Expired Effects*; when a Temporary HP grant expires 
 `Apply Magic Toxicity` computes:
 
 1. **Toxicity Threshold.** `threshold = Toxicity Threshold formula(charisma, tier)` (see *Toxicity Threshold* below).
-2. **Toxicity Block.** If `kind == positive` and `magic_toxicity > threshold` (strict — equal does not block), the call is rejected. `magic_toxicity` is unchanged; no Charisma damage is dealt; returns `{accepted: false, charisma_damage: 0}`.
+2. **Toxicity Block.** If `kind == positive` and `magic_toxicity >= threshold`, the call is rejected. `magic_toxicity` is unchanged; no Charisma damage is dealt; returns `{accepted: false, charisma_damage: 0}`.
 3. **Apply the increase.** Otherwise, `pre = magic_toxicity`; `magic_toxicity += amount`.
 4. **Toxicity Damage.** `charisma_damage = max(0, magic_toxicity − threshold) − max(0, pre − threshold)`. When positive, dispatch *Apply Ability Damage* on `cha` at the configured Toxicity Damage Severity (default Major).
 5. **Return** `{accepted: true, charisma_damage}`.

@@ -13,6 +13,7 @@ The domains that will have file sets per [common/file_conventions.md](common/fil
 | Chronicle | Campaign-level state. Holds the current time, chapters, notes, and creature references. |
 | Timekeeping | Calendar and clock calculations. Pure calculation; the current time is owned by Chronicle. |
 | Encounter | What is happening in the present moment of play. Today covers Combat — Combatants, initiative, Time Ticks within a Round, action economy (Main / Bonus / Free actions and Reactions), Combat Pool, defensive bonuses (Flatfooted, Unaware, Hidden), Set-Value Spend, Concentration maintenance, Damage Types and Severity Calculation — and will grow to cover Downtime and Travel. |
+| Combat Maneuvers | The rules of each Maneuver: Bull Rush, Disarm, Steal. Encounter gives a Maneuver its action; its player text is part of the Combat chapter. Not built. |
 | Abilities | Reference catalog of Spells, Talents, and granted features (Stateful and Always-On Modifier). Owns Variant resolution, Effect Hash evaluation, Effect classification, Concentration Block resolution, Trigger Spec lookup, and the canonical Bonus Types List for Modifiers. Does not roll dice or track active state. |
 | Feats | Permanent choices a Creature earns: Feat Slots from Race, Class and Skill ranks, the Feat Lists each Slot offers, Prerequisites, Repeatable Feats and Choices. Does not own what a Feat does. |
 | Atlas | Maps and the Tokens placed on them. Owns the Active Map pointer and Map archive state. |
@@ -51,7 +52,8 @@ A rough sketch of which domains depend on which. The arrow points from caller to
 
 - Check Resolution → Roll Resolution
 - Proficiencies → Roll Resolution
-- Encounter → Check Resolution, Creatures, Conditions, Abilities, Chronicle
+- Encounter → Check Resolution, Creatures, Conditions, Abilities, Chronicle, Combat Maneuvers
+- Combat Maneuvers → Check Resolution, Proficiencies
 - Abilities → Roll Resolution, Conditions, Encounter
 - Equipment → Abilities (Bonus Types List), Conditions, Encounter
 - Conditions → Abilities, Creatures

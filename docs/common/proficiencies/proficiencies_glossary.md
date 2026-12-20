@@ -14,8 +14,6 @@ Defines the vocabulary used by `proficiencies_design.md` and `proficiencies_test
 
 **Defined Skill**: A Skill of a Set Skill that the catalog names and describes, such as Lore (History). A Set Skill may hold others that it does not name.
 
-**Merged Skill**: A former Skill that is now part of another. Whoever trained it has the other Skill instead.
-
 **Skill Use**: One kind of task a Skill is rolled for, such as Survival's tracking. Every Check with a Skill falls under exactly one of its Uses.
 
 **Open Use**: A Use the player names where a Skill has no fixed list: one kind of item for a Craft, one game, one subject of a Lore, one instrument, song, story or act of a Perform.
@@ -40,6 +38,6 @@ Defines the vocabulary used by `proficiencies_design.md` and `proficiencies_test
 
 **Proficiency Prowess**: A Creature's Prowess for a Skill when accounting for Direct Prowess and Substituted Prowess.
 
-**Competency Modifier**: The bonus or penalty a Skill's Roll carries from Prowess, Training and Focus: the Prowess bonus or penalty, the best Focus bonus from Feats, and the worst Training penalty (untrained, or a weapon or shield without proficiency). Training bonuses ride the Roll as their own entries.
+**Competency Modifier**: The bonus or penalty a Skill's Roll carries from Prowess, Training and Focus: the Prowess bonus or penalty, the best Focus bonus, and the worst Training penalty (untrained, or a weapon or shield without proficiency). Training bonuses ride the Roll as their own entries.
 
-**Competency**: The sum of a Creature's Prowess, Training and Focus bonuses with a Skill. Three Bonus Types, so they stack with each other.
+**Competency**: The sum of a Creature's Prowess, Training and Focus bonuses with a Skill. Three Bonus Types, so they stack with each other. Training covers the whole Skill and Focus part of it (a Use, a weapon group, a spell school), whatever gives the bonus.

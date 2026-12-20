@@ -12,19 +12,18 @@ Each chapter is the `@player` half of one concept's design document.
 | 2 | Dice Resolution | `dice_resolution` | One Roll: dice, Target Number, Bonuses and Penalties, Rerolls, Nudges, the outcome. |
 | 3 | Check Resolution | `check_resolution` | Several Rolls at once: opposed Checks, Ascendancy, Degree of Success. |
 | 4 | Conditions | `conditions` | What persists: damage by Severity, healing, Mana, magic toxicity, Afflictions, effects, recovery, death. |
-| 5 | Combat Maneuvers | `combat_maneuvers` | Special attacks made in place of a strike. |
 | 6 | Feats | `feats` | Feat Slots from Race, Class and Skill ranks; what a Feat needs and does. |
 | 7 | Characters | `creatures` | Making a character, Races, Classes and levels, Tier, ranks, Hit Points and Mana; NPCs and monsters for the DM. |
 | 8 | Skills | `proficiencies` | Ranks to Prowess to dice, untrained use, saves and Martial, making and opposing a Skill Check. |
 | 9 | Equipment | `equipment` | Money, weapons, armor, proficiency, magical items, consumables, prices; shops, loot and the loot economy for the DM. |
-| 10 | Combat | `encounter` | Rounds and turns, Initiative, the Combat Pool, actions, attacking and defending, damage, being taken out. |
+| 10 | Combat | `encounter` | Rounds and turns, Initiative, the Combat Pool, actions, Combat Maneuvers, attacking and defending, damage, being taken out. |
 | 11 | Magic and Abilities | `abilities` | Reading and casting a Spell, areas, channeling, Rituals, Talents, Bonus Types. |
 | 12 | Time and the Calendar | `timekeeping` | The Round, the calendar, keeping the clock. |
 | 13 | The Map | `atlas` | Maps and grids, Tokens, Zones, fog of war. |
 | 14 | The Chronicle | `chronicle` | The campaign record: Chapters, notes, who sees what, the Scene. |
 | — | Spells, Classes, Glossary | catalogs | Reference lists the site builds from the catalogs. |
 
-Chapters 7–14 were written in one pass on 2026-11-26 from the implementer rules, as chapters 5–12, and brought up to the rules of 2026-12-15. They have not been play-tested as prose.
+There is no chapter 5: Combat Maneuvers, once that chapter, are part of Combat. Chapters 7–14 were written in one pass on 2026-11-26 from the implementer rules, as chapters 5–12, and brought up to the rules of 2026-12-15. They have not been play-tested as prose.
 
 ## Reference books
 
@@ -65,7 +64,7 @@ What the reference books cover, and where it lives here. **Written** means the b
 | Injury and death, healing | PHB 8 | 8 | ch. 4, ch. 10 | Partly — Dying has no written rule, no way to stabilise |
 | Movement, position and distance | PHB 8 | 8 | Speed (ch. 7), Move (ch. 10), ch. 13 | Partly — a Move has a cost and no distance |
 | Cover, concealment, flanking | PHB 8 | 8 | Concealment and blindness, ch. 10 | Partly — no cover, no flanking |
-| Special attacks: grapple, trip, disarm, charge, mounted | PHB 8 | 8 | ch. 5; held and Break Free, ch. 10 | Partly — Bull Rush, Steal and Disarm designed, not built; no grapple, trip, charge or mounted rules |
+| Special attacks: grapple, trip, disarm, charge, mounted | PHB 8 | 8 | Combat Maneuvers, held and Break Free, ch. 10 | Partly — Bull Rush, Steal and Disarm designed, not built; no grapple, trip, charge or mounted rules |
 | Delay and ready | PHB 8 | 8 | — | Not designed |
 | Overland movement, travel | PHB 9 | 7 | "Traveling" phase named, ch. 10 | Not designed |
 | Vision and light | PHB 9 | 7 | Light Level scale and abilities named, no rules | Not designed |

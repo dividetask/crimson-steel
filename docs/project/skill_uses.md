@@ -44,7 +44,6 @@ our own.
 ## No Skill covers these
 
 - **Raw force:** forcing a door, lifting a gate, dragging a load. It is a Strength Attribute Check, not Athletics ([Proficiencies → Attribute Checks](../common/proficiencies/proficiencies_design.md)).
-- **Tying up and knots** (3.5 Use Rope).
 - **Mounted combat** is not designed.
 
 ## Ruled
@@ -71,17 +70,23 @@ our own.
 - **Evocation covers scrolls**, with wands, potions and other items.
 - **Auras:** any creature of Tier 1 or higher senses them, a sixth Use of Perception. Stealth has a Use to hide an aura and Disguise one to falsify it, as [magical_tier_design.md](../common/magical_tier/magical_tier_design.md) already says can be learned.
 
+- **Training and Focus follow what the bonus covers:** the whole Skill is Training, part of it (a Use, a weapon group, a school) is Focus, whoever gives it. The Rogue's Trapfinding is so Focus, on Perception and Investigation against traps and secret doors (`talents.yaml`, held back), and does not add to a Skill Specialization in the same Use.
+- **A Skill-bonus Prerequisite counts Competency (Prowess) alone**, never a bonus from a Feat or an Ability.
+- **Held does not weigh on a Break Free**, with either Skill. It penalizes every other Strength and Dexterity check.
+- **Profession** has one list of three Uses for every profession.
+- **The added Uses stand:** Evocation's *potions*; Healing's *wounds* and *diagnosis*; Stealth's *concealing*; Intimidate's *facing down*; Investigation's *research*.
+- **Tying up a pinned creature is Athletics**, under *grappling*, as Pathfinder 1e did with its maneuver bonus. Slipping the ropes is Acrobatics' *escaping*.
+
 ## To rule
 
-1. **Bonus type by scope, not by source.** Proposed by the author: a bonus on part of a Skill is Focus and one on a whole Skill is Training, whoever gives it. Today Training is what an Ability gives and Focus what a Feat gives. Under it the Rogue's Trapfinding is Focus, and is to read that it counts on Perception and Investigation against traps and secret doors (`talents.yaml`, held back). Two same-type bonuses do not stack, so Trapfinding would no longer add to a Skill Specialization in *sight* or *searching*.
-2. **Held's penalty on a Break Free.** Held penalizes Strength checks, so it weighs on Athletics and not on Acrobatics: a held creature good at both would slip free with Acrobatics unpenalized.
-3. **Profession** has one list of three Uses for every profession, in place of a list each.
-4. **Added Uses:** Evocation's *potions*; Healing's *wounds* and *diagnosis*; Stealth's *concealing*; Intimidate's *facing down*; Investigation's *research*.
-5. **Tying up and knots** have no Skill.
+1. **Craft against Profession.** A Skill Specialization in a Profession's *plying the trade* covers all of that trade, where one in a Craft covers one kind of item. Proposed: a trade that makes goods is a Craft and never a Profession (no Profession in the catalog makes goods today), and a Profession's *plying the trade* never makes an item a Craft makes.
+2. **A weapon or shield without proficiency** is a Competency (Training) penalty, though it covers part of Martial. Under the rule above it would be Focus, and would then add to the untrained penalty instead of only the worse counting.
 
 ## Held-back YAML to change
 
 - `skills.yaml`: add `endurance` (`attribute: con`); Lore (Linguistics) reads "Languages." only; Investigation's description gains ciphers and forgeries.
+- `conditions_effect_names.yaml`: Held's description names Athletics or Acrobatics, and its penalty leaves Break Free out.
+- `talents.yaml`: Trapfinding is Focus, on Perception and Investigation.
 - `creatures_advancement.yaml`, `endurance` added to:
   - `aligned_proficiencies` of `barbarian`, `fighter`, `warrior`, `feral`, `serf`, `paragon`, and of the Archetypes `ranger` (its parent the Druid is Unaligned) and `paladin` (its parent the Cleric is Unaligned);
   - `unaligned_proficiencies` of `bard` and `rogue`, which list their Unaligned Skills and hold every other Skill Aligned;

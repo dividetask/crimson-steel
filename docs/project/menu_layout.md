@@ -78,7 +78,7 @@ The Compendium page has its own internal left-hand navigation that switches the 
 
 Numbered and unnumbered entries never interleave: the chapters run as an unbroken numbered block, anything without a chapter number sits below the highest-numbered chapter, and the Glossary is always last.
 
-A chapter is the player-facing half of a concept's design document under `docs/common/<concept>/<concept>_design.md`, selected by its `@player` markers and ordered by its `@chapter` directive. Adding a chapter needs no code change — see [compendium.md](compendium.md) and `docs/common/file_conventions.md`. Each chapter also carries the concept's configuration table, showing the live values from `<concept>_config.yaml`. If two concepts claim the same chapter number, both are flagged in red rather than silently ordered.
+A chapter is the player-facing half of a concept's design document under `docs/common/<concept>/<concept>_design.md`, selected by its `@player` markers and ordered by its `@chapter` directive. Adding a chapter needs no code change — see [compendium.md](compendium.md) and `docs/common/file_conventions.md`. A chapter carries no configuration table: that is the DM's, on the Common Rules page ([compendium.md](compendium.md) → *Config tables*). If two concepts claim the same chapter number, both are flagged in red rather than silently ordered.
 
 Below the player entries the **DM sees two extra nav groups**:
 

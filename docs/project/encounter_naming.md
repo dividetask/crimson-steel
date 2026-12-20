@@ -1,7 +1,7 @@
 # Creature names
 
 Every spawned Creature gets a name no other Creature has, so the tracker,
-the map and the phones never show two "Common Orc"s.
+the map and the tablets never show two "Common Orc"s.
 
 - The first spawn keeps the plain name: **Common Orc**.
 - The second renames the first **Common Orc 1** and is **Common Orc 2**.

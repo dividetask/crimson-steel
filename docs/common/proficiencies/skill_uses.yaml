@@ -50,7 +50,7 @@ Skill Uses:
       # Acrobatics (escaping).
       grappling:
         description: Seizing a creature and keeping hold of it, or getting loose by force.
-        checks: [A grapple, Pinning a held creature, Defending against either, Breaking Free when Held, Frozen or Pinned]
+        checks: [A grapple, Pinning a held creature, Tying up a pinned creature, Defending against either, Breaking Free when Held, Frozen or Pinned]
       bull_rush:
         description: Driving a creature back.
         checks: [A Bull Rush, Defending against one]

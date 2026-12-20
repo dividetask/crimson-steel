@@ -74,7 +74,7 @@ Armor Proficiency:
 Dodge:
   skill: combat
   category: General
-  description: "You gain proficiency with dodging attacks, no longer suffering the -2 Circumstance penalty when doing so. This does not change their modifiers like blocking or parrying does."
+  description: "You dodge with your martial ranks when they are higher than your Dexterity save ranks. It is still a Dodge: its bonuses do not cross to the attacker as those of a Block or a Parry do."
 
 Extended Health:
   skill: combat
@@ -159,7 +159,7 @@ Riposte:
 Knock Back:
   skill: athletics
   category: Active Attack
-  description: "You can make a melee attack that attempts to shove your target back 5 feet. This melee attack can be made with a shield or natural attack but the base damage is reduced to quarter Strength minus 4. The target gains a Strength save to resist the movement."
+  description: "You can make a melee attack that attempts to shove your target back 5 feet. This melee attack can be made with a shield or natural attack but the base damage is reduced to quarter Strength minus 4. The target may resist the movement with a defense."
 
 Mage Slayer:
   skill: combat
@@ -305,7 +305,7 @@ Signature Spell:
   prerequisites: [{feat: School Specialization}]
   choice: spell
   choice_filter: {school: school_specialization}
-  description: "Choose a single spell from a school you have taken School Specialization for at least once per Tier of the spell (minimum 1). Its mana cost is halved."
+  description: "Choose a single spell from a school you have taken School Specialization for at least once per Tier of the spell (minimum 1). Its mana cost is halved, rounded down, so a Tier 0 spell costs no mana. The feat is taken once: one spell only."
 
 Spirit Trapper:
   skill: magical

@@ -33,6 +33,10 @@ Tests use the values in `feats_config.yaml`:
 
 **A Bard's Class Feat.** Birch's `performance_feat` Feat is bound to `perform_`: it applies with `perform_sing` and `perform_dance`, not with `arcana`.
 
+**A Class Feat is a Skill Feat.** Brenna (Barbarian 2, 6 ranks in `martial`) has two Slots of `martial`, one from her ranks and one from `combat_feat`. Each offers the martial skill's Feats and the `combat_feat` list. A Fighter 1 with 6 ranks in `martial` and no `combat_feat` Grant is not offered that list.
+
+**Skill-bonus Prerequisite.** A Feat with `minimum_skill_bonus: 2`: a Creature whose Prowess bonus with the Skill is +1 and who holds a +1 Focus bonus with it is refused; with a Prowess bonus of +2 it takes the Feat.
+
 **Pending.** With Weapon Specialization marked `pending`, `Martial Feats` does not offer it and a held Weapon Specialization is inactive.
 
 **Except.** `martial_feat` offers the Skill Feats but Skill Specialization.

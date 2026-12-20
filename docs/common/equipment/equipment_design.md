@@ -12,7 +12,7 @@ Sibling domains:
 
 - **Conditions** receives the Active Effects Equipment posts on equip/unequip. Equipment writes only into the `equipment:` Source ID Namespace and uses Conditions' *Apply Effect* / *Remove Effects by Prefix* to reconcile.
 - **Combat** triggers *Collect Combat Loot* at *End Combat* and queries item details during Severity Calculation.
-- **Creatures** owns Creature identity, the Slot-uniqueness rule at equip time, and the storage of Creature Inventories. Equipment reads Creature Inventories through a Creature accessor.
+- **Creatures** owns Creature identity. Equipment owns the Slot rules, the one-Slot-one-Item rule at equip time among them, and stores every Inventory, a Creature's included, under its Owner ID.
 - **Abilities** owns the spell catalog. Equipment looks up spells stored in or inscribed into items at *Consume Item* time.
 
 ## What you carry
@@ -137,7 +137,7 @@ A weapon or a piece of armor carries one Property, and may carry Secondary Prope
 ### Weapon Properties
 
 @player
-`Weapon Properties` gives each Property's cost, minimum Tier, and what it can go on — melee weapons, ranged weapons, ammunition. A weapon's Property is its **enchantment**. A weapon holds one at most, and a new one takes the place of the old.
+`Weapon Properties` gives each Property's cost, minimum Tier, and what it can go on — melee weapons, ranged weapons, ammunition. A weapon's Property is its **enchantment**. A weapon holds one at most: a second is refused while the first is on it. A few enchantments are the exception and may sit beside it as a secondary enchantment (*Secondary Properties*); a weapon never holds a third.
 
 An enchantment adds no dice of its own. It **flavors** the extra dice the weapon's Tier already gives, and gives the weapon's magic a Damage Type:
 
@@ -548,7 +548,7 @@ permits is declared on the spell itself, by the `items:` list in
 - **Wand** — every spell can be made into a Wand. While a Wand is equipped it
   adds its `spell` to the wielder's castable list (the wielder casts it as if
   they knew it, channelling their own Mana); unequipping the Wand removes the
-  spell. A Wand is not consumed by casting and imposes no Magic Toxicity.
+  spell. A Wand is not consumed by casting and imposes no Magic Toxicity of its own; its Spell's, if it has any, lands as for any cast.
 - **Potion** — permitted only when the spell's `items:` list contains `potion`.
   Anyone may drink a Potion to cast its spell on **themselves** (the drinker is
   the target).
@@ -711,13 +711,13 @@ Returns: the destination Stack.
 
 ### Distribute Loot Pile
 
-Inputs: `pile_owner_id` (a Ground Pile), `assignments` (a list of `{stack_ref, target_owner_id}` — `target_owner_id` is `null` for "leave on pile", `"party"` for the General Sell Pile, `"character:<id>"` for a specific PC, or `"skip"` to mark the Stack as ignored and leave it on the pile).
+Inputs: `pile_owner_id` (a Ground Pile), `assignments` (a list of `{stack_ref, target_owner_id}` — `target_owner_id` is `null` for "leave on pile", `"party"` for the General Sell Pile, `"creature:<id>"` for a specific PC, or `"skip"` to mark the Stack as ignored and leave it on the pile).
 
 Behavior:
 1. For each assignment, look up the Stack on the source pile by `stack_ref` (index or identity match).
 2. Resolve the target:
    - `"party"` → *Transfer Stack* into the Party Owner.
-   - `"character:<id>"` → *Transfer Stack* into that Owner's Inventory.
+   - `"creature:<id>"` → *Transfer Stack* into that Owner's Inventory.
    - `"skip"` / `null` → leave the Stack on the pile (no transfer).
 3. After all transfers, if the pile is empty, call *Cleanup* to remove the Ground Pile Owner entirely.
 
@@ -859,7 +859,7 @@ Combat consults `damage_resistance` during the Severity Calculation pipeline: fo
 
 ### Enhancement and Enchantment
 
-A weapon's **+X** is its Tier. A weapon holds **at most one enchantment** — one Property that declares a `flavor:`; adding a new one supersedes the old.
+A weapon's **+X** is its Tier. A weapon holds **at most one enchantment** — one Property that declares a `flavor:`; a second is refused (*Property limit*), a Secondary Property aside.
 
 - **+X (any weapon).** +X Guidance on the attack Roll (it lowers the TN) and +X bonus damage. The attack also rolls **X extra dice**, at the attack's TN. They are free: no Combat Pool, not limited by the Dice Cap, and they never get the attack's Starting Value. Their Successes count toward the attack.
 - **Untyped weapon.** The extra dice are plain: their Successes add physical damage like any other.
@@ -1215,7 +1215,7 @@ Gear is only numbers until someone swings it. **Combat** is next: Initiative and
 
 - **Conditions.** Equipment posts Active Effects via Conditions' *Apply Effect* and clears them via *Remove Effects by Prefix*. The `equipment:` Source ID Namespace is Equipment-exclusive — no other domain writes into it. Equipment never reads Effects back; *Reconcile Loadout* is the sole reconciliation primitive.
 - **Combat.** Combat calls *Collect Combat Loot* at *End Combat*. Combat reads *Get Weapon Details* during attack-resolution (damage formula, Damage Types, Bleed, Threshold) and *Get Armor Details* during Severity Calculation (Damage Reduction, Resilience, Metal Armor classification).
-- **Creatures.** The Creature accessor is the sole path to Creature Inventories. Equipment never persists Creature Inventories itself. The one-Slot-one-Item rule at equip time belongs to Creatures.
+- **Creatures.** Equipment persists Creature Inventories itself, keyed by Owner ID, and owns the one-Slot-one-Item rule at equip time. From Creatures it reads only what a Creature is: its ID, Tier and proficiencies.
 - **Abilities.** Spell catalogs (Effects, Effect Saturation, polarity, `item_only`) are owned by Abilities. Equipment passes spell names through opaquely and lets Abilities raise when a name does not match.
 - **Modifiers / Abilities.** Property catalog entries declare Bonus Types by name. Equipment passes them through to Conditions; the canonical list lives in `abilities/abilities_config.yaml` under `Bonus Types List`. The mundane portion of armor is conventionally `Circumstance`; magical enhancements (a +N item) are `Guidance`. Per-Property catalog entries may declare additional Bonus Types as needed.
 

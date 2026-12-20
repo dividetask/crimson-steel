@@ -40,7 +40,7 @@ Every test assumes Chronicle is present and `creature_lookup` resolves each Comb
 
 ## End Combat
 
-**End Combat notifies the post-combat consumer.** End Combat is called with three Combatants present. The post-combat consumer (Equipment / Loot — target domain pending) receives a list of three entries, each carrying the Combat ID and Creature ID. After the notification: state is cleared (`time_ticks_per_round = null`, `combatants = []`, etc.).
+**End Combat notifies the post-combat consumer.** End Combat is called with three Combatants present. The post-combat consumer (Equipment / Loot — target domain pending) receives a list of three entries, each carrying the Combat ID and Creature ID. After the notification: the Combat-mode fields are cleared (`time_ticks_per_round = null`, etc.), each of the three has an empty `initiative_string` and a full Combat Pool (`combat_pool_spent = 0`), and all three are still Combatants.
 
 **End Combat does not end Concentrations.** A Combatant carrying two Concentration entries calls End Combat. State is cleared; no end-of-spell notification fires for either entry. Combat does not own how Concentrations behave once the fight is over.
 
@@ -48,7 +48,7 @@ Every test assumes Chronicle is present and `creature_lookup` resolves each Comb
 
 **Add Combatant raising Time Ticks Per Round triggers Time Tick Schedule recompute.** Active Combat with Tiers `[0, 0]` (Time Ticks Per Round = 1). Adding a Tier-3 Combatant raises Time Ticks Per Round to 2. After the call: the two Tier-0 Combatants' Time Tick Schedules recompute to `[1]` (T = 1 at R = 2), and the Tier-3 Combatant (T = Turns Per Round\[3\] = 2) gets `[1, 2]` per the floored-midpoint formula.
 
-**Add Combatant rolls Initiative for the new Combatant only.** Existing Combatants' `initiative_string` values are unchanged.
+**A newcomer rolls Initiative when the Round ends.** A Combatant added in an active Combat has an empty `initiative_string` and no turn. When the Round's last turn ends it rolls, and takes its place in the order; existing Combatants' `initiative_string` values are unchanged.
 
 **Remove Combatant lowering Time Ticks Per Round triggers Time Tick Schedule recompute and tick clamp.** Active Combat with Tiers `[0, 4]` and `tick = 3`. Removing the Tier-4 Combatant drops Time Ticks Per Round to 1 and `time_tick` clamps to 1 (the new max). The remaining Combatant's Time Tick Schedule becomes `[1]`.
 
@@ -72,7 +72,7 @@ Every test assumes Chronicle is present and `creature_lookup` resolves each Comb
 
 **Empty list with currently-excluded-and-absent PCs leaves the roster untouched.** Combat State has `excluded_pcs = ["10"]`, no Combatant for Pippin. *Set PC Exclusions* with `[]`: list cleared; Combatant list still has no entry for Pippin. The consuming page's next render adds Pippin via *Add Combatant*.
 
-**`excluded_pcs` persists across End Combat.** Active Combat with `excluded_pcs = ["10"]`. Call *End Combat*: the Combat State is wiped (combatants, time ticks, etc.) but `excluded_pcs` remains `["10"]`. The next *Start Combat* sees the same exclusion set — sitting out persists across fights.
+**`excluded_pcs` persists across End Combat.** Active Combat with `excluded_pcs = ["10"]`. Call *End Combat*: the Combat-mode fields are wiped (time ticks, Initiative, etc.) but `excluded_pcs` remains `["10"]`. The next *Start Combat* sees the same exclusion set — sitting out persists across fights.
 
 **`excluded_pcs` is unaffected by Add Combatant.** Active Combat with `excluded_pcs = ["10"]`. The DM manually calls *Add Combatant* with `creature_id = "10"` (override). The Combatant is added; `excluded_pcs` is unchanged. The next render-time reconciliation will respect `excluded_pcs` only for PCs *missing* from the roster — Pippin is now present, so reconciliation leaves him alone.
 
@@ -220,7 +220,7 @@ With `Tier Minimum Inherent Bonus: [0, 1, 2, 3, 4, 5]`:
 
 **Equal Tiers inject a crossing that cancels.** `attacker_tier_bonuses(attacker_tier: 2, defender_tier: 2, tier_advantage: 0, no_defense: true)` → `[['Inherent', 2], ['Inherent', -2]]` — net zero on the TN and no derived Ascendancy, matching the defended case where the equal Inherents cross and cancel the same way.
 
-**Tier 0 contributes nothing.** Tier-0 attacker vs Tier-0 defender yields `[]` from both `attacker_tier_bonuses` and `defender_tier_bonuses` (the Inherent Bonus at Tier 0 is 0).
+**Tier 0 shows nothing.** Tier-0 attacker vs Tier-0 defender: `attacker_tier_bonuses` and `defender_tier_bonuses` carry only `0` Inherent entries, which cancel, and neither Roll shows an Inherent or an Ascendancy entry.
 
 ## Resolve Cast payload
 
@@ -377,6 +377,10 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 **Reset Combat Pool zeros combat_pool_spent.** A Combatant whose `combat_pool_spent` was 7 after spending; Reset Combat Pool sets `combat_pool_spent` to 0. Subsequent *Get Combat Pool* − `combat_pool_spent` queries return the full Combat Pool value (e.g. 8).
 
 **Start Combat empties every Combatant's Combat Pool.** After *Start Combat*, each Combatant's `combat_pool_spent` equals its full *Get Combat Pool* size, so derived remaining is 0. The pool refills at the start of the Combatant's turn.
+
+**A turn starts by itself.** *Advance Turn* lands on B, who owes no Affliction Save: B's turn is started, its pool refilled and its Main Actions granted, with nothing asked of the Game Master. Landing on C, who is Bleeding: C's turn waits, C is offered nothing, and no Save is rolled until the Game Master has approved it.
+
+**The Main Action limit holds for everyone.** A Non-Player Character with no Main Actions left is refused a Move (`No Main Actions left`), as a Player Character is. After *Set Main Actions Remaining* gives it 1, the Move is taken.
 
 **Start Turn refills the Combat Pool.** A Combatant whose pool was emptied at *Start Combat* (derived remaining 0): *Start Turn* sets `combat_pool_spent` to 0, so derived remaining returns to the full Combat Pool value.
 
@@ -672,7 +676,7 @@ The caster knows *Faint Hearsay* (`roll_table: [Town Spirits, Spirit Interests]`
 
 **Add / Remove Condition.** *Add Condition* `burning` with `amount = 3`: the Creature is Burning 3. Again with `amount = 5`: Burning 5, one Effect (same Source ID `dm:burning`). *Add Condition* with a name the catalog does not hold returns false and lays nothing. *Remove Condition* `burning` removes it, and removes a `stunned` laid by a Cast just the same.
 
-**Break Free.** A held Creature whose check has 2 Successes is no longer held; with 1 Success it stays held. Either way one Main Action is spent and the full round attack ends. A check of 5 dice spends 5 Combat Pool dice; of 4 dice, 4; a check of 3 dice would cost 4 (the Main Action Minimum). With 3 dice left in the Combat Pool a check of 4 dice is refused: the Creature stays held, with its 3 dice and both Main Actions. When the Game Master sends a figure of 2 for a check of 6 dice, 2 dice are spent. A pinned Creature that breaks free is held; a frozen one is hampered, and has nothing more to break free of. Pinned for 3 turns and broken free of: held with 3 turns left. A Creature both held and pinned breaks free of pinned first. *Break Free* for a Creature that is only prone is refused and spends nothing.
+**Break Free.** A held Creature whose check has 2 Successes is no longer held; with 1 Success it stays held. Either way one Main Action is spent and the full round attack ends. A check of 5 dice spends 5 Combat Pool dice; of 4 dice, 4; a check of 3 dice would cost 4 (the Main Action Minimum). With 3 dice left in the Combat Pool a check of 4 dice is refused: the Creature stays held, with its 3 dice and both Main Actions. When the Game Master sends a figure of 2 for a check of 6 dice, 2 dice are spent. A pinned Creature that breaks free is held; a frozen one is hampered, and has nothing more to break free of. Pinned for 3 turns and broken free of: held with 3 turns left. A Creature both held and pinned breaks free of pinned first. *Break Free* for a Creature that is only prone is refused and spends nothing. Held's penalty on Strength and Dexterity checks is not on the Break Free's Roll, with Athletics or with Acrobatics; a shaken Creature's penalty is.
 
 **Can Move?** False for a held, a frozen and a pinned Creature, whose *Move* is refused with nothing spent; true for a hampered one, which moves.
 

@@ -73,64 +73,71 @@ Each follows the code. Say if the other reading was meant.
 
 ## Rulings needed
 
-### The tablet
+Still open. The rest were ruled on 2026-12-20 (below).
 
-- **Start Turn.** encounter_design.md:621–656 has the DM start every turn; [action_flow.md](action_flow.md) overrides it (only when a save is due). The common document was never changed.
-- **Healing Word.** encounter_design.md:262, 1092 (the DM enters it; one answers both) against action_flow.md (the caster rolls on their own tablet; several stack). The code takes a list.
-- **Main Action limit.** Enforced for a player (`No Main Actions left`), tracked and not enforced for the DM. encounter_design.md says both "a limit" (95, 135) and "not enforced" (414, 1299).
-- **Requests.** [device_assignment.md](device_assignment.md) still describes a list of requests and "Being resolved"; the Active Box shows one Approval Request at a time.
-- **Player-drawn arrows and owner-moved Tokens** (atlas_design.md:39, 93; atlas_stub.md:62, 121): every `/atlas` route is the DM's and the app has no call for either.
-
-### Combat
-
-- **End Combat:** the roster stays (encounter_design.md:523, the code) or is cleared (encounter_tests.md:43, 75). The code also refills every Combat Pool; the design does not say so.
-- **Channeling and the Dice Cap:** does not apply (encounter_design.md:832, 1402) or does (1081). Line 1404's "up to `combat_pool_spent` dice" reads as the remaining pool.
-- **Order inside a turn:** the player text has the Acid Counter before the refill and Shock at it; the implementer text and the code have both after.
-- **A newcomer's Initiative:** rolled when the Round ends (encounter_design.md:542) or at once (encounter_tests.md:51).
-- **Area Spells:** one Check at one Target Number (check_resolution_design.md:315, abilities_design.md:192, the code) or a Check per creature (check_resolution_design.md:60, player text).
-- **Ascendancy at Tier 0:** check_resolution_tests.md:60 against the design and the code (a lone Inherent Bonus derives nothing; Tier 0 emits a `0` entry). encounter_tests.md:223 expects `[]` where the code emits `['Inherent', 0]`.
-- **Set-Value Spend** is dead (`#DELETE ME` in the config, no caller): encounter_design.md:1249–1257, 1452; encounter_tests.md:22, 601–612.
-- **Hidden** (encounter_design.md:217, 1451) is not built; the Unaware Bonus is given in Round 1 on *No defense* only.
-- **Combat Maneuvers** name no action type and no Combat Pool cost, are in no code, and print as chapter 5, before Combat (10). Not in [domain_index.md](../domain_index.md).
-- **Dodge:** rolls martial ranks (feats_design.md:188, feats_tests.md:92, [feats.md](feats.md):69) or gives proficiency and still rolls `dex_save` (`feats.yaml`, the spec).
-
-### Magic
-
-- **Oversaturated:** above the Threshold (abilities_design.md:264, conditions_design.md:128) or at it (equipment_design.md:214, 637); "no effect of any kind" or a Ward's Temporary HP still lands.
-- **A save against harmful magic takes none of its toxicity** (abilities_design.md:264, player text); `forced` toxicity "always applies" (:366, glossary:89).
-- **What adds magic toxicity:** "healing, potions, and oils" (magical_tier_design.md:12, common_glossary.md) or healing Spells, potions, scrolls (conditions_design.md:109); a buff adds none (:111) or is a `positive` source (:394). feats_design.md:183 and feats.md:71 still say "Spells impose no toxicity yet"; the code applies it.
-- **Reservoirs.** "No Spell keeps a Reservoir" (abilities_design.md:216); lines 445–486 and encounter_design.md:440, 826, 1045–1083 still specify them with Shield of Faith, which is not in the catalog.
-- **Implicit attack-spell damage:** abilities_design.md:718 against :141–146 and `lib/encounter/cast.rb`.
-- **Elemental Ladder Tier 5:** "every enemy in range" (abilities_design.md:164, 668); Fire's is a lingering circle.
-- **Ritual casting:** four Skills let a non-caster cast (proficiencies_design.md:73) or anyone with a Ritual book may (abilities_design.md:238, 760).
-- **Signature Spell** halves the Mana cost: with `floor()` a Tier 0 Spell is free. Not in the mana code.
-- **A Wand's toxicity** and **Scroll and Tier 0 prices:** equipment_design.md:551 against :194, 992; :258 (defined) against :600 ("not yet defined") and the Unit Price table.
-- **spells_conventions.md** disagrees with the catalog on Tier words, `name` per Tier, Bonus Types, schools and durations (lines 26, 55, 63, 78–91, 103). It is a standing guide filed under `docs/review/`.
-
-### Characters, Feats and Items
-
-- **An Archetype re-picks Skills** (creatures_design.md:152, 890) or does not ([level_up.md](level_up.md):78, the code).
-- **Versatile Performance:** keep or swap each Skill (creatures_design.md:891, [rebuild_characters.md](rebuild_characters.md):57) or pick the whole list anew (level_up.md:81, the code).
-- **Which Skills earn Feat Slots:** Martial, Healing or a Magical Skill (proficiencies_design.md:120) or every trained Skill (feats_design.md:36, `feat_lists.yaml`). Healing earns Ritual Magic Feats "alone" (feats_design.md:109, 122) or Skill Feats too (:36).
-- **A second enchantment on a weapon:** supersedes the first (equipment_design.md:140, 862) or is refused (:1064, equipment_tests.md:471).
-- **Who owns the Slot rules and inventories:** Creatures (equipment_design.md:15, 1218) or Equipment (creatures_design.md:17, the code).
-- **Spawn names:** numbered ([encounter_naming.md](encounter_naming.md), creatures_design.md:266) or all the same (creatures_tests.md:451, 511).
-- **Owner ID:** `creature:<id>` (equipment_design.md:382) or `character:<id>` (:714, the data; the code takes both).
-- **Caster terms:** Spontaneous is Sorcerer and Bard (creatures_design.md:122) or also Bloodrager (glossary:77, [player_creation.md](player_creation.md):172); an Attuned Caster "knows every spell" (glossary:81) or nothing yet (the YAML).
-- **Merged Skill:** the glossary (proficiencies_glossary.md:17) and creatures_design.md:347 still describe a table that is gone.
-- **Loot Economy** is printed to players as live rules (equipment_design.md:50, 136, 1042–1179); no code reads it. Its Spells are still named Sunder Enchantment, Condense Essence, Reap Essence there.
-
-### The website and the Compendium
-
-- **The config table for players:** never (compendium.md:90, the code) or on both pages ([file_conventions.md](../common/file_conventions.md):31, 88; [menu_layout.md](menu_layout.md):81).
-- **Player prose with no `@player` marker:** proficiencies_design.md:100–149 is written to the player and is absent from chapter 8.
-- **"For the DM — Adjudicating Magic"** (abilities_design.md:307) is marked `@player`.
-- **check_resolution_glossary.md and combat_maneuvers_glossary.md are never shown:** they are not in the `**Term**: definition` form `lib/glossary_docs.rb` reads. `{{…}}` is not substituted in any glossary.
-- **Chronicle:** a *Scene* is the Active Entries (glossary:39) and an Entry type (design:105, [scenes.md](scenes.md)); an Entry's chapter is "fixed at creation" (glossary:19) and refiled (design:28).
-- **Turn start** in website_design/combat/combat_encounter_stub.md:26–41 against turn_action_stub.md:29–38 and the code.
-- **Luck:** one net source (common/ui/action_builder_stub.md:68, the code) or the largest of each (website_design/combat/action_builder_stub.md:126, required_interfaces.md:38).
+- **Set-Value Spend** is dead (`#DELETE ME` in the config, no caller): encounter_design.md → *Set-Value Spend translation*; encounter_tests.md → *Set-Value Spend*. Paying extra Combat Pool dice to set dice to their top face instead of rolling them. Delete it?
+- **Elemental Ladder Tier 5:** "every enemy in range" (abilities_design.md → *The Elemental Ladder*); Fire's Tier 5 in the catalog (Inferno) is a circle on the map that lingers, as Tiers 3 and 4 are.
+- **Ritual casting:** leaning to a Feat for each Skill that has Spells, with Clerics and Wizards gaining Rituals without it. Not settled.
+- **Scroll, Wand and Tier 0 prices:** equipment_design.md → *Unit Price* defines Potion, Oil and Scroll; → *Generated Item Forms* says "not yet defined"; the Unit Price tables have no Scroll or Wand row. A recommendation is with the author.
+- **Loot Economy** is printed to players as live rules (equipment_design.md → *Loot Economy*); no code reads it. Its Spells are still named Sunder Enchantment, Condense Essence, Reap Essence there.
+- **Chronicle:** a *Scene* is a type of Entry (ruled); the glossary and *The Scene* still use the word for the Active Entries, and whether an Entry's chapter is fixed or refiled is open. Left for the notes rework.
+- **`docs/website_design/`** is `main`'s older copy of the Encounter page specs: its turn start, Main Action cap and Luck disagree with `docs/common/ui/` and with the rulings below. Keep it or delete it?
 - **The Target Number tooltip's signs:** ui_conventions.md:32 against dice_resolution_roll_tooltip.md:27 and the view.
-- **The website's stubs still describe a `player` viewer** in 17 files; [ui_conventions.md](../common/ui/ui_conventions.md) → *Viewer role* now says it is unused where players have no pages.
+- **The website's stubs still describe a `player` viewer** in 17 files; players see only the APK download on the website.
+- **Nine other "For the DM" sections** are marked `@player` (Characters, Equipment, Combat); *Adjudicating Magic* is now the DM's alone.
+- **Knock Back and Trip Bite** say "Strength save"; Knock Back is ruled a defense. Which Roll defends, and whether Trip Bite follows, is asked.
+
+### Ruled on 2026-12-20
+
+The tablet and combat:
+
+- Turns start themselves; a Creature that owes an Affliction Save acts only once its Saves are handled, and the DM sets a Save's modifiers before it is rolled.
+- Healing Word is a Reaction cast after the damage is approved and before it is recorded; the DM approves the cast's modifiers and then the damage again. Declined, the damage is recorded with no second approval.
+- The Main Action limit holds for the DM's Creatures too; the DM grants more by hand.
+- One Approval Request at a time.
+- Player-drawn arrows and owner-moved Tokens stay planned; the Map is pending ([open_items.md](open_items.md)).
+- End Combat clears the Initiative order and refills every Combat Pool. The roster stays, for looting.
+- The Dice Cap does not limit channeling. A channeled Spell not channeled on a turn ends, the turn it was cast aside.
+- The Acid Counter and Shock come after the refill.
+- A newcomer rolls Initiative when the Round ends.
+- An area Spell is a Saving Throw for each creature: one set of casting dice, counted at a Target Number of its own for each save.
+- A Tier 0 creature shows no Inherent entry.
+- Hidden stays planned, to be built before the docs go to `main`.
+- Combat Maneuvers are part of the Combat chapter: a Main Action of at least the Main Action Minimum, otherwise an attack.
+- Dodge rolls Martial ranks, as a defense.
+
+Magic:
+
+- Oversaturated, at the Threshold or over it, stops magical healing, Potions and Oils; other magic lands.
+- A save against harmful magic takes none of its toxicity.
+- Potions, Oils and healing Spells add toxicity; a Scroll or a Wand adds none of its own.
+- Reservoirs are to go, and Shield of Faith with them. Nothing in the newer catalog uses one (Magical Performance fills the Luck pool). The rules are still in the docs ([open_items.md](open_items.md)).
+- An attack Spell with no damage formula deals Quarter Mod + Tier + Competency + net Successes.
+- Signature Spell: a Tier 0 Spell is free; the Feat is taken once.
+- A Wand imposes no toxicity; its Spell may.
+- `docs/review/spells_conventions.md` is rewritten to follow the catalog: schools, a series' names, durations, Bonus Types.
+
+Characters, Feats and Items:
+
+- An Archetype does not re-pick Skills.
+- Versatile Performance: each trained Skill the Perform covers is kept or replaced; nothing else is picked again.
+- Every Skill earns a Feat Slot at every {{Skill Ranks Per Feat}} ranks.
+- A Feat a Class grants is a Skill Feat: the Class adds its list to that Skill's and gives a Slot of that Skill.
+- A Skill-bonus Prerequisite counts Competency (Prowess) alone.
+- A weapon holds one enchantment, and one secondary enchantment beside it; never a third.
+- Equipment owns the Slot rules and the inventories.
+- Spawns are numbered.
+- The Owner ID is `creature:<id>`.
+- The Bloodrager is a Spontaneous Caster; an Attuned Caster knows every Spell of its list.
+- *Merged Skill* is deleted.
+
+The website and the Compendium:
+
+- Players see only the APK download on the website; the config table is the DM's.
+- The unmarked player sections of the Skills chapter are marked.
+- *For the DM — Adjudicating Magic* is no longer shown to players.
+- The Check Resolution and Combat Maneuvers glossaries are in the form the site reads. `{{…}}` is still not substituted in any glossary (code).
+- Luck: the largest good luck less the largest bad luck on each Roll.
 
 ## Documents behind the code
 

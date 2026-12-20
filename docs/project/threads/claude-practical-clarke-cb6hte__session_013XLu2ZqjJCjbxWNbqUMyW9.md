@@ -447,3 +447,69 @@ Rogue Unaligned).
 
 **Done:** `skill_uses.md`: the full list under *Ruled*, and the exact
 `creatures_advancement.yaml` lists to change under *Held-back YAML to change*.
+
+## 19. Rulings on the pending list (2026-12-20)
+
+Asked for everything pending to rule on, with a description of each; given
+as a numbered list of 52, plus nine changes made to follow the code. The
+author answered 1 to 50 and added a rule on Class Feats.
+
+**Decided:**
+
+- (1) Bonus type by scope. A Prerequisite that needs a competency bonus needs
+  Competency (Prowess), unaffected by Feats or Abilities.
+- (2) Held affects every Strength check except Break Free.
+- (3) Profession's shared list stands. (4) The added Uses stand.
+- (5) Leaning to Athletics for tying up. (36) Every Skill gains a Feat at
+  every 5 ranks.
+- (8) Turns start themselves; no action until Saves are handled; the DM
+  sets a Save's modifiers before it is rolled.
+- (9) Healing Word: a Reaction after the damage is announced and before it is
+  recorded; the DM approves the cast's modifiers, then the damage again. Not
+  used: the damage is applied with no further approval.
+- (10) The Main Action limit holds for both; the DM grants more by hand.
+- (11) One Approval Request at a time. (12) Map arrows and Tokens stay
+  planned; the Map goes to pending.
+- (13) End Combat clears the Initiative order and refills the Combat Pool.
+- (14) No Dice Cap on channeling; a Spell not channeled each turn is lost,
+  the turn it is cast aside. (15) After. (16) When the Round ends.
+- (17) An area Spell follows the Saving Throw rules: one Check for the
+  caster, at a Target Number that may differ for each creature saving.
+- (18) None. (20) Hidden is planned, built before the docs go to `main`.
+- (21) Maneuvers belong inside Combat: Main Actions of at least 4 dice,
+  otherwise an attack. (22) Dodge: Martial ranks, as a defense.
+- (23) Oversaturated stops healing and potions only; reaching the Threshold
+  does it. (24) No toxicity on a save. (25) Potions, Oils and healing Spells
+  (healing Scrolls included), not Scrolls as such.
+- (26) Delete Shield of Faith; eliminate Reservoirs if Bardic Performance
+  survives it. (27) Quarter Mod + bonuses + net Successes.
+- (30) A free Tier 0 Spell is intended; the Feat is not repeatable.
+- (31) Wands impose none; their Spells might. (33) Rewrite the guide.
+- (34) No. (35) Keep or replace each Skill the Perform affects.
+- (37) One enchantment, some as a secondary one, never a third.
+- (38) Equipment. (39) Numbered. (40) `creature`. (41) Bloodrager is
+  Spontaneous; Attuned gets every Spell. (42) Delete the term.
+- (44) Players see only the APK download on the website. (45) Mark it.
+  (46) No. (47) Reformat. (48) A Scene is a type of Entry; notes need a
+  significant refactor. (50) Largest bonus less largest penalty.
+- A Class that grants a Feat grants a Skill Feat: its list is added to the
+  Skill's options and a Skill Feat for that Skill is granted.
+
+**Done:** every ruling above is written into the docs it touches, the
+Reservoir removal aside. `docs_review.md` → *Ruled on 2026-12-20* lists
+them; `open_items.md` → *Engine* lists where the code now differs;
+`skill_uses.md` has the Skill rulings. Combat Maneuvers' player text moved
+into the Combat chapter, which leaves the book with no chapter 5.
+
+**Read as, and told to the author:** End Combat keeps the roster; a second
+enchantment is refused; a Tier 0 Inherent is carried as `0` and not shown;
+a Maneuver's defense is a Reaction; Knock Back's defense names no Skill yet.
+
+**Asked back:** (3) Craft against Profession; (6) and (7) explained;
+(19) Set-Value Spend, (28) Fire's Tier 5, (43) Loot Economy and (49)
+`docs/website_design/` explained; (29) Ritual casting not settled; (32)
+prices recommended; 51, 52 and the nine code-following changes unanswered.
+
+**Not done:** removing the Reservoir rules and Shield of Faith from
+`abilities_design.md`, `encounter_design.md`, their tests and three page
+specs.

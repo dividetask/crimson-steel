@@ -83,7 +83,7 @@ Some Feats and abilities add dice to the pool; fatigue shrinks it (see *Down and
 @player
 - Everyone starts a fight with an **empty** pool.
 - The pool refills at the **start** of each of your turns, never at the end. What you leave unspent is what you have for Reactions until your next turn.
-- At each refill, any **Shock** you carry comes out first, one die per point; Shock beyond the size of the pool waits for the next refill (see **Conditions**).
+- At each refill, any **Shock** you carry comes out of the pool, one die per point, once your upkeep is done; Shock beyond the size of the pool waits for the next refill (see **Conditions**).
 
 ## Actions
 
@@ -99,7 +99,7 @@ Everything you do in a fight is an **action** of one of four kinds:
 
 Attacking, moving, breaking free and using an item are Main Actions. Casting a Spell takes the action its casting time names — Main, Bonus, Free or Reaction — though from a Potion or a Scroll it is never less than a Main Action. An ability's description says which kind it takes.
 
-A **Combat Maneuver** — pushing a foe back, knocking away or taking what it holds — is an Athletics Check against an adjacent target (Larceny to take what it holds), which defends with an Athletics Check of its own (see **Combat Maneuvers**).
+A **Combat Maneuver** — pushing a foe back, knocking away or taking what it holds — is a Main Action too (see *Combat Maneuvers*).
 
 A **Reaction** answers another Creature's Main Action, or someone else's Reaction to it. You get one per Main Action: defending yourself, spending Luck on another Creature's Roll, and reacting with an ability all draw on the same one. You have none in your own action — your Main Action, or a Saving Throw you roll — and a Saving Throw spends none.
 
@@ -123,11 +123,25 @@ A **Move** is a Main Action that costs {{Move Cost}} Combat Pool dice and takes 
 ### Breaking free
 
 @player
-A Creature that is **Held**, **Frozen** or **Pinned** may **Break Free**: a Main Action spent on an Athletics or an Acrobatics Check, whichever is better for you. Choose and pay for its dice like any Main Action's — at least {{Main Action Minimum}}, at most that Skill's Dice Cap, a Combat Pool die each. The Check carries the modifiers of your own Conditions — Held's {{conditions_effect_names.yaml > Effect Names > held > mechanics > 1 > amount}} on Strength checks weighs on Athletics — and needs {{Break Free Successes}} or more Successes.
+A Creature that is **Held**, **Frozen** or **Pinned** may **Break Free**: a Main Action spent on an Athletics or an Acrobatics Check, whichever is better for you. Choose and pay for its dice like any Main Action's — at least {{Main Action Minimum}}, at most that Skill's Dice Cap, a Combat Pool die each. The Check carries the modifiers of your other Conditions, never Held's own penalty, and needs {{Break Free Successes}} or more Successes.
 
 One Break Free ends one Condition. Breaking out of Held leaves nothing behind; out of Pinned leaves you {{conditions_effect_names.yaml > Effect Names > pinned > break_free > leaves}}; out of Frozen leaves you {{conditions_effect_names.yaml > Effect Names > frozen > break_free > leaves}}. What is left lasts as long as the Condition it replaces still had to run.
 
 A Frozen or Pinned Creature can do nothing else on its turn. It still has all {{Main Actions Per Turn}} Main Actions, so one that breaks out of Pinned with its first may try the hold with its next. Freed or not, a Break Free uses up its Main Action and ends a full round attack.
+
+### Combat Maneuvers
+
+@player
+A **Combat Maneuver** does something to an adjacent foe other than hurt it. It is a Main Action and works like an attack: you choose and pay for its dice as for an attack, at least {{Main Action Minimum}}, and the target may defend. What differs is the Skill. You roll Athletics, or Larceny for a Steal, in place of Martial, and the target defends with Athletics in place of a Dodge, Block or Parry.
+
+You must be within {{Maneuver Reach}} feet of the target. The Maneuver is your Check: it succeeds when your Successes less the target's reach {{Default Success Threshold}}. The target's Roll is a defense, not a save.
+
+- **Bull Rush.** On a success you move the target {{Bull Rush Push Distance}} feet, plus {{Bull Rush Push Distance}} more feet for every Ace you rolled. You gain a +{{Bull Rush Charge Bonus}} Circumstance bonus to the check for every {{Bull Rush Charge Distance}} feet you moved in a straight line towards the target just before making it.
+- **Disarm.** On a success you knock an item out of the target's hand.
+- **Steal.** A Larceny check. On a success you put an item the target holds into your own hand. Taking an item is harder than knocking it away: you take a {{Steal Penalty}} Circumstance penalty to the check.
+
+@implementation
+The rules of each Maneuver are Combat Maneuvers' (`../combat_maneuvers/combat_maneuvers_design.md`). Combat gives a Maneuver its action: a Main Action, its dice chosen from the Main Action Minimum up to the Dice Cap of the Maneuver's Skill and paid from the Combat Pool, with the target's Athletics Roll offered as its Defensive Action, a Reaction like any other. A Maneuver is not a weapon attack: it ends the full round attack. One performed by a Spell (Mage Hand) takes the Spell's action.
 
 ### The full round attack
 
@@ -137,10 +151,10 @@ The limit of {{Main Actions Per Turn}} Main Actions has one exception. As long a
 ### Your turn, start to finish
 
 @player
-1. **Suffer.** Roll the save for each Affliction that has come due — Bleeding, a poison — and take what it leaves you. Your Acid Counter, if you have one, bites now too (see **Conditions**).
-2. **Refill.** Your Combat Pool refills, less any Shock.
+1. **Suffer.** Roll the save for each Affliction that has come due — Bleeding, a poison — and take what it leaves you.
+2. **Refill.** Your Combat Pool refills.
 3. **Let go.** Luck Points you still hold from before are lost, and any Reservoir that lasts only a turn empties.
-4. **Upkeep**, in this order. Effects on you that run out this Round end. If you are Burning, you take its fire damage — several fires do not add up, only the fiercest burns. An area that lingers deals its damage if you stand in it (see *Zones on the battlefield*). If you regenerate, you mend. A Zone of yours whose time is up then vanishes.
+4. **Upkeep**, in this order. Effects on you that run out this Round end. Your Acid Counter, if you have one, bites (see **Conditions**). If you are Burning, you take its fire damage — several fires do not add up, only the fiercest burns. An area that lingers deals its damage if you stand in it (see *Zones on the battlefield*). If you regenerate, you mend. A Zone of yours whose time is up then vanishes. Last, any Shock you carry comes out of the pool you just refilled.
 5. **Act.** Only now are your {{Main Actions Per Turn}} Main Actions counted, so an effect that has just ended limits nothing. A **Stunned** Creature has none, and an empty Combat Pool; a **Distracted** one has a single Main Action, and so no full round attack. Take your actions in any order.
 6. **End.** A Spell you are sustaining ends unless you gave it a Main Action this turn — casting it counts, and a few Spells sustain themselves. A Long Cast ends unless you began it this turn, or maintained it (see *Saves and concentration*). If you stand in a Zone, the DM may call for its end-of-turn save. Last, each Condition that is timed in your own turns counts this turn off; a turn you were already in the middle of when the Condition landed does not count.
 
@@ -362,7 +376,7 @@ A Creature that cannot act is **Helpless**: it takes no actions, no Reactions an
 
 - Declare Luck **before the dice are thrown**: how many points on which Roll, and never more points than the Roll has dice.
 - Good luck rerolls the Roll's lowest dice that are not Successes; bad luck, which takes a Talent of its own, rerolls its highest Successes (the Reroll rules in **Dice Resolution**).
-- Only **one source aids and one hampers** each Roll. The two cancel, and the difference is what is rerolled: 3 points of good luck against 1 of bad reroll 2 dice as good luck. No die is rerolled twice.
+- On each Roll only the **largest amount of good luck and the largest of bad luck** count, whoever spends them; a smaller amount of the same kind adds nothing. The two cancel, and the difference is what is rerolled: 3 points of good luck against 1 of bad reroll 2 dice as good luck. No die is rerolled twice.
 - Spending Luck is your **Reaction** to another Creature's action, so it is never spent in your own: you spend it on Rolls made in other Creatures' actions — friend, foe or bystander — and not at all while you have no Reactions.
 - Luck Points you hold are kept through everyone else's turns and are lost when your **next turn starts**, whatever state you are in by then.
 
@@ -407,11 +421,11 @@ Play is always in one of five **Phases**: Combat, Looting, Traveling, Social, or
 | `name` | string | Display name. |
 | `initiative_string` | string | Per *Initiative String* in the glossary. Empty until first Reroll Initiative. |
 | `combat_pool_spent` | integer | Combat Pool dice spent so far in this turn. At *Start Combat* it is set to the full pool size so every Combatant begins with an **empty** pool; the pool refills (reset to 0, then raised by the Shock consumed) when the Combatant's turn is started (*Start Turn*), **not** at end of turn and not when the turn comes round. Remaining is derived as `Get Combat Pool − combat_pool_spent`. |
-| `turn_started` | boolean | False from the moment the turn passes to the Combatant until the Game Master starts it (*Start Turn*). A Combatant stored without it counts as started. |
+| `turn_started` | boolean | False while a turn that has passed to the Combatant waits on its Affliction Saves, until the Game Master starts it (*Start Turn*). A turn with no Save due is started as it passes. A Combatant stored without it counts as started. |
 | `upkeep_done` | boolean | True when the turn upkeep has run already for a turn that waits to be started. *Start Turn* then does not run it again. |
 | `turn_saves` | map | The Affliction Saves rolled, and the players' Rolls the Game Master approved, for a turn that waits to be started (*Saves at the start of a turn*), by Affliction name: `approved`, `fudge`, `circumstance`, `dois`, `amount`, `potency`. Emptied when the turn starts and when it passes to someone else — not while a turn given back goes on (*Back A Turn*). |
 | `started_tick` / `upkeep_tick` / `ended_tick` | integer or null | The Time Tick (counted from the start of Combat, `elapsed_time_ticks`) in which the Combatant's turn was last started, its turn upkeep last ran, and its turn was last ended. What the start and the end of a turn do happens once a Time Tick (*Start Turn* → Once a turn). Cleared at *Start Combat*. |
-| `main_actions_remaining` | integer | Main Actions the Combatant has left this turn. `-1` before the Combatant's first turn; set to `Main Actions Per Turn` ({{Main Actions Per Turn}}) when the turn begins, or to fewer while a Condition limits them (*Conditions on a turn*); decremented by a committed Attack / Move / Cast / Item, and by a Special whose activation is a Main Action (Bardic Inspiration); set to 0 by *Maintain Long Cast*. The cap is **not** enforced (it may go negative) — it is tracked so the DM can see how many a Combatant has used. *Maintain Long Cast* alone asks for them. |
+| `main_actions_remaining` | integer | Main Actions the Combatant has left this turn. `-1` before the Combatant's first turn; set to `Main Actions Per Turn` ({{Main Actions Per Turn}}) when the turn begins, or to fewer while a Condition limits them (*Conditions on a turn*); decremented by a committed Attack / Move / Cast / Item, and by a Special whose activation is a Main Action (Bardic Inspiration); set to 0 by *Maintain Long Cast*. The cap is enforced for every Combatant, the Game Master's included: a Main Action with none left is refused (`No Main Actions left`), the full round attack aside. The Game Master grants more by hand (*Set Main Actions Remaining*). *Maintain Long Cast* alone asks for them. |
 | `weapon_attacks_only` | boolean | Full round attack: `true` when the Combatant's turn begins with all its Main Actions (a Condition that limits them leaves no full round attack — *Conditions on a turn*); set `false` by any committed Main Action other than a weapon attack — a Move (except by a Creature with Pounce), a Main-action Cast, an Item, a Main-action Special, a spell's strike (Spiritual Weapon), End Rage. Bonus, Reaction and Free actions leave it, a spell's free attack among them. While `true`, weapon attacks may continue past the two Main Actions, limited only by the Combat Pool. Abilities marked `requires_weapon_attacks_only` (Reckless Attacks) add their Combat Pool dice only while it is `true`; once those extra dice are spent, only weapon attacks are left that turn. |
 | `rend_held` | object or null | Rend: a first Claw hit waiting for the second — `target_id`, `damage` (after its reductions), `threshold`, `dtype`, `bleed` and `poison_name` / `poison_potency` (the weapon's constants), `extra_resilience`. Cleared when it lands (*Rend*). |
 | `rend_round` | integer or null | The Round Rend was last used in: once per Round. |
@@ -519,9 +533,10 @@ Returns: the resulting Combat State.
 Inputs: none.
 
 Behavior:
-1. Clear the Combat-mode fields — `time_ticks_per_round`, `time_tick`, `combat_anchor`, `elapsed_time_ticks`, `acting_combatant_id`, `ended_turns`, `turn_returns`, `granted_actions`, `dm_luck_points` — and reset each Combatant's `initiative_string` (Initiative is per-fight).
-2. **Leave the Combatant roster in place.** The defeated enemies remain as Combatants so the consuming project can loot and clear them afterward (Crimson Steel does this through the *Looting* Phase and the post-combat creatures stub — see `../ui/equipment_post_combat_creatures_stub.md`). Combat itself neither removes nor loots Creatures.
-3. Persist.
+1. Clear the Combat-mode fields — `time_ticks_per_round`, `time_tick`, `combat_anchor`, `elapsed_time_ticks`, `acting_combatant_id`, `ended_turns`, `turn_returns`, `granted_actions`, `dm_luck_points` — and reset each Combatant's `initiative_string`: the Initiative order is gone (Initiative is per-fight).
+2. **Refill every Combat Pool**: each Combatant's `combat_pool_spent` becomes 0.
+3. **Leave the Combatant roster in place.** The defeated enemies remain as Combatants so the consuming project can loot and clear them afterward (Crimson Steel does this through the *Looting* Phase and the post-combat creatures stub — see `../ui/equipment_post_combat_creatures_stub.md`). Combat itself neither removes nor loots Creatures.
+4. Persist.
 
 Concentration Entries are **not** terminated by End Combat — a caster may continue holding a spell into the post-combat window. They become subject to the wider system's out-of-combat handling, which is out of scope here. A Casting Entry on the clock goes on as well; one counted in turns is ready at once (`turns_remaining` 0), since no turn is left to count it by — its caster finishes it out of Combat.
 
@@ -609,7 +624,7 @@ Behavior:
 2. Compute the Acting Combatants for the current Time Tick — every Combatant whose `time_tick_schedule` contains the current Time Tick (a joining Combatant excepted: *Add Combatant*), sorted by `initiative_string` ASCII-descending then by Combat ID. Combatants who have not rolled Initiative (empty `initiative_string`) sort **last**, so the turn order matches the Combat Tracker's display order — the bottom row is the last to act, and ending its turn rolls the Round over.
 3. Find the outgoing Acting Combatant's position in that list and pick the next entry as the new `acting_combatant_id`. If the move falls off the end of the list, call *Advance Time Tick* and pick the first Acting Combatant of the new Time Tick.
 4. **Pass over the Dead.** Before settling on a new `acting_combatant_id`, query *Creature Is Dead?*. If it returns true, *Apply Per-Turn Setup* runs for that Combatant — what lasts until the start of its next turn (its Luck Points) ends there — and steps 2–3 repeat to find the next one. Every other Combatant keeps its turn, one that cannot act included (Dying, paralyzed, unconscious): the turn stops on it and waits to be started or automated (*Automate Turn*), so its Saves are rolled and its upkeep runs in front of the Game Master.
-5. The turn passes to the new Acting Combatant as *Start Turn* → Once a turn says: it waits for *Start Turn* unless it was started already in this Time Tick.
+5. The turn passes to the new Acting Combatant as *Start Turn* → Once a turn says: *Start Turn* runs for it at once when it owes no Affliction Save this Round, and it waits for *Start Turn* otherwise, unless it was started already in this Time Tick.
 6. Persist.
 
 Acting Combatants is an internal computation, not a public entry point — callers don't need to enumerate the list; they query the Acting Combatant directly via `acting_combatant_id`.
@@ -618,9 +633,9 @@ Acting Combatants is an internal computation, not a public entry point — calle
 
 Inputs: a Combat ID.
 
-A turn does not begin by itself. From the moment it passes to a Combatant — at the top of the order when Combat starts, through *Advance Turn*, or when the Game Master names the Acting Combatant by hand — the Combatant waits: its Combat Pool is left as it was, it has no Main Actions, and nothing is offered to it. The Game Master starts the turn. Naming the Combatant that is already acting changes nothing.
+A turn starts by itself as it passes to a Combatant — at the top of the order when Combat starts, through *Advance Turn*, or when the Game Master names the Acting Combatant by hand — unless the Combatant owes an Affliction Save this Round. Then the turn waits: its Combat Pool is left as it was, it has no Main Actions, and nothing is offered to it until every Save is handled (*Saves at the start of a turn*). No Save is rolled before the Game Master has set its modifiers. The Game Master then starts the turn. Naming the Combatant that is already acting changes nothing.
 
-**Once a turn.** What the start of a turn does happens once for each turn. When the Game Master steps back to a Combatant that has already acted in this Time Tick (`started_tick`), its turn goes on as it was left — its Combat Pool and Main Actions as they stood — and nothing asks for *Start Turn*. A Combatant that has not acted yet in this Time Tick waits for *Start Turn*, however the turn reached it. One that was passed over in this Time Tick and is then given the turn waits too, but its upkeep is not run again (`upkeep_tick`). The same holds for the end of a turn (*Advance Turn*, step 1).
+**Once a turn.** What the start of a turn does happens once for each turn. When the Game Master steps back to a Combatant that has already acted in this Time Tick (`started_tick`), its turn goes on as it was left — its Combat Pool and Main Actions as they stood — and nothing asks for *Start Turn*. A Combatant that has not acted yet in this Time Tick has its turn started, by itself or after its Saves as above, however the turn reached it. So has one that was passed over in this Time Tick and is then given the turn, but its upkeep is not run again (`upkeep_tick`). The same holds for the end of a turn (*Advance Turn*, step 1).
 
 Behavior, for the Acting Combatant whose turn has not been started (anyone else: nothing happens):
 1. Land each Affliction Save the Combatant owes this Round (*Saves at the start of a turn*): the ones rolled beforehand as the Game Master left them, the rest rolled now. Empty `turn_saves`. Set `turn_started = true` and `started_tick`.
@@ -639,8 +654,8 @@ Behavior, for the Acting Combatant whose turn has not been started (anyone else:
 
 While a turn waits to be started, the Game Master is shown each Affliction Save its Combatant owes this Round: the Affliction, the Save, its dice and Target Number, and the Affliction's Potency.
 
-- **Each Save is rolled by its own Creature.** The Game Master rolls a Non-Player Character's Saves, and those of a Player Character with no phone, one at a time or all at once. These are rolled without dice on anyone's screen and are never shown to the players.
-- **A player rolls their own.** A Player Character's Saves go to that player's phone. They are rolled like any other check: the Game Master approves each Roll first, with a fudge and the Roll's Circumstance if they want either, and the dice are thrown for every player to see. The player may instead have all of them rolled without dice, for nobody to watch; so may the Game Master, for them.
+- **Each Save is rolled by its own Creature.** The Game Master rolls a Non-Player Character's Saves, and those of a Player Character with no tablet, one at a time or all at once. These are rolled without dice on anyone's screen and are never shown to the players.
+- **A player rolls their own.** A Player Character's Saves go to that player's tablet. They are rolled like any other check: the Game Master approves each Roll first, with a fudge and the Roll's Circumstance if they want either, and the dice are thrown for every player to see. The player may instead have all of them rolled without dice, for nobody to watch; so may the Game Master, for them.
 - **A rolled Save lands when the turn starts.** Rolling works out what the Save does — the Magnitude of the Affliction's effect (its damage) and the Potency the Affliction is left at — and keeps it on the Combatant (`turn_saves`). The Game Master may change either number until the turn starts. *Start Turn* then applies each Save with the numbers as they stand, through Conditions' *Resolve Affliction*: an effect of 0 does nothing, a Potency of 0 ends the Affliction. A Save nobody rolled is rolled then.
 - **Once every Save is rolled the turn can be started.** Until then the Game Master is offered to roll them, or to automate the turn (*Automate Turn*), which needs nothing more from anyone.
 - A roll is forgotten when the turn passes to another Combatant before it was started. A turn given back meanwhile (*Back A Turn*) is not that: the rolls are kept.
@@ -755,7 +770,7 @@ Returns: the dice spent and the Combat Pool remaining, or an error.
 
 A Creature that is held, frozen or pinned may spend a Main Action on an Athletics or Acrobatics check, whichever is better, to break free: `Break Free Successes` ({{Break Free Successes}}) Successes free it. The Effect Names it applies to are those the Conditions catalog marks `break_free`; the mark also says what breaking free leaves behind — held leaves nothing, pinned leaves held, frozen leaves hampered.
 
-- **The check** is the better of the Creature's Athletics and Acrobatics Rolls, each with the Creature's own Condition Modifiers on checks of that Skill's Attribute and on ability checks (held's penalty on Strength checks counts for Athletics). Better is the higher bonus on the Roll, then the higher Prowess, then Athletics.
+- **The check** is the better of the Creature's Athletics and Acrobatics Rolls, each with the Creature's own Condition Modifiers on checks of that Skill's Attribute and on ability checks, held's left out: held penalizes every other Strength and Dexterity check, never a Break Free. Better is the higher bonus on the Roll, then the higher Prowess, then Athletics.
 - **Its dice** are chosen like any Main Action's — from the Main Action Minimum ({{Main Action Minimum}}) up to that Skill's Dice Cap — and paid from the Combat Pool: a die each, and never less than the Main Action Minimum. Luck may be spent on the check as on any other.
 - **Which Condition.** One Break Free ends one Condition: the one that leaves the Creature no other action first (*Conditions on a turn → Break free only*), then by name.
 - **What is left** takes the turn count the Condition still had; a Condition with no turn count leaves one without.
@@ -1022,7 +1037,7 @@ An Area Spell whose `duration` is `instant` is over when it resolves and leaves 
 | `spells` | Suppress Magic | Every Spell, from anything, Silent Spell or not. Potions and oils still work. |
 | `magic` | Nullify Magic | Every Spell and Item cast, potions and oils too, and every Special that costs Mana. Its magic items are mundane while it is inside: no Tier, Properties, Guidance, granted Spells or granted Abilities, so its weapons and armor count as +0 (`Equipment.magic_suppressed?`, `Stack#mundane`). |
 
-A held cast is greyed out in the Cast and Item lists with why ("Silence: silenced"), on the page and on the phone, and *Cast* refuses it (422). **Nullify Magic ends magic**: whenever a cast lands or a Token or Zone moves, every Spell a creature inside holds or is casting ends with what it laid, every spell Effect on it and every Effect of a Special that cost Mana ends, and the Zone of any other Spell centered inside it ends with the cast that keeps it — all but Nullify Magic's own.
+A held cast is greyed out in the Cast and Item lists with why ("Silence: silenced"), on the page and on the tablet, and *Cast* refuses it (422). **Nullify Magic ends magic**: whenever a cast lands or a Token or Zone moves, every Spell a creature inside holds or is casting ends with what it laid, every spell Effect on it and every Effect of a Special that cost Mana ends, and the Zone of any other Spell centered inside it ends with the cast that keeps it — all but Nullify Magic's own.
 
 **A burst.** A Variant that makes an attack roll and carries an Area anchored on its target (the Elemental Ladder's Tier 2) is aimed at one creature and catches the creatures around it.
 
@@ -1090,7 +1105,7 @@ What a Critical adds is the Spell's to say and the Game Master's to apply: who f
 
 **Free attacks and blocks are used first.** A Spell version with `free_attacks` / `free_blocks` (Standard Spiritual Weapon and up, Standard Spiritual Shield and up) gives that many: free attacks per its caster's turn (reset when the caster's next turn begins), free blocks per round (reset when the round changes), counted on the Spell's concentration entry or defend-action. When its caster strikes or blocks with it and one is left, the builder uses it: its dice (light = Main Action Minimum, heavy = the Dice Cap) cost no Combat Pool, dice added on top do, and a free attack takes no Main Action — it is a Free action, so a full round attack carries on after it. Past its free ones the conjured weapon or shield acts only on its caster's own Combat Pool dice — **Direct Control** (`encounter_glossary.md`). The count shows on the Spell's button and its Conditions badge (`Standard Spiritual Weapon (conc · 1 free)`). A conjured weapon's strike is activated like any channeled Spell: it is listed with the caster's Spells as *Standard Spiritual Weapon (channel)* — in the Cast builder, and as a button of its own on the tablets — a Free action while a free attack is left, a Main Action after. A free attack asked for on a tablet and not resolved yet counts as used when the next strike is offered.
 
-**Healing Word answers a hit after its damage is rolled.** When an attack's preview lands damage, the result screen offers a Healing Word step: every Combatant on the target's side (the target included) who knows a Healing Word version and can pay its Mana. The DM picks the caster and enters the dice spent and Successes rolled; the commit prevents the version's damage per Success, up to its cap, before Bleed and the Severity split (`Encounter::State#apply_healing_word`). Advanced and Superior turn what the hit did not use into temporary hit points. The caster pays the dice from their Combat Pool and the Mana for the version's Tier.
+**Healing Word answers a hit after its damage is rolled.** Healing Word is a Reaction, cast after the damage is announced and before it is recorded. Once the Game Master has approved an attack's or a Spell's damage, it is offered to every Combatant on the target's side (the target included) who knows a Healing Word version, still has its Reaction, and can pay its Mana and dice; while anyone is being asked, the damage is not recorded. Nobody casts it: the damage is recorded as approved, with nothing more asked of the Game Master. Someone casts it: the Game Master approves the casting Roll's modifiers as for any Roll, the caster rolls it, and the Game Master approves the damage again before it is recorded. Several may cast it on one hit, and their Healing Words stack. Each prevents its version's damage per Success, up to its cap, before Bleed and the Severity split (`Encounter::State#apply_healing_word`). Advanced and Superior turn what the hit did not use into temporary hit points. The caster pays the dice from their Combat Pool and the Mana for the version's Tier.
 
 **A weapon's +X and enchantment ride the attack.** The Attack builder adds an `enchant` Roll beside the attacker's: the weapon's X extra dice (plain, or flavored for an enchanted weapon) at the attacker's TN — its Bonus Types never cross to the defender and it never takes the Starting Value. Its Successes add to the attack's. On a hit `resolve_attack_payload` splits the damage: physical = base + the non-flavored net Successes (+ the bonus damage for an untyped weapon); the enchantment's typed damage (converted bonus + flavored dice, from the rolled faces) lands as its own Severity Calculation via `apply_enchantment_damage`, with Merciful's Shock and Vicious's wielder damage. The DM may edit each in the result screen (`override.enchant_damage` / `shock` / `self_damage`). See `../equipment/equipment_design.md` → *Enhancement and Enchantment*.
 
@@ -1296,7 +1311,7 @@ A second cast of the same Spell by the same caster places a Zone of its own; the
 | `no_main_actions` | none | stunned |
 | `single_main_action` | one | distracted |
 
-`no_main_actions` wins when both apply. A turn that begins with fewer than `MAIN_ACTIONS_PER_TURN` Main Actions has no full round attack (`weapon_attacks_only` starts `false`). As everywhere, the count is tracked, not enforced.
+`no_main_actions` wins when both apply. A turn that begins with fewer than `MAIN_ACTIONS_PER_TURN` Main Actions has no full round attack (`weapon_attacks_only` starts `false`).
 
 A stunned Creature keeps its place in the order: its turn comes up with no Main Actions and an empty Combat Pool (the Condition sets its Combat Pool to nothing, which *Get Combat Pool* reads through Conditions' *Adjust Value*). A Creature whose Condition carries `cannot_act` (paralyzed, unconscious) keeps its turn as well (*A Creature that cannot act still has its turn*, above): only the Dead are passed over.
 
@@ -1401,7 +1416,7 @@ The draws are returned with the committed cast and kept on the caster (`drawn`),
 
 ### Channeling and Dice Cap
 
-Channeling — adding dice to a Reservoir, or fueling a fire-mode channel's effect Roll — is an exception to the Dice Cap rule. A Combatant may spend up to `combat_pool_spent` dice on a channel; Dice Cap (from Proficiencies) does not apply. When a Combatant later rolls dice **from** a Reservoir (e.g. the auto-mode per-turn attack roll), the normal Dice Cap rule applies to that Roll.
+Channeling — adding dice to a Reservoir, or fueling a fire-mode channel's effect Roll — is an exception to the Dice Cap rule. A Combatant may spend on a channel as many dice as its Combat Pool has left; Dice Cap (from Proficiencies) does not apply. A channeled Spell not channeled on a turn ends with that turn, the turn it was cast aside. When a Combatant later rolls dice **from** a Reservoir (e.g. the auto-mode per-turn attack roll), the normal Dice Cap rule applies to that Roll.
 
 ### Drift detection (Stale Combat)
 

@@ -9,7 +9,7 @@ This game takes place in a world saturated with magic. Everything has magic infu
 
 @player
 
-Receiving magical healing, potions, and oils temporarily infuses your body with magical energy — your **Magic Toxicity** — and that energy must clear before it reaches unsafe levels. The amount you can safely carry is your **Toxicity Threshold**, derived from your Charisma and your Tier. Once your Magic Toxicity rises above your Toxicity Threshold, magical healing, potions, and oils cease to work on you, and any magic that does push past the threshold poisons you, dealing Charisma Ability Damage. Magic Toxicity clears on its own over time, and there is no way to accelerate it.
+Receiving magical healing, potions, and oils temporarily infuses your body with magical energy — your **Magic Toxicity** — and that energy must clear before it reaches unsafe levels. The amount you can safely carry is your **Toxicity Threshold**, derived from your Charisma and your Tier. Once your Magic Toxicity reaches your Toxicity Threshold, magical healing, potions, and oils cease to work on you, and any magic that does push past the threshold poisons you, dealing Charisma Ability Damage. Magic Toxicity clears on its own over time, and there is no way to accelerate it.
 
 ## Attributes
 

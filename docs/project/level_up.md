@@ -78,11 +78,11 @@ Rules the author added (2026-12-16, later):
 - **Skills are asked only** when the level brings new ones: a new Class, or a
   Skill budget the level raises (more Intelligence, or the Class's count).
   Taking an Archetype no longer re-picks them.
-- **Versatile Performance** asks which Perform stands in, then the Bard picks
-  its Skills anew on the Skills screen (as many as it trains, its own
-  ticked), with **Recommended Dropped Skills** above Recommended: the Skills
-  that Perform covers, no longer needed (question `dropped`; the picks are
-  `relearn`).
+- **Versatile Performance** asks which Perform stands in, then, for each
+  Skill the Bard trains that the Perform covers, whether to keep it or to
+  train another Skill in its place. No other Skill is picked again, and the
+  Perform Skills are not touched. (The code still has the Bard pick its
+  whole list anew: [open_items.md](open_items.md).)
 - **A Tier-Up's attributes** read *score (base +N Tier +M Chosen)*: the base
   without any Tier bonus, the whole Tier bonus after the level, and every
   chosen bonus with the picks so far.

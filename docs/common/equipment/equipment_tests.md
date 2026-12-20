@@ -342,7 +342,7 @@ Conditions, Combat, and Abilities are mocked as recorded-call stubs. A test asse
 
 **Per-Weapon `threshold: null` propagates.** `Whip` declares `threshold: null`; *Get Weapon Details* returns `threshold: null` rather than the min over Damage Type defaults.
 
-**Enchantment surfaces with sentinels resolved.** A `{Long sword, tier: 1, properties: [Elemental(Fire)]}` Stack returns `enhancement: 1` and `enchantment: {property: Elemental, subtype: Fire, label: "Flaming", damage_type: fire, multiplier: 1}`. With two enchantments the newest wins.
+**Enchantment surfaces with sentinels resolved.** A `{Long sword, tier: 1, properties: [Elemental(Fire)]}` Stack returns `enhancement: 1` and `enchantment: {property: Elemental, subtype: Fire, label: "Flaming", damage_type: fire, multiplier: 1}`. A second enchantment is refused.
 
 **Property `threshold_delta` raises the weapon Threshold.** A `{Mace, tier: 1, properties: [Subdual]}` Stack returns `threshold: 8` — the Bludgeoning default 3 plus Subdual's `weapon_modifiers.threshold_delta: 5`. A weapon whose Threshold is `null` (Whip) stays `null`.
 

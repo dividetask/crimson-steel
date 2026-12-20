@@ -189,7 +189,7 @@ A Spell with an **Area** fills a shape on the map — a line, cone, square or ci
 
 {{table: Area Shapes | label: Shape | value: How its size is counted}}
 
-You make **one** casting Roll. Every creature caught makes its own save, and each save is compared with your Roll separately, so the same cast can take one creature and spare its neighbour. Your Bonuses cross onto every save. Theirs all cross onto your Roll, where only the strongest of each Type counts — for Ascendancy you are measured against the highest-Tier creature you caught.
+You make **one** casting Roll: one set of dice. Every creature caught makes its own save, a Saving Throw like any other, and your dice are read against each save in turn, so the same cast can take one creature and spare its neighbour. Your Bonuses cross onto every save. Each creature's cross onto your Roll for its own save alone, so your Target Number can differ from one creature to the next: the same dice may count more Successes against a weak creature than against a strong one.
 
 An Area with a Duration stays on the map as a **Zone** (see **The Map**). Creatures inside when it appears save at once; if the Spell also lists a save for *entering* the Area or for *ending a turn* in it, the DM calls for that save when it happens. Once the Duration is up, the Zone vanishes at the start of the caster's turn.
 
@@ -261,7 +261,7 @@ The item's Tier decides which version of a series it holds. Prices are in the **
 @player
 Magic that pours energy into a body leaves **magic toxicity** behind (see **Magical Tier** and **Conditions**). Potions and Oils always add it, on top of whatever their Spell adds — more for a higher-Tier item, and more again when the item's Tier is above the drinker's. A Spell adds it when its entry says so, which chiefly means healing and restoring Mana; the toxicity goes to the creature that receives the magic. Scrolls and Wands add nothing of their own.
 
-What happens next depends on the magic. **Beneficial** magic is refused by an **Oversaturated** creature, one whose magic toxicity is already above its Toxicity Threshold: no effect of any kind (a healing Spell does not slow its bleeding either), and no toxicity added. **Harmful** magic is never refused, but a creature that makes its Save against it takes none of its toxicity. Either way, every point that lands above the Threshold is dealt as Charisma Ability Damage. A Spell is harmful if it has an attack roll or deals damage, and beneficial otherwise, unless its entry says differently.
+What happens next depends on the magic. An **Oversaturated** creature, one whose magic toxicity has reached its Toxicity Threshold, gets no healing and no Mana from magic: a healing Spell, a Potion or an Oil restores nothing (a healing Spell does not slow its bleeding either) and adds no toxicity. Every other magical effect still lands on it, a Ward's Temporary Hit Points included. **Harmful** magic is never refused, but a creature that makes its Save against it takes none of its toxicity. Either way, every point that lands above the Threshold is dealt as Charisma Ability Damage. A Spell is harmful if it has an attack roll or deals damage, and beneficial otherwise, unless its entry says differently.
 
 ## Talents
 
@@ -306,7 +306,7 @@ Most Spell buffs and magical gear grant Guidance, so the larger wins rather than
 
 ## For the DM — Adjudicating Magic
 
-@player
+@implementation
 Most magic resolves by the numbers above; some is left to you.
 
 - **Effects in words.** Charms, compulsions, illusions, magical darkness and mist describe what they do rather than count it. You decide what a failed save means in the scene.
@@ -715,7 +715,7 @@ The Abilities module enforces the rules linking damage Effects to the damage_typ
 - A Catalog Ability whose `damage_type` is **`physical`** must additionally declare a non-negative integer `threshold`. Physical damage opts into Runtime Bucketing, so Severity is decided at damage-application time by Combat — but the Threshold input is data the Ability itself must carry.
 - A `threshold` field on a non-physical Ability is a validation error.
 - Every damage Effect must have a determinable Severity (explicit per-Effect or via the Ability's `damage_type`).
-- A Catalog Ability with `attack_roll: true` and **no** declared damage Effects is allowed — Combat computes implicit damage (`Tier + Degree of Success + attack bonus`).
+- A Catalog Ability with `attack_roll: true` and **no** declared damage Effects is allowed — Combat computes the default Spell damage: Quarter Mod + Tier + Competency + the hit's Degree of Success (*The Elemental Ladder* names the rungs that use the Half Mod).
 
 Aspect-axis Abilities that vary `damage_type` per aspect declare it as a parallel list (e.g. `damage_type: [fire, acid, electricity, cold]`).
 
