@@ -1,6 +1,7 @@
 require 'yaml'
 require_relative 'abilities'
 require_relative 'proficiencies'
+require_relative 'proficiencies/skill_uses'
 
 # Feats (docs/common/feats/feats_design.md): the Slots a Creature has earned,
 # the Feats each Slot may choose from, and whether a Feat may be taken. The
@@ -309,6 +310,15 @@ module Feats
       one(name, 'Weapon group', weapon_group_options.reject { |o| taken.include?(o[:value]) })
     when 'weapon_group_or_weapon'
       one(name, 'Weapon group or weapon', (weapon_group_options + weapon_options).reject { |o| taken.include?(o[:value]) })
+    when 'part'
+      # One Use of the Slot's Skill (skill_uses.yaml); named by the player where
+      # the Skill's Uses are open (one item, game, subject or act).
+      uses = Proficiencies::SkillUses.options(bound).reject { |o| taken.include?(o[:value]) }
+      if bound.nil? || Proficiencies::SkillUses.open?(bound)
+        { kind: 'text', count: 1, title: "#{name}: Use", options: uses }
+      else
+        one(name, 'Use', uses)
+      end
     else
       { kind: 'text', count: 1, title: "#{name}: #{label(kind).downcase}", options: [] }
     end

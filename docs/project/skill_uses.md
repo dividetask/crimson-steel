@@ -81,7 +81,6 @@ our own.
    - **Bard and Rogue** list their Unaligned Skills, so Endurance is Aligned for them unless it is added to that list. Proposed: add it.
    - Barbarian's Archetypes take it from the Barbarian. The Ranger is an Archetype of the Druid, so it names Endurance itself.
 
-## Held-back YAML to change
+## Held-back YAML
 
-- `skills.yaml`: add `endurance` (`attribute: con`); Lore (Linguistics) reads "Languages." only; Investigation's description gains ciphers and forgeries.
-- `creatures_advancement.yaml`: `endurance` in `aligned_proficiencies` of `barbarian`, `fighter` and `ranger`, and whatever point 6 rules.
+Done on `claude/temp-main`: `skills.yaml` has `endurance` (`attribute: con`), Lore (Linguistics) reads "Languages.", Investigation's description has traps, ciphers and forgeries, and Athletics' has no raw force; `creatures_advancement.yaml` makes `endurance` Aligned for `barbarian`, `fighter` and `ranger`, and for `warrior` and `feral`, which share the Fighter's list (the Druid leaves it Unaligned). Skill Specialization offers the Skill's Uses from `skill_uses.yaml` (`Proficiencies::SkillUses`), or a named Use where the Skill is open. Point 6 is not applied: Bard and Rogue list their Unaligned Skills, so Endurance is Aligned for them until it is ruled.

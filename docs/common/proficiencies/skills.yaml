@@ -7,7 +7,7 @@ Skills:
   # Strength
   athletics:
     attribute: str
-    description: Climbing, jumping, swimming, and other feats of raw physical exertion. Each check to climb moves you a quarter of your speed.
+    description: Climbing, jumping, swimming, grappling, and the Combat Maneuvers. Each check to climb moves you a quarter of your speed. Raw force — forcing a door, lifting a gate — is a Strength check, not Athletics.
 
   # Dexterity
   acrobatics:
@@ -52,7 +52,7 @@ Skills:
       verbal: Games of words and wits, such as riddles, rhymes and flyting.
   investigation:
     attribute: int
-    description: Searching for clues and reasoning out what they mean.
+    description: Searching for clues and reasoning out what they mean, working out traps, and making and catching ciphers and forgeries.
   lore_:
     attribute: int
     description: Knowledge of a particular field of study. Never a casting skill.
@@ -60,7 +60,7 @@ Skills:
       arcana: Knowledge of magical traditions and arcane beasts.
       dungeoneering: Knowledge of underground hazards, aberrations, and subterranean navigation.
       history: Knowledge of past events, civilizations, and notable figures.
-      linguistics: Languages, ciphers, and detecting forgeries.
+      linguistics: Languages.
       local: Knowledge of humanoid races, laws, customs, and the workings of civilized settlements.
       nature: Knowledge of plants, animals, and the wild. It casts no spells and gives no survival skills — no tracking, foraging, or navigating.
       nobility: Knowledge of heraldry, courtly etiquette, and the politics of ruling houses.
@@ -100,6 +100,11 @@ Skills:
   survival:
     attribute: wis
     description: Surviving in the wild — tracking, foraging, hunting, finding shelter, and navigating.
+
+  # Constitution
+  endurance:
+    attribute: con
+    description: Marching, holding your breath, going without food, water or sleep, enduring heat and cold, and long labor. Poison, disease and pain stay Constitution saves.
 
   # Charisma
   deception:

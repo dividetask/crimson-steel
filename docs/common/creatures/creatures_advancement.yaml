@@ -116,6 +116,7 @@ Classes:
     aligned_proficiencies:
       - athletics
       - craft_
+      - endurance
       - handle_animal
       - healing
       - intimidate
@@ -312,6 +313,7 @@ Classes:
     aligned_proficiencies:
       - acrobatics
       - athletics
+      - endurance
       - handle_animal
       - lore_history
       - intimidate
@@ -331,6 +333,7 @@ Classes:
     aligned_proficiencies:
       - acrobatics
       - athletics
+      - endurance
       - handle_animal
       - lore_history
       - intimidate
@@ -350,6 +353,7 @@ Classes:
     aligned_proficiencies:
       - acrobatics
       - athletics
+      - endurance
       - handle_animal
       - lore_history
       - intimidate
@@ -405,6 +409,7 @@ Classes:
   ranger:
     parent_class: druid
     martial_advancement: aligned
+    aligned_proficiencies: [endurance]
 
   wizard:
     martial_advancement: opposed
