@@ -12,7 +12,8 @@
 #
 # Each action is a form POST that mutates through the Equipment domain and
 # redirects back to the sheet. The Android app posts to the same endpoints
-# for a player (lib/routes/devices.rb → PLAYER_PATHS).
+# for a player (lib/routes/devices.rb → PLAYER_PATHS); a player's device
+# changes only the gear of a Character it plays.
 # Endpoints (DM + Player):
 #   POST /inventory/equip        — equip an unequipped Stack
 #   POST /inventory/unequip      — unequip an equipped Stack
@@ -35,6 +36,13 @@ helpers do
   def manageable_creature?(id)
     a = Creatures.lookup(id) rescue nil
     !!(a && !creature_template?(a.record))
+  end
+
+  # A player's device plays its assigned Character; a Shared tablet, every
+  # Player Character no device is assigned to.
+  def plays_creature?(id)
+    mine = shared_device? ? shared_character_ids : [assigned_character_id]
+    mine.compact.map(&:to_s).include?(id.to_s)
   end
 
   # The spawn-time Roll Tables declared on a template, for the roll-tables
@@ -215,6 +223,10 @@ helpers do
     n = (Integer(param) rescue available)
     n < 1 ? 1 : n
   end
+end
+
+before %r{/inventory/(?:equip|unequip|discard|claim|claim_equip)} do
+  halt 403, 'Not your Character.' unless dm? || plays_creature?(params[:creature_id])
 end
 
 post '/inventory/equip' do
