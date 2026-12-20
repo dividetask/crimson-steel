@@ -1268,16 +1268,6 @@ Combat takes raw damage + Damage Type and turns it into per-Severity Hit Point D
    - Damage Types may declare additional `inflict` Mechanics that route
      through Conditions' generic effect application.
 
-### Set-Value Spend translation
-
-When a Combatant chooses to preroll N dice on a Roll with Dice Cap D:
-
-1. Spend `N × Set Value Spend Ratio` extra dice from `combat_pool_spent` via *Spend Combat Pool*.
-2. Build the Roll with `dice_count = D - N` and `preroll = +N`.
-3. Hand to Dice Resolution. The Preroll field (per `dice_resolution_glossary.md`) folds N dice at Die Size into scoring — each prerolled die is an Ace. When `dice_count = 0`, Dice Resolution rolls nothing and scores the prerolled dice alone.
-
-Combat does not store Die Size — it queries Dice Resolution's config at the point of use. There is no combat-side Set Value override.
-
 ### Affliction scheduling (combat)
 
 An Affliction resolves at the start of the afflicted Creature's turn, and a freshly-inflicted Affliction is due on that Creature's **next turn**. Because turns run in initiative order within a Round, "next turn" is **this Round** when the victim still has a turn coming (it sits later in the Round's turn order than the Acting Combatant — *Turn Pending This Round?*) and **next Round** when the victim has already acted (or is the one acting).
@@ -1471,7 +1461,6 @@ Mutations write `encounter_data.json` atomically. Reads at startup are tolerant:
 - A Spell's action: which casts spend a Main Action, and the Reaction Spells cast on another Combatant's turn.
 - Granted Action registry and dispatch.
 - Attacker Bonus eligibility: Flatfooted, Unaware. Unaware ("has not yet acted") is inferred from the Round and initiative order — a Combatant is Unaware only in Round 1, before its turn comes up (it sits later in the Round's turn order than the Acting Combatant); from Round 2 on everyone has acted. It is not a stored flag. Hidden is resolved per attacker-defender pair and grants the Unaware Bonus on that attack.
-- Set-Value Spend translation to Dice Resolution's Preroll.
 - Concentration: per-Combatant Concentration entries, Reservoir tracking, per-turn channeling enforcement, damage-triggered saves, end-of-spell notification to the source domain.
 - Long Cast: per-Combatant Casting entries, a cast begun and later finished by its caster, the casting time settled as it is begun, casts on the clock and casts counted in turns, no actions and no Reactions while casting, a cast maintained with its caster's Main Actions turn by turn and ended when it is not or when its caster cannot act, a cast ready at zero turns_remaining or at the entry's Round, damage-triggered saves, cancellation notification to the source domain.
 - Roll Tables of a Spell: one draw per Success as the cast is committed, each table's `roll` chain followed, the draws kept on the caster until cleared.

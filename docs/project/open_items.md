@@ -39,7 +39,7 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 - **Tier assumption** — "1st level" spells read as Tier 1 and cantrips as Tier 0 in the racial Feats.
 - **Feats are chosen and held**: Slots from Race, Class and Skill ranks, Prerequisites, Choices, and the abilities and Spells a Feat grants ([feats.md](feats.md)). `race_choices` is gone; a saved Elven Study pick is read as the Feat. What a Feat does beyond that: *Feat effects*, below.
 - **Feat Skills**: Base Attack Bonus is an obsolete term, replaced everywhere by the martial skill and its ranks. Druidic was merged into Nature, and split back out on 2026-12-15 (below). Magical Performance is what a Bard does with Perform. The Magical Skills are Arcana, Restricted Magic, Evocation, Invocation, Druidic and Perform: anyone with the ranks earns a Magical Feat or a Ritual Magic Feat from each, and a Feat is used only with the Skill whose Slot it came from — or, for a Feat from a Class, with that Class's Skill. Healing earns Ritual Magic Feats only. A Feat is held once for each Skill it is bound to (Silent Spell for Invocation and again for Arcana). Invocation and Evocation are to get Feats of their own.
-- **Ritual Magic Feats**: Spend Thrift and Memorized Rituals, both repeatable, offered by the Magical Skills and Healing. Applied by their text. Open: how a Ritual Magic Feat applies once Rituals are cast through the engine.
+- **Ritual Magic Feats**: Spend Thrift, Memorized Rituals (both repeatable) and Ritual Casting, offered by the Magical Skills and Healing; Invocation leaves Ritual Casting out. Applied by their text. Open: how a Ritual Magic Feat applies once Rituals are cast through the engine.
 - **Perform is a category, not a Skill**: each Perform skill (sing, dance, comedy) earns its own Feats from its own ranks, used only with that skill. A Feat the Bard Class grants works with every Perform skill.
 - **Feat effects** (all of them, in an order of the agent's choosing). The always-on ones are computed — which, and what every other Feat waits on, is listed in [feats.md](feats.md) → *What a Feat does*.
 - **Proficiency with Armor and weapons**: a Circumstance penalty by category (`Non-Proficient Armor Penalty`: Light −1, Medium −2, Heavy −4, since 2026-12-19) on every check and Saving Throw in Armor worn without proficiency, −2 Competency on attacks with a weapon wielded without it ([equipment_design.md](../common/equipment/equipment_design.md) → *Armor and Weapon Proficiency*). Confirmed by the author (2026-12-10): the weapon penalty also lowers that weapon's bonus damage, as the martial Competency is both; the penalty does not add to the untrained −2 (same Bonus Type). A Creature whose Class lists no proficiencies (monsters, NPC Classes) is proficient with everything **for now — the author will change this later**.
@@ -54,7 +54,7 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 - **Concentration Check wording** — Abilities now defines the Concentration Check ([abilities_design.md](../common/abilities/abilities_design.md)); Encounter still calls the damage one a Concentration Save and could cross-refer.
 - **Practiced Caster** — the draft says "a skill check"; assumed to mean the checks made with the Magical Skill that offers it, as other Magical Feats do.
 - **Full Round Action** is defined (two Main Actions) and is a kind of Action. The catalog and Magic and Abilities write it as a *full turn*; one name is to be chosen.
-- **Suggested Feats once the first ones are tested** — a Feat per Magical Skill for rituals; a Feat that adds a Skill's next rank-threshold ability early.
+- **Suggested Feats once the first ones are tested** — a Feat that adds a Skill's next rank-threshold ability early.
 - **Dwarven Magic's earth descriptor**: the Feat takes a Tier 1 spell with the earth descriptor, but Spells carry no descriptors, so the pick offers every Tier 1 spell and the DM holds it to earth ones.
 
 ## Skills
@@ -86,6 +86,10 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
   - An Attuned Caster's Class entry grants no Spells yet (`creatures_advancement.yaml`, held back).
   - Dodge's catalog effect; `feats.yaml` now only describes it.
   - *Advance Turn* stops on a Creature that cannot act and waits for the DM; ruled, it is skipped unless it has a Save to roll or a Target Escape Save to try. No turn offers a Target Escape Save yet.
+  - Set-Value Spend is deleted from the docs: `Encounter::State#set_value_spend`, `Encounter::Config.set_value_spend_ratio`, their examples in `spec/encounter/combat_state_spec.rb` and the config key are to go.
+  - Ritual Casting: nothing checks the Feat before a Ritual, no Class gives a Feat outright, and `creatures_advancement.yaml` (held back) does not give it to the Wizard and the Arcane Trickster.
+  - Item Form prices: the code prices a generated Scroll and Wand by the standard formula; ruled, the Item Forms table of equipment_design.md.
+  - Knock Back and a Trip are defended with Athletics; no Maneuver from a Feat is run by the engine yet.
 - **Saves at the start of a turn — not built** ([encounter_design.md](../common/encounter/encounter_design.md) → *Saves at the start of a turn*):
   - The damage a save deals at Start Turn makes no damage card on the phones and no *Just happened* line.
   - A player's save takes no Luck: nobody is offered a reroll on it.

@@ -55,6 +55,8 @@ Each Slot says which Feats you can choose from:
 - A **Skill** names the Feats it offers as you gain ranks. Skill Feats only improve that Skill.
 - A **Class** that grants a Feat grants a Skill Feat. It adds its own Feats, such as the combat Feats or the performance Feats, to those the Skill offers you, and gives you one more Slot for that Skill. You may take the added Feats from any Slot of that Skill, whether the Class or your ranks gave it.
 
+A Class may also give a Feat outright, with no Slot spent: a Wizard and an Arcane Trickster hold **Ritual Casting** for Arcana from level 1.
+
 You must meet a Feat's Prerequisites to take it.
 
 @implementation
@@ -108,6 +110,8 @@ The Magical Skills are arcana, restricted magic, evocation, invocation, druidic 
 
 No Class casts Spells with healing, but healing casts some Spells as Rituals. Besides the Skill Feats, healing offers the Ritual Magic Feats and not the Magical Feats.
 
+**Ritual Casting** is the Ritual Magic Feat that lets you cast a Skill's Spells as Rituals at all. Each Magical Skill and healing offers it, for that Skill's Spells alone. Invocation does not: its Rituals are the Cleric's, by Sacred Rites.
+
 A Cleric with {{Skill Ranks Per Feat}} ranks in invocation and {{Skill Ranks Per Feat}} in arcana earns one Feat from each. Taking Silent Spell from invocation and Still Spell from arcana, the Cleric can cast invocation Spells without speaking, and arcana Spells without gestures — never the other way round. A Class limits which Spells you can cast at all: a Cleric casts arcana Spells only as Rituals, so Still Spell would only ever help with those.
 
 Some Classes give extra Feats. A Feat from a Class is a Skill Feat of that Class's Skill: a Cleric's Class Feat is an invocation Feat, and a combat Feat a Feat of the martial skill. The Feats the Class adds join that Skill's list for you. A Bard's Class Feat works with every perform skill.
@@ -119,7 +123,7 @@ Every held Feat has a **Bound Skill**, or none. A Feat taken from a Skill Grant'
 
 A Creature has a row of Slots for each Skill one Grant binds to — a Class Grant its Classes bind to different Skills, a Set Skill's Grant for each instance trained. The Skill is recorded with the held Feat whenever the Grant alone does not say it.
 
-The Magical Skills all offer the Magical Feats and the Ritual Magic Feats; of the two, healing offers the Ritual Magic Feats alone. Each offers the Skill Feats as every Skill does. A Ritual Magic Feat (`skill: ritual`) works only on Spells cast as Rituals with its Bound Skill. A Skill's own Feats are added to its list as they are written (invocation and evocation are to have some).
+The Magical Skills all offer the Magical Feats and the Ritual Magic Feats; of the two, healing offers the Ritual Magic Feats alone. Each offers the Skill Feats as every Skill does. A Ritual Magic Feat (`skill: ritual`) works only on Spells cast as Rituals with its Bound Skill. `invocation_feat` leaves Ritual Casting out (`except`). A Feat a Class gives outright is held from that Class Level with the Bound Skill the Class names, and takes no Slot. A Skill's own Feats are added to its list as they are written (invocation and evocation are to have some).
 
 A Temporary Feat is added for the duration of the granting effect and removed when it ends. Its Feat Choice is stored on the Creature against the effect so a later re-grant reuses it.
 

@@ -235,7 +235,9 @@ A time in **turns** counts your own: the turn you begin on, the turns between, a
 
 While you are casting you take no other action and you have no Reactions: no Defensive Action, and a Strength or Dexterity save is failed without a Roll. The cast is lost — no effect, and the Mana is gone — if a turn of yours after the first ends with it neither maintained nor finished, if you fail a Concentration Check for damage, if you cannot act, or if you choose to stop. A turn that leaves you fewer Main Actions than usual cannot maintain it.
 
-A **Ritual** lets a Creature cast a Spell it does not have as an Ability, and is the only way to cast one that no Class spellcasting, spell-like ability or item gives you. Rituals are kept inscribed in a Ritual book: any Creature that carries the book may draw the circle for one of its Spells, whatever its Classes, so long as the Spell's Tier is no higher than its own. The Spells in the book are Rituals to draw, never Spells to cast outright. A Cleric's Sacred Rites needs no book: it covers every Spell that can be cast with Invocation, up to the Cleric's own Tier.
+A **Ritual** lets a Creature cast a Spell it does not have as an Ability, and is the only way to cast one that no Class spellcasting, spell-like ability or item gives you. Rituals are kept inscribed in a Ritual book. To draw the circle for one of its Spells you must carry the book, be of the Spell's Tier or higher, and hold the Feat **Ritual Casting** for a Skill that Spell is cast with, whatever your Classes. A Wizard and an Arcane Trickster hold it for Arcana from level 1; anyone else takes it as a Feat of that Skill. The Spells in the book are Rituals to draw, never Spells to cast outright.
+
+Invocation has no such Feat. Its Rituals are a Cleric's alone, by **Sacred Rites**, which needs no book: it covers every Spell that can be cast with Invocation, up to the Cleric's own Tier.
 
 Drawing the ritual circle costs gold and time set by the Spell's Tier — the **Ritual** table below, in gold and in minutes — and lets you cast that Spell once, at its normal activation time, Mana cost and any other cost. The casting consumes the circle. Even the quickest circle takes many Rounds to draw: a Ritual is never the work of a turn.
 
@@ -757,7 +759,13 @@ The Skill each is cast with is Creatures' ([creatures_design.md](../creatures/cr
 
 ### Rituals
 
-A Ritual is the circle drawn out for one cast of a Spell ([abilities_glossary.md](abilities_glossary.md)). Any Creature may draw one for a Spell of a Ritual book it carries, whatever its Classes, so long as the Spell's Tier is no higher than its own. A Cleric's **Sacred Rites** (level 1) adds every Spell that can be cast with Invocation, no book needed, at or below its Tier.
+A Ritual is the circle drawn out for one cast of a Spell ([abilities_glossary.md](abilities_glossary.md)). A Creature may draw one for a Spell when all of these hold:
+
+- The Spell is in a Ritual book it carries (or among its Memorized Rituals).
+- The Spell's Tier is no higher than its own.
+- It holds the Feat **Ritual Casting** bound to a Skill the Spell lists ([feats_design.md](../feats/feats_design.md) → *Skill Feats*). The Ritual is cast with that Skill. A Wizard and an Arcane Trickster hold the Feat for `arcana` from level 1.
+
+No Ritual Casting is bound to `invocation`. A Cleric's **Sacred Rites** (level 1, an Ability, not a Feat) is the one way to an Invocation Ritual: every Spell that can be cast with Invocation, no book needed, at or below its Tier.
 
 - **Drawing it** takes the `Ritual` config's `cast_time` for the Spell's Tier, in minutes, and its `gold` for that Tier. The shortest of them is many Rounds: a Ritual is never the work of a turn.
 - **Casting from it** is then one cast of the Spell, at the Spell's own `activation_time`, Mana cost and any other cost it carries. The cast uses the Ritual up.

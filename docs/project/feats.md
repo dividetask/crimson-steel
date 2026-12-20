@@ -29,7 +29,7 @@ level-up title name the kind of Feat being taken: `Arcana Feat`, `Perform
 Slot by its list (`Human Bonus Feat`), with `· N Feats left` while more are
 open. A Slot whose list has no Feat to take (Gnome, Halfling) is not shown.
 The Cleric's level 2 Feat is an Invocation Feat: Magical and Ritual Magic
-Feats, bound to Invocation.
+Feats but Ritual Casting, bound to Invocation.
 
 ## On the sheet
 
@@ -140,7 +140,8 @@ Groups`.
 - **Temporary Feats**, and the Skill-bonus check when a Feat is used on a
   Spell.
 - **Ritual Magic Feats.** The list, the healing Slot and `skill: ritual`
-  are there; no such Feat is written.
+  are there; no such Feat is applied. Ritual Casting is ruled and not built:
+  nothing asks for it before a Ritual, and no Class gives a Feat outright.
 - **Power Attack in the app.** A player says how many dice to hold back; the
   DM picks it in the Attack builder.
 - **Weapon Proficiency's other choices.** Its text also offers the weapons of a

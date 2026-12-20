@@ -538,3 +538,38 @@ for the author in chat.
 Conditions off.
 
 **Open:** the test arithmetic was not answered; the questions of entry 19.
+
+## 21. Seven of the open questions (2026-12-20)
+
+**Decided:**
+
+1. Craft against Profession: yes, a trade that makes goods is a Craft.
+2. Knock Back is defended with Athletics. "Trip Bite is not a thing, it's
+   just trip", a free Trip after a bite; a Trip is defended with Athletics.
+3. Set-Value Spend: delete it.
+4. "Anything tier 5 doesn't need to coded yet."
+5. Ritual casting: a Feat per casting Skill except Invocation. Cleric,
+   Arcane Trickster and Wizard gain it at level 1; Invocation is granted to
+   Clerics by an Ability, not a Feat.
+6. The price table: yes.
+7. Hide the Loot Economy from players until it is built: yes.
+
+**Done:** `skill_uses.yaml`, `proficiencies_design.md`, `skill_uses.md`
+(1, 2); `feats.yaml` Knock Back (2) and the new Feat Ritual Casting,
+`feat_lists.yaml` (`invocation_feat` leaves it out), `feats_design.md`,
+`_glossary.md`, `_tests.md`, `abilities_design.md` → *Rituals*,
+`abilities_tests.md` (5); `encounter_design.md` and `_tests.md` lose
+Set-Value Spend (3); `equipment_design.md` → *Unit Price formula by
+Category* → *Item Forms* and a test with the table (6); the Loot Economy's
+player passages marked `@implementation`, the sentences that leaned on it
+taken out and listed in `loot_economy.md` → *Hidden from players* (7).
+`docs_review.md` and `open_items.md` updated.
+
+**Read as:** healing has the Feat too, since it casts Rituals; the Feat is
+one Ritual Magic Feat bound to the Slot's Skill; the Cleric gains nothing
+new, Sacred Rites being its level 1 Ability; the Wizard and the Arcane
+Trickster hold the Feat without spending a Slot; the Property limit stays
+in the player's book as a live rule.
+
+**Open:** questions 8 to 12 of entry 20's reply; the held-back YAML for 2,
+3, 5 and 6.

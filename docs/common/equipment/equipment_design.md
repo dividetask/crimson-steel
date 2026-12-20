@@ -47,9 +47,9 @@ Worn Items occupy a **Slot**: {{Slots}}. Each Slot holds one Item, except the fi
 
 What you hold has limits of its own. A Two Handed weapon is equipped alone, with no other weapon beside it. Without one you may have {{Max Held Weapons}} weapons equipped at most. You carry one shield. Natural weapons are part of you and are not counted. To equip an Item where one is already in the way, take the other off first.
 
-An equipped Item works for as long as it stays equipped: its Bonuses apply, the Abilities it grants are yours, and the spell in a Wand is yours to cast. The stacking rule from **Dice Resolution** applies — of two Bonuses of the same Type, only the larger counts. The exception is a magical Item that has gone **dormant** — sworn to another bearer, or Mana-Bound and not fed that day. Equipped or not, it works only as the mundane Item it would be without its magic (see *Loot Economy*, later in this chapter).
+An equipped Item works for as long as it stays equipped: its Bonuses apply, the Abilities it grants are yours, and the spell in a Wand is yours to cast. The stacking rule from **Dice Resolution** applies — of two Bonuses of the same Type, only the larger counts.
 
-A **Tattoo** is permanent body art that grants Abilities. Tattoos have places of their own — {{Tattoo Slots}} — so a chest Tattoo competes only with another chest Tattoo, never with your armor. A Tattoo is always in effect and cannot be taken off. Only a **Charge Tattoo** ever goes: it fades when its last charge is spent (see *Tattoos and unique items*).
+A **Tattoo** is permanent body art that grants Abilities. Tattoos have places of their own — {{Tattoo Slots}} — so a chest Tattoo competes only with another chest Tattoo, never with your armor. A Tattoo is always in effect and cannot be taken off.
 
 ## Weapons
 
@@ -132,7 +132,7 @@ Every Item has a **Tier**, the same measure of magical density the **Magical Tie
 - It unlocks **Properties** — each has a minimum Tier the Item must meet.
 - It raises the price (see *What things cost*).
 
-A weapon or a piece of armor carries one Property, and may carry Secondary Properties beside it. Those, and the other catches of magical gear — Items sworn to one bearer, Items that must be fed Mana every day, marked goods no honest merchant buys, weapons with a will of their own — are under *Loot Economy*, later in this chapter.
+A weapon or a piece of armor carries **one** Property. A few special Properties are **Secondary Properties** and can sit beside it, never more than {{Max Secondary Properties}}; a further Property of either kind is refused.
 
 ### Weapon Properties
 
@@ -145,7 +145,7 @@ An enchantment adds no dice of its own. It **flavors** the extra dice the weapon
 - The extra dice still count their Successes toward the attack, but those Successes add no physical damage. Instead, when the attack hits, each extra die that rolled a Success deals 1 damage of the enchantment's type. An Ace deals what an Ace is worth: twice that, unless its Damage Type gives Aces another value (see **Combat**).
 - That typed damage is a wound of its own, sorted by Severity under its own Damage Type, apart from the weapon's physical damage.
 
-On a weapon with no enchantment the extra dice are plain: their Successes add physical damage like any other Success of the attack. An enchanted weapon of Tier 0 — a natural weapon that carries one, or a mundane weapon a Charge Tattoo has set alight — rolls no extra dice; the enchantment only converts its bonus damage.
+On a weapon with no enchantment the extra dice are plain: their Successes add physical damage like any other Success of the attack. An enchanted weapon of Tier 0 — a natural weapon that carries one — rolls no extra dice; the enchantment only converts its bonus damage.
 
 | Property | The Item is called | What it does |
 |---|---|---|
@@ -180,7 +180,7 @@ The `Items` table lists worn Items that grant a flat **Guidance Bonus** while eq
 ### Reading an item's name
 
 @player
-A magical Item's name is its Tier prefix, written `{{Tier Prefix Format}}`, then the word for its Property and for any Secondary Property, then the Item — a Tier 1 long sword with the fire Elemental Property is its Tier prefix followed by *Flaming Long sword*. A Mana-Bound Item's name starts with *{{Mana Upkeep Display Word}}*, ahead of the Tier prefix. Items of these categories show no prefix: {{Tier Hidden For}}. An attribute or save Item shows its Bonus in place of its Tier.
+A magical Item's name is its Tier prefix, written `{{Tier Prefix Format}}`, then the word for its Property and for any Secondary Property, then the Item — a Tier 1 long sword with the fire Elemental Property is its Tier prefix followed by *Flaming Long sword*. Items of these categories show no prefix: {{Tier Hidden For}}. An attribute or save Item shows its Bonus in place of its Tier.
 
 ## Spell items and consumables
 
@@ -222,14 +222,7 @@ Also on the shelf: **alchemical items** (Alchemist's fire and Acid jars, in the 
 @player
 The `Tattoos` table lists each Tattoo by its place and what it grants; a Tattoo can fix the level at which a granted Ability works, so that it never grows with its bearer.
 
-{{table: Tattoos | columns: slot=Place, grants=Grants, guidance_attribute=Raises, charges=Charges, base_price=Price in Gold | label: Tattoo}}
-
-A **Charge Tattoo** — one with a figure under Charges — holds a few charges of
-magic instead of a permanent power. Activating one is a **Free Action**, so it costs you nothing in the action
-economy. Its effect — setting your weapon alight, hardening your skin, casting a
-spell — lasts {{Charge Tattoo Duration}} turns. When the last charge is spent the
-ink fades and the skin is bare again, ready for a new tattoo. Like every tattoo,
-it can't be stolen off your body.
+{{table: Tattoos | columns: slot=Place, grants=Grants, guidance_attribute=Raises, base_price=Price in Gold | label: Tattoo}}
 
 `Unique Items` are one of a kind: they have no price and are never for sale — the DM places them — and each grants an Ability, a spell or an effect of its own while worn.
 
@@ -246,20 +239,17 @@ An Item's **Unit Price** — the price of one — depends on what it is:
 | Attribute or save Item | Tier Surcharge + Bonus Surcharge (there is no Base Price) |
 | Ammunition, each | Base Price ÷ bundle size, plus (Tier Surcharge + Property costs) ÷ {{Magical Ammunition Divisor}} |
 | Any other consumable | Base Price + (Tier Surcharge + Property costs) ÷ {{Consumable Surcharge Divisor}} |
-| Essence Shard | The entry for its Tier in `Essence Shard Value` |
-| Charge Tattoo | Its Base Price |
 | Coin or gem | Its value in Gold |
 
 - **Tier Surcharge:** the entry for the Item's Tier in `Default Tier Surcharge`. Tier 0 has none.
 - **Bonus Surcharge:** the entry for the size of the Guidance Bonus in `Default Bonus Surcharge`.
 - An Item anyone can use without magical knowledge — potion, oil, scroll, alchemical item — costs {{Innately Usable Price Multiplier}} times the result.
-- A **Mana-Bound** weapon or piece of armor is cheap: its Tier Surcharge and the cost of its Property, added together, are multiplied by {{Mana Upkeep Price Fraction}} and rounded down. Its Base Price and the cost of a Secondary Property are never reduced.
-- A **Potion** or an **Oil** of a spell costs the consumable price above for its Tier; a **Scroll** costs {{Scroll Price Fraction}} of that (`Scroll Price Fraction`). Tier 0 has no Tier Surcharge, so a Tier 0 Potion or Oil costs the Tier 1 price × {{Tier Zero Value}} (Tier 0 counts as {{Tier Zero Value}}) rather than nothing, and a Tier 0 Scroll {{Scroll Price Fraction}} of that.
-- The Unit Price is what an Item costs to buy. What a shop pays you for one is the DM's call (see *Loot Economy* for why it is usually little).
+- A **Potion** or an **Oil** of a spell costs the consumable price above for its Tier, and has no Base Price. A **Scroll** costs {{Scroll Price Fraction}} of that (`Scroll Price Fraction`). A **Wand** is gear, not a consumable: its Base Price plus the Tier Surcharge of its spell's Tier.
+- Tier 0 has no Tier Surcharge, so a Tier 0 Potion, Oil, Scroll or Wand takes the Tier 1 surcharge × {{Tier Zero Value}} in its place (Tier 0 counts as {{Tier Zero Value}}) rather than nothing.
+- A price is rounded down to the Gold.
+- The Unit Price is what an Item costs to buy. What a shop pays you for one is the DM's call.
 
 {{table: Default Tier Surcharge | label: Tier | value: Tier Surcharge in Gold}}
-
-{{table: Essence Shard Value | label: Tier | value: Value in Gold}}
 
 {{table: Default Bonus Surcharge | label: Bonus | value: Bonus Surcharge in Gold}}
 
@@ -282,9 +272,9 @@ A **Specific Shop** is a named place whose stock and gold persist; trade changes
 
 A **Generic Shop** — an alchemist, a smith — has no stock until the party walks in, and then stocks by the size of the settlement. Each entry in its list has a minimum population, below which it is not carried, and a Quantity of a base amount plus a further amount per thousand inhabitants. Its gold, for buying from the party, is a base amount plus one that grows with the square root of the population. The stock stands for the rest of the **Game Day**.
 
-The Game Day is a count of days this chapter keeps for itself, apart from the calendar: the DM moves it on by one when a day has passed. Generic Shops and the upkeep of Mana-Bound Items go by it.
+The Game Day is a count of days this chapter keeps for itself, apart from the calendar: the DM moves it on by one when a day has passed. Generic Shops go by it.
 
-Either kind of shop buys only what its gold can cover, and no shop buys an Item that carries a Provenance Mark (see *Loot Economy*).
+Either kind of shop buys only what its gold can cover.
 
 ## For the DM — loot tables
 
@@ -312,7 +302,6 @@ A row calling for a magical Item gives a recipe: the kind of gear (melee weapon,
 3. **Property.** Strike every Property whose minimum Tier is above the Tier rolled, or that cannot go on this kind of gear, and choose from the rest by weight. "None" is always allowed — a Tier with no Property — and is the result when nothing else survives.
 4. **Kind.** If the Property comes in several kinds, as Elemental does, choose one evenly.
 5. **Secondary Property.** If the recipe lists Secondary Properties, choose one from them the same way, striking those the Tier or the kind of gear rules out. "None" adds nothing.
-6. **Mana-Bound.** If the recipe gives a chance of it, roll against that chance as for an Independent Chance row; on a success the Item is Mana-Bound.
 
 The Item never has more than one Property, and one Secondary Property beside it at most. To choose by weight, turn each weight into its share of the total, as a percentage, and roll percentile dice down the list as for a Weighted Choice.
 
@@ -597,8 +586,7 @@ Spell it synthesizes the Item Types named `Scroll of <Spell>`, `Wand of
 `spell` and `tier`. Scroll / Potion / Oil are `Consumable` and `innately_usable`
 (anyone may use them); a Wand is a held `Item` (`slot: hands`) flagged
 `grants_spell`. A handwritten catalog entry of the same name always wins over
-the generated one. (Generated forms currently price through the standard Unit
-Price formula from their Tier; a per-form price model is not yet defined.)
+the generated one. Generated forms are priced by *Unit Price formula by Category* → *Item Forms*.
 
 ### Poison Vials
 
@@ -832,7 +820,15 @@ Two Stacks match for *Stack Merge* iff **every** identity field is equal under t
 | Currency | `value_in_gold` |
 | Gem | `value_in_gold` |
 
-Tier 0 contributes 0 surcharge. Tier Surcharge is the Per-Item map when the Item Type declares one; otherwise the Default. When `innately_usable: true`, the final formula result is multiplied by *Innately Usable Price Multiplier*.
+**Item Forms.** A generated Item Form has no Property, and the Tier is its Spell's. `Form Surcharge[tier]` is `Tier Surcharge[tier]`, and `Tier Surcharge[1] × Tier Zero Value` at Tier 0.
+
+| Form | Formula |
+|---|---|
+| Potion, Oil | `floor(Form Surcharge[tier] / Consumable Surcharge Divisor × Innately Usable Price Multiplier)` |
+| Scroll | `floor(Potion price × Scroll Price Fraction)`, from the unrounded Potion price |
+| Wand | `floor(Base Price + Form Surcharge[tier])`; a Wand is not `innately_usable` |
+
+For every other Item, Tier 0 contributes 0 surcharge. Tier Surcharge is the Per-Item map when the Item Type declares one; otherwise the Default. When `innately_usable: true`, the final formula result is multiplied by *Innately Usable Price Multiplier*.
 
 ### Property Effects
 
@@ -1041,7 +1037,10 @@ Multi-file overlays (`loot-arc1.yaml`, `loot-arc2.yaml`, etc.) are supported by 
 
 ## Loot Economy
 
-@player
+@implementation
+**Not built, so not in the player's book.** No code reads this section. Until one does, its player passages are marked `@implementation`: under each heading below, the passage before the second marker is the player's. The sentences the rest of the chapter needs back with it are listed in [loot_economy.md](../../project/loot_economy.md) → *Hidden from players*. The Property limit is a live rule, and players read it under *Magical gear*.
+
+@implementation
 Magic gear is worth a fortune on paper, but the people who own it take steps to
 keep it from being stolen and sold. Looted magic is almost always worth far more
 in your hands than at a merchant's counter.
@@ -1055,7 +1054,7 @@ bonuses, no Property effects, riders or resistances.
 
 ### Property limit
 
-@player
+@implementation
 A weapon or piece of armor carries **one** enchantment. A few special
 enchantments — **Secondary Properties** such as Oathbound and Death Shatter —
 can sit alongside it, but never more than {{Max Secondary Properties}}.
@@ -1070,7 +1069,7 @@ Charge Tattoo `grants_property` effects are temporary and ignore the limit.
 
 ### Oathbound
 
-@player
+@implementation
 An **Oathbound** item is sworn to one bearer. In anyone else's hands it is
 dormant — a plain sword, a plain breastplate. Lords and mercenary companies swear
 their soldiers' gear so that a dead or deserting guard leaves nothing worth
@@ -1087,7 +1086,7 @@ by dormancy — the price is what the item costs to commission.
 
 ### Death Shatter
 
-@player
+@implementation
 A **Vengeful** item carries a Death Shatter enchantment. If its bearer dies
 while wielding or carrying it, the item bursts. Whoever landed the killing blow
 takes force damage if they were within {{Death Shatter Range}} feet. The item
@@ -1108,7 +1107,7 @@ Stack is in their Inventory (equipped or not). Combat resolves it:
 
 ### Mana-Bound Items
 
-@player
+@implementation
 A **Mana-Bound** item is a cheap enchantment: it costs a fraction of the normal
 price, but it is magical only on days its bearer feeds it Mana — a hefty
 amount that grows with its Tier (*Mana Upkeep Per Tier*). Skip a day and it is a mundane
@@ -1124,7 +1123,7 @@ Game Day is rejected. Pricing per *Unit Price formula by Category*.
 
 ### Provenance Marks
 
-@player
+@implementation
 Registered gear carries a **Provenance Mark** — a sigil in its aura naming its
 rightful owner. Every merchant spots one at a glance, and even the weakest Detect
 Magic reveals it. Honest merchants won't buy marked goods and may report you for
@@ -1142,7 +1141,7 @@ judgment; no mechanic rolls for it.
 
 ### Semi-Sentient Weapons
 
-@player
+@implementation
 At Tier {{Sentience Tier}} and above, a weapon's magic is dense enough to give it
 a will of its own. It chooses whom it serves. In the hands of someone it doesn't
 trust, every bonus it would give becomes a penalty of the same size. Earning its
@@ -1159,7 +1158,7 @@ dormant gives neither bonus nor penalty.
 
 ### Essence Shards
 
-@player
+@implementation
 **Essence Shards** are splinters of condensed magic, a crafting component for
 enchanting. Each has a Tier. You get them three ways:
 

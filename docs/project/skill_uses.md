@@ -76,19 +76,20 @@ our own.
 - **Held does not weigh on a Break Free**, with either Skill. It penalizes every other Strength and Dexterity check.
 - **Profession** has one list of three Uses for every profession.
 - **The added Uses stand:** Evocation's *potions*; Healing's *wounds* and *diagnosis*; Stealth's *concealing*; Intimidate's *facing down*; Investigation's *research*.
+- **A trade that makes goods is a Craft, never a Profession.** A Profession's *plying the trade* never makes an item a Craft makes, so a Skill Specialization in it cannot stand in for one in a Craft.
+- **Knock Back and a Trip are defended with Athletics**, a Knock Back as a Bull Rush is. A free Trip after a bite (`trip_bite`) is a Trip like any other.
 - **Tying up a pinned creature is Athletics**, under *grappling*, as Pathfinder 1e did with its maneuver bonus. Slipping the ropes is Acrobatics' *escaping*.
-
-## To rule
-
-1. **Craft against Profession.** A Skill Specialization in a Profession's *plying the trade* covers all of that trade, where one in a Craft covers one kind of item. Proposed: a trade that makes goods is a Craft and never a Profession (no Profession in the catalog makes goods today), and a Profession's *plying the trade* never makes an item a Craft makes.
 
 ## Held-back YAML to change
 
 - `skills.yaml`: add `endurance` (`attribute: con`); Lore (Linguistics) reads "Languages." only; Investigation's description gains ciphers and forgeries.
 - `conditions_effect_names.yaml`: Held's description names Athletics or Acrobatics, and its penalty leaves Break Free out.
+- `modifier_abilities.yaml`: `trip_bite` is a free Trip after a bite that hits, defended with Athletics; its text says "Strength save".
+- `skills.yaml`: no entry under `profession_ > defined` may be a trade that makes goods.
 - `talents.yaml`: Trapfinding is Focus, on Perception and Investigation.
 - `creatures_advancement.yaml`, `endurance` added to:
   - `aligned_proficiencies` of `barbarian`, `fighter`, `warrior`, `feral`, `serf`, `paragon`, and of the Archetypes `ranger` (its parent the Druid is Unaligned) and `paladin` (its parent the Cleric is Unaligned);
   - `unaligned_proficiencies` of `bard` and `rogue`, which list their Unaligned Skills and hold every other Skill Aligned;
   - `opposed_proficiencies` of `wizard` and `sorcerer`.
   - `druid` and `cleric` need nothing: a Skill they do not list is Unaligned.
+  - `wizard` and `arcane_trickster` hold the Feat Ritual Casting, bound to `arcana`, from level 1 ([feats_design.md](../common/feats/feats_design.md) → *Earning Feats*).

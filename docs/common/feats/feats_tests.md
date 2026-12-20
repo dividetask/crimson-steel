@@ -15,9 +15,9 @@ Tests use the values in `feats_config.yaml`:
 
 **Any Generic Feat.** `Human Bonus Feats` offers every Feat without a `skill`, the Racial Feats of every Race included, and Armor Proficiency, which it names. It does not offer Weapon Specialization, School Specialization or Saturation Resistance (`skill: unassigned`).
 
-**A Skill list.** `Magical Feats` offers every Feat whose `skill` is `magical`, `Martial Feats` every Feat whose `skill` is `martial`. `Ritual Magic Feats` offers Spend Thrift and Memorized Rituals.
+**A Skill list.** `Magical Feats` offers every Feat whose `skill` is `magical`, `Martial Feats` every Feat whose `skill` is `martial`. `Ritual Magic Feats` offers Spend Thrift, Ritual Casting and Memorized Rituals.
 
-**Several lists.** Each Magical Skill Grant (`arcana_feat`, `restricted_magic_feat`, `evocation_feat`, `invocation_feat`, `druidic_feat`, `perform_feat`) names `Magical Feats`, `Ritual Magic Feats` and `Skill Feats`; `healing_feat` names `Ritual Magic Feats` and `Skill Feats`.
+**Several lists.** Each Magical Skill Grant (`arcana_feat`, `restricted_magic_feat`, `evocation_feat`, `invocation_feat`, `druidic_feat`, `perform_feat`) names `Magical Feats`, `Ritual Magic Feats` and `Skill Feats`; `healing_feat` names `Ritual Magic Feats` and `Skill Feats`. `invocation_feat` leaves out Ritual Casting: a Cleric's open Invocation Slot offers Spend Thrift and Memorized Rituals, not Ritual Casting.
 
 **A fixed Choice.** `Bard Performance Feats` offers School Specialization twice, for enchantment and for illusion, and for no other school.
 
@@ -41,7 +41,9 @@ Tests use the values in `feats_config.yaml`:
 
 **Except.** `martial_feat` offers the Skill Feats but Skill Specialization.
 
-**Healing.** A Cleric 6 trained in `healing` has an open Slot from `healing_feat` offering Spend Thrift, Memorized Rituals, Skill Specialization, Methodical and Multidisciplinary.
+**Healing.** A Cleric 6 trained in `healing` has an open Slot from `healing_feat` offering Spend Thrift, Ritual Casting, Memorized Rituals, Skill Specialization, Methodical and Multidisciplinary.
+
+**A Feat given outright.** A Wizard 1 holds Ritual Casting bound to `arcana` and has spent no Slot on it.
 
 **A Class Slot's Skill.** Brenna's `combat_feat` Slot is bound to `martial`, Korth's `casting_feat` Slot to `invocation`, Birch's `performance_feat` Slot to `perform_`. Brenna's `bonus_feat` Slot is bound to none.
 

@@ -78,7 +78,7 @@ Each Attribute has a saving throw aligned with it. Saving throws are skills that
 ## Magical Skills
 
 @player
-Some skills are used for casting spells in combat, or for casting spells as a ritual. Each caster Class has a required skill that its spellcasting runs on. Arcana, Restricted Magic, Healing and Druidic also let non-casting Classes cast spells using **ritual magic**. Ritual magic is slow and not practical in combat, but it does let characters heal outside of combat without a Cleric. It also needs costly resources that casting Classes do not need to worry about.
+Some skills are used for casting spells in combat, or for casting spells as a ritual. Each caster Class has a required skill that its spellcasting runs on. Every casting skill but Invocation, and Healing with them, also lets any Class cast spells using **ritual magic**, once you take that skill's **Ritual Casting** Feat. Ritual magic is slow and not practical in combat, but it does let characters heal outside of combat without a Cleric. It also needs costly resources that casting Classes do not need to worry about.
 
 **Evocation** allows you to activate magical items regardless of Class, and may improve the effects of potions. Most potions' duration is extended when the drinker has training in the magical skill associated with it, and Evocation can always be substituted for that skill. Some potions have additional effects based upon training in the skill. Healing potions, for example, will reduce bleeding more effectively when the drinker has ranks in the Healing skill, as they can concentrate and guide its healing effects. Characters with Evocation can substitute their skill in Evocation for Healing in that example.
 
@@ -173,6 +173,8 @@ Each **Combat Maneuver** is a Use of its own: of Athletics, or of Larceny for a 
 {{table: skill_uses.yaml > Skill Uses > perception > uses | columns: description=Covers, checks=Common checks | label: Use}}
 
 **Profession (any)**
+
+A trade that makes goods is a Craft, never a Profession: a blacksmith trains Craft (smithing). A Profession is a trade of service or labor, and plying it never makes an item a Craft makes.
 
 {{table: skill_uses.yaml > Skill Uses > profession_ > uses | columns: description=Covers, checks=Common checks | label: Use}}
 

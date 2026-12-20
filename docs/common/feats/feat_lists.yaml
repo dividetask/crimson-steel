@@ -89,6 +89,8 @@ Feat Grants:
     source: skill
     skill: invocation
     list: [Magical Feats, Ritual Magic Feats, Skill Feats]
+    # Invocation Rituals are the Cleric's, by Sacred Rites.
+    except: [Ritual Casting]
   druidic_feat:
     source: skill
     skill: druidic

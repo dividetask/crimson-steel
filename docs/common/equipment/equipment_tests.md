@@ -115,6 +115,16 @@ Conditions, Combat, and Abilities are mocked as recorded-call stubs. A test asse
 
 **Innately Usable doubles the final price.** A `{Alchemist's fire, tier: 0, innately_usable: true}` Stack has Unit Price `25 × 2.0 = 50`. A `{Alchemist's fire, tier: 1}` Stack has Unit Price `(25 + 250 / 10) × 2.0 = 50 × 2 = 100`.
 
+**Item Forms price by their Spell's Tier.** With Scroll Price Fraction 0.5, Tier Zero Value 0.5 and a Wand's Base Price of 25, for Tiers 0 to 5:
+
+| Form | 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| Potion, Oil | 25 | 50 | 200 | 800 | 3200 | 16000 |
+| Scroll | 12 | 25 | 100 | 400 | 1600 | 8000 |
+| Wand | 150 | 275 | 1025 | 4025 | 16025 | 80025 |
+
+A Tier 0 Potion is `floor(250 × 0.5 / 10 × 2.0) = 25`, a Tier 0 Scroll `floor(25 × 0.5) = 12`, a Tier 0 Wand `25 + 250 × 0.5 = 150`.
+
 **Currency Unit Price is `value_in_gold`.** A Gold Stack prices at 1.0; Silver at 0.1; Copper at 0.01.
 
 **Gem Unit Price is the Stack's own `value_in_gold`.** A `{Gem, value_in_gold: 250}` Stack prices at 250 regardless of Tier.

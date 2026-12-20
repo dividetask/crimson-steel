@@ -19,7 +19,6 @@ Tests use the defaults from `encounter_config.yaml` unless noted:
 - Falling Damage Per 10 Feet = 2, Falling Damage Distance Step = 10, Falling Damage Threshold = 5, Falling Damage Bleed Constant = 0.
 - Burst Radius Feet = 5, Sneak Attack Range Feet = 30, Rage Exhaustion Minutes = 10.
 - Cone Angle = 90 (`atlas_config.yaml`).
-- Set Value Spend Ratio = 1. (Set Value is read from Dice Resolution's Die Size at use time; tests assume Die Size = 10 per the dice_resolution test config.)
 
 Every test assumes Chronicle is present and `creature_lookup` resolves each Combatant's underlying Creature. Dice Resolution behavior is exercised through Combat — tests state rolled dice values rather than calling the random source.
 
@@ -601,19 +600,6 @@ The caster knows *Faint Hearsay* (`roll_table: [Town Spirits, Spirit Interests]`
 `Town Spirits: Humanoid → Sailor · Spirit Interests: Something it badly wanted (d10: 7, 7, 7)`.
 
 **The builder asks for the check and no target.** With the cast ready and a Dice Cap of 6, the Dice step offers 4, 5 and 6 dice and the Target step one automatic option, `none`.
-
-## Set-Value Spend
-
-**Building a Roll with Preroll.** Combatant has Dice Cap 7, decides to preroll 4 dice. Combat:
-1. Spends `4 × 1 = 4` extra dice from `combat_pool_spent` via Spend Combat Pool.
-2. Builds a Roll with `dice_count = 7 - 4 = 3`, `preroll = +4`.
-3. Hands to Dice Resolution.
-
-**Set-Value Spend with all dice prerolled.** Dice Cap = 5, preroll = 5. Combat builds a Roll with `dice_count = 0`, `preroll = +5`. Dice Resolution rolls nothing and scores 5 prerolled Aces.
-
-**Set-Value Spend bounded by Dice Cap.** Attempting to preroll N > Dice Cap fails — Combat rejects the request before any Spend Combat Pool call. *(Combat enforces the cap; Dice Resolution does not need to know about it.)*
-
-**Set-Value Spend bounded by remaining Combat Pool.** Combatant has 3 dice remaining. Attempting to preroll 4 fails — the Spend Combat Pool call would overdraft — and Combat rejects without modifying state.
 
 ## Luck Points
 

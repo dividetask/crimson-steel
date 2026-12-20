@@ -72,25 +72,29 @@ Confirmed by the author on 2026-12-20, two with changes:
 Not answered:
 
 - **Test arithmetic:** check_resolution_tests.md:32 (TN 11, Starting Value −2); creatures_tests.md:68, 303, 377 (a repeated pick is `2 + floor(2 / 2)`).
-- **feats_tests.md:** the healing Slot offers five Feats; Ritual Magic Feats has two. The author is looking at the lists.
+- **feats_tests.md:** the healing Slot now offers six Feats, Ritual Casting with them; the author is still looking at the lists.
 
 ## Rulings needed
 
 Still open. The rest were ruled on 2026-12-20 (below).
 
-- **Set-Value Spend** is dead (`#DELETE ME` in the config, no caller): encounter_design.md → *Set-Value Spend translation*; encounter_tests.md → *Set-Value Spend*. Paying extra Combat Pool dice to set dice to their top face instead of rolling them. Delete it?
-- **Elemental Ladder Tier 5:** "every enemy in range" (abilities_design.md → *The Elemental Ladder*); Fire's Tier 5 in the catalog (Inferno) is a circle on the map that lingers, as Tiers 3 and 4 are.
-- **Ritual casting:** leaning to a Feat for each Skill that has Spells, with Clerics and Wizards gaining Rituals without it. Not settled.
-- **Scroll, Wand and Tier 0 prices:** equipment_design.md → *Unit Price* defines Potion, Oil and Scroll; → *Generated Item Forms* says "not yet defined"; the Unit Price tables have no Scroll or Wand row. A recommendation is with the author.
-- **Loot Economy** is printed to players as live rules (equipment_design.md → *Loot Economy*); no code reads it. Its Spells are still named Sunder Enchantment, Condense Essence, Reap Essence there.
 - **Chronicle:** a *Scene* is a type of Entry (ruled); the glossary and *The Scene* still use the word for the Active Entries, and whether an Entry's chapter is fixed or refiled is open. Left for the notes rework.
 - **`docs/website_design/`** is `main`'s older copy of the Encounter page specs: its turn start, Main Action cap and Luck disagree with `docs/common/ui/` and with the rulings below. Keep it or delete it?
 - **The Target Number tooltip's signs:** ui_conventions.md:32 against dice_resolution_roll_tooltip.md:27 and the view.
 - **The website's stubs still describe a `player` viewer** in 17 files; players see only the APK download on the website.
 - **Nine other "For the DM" sections** are marked `@player` (Characters, Equipment, Combat); *Adjudicating Magic* is now the DM's alone.
-- **Knock Back and Trip Bite** say "Strength save"; Knock Back is ruled a defense. Which Roll defends, and whether Trip Bite follows, is asked.
 
 ### Ruled on 2026-12-20
+
+Later the same day:
+
+- **Craft against Profession:** a trade that makes goods is a Craft, never a Profession ([skill_uses.md](skill_uses.md)).
+- **Knock Back and a Trip** are defended with Athletics. There is no "Trip Bite": `trip_bite` is a free Trip after a bite (`modifier_abilities.yaml`, held back, still says "Strength save").
+- **Set-Value Spend is deleted** from the Combat design and tests. The code, its spec and `Set Value Spend Ratio` (`encounter_config.yaml`, held back) remain.
+- **Tier 5 need not be coded yet.** The Elemental Ladder's "every enemy in range" against Inferno's lingering circle is left as written.
+- **Ritual casting takes the Feat Ritual Casting**, one for each casting Skill and healing, none for Invocation. A Wizard and an Arcane Trickster hold it for Arcana from level 1; a Cleric's Invocation Rituals come from Sacred Rites, an Ability.
+- **Prices of Item Forms:** Potion and Oil by the consumable formula, a Scroll half of that, a Wand its Base Price plus the Tier Surcharge, Tier 0 at the Tier 1 surcharge × Tier Zero Value, rounded down (equipment_design.md → *Unit Price formula by Category*; the table is in equipment_tests.md). `Scroll Price Fraction` is not in this branch's `equipment_config.yaml` (held back).
+- **The Loot Economy is hidden from players until built** ([loot_economy.md](loot_economy.md) → *Hidden from players*). Its Spells are still named Sunder Enchantment, Condense Essence and Reap Essence, and equipment_glossary.md → *Loot Economy* still lists its terms.
 
 The tablet and combat:
 

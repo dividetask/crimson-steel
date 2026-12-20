@@ -15,7 +15,7 @@ Each chapter is the `@player` half of one concept's design document.
 | 6 | Feats | `feats` | Feat Slots from Race, Class and Skill ranks; what a Feat needs and does. |
 | 7 | Characters | `creatures` | Making a character, Races, Classes and levels, Tier, ranks, Hit Points and Mana; NPCs and monsters for the DM. |
 | 8 | Skills | `proficiencies` | Ranks to Prowess to dice, untrained use, saves and Martial, making and opposing a Skill Check. |
-| 9 | Equipment | `equipment` | Money, weapons, armor, proficiency, magical items, consumables, prices; shops, loot and the loot economy for the DM. |
+| 9 | Equipment | `equipment` | Money, weapons, armor, proficiency, magical items, consumables, prices; shops and loot for the DM. The Loot Economy is designed, not built, and not printed. |
 | 10 | Combat | `encounter` | Rounds and turns, Initiative, the Combat Pool, actions, Combat Maneuvers, attacking and defending, damage, being taken out. |
 | 11 | Magic and Abilities | `abilities` | Reading and casting a Spell, areas, channeling, Rituals, Talents, Bonus Types. |
 | 12 | Time and the Calendar | `timekeeping` | The Round, the calendar, keeping the clock. |
@@ -79,7 +79,7 @@ What the reference books cover, and where it lives here. **Written** means the b
 | Adjudicating checks and difficulty | DMG 2 | 4 | ch. 8 | Partly — no table of typical modifiers |
 | Experience and levelling | DMG 2 | 12, GMG 5 | Tier breakpoints, ch. 7 | Partly — the DM grants a level and the player takes it; nothing says how one is earned |
 | Designing encounters, difficulty | DMG 3 | 12 | Tier guidance (ch. 1), random encounter tables (ch. 7) | Partly — no way to size a fight |
-| Placing treasure, wealth by level | DMG 3 | 12 | Loot tables, shops, Loot Economy (ch. 9) | Partly — no guidance on how much |
+| Placing treasure, wealth by level | DMG 3 | 12 | Loot tables, shops (ch. 9) | Partly — no guidance on how much |
 | Dungeons, doors, traps | DMG 3 | 13 | — | Not designed |
 | Wilderness, weather, getting lost | DMG 3 | 13 | — | Not designed |
 | Environmental dangers | DMG 8 | 13 | Falling (ch. 10), acid (ch. 4) | Partly — no cold, heat, starvation, suffocation, drowning, darkness |
@@ -110,7 +110,7 @@ Rulings given on 2026-11-26; what is still to do was re-checked on 2026-12-15. T
 
 1. **The engine hits on any net Success.** **Settled** ("checks are successful only if they have 2 or more net successes. This is true for all checks"). `DiceResolution.success?` is the one test: `Encounter::State#resolve_attack_payload` hits, `#cast_attack_target` hits and `Encounter::Cast.resolve_save` lets the cast take hold only at the Default Success Threshold, and the result of an attack carries `hit`. `Break Free Successes` is raised to match. A Save is fumbled by its own Roll — the Default Fumble Threshold of net failures — whatever the casting check rolled (`Encounter::Cast.save_fumbled?`). Not built: a later save against a lasting Spell, which the engine does not resolve; the rule is written ([abilities_design.md](common/abilities/abilities_design.md) → *Saves and spell attacks*).
 2. **Should more training ever make a Check worse?** **Open.** Each new point of Competency still resets the Dice Cap to its minimum (`DiceResolution.translate_prowess`; [proficiencies_design.md](common/proficiencies/proficiencies_design.md) → *From Prowess to dice* presents it as a trade). Rolling the full Dice Cap, average net Successes fall at every reset — at the shipped values, 3.0 at Prowess 4 and 2.4 at Prowess 5. In a fight the cheaper dice make up for it; outside a fight nothing does. No ruling was found.
-3. **Is Set-Value Spend in the game?** **Open.** It is still designed ([encounter_design.md](common/encounter/encounter_design.md) → *Set-Value Spend translation*), tested ([encounter_tests.md](common/encounter/encounter_tests.md) → *Set-Value Spend*) and coded (`Encounter::State#set_value_spend`), but nothing calls it, `Set Value Spend Ratio` is still marked `#DELETE ME` in `encounter_config.yaml`, and Dice Resolution has no "Preroll" — not in its glossary, its Roll fields or its code. No chapter mentions it.
+3. **Is Set-Value Spend in the game?** **Settled: no.** It is deleted from the Combat design and tests. `Encounter::State#set_value_spend`, its spec and `Set Value Spend Ratio` in `encounter_config.yaml` are still to go.
 
 ### Characters
 

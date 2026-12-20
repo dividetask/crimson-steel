@@ -159,7 +159,7 @@ Riposte:
 Knock Back:
   skill: athletics
   category: Active Attack
-  description: "You can make a melee attack that attempts to shove your target back 5 feet. This melee attack can be made with a shield or natural attack but the base damage is reduced to quarter Strength minus 4. The target may resist the movement with a defense."
+  description: "You can make a melee attack that attempts to shove your target back 5 feet. This melee attack can be made with a shield or natural attack but the base damage is reduced to quarter Strength minus 4. The target may resist the movement with an Athletics check, as it defends against a Bull Rush."
 
 Mage Slayer:
   skill: combat
@@ -414,6 +414,11 @@ Spend Thrift:
   category: Ritual
   repeatable: true
   description: "You can create Tier 0 rituals using mundane materials and can ignore the gold cost of the ritual. Doing so doubles the casting time. Each time you take this feat you can use it on rituals up to one Tier higher."
+
+Ritual Casting:
+  skill: ritual
+  category: Ritual
+  description: "You can cast as a ritual any spell this skill casts, from a ritual book you carry, so long as the spell's Tier is no higher than your own."
 
 Memorized Rituals:
   skill: ritual
