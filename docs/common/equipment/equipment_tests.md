@@ -206,7 +206,7 @@ Conditions, Combat, and Abilities are mocked as recorded-call stubs. A test asse
 - `creature:goblin_a` Inventory: `[{Short sword, quantity: 1, equipped: true}, {Gold, quantity: 3}]`.
 - `creature:goblin_b` Inventory: `[{Dagger, quantity: 1, equipped: true}, {Silver, quantity: 10}]`.
 
-*Collect Combat Loot* with `location: map_7` produces Ground Pile Owner `ground:map_7` with Inventory `[{Short sword, quantity: 1}, {Gold, quantity: 3}, {Dagger, quantity: 1}, {Silver, quantity: 10}]`. The two goblin Inventories are emptied (Stacks moved are removed via *Remove Item* and *Cleanup* ed). The player character is untouched.
+*Collect Combat Loot* with `location: map_7` produces Ground Pile Owner `ground:map_7` with Inventory `[{Short sword, quantity: 1}, {Gold, quantity: 3}, {Dagger, quantity: 1}, {Silver, quantity: 10}]`. The two goblin Inventories are emptied (the moved Stacks are removed via *Remove Item*, then *Cleanup*). The player character is untouched.
 
 **Ally entries are skipped entirely.** With the same hand-off, *Collect Combat Loot* never reads `creature:pc_1`'s Inventory and never calls the player character's Loot Table.
 
@@ -278,9 +278,9 @@ Conditions, Combat, and Abilities are mocked as recorded-call stubs. A test asse
 
 **Tier 0 Potion uses Base[0].** A Tier 0 Potion on a Tier 0+ target: Toxicity Cost = `max(Base[0] − 0, Minimum[0]) = max(2, 1) = 2`. On a Tier 0 target there is no below-Tier case (no Creature can be below Tier 0).
 
-**Scroll consumption imposes no Equipment-side saturation.** *Consume Item* on a Scroll Stack returns Toxicity Cost = 0 and does not call Conditions' *Apply Magic Toxicity*. The spell's own Mana cost is the Abilities domain's concern.
+**Scroll consumption imposes no Equipment-side magic toxicity.** *Consume Item* on a Scroll Stack returns Toxicity Cost = 0 and does not call Conditions' *Apply Magic Toxicity*. The spell's own Mana cost is the Abilities domain's concern.
 
-**Wand consumption imposes no Equipment-side saturation.** *Consume Item* on a Wand Stack returns Toxicity Cost = 0 and does not call Conditions' *Apply Magic Toxicity*. The Mana spend is delegated to Abilities.
+**Wand consumption imposes no Equipment-side magic toxicity.** *Consume Item* on a Wand Stack returns Toxicity Cost = 0 and does not call Conditions' *Apply Magic Toxicity*. The Mana spend is delegated to Abilities.
 
 ### Casting skill
 
@@ -316,7 +316,7 @@ Conditions, Combat, and Abilities are mocked as recorded-call stubs. A test asse
 
 ### Saturation Gate
 
-**Cure / mana Effects skip when target ≥ threshold.** Given `target_creature_id` whose Conditions reports `magic_toxicity = 7` and `toxicity_threshold: 6`, *Consume Item* of a cure Potion: the Cure Effect is skipped. The Potion's saturation is still imposed.
+**Cure / mana Effects skip when target ≥ threshold.** Given `target_creature_id` whose Conditions reports `magic_toxicity = 7` and `toxicity_threshold: 6`, *Consume Item* of a cure Potion: the Cure Effect is skipped. The Potion's magic toxicity is still imposed.
 
 **Ward effects bypass the gate.** A Potion granting Temporary HP applies the Ward even when toxicity is at the cap.
 
@@ -452,7 +452,7 @@ With `Non-Proficient Armor Penalty` Light −1, Medium −2, Heavy −4, and `No
 
 **Untrained and Armor.** The same Wizard's untrained `stealth` takes −4: the untrained −2 (Training) and the Armor −2 (Circumstance). With an unproficient weapon besides, only the worst Training penalty counts.
 
-**Weapons.** A Wizard: Dagger 0, Long sword −2. A Fighter: Long sword 0. A Bard: Rapier 0 (named), Great axe −2. A Wizard with a Claw or Unarmed: 0.
+**Weapons.** A Wizard: Dagger 0, Long sword −2. A Fighter: Long sword 0. A Bard: Rapier 0 (named), Great axe −2. A Wizard with a Claw or Unarmed: 0. An elf Wizard (High Elf, Wood Elf or Eladrin): Longbow 0, Rapier 0, Long sword −2; a Wizard who is no elf: Longbow −2.
 
 **Weapon Proficiency.** A Wizard holding Weapon Proficiency (Light Blades): Long sword 0, Great axe −2. Holding Weapon Proficiency (Whip): Whip 0.
 

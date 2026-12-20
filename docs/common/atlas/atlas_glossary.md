@@ -44,7 +44,7 @@ Defines the vocabulary used by `atlas_design.md` and `atlas_tests.md`. Atlas own
 
 ## Zone
 
-**Zone**: A spatially-anchored area on a Map that lasts beyond a single action — the spatial half of a Zone Effect (the Conditions side carries the lifecycle and triggers; see `conditions/conditions_glossary.md`). A Zone has a shape, a size, and an Anchor.
+**Zone**: A spatially-anchored area on a Map that lasts beyond a single action — the spatial half of a Zone Effect (the Conditions side carries the lifecycle and triggers; see `../conditions/conditions_glossary.md`). A Zone has a shape, a size, and an Anchor.
 
 **Zone Shape**: A Zone's overall geometry — square, circle, cone, or line. *(catalog configurable)*
 

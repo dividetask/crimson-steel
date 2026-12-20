@@ -20,7 +20,7 @@ Defines the vocabulary used by `encounter_design.md` and `encounter_tests.md`. C
 
 ## Time
 
-(Round and Day: see common glossary.)
+(Round and Day: see [common_glossary.md](../common_glossary.md).)
 
 **Time Tick**: A subdivision of a Round used during Combat.
 
@@ -42,13 +42,13 @@ Defines the vocabulary used by `encounter_design.md` and `encounter_tests.md`. C
 
 **Initiative String**: A Combatant's initiative result, recorded in a form that can be compared directly against another Combatant's.
 
-**Initiative Luck**: A modifier applied to a Combatant's initiative roll that re-rolls extreme dice.
+**Initiative Luck**: A modifier applied to a Combatant's initiative roll that rerolls extreme dice.
 
 **Initiative Insight**: A modifier applied to a Combatant's initiative roll that nudges a single die.
 
 ## Action Economy
 
-**Action**: Anything a Combatant does during the active Combat. Every Action is categorized as Main, Bonus, or Free.
+**Action**: Anything a Combatant does during the active Combat. Every Action is categorized as Main, Bonus, Free, or Reaction.
 
 **Main Action**: An Action with a minimum dice cost. A Combatant gets {{Main Actions Per Turn}} Main Actions per turn and may take them only on their own turn. *(configurable: Main Action Minimum)*
 
@@ -62,7 +62,7 @@ Defines the vocabulary used by `encounter_design.md` and `encounter_tests.md`. C
 
 **Direct Control**: A conjured shield or weapon under its caster's direct control blocks or attacks only when the caster spends their own Combat Pool dice, apart from any free blocks or attacks the spell grants.
 
-**Combat Save**: The defense a creature makes against a spell that strikes like a weapon attack (Sacred Dart, Fire Bolt): it defends as against any ranged attack, and its Successes reduce the damage. Contrast a Dexterity save for half, which can only halve it.
+**Defense**: A target's Roll against an attack, a weapon's or that of a Spell that strikes like one (Sacred Dart, Fire Bolt): a Dodge, a Block or a Parry. It is the attacker's Check, and the defense's Successes come off the attacker's. Never called a save: a save is the saver's own Check, and a Dexterity save for half can only halve the damage.
 
 **Bonus Action**: An Action with a minimum dice cost. Unlimited in count but limited in practice by the Combatant's remaining Combat Pool. *(configurable: Bonus Action Minimum)*
 
@@ -82,7 +82,7 @@ Defines the vocabulary used by `encounter_design.md` and `encounter_tests.md`. C
 
 **Granted Action**: An Action made available to a Combatant by another domain (Spells, Abilities, Equipment), to be presented as part of that Combatant's action options.
 
-**Ended Concentration**: An maintained Ability that the Combatant stopped maintaining — either by a failed Concentration Save, by skipping the Channel Action on the Combatant's turn, or by direct end-of-ability.
+**Ended Concentration**: A maintained Ability that the Combatant stopped maintaining — either by a failed Concentration Save, by skipping the Channel Action on the Combatant's turn, or by direct end-of-ability.
 
 **Long Cast**: A Spell whose casting time is longer than the turn it is cast in. It is begun on one turn and finished once its time is up; its caster is casting in between, and maintains the cast on each turn.
 

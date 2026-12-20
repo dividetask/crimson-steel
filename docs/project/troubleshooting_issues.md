@@ -4,12 +4,9 @@ Betatest notes, recorded as the author reports them. Whoever addresses an issue 
 
 Device logs: [device_logs.md](device_logs.md). Effects log (damage, Conditions and spell effects as they happen): [effect_log.md](effect_log.md).
 
-## Build under test
+## Builds
 
-Every entry below was seen on this build, as the device logs report it. If the author tests a different build, this section changes and the old values move into the entries they apply to.
-
-- **App:** `v0.171 b (3013)`, installed from `android/versions/v0.172.apk`, built from commit `3013113` ("Stumpy Log").
-- **Server:** `f177023` (branch `tesla-f177023d`).
+The entries name two version series. Issues 1–8 and T-01 to T-13 were seen on `claude/nice-tesla-ln9n7a` (v0.107–v0.296); issues 9 and later on `TEMP-PRODUCTION` and `claude/temp-main`, whose numbering restarted at v0.100. A commit hash from the first series may not be reachable from `main`.
 
 ## Entry format
 
@@ -33,11 +30,11 @@ Every entry below was seen on this build, as the device logs report it. If the a
   - Screenshot, 12:01: a dialog over the Initiative tab reads "No devices found. Make sure devices are turned on and available to connect." with CANCEL / TRY AGAIN. The status bar shows the Wi-Fi icon with an x.
   - Log, 12:00:54–12:01:40: the app connected to http://10.42.0.1:4567, asked Android to join the hotspot "Crimson Steel" (12:00:55), and logged "Android did not join "Crimson Steel"" at 12:01:40.
   - Log, 11:19–11:27: "live updates dropped (ConnectException: Failed to connect to /10.42.0.1:4567)" every 15 s, "No reply to the discovery broadcast" at 11:20:15. Connected again at 11:32:22.
-- **Logs:**
-  - [20261210-120220-stumpy.log](../../device-logs/20261210-120220-stumpy.log)
-  - [20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs-1.jpg](../../device-logs/20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs-1.jpg)
-  - [20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs.log](../../device-logs/20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs.log)
-  - Other devices at the same time: [20261210-120157-olga.log](../../device-logs/20261210-120157-olga.log), [20261210-120157-olga.png](../../device-logs/20261210-120157-olga.png), [20261210-120237-device-d1a39f7d.log](../../device-logs/20261210-120237-device-d1a39f7d.log)
+- **Logs:** deleted once read, in git history.
+  - `20261210-120220-stumpy.log`
+  - `20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs-1.jpg`
+  - `20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs.log`
+  - Other devices at the same time: `20261210-120157-olga.log`, `20261210-120157-olga.png`, `20261210-120237-device-d1a39f7d.log`
 - **Status:** fix pushed, awaiting test (APK v0.175).
 - **Cause:** the dialog is Android's own. It comes from the app's request to hold the device on the hotspot (`HotspotHold`, `WifiNetworkSpecifier`), made at every connect since v0.159 (commit `5bddf52`). Android never matched the hotspot: every request on every device ended "Android did not join" after 45 s while the device was already on the hotspot — Stumpy (Android 10) at 11:16 and 12:00, Olga and device d1a39f7d (Android 16) at 12:01, and both again on 2026-12-09. Why it does not match is not known; first suspect: the access point's address the server sends (`hotspot_bssid`). The devices did not need the hold: Stumpy stayed on the hotspot, without internet, the whole session.
 - **Not this issue:** 11:19–11:32 was the server being restarted (connections refused, no broadcast reply); the tablet reconnected by itself.
@@ -128,7 +125,7 @@ Every entry below was seen on this build, as the device logs report it. If the a
 - **Device / version:** tablet; build under test as above
 - **What happened:** "The skill check buttons for out of combat should all be the same width"
   - In the Stumpy and Olga screenshots of the Initiative tab (issue 1), Observation, Social and Physical share one row and Knowledge fills the row below it.
-- **Logs:** [20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs-1.jpg](../../device-logs/20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs-1.jpg), [20261210-120157-olga.png](../../device-logs/20261210-120157-olga.png)
+- **Logs:** `20261210-120225-stumpy-ab4b26aa-lenovo-tb-8505fs-1.jpg`, `20261210-120157-olga.png` (deleted once read, in git history)
 - **Reported again:** 2026-12-15 — "The knowledge button, on downtime, takes up the same space as three buttons. … Each button should be the same length regardless of how much empty space is left."
 - **Status:** fix pushed, awaiting test (v0.233 a)
 - **Cause:** each row split its width among the buttons it held, so a last row with one button filled the row.
@@ -148,11 +145,11 @@ Every entry below was seen on this build, as the device logs report it. If the a
 - **Device / version:** website character sheet, branch `claude/nice-tesla-ln9n7a` (v0.242 a)
 - **What happened:** "The tiger has natural armor 2, but it shows 0 damage reduction. … I see the same issue with the other animals."
 - **Logs:** none; reproduced from the data.
-- **Status:** open
+- **Status:** fix pushed (`6526774e`, v0.101 b), awaiting test
 - **Cause:** an always-on ability's `damage_reduction` and `damage_resilience` Modifiers (`modifier_abilities.yaml`) are aggregated (`Creatures::Accessor#aggregated_modifiers`, which Speed already reads) but never added to either total. The sheet (`CreatureSheet#vitals`) and combat (`Encounter::State#equipped_defensive_totals`) count only armor, Feats, active effects and Tier, so combat applies the same wrong values the sheet shows. These are race and class abilities, not Feats.
   - Abilities lost: `natural_armor`, `natural_armor_2`, `natural_armor_4`, `ferocity`, `scaled_hide`, and `armor_training` (whose Modifiers apply only while armor is worn, descriptor `wearing_armor`).
   - Creatures hit in the current data, among others: Tiger, Mother Bear, Boar, Yoked Ox (#390–394), Carnivorous Ape, Winter Wolf, Ankheg, Troll, Rock Troll, Cloaker, Ogre, Ogre Brute, The Executioner (natural armor); every orc, the Boar and the Wolverine (Ferocity); every fighter NPC, e.g. Fort Commander Icar (Armor Training).
-- **Fix:** none yet.
+- **Fix:** the sheet and combat add the stacked ability Modifiers (`CreatureSheet#ability_defense_totals`, `Encounter::State#equipped_defensive_totals`).
 
 ### 9 — App very slow; a "waiting for server" message keeps popping up
 - **Reported:** 2026-12-17
@@ -183,7 +180,7 @@ Every entry below was seen on this build, as the device logs report it. If the a
 - **Reported:** 2026-12-18
 - **Device / version:** all tablets, session of 2026-12-17 (apps v0.100 to v0.103, server `de17319`)
 - **What happened:** "We only had 5 tablets total, yet we saw something like 15 listed. When updating a tablet, on one of the updates, it seemed like the tablet got a new id."
-- **Logs:** [20261217-205613-device-a026e713.log](../../device-logs/20261217-205613-device-a026e713.log) (a tablet that kept its id from v0.101 to v0.103). `data/devices.json` is not in git, so the rows themselves were not read.
+- **Logs:** `20261217-205613-device-a026e713.log` (deleted once read; in git history on `TEMP-PRODUCTION`; a tablet that kept its id from v0.101 to v0.103). `data/devices.json` is not in git, so the rows themselves were not read.
 - **Status:** fix pushed, awaiting test (APK v0.104).
 - **Cause:** up to three rows per tablet, and no row is ever dropped by itself.
   - **Two signing keys.** The build automation's APKs (`v0.100.apk`, `latest.apk`, every `claude/*` build) are signed with one debug key (certificate from 2026-06-30, SHA-256 `05:5E:3F:4C…`). `v0.101.apk` to `v0.103.apk`, built on 2026-12-17, are signed with another (certificate from 2020-01-17, SHA-256 `76:56:95:A3…`): each machine signs with its own `~/.android/debug.keystore`. Android refuses to install one over the other, so the app is uninstalled first. On Android 8 and later the app's own id (`ANDROID_ID`, the device id since the per-phone id) depends on the signing key, so the reinstalled app has a new id; the uninstall also wiped the old id, so nothing carried the assignment over. On Android 5 (Fire 7) the id is the tablet's own and stays.
@@ -209,7 +206,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
   - Remove the text "character of interest"; put "(NPC)" after the name instead.
 
 ### T-02 — Notes: tap to enlarge, show attached images
-- **Status:** fix pushed, awaiting test (v0.235 b) — [android_app.md](android_app.md) → Layout → Notes. The sheet's portrait and token open with the same zoom.
+- **Status:** fix pushed, awaiting test (v0.235 b) — [app_layout.md](app_layout.md) → Notes tab. The sheet's portrait and token open with the same zoom.
 - **Where:** tablet, Notes
 - **Wanted:**
   - Tapping a note makes its text larger, with zoom and pan gestures.
@@ -221,10 +218,10 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
 - **Wanted:** show the character's portrait and icon on the sheet.
 - **Author's question:** can both a portrait and an icon be saved? If not, allow it for all creatures.
 - **Found while recording:** [creatures_design.md](../common/creatures/creatures_design.md) has no portrait or icon field; `metadata` is free-form and only `metadata.creature_token` is read (for Map Tokens, [atlas_design.md](../common/atlas/atlas_design.md)). So there is no portrait or icon field, but every player character and many other creatures already hold one image in `metadata.creature_token` (e.g. `/images/characters/Lysander.png`). What is missing is a second image: say whether the token serves as the portrait, the icon, or neither.
-- **Decided (author, 2026-12-10):** the map token is the icon; add a second field. Built: `metadata.portrait` ([creatures_design.md](../common/creatures/creatures_design.md)), shown at the sheet's top left, the token at its right. No creature has a portrait yet; set it in the creature's data.
+- **Decided:** the map token is the icon; add a second field. Built: `metadata.portrait` ([creatures_design.md](../common/creatures/creatures_design.md)), shown at the sheet's top left, the token at its right. No creature has a portrait yet; set it in the creature's data.
 
 ### T-04 — Items tab layout
-- **Status:** fix pushed, awaiting test (v0.182 d, in APK v0.182) — the Items tab is gone; items are small tiles with their pictures at the bottom of the sheet ([android_app.md](android_app.md) → Items)
+- **Status:** fix pushed, awaiting test (v0.182 d, in APK v0.182) — the Items tab is gone; items are small tiles with their pictures at the bottom of the sheet ([app_sheet.md](app_sheet.md) → Items)
 - **Where:** tablet, Items tab
 - **Wanted:** look like the website's items page: icons, several columns.
 
@@ -242,7 +239,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
 - **Wanted:** tapping an item opens a card with all the item's details, a larger picture, and the buttons below the picture.
 
 ### T-07 — Equip rules not enforced
-- **Status:** fix pushed, awaiting test (v0.235 a) — the rules in [android_app.md](android_app.md) → Items → *Equip rules*, on the tablet and the web. Two rings and any number of `bag` items are allowed, and a ranged weapon counts as one of the two weapons: not in the rules as given; see the thread log.
+- **Status:** fix pushed, awaiting test (v0.235 a) — the rules in [app_sheet.md](app_sheet.md) → Items → *Equip rules*, on the tablet and the web. Two rings and any number of `bag` items are allowed, and a ranged weapon counts as one of the two weapons: not in the rules as given; see the thread log.
 - **Where:** server (`/inventory/equip`); seen on the tablet, and the web page has the same hole
 - **Found while recording:** the tablet equips through the web route, which checks none of this: `set_equipped` in `lib/equipment/instance.rb` only marks the Item. [equipment_design.md](../common/equipment/equipment_design.md) already gives Creatures the one-Item-per-Slot rule at equip time; it was never built. The fix is on the server, then the tablet's question.
 - **Wanted rules:**
@@ -252,7 +249,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
   - An equip that breaks a rule asks whether to unequip the blocking item.
 
 ### T-08 — Out-of-combat tablet view
-- **Status:** built (v0.237 b), to be tested — see [android_app.md](android_app.md) → Out of combat.
+- **Status:** built (v0.237 b), to be tested — see [app_layout.md](app_layout.md) → Social Encounter.
 - **Where:** tablet, when combat has not started
 - **Wanted:** each tablet shows:
   - the character's vitals: health, mana, magic toxicity, afflictions;
@@ -270,9 +267,9 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
   - **Physical:** martial, animal handling, athletics, acrobatics, disguise, stealth, any perform.
   - **Knowledge:** each knowledge skill, evocation, invocation, linguistics.
 - **Note:** sense motive and animal handling are listed in two categories each; recorded as given.
-- **Decided (author, 2026-12-09):** the knowledge skills are a Set Skill, `lore_`, like `perform_` and `craft_`: Lore (Local), (Religion), (Nobility), (Linguistics), (History), (Dungeoneering) and (Planes), and since v0.157 (Arcana) and (Nature). A Set Skill can name Defined Skills with their own descriptions ([proficiencies_design.md](../common/proficiencies/proficiencies_design.md)); Perform's are defined too. Built in v0.156. Linguistics is a Lore now, so the Knowledge line names it twice.
-- **Decided (author, 2026-12-09):** "each knowledge skill" is each Lore skill, and the point of the entry is buttons that roll them: a knowledge check is a Lore roll made from these buttons. Not built. The buttons list the Lore skills the character has ranks in, plus one "untrained" button: without ranks the roll is the same whichever Lore is asked. A sheet lists the same since v0.159 (a row named Lore (Untrained)).
-- **Built (v0.160; author, 2026-12-10: "adjust the categories as you see best"):** `Skill Categories` in [proficiencies_config.yaml](../common/proficiencies/proficiencies_config.yaml). Animal Handling is merged into Nature, and every Skill now has a category:
+- **Decided:** the knowledge skills are a Set Skill, `lore_`, like `perform_` and `craft_`: Lore (Local), (Religion), (Nobility), (Linguistics), (History), (Dungeoneering) and (Planes), and since v0.157 (Arcana) and (Nature). A Set Skill can name Defined Skills with their own descriptions ([proficiencies_design.md](../common/proficiencies/proficiencies_design.md)); Perform's are defined too. Built in v0.156. Linguistics is a Lore now, so the Knowledge line names it twice.
+- **Decided:** "each knowledge skill" is each Lore skill, and the point of the entry is buttons that roll them: a knowledge check is a Lore roll made from these buttons. Not built. The buttons list the Lore skills the character has ranks in, plus one "untrained" button: without ranks the roll is the same whichever Lore is asked. A sheet lists the same since v0.159 (a row named Lore (Untrained)).
+- **Built (v0.160; "adjust the categories as you see best"):** `Skill Categories` in [proficiencies_config.yaml](../common/proficiencies/proficiencies_config.yaml). Animal Handling is merged into Nature, and every Skill now has a category:
   - **Observation:** perception, investigation, sense motive, nature, each Lore.
   - **Social:** persuasion, deception, intimidate, sense motive, appraisal, each Perform.
   - **Physical:** martial, athletics, acrobatics, stealth, larceny, disguise, nature, each Perform.
@@ -282,14 +279,14 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
 - **Unclear:** the message ended with a stray line, "perception, stealth, sense motive.animal handling, evocation, knowledge,". Not recorded as a rule.
 
 ### T-10 — Survival merged into Nature
-- **Status:** fixed (v0.156)
+- **Status:** fixed (v0.156), then reversed (2026-12-15): Nature is split into Druidic, Survival and Lore (Nature), and `Merged Skills` is gone ([open_items.md](open_items.md) → Skills). The other three merges stand.
 - **Where:** tablet, Lysander's sheet
 - **What happened:** Survival was merged into Nature, but the sheet still listed Survival: `survival` was still a Skill in [skills.yaml](../common/proficiencies/skills.yaml), and a sheet lists every Skill, trained or not.
-- **Decided (author, 2026-12-09):** there is no Survival; anyone who had it has Nature. Also merged: Escape Artist into Acrobatics, Sleight of Hand into Larceny, Ride into Athletics.
+- **Decided:** there is no Survival; anyone who had it has Nature. Also merged: Escape Artist into Acrobatics, Sleight of Hand into Larceny, Ride into Athletics.
 - **Done:** the four Skills are gone from the catalog, the Class lists and the example data. `skills.yaml` → `Merged Skills` maps each old key to its Skill, and a Creature that lists an old key is read as having the new one, once — so the campaign's files in `data/` were not edited (they are written with the new keys the next time that file is saved).
 - **What the merge changed for a character:**
   - **Lysander** listed Larceny and Sleight of Hand; he now trains Larceny once, 7 Skills in all.
-  - **Bard** (author, 2026-12-09; v0.157): unaligned with Nature and with Arcana. Two new Lore skills, Lore (Arcana) and Lore (Nature), hold the knowledge of each without the casting, and Lore (Nature) without the survival skills, so a Bard can name a plant but not track. Cottonballs's Nature drops from 6 ranks to 4.
+  - **Bard**: unaligned with Nature and with Arcana. Two new Lore skills, Lore (Arcana) and Lore (Nature), hold the knowledge of each without the casting, and Lore (Nature) without the survival skills, so a Bard can name a plant but not track. Cottonballs's Nature drops from 6 ranks to 4.
   - **Larceny** now asks for a target (Perception opposes a picked pocket), which may be left empty for a lock.
 
 ### T-11 — Skill list order
@@ -298,7 +295,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
 - **Wanted:** known skills first, then untrained skills.
 
 ### T-12 — Test-roll pop-up: dice graphic instead of per-die results
-- **Status:** fix pushed, awaiting test (v0.234 b) — the layout below; the small starting dice show on every roll the tablet draws (author, 2026-12-15: "All checks should show these starting successes/failures including from the character sheet, combat, or out of combat"). Server update: the sheet's Skill rolls now send their Prowess.
+- **Status:** fix pushed, awaiting test (v0.234 b) — the layout below; the small starting dice show on every roll the tablet draws ("All checks should show these starting successes/failures including from the character sheet, combat, or out of combat"). Server update: the sheet's Skill rolls now send their Prowess.
 - **Reported:** 2026-12-09
 - **Where:** tablet, test roll result pop-up
 - **What happened:** the results of each die are written below the outcome, though the player can see the dice images.
@@ -326,7 +323,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
   - The waiting text says "waiting for DM to calculate modifiers".
   - Whether the DM fudges stays hidden from the player. Any modifiers the DM applies are shown to the player.
   - The DM's modifiers are currently untyped; make them circumstance bonuses/penalties.
-- **Decided (author, 2026-12-09):** the DM's box holds the roll's current Circumstance, Bonuses and Penalties combined. Changing it removes every Circumstance Bonus and Penalty on the roll and puts one in their place, a Bonus for a positive value and a Penalty for a negative one. There is no Untyped Bonus.
+- **Decided:** the DM's box holds the roll's current Circumstance, Bonuses and Penalties combined. Changing it removes every Circumstance Bonus and Penalty on the roll and puts one in their place, a Bonus for a positive value and a Penalty for a negative one. There is no Untyped Bonus.
 - **Built (v0.156):** on a public check, on any Roll in the builder (the DM's page and the DM tablet) and with a request's Approve ([action_flow.md](action_flow.md) → Fudging). A request is approved before its Roll exists, so its box starts empty.
 
 ### T-14 — Redesign the tablet character sheet
@@ -364,7 +361,7 @@ Skill pop-up
 - **Roll pop-ups:** the Test Roll and Public Roll pop-ups look alike. Test Roll needs no DM approval and shows "Test" on the pop-up. See T-12 for the result layout.
 - **Layout (author, confirmed):** the attributes are on top, then two columns below them: skills in the left column, abilities in the right.
 - **Placeholder numbers:** the numbers in the pop-up layouts are examples. "4 Ranks" shows the character's actual rank count, and likewise every other figure.
-- **Asked again (author, 2026-12-10)**, as a general idea rather than a hard rule: the name coloured by Tier; *Tier 2, Level 6 Halfling Bard 2/Cleric 4* (one Class without its level); vitals in two columns — HP (with *+X* temporary HP) | Damage Reduction, Mana | Damage Resilience, Toxicity | Combat Pool; Attributes (green `*` raised, red `*` lowered) | Conditions (Afflictions included, Major and Moderate damage but not Minor); Skills | Abilities; Items below, smaller, with pictures, Discard confirmed. Speed, Initiative, Perception and Spells stay. The app stays in portrait.
+- **Asked again**, as a general idea rather than a hard rule: the name coloured by Tier; *Tier 2, Level 6 Halfling Bard 2/Cleric 4* (one Class without its level); vitals in two columns — HP (with *+X* temporary HP) | Damage Reduction, Mana | Damage Resilience, Toxicity | Combat Pool; Attributes (green `*` raised, red `*` lowered) | Conditions (Afflictions included, Major and Moderate damage but not Minor); Skills | Abilities; Items below, smaller, with pictures, Discard confirmed. Speed, Initiative, Perception and Spells stay. The app stays in portrait.
 
 ### T-15 — Still having connection issues: tablet cannot find or stay on the hotspot
 - **Status:** carried into issue 1 above

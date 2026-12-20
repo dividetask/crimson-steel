@@ -11,7 +11,7 @@ A panel labeled **Active Effects** containing a vertical list. One row per Activ
 Each row shows:
 
 - **Caster** — the source Combatant's display name. Looked up by resolving the Active Effect's `source_id` back to its applying Combatant via the parent page's bookkeeping. Hidden when the source cannot be resolved (Conditions stores `source_id` opaquely and Combat does not own a reverse index).
-- **Source name** — a human-readable label for what produced the Effect (e.g. the spell name, the Effect Name from `effect_names.yaml`, an Equipment Stable Stack Key). Supplied by the parent page alongside the Effect; the stub does not interpret it.
+- **Source name** — a human-readable label for what produced the Effect (e.g. the spell name, the Effect Name from `conditions_effect_names.yaml`, an Equipment Stable Stack Key). Supplied by the parent page alongside the Effect; the stub does not interpret it.
 - **Targets** — the names of the Combatants this Effect is currently attached to, comma-joined. When more than three targets, truncates to `<first>, <second>, … (+N more)`.
 - **Duration** — `R<current> / R<ends_on_round>`. The current Round is the value read from Chronicle's *Get current Timestamp*; the end Round is the Effect's `ends_on_round` per `conditions_design.md`. Color: green when three or more Rounds remain, yellow when one or two, red when this is the final Round before expiry. Effects with `ends_on_round = null` (permanent) render the second segment as `∞` and use the neutral color.
 - **Payload** — a small chip describing the Effect:

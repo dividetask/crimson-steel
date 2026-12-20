@@ -1,0 +1,331 @@
+# Thread log
+
+- **Branch:** `claude/practical-clarke-cb6hte`
+- **Session:** `session_013XLu2ZqjJCjbxWNbqUMyW9`
+
+## 1. Bring the docs to `main`, cleaned up and reviewed (2026-12-19)
+
+**Asked:** "Version 0.2." Bring all the work into `main`, in several pieces. Review
+the other branches, `TEMP-PRODUCTION` and `claude/temp-main` included, and the
+tablet interface rework of `session_013XLu2ZvEAGYP411XQuFFQU` in particular.
+First piece: migrate `CLAUDE.md` and the docs, clean them up as far as possible,
+and review them for issues and inconsistencies; the author pushes that commit to
+`main` by hand. The interface must be written clearly and concisely.
+
+**Found:** `claude/temp-main` (`ce97cca3`) holds everything `PRODUCTION`,
+`TEMP-PRODUCTION`, `temp-main` and `testing-prod` hold. Three commits are on no
+branch that reaches it: `cd2f8bba` (the inventory routes' ownership check),
+`368994ee` (rulings and input cleaning), `e78e9809` (Healing domain Spells).
+
+**Done,** on a branch from `main`, in three commits:
+
+1. Every `.md` under `CLAUDE.md`, `TODO.md` and `docs/` as on `claude/temp-main`,
+   unchanged. YAML and JSON stay with the code: `main`'s code reads its own. The
+   four `*_explainer.md` that `main`'s `lib/explainer_docs.rb` reads are kept.
+2. The documents of `cd2f8bba` and `368994ee`.
+3. The clean-up:
+   - `CLAUDE.md` reorganized; every rule kept.
+   - `android_app.md` (72 KB) split: a short hub, and `app_layout.md` (the
+     redesign as one spec, checked against the Kotlin), `app_connecting.md`,
+     `app_sheet.md`, `app_actions.md`.
+   - `action_flow.md`, `device_assignment.md`, `scenes.md`, `menu_layout.md`
+     brought in line with the redesign (*tablet*, Recent Action, the red tab).
+   - Every other document read against the code and YAML of `claude/temp-main`;
+     typos, dead paths, old names and literals fixed.
+   - `open_items.md` and `troubleshooting_issues.md`: entries the code has
+     overtaken corrected.
+   - `docs_review.md`: what the review found and did not change.
+
+`bundle exec rspec` on `main` with the docs in place: the same 3 failures as
+before them (`dm_out_of_combat_spec.rb:213`, `:225`,
+`store_recipient_and_sell_delete_spec.rb:56`).
+
+**Open:** everything in [docs_review.md](../docs_review.md): the rulings, the
+ten changes made without one, the notes recommended for deletion (nothing was
+deleted), and the three commits to port. What "Version 0.2" names. How the code
+is to be split into the next pieces. The branch has no `android/`, so no version
+was bumped and the build automation has nothing to build.
+
+## 2. Answers: YAML too, notes removed, interface rulings (2026-12-19)
+
+**Decided:**
+
+1. **Version 0.2** is the APK's version number once everything is migrated to
+   `main`.
+2. The YAML moves with the `.md`, as far as it can without breaking `main`;
+   report where it breaks. Consider merging YAML files where it fits.
+3. Remove the notes that have served their purpose. The thread logs stay.
+4. Bring the stranded work.
+5. Vitals come before Skill checks. **Adjust a creature** is in a Social
+   Encounter too. Fix the tab title in the *Your move* notice.
+6. The "(author, date)" stamps: the author asked what they are. Explained; not
+   decided.
+7. Still on the docs until the author has them on `main`.
+
+**Done:**
+
+- **YAML.** Each of the 53 changed or new YAML and JSON files was tested on
+  `main`'s code, alone and together. 37 came over (`main`: the same 3 failing
+  specs, every page answering as before). 16 are held back: they break `main`
+  until `lib/` and `spec/` follow. Which, and why:
+  [docs_review.md](../docs_review.md) → *YAML and JSON*. Merge candidates are
+  listed there; none is merged, since all but two need a code change.
+- **Notes.** Removed: `TODO.md`, `hardcoded_values_audit.md`,
+  `production_data_todo.md`, `feat_review.md`, `thread_notes.md`,
+  `spell_rework_handoff.md`, `spell_rework_other_threads.md`,
+  `spell_priority_next_session.md`, `spell_review/spells_review_notes.md` and
+  the two generated spell reviews under `docs/review/`. What was still open in
+  them is in `open_items.md` (*Questions the author has not answered*, *Spells
+  awaiting the author*, *Phone connection and hotspot*).
+  `spell_rework_context.md` keeps the author's rulings only.
+- **Stranded work.** The scenario documents of `claude/friendly-mendel-yarzhf`
+  are in `docs/project/scenarios/`, marked as describing a harness `main` does
+  not have. `e78e9809` (nine Spells for the Healing domain) could not be
+  applied: `deities.yaml` no longer has a Spell list on a domain.
+- **Interface.** `app_layout.md` and `device_assignment.md` state the two
+  rulings; both are under *Not built yet*, since the app is not on this branch.
+- `CLAUDE.md` → *Build versioning* names Version 0.2.
+
+**Open:** whether domains grant Spells again (for `e78e9809`); the stamps;
+whether 0.2 is written `v0.200`; the 16 YAML files and the three code ports wait
+for the code pieces; the two app fixes wait for the app piece.
+
+## 3. Domains, the version, the merges (2026-12-19)
+
+**Decided:**
+
+1. The stamps: the author still does not know what they are. Explained again.
+2. **A domain grants Spell options, not Spells:** it lets Spells be picked and
+   grants none.
+3. The APK's number is not this task's: the docs do not carry it.
+4. Merge the YAML files.
+
+**Done:**
+
+- The rules already said this of domains (creatures_design.md → *Deities and
+  domains*); one stale sentence in the same document now agrees. `e78e9809`
+  is not applied as written: its Spells are to take `Healing` in their
+  `domains` when `spells.yaml` reaches `main` (`open_items.md` → *Spells
+  awaiting the author*).
+- `spell_review/spells_proposed_next_session.yaml` is Part 4 of
+  `spell_review/spells_not_approved.yaml`.
+- **Not merged, and a correction:** the eight creature example files. Entry 2
+  called that merge free of code. It is not: the campaign's
+  `data/creatures_data_general_red_tier.yaml` stands in for the example of the
+  same name, so a merged example would load beside it and double every Red
+  Tier creature. `creatures_data.example.json` is read by no code, but the
+  campaign's `data/` holds a copy of it, so it is the author's to drop. Both
+  stay as they are.
+
+**Open:** the stamps; Surgery for the Healing domain (the whole series, or the
+Standard version alone, as the commit had it); the other merges, with the code.
+
+## 4. Stamps out, whole series, the creature files (2026-12-19)
+
+**Decided:**
+
+1. Remove the stamps.
+2. A domain always opens the entire Spell series, never single versions.
+3. The creature YAML files may be fixed as needed.
+
+**Done:**
+
+- The 90 "(author, date)" stamps are out of 16 documents (the thread logs keep
+  theirs). Where a stamp carried words of its own, the words stay.
+- `open_items.md` → *Spells awaiting the author* says whole series for the
+  Healing domain; the rules already spoke of series.
+- The four General and four Bestiary template files are
+  `creatures_data_general.example.yaml` and
+  `creatures_data_bestiary.example.yaml`, the 63 records unchanged. `main`: the
+  same 3 failing specs. On `claude/temp-main`'s loader with the campaign's
+  `data/`: the same 157 creatures before and after, with a warning for each of
+  the eight Red Tier templates the campaign holds a copy of.
+
+**Open:** fold `data/creatures_data_general_red_tier.yaml` into
+`data/creatures_data_general.yaml`, in `data/` and in `pending_issues/*/data/`,
+when those are brought (`open_items.md` → *Data*).
+
+## 5. The branch is `main` plus docs, nothing else (2026-12-19)
+
+**Asked:** why the reports spoke of other branches not being broken; this
+branch is not to modify `main` or `claude/temp-main`, and holds `main` plus the
+docs only.
+
+**Answered:** neither branch was pushed to. The specs ran on this branch, to
+show `main` still works once the docs are merged in; the newer loader ran in a
+scratch copy of `claude/temp-main`, since discarded. This branch differs from
+`main` in `CLAUDE.md`, `docs/` and `android/build-logs/build.log` (the build
+automation's, to be left out of `main`).
+
+**Open:** `claude/temp-main` moved after the import (to `87c8046f`; 7 files
+under `docs/` and `CLAUDE.md` changed). Whether to bring them was asked, not
+answered.
+
+## 6. A diff to review (2026-12-19)
+
+**Asked:** a diff of `main` and this branch.
+
+**Done:** the diff and a file list were made outside the repo and sent; the
+compare page on GitHub shows the same.
+
+## 7. Define each Skill's action categories (2026-12-19)
+
+**Asked:** define each Skill's action categories globally (Survival: tracking,
+making shelter…), so the Skill Specialization work of the `claude/temp-main`
+thread is one definition and later rules can use it. Draw on D&D 3.5 and 5e and
+Pathfinder 1e and 2e for the common checks; the 3.5 skills that the later games
+folded together simplify the work.
+
+**Answered back:** five questions (what "combined" means, how deep, whether
+every check must fall in one category, whether the confirmed parts stand, the
+Set Skills).
+
+## 8. The answers; Skill Uses written (2026-12-19)
+
+**Decided:**
+
+- Base attack bonus of the other games is the Martial skill here.
+- One Skill Specialization for most Skills and one School Specialization for
+  the magic Skills; a magic Skill, Perform among them, may offer both.
+- A name, a line and the common checks for each category; no rules per check
+  yet.
+- Every check in exactly one category where possible; report the outliers.
+- Redraw the confirmed parts freely.
+- The Set Skills keep a freely named choice; the author asked for an opinion.
+
+**Done:**
+
+- `docs/common/proficiencies/skill_uses.yaml`: the **Skill Uses** of all 26
+  Skills, each with a description and its common checks. Four Magical Uses
+  (spellcasting, concentration, rituals, reading magic) for every Magical
+  Skill. Craft, Game, Lore and Perform take a Use the player names. Every
+  Profession shares three (the opinion given). Martial has none: a weapon
+  group narrows it.
+- `proficiencies_design.md` → *Skill Uses* (player text, a table per Skill,
+  the rules, the catalog's shape); glossary and tests.
+- `docs/project/feats.md` → *Skill Specialization (planned)*: the parts table
+  gives way to the catalog. `feats.yaml`: the Feat's text says Use, and no
+  longer offers a spell school.
+- `docs/project/skill_uses.md`: which skills of the four games each Skill takes
+  in, what no Skill covers, and ten points to rule.
+- The category is called a **Use**: "Skill Category" and "Action" already
+  mean other things.
+
+**Open:** the rulings in `skill_uses.md`, the first being whether Combat
+Maneuvers are Athletics (as the rules have it) or Martial. Nothing reads the
+catalog; a Roll does not name its Use yet.
+
+## 9. Maneuvers, Steal, Disarm, raw force (2026-12-19)
+
+**Asked:** what "keep Athletics" meant (nothing removes the Skill; the question
+was which Skill a Maneuver is rolled with). What a feat of strength would be,
+and whether Athletics is overloaded and Maneuvers should be a Skill of their
+own; Steal might be Larceny.
+
+**Answered back:** a feat of strength is the plain Strength check; Maneuvers
+are better left in Athletics (everyone must resist them, Trip and Grab are
+Feats already, Athletics is thin without them); taking fits Larceny, knocking
+away fits Athletics as Disarm.
+
+**Decided:**
+
+- Maneuvers stay in Athletics, except Steal. Never Martial.
+- Steal is Larceny. Disarm is added to Athletics.
+- Athletics is encroaching on Strength checks: scale it back, no *feats of
+  strength*.
+
+**Asked, open:** whether one Skill per Attribute should let Skill
+Specialization improve the Attribute Check instead of the Skill check.
+
+**Done:**
+
+- `skill_uses.yaml`: Athletics loses *feats of strength* and *steal*, gains
+  *disarm*; Break Free is under *grappling*. Larceny gains *steal*.
+- Combat Maneuvers (design, config, glossary, tests): Steal is a Larceny
+  check that takes the item; Disarm is an Athletics check that knocks it away,
+  with the +2 knocking had (`Steal Knock Bonus` → `Disarm Bonus`). The target
+  resists either with Athletics.
+- `encounter_design.md`, `check_resolution_design.md` ("Athletics or Martial"
+  is gone), `rulebook_index.md`, `proficiencies_design.md` aligned.
+- `skill_uses.md`: a *Ruled* section; the open rulings renumbered.
+
+## 10. No attribute Feat; the Attribute Check; "Initiating Roll" retired (2026-12-19)
+
+**Decided:**
+
+- Forget the Feat that would improve an Attribute Check.
+- "Initiating Roll" is retired for the primary roller. Casting a Spell usually
+  makes its target the primary roller; a Spell cast like a weapon attack makes
+  the caster primary.
+
+**Asked:** how to fix the gap that the Attribute Check has no rule text.
+
+**Done:**
+
+- `proficiencies_design.md` → *Attribute Checks*, written from what the code
+  does (Prowess is the Attribute Contribution alone; no ranks, no untrained
+  penalty, no Floor Ability); glossary and two tests.
+- The retired wording is out of `abilities_design.md` (the cast), three
+  passages of `encounter_design.md` and the closing line of Dice Resolution
+  (design and explainer).
+
+**Asked back, open:** in the Check Resolution chapter "Initiating Roll" also
+names the first Roll of the Supporting side, which is not always primary (a
+casting check a save answers). 60 uses there, and "Defending Roll", wait for
+the author's ruling on what replaces the position's name.
+
+## 11. Primary roller first; the saver must net two (2026-12-19 and 20)
+
+**Decided:**
+
+- The primary roller is listed first in a Check (not a rename of the position).
+- When a Spell is cast, the target rolls its save and the caster the spell
+  check. The target must net two Successes (the Default Success Threshold) to
+  save; anything less and the Spell takes effect. The author noted this differs
+  from what `main` says.
+
+**Done:**
+
+- Check Resolution (design, explainer, tests, glossary) and the common
+  glossary: "Initiating Roll" is the **Primary Roll**, the first Roll of the
+  Check, made by its primary roller; "Defending Roll" is the **lead Opposing
+  Roll**. A save answered by a cast lists the save first and the casting check
+  opposing. A Spread Check holds the saves as its Supporting Rolls and the
+  caster's Roll opposing; a burst is an Attack Roll and a Spread Check sharing
+  one casting Roll.
+- Kept: a save answered by a Roll fumbles by its own Roll alone, not by losing
+  to the cast; Spell damage still reads the casting Roll's own Successes.
+- `abilities_design.md` (the cast's steps, *Saves and spell attacks*),
+  `encounter_design.md` (the kept `margin`, save-based Spells, a fumbled Save,
+  building a Saving Throw) and the tests whose results turned
+  (`encounter_tests.md`: saves for half, the aimed cone's margins, a fumbled
+  Save).
+
+**Open:** the code on every branch still makes the cast net the Threshold
+(`open_items.md` → *Engine*). Whether a Combat Maneuver is the target's Check
+or the attacker's (`open_items.md` → *Rules that disagree with each other*).
+
+## 12. Save, defense, resist (2026-12-20)
+
+**Asked:** if the attacker is the Primary Roll, the target's Roll cannot be
+called a saving throw; is there a clear, unambiguous way to handle it?
+
+**Answered back:** let the word say whose Check it is. A **save** is the
+target's own Check (the target must net the Threshold). A **defense** answers
+an attack (the attacker must). A **resist** Roll answers a Skill with a Skill
+(the one attempting must; both are primary).
+
+**Decided:** apply the naming rule. Combat Maneuvers are the attacker's Check.
+
+**Done:**
+
+- Check Resolution: the three words in a table; Combat Maneuvers out of the
+  Saving Throws and under Opposed Skill Checks; a save is always named for an
+  Attribute, a Roll with a Skill is never one. Glossary: Defense, Resist Roll.
+- Combat Maneuvers: the attacker's Check, the target's Roll a resist Roll; a
+  test. Proficiencies: the same for Opposed Skill Checks.
+- "Combat Save" is **defense** in Magic, Combat, their glossary and tests, and
+  the Spell rulings. `spell_review/pc_spells_review.md` keeps the old word: it
+  records what was found then.
+- `open_items.md`: the maneuver contradiction is settled and removed; the
+  held-back `modifier_abilities.yaml` wording is noted.

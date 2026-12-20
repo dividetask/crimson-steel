@@ -30,7 +30,7 @@ Tests for the public entry points of the Abilities domain. Unless a test specifi
 
 **A shared description ending closes every Variant's description.** `Hearsay` declares `description_end` too; each of its Variants resolves to the prefix, the Variant's own `description`, then the ending, a space between each, and carries no `description_end` field.
 
-**`damage_mod` is `quarter` or `half`.** Any other value, on the Ability or in a Variant Override, is a validation error at load time.
+**`damage_mod` is `none`, `quarter` or `half`.** Any other value, on the Ability or in a Variant Override, is a validation error at load time.
 
 **An Area's `linger` is `quarter` or `half`, on a circle or a square.** Any other value, or `linger` on a cone or a line, on the Ability's Area or a Variant Override's, is a validation error at load time. `Fire` at Tier 3 (Fireball) and `Sacred Flame` at Tier 3 (Sacred Pyre) resolve with `linger: quarter` on their Area; their Tier 4 Variants carry none.
 

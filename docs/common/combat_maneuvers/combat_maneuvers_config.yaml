@@ -13,5 +13,6 @@ Bull Rush Push Distance: 5
 Bull Rush Charge Distance: 10
 Bull Rush Charge Bonus: 1
 
-# Steal: Circumstance bonus when you knock the item away instead of taking it.
-Steal Knock Bonus: 2
+# Disarm: Circumstance bonus on the check. Knocking an item away is easier
+# than taking it (Steal).
+Disarm Bonus: 2

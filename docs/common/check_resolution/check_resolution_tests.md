@@ -21,39 +21,39 @@ Tests that depend on randomness state the *rolled* dice as input; an implementat
 
 **A solo Check has no propagation.** Given `supporting_roll_list = [Roll{ bonus_penalty_list: [('A', +2)] }]` and an empty `opposing_roll_list`: the supporting result is computed exactly as if the Roll had been passed to dice resolution directly. TN = 6, Starting Value = 0. No inversion applied (no opposing side to propagate from).
 
-**Initiating receives inversions from every Opposing Roll.** Given a Supporting Roll with `bonus_penalty_list = [('A', +1)]` and two Opposing Rolls with `[('B', +2)]` and `[('B', +1)]` respectively: the Initiating Roll's effective list is `[('A', +1), ('B', -2), ('B', -1)]`. Per-Type stacking on Type B keeps only the lowest negative (-2). TN Net Modifier = +1 − 2 = -1. TN = 8 − (−1) = 9.
+**The Primary Roll receives inversions from every Opposing Roll.** Given a Supporting Roll with `bonus_penalty_list = [('A', +1)]` and two Opposing Rolls with `[('B', +2)]` and `[('B', +1)]` respectively: the Primary Roll's effective list is `[('A', +1), ('B', -2), ('B', -1)]`. Per-Type stacking on Type B keeps only the lowest negative (-2). TN Net Modifier = +1 − 2 = -1. TN = 8 − (−1) = 9.
 
-**Defending receives inversions from every Supporting Roll.** Given two Supporting Rolls with `[('A', +3)]` and `[('A', +1)]`, plus a Defending Roll with `[('B', +2)]`: the Defending Roll's effective list is `[('B', +2), ('A', -3), ('A', -1)]`. Per-Type stacking on Type A keeps only the lowest negative (-3). TN Net Modifier = +2 − 3 = -1. TN = 8 − (−1) = 9.
+**The lead Opposing Roll receives inversions from every Supporting Roll.** Given two Supporting Rolls with `[('A', +3)]` and `[('A', +1)]`, plus a lead Opposing Roll with `[('B', +2)]`: its effective list is `[('B', +2), ('A', -3), ('A', -1)]`. Per-Type stacking on Type A keeps only the lowest negative (-3). TN Net Modifier = +2 − 3 = -1. TN = 8 − (−1) = 9.
 
-**Non-lead Supporting Rolls receive only the Defender's inversion.** Given two Supporting Rolls (lead has `[('A', +5)]`, second has `[]`) and a Defending Roll with `[('B', +1)]`: the second Supporting Roll's effective list is `[('B', -1)]` — it receives the Defender's inversion but not the lead's. TN Net Modifier = −1. TN = 8 − (−1) = 9.
+**Non-lead Supporting Rolls receive only the lead Opposer's inversion.** Given two Supporting Rolls (the Primary Roll has `[('A', +5)]`, the second has `[]`) and a lead Opposing Roll with `[('B', +1)]`: the second Supporting Roll's effective list is `[('B', -1)]` — it receives the lead Opposer's inversion but not the Primary Roll's. TN Net Modifier = −1. TN = 8 − (−1) = 9.
 
-**Non-lead Opposing Rolls receive only the Initiator's inversion.** Symmetric to the above: a non-Defending Opposing Roll's effective list contains only the inverted entries from the Initiating Roll.
+**Non-lead Opposing Rolls receive only the Primary Roll's inversion.** Symmetric to the above: an Opposing Roll that is not the lead holds only the inverted entries from the Primary Roll.
 
-**Inherent crosses sides keeping its name, and drives the Ascendancy.** Given a Supporting Roll `[('Inherent', +1)]` and an Opposing Roll `[('Inherent', +2)]`: the Supporting Roll's effective list is `[('Inherent', +1), ('Inherent', -2), ('Ascendancy', -2)]` — the opponent's Inherent is inverted (keeping its name) and the one-point deficit is amplified into an Ascendancy Penalty. TN Net Modifier = +1 − 2 − 2 = −4; TN = 8 − (−4) = 12, clamped to the Maximum TN 9, with the overflow as Starting Failures (Starting Value −3). The Opposing Roll's effective list is `[('Inherent', +2), ('Inherent', -1), ('Ascendancy', +2)]`; Net = +3; TN = 8 − 3 = 5 (no overflow). Every Bonus Type keeps its name when it crosses.
+**Inherent crosses sides keeping its name, and drives the Ascendancy.** Given a Supporting Roll `[('Inherent', +1)]` and an Opposing Roll `[('Inherent', +2)]`: the Supporting Roll's effective list is `[('Inherent', +1), ('Inherent', -2), ('Ascendancy', -2)]` — the opponent's Inherent is inverted (keeping its name) and the one-point deficit is amplified into an Ascendancy Penalty. TN Net Modifier = +1 − 2 − 2 = −3; TN = 8 − (−3) = 11, clamped to the Maximum TN 9, with the overflow as Starting Failures (Starting Value −2). The Opposing Roll's effective list is `[('Inherent', +2), ('Inherent', -1), ('Ascendancy', +2)]`; Net = +3; TN = 8 − 3 = 5 (no overflow). Every Bonus Type keeps its name when it crosses.
 
 ---
 
 ## Primary rollers
 
-**A helper keeps no Starting Value.** Given an Initiating Roll `[('A', +1)]` and a Defending Roll `[('B', +2), ('C', -6)]`, no `primary` flags: the Defending Roll's list after propagation is `[('B', +2), ('C', -6), ('A', -1)]`, Net −5, TN 13, clamped to 9. It is not primary, so its Starting Value is 0, not −4.
+**A helper keeps no Starting Value.** Given a Primary Roll `[('A', +1)]` and a lead Opposing Roll `[('B', +2), ('C', -6)]`, no `primary` flags: the lead Opposing Roll's list after propagation is `[('B', +2), ('C', -6), ('A', -1)]`, Net −5, TN 13, clamped to 9. It is not primary, so its Starting Value is 0, not −4.
 
-**The Initiating Roll keeps its own.** Given an Initiating Roll `[('A', +8)]` and no Opposing Roll: TN 0, clamped to 3, Starting Value +3.
+**The Primary Roll keeps its own.** Given a Primary Roll `[('A', +8)]` and no Opposing Roll: TN 0, clamped to 3, Starting Value +3.
 
-**A save is primary, the casting check is not.** Given a casting Roll `[('A', +6)]` with `primary: false` and a save `[('B', -6)]` with `primary: true`: the casting Roll's TN is clamped to 3 with Starting Value 0; the save's TN is clamped to 9 with its own overflow as Starting Failures.
+**A save is primary, the casting check is not.** Given a save `[('B', -6)]` as the Primary Roll and a casting Roll `[('A', +6)]` opposing it, no `primary` flags: the save's TN is clamped to 9 with its own overflow as Starting Failures; the casting Roll's TN is clamped to 3 with Starting Value 0.
 
-**A Spread Check: every save is primary, the caster is not.** Given `spread: true`, a casting Roll and two saves, none flagged: the casting Roll takes Starting Value 0 and each save keeps its own.
+**A Spread Check: every save is primary, the caster is not.** Given `spread: true`, two saves as the Supporting Rolls and a casting Roll opposing them, none flagged: each save keeps its own Starting Value and the casting Roll takes 0.
 
-**An Opposed Skill Check: both leads are primary.** Given an Initiating Roll and a Defending Roll with `primary: true`, each pushed past a TN limit: both keep their Starting Values; any further Roll on either side takes 0.
+**An Opposed Skill Check: both leads are primary.** Given a Primary Roll and a lead Opposing Roll flagged `primary: true`, each pushed past a TN limit: both keep their Starting Values; any further Roll on either side takes 0.
 
 ## Ascendancy
 
-All four examples name the participants: Adam is the Initiating Roll, Ben a second Supporting Roll, Dawn the Defending Roll, Carol a second Opposing Roll. Each carries only its own `('Inherent', +n)` entry before preparation; no Roll carries a Tier.
+All four examples name the participants: Adam is the Primary Roll, Ben a second Supporting Roll, Dawn the lead Opposing Roll, Carol a second Opposing Roll. Each carries only its own `('Inherent', +n)` entry before preparation; no Roll carries a Tier.
 
 **Balanced Inherents derive no Ascendancy.** Adam, Ben, Carol, and Dawn all carry `('Inherent', +2)`. After propagation every Roll holds its own `+2` and a crossed `-2` — balanced, so **no** `Ascendancy` entry appears on any Roll.
 
 **A one-point Inherent edge yields a ±2 Ascendancy pair.** Adam carries `('Inherent', +2)`, Dawn `('Inherent', +1)` (no Ben or Carol). Adam's effective list: `[('Inherent', +2), ('Inherent', -1), ('Ascendancy', +2)]` — his Bonus exceeds his crossed Penalty by 1, amplified ×2. Dawn's is the mirror image: `[('Inherent', +1), ('Inherent', -2), ('Ascendancy', -2)]`.
 
-**Each Roll measures against the strongest crossing.** Adam carries `('Inherent', +2)`; Dawn (defending) `('Inherent', +1)` and Carol (opposing) `('Inherent', +3)`. Adam receives both Opposers' Inherents (`-1`, `-3`); per-Type stacking counts only the `-3`, so his list ends `[('Inherent', +2), ('Inherent', -1), ('Inherent', -3), ('Ascendancy', -2)]`. Carol receives the Initiating Roll's `-2`: `[('Inherent', +3), ('Inherent', -2), ('Ascendancy', +2)]`. Dawn receives the same `-2`: `[('Inherent', +1), ('Inherent', -2), ('Ascendancy', -2)]`.
+**Each Roll measures against the strongest crossing.** Adam carries `('Inherent', +2)`; Dawn (the lead Opposer) `('Inherent', +1)` and Carol (opposing) `('Inherent', +3)`. Adam receives both Opposers' Inherents (`-1`, `-3`); per-Type stacking counts only the `-3`, so his list ends `[('Inherent', +2), ('Inherent', -1), ('Inherent', -3), ('Ascendancy', -2)]`. Carol receives the Primary Roll's `-2`: `[('Inherent', +3), ('Inherent', -2), ('Ascendancy', +2)]`. Dawn receives the same `-2`: `[('Inherent', +1), ('Inherent', -2), ('Ascendancy', -2)]`.
 
 **A wide gap scales.** A Roll holding `('Inherent', +1)` and a crossed `('Inherent', -4)` (Tier 1 fighting Tier 4) derives `('Ascendancy', -6)`; the mirror image derives `+6`.
 
@@ -69,7 +69,7 @@ All four examples name the participants: Adam is the Initiating Roll, Ben a seco
 
 **A solo Check produces a Degree of Success equal to its Roll's DoIS.** Given a single Supporting Roll with no modifiers and dice that produce DoIS = +3, no Opposing Rolls: `degree_of_success = +3`. Check Outcome = `success` (≥ Default Success Threshold of 2).
 
-**An opposed Check subtracts Opposing DoIS.** Given a Supporting Roll producing DoIS = +5 and a Defending Roll producing DoIS = +2: `degree_of_success = 5 − 2 = +3`. Check Outcome = `success`.
+**An opposed Check subtracts Opposing DoIS.** Given a Primary Roll producing DoIS = +5 and a lead Opposing Roll producing DoIS = +2: `degree_of_success = 5 − 2 = +3`. Check Outcome = `success`.
 
 **Multiple Supporting Rolls aggregate.** Given three Supporting Rolls producing DoIS = +2, +1, and -1, no Opposing: `degree_of_success = 2 + 1 + (−1) = +2`. Check Outcome = `success`.
 
@@ -80,6 +80,10 @@ All four examples name the participants: Adam is the Initiating Roll, Ben a seco
 **Check-level Fumble fires regardless of per-Roll `failure_modifier`.** Given a single Supporting Roll with `failure_modifier = 0` (so the Roll's own outcome is `failure`, never `fumble`) and a Starting Value of −3 (e.g. from Penalty overflow — dice cannot drive DoIS negative when `failure_modifier = 0`): the Check's `degree_of_success = -3` and Check Outcome = `fumble`. The Roll-level Fumble suppression rule does not propagate to the Check level.
 
 **An opposed Check that nets to zero is a failure.** Given Supporting DoIS = +3 and Opposing DoIS = +3: `degree_of_success = 0`. Check Outcome = `failure` (below Success Threshold, above Fumble Threshold).
+
+**A save answered by a cast needs the Success Threshold.** Given a save as the Primary Roll producing DoIS = +4 and a casting Roll opposing it producing +3: `degree_of_success = +1`, Check Outcome = `failure` — the creature failed its save and the Spell takes hold. The same save at +5: `degree_of_success = +2`, `success` — it saved.
+
+**Losing to a cast is not a fumble.** Given a save producing DoIS = 0 against a casting Roll producing +4: `degree_of_success = -4`, Check Outcome = `failure`, and the save did not fumble. A save whose own DoIS is −2 fumbled, whatever the casting Roll produced.
 
 **Per-Roll results are returned alongside the aggregate.** A caller resolving a Check with two Supporting and one Opposing Roll receives `supporting_results` (length 2), `opposing_results` (length 1), `degree_of_success`, and `outcome`. Each per-Roll result includes `final_dice`, `reroll_changes`, `nudge_changes`, etc., for callers that render intermediate state.
 
@@ -97,11 +101,13 @@ All four examples name the participants: Adam is the Initiating Roll, Ben a seco
 
 ## Spread Check (area effects)
 
-**Each caught creature measures its Inherent against the caster.** A caster carrying `['Inherent', 3]` opposed by creatures carrying `['Inherent', 1]` and `['Inherent', 3]`: the caster receives both (`-1`, `-3`); the strongest matches its own `+3`, so the caster derives no Ascendancy. The `+1` Opposer ends `[['Inherent', 1], ['Inherent', -3], ['Ascendancy', -4]]`; the `+3` Opposer ends balanced, with no Ascendancy.
+In each, the caught creatures' saves are the Supporting Rolls and the caster's Roll is the lead Opposing Roll.
 
-**Spread preparation is bidirectional.** A `spread` Check with a caster carrying `['Inherent', 2]` and an Opposer carrying `['Competency', 3], ['Inherent', 1]`: propagation produces caster `[['Inherent', 2], ['Competency', -3], ['Inherent', -1]]` and Opposer `[['Competency', 3], ['Inherent', 1], ['Inherent', -2]]`. TN computation then derives each Roll's Ascendancy from its Inherent imbalance — caster `['Ascendancy', 2]` (the one-point surplus amplified), Opposer `['Ascendancy', -2]` — which `previewParameters` surfaces on each `bonusPenaltyList`.
+**Each caught creature measures its Inherent against the caster.** A caster carrying `['Inherent', 3]` against saves carrying `['Inherent', 1]` and `['Inherent', 3]`: the caster receives both (`-1`, `-3`); the strongest matches its own `+3`, so the caster derives no Ascendancy. The `+1` save ends `[['Inherent', 1], ['Inherent', -3], ['Ascendancy', -4]]`; the `+3` save ends balanced, with no Ascendancy.
 
-**Resolution nets the caster against each Opposer independently.** A `spread` Check where the caster's Supporting DoIS totals +2, Opposer 1 rolls +1, and Opposer 2 rolls −1 yields `degree_of_success` of `1` and `3` respectively (`2 − 1`, `2 − (−1)`) — one Outcome per Opposer, and no single Check-level Degree of Success.
+**Spread preparation is bidirectional.** A `spread` Check with a save carrying `['Competency', 3], ['Inherent', 1]` and a caster carrying `['Inherent', 2]`: propagation produces save `[['Competency', 3], ['Inherent', 1], ['Inherent', -2]]` and caster `[['Inherent', 2], ['Competency', -3], ['Inherent', -1]]`. TN computation then derives each Roll's Ascendancy from its Inherent imbalance — save `['Ascendancy', -2]`, caster `['Ascendancy', 2]` (the one-point surplus amplified) — which `previewParameters` surfaces on each `bonusPenaltyList`.
+
+**Resolution nets each save against the caster independently.** A `spread` Check where the caster's Opposing DoIS totals +2, save 1 rolls +1 and save 2 rolls +4 yields `degree_of_success` of `-1` and `2` respectively (`1 − 2`, `4 − 2`): the first creature failed its save and the second saved — one Outcome per save, and no single Check-level Degree of Success.
 
 ---
 
@@ -113,4 +119,4 @@ All four examples name the participants: Adam is the Initiating Roll, Ben a seco
 
 **Same Roll in both lists.** The design does not specify behavior for this case. Validation is unassigned.
 
-**A Roll with `value_adjustment` set on the Supporting side.** The Nudge applies to that Roll only. The Defender's dice are not nudged. Same for rerolls.
+**A Roll with `value_adjustment` set on the Supporting side.** The Nudge applies to that Roll only. The lead Opposing Roll's dice are not nudged. Same for rerolls.

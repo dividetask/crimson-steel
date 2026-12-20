@@ -1,0 +1,368 @@
+# Skill Uses catalog. What each Skill is rolled for, split into its Uses.
+# Rules: proficiencies_design.md → Skill Uses.
+#
+# Keys under `Skill Uses` are Skill catalog keys (skills.yaml); a key ending
+# with `_` holds for every Skill of that Set Skill.
+#
+#   uses:       the Skill's Uses. Each has a `description` and the common
+#               `checks` it covers. Every Check with the Skill falls under
+#               exactly one of them.
+#   open:       the Skill's Uses are not a fixed list: what one Use is, with
+#               `examples`. A Skill may have both `uses` and `open`.
+#   magical:    true for a Magical Skill: it has the Magical Uses as well.
+#   narrowed_by: what narrows the Skill instead of a Use, where a Feat other
+#               than Skill Specialization does it.
+
+# Held by every Skill with `magical: true`, besides its own Uses.
+Magical Uses:
+  spellcasting:
+    description: Casting a Spell with the Skill. Narrowed by spell school (School Specialization), never as a whole.
+    checks: [Casting a Spell, Overcoming a Spell's resistance, Hiding a Spell's aura]
+  concentration:
+    description: Holding a Spell together under strain.
+    checks: [A Concentration Check when hurt while channeling, A Concentration Check for a Spell reshaped as it is cast]
+  rituals:
+    description: Performing a Ritual with the Skill, alone or leading others.
+    checks: [Performing a Ritual, Leading a Ritual others join, Cutting a Ritual short safely]
+  reading_magic:
+    description: Recognizing magic the Skill could cast.
+    checks: [Naming a Spell as it is cast, Reading a scroll or spellbook, Telling what a Spell in place does]
+
+Skill Uses:
+  # Strength
+  athletics:
+    uses:
+      climbing:
+        description: Going up, down or across a surface you must hold on to.
+        checks: [Scaling a wall or cliff, Climbing a rope, Catching yourself when you slip, Hauling someone up]
+      jumping:
+        description: Clearing a gap or a height.
+        checks: [A long jump, A high jump, Leaping onto a mount or a ledge, Jumping down safely]
+      swimming:
+        description: Moving and staying afloat in water.
+        checks: [Swimming in rough water, Diving, Staying afloat in armor, Pulling someone to shore]
+      # Each Combat Maneuver is a Use of its own, for attacker and target alike.
+      # Raw force with no technique to it (forcing a door, lifting a gate) is a
+      # Strength Attribute Check, not a Use of Athletics.
+      grappling:
+        description: Seizing a creature and keeping hold of it, or getting loose.
+        checks: [A grapple, Pinning a held creature, Resisting either, Breaking Free when Held, Frozen or Pinned]
+      bull_rush:
+        description: Driving a creature back.
+        checks: [A Bull Rush, Resisting one]
+      disarm:
+        description: Knocking what a creature holds out of its hand, or keeping your own grip.
+        checks: [A Disarm, Resisting a Disarm, Resisting a Steal]
+      trip:
+        description: Putting a creature on the ground.
+        checks: [A Trip, Resisting one]
+
+  # Dexterity
+  acrobatics:
+    uses:
+      balancing:
+        description: Keeping your feet on a narrow, slick or moving surface.
+        checks: [Crossing a beam or a rope, Walking on ice, Standing on a pitching deck]
+      tumbling:
+        description: Moving through danger by rolling, diving and twisting.
+        checks: [Passing a foe without provoking, Moving through a foe's space, Rolling to your feet]
+      escaping:
+        description: Getting out of what holds you.
+        checks: [Slipping ropes or manacles, Wriggling out of a net or a web, Squeezing through a tight space]
+      falling:
+        description: Landing well.
+        checks: [Softening a fall, Landing on your feet, Catching a ledge on the way down]
+      flying:
+        description: Maneuvering in the air.
+        checks: [A sharp turn or a hover, Flying in high wind, Staying aloft when hit]
+
+  larceny:
+    uses:
+      locks:
+        description: Opening a lock without its key.
+        checks: [Picking a lock, Opening manacles, Relocking so it does not show]
+      traps:
+        description: Dealing with a trap once it is found.
+        checks: [Disarming a trap, Bypassing it without disarming, Resetting or setting a trap]
+      sabotage:
+        description: Rigging something to fail.
+        checks: [Weakening a wagon wheel or a saddle strap, Jamming a mechanism, Setting it to fail later]
+      sleight_of_hand:
+        description: Hand-work nobody notices.
+        checks: [Picking a pocket, Planting an object on someone, Palming or hiding a small object, Drawing a hidden weapon unseen]
+      # A Combat Maneuver. The target resists with Athletics (disarm).
+      steal:
+        description: Taking what a creature holds out of its hand, in a fight.
+        checks: [A Steal]
+
+  martial:
+    narrowed_by: A weapon group (Weapon Specialization).
+    checks: [A weapon attack, A Parry, A Block]
+
+  stealth:
+    uses:
+      hiding:
+        description: Staying unseen where you are.
+        checks: [Hiding behind cover or in shadow, Staying hidden after an attack, Lying in ambush, Hiding your aura]
+      moving_silently:
+        description: Moving without being heard or seen.
+        checks: [Sneaking past a guard, Creeping up on someone, Moving quietly in armor]
+      shadowing:
+        description: Following someone without being noticed.
+        checks: [Tailing a person through streets, Blending into a crowd, Keeping watch on a place unnoticed]
+      concealing:
+        description: Hiding something other than yourself.
+        checks: [Hiding an object in a room, Camouflaging a camp, Hiding a body or a cache]
+
+  # Intelligence
+  appraisal:
+    uses:
+      valuing:
+        description: Telling what a thing is worth and how well it is made.
+        checks: [Pricing an item, Picking the most valuable thing in a hoard, Judging workmanship]
+      trade:
+        description: Knowing where and how a thing sells.
+        checks: [Judging how easily an item resells, Finding a buyer, Knowing what a market pays]
+      sensing_magic:
+        description: Sensing the magic bound into an object.
+        checks: [Telling whether an item is magical, Judging how strong its magic is, Telling what the magic does]
+      fakes:
+        description: Telling the real from the false.
+        checks: [Spotting counterfeit coin, Spotting a forged document or seal, Spotting a false gem or a copy]
+
+  arcana:
+    magical: true
+  restricted_magic:
+    magical: true
+
+  craft_:
+    open: One kind of item the craft makes.
+    examples: [Longswords, Arrows, Wagons, Acid flasks]
+    checks: [Making the item, Repairing it, Judging who made one and how]
+
+  game_:
+    open: One game of the kind.
+    examples: [Poker, Chess, Draughts, Tafl, Knucklebones, Riddles]
+    checks: [Playing to win, Reading the odds, Spotting a cheat]
+
+  investigation:
+    uses:
+      searching:
+        description: Going over a place by hand for what is built to stay hidden. Noticing it at a glance is Perception.
+        checks: [Searching a wall or a chest for a hidden compartment, Working out how a secret door opens, Working out what a mechanism or a trap does]
+      clues:
+        description: Finding what was left behind.
+        checks: [Searching a room or a body, Finding what is missing or out of place, Gathering evidence]
+      deduction:
+        description: Reasoning from what you have found.
+        checks: [Reconstructing what happened, Solving a puzzle or a cipher, Telling which clue matters]
+      research:
+        description: Finding an answer in records.
+        checks: [Searching a library or an archive, Following a paper trail, Comparing accounts]
+      interrogation:
+        description: Questioning someone to get at the facts.
+        checks: [Asking the question that matters, Catching a contradiction, Piecing a story from several witnesses]
+
+  lore_:
+    open: One subject within the field.
+    examples: ["Lore (History): the Dwarven wars", "Lore (Religion): one deity", "Lore (Nature): one kind of beast"]
+    checks: [Recalling a fact, Identifying a creature and what it can do, Knowing who or where to ask]
+
+  # Wisdom
+  druidic:
+    magical: true
+
+  healing:
+    uses:
+      first_aid:
+        description: Keeping someone alive now.
+        checks: [Stabilizing the dying, Stopping bleeding, Reviving the unconscious]
+      wounds:
+        description: Treating an injury so it heals.
+        checks: [Cleaning and binding a wound, Setting a bone, Surgery]
+      poisons:
+        description: Treating poison.
+        checks: [Treating a poisoned creature, Naming the poison, Preparing an antidote]
+      diseases:
+        description: Treating disease.
+        checks: [Treating a diseased creature, Naming the disease, Stopping it spreading]
+      long_term_care:
+        description: Nursing over days.
+        checks: [Speeding natural healing, Tending several patients, Recovering lost Attribute points]
+      diagnosis:
+        description: Telling what is wrong.
+        checks: [Judging how badly someone is hurt, Finding a cause of death, Telling an ailment from a curse]
+      healing_magic:
+        description: Healing through rituals and potions.
+        checks: [Performing a healing ritual, Guiding a healing potion's effect]
+
+  invocation:
+    magical: true
+    uses:
+      prayer:
+        description: Calling on your god outside a Spell.
+        checks: [Channel Divinity, Praying for divine intervention, Asking for a sign]
+
+  perception:
+    uses:
+      sight:
+        description: Noticing by eye.
+        checks: [Spotting a hidden creature, Noticing a trap or a secret door, Noticing a detail at a distance, Seeing through a disguise]
+      hearing:
+        description: Noticing by ear.
+        checks: [Hearing someone approach, Listening at a door, Locating a creature you cannot see]
+      smell_and_taste:
+        description: Noticing by nose and tongue.
+        checks: [Smelling smoke, gas or a creature, Tasting poison in food or drink]
+      touch:
+        description: Noticing by feel.
+        checks: [Feeling a hand in your pocket, Feeling tremors or a draft, Finding your way in the dark]
+      auras:
+        description: Noticing magic or life by a sense that reaches it. Needs an ability that gives one.
+        checks: [Noticing a hidden Spell's aura, Sensing the magic of a trap or an illusion, Seeing an injury or an affliction]
+
+  profession_:
+    uses:
+      plying:
+        description: Doing the trade's own work.
+        checks: [A day's work done well, A difficult job, Working fast or with poor tools]
+      earning:
+        description: Making the trade pay.
+        checks: [Earning a living, Running a shop or a crew, Winning a contract]
+      trade_knowledge:
+        description: Knowing the trade's tools, goods, people and customs.
+        checks: [Answering a question about the trade, Judging another's work, Knowing who is who in the trade]
+
+  sense_motive:
+    uses:
+      lies:
+        description: Telling when you are being deceived.
+        checks: [Spotting a lie, Catching a hidden message, Seeing through an act]
+      mood:
+        description: Reading what someone feels and wants.
+        checks: [Reading a mood, Getting a hunch about a situation, Telling what someone is after]
+      influence:
+        description: Telling when someone is not acting of their own will.
+        checks: [Spotting a charm or a compulsion, Spotting possession, Noticing someone acting under threat]
+      anticipating:
+        description: Seeing an action coming.
+        checks: [Seeing through a feint, Sensing an attack before it starts, Telling who will move first]
+      sizing_up:
+        description: Judging what someone is.
+        checks: [Judging how dangerous someone is, Judging whether someone can be trusted, Telling who leads a group]
+
+  survival:
+    uses:
+      tracking:
+        description: Following and reading a trail, or leaving none.
+        checks: [Following tracks, Telling what made them and when, Covering your own tracks]
+      foraging:
+        description: Living off the land.
+        checks: [Finding food and water, Hunting and trapping game, Telling safe plants from harmful ones, Gathering what a simple poison needs]
+      navigation:
+        description: Finding and keeping the way.
+        checks: [Keeping a heading, Not getting lost, Finding a safe path past natural hazards, Guiding others]
+      shelter:
+        description: Staying alive against the weather.
+        checks: [Making shelter or camp, Starting a fire, Predicting the weather, Enduring heat or cold]
+
+  # Charisma
+  deception:
+    uses:
+      lying:
+        description: Getting a falsehood believed.
+        checks: [Telling a lie, Bluffing through a challenge, Keeping a story straight]
+      feinting:
+        description: Misleading a foe in a fight.
+        checks: [A feint, Hiding where the next blow is going]
+      hidden_messages:
+        description: Saying one thing to the room and another to one listener.
+        checks: [Passing a message in plain talk, Signalling an ally, Writing with a second meaning]
+      distraction:
+        description: Drawing eyes away, or showing what is not so.
+        checks: [Creating a diversion, Feigning weakness or strength, Playing dead]
+
+  disguise:
+    uses:
+      impersonation:
+        description: Passing as one particular person.
+        checks: [Looking like a person, Copying voice and manner, Fooling someone who knows them]
+      anonymity:
+        description: Not being recognized as yourself.
+        checks: [Hiding your face and build, Changing how you move and speak, Disguising someone else]
+      another_kind:
+        description: Passing as another race, sex or age.
+        checks: [Posing as another race, Posing as older or younger, Posing as another sex]
+      another_station:
+        description: Passing as another rank or trade.
+        checks: [Posing as a guard or a servant, Posing as a noble or a priest, Wearing a uniform convincingly]
+
+  intimidate:
+    uses:
+      demoralizing:
+        description: Shaking a foe in a fight.
+        checks: [Demoralizing a foe, Breaking a foe's nerve as it falters]
+      coercion:
+        description: Making someone do or tell what they would not.
+        checks: [Forcing an answer, Forcing a service, Threatening through a message]
+      facing_down:
+        description: Making someone back off before it comes to blows.
+        checks: [Staring down a challenger, Turning thugs away, Scaring off a beast]
+      crowds:
+        description: Cowing many at once.
+        checks: [Silencing a room, Dispersing a mob, Holding a crowd back]
+
+  perform_:
+    magical: true
+    open: One instrument, story, song or act, or Magical Performance.
+    examples: [The lute, One ballad, One dance, One role, Magical Performance]
+    checks: [Performing for an audience, Performing under pressure, A Magical Performance]
+
+  persuasion:
+    uses:
+      haggling:
+        description: Agreeing a price.
+        checks: [Buying low or selling high, Offering a bribe, Settling a wage or a fee]
+      negotiation:
+        description: Reaching terms between sides.
+        checks: [Making a deal, Mediating a dispute, Arguing a case]
+      winning_favor:
+        description: Making someone think better of you.
+        checks: [A first impression, Asking a favor, Observing etiquette, Soothing an offense]
+      rallying:
+        description: Moving people to act.
+        checks: [Rallying allies, Swaying a crowd, Recruiting to a cause]
+      gathering_information:
+        description: Learning what people know by talking to them.
+        checks: [Asking around for rumors, Finding a person or a contact, Learning the mood of a place]
+
+  handle_animal:
+    uses:
+      riding:
+        description: Controlling a mount you are on.
+        checks: [Staying in the saddle, Guiding a mount in a fight, A jump or a gallop, A fast mount or dismount]
+      commanding:
+        description: Getting a trained animal to act.
+        checks: [Calling for a trick it knows, Pushing it past what it was taught, Driving a team or a herd]
+      training:
+        description: Teaching and rearing animals.
+        checks: [Teaching a trick, Breaking a mount, Rearing a wild animal]
+      calming:
+        description: Dealing with an animal that is not yours.
+        checks: [Calming a wild or frightened animal, Reading an animal's mood, Approaching without provoking]
+
+  evocation:
+    magical: true
+    uses:
+      wands:
+        description: Activating a wand, staff or rod.
+        checks: [Activating a wand, Using one made for another kind of caster]
+      scrolls:
+        description: Casting from a scroll.
+        checks: [Reading a scroll's Spell, Casting a Spell you could not otherwise cast]
+      potions:
+        description: Getting more from a potion.
+        checks: [Lengthening a potion's effect, Guiding its effect in place of its own Skill]
+      other_items:
+        description: Activating any other magic item.
+        checks: [Activating an item blindly, Meeting an item's requirement you lack]

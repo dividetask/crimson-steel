@@ -107,3 +107,27 @@ the last commit (`1c0f62dd`, v0.107 a) is merged there. It was (through
 `5c3c68e7`). On the author's yes, merged the two newer TEMP-PRODUCTION commits
 (`9e58fc03` config values, `348f8a06`) into temp-main as v0.101 d, temp-main's
 own numbering. This log keeps its name; later entries are on temp-main.
+
+## 7. Branch renamed to claude/temp-main (2026-12-20)
+
+Asked: the branch is now `claude/temp-main`; use that name. Switched to it
+(it holds the earlier merge `1d65cb0f`). No commit.
+
+## 8. Merge claude/practical-clarke-cb6hte; Karthak's weapon (2026-12-20)
+
+Asked: pull and merge `claude/practical-clarke-cb6hte`, and give Karthak the
+axe Stumpy uses.
+
+**Done (v0.105 a):** merged it. The branch had imported claude/temp-main's
+docs unchanged (`3611d297`) before editing them, so git saw 67 add/add
+conflicts. Each file was merged against that import as its base, which left
+two real conflicts (scenes.md, android_app.md), both resolved keeping both
+sides. Explainer docs stay deleted (temp-main retired them). The four
+`creatures_data_general_*_tier.example.yaml` files become the single
+`creatures_data_general.example.yaml`; the creature load is unchanged (157
+creatures; `data/creatures_data_general_red_tier.yaml` still wins). Our build
+log kept. Docs only; all specs pass.
+
+**Left open:** Karthak's weapon. Karthak is only a deity (Stumpy's) in the
+data, with no weapon; asked the author which creature or item is meant.
+Stumpy's axe is the Last Laugh Axe (Battleaxe, Tier 1, Emotional).

@@ -19,30 +19,30 @@ The domains that will have file sets per [common/file_conventions.md](common/fil
 
 ## Domain Order
 
-This is the planned order domains will be written
+This is the planned order in which the domains will be written.
 
-Roll Resolution - Complete
-Check Resolution - First Pass Complete
-Timekeeping - Complete
-Chronicle - First Pass Complete
-Conditions - First Pass Complete
-Abilities - Planned
-Creature - In Progress
-Proficiencies - In Progress
-Equipment - Planned
-Encounter - Planned
-Feats - In Progress
-Atlas - Planned
+- Roll Resolution - Complete
+- Check Resolution - First Pass Complete
+- Timekeeping - Complete
+- Chronicle - First Pass Complete
+- Conditions - First Pass Complete
+- Abilities - Planned
+- Creatures - In Progress
+- Proficiencies - In Progress
+- Equipment - Planned
+- Encounter - Planned
+- Feats - In Progress
+- Atlas - Planned
 
 Second Pass
 
-Encounter - Planned
-Chronicle - Planned
-Conditions - Planned
-Abilities - Planned
-Creature - Planned
-Proficiencies - Planned
-Equipment - Planned
+- Encounter - Planned
+- Chronicle - Planned
+- Conditions - Planned
+- Abilities - Planned
+- Creatures - Planned
+- Proficiencies - Planned
+- Equipment - Planned
 
 
 ## Cross-domain dependencies

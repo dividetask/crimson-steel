@@ -75,7 +75,7 @@ The scores you bought are your **Base Attributes**. The rules use the **Effectiv
 3. Add the **Inherent bonus** for your Tier, which every Attribute receives.
 4. Add your **chosen bonuses** in that Attribute: {{Per-Tier Inherent Chosen Bonus Amount}} for each Tier at which you picked it, and a smaller amount for a second pick at the same Tier (both bonuses are explained under *Tier*).
 5. Add what any Feat that raises Attributes of your choice gives to that one (the **Feats** chapter).
-6. A total below 1 becomes 1.
+6. A total below {{Minimum Attribute Score}} becomes {{Minimum Attribute Score}}.
 
 A base Strength of 14, a Race that adds 2, and Strength picked once as a chosen bonus make an Effective Strength of 14 + 2 + the Tier's Inherent bonus + {{Per-Tier Inherent Chosen Bonus Amount}}.
 
@@ -345,7 +345,7 @@ The value under a key in `advancement.classes`.
 |---|---|---|---|
 | `level` | integer | required | Class Level (≥ 0). |
 | `skills` | list of string | `[]` | Skill keys the Creature has chosen to train in this Class. Set Instances are valid (e.g. `perform_dance`); bare Set Skill keys (ending in `_`) are not. A Merged Skill's key (Proficiencies) is read as the Skill it was merged into, listed once; the same holds for a `class_table` entry's `skills` and for `skill_table`. |
-| `choices` | dict | `{}` | Per-Class catalog choices. Free-form keys; the consuming Class entry interprets each one. Common keys include `versatile_performance: [<Perform suffix or key>, ...]` (the Perform Skill a Bard chose for Versatile Performance: `[sing]`), `spellcasting: [<spell_name>, ...]` (the spells chosen for the Class's Spellcasting-type ability — Bardic Spellcasting, Arcane Spellcasting, Druidic Spellcasting, or the Cleric's `domain` resolution), `deity: <name>` and `domains: [<name>, ...]` (Cleric — up to three domains; the legacy single `domain: <name>` is still accepted), Bard's Versatile Performance subject, etc. Creatures stores and round-trips the dict opaquely; spells listed under `choices.spellcasting` are surfaced as Granted Abilities by *Get Granted Abilities*. |
+| `choices` | dict | `{}` | Per-Class catalog choices. Free-form keys; the consuming Class entry interprets each one. Common keys include `versatile_performance: [<Perform suffix or key>, ...]` (the Perform Skill a Bard chose for Versatile Performance: `[sing]`), `spellcasting: [<spell_name>, ...]` (the spells chosen for the Class's Spellcasting-type ability — Bardic Spellcasting, Arcane Spellcasting, Druidic Spellcasting, or the Cleric's `domain` resolution), `deity: <name>` and `domains: [<name>, ...]` (Cleric — as many domains as the Class's `spell_selection.domains`; the legacy single `domain: <name>` is still accepted), Bard's Versatile Performance subject, etc. Creatures stores and round-trips the dict opaquely; spells listed under `choices.spellcasting` are surfaced as Granted Abilities by *Get Granted Abilities*. |
 
 A bare integer in place of a Class Entry is shorthand: `fighter: 1` is equivalent to `fighter: { level: 1 }`.
 
@@ -361,7 +361,7 @@ The schema for entries in `creatures_race.yaml`. Looked up by the `race` key. Ra
 | `attribute_adjustments` | map of attribute key → integer | `{}` | Adjustments to attributes contributed by this Race entry. `all: N` is shorthand for `+N` to every attribute and is mutually exclusive with per-attribute entries on the same entry. Adjustments accumulate down the chain (root + intermediate + leaf). |
 | `attribute_substitution` | map of attribute key → attribute key | `{}` (first-in-chain wins) | An attribute the Race has no score in, mapped to the attribute used everywhere in its place. Undead: `{ con: cha }`. See *Attribute substitution*. |
 | `abilities` | list of Race Ability Entry | `[]` | Race Granted Abilities. Concatenates down the chain with child-wins dedup on ability name. |
-| `weapon_proficiencies` | list of string | `[]` | Weapons the Race is proficient with, as in a Class's list: a `proficiency` or one weapon's name. Concatenates down the chain. Elf: `[Longbow, Rapier]` (author, 2026-12-18). |
+| `weapon_proficiencies` | list of string | `[]` | Weapons the Race is proficient with, as in a Class's list: a `proficiency` or one weapon's name. Concatenates down the chain. Elf: `[Longbow, Rapier]`. |
 
 #### Race Ability Entry
 
@@ -398,7 +398,7 @@ The schema for entries in `creatures_advancement.yaml`'s `Classes:` map. Looked 
 | `unaligned_proficiencies` | list of string | none | Inverse form. Skills that advance at the `unaligned` rate; every Skill *not* listed advances at the `aligned` rate. Use when most Skills are aligned (e.g. Bard). Mutually exclusive with `aligned_proficiencies` at the top level of a non-Archetype Class. |
 | `opposed_proficiencies` | list of string | `[]` | Skills that advance at the `opposed` rate. Combines with either `aligned_proficiencies` or `unaligned_proficiencies`; takes precedence over the default for the Skills listed here. |
 | `ability_progression` | map of integer (Class Level) → list of string | `{}` | Class Ability Progression. |
-| `granted_spells` | list of Catalog Ability name | `[]` | Spells every Creature of this Class learns regardless of their `choices`. Domain-specific or otherwise choice-dependent spells live elsewhere (e.g. the Cleric Class resolves additional spells from `deities.yaml` via the Creature's `choices.deity` and `choices.domain`). |
+| `granted_spells` | list of Catalog Ability name | `[]` | Spells every Creature of this Class learns regardless of their `choices`. Choice-dependent spells live elsewhere: a Cleric's chosen domains grant no Spell, they add the series whose `domains` name them (`../abilities/spells.yaml`) to those the Cleric may pick (*Level Up*). |
 | `casting_skill` | Skill key | none | The Skill the Class casts its own Spells with, whatever Skills a Spell lists. A bare Set Skill key (`perform_`) stands for any Skill of the set its caster has trained. Absent on a Class that casts nothing. See *Casting Skill*. |
 
 A non-Archetype Class that declares neither `aligned_proficiencies` nor `unaligned_proficiencies` has no inclusion / exclusion declaration: every trained Skill advances at the `unaligned` rate unless it appears in `opposed_proficiencies`. Declaring both `aligned_proficiencies` and `unaligned_proficiencies` on a non-Archetype Class is a configuration error.
@@ -448,11 +448,11 @@ The schema for entries in `random_encounter_tables.yaml`. Looked up by table key
 
 ### Random Encounter Row
 
-Shares Equipment's Loot Roll Row shape — the same Guaranteed / Independent Chance / Weighted Choice / Gated Weighted Choice variants, the same `when` filter, the same `as` publishing of a Roll Variable. The only difference is the row payload: an Random Encounter Row produces a list of Spawn Refs instead of Item Stacks. A Roll Variable published by an Random Encounter Row may be referenced in later rows' `when` filters identically to Equipment's behavior.
+Shares Equipment's Loot Roll Row shape — the same Guaranteed / Independent Chance / Weighted Choice / Gated Weighted Choice variants, the same `when` filter, the same `as` publishing of a Roll Variable. The only difference is the row payload: a Random Encounter Row produces a list of Spawn Refs instead of Item Stacks. A Roll Variable published by a Random Encounter Row may be referenced in later rows' `when` filters identically to Equipment's behavior.
 
 ### Spawn Ref
 
-One instruction inside an Random Encounter Row payload. Each Spawn Ref expands into one or more new Creature records via *Spawn Creature From Template*.
+One instruction inside a Random Encounter Row payload. Each Spawn Ref expands into one or more new Creature records via *Spawn Creature From Template*.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
@@ -538,8 +538,7 @@ Behavior: Concatenate:
 - For each Class Entry the Creature holds: when the Class is an Archetype, the merged `ability_progression` is the parent's progression with the Archetype's appended at each Class Level. For non-Archetype Classes, the Class's own progression. Take entries whose Class Level ≤ the Creature's Class Level in that entry.
 - For each Class Entry, the resolved Class's `granted_spells` (the parent's, when the Class is an Archetype that does not override; the Archetype's, when it declares its own).
 - For each Class Entry, every entry in `choices.spellcasting` (the spells the player picked for the Class's Spellcasting-type ability). Only counted when the Class's progression actually granted a Spellcasting-type ability at or before the Creature's Class Level. A name the spell Catalog no longer has (no spell, and no per-Tier variant of one) is ignored, never converted into another spell; the same holds for a second spell list (a Mystic Theurge's arcane spells). A Cleric's picked spell series is expanded as usual.
-- For each Class Entry, choice-driven abilities looked up through external catalogs. A Cleric's `choices.deity` + `choices.domains` resolves, via `deities.yaml`: each chosen domain's bonus spells; the Channel Divinity Talent of each chosen domain that is one of the deity's own domains; and, at Cleric Level ≥ 4, the deity's own Channel Divinity Talent. (The legacy single `choices.domain` is treated as a one-element domain list.)
-
+- For each Class Entry, choice-driven abilities looked up through external catalogs. A Cleric's `choices.deity` + `choices.domains` resolves, via `deities.yaml`: the Channel Divinity Talent of each chosen domain that is one of the deity's own domains; and, at Cleric Level ≥ `Deity Channel Divinity Level` ({{Deity Channel Divinity Level}}), the deity's own Channel Divinity Talent. (The legacy single `choices.domain` is treated as a one-element domain list.)
 - What the Creature's active Feats grant: a Feat's `grants`, and its Feat Choice where the Feat has `grants_choice` (a Spell as a spell-like ability). An inactive Feat grants nothing.
 
 Deduplicate while preserving first-encounter order. Filter by `source` when supplied.
@@ -595,7 +594,7 @@ Per-Bonus-Type stacking is the consumer's concern (Combat folds these into Rolls
 
 Input: Creature ID (or Accessor).
 
-Behavior: Evaluate `HP Formula[tier]` from `creatures_config.yaml` against the Creature's Effective Constitution. Add `hp_bonus` Aggregated Modifier amounts (per-Bonus-Type stacking applied here — see Operations).
+Behavior: Evaluate `HP Formula[tier]` from `creatures_advancement.yaml` against the Creature's Effective Constitution. Add `hp_bonus` Aggregated Modifier amounts (per-Bonus-Type stacking applied here — see Operations).
 
 Returns: integer ≥ 0.
 
@@ -685,7 +684,7 @@ The spawn deep-copies the template's `equipment_table` (when present). Creatures
 
 ### Roll Spell Loadout
 
-A template's `spell_loadout` names a **Spell Loadout** (`spell_loadouts.yaml`). *Spawn Creature From Template* rolls it last, with the same `rng`, once the spawn's race, Class, skills and Tier picks are settled; the spawn's `spell_loadout` is then cleared. The loadout fills the first Class Entry whose `spell_selection.mode` is `arcane_study`, `points` or `domain`. A spawn with no such Class Entry keeps its choices as they are.
+A template's `spell_loadout` names a **Spell Loadout** (`spell_loadouts.yaml`). *Spawn Creature From Template* rolls it last, with the same `rng`, once the spawn's race, Class, skills and Tier picks are settled; the spawn's `spell_loadout` is then cleared. The loadout fills the first Class Entry whose `spell_selection.mode` is `prepared`, `spontaneous` or `divine`. A spawn with no such Class Entry keeps its choices as they are.
 
 | Field | Type | Meaning |
 |-------|------|---------|
@@ -758,7 +757,7 @@ Reads the Creature Record. For each attribute `a`:
 2. `racial = racial_adjustment_for(race)[a]` — see *Racial Adjustment Resolution*.
 3. `per_tier = Tier Minimum Inherent Bonus[tier]` — read directly from `creatures_config.yaml`'s per-Tier list.
 4. `chosen` = the sum, over Tiers `2..tier`, of what that Tier's picks of attribute key `a` add: `Per-Tier Inherent Chosen Bonus Amount` for the first pick of `a` at the Tier, and `floor(Per-Tier Inherent Chosen Bonus Amount / Repeated Chosen Bonus Divisor)` for each further pick of `a` at the same Tier. A Tier's picks are its slice of `tier_attribute_advancement`: the slice is built by walking the Tiers in order, taking `Tier Inherent Chosen Bonus Count[t]` entries from the head of the list for each Tier `t`. Tier 1 grants only the Per-Tier Inherent Bonus, not the Chosen Bonus — the Chosen Bonus begins at Tier 2.
-5. `effective = max(1, base + racial + per_tier + chosen)` — every Effective Attribute floors at 1, so racial penalties (notably beasts' -8 Int) never drive a score below 1.
+5. `effective = max(Minimum Attribute Score, base + racial + per_tier + chosen)` — every Effective Attribute floors at `Minimum Attribute Score` ({{Minimum Attribute Score}}), so racial penalties (notably beasts' -8 Int) never drive a score below it.
 5a. Ability Damage: `effective = max(0, effective − damage)`, `damage` being Conditions' Ability Damage to `a`, all Severities summed. Every reader — Checks, Saves, Hit Points, Mana Max, the Toxicity Threshold — gets the lowered score. The score before this step is the *Undamaged Attribute*.
 6. An attribute in the Race's `attribute_substitution` takes the effective value of the attribute it maps to (Undead: Constitution = Charisma). Its own `attributes` value is ignored.
 
@@ -828,7 +827,7 @@ When *Set Tier Attribute Advancement* is called with list `L`:
 - Every entry of `L` must be a recognized attribute key.
 - The list length is not strictly bounded — entries beyond the cumulative `Tier Inherent Chosen Bonus Count` summed up to the Creature's current Tier are allowed (they store future picks). Entries past the current Tier's reach simply don't apply yet.
 
-Duplicates within `L` are allowed. The same attribute picked again at a later Tier gains the full amount again; picked twice on one Tier-Up, the second pick gains `floor(Per-Tier Inherent Chosen Bonus Amount / Repeated Chosen Bonus Divisor)` (author, 2026-12-11).
+Duplicates within `L` are allowed. The same attribute picked again at a later Tier gains the full amount again; picked twice on one Tier-Up, the second pick gains `floor(Per-Tier Inherent Chosen Bonus Amount / Repeated Chosen Bonus Divisor)`.
 
 ### Archetype Resolution
 
@@ -888,8 +887,8 @@ The level asks for these picks, in this order. Each is checked against the recor
 
 1. **Archetype.** A Class Entry the level leaves at `Archetype Level` or above, whose Class is the Parent Class of at least one Archetype, may take one of them. It must take one when its Class offers `Archetype Required Count` Archetypes or more. The Archetype takes the Class Entry over: the entry keeps its place, level, Skills and choices under the Archetype's key, and every pick below is the Archetype's. An Archetype is taken no other way, and is not given back.
 2. **Chosen bonuses.** The count owed is the sum of `Tier Inherent Chosen Bonus Count[t]` over Tiers `2..T`, less the length of `tier_attribute_advancement`, never below zero — `T` being the Tier the Creature has once the level is gained. Exactly that many attribute keys must be given; they are appended to the list. A Creature whose earlier picks were never made is so asked for them at its next level. Under a Tier Override the level reaches no new Tier, and `T` is the override.
-3. **Skills.** A new Class trains the Skills the `Multiclass Skill Pick Formula` counts for it. Every other Class Entry of the Creature's own trains one Skill for each point its Skill Pick Budget (`Skill Pick Formula`) rose by with the level. Both formulas read the Class's `bonus_skills` and the Creature's Intelligence as the record alone gives it once the chosen bonuses are in: Base, Racial Adjustment and the per-Tier bonuses — no Aggregated Modifier, no Condition. Exactly the Skills owed must be given for each Class Entry, under its key after the level: catalog Skills or Set Instances (never a bare Set Skill) that the entry does not train already. A Class Entry that took an Archetype with this level instead gives its whole list anew (author, 2026-12-14): as many Skills as it trains, plus those owed, any it trains now among them.
-   **Versatile Performance.** When the level gives the Class the Substitution Ability, and the Creature trains a source of the Substitution Map: one such source, recorded as `choices.versatile_performance`, and for each Skill the entry trains that the source covers, that Skill kept or another the entry does not train in its place (author, 2026-12-14).
+3. **Skills.** A new Class trains the Skills the `Multiclass Skill Pick Formula` counts for it. Every other Class Entry of the Creature's own trains one Skill for each point its Skill Pick Budget (`Skill Pick Formula`) rose by with the level. Both formulas read the Class's `bonus_skills` and the Creature's Intelligence as the record alone gives it once the chosen bonuses are in: Base, Racial Adjustment and the per-Tier bonuses — no Aggregated Modifier, no Condition. Exactly the Skills owed must be given for each Class Entry, under its key after the level: catalog Skills or Set Instances (never a bare Set Skill) that the entry does not train already. A Class Entry that took an Archetype with this level instead gives its whole list anew: as many Skills as it trains, plus those owed, any it trains now among them.
+   **Versatile Performance.** When the level gives the Class the Substitution Ability, and the Creature trains a source of the Substitution Map: one such source, recorded as `choices.versatile_performance`, and for each Skill the entry trains that the source covers, that Skill kept or another the entry does not train in its place.
 4. **Deity**, for a Class whose `spell_selection.mode` is `divine` and whose entry holds no deity, domain or spell: a deity of `deities.yaml`, `spell_selection.domains` domains — any but the deity's `anathema` — and `spell_selection.series_picks` of the spell series those domains offer, or all of them when they offer fewer.
 5. **Spells**, for a Class that learns a count of each Tier (`spell_selection.mode: tiered_count`): for each Tier, the count its `by_level` row gives the new Class Level, less the spells of that Tier the entry holds. Exactly those must be given, from the Class's pool, none of them held.
 6. **Purchases**, for a Spontaneous Caster's Class (`spell_selection.mode: spontaneous`), and for a Prepared Caster's (`prepared`) while its entry holds no spell: any number of versions, each learned under *Study Spells* at the new Class Level, the Tier the level reaches, and the Effective Intelligence the chosen bonuses give. They are bought in the order given, each against the picks the one before left. Points left unspent stay in the budget.

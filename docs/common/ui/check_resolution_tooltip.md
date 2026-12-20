@@ -30,7 +30,7 @@ The role labels (`Self:`, `Opponent:`) are added by this tooltip; the dice resol
 
 ## Result line
 
-Each per-Roll DoIS appears as a signed term. Supporting DoIS keeps its sign as-is. Opposing DoIS is negated — a Defender with DoIS = +3 contributes `-3` to the Result line. The right-hand side of the equation is the Check's Degree of Success.
+Each per-Roll DoIS appears as a signed term. Supporting DoIS keeps its sign as-is. Opposing DoIS is negated — an Opposing Roll with DoIS = +3 contributes `-3` to the Result line. The right-hand side of the equation is the Check's Degree of Success.
 
 For a Check with three Supporting Rolls (DoIS +2, +1, -1) and one Opposing Roll (DoIS +3):
 

@@ -334,7 +334,7 @@ characters:
       - item: Robes
         equipped: true
 
-  # General Red Tier templates (creatures_data_general_red_tier) — give the
+  # General Tier 0 (Red) templates (creatures_data_general) — give the
   # goblins a real weapon so the combat tracker has weapon dice to work with.
   302:  # Goblin — short sword + light shield (can Parry and Block)
     inventory:

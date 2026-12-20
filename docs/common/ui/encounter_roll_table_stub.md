@@ -8,7 +8,7 @@ See `ui_conventions.md` for shared rules, `action_builder_stub.md` for the chann
 
 ## Who is offered the reaction
 
-`roll_table_reaction_channelers(attacker_id)` (lib/routes/encounter.rb) walks every Combatant except the attacker and keeps those who can field a Roll Table Reaction. The Ability — and the **skill its channel check rolls with** — depends on where the Combatant got it:
+`roll_table_reaction_channelers(attacker_id)` (lib/routes/encounter_reactions.rb) walks every Combatant except the attacker and keeps those who can field a Roll Table Reaction. The Ability — and the **skill its channel check rolls with** — depends on where the Combatant got it:
 
 - An **equipped Item** that grants it (Kesser's Ring, `equipment_config.yaml` → *Unique Items*) rolls with **Evocation**. Combat reads the grant straight off the equipped Item (`equipped_granted_abilities`); equipped grants are not yet folded into Creatures' Granted Abilities.
 - A **Cleric's Channel Divinity** grant (a Granted Ability whose `source` is `class:<key>`) rolls with **Invocation**.

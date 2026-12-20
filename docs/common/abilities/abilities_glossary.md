@@ -4,11 +4,11 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 ## Abilities
 
-**Ability Type**: A Ability's broad category — Spell or Talent.
+**Ability Type**: An Ability's broad category — Spell or Talent.
 
 **Passive Ability**: An Ability that does not require activation.
 
-**Active Ability**: An Ability that does requires a creature to take an action to activate.
+**Active Ability**: An Ability that requires a creature to take an action to activate.
 
 **Stateful Ability**: An Ability whose behavior includes per-Creature mutable state — a counter, timer, or pool.
 
@@ -24,9 +24,9 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 **Spell Subschool**: A narrower discipline inside a Spell School, written after it: resonance (illusion), convergence (calling).
 
-**Variant Axis**: The dimension along which a Ability has multiple Variants.
+**Variant Axis**: The dimension along which an Ability has multiple Variants.
 
-**Variant**: One form of a Ability along its Variant Axis.
+**Variant**: One form of an Ability along its Variant Axis.
 
 **Aspect**: A label on the Aspect axis (for example Fire or Acid).
 
@@ -50,13 +50,13 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 **Ability Range**: The distance over which the Ability reaches its target.
 
-**Ability Range Category**: A short description of an Abilities range that can be used to calculate the maximum distance a Creature can target with the specified Ability. *(configurable)*
+**Ability Range Category**: A short description of an Ability's range that can be used to calculate the maximum distance a Creature can target with the specified Ability. *(configurable)*
 
 **Reach**: Distance in feet a Creature can touch without moving.
 
 ## Area
 
-**Area**: The area-of-effect of an Ability. Carries shape, size , and an Area Anchor.
+**Area**: The area-of-effect of an Ability. Carries shape, size, and an Area Anchor.
 
 **Area Anchor**: Where an Area is centered.
 
@@ -88,7 +88,7 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 **Polarity**: A Spell's Toxicity Source Kind — `positive` (a beneficial Spell, subject to the Toxicity Block) or `forced` (a harmful or involuntary Spell, whose Magic Toxicity always applies). Reported to Equipment at item-consumption time and used to sign the Spell's restorative vs. damaging Effects. See the Conditions glossary for Toxicity Source Kind.
 
-(Damage Type: see combat glossary.)
+(Damage Type: see [encounter_glossary.md](../encounter/encounter_glossary.md).)
 
 ## Roll Tables
 

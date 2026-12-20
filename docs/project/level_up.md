@@ -17,7 +17,7 @@ it asks are the
 
 ## The level the DM sets
 
-On the **Status** page, **Player options** (author, 2026-12-14) has:
+On the **Status** page, **Player options** has:
 
 - **Party level** — None, or 1–20.
 - A row for each Player Character (no NPC): its **Level** — *Party level*,
@@ -88,8 +88,7 @@ Rules the author added (2026-12-16, later):
   chosen bonus with the picks so far.
 - **Spells** ~~everywhere are tiles, three to a row: the spell's icon, its
   name under it, highlighted once picked~~ — the spell screen shows spell
-  groups as tiles and their spells below (author, 2026-12-18;
-  [player_creation.md](player_creation.md) → Spells). A Feat's spell choice
+  groups as tiles and their spells below ([player_creation.md](player_creation.md) → Spells). A Feat's spell choice
   keeps its spell tiles.
 - On a rebuild, the sheet keeps the character's portrait, token and Items on
   every level's question too.
@@ -100,8 +99,8 @@ Rules the author added (2026-12-14):
   Formula*'s count), even Skills another Class trains: ranks are summed over
   Classes, so each Class adds its own. A Class levelled again keeps the
   Skills it picked before.
-- ~~An Archetype re-picks its Skills~~ — dropped (author, 2026-12-16).
-- **Versatile Performance** — see 2026-12-16 below.
+- ~~An Archetype re-picks its Skills~~ — dropped.
+- **Versatile Performance** — see *2026-12-16, later* above.
 
 Rules the author added (2026-12-16, second round):
 

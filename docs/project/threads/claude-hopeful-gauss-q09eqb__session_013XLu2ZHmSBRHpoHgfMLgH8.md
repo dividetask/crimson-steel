@@ -136,3 +136,29 @@ Choose Archetype.
 type-checked here; nothing run on a device.
 
 **Open:** nothing new.
+
+## 4 — 2026-12-17 — Fix the inventory routes; merge `PRODUCTION`
+
+**Asked:** fix the inventory routes (the open item from entry 2); pull and
+merge `PRODUCTION`.
+
+**Done:**
+
+- *Inventory routes.* `POST /inventory/equip|unequip|discard|claim|claim_equip`
+  now answer 403 unless the request is the DM's or the Creature is one the
+  device plays: its assigned Character, or for a Shared tablet any Player
+  Character no device is assigned to (`plays_creature?` in
+  `lib/routes/inventory.rb`). Specs in `spec/inventory_ownership_spec.rb`; the
+  open item is removed from `open_items.md`.
+- *`PRODUCTION`* (through `089365d3`). This branch already held all of it in a
+  later form: its `data/` came in on 2026-12-09 (`483fe2c5`) and has been edited
+  since, and its code is this branch's as of August. Every conflict is resolved
+  to this branch's side. The merge brings one file,
+  `public/uploads/dde995868fd4b4c5.jpeg`, which the Chronicle refers to.
+  `spec/store_recipient_and_sell_delete_spec.rb`, removed here in v0.111, stays
+  removed. `config/release_channel` stays `development`.
+
+**Checked:** `bundle exec rspec`: 2738 examples, 0 failures. Nothing run on a
+device.
+
+**Open:** nothing new.

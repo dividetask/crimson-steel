@@ -75,7 +75,9 @@ list. Spells and Items are not shown.
    Skill list — Recommended, All, the Trained Skills, and the sheet's own
    Skills — is A–Z by name (a Set Skill by its own name, *Lore (History)* under
    L); the category shows only in the shade. Each Skill's shade shows its category for the class: Aligned a
-   little brighter and bold, Opposed a little dimmer and smaller. The toggle
+   little brighter and bold, Opposed a little dimmer and smaller. A Set Skill's subject
+   has the shade of its own category (the class's `skill_rates`): a Cleric's *Lore (Religion)* is Aligned where
+   its other Lores are not. The toggle
    before a Skill trains it; more may be trained than allowed (Remaining goes
    negative). Under the Attributes: *5 Remaining (3 Class + 2
    Intelligence)*, then each trained Skill as the sheet lists it, its A / U / O
@@ -142,7 +144,7 @@ picked (*Forest Gnome Sorcerer*).
 6. **Spells**, for a class that picks them at level 1: spell points (Bard,
    Sorcerer), Arcane Study (Wizard), or spell series from the class and the
    chosen domains (Cleric). Next needs every point or pick spent. The same
-   screen serves level up and the Spot Check (author, 2026-12-18):
+   screen serves level up and the Spot Check:
    - At the top, what is left to spend (*3 of 5 spell points remaining*).
    - Below, a box that scrolls on its own holding every **spell group** (a
      series: *Healing Word*) as a tile, three to a row: its icon (catalog →
@@ -186,7 +188,9 @@ picked (*Forest Gnome Sorcerer*).
    or none, three to a row. Below, the starting gear the character also gets,
    also three to a row.
 9. **Name.** The character's name, filled in if given on the sheet. The keyboard
-   starts with Shift on, and spaces at either end are dropped.
+   starts with Shift on, and spaces at either end are dropped. A name is at most
+   40 characters of letters, numbers, spaces, apostrophes, hyphens and periods;
+   the server refuses any other (see *What the server checks*).
 10. **Review.** The finished sheet exactly as the character sheet draws it
    (the sheet always keeps the portrait's third and the token's square; with no
    picture each holds what the map draws for a token without one, a grey disc
@@ -200,7 +204,7 @@ picked (*Forest Gnome Sorcerer*).
 ## No page scrolling
 
 From the first step to Equipment, and on every level-up question, the screen
-itself never scrolls (author, 2026-12-16). It is held to the screen's height:
+itself never scrolls. It is held to the screen's height:
 each box that can run long (a list, the Attributes, a Feat's spells, the
 description) scrolls on its own, with ▲ / ▼ while there is more, and the
 description box keeps a fixed place at the bottom, whatever is picked above
@@ -233,6 +237,23 @@ Only a device marked New character; any other gets `409 not creating`.
 `choices`: `player`, `name`, `race`, `class`, `attributes` (base scores),
 `skills`, `feats` (`[{ feat, grant, choice }]`), `spells`, `deity`, `domains`, `equipment`
 (`armor`, `shield`, `melee`, `ranged`, `instrument`).
+
+### What the server checks
+
+Nothing a device sends is used as it comes (`PlayerCreation.clean`): every
+value is read as one line of text without control characters, cut to 80
+characters, and a list to its first 100 entries.
+
+- **Name:** at most 40 characters; letters, numbers, spaces, apostrophes,
+  hyphens and periods only. A name that fails is an error on the Name step, and
+  the preview's sheet reads **Unnamed** rather than showing it.
+- **Skills:** each a Skill of the catalog, or a subject of a Set Skill written
+  `family_subject` in lower-case letters, digits and underscores, and one of
+  the family's own subjects when it has any (Lore, Perform). Any other is
+  named under *Unknown skills* and left out of the previewed sheet.
+- **Domains:** each a domain of the catalog.
+- Race, class, deity, spells, Feats and equipment are checked against what the
+  catalog offers.
 
 ## Not built
 

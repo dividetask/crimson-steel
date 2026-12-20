@@ -49,7 +49,7 @@ The structure consumed by every public entry point. Constructed by the caller fr
 | `value_adjustment` | `(value, max)` pair or null | null | The Nudge modifier. `value` is signed; `max` is a boolean that switches between targeted and uniform modes. |
 | `positive_reroll` | `(count, max)` pair or null | null | Rerolls non-Successes from lowest first. `max = true` replaces `count` with Maximum Dice Count. |
 | `negative_reroll` | `(count, max)` pair or null | null | Rerolls Successes from highest first. `max = true` replaces `count` with Maximum Dice Count. |
-| `critical_reroll` | `(count, max)` pair or null | null | Rerolls dice equal to Die Size (Aces), lowest index first. Disadvantageous — strips Crits. `max = true` replaces `count` with Maximum Dice Count. |
+| `critical_reroll` | `(count, max)` pair or null | null | Rerolls dice equal to Die Size (Aces), lowest index first. Disadvantageous — strips Aces. `max = true` replaces `count` with Maximum Dice Count. |
 | `floor_reroll` | `(count, max)` pair or null | null | Rerolls dice equal to 1, lowest index first. Advantageous — strips natural 1s. `max = true` replaces `count` with Maximum Dice Count. |
 | `failure_modifier` | signed integer | {{Failure Modifier}} (`Failure Modifier`) | Each Failure's contribution to DoIS. Set to 0 for Rolls that ignore Failures. |
 | `critical_modifier` | signed integer | {{Critical Modifier}} (`Critical Modifier`) | Each Ace's contribution to DoIS. Replaces (does not stack with) the +1 a regular Success would contribute. |
@@ -81,7 +81,7 @@ Each d{{Die Size}} you throw lands in one of four states. The interface renders 
 - <span class="die fail">1</span> &nbsp;**Failure** — the die rolled a 1. Subtracts from your Degree of Individual Success.
 - <span class="die neutral">3</span> &nbsp;**Neutral Result** — between 2 and TN minus 1. Contributes nothing.
 - <span class="die success">7</span> &nbsp;**Success** — meets or exceeds the TN. Adds 1.
-- <span class="die crit">{{Die Size}}</span> &nbsp;**Ace** — the die rolled its highest face. Adds 2 (the configured Critical value) instead of the regular 1.
+- <span class="die crit">{{Die Size}}</span> &nbsp;**Ace** — the die rolled its highest face. Adds {{Critical Modifier}} (the configured Critical Modifier) instead of the regular 1.
 
 Where Neutral ends and Success begins moves with the TN. At TN 6 a `5` is Neutral; at TN 5 the same die is a Success.
 
@@ -177,7 +177,7 @@ The full pipeline for a single Check participant. Input: a Roll. The pipeline:
 2. Roll `dice_count` dice using the configured Die Size.
 3. Apply the Roll's Reroll modifiers. See **Reroll** below.
 4. Apply the Roll's Nudge. See **Nudge** below.
-5. Score each die's contribution to DoIS, count Crits, classify the Roll Outcome. See **Scoring** below.
+5. Score each die's contribution to DoIS, count Aces, classify the Roll Outcome. See **Scoring** below.
 
 Returns:
 
@@ -316,9 +316,9 @@ Compare the Roll's strongest **Inherent** Bonus `B` against its strongest **Inhe
 
 - `B > P` — an **Ascendancy Bonus** of `floor(Ascendancy Per Point × (B − P))`.
 - `P > B` — an **Ascendancy Penalty** of `floor(Ascendancy Per Point × (P − B))`.
+- `B = P` — no entry.
 
 Ascendancy Per Point is {{Ascendancy Per Point}}.
-- `B = P` — no entry.
 
 **Gate.** The derivation runs only when the list carries an Inherent **Penalty** — an Inherent entry with value `≤ 0`. A Roll with an Inherent Bonus but no Inherent Penalty involves no other creature and derives nothing; a Roll with no Inherent entries at all (an opposed *skill* check) likewise derives nothing. A Penalty of exactly `0` still fires the gate: a combat builder injects a `+0` Inherent Penalty against a Tier-0 opponent precisely so the gap can be amplified.
 
@@ -329,7 +329,7 @@ This is the Roll-Resolution half of the Tier Mismatch rule defined in `../encoun
 ### Scoring
 
 @implementation
-Reads final dice (rolled dice after Reroll and Nudge), TN, Starting Value, `failure_modifier`, `critical_modifier`. Produces `degree_of_individual_success`, `critical_count`, and `outcome`.
+Reads final dice (rolled dice after Reroll and Nudge), TN, Starting Value, `failure_modifier`, `critical_modifier`. Produces `dois`, `critical_count`, and `outcome`.
 
 DoIS = Starting Value + sum of per-die contributions across all dice in `final_dice` (see common types).
 
@@ -348,7 +348,7 @@ A Roll has four slots: `positive_reroll`, `negative_reroll`, `critical_reroll`, 
 - Floor: rerolls dice equal to 1, preferring lowest index first.
 - `max = true` on a slot replaces that slot's count with Maximum Dice Count.
 
-The positive/negative slots partition the dice into structurally disjoint sets (non-Successes vs. Successes), so a Roll using both never rerolls the same die twice. The critical/floor slots target exact extremes (`value = Die Size`, `value = 1`), which overlap those sets — a Crit is also a Success, a 1 is also a non-Success. To keep the "no die rerolled twice" guarantee, the extreme-value slots claim their dice first; `negative_reroll` and `positive_reroll` then select only from the Successes / non-Successes that remain.
+The positive/negative slots partition the dice into structurally disjoint sets (non-Successes vs. Successes), so a Roll using both never rerolls the same die twice. The critical/floor slots target exact extremes (`value = Die Size`, `value = 1`), which overlap those sets — an Ace is also a Success, a 1 is also a non-Success. To keep the "no die rerolled twice" guarantee, the extreme-value slots claim their dice first; `negative_reroll` and `positive_reroll` then select only from the Successes / non-Successes that remain.
 
 For Rolls without a TN, the positive/negative eligibility is restricted to the bottom and top `1 / No TN Reroll Divisor` of `[1, Die Size]` (No TN Reroll Divisor = {{No TN Reroll Divisor}}):
 - Positive eligible: `value < floor(Die Size / No TN Reroll Divisor) + 1`.
@@ -362,7 +362,7 @@ The critical/floor slots are TN-independent — their eligibility (`value = Die 
 Two modes, selected by the `max` flag in `value_adjustment`.
 
 **Standard mode** (`max = false`). One die is shifted by `value`. Targeting:
-- With a TN: the die whose nudged DoIS contribution differs most from its current contribution. Largest positive delta for a positive nudge; largest negative delta for a negative nudge. Tied deltas → the die with the larger change in Ace Count wins: a positive nudge prefers the die that becomes an Ace (e.g. a Success → Critical over a Neutral → Success when both raise DoIS by 1), and a negative nudge prefers the die that stops being an Ace. Still tied → the die that started lowest (positive nudge) or highest (negative nudge) wins. Still tied → lowest index wins.
+- With a TN: the die whose nudged DoIS contribution differs most from its current contribution. Largest positive delta for a positive nudge; largest negative delta for a negative nudge. Tied deltas → the die with the larger change in Ace Count wins: a positive nudge prefers the die that becomes an Ace (e.g. a Success → Ace over a Neutral → Success when both raise DoIS by 1), and a negative nudge prefers the die that stops being an Ace. Still tied → the die that started lowest (positive nudge) or highest (negative nudge) wins. Still tied → lowest index wins.
 - Without a TN: the die whose post-shift value lands closest to Die Size (positive nudge) or closest to 1 (negative nudge). Tied closeness → the die that started furthest from that extreme wins. Still tied → lowest index wins.
 - Post-shift value is clamped to `[1, Die Size]`. The targeting always selects a die and records its post-shift value — even when clamping leaves the value unchanged (a `+1` on a die already at Die Size still records that die at Die Size). Non-targeted dice are null.
 
@@ -386,4 +386,4 @@ Modifiers apply in this fixed order on each Roll:
 ## What lives in the next chapter
 
 @player
-This chapter covers a single Roll. **Check Resolution** picks up where it ends: what happens when two or more Rolls collide — opposed Checks, group attacks, Defender versus Initiator. The single-Roll mechanics above don't change; Check Resolution just composes them.
+This chapter covers a single Roll. **Check Resolution** picks up where it ends: what happens when two or more Rolls collide — opposed Checks, group attacks, primary rollers and their helpers. The single-Roll mechanics above don't change; Check Resolution just composes them.

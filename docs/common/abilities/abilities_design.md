@@ -39,7 +39,7 @@ Every Spell on the Spell list is described by the same entries.
 | **Area** | A shape and a size on the map, for Spells that fill a space. |
 | **Duration** | Instant, a length of time, permanent, or "concentration". |
 | **Save** | The Attribute the target saves with, and the result of a failed, a successful and sometimes a fumbled save. |
-| **Attack roll** | The Spell is aimed like a weapon and answered with a Combat Save — a Dodge or a Block — not a Saving Throw. |
+| **Attack roll** | The Spell is aimed like a weapon and answered with a defense — a Dodge or a Block — not a Saving Throw. |
 | **Damage Type** | Sets the Severity of its damage and any side effects (see **Combat**). |
 
 Some Spells add a **prerequisite** (a lower Spell you may need to know first), a **property** such as *language-dependent* (a target that cannot understand you is unaffected), a mark as **advanced** (only some Classes learn those), or the **item forms** the Spell may take.
@@ -92,14 +92,14 @@ A Feat, a Race or a Class can also hand you a single Spell outright, as a **spel
 @player
 You can cast a Spell at its activation time only when something gives it to you: a Class's spellcasting ability, a spell-like ability, or an item that holds it. Knowing of a Spell is not enough; without one of those you cast it only as a Ritual (see *Long Casts and Rituals*).
 
-A cast is a Check (see **Check Resolution**): your casting Roll is the Initiating Roll, and the target's resistance is the Defending Roll.
+A cast is a Check (see **Check Resolution**). The target of your Spell is usually its primary roller: the Check is the target's save, and your casting Roll opposes it. A Spell with an attack roll is cast like a weapon attack, and then you are the primary roller.
 
 1. **Pay the Mana.** A Spell costs Mana by its Tier — the **Mana Cost Per Tier** table under this list. Without the Mana you cannot cast.
 2. **Find your casting Skill.** Where you have the Spell from decides it, not you (see *The casting Skill* below). It supplies your Dice Cap, Competency and Rank for this cast.
 3. **Commit dice.** Roll at least the Action Minimum for the Spell's activation — {{Main Action Minimum}} dice for a Main Action, {{Bonus Action Minimum}} for a Bonus Action, {{Reaction Action Minimum}} for a Reaction — and at most the Skill's Dice Cap. In a fight, every die committed is spent from your Combat Pool.
 4. **Find your Target Number.** Start at the Base TN of {{Base Target Number}} and apply the Skill's **Competency**, your **Inherent** Bonus, and a **Guidance** Bonus equal to the Spell's Tier (none at Tier 0).
-5. **The target answers** with a Saving Throw or a Combat Save, as the Spell dictates.
-6. **Roll.** Your DoIS minus the target's is the Degree of Success. The cast succeeds when it reaches the Default Success Threshold of {{Default Success Threshold}}.
+5. **The target answers** with a Saving Throw or a defense, as the Spell dictates.
+6. **Roll.** Against a save, the Check is the target's: its DoIS minus yours is the Degree of Success, and the target saves only when that reaches the Default Success Threshold of {{Default Success Threshold}}. Anything less and your Spell takes hold. A Spell with an attack roll is yours: it hits when your DoIS minus the target's reaches the same Threshold.
 
 {{table: Mana Cost Per Tier | label: Spell Tier | value: Mana}}
 
@@ -107,7 +107,7 @@ The Mana and the dice are spent whether or not the Spell takes hold.
 
 Not every Spell is rolled. One with no save, no attack roll and no damage simply works, and costs exactly its Action Minimum in Combat Pool dice. One that only counts Successes with nobody resisting — a healing Spell staunching a wound, a Spell that draws on a table once for each Success — is rolled unopposed.
 
-**Metamagic.** Shaping a Spell with one or more Metamagic Feats (see **Feats**) takes an additional action spent concentrating before the cast, and a **Concentration Check** — a Check with the Skill you are casting with — that must reach a Success Threshold of the number of Metamagic Feats applied plus the Spell's Tier (Tier 0 counts as 0.5). Fail, and the Spell and its Mana are lost. A Feat that does away with the concentrating action says so in its entry.
+**Metamagic.** Shaping a Spell with one or more Metamagic Feats (see **Feats**) takes an additional action spent concentrating before the cast, and a **Concentration Check** — a Check with the Skill you are casting with — that must reach a Success Threshold of the number of Metamagic Feats applied plus the Spell's Tier (Tier 0 counts as {{Tier Zero Value}}). Fail, and the Spell and its Mana are lost. A Feat that does away with the concentrating action says so in its entry.
 
 ### The casting Skill
 
@@ -123,15 +123,15 @@ Best is the highest bonus on the Roll, an equipped instrument's or other gear's 
 ### Saves and spell attacks
 
 @player
-A Spell with a **save** is resisted by a Saving Throw in the Attribute it names — a Wisdom save, a Dexterity save. The target rolls its full Dice Cap for that save, and a Saving Throw costs neither Combat Pool nor a Reaction. A creature without Reactions (see **Combat**) — one in the middle of a Long Cast, for instance — rolls no Strength or Dexterity save: it fails it. Its other saves are rolled as always. Bonuses and Penalties cross between the two Rolls as in any opposed Check, Inherent included, so Ascendancy applies when your Tiers differ. The creature saving is the primary roller: your casting check keeps no Starting Successes or Starting Failures against a save (see *Kinds of Check and the primary roller* in **Check Resolution**).
+A Spell with a **save** is resisted by a Saving Throw in the Attribute it names — a Wisdom save, a Dexterity save. The target rolls its full Dice Cap for that save, and a Saving Throw costs neither Combat Pool nor a Reaction. A creature without Reactions (see **Combat**) — one in the middle of a Long Cast, for instance — rolls no Strength or Dexterity save: it fails it. Its other saves are rolled as always. Bonuses and Penalties cross between the two Rolls as in any opposed Check, Inherent included, so Ascendancy applies when your Tiers differ. The creature saving is the primary roller and rolls first; your casting check opposes it and keeps no Starting Successes or Starting Failures (see *Kinds of Check and the primary roller* in **Check Resolution**).
 
-- If the cast succeeds, the target has **failed** its save and takes the Spell's *fail* result.
-- Otherwise the target has **saved** and takes the *success* result: often nothing, sometimes a lesser effect, sometimes the full effect **halved**.
+- If the target's Successes less yours reach {{Default Success Threshold}}, it has **saved** and takes the *success* result: often nothing, sometimes a lesser effect, sometimes the full effect **halved**.
+- Otherwise the target has **failed** its save and takes the Spell's *fail* result.
 - A *fumble* result, where the Spell lists one, replaces the fail result when the save itself **fumbled**: its own Roll came up with {{Default Fumble Threshold}} or more net failures, whatever you rolled.
 
-Those are two questions with two answers. Whether the Spell takes hold is your cast against the save; whether the save fumbled is the save's Roll alone.
+Those are two questions with two answers. Whether the Spell takes hold is the save against your cast; whether the save fumbled is the save's Roll alone.
 
-A Spell with an **attack roll** is an attack, and the target's answer to it is a **Combat Save**: it defends as against any ranged attack — a Dodge, or a Block if it carries a shield — paying Combat Pool as usual, or stands undefended. Its Successes come off yours, and a cast that still succeeds is a hit. A Spell cannot be parried, with one exception: the strike of a Spiritual Weapon is a melee attack, and can be parried like one.
+A Spell with an **attack roll** is an attack, and the target's answer to it is a **defense**, not a save: it defends as against any ranged attack — a Dodge, or a Block if it carries a shield — paying Combat Pool as usual, or stands undefended. Its Successes come off yours, and a cast that still succeeds is a hit. A Spell cannot be parried, with one exception: the strike of a Spiritual Weapon is a melee attack, and can be parried like one.
 
 Effects an entry lists outside its save apply however the save goes. Some lasting Spells let the victim **shake them off**: on its own turn it spends the action the Spell names to save again, and success ends the effect. Unless the Spell gives you another casting Roll against it, that later save stands alone, like any unopposed Check: it succeeds on {{Default Success Threshold}} or more net Successes and fumbles on {{Default Fumble Threshold}} or more net failures.
 
@@ -165,8 +165,8 @@ Every elemental attack Spell — one series for each Damage Type — climbs the 
 
 How a target resists depends on the rung:
 
-- **Tiers 0 and 1** are answered with a **Combat Save**, and the target's Successes come off yours.
-- **Tier 2**, the burst: the creature you aim at makes a Combat Save, but takes at least half damage whatever it rolls — half of what the cast would have dealt it undefended. Every other creature in a square touching its own, diagonals included, makes a Dexterity save for half.
+- **Tiers 0 and 1** are answered with a **defense**, and the target's Successes come off yours.
+- **Tier 2**, the burst: the creature you aim at defends, but takes at least half damage whatever it rolls — half of what the cast would have dealt it undefended. Every other creature in a square touching its own, diagonals included, makes a Dexterity save for half.
 - **Tiers 3 to 5**: every creature caught makes a Dexterity save, to halve the damage and to avoid the Spell's conditions.
 
 The sizes are on the Spell list.
@@ -250,7 +250,7 @@ A Spell packed into an item can be used by anyone, caster or not: the item suppl
 
 - **Which Spells.** Any Spell can take these forms: {{Universal Item Forms}}. The other forms hold only the Spells whose entries list them.
 - **Mana.** A Wand's Spell is yours to cast while the Wand is equipped, at the Spell's usual Mana cost, and the Wand is never used up. Every other form costs no Mana and is used up.
-- **A Potion** takes effect on its drinker. Drinking it is always a Main Action, whatever its Spell's activation time, and never a Long Cast. Its Spell is cast at a Rank never below the Potion Minimum Rank — {{Potion Minimum Rank}}, worked from the Potion's Tier (Tier 0 counts as 0.5; round down) — so whoever drinks it, the Spell lasts and reaches at least that far. The casting Roll still uses the drinker's own Dice Cap and Competency. If the Spell is Channeled, the drinker holds the channel and channels it on themselves; a second Potion is a second channel.
+- **A Potion** takes effect on its drinker. Drinking it is always a Main Action, whatever its Spell's activation time, and never a Long Cast. Its Spell is cast at a Rank never below the Potion Minimum Rank — {{Potion Minimum Rank}}, worked from the Potion's Tier (Tier 0 counts as {{Tier Zero Value}}; round down) — so whoever drinks it, the Spell lasts and reaches at least that far. The casting Roll still uses the drinker's own Dice Cap and Competency. If the Spell is Channeled, the drinker holds the channel and channels it on themselves; a second Potion is a second channel.
 - **A Scroll** is never less than a Main Action to read, and takes its Spell's casting time when that is longer: a Long Cast from a Scroll is begun, maintained and finished like any other, and the Scroll is used up as the cast begins. A Scroll has no minimum Rank.
 - **The dice** of a Potion or a Scroll start at {{Main Action Minimum}}, whatever action its Spell is normally cast with: a Bonus Action or Reaction Spell becomes a Main Action on your own turn.
 
@@ -261,7 +261,7 @@ The item's Tier decides which version of a series it holds. Prices are in the **
 @player
 Magic that pours energy into a body leaves **magic toxicity** behind (see **Magical Tier** and **Conditions**). Potions and Oils always add it, on top of whatever their Spell adds — more for a higher-Tier item, and more again when the item's Tier is above the drinker's. A Spell adds it when its entry says so, which chiefly means healing and restoring Mana; the toxicity goes to the creature that receives the magic. Scrolls and Wands add nothing of their own.
 
-What happens next depends on the magic. **Beneficial** magic is refused by an **Oversaturated** creature, one whose magic toxicity is already above its Toxicity Threshold: no effect, and no toxicity added. **Harmful** magic is never refused. Either way, every point that lands above the Threshold is dealt as Charisma Ability Damage. A Spell is harmful if it has an attack roll or deals damage, and beneficial otherwise, unless its entry says differently.
+What happens next depends on the magic. **Beneficial** magic is refused by an **Oversaturated** creature, one whose magic toxicity is already above its Toxicity Threshold: no effect of any kind (a healing Spell does not slow its bleeding either), and no toxicity added. **Harmful** magic is never refused, but a creature that makes its Save against it takes none of its toxicity. Either way, every point that lands above the Threshold is dealt as Charisma Ability Damage. A Spell is harmful if it has an attack roll or deals damage, and beneficial otherwise, unless its entry says differently.
 
 ## Talents
 
@@ -327,7 +327,7 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `type` | enum | yes | `spell` or `talent`. |
-| `tier` | int or list of int | conditional | Required for Spells (the Spell's intrinsic magical density). Optional for Talents — when omitted, the using Creature's Tier supplies the value at evaluation time. A list indicates a Tier-axis Variant. Tier 0 → 0.5 in formulas. |
+| `tier` | int or list of int | conditional | Required for Spells (the Spell's intrinsic magical density). Optional for Talents — when omitted, the using Creature's Tier supplies the value at evaluation time. A list indicates a Tier-axis Variant. Tier 0 → {{Tier Zero Value}} in formulas. |
 | `aspects` | list of string | no | An Aspect-axis Variant. Mutually exclusive with a list `tier`. |
 | `school` | string | spell only | Key into `Spell Schools`. Rejected on Talents. |
 | `subschool` | string | — | Key into `Spell Subschools`; must belong to `school`. Written "resonance (illusion)". |
@@ -350,10 +350,10 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `effect_hash` | dict | no | Named values referenced from `description` and Effect strings. |
 | `channel` | Channel Block | no | Presence makes the Ability a Channeled Ability. |
 | `reservoir` | Reservoir Block | no | Presence gives the Ability a Reservoir. Required when `channel.mode` is `reservoir`. |
-| `prerequisite` | string | no | Catalog Ability name of a lower-tier this spell is based upon. This prerequisite spell will sometimes be required to learn before this one can be learned. |
+| `prerequisite` | string | no | Catalog Ability name of a lower-Tier Spell this Spell is based upon. The prerequisite Spell must sometimes be learned before this one can be. |
 | `advanced` | bool | spell only | Default `false`. An advanced Spell is learned only by a Class whose `spell_selection` declares `advanced: true` (see `creatures_advancement.yaml`). Set in a Variant Override, it marks that version alone. |
 | `inherits_from` | string | no | Catalog Ability name of a parent Ability whose fields seed this entry's defaults. The Abilities module resolves a child by starting with the parent's resolved Ability, then shallow-overriding with the child's declared fields. Used for talent families. |
-| `mana_cost` | integer | `0` | Mana spent on activation (Talents only — Spells use the per-Tier Mana Cost table in `abilities_config.yaml`). |
+| `mana_cost` | integer | no | Default `0`. Mana spent on activation (Talents only — Spells use the per-Tier Mana Cost table in `abilities_config.yaml`). |
 | `required_condition` | string | no | Names a Condition the user must currently hold for this Ability to be available. Combat surfaces the Ability only when the Creature has the named Condition active. Example: `rage` for talents that only function while raging. |
 | `duration` | string, or a list of strings | no | Free-form. A list is parallel to the Variant Axis: one duration per Variant. |
 | `description` | string | no | Free-form; `{name}` and `{aspect}` substitution. |
@@ -363,7 +363,7 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `skills` | list of string | no | Keys into `Casting Skills List`. **Default `[arcana]`** when omitted. |
 | `items` | list of string | spell only | Keys into `Item Forms`. **Default `[]`** when omitted. Rejected on Talents. Universal forms appended at lookup unless `item_only`. |
 | `item_only` | bool | spell only | Default `false`. Suppresses universal item form appending. Rejected on Talents. |
-| `polarity` | enum | spell only | One of `positive` or `forced` — the Spell's Toxicity Source Kind (see `conditions/conditions_design.md`). `positive` marks a beneficial Spell (cure, buff, voluntary attunement) whose Magic Toxicity is subject to the Toxicity Block; `forced` marks a harmful or involuntary Spell whose Toxicity always applies. **Optional** — when omitted it is inferred at resolution time (`forced` when the Spell has `attack_roll: true`, a `damage_type`, or a damage Effect string; `positive` otherwise). Rejected on Talents. |
+| `polarity` | enum | spell only | One of `positive` or `forced` — the Spell's Toxicity Source Kind (see `../conditions/conditions_design.md`). `positive` marks a beneficial Spell (cure, buff, voluntary attunement) whose Magic Toxicity is subject to the Toxicity Block; `forced` marks a harmful or involuntary Spell whose Toxicity always applies. **Optional** — when omitted it is inferred at resolution time (`forced` when the Spell has `attack_roll: true`, a `damage_type`, or a damage Effect string; `positive` otherwise). Rejected on Talents. |
 | `area` | Area | no | Turns the Ability into AOE. |
 | `properties` | list of string | no | Keys into `Properties`. |
 | `prefix`, `suffix`, `name` | list of string \| null | no | Per-Variant name parts. Parallel to the Variant Axis. |
@@ -413,7 +413,7 @@ A Spell's own `tier` in an `add` Formula is the `tier` its Effect Hash reads (*E
 An Effect string is one of:
 
 - `"0"` — no effect on that outcome.
-- An Effect Name from `conditions/effect_names.yaml`.
+- An Effect Name from `../conditions/conditions_effect_names.yaml`.
 - A damage Formula (per the rules in *Damage Object*).
 - The directive `halved` — the spell's full output is halved per the *Halved Effect* rule below. Useful when a successful save reduces but does not negate the spell's output.
 
@@ -458,7 +458,7 @@ Presence of a Channel Block makes a Catalog Ability a Channeled Ability. The Com
 
 - **fire**: each turn's channel fuels the spell's effect directly. The channeled dice serve as the Roll (when `attack_roll` or a Save is involved) or drive the effect formula (e.g. Heal's bleed reduction scales with successes on the casting check). Channel dice are Main Action Minimum to Combat Pool Remaining; the Dice Cap does not apply, because the dice are poured straight into the effect rather than rolled as a skill Check.
 - **reservoir**: each turn's channel fills an associated Reservoir Block. With `fill.source: channel_dice` the channeled dice are poured into the Reservoir (Dice Cap does not apply, as in *fire*). With **`fill.source: check_successes`** (Bardic Inspiration) the channel instead rolls a real **skill Check** — each Success fills the Reservoir — so the dice **are** bounded by that skill's **Dice Cap** (Main Action Minimum up to `min(Dice Cap, Combat Pool Remaining)`). The Reservoir is consumed by its Discharge.
-- **maintain**: channel is upkeep only. No fueled effect, no Reservoir. Channel always costs exactly Main Action Minimum dice. The spell's text and the GM resolve what the maintained effect looks like.
+- **maintain**: channel is upkeep only. No fueled effect, no Reservoir. Channel always costs exactly Main Action Minimum dice. The spell's text and the DM resolve what the maintained effect looks like.
 - **auto**: the cast conjures the effect and it self-sustains — no Main Action channel is required each turn to keep it. On any turn the caster may spend a Main Action to channel it (Spiritual Weapon: an attack spending {{Main Action Minimum}} Combat Pool dice up to the casting skill's Dice Cap). The spell ends when its declared `duration` expires or Concentration breaks. A Reservoir Block is optional; when present the cast fills it (`reset: persistent`).
 
 ### Reservoir Block
@@ -511,7 +511,7 @@ The top-level `save:` block on a spell with an `area:` doubles as the Zone's `on
 
 | Field | Type | Description |
 |---|---|---|
-| `kind` | string | Outcome shape. Recognized today: `bonus_dice` (adds dice to the triggering Roll), `bonus_damage` (adds damage to the triggering attack after it lands; carried by abilities like Sneak Attack), `scale` (a scaling adjustment to the Roll, e.g. reroll a die), `ui_reveal` (Combat surfaces the option to the GM without auto-firing), `invoke_named_effect` (the consuming domain applies a named effect from `conditions/effect_names.yaml`). |
+| `kind` | string | Outcome shape. Recognized today: `bonus_dice` (adds dice to the triggering Roll), `bonus_damage` (adds damage to the triggering attack after it lands; carried by abilities like Sneak Attack), `scale` (a scaling adjustment to the Roll, e.g. reroll a die), `ui_reveal` (Combat surfaces the option to the DM without auto-firing), `invoke_named_effect` (the consuming domain applies a named effect from `../conditions/conditions_effect_names.yaml`). |
 | (kind-specific) | — | Further fields depending on `kind`. The Abilities module does not interpret them. |
 
 ### Damage Object (deferred damage)
@@ -648,11 +648,11 @@ The `success` / `critical` semantics are caller-defined: defender's save results
 
 The Channel Block has its **own Effect Hash, namespaced separately** from the top-level — the two never share variable names at evaluation time. Resolution mirrors the top-level lookup path: apply Variant Overrides to the block's fields, resolve the block's Effect Hash, substitute `{name}` and `{aspect}` in the block's description.
 
-The Channel Block's `attack_roll` and `save` (in fire mode) and the Activation's `attack_roll` and `save` (in reservoir mode) are **independent** of the Ability's top-level versions.
+The Channel Block's `attack_roll` and `save` (in fire mode) and the Discharge's `attack_roll` and `save` (in reservoir mode) are **independent** of the Ability's top-level versions.
 
 **Rule: a Channeled Ability ends when channeling stops.** Any Catalog Ability with a Channel Block (fire / reservoir / maintain modes) terminates at end-of-turn on any turn where the caster did not spend a Main Action channeling it. The `duration` value is the **maximum** time the effect can be sustained, not a guaranteed duration. Auto-mode is the exception: the cast fills the Reservoir, and the spell self-sustains for its full `duration` without needing per-turn channeling.
 
-**Rule: a caster who cannot act channels nothing** (author, 2026-12-08). Paralyzed, unconscious, Dying or Dead, the caster loses every Channeled Ability it holds at once, auto-mode included, and every Long Cast it is in the middle of, and gets none of them back when it can act again ([encounter_design.md](../encounter/encounter_design.md) → *Concentration enforcement*).
+**Rule: a caster who cannot act channels nothing**. Paralyzed, unconscious, Dying or Dead, the caster loses every Channeled Ability it holds at once, auto-mode included, and every Long Cast it is in the middle of, and gets none of them back when it can act again ([encounter_design.md](../encounter/encounter_design.md) → *Concentration enforcement*).
 
 ### Elemental Ladder
 
@@ -669,8 +669,8 @@ Every elemental attack Spell (one per damage type) shares this ladder. The ladde
 
 **Saves against the ladder.**
 
-- **Tiers 0 and 1 (single target):** the target defends as against any other ranged attack — a **Combat Save** (its Dodge, or a Block with a shield). Its successes are subtracted from the caster's. This is the *save to reduce*.
-- **Tier 2 (burst):** the targeted creature makes a Combat Save but takes **at least half damage** whatever it rolls. Every other creature within {{Burst Radius Feet}} feet of the target, diagonals included, makes a Dexterity save for half.
+- **Tiers 0 and 1 (single target):** the target defends as against any other ranged attack — its Dodge, or a Block with a shield. Its successes are subtracted from the caster's: a defense reduces the damage, where a save for half can only halve it.
+- **Tier 2 (burst):** the targeted creature defends but takes **at least half damage** whatever it rolls. Every other creature within {{Burst Radius Feet}} feet of the target, diagonals included, makes a Dexterity save for half.
 - **Tiers 3–5:** every creature in the area makes a Dexterity save to halve the damage and avoid the spell's conditions. A save on the cast does not reappear on later rolls where the table says "only the first roll allows a save".
 
 **In the catalog.** A burst is a Variant with `attack_roll: true` and an Area whose `anchor` is `target`. A Variant with an Area and no `target` is placed by its caster (Tiers 3 and 4). A Variant with `target: all` reaches every creature in range (Tier 5). Combat resolves the damage and the saves from those fields (`../encounter/encounter_design.md` → *Attack / Cast / Use Item* → *A burst*). Tier 3's *After the cast* is the Area's `linger: quarter`, which Combat applies (`../encounter/encounter_design.md` → *Lingering Areas*); the Tier 4 and Tier 5 rows of that column are applied by the DM.
@@ -688,7 +688,7 @@ Resolving a Variant at `axis_index` follows a fixed order:
 1. **Apply Variant Overrides.** If `variant_overrides[axis_index]` is a dictionary, shallow-replace each key on a copy of the base Ability. **A `null` override value removes the key entirely** — this is how a higher tier opts out of a Channel Block, or how one aspect of a multi-element Spell drops a save the other aspects retain. List- and dictionary-valued overrides replace the base value wholesale; there is no deep merge.
 2. **Resolve the Effect Hash** for `axis_index` against the merged Ability.
 3. **Construct the Variant name.** If `name[axis_index]` is a non-empty string, that's the name verbatim and `prefix`/`suffix` at this index are ignored. Otherwise the name is `<prefix> <Ability name> <suffix>` with empty/null parts dropped.
-4. **Substitute description tokens.** `{name}` tokens replaced from the resolved Effect Hash. When axis is `aspects`, `{aspect}` is replaced with `aspects[axis_index]`. Substitution applies to `description`, the Channel Block's `description` (and Activation `description` in reservoir mode), and any future display-string field.
+4. **Substitute description tokens.** `{name}` tokens replaced from the resolved Effect Hash. When axis is `aspects`, `{aspect}` is replaced with `aspects[axis_index]`. Substitution applies to `description`, the Channel Block's `description` (and the Discharge `description` in reservoir mode), and any future display-string field.
 
 Variant Overrides may not change `tier`, `aspects`, `prefix`, `suffix`, `name`, or `variant_overrides` itself — those are structural or have their own parallel-list mechanisms.
 
@@ -740,7 +740,7 @@ Bonuses to Concentration Checks (the Uncanny Concentration Feat) apply to both f
 
 Instances:
 
-- **Metamagic.** Using one or more Metamagic Feats ([feats_design.md](../feats/feats_design.md)) on a Spell requires an additional action spent concentrating before it is cast. Success threshold = `number of Metamagic Feats applied + Spell Tier` (Tier 0 counts as 0.5). Failing loses the Spell and its mana cost. A Feat that removes the concentration action (Quicken Spell, Spell Perfection) says so in its own entry.
+- **Metamagic.** Using one or more Metamagic Feats ([feats_design.md](../feats/feats_design.md)) on a Spell requires an additional action spent concentrating before it is cast. Success threshold = `number of Metamagic Feats applied + Spell Tier` (Tier 0 counts as {{Tier Zero Value}}). Failing loses the Spell and its mana cost. A Feat that removes the concentration action (Quicken Spell, Spell Perfection) says so in its own entry.
 - **Damage.** Taking damage while holding a Concentration or Casting Entry. Penalty = `Spell Tier + damage dealt`. Owned by Encounter ([encounter_design.md](../encounter/encounter_design.md), *Concentration enforcement*), where it is called the Concentration Save.
 
 ### Who casts a Spell
@@ -784,7 +784,7 @@ A Save outcome may be a list of Effect Names, and a Spell's description may dres
 
 A Save Spec may carry a `condition` field (`on_fail` or `on_fumble`) that gates whether the save is offered. The Abilities module reports conditional saves verbatim; **dispatch is the caller's job** — the Abilities module never inspects prior save results.
 
-`fumble` outcome dispatch is also caller-side: when the cast took hold and the save's own Roll fumbled — a DoIS of −Default Fumble Threshold or less — the `fumble` outcome (if defined) replaces the plain `fail` outcome. The casting check plays no part in whether a save fumbled (author, 2026-12-15).
+`fumble` outcome dispatch is also caller-side: when the save failed and its own Roll fumbled — a DoIS of −Default Fumble Threshold or less — the `fumble` outcome (if defined) replaces the plain `fail` outcome. The casting check plays no part in whether a save fumbled.
 
 A save made later against a lasting Spell, with no new casting check against it, is an unopposed Check: Success at the Default Success Threshold, Fumble at −Default Fumble Threshold.
 
@@ -806,7 +806,7 @@ Flat numeric bonuses while the Creature has the Ability are handled by Modifiers
 ### Owned by the Abilities domain
 
 - Loading and validating `spells.yaml`, `talents.yaml`, `stateful_abilities.yaml`, `modifier_abilities.yaml`, `roll_tables.yaml`, and `abilities_config.yaml`.
-- Loading and validating **Roll Tables** (`roll_tables.yaml`): named die-tables an Ability rolls on. A Catalog Ability points at one, or at several in the order they are rolled, through its `roll_table:` field (a Talent like Kesser's Gambit → the *Kesser Reversal Table*; a Spell like Hearsay → *Town Spirits*, then *Spirit Interests*). Each table declares a `die` and its `entries`, keyed by face: a key is a face or an inclusive range of faces such as `2-3`, and together the keys cover `1..die` exactly once. A row carries a `name`, and may carry an `effect` or a `roll` list of tables to roll next; a row may be its `name` alone (the spirit a table lands on). The validator rejects a key that is neither a face nor a range, a face outside `1..die`, a face with no row or with more than one, a row with no `name`, a `roll` that is not a list of table names, and any Ability whose `roll_table` names a table that does not exist. A table named only in a row's `roll` need not exist yet. Exposed through `Abilities.roll_table(name)`, `Abilities.roll_table_row(table, face)` (the row a face lands on), `Abilities.roll_tables_for(ability)` (every table an Ability names, in order) and `Abilities.roll_table_for(ability)` (the one table an Ability fires on as a Reaction; none for a Spell, whose caster rolls its tables). The combat-side roll + resource spend lives in the Encounter domain (`encounter_roll_table_stub.md` for a Reaction's table; `../encounter/encounter_design.md` → *Roll Tables of a Spell* for the tables a Spell's caster rolls, `roll` chains included); Abilities only stores the table.
+- Loading and validating **Roll Tables** (`roll_tables.yaml`): named die-tables an Ability rolls on. A Catalog Ability points at one, or at several in the order they are rolled, through its `roll_table:` field (a Talent like Kesser's Gambit → the *Kesser Reversal Table*; a Spell like Hearsay → *Town Spirits*, then *Spirit Interests*). Each table declares a `die` and its `entries`, keyed by face: a key is a face or an inclusive range of faces such as `2-3`, and together the keys cover `1..die` exactly once. A row carries a `name`, and may carry an `effect` or a `roll` list of tables to roll next; a row may be its `name` alone (the spirit a table lands on). The validator rejects a key that is neither a face nor a range, a face outside `1..die`, a face with no row or with more than one, a row with no `name`, a `roll` that is not a list of table names, and any Ability whose `roll_table` names a table that does not exist. A table named only in a row's `roll` need not exist yet. Exposed through `Abilities.roll_table(name)`, `Abilities.roll_table_row(table, face)` (the row a face lands on), `Abilities.roll_tables_for(ability)` (every table an Ability names, in order) and `Abilities.roll_table_for(ability)` (the one table an Ability fires on as a Reaction; none for a Spell, whose caster rolls its tables). The combat-side roll + resource spend lives in the Encounter domain (`../ui/encounter_roll_table_stub.md` for a Reaction's table; `../encounter/encounter_design.md` → *Roll Tables of a Spell* for the tables a Spell's caster rolls, `roll` chains included); Abilities only stores the table.
 - Schema validation: rejecting unknown Types, Schools, Casting Skills, Item Forms, Properties, Save Attributes, Save Outcome Keys, Action Aliases, Real-Time Aliases, Range names, Area Shapes, Damage Type names, Trigger Event names, Bonus Type names, Polarity values; checking Variant parallel-list lengths; rejecting overrides of structural fields; rejecting universal-entry leaks; rejecting Abilities that declare both `tier` (as a list) and `aspects`; rejecting `school`/`items`/`item_only`/`polarity` on Talents.
 - Validating Severity rules: every damage Effect has a determinable Severity; `damage_type: physical` requires `threshold`; `threshold` rejected on non-physical Abilities.
 - Resolving Variants: applying Overrides, constructing names, performing `{name}` and `{aspect}` substitution.

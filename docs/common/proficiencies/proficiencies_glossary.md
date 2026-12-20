@@ -16,6 +16,12 @@ Defines the vocabulary used by `proficiencies_design.md` and `proficiencies_test
 
 **Merged Skill**: A former Skill that is now part of another. Whoever trained it has the other Skill instead.
 
+**Skill Use**: One kind of task a Skill is rolled for, such as Survival's tracking. Every Check with a Skill falls under exactly one of its Uses.
+
+**Open Use**: A Use the player names where a Skill has no fixed list: one kind of item for a Craft, one game, one subject of a Lore, one instrument, song, story or act of a Perform.
+
+**Magical Use**: A Use every Magical Skill has besides its own: spellcasting, concentration, rituals and reading magic.
+
 ## Ranks and Prowess
 
 **Attribute Baseline**: The attribute value that adds nothing to Prowess. An attribute's contribution is counted from it: above it adds, below it takes away. *(configurable, default {{Attribute Baseline}})*
@@ -26,9 +32,11 @@ Defines the vocabulary used by `proficiencies_design.md` and `proficiencies_test
 
 **Non-Proficiency Penalty**: Penalty applied to Skill Checks for Skills a Creature has no Proficiency Ranks in. *(configurable, default {{Non-Proficiency Penalty Value}})*
 
+**Attribute Check**: A Check on an Attribute alone, for a task no Skill covers. Its Prowess is the Attribute Contribution, with no ranks and no Non-Proficiency Penalty.
+
 **Direct Prowess**: A Creature's Prowess in a specific Skill which does not account for Prowess in Skills that can be Substituted for the relevant Skill.
 
-**Substituted Prowess**: A Creature's Prowess in a Skill that can be substitued for the relevant Skill.
+**Substituted Prowess**: A Creature's Prowess in a Skill that can be substituted for the relevant Skill.
 
 **Proficiency Prowess**: A Creature's Prowess for a Skill when accounting for Direct Prowess and Substituted Prowess.
 

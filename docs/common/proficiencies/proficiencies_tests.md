@@ -19,6 +19,26 @@ Test creatures are described by what their accessor returns. A `creature` named 
 
 ---
 
+## Skill Uses
+
+**Every Skill has an entry.** Each key under `skills.yaml > Skills` is a key under `skill_uses.yaml > Skill Uses`, and the reverse.
+
+**A fixed list.** `survival` has the Uses `tracking`, `foraging`, `navigation` and `shelter`, each with a `description` and at least one of `checks`.
+
+**A Set Skill's entry holds for its Skills.** `profession_sailor` has `plying`, `earning` and `trade_knowledge`; `craft_smithing` has no fixed Use and takes one that is named ("Longswords").
+
+**A Magical Skill.** `evocation` has `wands`, `scrolls`, `potions` and `other_items`, and the four `Magical Uses`. `arcana` has the four `Magical Uses` only. `spellcasting` is offered to no Skill Specialization.
+
+**Martial.** `martial` has no Use; it names what narrows it.
+
+## Attribute Checks
+
+**No ranks, no penalty.** Strength 14: Prowess = `floor((14 − 10) / 2) = 2`, translated to `dice_cap = 8, bonus_penalty = 0`. The same Creature rolling an untrained Strength Skill has the same dice and the `-2` Non-Proficiency Penalty.
+
+**The Floor Ability does not lift it.** A Creature with `jack_of_all_trades` rolls the same Attribute Check as one without.
+
+---
+
 ## Compute Roll inputs for a Proficiency
 
 ### Catalog lookup and Prowess
@@ -110,7 +130,7 @@ The Substituted Prowess competes with the Direct Prowess. Each is computed from 
 
 **A Defined Skill returns its own description.** Given `key = "lore_history"`: returns attribute `int` (from `lore_`) and the description `lore_` gives `history`.
 
-**List Rollable Skills names Defined Skills, never a Set Skill.** The list holds `athletics`, `lore_history` and `perform_sing`; it holds neither `lore_` nor `craft_` (which defines none).
+**List Rollable Skills names Defined Skills, never a Set Skill.** The list holds `athletics`, `lore_history` and `perform_sing`; it holds neither `lore_` nor `craft_`.
 
 **Only a chosen source substitutes.** A Creature with `versatile_performance`, `ranks_for("perform_dance") = 8`, `ranks_for("perform_sing") = 6` and `ability_choices = ["sing"]`: `deception` is rolled through `perform_sing`; `acrobatics` is not substituted. With no choice recorded, `perform_dance` (the most ranks) is its one source: `acrobatics` is substituted and `deception` is not. With ranks in no source, nothing is substituted.
 

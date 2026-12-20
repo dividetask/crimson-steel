@@ -87,12 +87,12 @@ A Spell that helps or hinders a Roll has more levers than a bonus.
 
 **Bonus / Penalty** — shifts the Target Number. Must be typed, and the same Type
 never stacks with itself. Overflow past the TN limits converts to Starting Value.
-All bonus / penalty types are already defined and only those types should ever 
-be used. The defined types are: Competency, Circumstance, Morale, Guidance, 
-Inherent, Ascendancy, and Racial. Ascendancy can not be granted by effects, only 
+All bonus / penalty types are already defined and only those types should ever
+be used. The defined types are: Competency, Circumstance, Morale, Guidance,
+Inherent, Ascendancy, and Racial. Ascendancy cannot be granted by effects, only
 reduced.
 
-Luck, and Providence are the two exceptions. They do not shift the Target Number.
+Luck and Providence are the two exceptions. They do not shift the Target Number.
 Luck Bonus/Penalties grant advantage or disadvantage, and Providence grants Nudge.
 
 **Starting Value** — free Successes or failures before the dice are thrown.
@@ -101,7 +101,7 @@ Luck Bonus/Penalties grant advantage or disadvantage, and Providence grants Nudg
 that breaks it says so.
 
 **Advantage and Disadvantage** — rerolls. `+X` rerolls X dice; *Edge* rerolls the
-extremes — all 1s, or all Critical Successes; *Full* rerolls all non-Successes or
+extremes — all 1s, or all Aces; *Full* rerolls all non-Successes or
 all Successes.
 
 **Nudge** — shifts a die's face after it lands. *Single* shifts one die, *full*
@@ -124,13 +124,13 @@ anything they do not wish to discuss. They may answer questions, or may simply
 talk only about what is on their mind. Their knowledge is limited, as is their
 understanding about the physical world. Spirits are not always honest.
 
-Summoned creatures are condensed ambient magic that require a spirit to animate
-it. They dissolve into residue rather than leaving a corpse. Summoning never 
+Summoned creatures are condensed ambient magic that requires a spirit to animate
+it. They dissolve into residue rather than leaving a corpse. Summoning never
 requires concentration.
 
 ## Restricted
 
 Restricted magic must be genuinely evil — bone sigils, soul theft, enslavement,
-permanent mutilation — not merely mundane control. There will include mundane
+permanent mutilation — not merely mundane control. They will include mundane
 spells that are shared with another school, but their primary focus is on the
 spells not accepted in civilized society.

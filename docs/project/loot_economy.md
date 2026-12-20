@@ -15,7 +15,7 @@ this page is the Crimson Steel lore and the work still to do.
   champions.
 - **Tattooed guards.** A governor inks his guards with Charge Tattoos instead
   of handing out potions and magic blades: tattoos can't be stolen, and every
-  charge spent is a Free action in the fight. What the party loots is the
+  charge spent is a Free Action in the fight. What the party loots is the
   mundane gear left behind.
 - **Mana-Bound arms.** Cheap enchantments for garrison troops who never cast
   spells. The daily Mana cost makes them a poor choice for adventurers.

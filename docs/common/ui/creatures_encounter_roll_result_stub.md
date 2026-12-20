@@ -21,7 +21,7 @@ A single-column panel with a header, a flat content list, and a single action bu
    - One **creature line** per Spawn Ref result: `<count>× <creature name>` in regular weight. When `count == 1` the prefix is `1×` for visual consistency.
    - Indented under each creature line, the **loot lines**:
      - **Gold** — first, as `<n> gp`. Omitted when the loot table didn't roll any gold.
-     - **Items** — one per item stack the loot table produced. A stack of one shows just the name (`falcion`); a stack of more than one shows `<name> ×<count>` (`falcion ×5`). Magic items show the name verbatim (`chain shirt +1`, `Potion of Sanctuary`).
+     - **Items** — one per item stack the loot table produced. A stack of one shows just the name (`Falchion`); a stack of more than one shows `<name> ×<count>` (`Falchion ×5`). Magic items show the name verbatim (`chain shirt +1`, `Potion of Sanctuary`).
    - The loot block can be empty — when a Creature's `loot_table` is null or the table rolled nothing, no loot lines appear under that creature.
 
 3. **Footer — single Roll button** — labeled `Roll`. Clicking emits a `reroll_encounter` event the parent resolves by fetching a fresh roll of the same Encounter Table and replacing the panel's body. The same button is also the commit affordance: every roll the result panel renders is treated as committed (i.e. the host page has already called *Add Combatant* for each rolled Creature and recorded the loot in the enemy data file). A second click rolls again — old combatants are removed and replaced by the new spawn list. The DM keeps clicking until satisfied; the last visible result is what stays in the active Combat.

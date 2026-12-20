@@ -18,7 +18,7 @@ Cross-domain vocabulary used by more than one domain. Definitions in this file t
 
 ## Dice
 
-**Target Number**: The number each die in a roll is compared against to determine it's effect. Abbreviated **TN**.
+**Target Number**: The number each die in a roll is compared against to determine its effect. Abbreviated **TN**.
 
 **Minimum Target Number**: Lowest possible TN.
 
@@ -28,7 +28,7 @@ Cross-domain vocabulary used by more than one domain. Definitions in this file t
 
 **Penalty**: A negative modifier that increases the Target Number of a Roll.
 
-**Bonus/Penalty Type**: The label attached to each Bonus or Penalty identifying its stacking category. Bonuses or Penalties of the same type do not stack only the highest Bonus and Lowest Penalty (absolute value of each) is counted.
+**Bonus/Penalty Type**: The label attached to each Bonus or Penalty identifying its stacking category. Bonuses or Penalties of the same Type do not stack: only the highest Bonus and the lowest Penalty (the largest of each by absolute value) are counted.
 
 **TN Net Modifier**: The combined effect of all Bonuses and Penalties on a Roll, after per-Type stacking. When applying the Net Modifier would push the Target Number past the Minimum or Maximum, the overflow becomes a Starting Value.
 
@@ -46,7 +46,7 @@ Cross-domain vocabulary used by more than one domain. Definitions in this file t
 
 **Neutral Result**: A die result between Failure and the Target Number. They do not contribute to the DoIS.
 
-**Ace**: A die that rolled the highest result. Typically counts as two successes rather then one.
+**Ace**: A die that rolled the highest result. Typically counts as two Successes rather than one.
 
 ## Checks
 
@@ -56,9 +56,9 @@ Cross-domain vocabulary used by more than one domain. Definitions in this file t
 
 **Opposing Roll**: A Roll on the side resisting the Check. Contributes negatively to the Degree of Success.
 
-**Initiating Roll**: The Supporting Roll made by the creature attempting the Check. Always the first entry on the Supporting side.
+**Primary Roll**: The Supporting Roll made by the Check's primary roller: the attacker in an attack, the creature saving in a save. Always the first entry on the Supporting side.
 
-**Defending Roll**: The Opposing Roll made by the creature targeted by the Check, when one exists. Always the first entry on the Opposing side.
+**Lead Opposing Roll**: The Opposing Roll that answers the Primary Roll, when one exists: a defense against an attack, a casting check against a save. Always the first entry on the Opposing side.
 
 **Degree of Success**: Net result of a Check. Sum of Supporting Rolls' DoIS minus sum of Opposing Rolls' DoIS.
 
