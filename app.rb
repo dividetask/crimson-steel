@@ -70,6 +70,7 @@ use StaticAssets::Server
 use ApiQueue
 
 require_relative 'lib/dice_resolution/config_js_generator'
+require_relative 'lib/combat_maneuvers'
 # Regenerate the JS config from the YAML so the browser modules always
 # reflect the current dice_resolution_config.yaml.
 DiceResolution::ConfigJsGenerator.generate

@@ -151,3 +151,23 @@ all of its doc changes in code (entry 9's list A–F, all of them).
 **Merge (v0.107 a):** five new docs commits (defense as the one word; Steal
 −2, Disarm no bonus; Break Free by the better Skill; traps and doors; auras;
 Endurance). Clean, docs only.
+
+**Ports (v0.107 b–d):** the inventory ownership check (`cd2f8bba`), input
+cleaning (`368994ee`) and the scenario harness (friendly-mendel) brought over in
+code; `simple_combat` is pending a rewrite (initiative is now rolled on the
+tablets, Spells renamed). docs_review.md updated.
+
+**Rules in code:**
+- Comments and spec names: Primary Roll / Lead Opposing Roll, *defense* (v0.108 b).
+- A save is the saver's Check: saved when save − cast ≥ Default Success
+  Threshold; the cast lines show the margin (v0.108 c).
+- Break Free rolls the better of Athletics and Acrobatics (v0.108 d).
+- Endurance skill (Aligned for Fighter, Barbarian, Warrior, Feral, Ranger;
+  Bard and Rogue come out Aligned by their inverse lists, ruling point 6 still
+  open); Skill Uses catalog read by Feat choices (v0.109 b).
+- Combat Maneuvers: rules module `lib/combat_maneuvers.rb` and specs for the
+  tests file (v0.109 c).
+
+**Left open:** the Maneuver as an action on the tablets; the tablet items
+marked *Not built yet* in app_layout.md (Social creature adjust, *Your move*
+tab name, Recent Action wording, Five-foot step).

@@ -10,10 +10,10 @@ The tablet layout's own gaps are in [app_layout.md](app_layout.md) → *Not buil
 
 | Commit | Branch | What | Its docs |
 |---|---|---|---|
-| `cd2f8bba` | `claude/hopeful-gauss-q09eqb` | **Security:** the inventory routes refuse a device that does not play the Character (`spec/inventory_ownership_spec.rb`). `claude/temp-main` does not have it. | Brought over. The code is to be ported. |
-| `368994ee` | `claude/nice-tesla-ln9n7a` | Rulings after review, and input cleaning (`lib/input_cleaning.rb`). | Brought over ([input_cleaning.md](input_cleaning.md)). The code is to be ported. |
+| `cd2f8bba` | `claude/hopeful-gauss-q09eqb` | **Security:** the inventory routes refuse a device that does not play the Character (`spec/inventory_ownership_spec.rb`). | Ported to `claude/temp-main`. |
+| `368994ee` | `claude/nice-tesla-ln9n7a` | Rulings after review, and input cleaning (`lib/input_cleaning.rb`). | Brought over ([input_cleaning.md](input_cleaning.md)) and ported. |
 | `e78e9809` | `claude/practical-hypatia-9ewapj` | Nine Spells added to the Healing domain's list in `deities.yaml`. | Not applied as written: a domain opens whole Spell series to pick and grants none, and `deities.yaml` has no Spell lists. To do with `spells.yaml`: [open_items.md](open_items.md) → *Spells awaiting the author*. |
-| — | `claude/friendly-mendel-yarzhf` | The scenario test harness (`test/scenarios/`, `lib/test_dice.rb`). | Brought over ([scenarios/](scenarios/README.md)). The code is to be ported. |
+| — | `claude/friendly-mendel-yarzhf` | The scenario test harness (`test/scenarios/`, `lib/test_dice.rb`). | Brought over ([scenarios/](scenarios/README.md)) and ported; `simple_combat` waits on a rewrite. |
 
 ## YAML and JSON: what `main` can take now
 
