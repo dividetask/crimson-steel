@@ -419,3 +419,22 @@ Strength penalty should weigh on an Acrobatics Break Free.
 **Open:** which Constitution option; Profession's shared list; the added
 Uses; tying up and knots; bonus type by scope; Held's penalty on an
 Acrobatics Break Free; points 13 to 16 of the earlier list.
+
+## 17. Ciphers and forgeries to Investigation; Endurance added (2026-12-20)
+
+**Decided (changing entry 16):** ciphers and forgeries are Investigation's,
+not Linguistics'. Add Endurance: Barbarian, Ranger and Fighter have it;
+Unaligned for Druid. Asked which other Classes.
+
+**Done:**
+
+- `skill_uses.yaml`: Investigation gains the Use *documents* (ciphers and
+  forgeries, made and caught); Lore (Linguistics) loses its own Use; new
+  Skill `endurance` (marching, breath, privation, exposure, labor), which
+  takes *Enduring heat or cold* from Survival's *shelter*.
+- `proficiencies_design.md` and `_tests.md` to match, with the line between
+  Endurance and the Constitution save.
+- `skill_uses.md`: both ruled; the Class proposal under *To rule*; the
+  held-back `skills.yaml` and `creatures_advancement.yaml` changes listed.
+
+**Open:** Endurance for Warrior, Feral, Paladin, Serf, Bard, Rogue, Paragon.

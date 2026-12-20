@@ -158,7 +158,7 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 - **The Healing domain's Spells.** A domain grants no Spell: it opens whole Spell series to pick, never single versions. `e78e9809` meant the Healing domain to offer Healing Word, Surgery, Protection from Poison and Resistance: when `spells.yaml` reaches `main`, each series takes `Healing` in its `domains`. Today only Heal, Restoration and Cleanse list it.
 - **The Druid knows no Spell** (`mode: attuned` grants nothing yet). **Repair**'s Tiers 1–5 read "TBD".
 - **Signature Spell** halves a Spell's Mana cost; the mana code does not, and with `floor()` a Tier 0 Spell would be free.
-- **Skill Specialization** can be picked and does nothing. Its choices are now the Skill Uses (`skill_uses.yaml`); the rulings they still need are in [skill_uses.md](skill_uses.md).
+- **Skill Specialization** can be picked and does nothing. Its choices are now the Skill Uses (`skill_uses.yaml`); the rulings they still need are in [skill_uses.md](skill_uses.md), with the held-back YAML the new Endurance Skill needs.
 - **`bloodrager_spellcasting`** is not one of the Abilities that grant a Class's Spell picks (`Creatures::Accessor::SPELLCASTING_ABILITIES`), so a Bloodrager's picks give it no Spell.
 
 ## Creatures

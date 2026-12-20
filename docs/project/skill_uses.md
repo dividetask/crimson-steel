@@ -24,8 +24,9 @@ our own.
 | Stealth | Hide, Move Silently | Pathfinder 2e Conceal an Object, Avoid Notice |
 | Martial | Base attack bonus | — |
 | Appraisal | Appraise | This game's sensing of magic in objects |
-| Investigation | Search | D&D 5e Investigation (deduction, research) |
-| Lore | Every Knowledge; Decipher Script; Speak Language; Forgery (Linguistics); Spellcraft's naming of a Spell (Arcana) | Pathfinder 2e Recall Knowledge |
+| Investigation | Search; Forgery; Decipher Script (ciphers) | D&D 5e Investigation (deduction, research) |
+| Endurance | Constitution checks; the Endurance feat | D&D 4e Endurance |
+| Lore | Every Knowledge; Decipher Script (languages); Speak Language; Spellcraft's naming of a Spell (Arcana) | Pathfinder 2e Recall Knowledge |
 | Magical Skills | Spellcraft, Concentration | Pathfinder 2e Identify Magic |
 | Evocation | Use Magic Device | — |
 | Healing | Heal | Pathfinder 2e Medicine (Treat Wounds); D&D 5e Medicine (diagnosis) |
@@ -44,7 +45,6 @@ our own.
 
 - **Raw force:** forcing a door, lifting a gate, dragging a load. It is a Strength Attribute Check, not Athletics ([Proficiencies → Attribute Checks](../common/proficiencies/proficiencies_design.md)).
 - **Tying up and knots** (3.5 Use Rope).
-- **Endurance:** a forced march, holding your breath. No Skill is driven by Constitution; whether one should be is under *To rule*.
 - **Mounted combat** is not designed.
 
 ## Ruled
@@ -61,7 +61,9 @@ our own.
 - **Getting answers.** Persuasion and Intimidate get someone to talk; Investigation's *interrogation* is knowing what to ask and reading more from the answers.
 - **Naming a Spell as it is cast** is Lore (Arcana), or the Skill that casts it (*reading magic*).
 - **Concentration is a Use**, so Skill Specialization can be taken for it.
-- **Forgery is Lore (Linguistics)**, making and spotting. `skills.yaml` (held back) says only *detecting*. Appraisal's *fakes* keeps coin, gems and copied works. Ciphers are Linguistics' too, so Investigation's *deduction* no longer lists them.
+- **Ciphers and forgeries are Investigation's**, made and caught, under its Use *documents*. Lore (Linguistics) keeps languages; Appraisal's *fakes* keeps coin, gems and copied works.
+- **Endurance is a Skill**, driven by Constitution: marching, breath, privation, exposure, labor. *Enduring heat or cold* left Survival's *shelter*. Poison, disease and pain stay Constitution saves.
+- **Endurance by Class:** Aligned for Barbarian, Fighter and Ranger; Unaligned for Druid.
 - **Cheating at a game is the Game's**, as spotting it is.
 - **Evocation covers scrolls**, with wands, potions and other items.
 - **Auras:** any creature of Tier 1 or higher senses them, a sixth Use of Perception. Stealth has a Use to hide an aura and Disguise one to falsify it, as [magical_tier_design.md](../common/magical_tier/magical_tier_design.md) already says can be learned.
@@ -73,8 +75,13 @@ our own.
 3. **Profession** has one list of three Uses for every profession, in place of a list each.
 4. **Added Uses:** Evocation's *potions*; Healing's *wounds* and *diagnosis*; Stealth's *concealing*; Intimidate's *facing down*; Investigation's *research*.
 5. **Tying up and knots** have no Skill.
-6. **A Constitution Skill.** None exists. Options put to the author:
-   - **Endurance:** forced marches, holding breath, going without food or sleep, heat and cold, long labor. It takes *Enduring heat or cold* from Survival's *shelter*. Poison, disease and pain stay Constitution saves.
-   - **Resilience:** Endurance, and bearing pain as well (torture, working while wounded, holding a drink). Wider, and nearer the save.
-   - **No Skill:** endurance is a Constitution Attribute Check, as raw force is a Strength one.
-   - The risk in the first two is the one Athletics ran with Strength: a trained Skill doing the work of the Constitution save. The line would be that a save answers something done to you and the Skill is effort you choose to keep up.
+6. **Endurance for the other Classes.** Proposed:
+   - **Aligned:** Warrior and Feral (they share the Fighter's list), Paladin (marching in armor), Serf (labor), Paragon (its list already has Athletics and Survival).
+   - **Unaligned:** Cleric, Wizard and Sorcerer, by not listing it.
+   - **Bard and Rogue** list their Unaligned Skills, so Endurance is Aligned for them unless it is added to that list. Proposed: add it.
+   - Barbarian's Archetypes take it from the Barbarian. The Ranger is an Archetype of the Druid, so it names Endurance itself.
+
+## Held-back YAML to change
+
+- `skills.yaml`: add `endurance` (`attribute: con`); Lore (Linguistics) reads "Languages." only; Investigation's description gains ciphers and forgeries.
+- `creatures_advancement.yaml`: `endurance` in `aligned_proficiencies` of `barbarian`, `fighter` and `ranger`, and whatever point 6 rules.

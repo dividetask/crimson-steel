@@ -121,6 +121,25 @@ Skill Uses:
         description: Keeping your aura from being sensed.
         checks: [Hiding your aura, Hiding an injury or an affliction from one who sees them, Hiding the aura of an item you carry]
 
+  # Constitution
+  endurance:
+    uses:
+      marching:
+        description: Keeping going on foot.
+        checks: [A forced march, Running a long distance, Keeping pace under a heavy load]
+      breath:
+        description: Going without air.
+        checks: [Holding your breath, Staying under water, Exerting yourself in thin air]
+      privation:
+        description: Going without what the body needs.
+        checks: [Going without food or water, Going without sleep, Staying alert through a long watch]
+      exposure:
+        description: Bearing heat and cold.
+        checks: [Enduring heat or cold, Working through a storm, Sleeping rough without harm]
+      labor:
+        description: Hard work kept up for hours.
+        checks: [Rowing or digging for hours, Hauling a load over distance, Working through the night]
+
   # Intelligence
   appraisal:
     uses:
@@ -163,6 +182,9 @@ Skill Uses:
       deduction:
         description: Reasoning from what you have found.
         checks: [Reconstructing what happened, Solving a puzzle, Telling which clue matters]
+      documents:
+        description: Writing made to hide its meaning or to deceive.
+        checks: [Breaking a cipher, Writing in cipher, Forging a document or a seal, Spotting a forged document or seal]
       research:
         description: Finding an answer in records.
         checks: [Searching a library or an archive, Following a paper trail, Comparing accounts]
@@ -180,11 +202,6 @@ Skill Uses:
           identifying_spells:
             description: Naming magic at work, whatever Skill casts it.
             checks: [Naming a Spell as it is cast, Naming a Spell from its effect]
-      linguistics:
-        uses:
-          forgery:
-            description: False documents, made and caught.
-            checks: [Forging a document or a seal, Copying a hand, Spotting a forged document or seal]
 
   # Wisdom
   druidic:
@@ -282,7 +299,7 @@ Skill Uses:
         checks: [Keeping a heading, Not getting lost, Finding a safe path past natural hazards, Guiding others]
       shelter:
         description: Staying alive against the weather.
-        checks: [Making shelter or camp, Starting a fire, Predicting the weather, Enduring heat or cold]
+        checks: [Making shelter or camp, Starting a fire, Predicting the weather]
 
   # Charisma
   deception:

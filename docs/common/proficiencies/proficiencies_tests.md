@@ -31,7 +31,9 @@ Test creatures are described by what their accessor returns. A `creature` named 
 
 **Martial.** `martial` has no Use; it names what narrows it.
 
-**A Defined Skill's own Use.** `lore_arcana` has `identifying_spells` and takes a named subject; `lore_history` has no fixed Use. Each key under a `defined` is a Defined Skill of that Set Skill in `skills.yaml`.
+**Endurance.** `endurance` has `marching`, `breath`, `privation`, `exposure` and `labor`. `survival` · `shelter` lists no Check for bearing heat or cold.
+
+**A Defined Skill's own Use.** `lore_arcana` has `identifying_spells` and takes a named subject; `lore_linguistics` and `lore_history` have no fixed Use. Each key under a `defined` is a Defined Skill of that Set Skill in `skills.yaml`.
 
 **Traps.** A plain trap: a passive Perception Check (`sight`) can notice it, and so can an Investigation search (`searching`). A difficult trap: only the search. Working out how either works is `searching`; disabling it is Larceny's `traps`, and needs no such Check first.
 

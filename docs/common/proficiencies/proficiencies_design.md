@@ -116,7 +116,9 @@ Three kinds of Skill differ:
 - **Magical Skills** have four Uses besides their own. Spellcasting is never narrowed as a whole, only by spell school, through School Specialization.
 - **Martial** is narrowed by weapon group, through Weapon Specialization.
 
-Two Lores have a Use of their own besides: Lore (Arcana) names a Spell as it is cast, whatever Skill casts it, and Lore (Linguistics) makes and catches forged documents.
+Lore (Arcana) has a Use of its own besides: it names a Spell as it is cast, whatever Skill casts it.
+
+**Endurance** is effort you choose to keep up: a march, a held breath, a night without sleep. What is done to you, such as poison, disease or pain, is answered by a Constitution save, never by Endurance.
 
 **Traps and secret doors.** Perception notices a plain one in passing, and tells you nothing of how it works; it never notices a difficult one. Investigation finds both, and works out how one works, but only when you search. Larceny disables a trap, understood or not.
 
@@ -142,6 +144,10 @@ Each **Combat Maneuver** is a Use of its own: of Athletics, or of Larceny for a 
 
 {{table: skill_uses.yaml > Skill Uses > stealth > uses | columns: description=Covers, checks=Common checks | label: Use}}
 
+**Endurance**
+
+{{table: skill_uses.yaml > Skill Uses > endurance > uses | columns: description=Covers, checks=Common checks | label: Use}}
+
 **Appraisal**
 
 {{table: skill_uses.yaml > Skill Uses > appraisal > uses | columns: description=Covers, checks=Common checks | label: Use}}
@@ -153,10 +159,6 @@ Each **Combat Maneuver** is a Use of its own: of Athletics, or of Larceny for a 
 **Lore (Arcana)**
 
 {{table: skill_uses.yaml > Skill Uses > lore_ > defined > arcana > uses | columns: description=Covers, checks=Common checks | label: Use}}
-
-**Lore (Linguistics)**
-
-{{table: skill_uses.yaml > Skill Uses > lore_ > defined > linguistics > uses | columns: description=Covers, checks=Common checks | label: Use}}
 
 **Healing**
 
