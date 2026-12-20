@@ -7,7 +7,7 @@ require_relative '../../app'
 
 # encounter_design.md → Attack / Cast / Use Item → A burst (cases in
 # encounter_tests.md → Resolve Cast payload → A burst): the creature a burst is
-# aimed at makes a Combat Save and takes at least half damage; the others
+# aimed at makes a defense and takes at least half damage; the others
 # within 5 feet roll a Dexterity save for half.
 RSpec.describe 'A burst' do
   let(:tmp) { Dir.mktmpdir('burst') }
@@ -57,13 +57,13 @@ RSpec.describe 'A burst' do
       expect(damage(out)).to eq(11)
     end
 
-    it 'subtracts the Combat Save\'s Successes from the caster\'s' do
+    it 'subtracts the defense\'s Successes from the caster\'s' do
       out = burst(successes: 4, targets: [{ id: aimed, defense: { choice: 'dodge', successes: 1, dice: 4 } }]).first
       expect(out[:outcome]).to eq('hit')
       expect(damage(out)).to eq(10)
     end
 
-    it 'leaves half damage when the Combat Save stops the attack' do
+    it 'leaves half damage when the defense stops the attack' do
       out = burst(successes: 4, targets: [{ id: aimed, defense: { choice: 'dodge', successes: 6, dice: 6 } }]).first
       expect(out[:outcome]).to eq('half_damage')
       expect(damage(out)).to eq(5) # floor(11 / 2)
@@ -96,7 +96,7 @@ RSpec.describe 'A burst' do
       expect([saved[:outcome], damage(saved)]).to eq(['saved_halved', 5])
     end
 
-    it 'charges only the Combat Save\'s dice to the defenders\' Combat Pools' do
+    it 'charges only the defense\'s dice to the defenders\' Combat Pools' do
       out = state.resolve_cast_payload(
         commit: false,
         caster: { id: caster, dice: 4, speed: 0, successes: 4 },
@@ -256,7 +256,7 @@ RSpec.describe 'A burst' do
       [t['outcome'], t['applied'].find { |e| e['kind'] == 'damage' }&.dig('amount')]
     end
 
-    it 'resolves the aimed-at creature\'s Combat Save and the others\' saves in one cast' do
+    it 'resolves the aimed-at creature\'s defense and the others\' saves in one cast' do
       body = resolve([{ id: @ogre[:id], defense: { choice: 'dodge', successes: 5, dice: 5, speed: 0 } },
                       { id: @goblin[:id], save: { successes: 0 } },
                       { id: @wolf[:id], save: { successes: 3 } }])

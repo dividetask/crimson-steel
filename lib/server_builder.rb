@@ -396,15 +396,15 @@ class ServerBuilder
 
   # check_resolution_design.md → Primary rollers; mirrors CheckResolution.isPrimary
   # (public/js/check.js). A Roll's own flag wins; in a Spread Check each Opposer
-  # is a separate saver; otherwise only the Initiating Roll keeps its Starting Value.
+  # is a separate saver; otherwise only the Primary Roll keeps its Starting Value.
   def primary?(r, supporting, opposing)
     return r['primary'] if [true, false].include?(r['primary'])
     return opposing.include?(r) if @spread
     supporting.first.equal?(r)
   end
 
-  # { roll id => its list after propagation }. The initiating Roll takes from
-  # every opposing Roll and the defending Roll from every supporting one; the
+  # { roll id => its list after propagation }. The Primary Roll takes from
+  # every opposing Roll and the Lead Opposing Roll from every supporting one; the
   # others take from the first of the other side only. Entries cross inverted.
   def propagate(supporting, opposing, set)
     extend = lambda do |r, sources|

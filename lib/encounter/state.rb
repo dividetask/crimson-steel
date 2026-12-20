@@ -3373,7 +3373,7 @@ module Encounter
     end
 
     # The creature a burst is aimed at takes at least half damage whatever its
-    # Combat Save rolls (abilities_design.md → Elemental Ladder): half of what
+    # defense rolls (abilities_design.md → Elemental Ladder): half of what
     # the Spell deals undefended. A defense that stops the attack outright
     # leaves that half and nothing else the Spell does on a hit.
     def at_least_half_damage(result, t, spell, caster, casting_stat)

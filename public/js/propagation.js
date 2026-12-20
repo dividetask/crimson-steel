@@ -1,10 +1,10 @@
 // Cross-side propagation. Bonuses and Penalties on one side are inverted
 // (Bonus <-> Penalty) and appended to specific Rolls on the other side:
 //
-//   Initiating Roll      <- every Opposing Roll
-//   Defending Roll       <- every Supporting Roll
-//   Other Supporting     <- the Defending Roll only
-//   Other Opposing       <- the Initiating Roll only
+//   Primary Roll         <- every Opposing Roll
+//   Lead Opposing Roll   <- every Supporting Roll
+//   Other Supporting     <- the Lead Opposing Roll only
+//   Other Opposing       <- the Primary Roll only
 //
 // Only bonus_penalty_list propagates; Starting Value and Roll Modifiers do
 // not. Returns a propagated copy of the Check — each Roll cloned with its

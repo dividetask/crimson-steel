@@ -27,7 +27,7 @@ export class CheckResolution {
 
   // A Roll's own `primary` flag wins (a save is primary, the casting check it
   // answers is not). Otherwise: in a Spread Check each Opposer is a separate
-  // saver and primary; in any other Check only the Initiating Roll is.
+  // saver and primary; in any other Check only the Primary Roll is.
   static isPrimary(roll, side, index, spread) {
     if (typeof roll.primary === 'boolean') return roll.primary;
     if (spread) return side === 'opposing';
