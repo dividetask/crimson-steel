@@ -304,3 +304,28 @@ the author's ruling on what replaces the position's name.
 **Open:** the code on every branch still makes the cast net the Threshold
 (`open_items.md` → *Engine*). Whether a Combat Maneuver is the target's Check
 or the attacker's (`open_items.md` → *Rules that disagree with each other*).
+
+## 12. Save, defense, resist (2026-12-20)
+
+**Asked:** if the attacker is the Primary Roll, the target's Roll cannot be
+called a saving throw; is there a clear, unambiguous way to handle it?
+
+**Answered back:** let the word say whose Check it is. A **save** is the
+target's own Check (the target must net the Threshold). A **defense** answers
+an attack (the attacker must). A **resist** Roll answers a Skill with a Skill
+(the one attempting must; both are primary).
+
+**Decided:** apply the naming rule. Combat Maneuvers are the attacker's Check.
+
+**Done:**
+
+- Check Resolution: the three words in a table; Combat Maneuvers out of the
+  Saving Throws and under Opposed Skill Checks; a save is always named for an
+  Attribute, a Roll with a Skill is never one. Glossary: Defense, Resist Roll.
+- Combat Maneuvers: the attacker's Check, the target's Roll a resist Roll; a
+  test. Proficiencies: the same for Opposed Skill Checks.
+- "Combat Save" is **defense** in Magic, Combat, their glossary and tests, and
+  the Spell rulings. `spell_review/pc_spells_review.md` keeps the old word: it
+  records what was found then.
+- `open_items.md`: the maneuver contradiction is settled and removed; the
+  held-back `modifier_abilities.yaml` wording is noted.

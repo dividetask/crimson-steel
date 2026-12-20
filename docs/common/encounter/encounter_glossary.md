@@ -62,7 +62,7 @@ Defines the vocabulary used by `encounter_design.md` and `encounter_tests.md`. C
 
 **Direct Control**: A conjured shield or weapon under its caster's direct control blocks or attacks only when the caster spends their own Combat Pool dice, apart from any free blocks or attacks the spell grants.
 
-**Combat Save**: The defense a creature makes against a spell that strikes like a weapon attack (Sacred Dart, Fire Bolt): it defends as against any ranged attack, and its Successes reduce the damage. Contrast a Dexterity save for half, which can only halve it.
+**Defense**: A target's Roll against an attack, a weapon's or that of a Spell that strikes like one (Sacred Dart, Fire Bolt): a Dodge, a Block or a Parry. It is the attacker's Check, and the defense's Successes come off the attacker's. Never called a save: a save is the saver's own Check, and a Dexterity save for half can only halve the damage.
 
 **Bonus Action**: An Action with a minimum dice cost. Unlimited in count but limited in practice by the Combatant's remaining Combat Pool. *(configurable: Bonus Action Minimum)*
 

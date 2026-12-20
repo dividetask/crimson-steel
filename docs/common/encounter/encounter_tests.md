@@ -250,7 +250,7 @@ Fire Burst (Tier 2, `damage_mod: half`), casting attribute 10, no Competency: un
 
 **The others save for half.** With 4 Successes, a creature beside the target that rolls 1 Success on its Dexterity save takes 11 (`failed_save`); one that rolls 4 fails too; one that rolls 6 takes 5 (`saved_halved`).
 
-**Only the Combat Save costs Combat Pool.** The aimed-at creature Dodging with 3 dice spends 3; a creature rolling the Save spends nothing.
+**Only the defense costs Combat Pool.** The aimed-at creature Dodging with 3 dice spends 3; a creature rolling the Save spends nothing.
 
 **An attack-roll Spell that is no burst is unchanged.** The same cast without `burst`, Dodged with 6 Successes, is `defended` and applies nothing.
 

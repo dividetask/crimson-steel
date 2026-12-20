@@ -10,7 +10,7 @@ Drafts the author has not approved are in [spell_review/](spell_review/); the se
 - "rank" in a formula is the caster's ranks in the casting Skill, never their level (2026-12-07).
 - A spell's text never refers to a lower tier of itself ("As X, but…"); each tier is written out in full (2026-12-07).
 - No Reservoir for Spells: a channeled Spell is a button the caster presses on their turn (2026-12-07).
-- A Combat Save is a chance to dodge: it allows the same reactions as any melee or ranged attack (2026-12-07).
+- A defense against a Spell's attack roll is a chance to dodge: it allows the same reactions as any melee or ranged attack (2026-12-07). It was called a Combat Save until "save" was kept for the saver's own Check.
 - Mockery damage uses the casting Skill's total bonus (every bonus on it). Petty Mockery (renamed from Vicious Mockery): only Aces add, 2 each. Biting Words and up: Half Charisma + total bonus + Tier + Successes. Save for half (2026-12-07).
 - Grasp adds to an ally's climb (Athletics) check. Timely Inspiration adds the caster as an opposed roll against an attack on an ally (2026-12-07).
 - Detect Magic: 10-turn activation for now; 60 ft from Tier 2 up (2026-12-07).
@@ -29,7 +29,7 @@ Drafts the author has not approved are in [spell_review/](spell_review/); the se
 - **Hampered / Held / Pinned / Frozen**, **Burning**, **Oversaturated**: conditions and terms added by this rework.
 
 **Mechanics**
-- Combat Save (a defender's Dodge/Block against an attack-roll spell) for single-target ladder tiers; Burst target takes at least half; adjacent creatures and tiers 3–5 use Dexterity saves for half (settled 2026-12-02, in the Elemental Ladder).
+- A defense (the target's Dodge or Block against an attack-roll spell) for single-target ladder tiers; Burst target takes at least half; adjacent creatures and tiers 3–5 use Dexterity saves for half (settled 2026-12-02, in the Elemental Ladder).
 - Opposed save: its successes are subtracted from the caster's. Ending save: rolled alone, with a penalty from the caster's attribute (already in `abilities_design.md`).
 - Elemental spells never need concentration; one cast runs its course. See the Elemental Ladder in `abilities_design.md`.
 - Spells cannot reduce an armor's damage reduction; they damage armor for quarter or half of the damage dealt.

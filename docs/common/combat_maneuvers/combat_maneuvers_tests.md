@@ -17,4 +17,6 @@ Tests use the values in `combat_maneuvers_config.yaml`:
 
 **Steal.** The attacker rolls Larceny, the target Athletics. On success the item is in the attacker's free hand. With both hands full the attacker cannot Steal; Disarm is still possible.
 
+**Whose Check.** Attacker DoIS +3, target DoIS +2: Degree of Success +1, the Maneuver fails. Attacker +4, target +2: it succeeds. Both Rolls keep their Starting Values.
+
 **Adjacency.** Target 10 feet away: the Maneuver cannot be attempted.

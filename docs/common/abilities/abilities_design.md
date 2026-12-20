@@ -39,7 +39,7 @@ Every Spell on the Spell list is described by the same entries.
 | **Area** | A shape and a size on the map, for Spells that fill a space. |
 | **Duration** | Instant, a length of time, permanent, or "concentration". |
 | **Save** | The Attribute the target saves with, and the result of a failed, a successful and sometimes a fumbled save. |
-| **Attack roll** | The Spell is aimed like a weapon and answered with a Combat Save — a Dodge or a Block — not a Saving Throw. |
+| **Attack roll** | The Spell is aimed like a weapon and answered with a defense — a Dodge or a Block — not a Saving Throw. |
 | **Damage Type** | Sets the Severity of its damage and any side effects (see **Combat**). |
 
 Some Spells add a **prerequisite** (a lower Spell you may need to know first), a **property** such as *language-dependent* (a target that cannot understand you is unaffected), a mark as **advanced** (only some Classes learn those), or the **item forms** the Spell may take.
@@ -98,7 +98,7 @@ A cast is a Check (see **Check Resolution**). The target of your Spell is usuall
 2. **Find your casting Skill.** Where you have the Spell from decides it, not you (see *The casting Skill* below). It supplies your Dice Cap, Competency and Rank for this cast.
 3. **Commit dice.** Roll at least the Action Minimum for the Spell's activation — {{Main Action Minimum}} dice for a Main Action, {{Bonus Action Minimum}} for a Bonus Action, {{Reaction Action Minimum}} for a Reaction — and at most the Skill's Dice Cap. In a fight, every die committed is spent from your Combat Pool.
 4. **Find your Target Number.** Start at the Base TN of {{Base Target Number}} and apply the Skill's **Competency**, your **Inherent** Bonus, and a **Guidance** Bonus equal to the Spell's Tier (none at Tier 0).
-5. **The target answers** with a Saving Throw or a Combat Save, as the Spell dictates.
+5. **The target answers** with a Saving Throw or a defense, as the Spell dictates.
 6. **Roll.** Against a save, the Check is the target's: its DoIS minus yours is the Degree of Success, and the target saves only when that reaches the Default Success Threshold of {{Default Success Threshold}}. Anything less and your Spell takes hold. A Spell with an attack roll is yours: it hits when your DoIS minus the target's reaches the same Threshold.
 
 {{table: Mana Cost Per Tier | label: Spell Tier | value: Mana}}
@@ -131,7 +131,7 @@ A Spell with a **save** is resisted by a Saving Throw in the Attribute it names 
 
 Those are two questions with two answers. Whether the Spell takes hold is the save against your cast; whether the save fumbled is the save's Roll alone.
 
-A Spell with an **attack roll** is an attack, and the target's answer to it is a **Combat Save**: it defends as against any ranged attack — a Dodge, or a Block if it carries a shield — paying Combat Pool as usual, or stands undefended. Its Successes come off yours, and a cast that still succeeds is a hit. A Spell cannot be parried, with one exception: the strike of a Spiritual Weapon is a melee attack, and can be parried like one.
+A Spell with an **attack roll** is an attack, and the target's answer to it is a **defense**, not a save: it defends as against any ranged attack — a Dodge, or a Block if it carries a shield — paying Combat Pool as usual, or stands undefended. Its Successes come off yours, and a cast that still succeeds is a hit. A Spell cannot be parried, with one exception: the strike of a Spiritual Weapon is a melee attack, and can be parried like one.
 
 Effects an entry lists outside its save apply however the save goes. Some lasting Spells let the victim **shake them off**: on its own turn it spends the action the Spell names to save again, and success ends the effect. Unless the Spell gives you another casting Roll against it, that later save stands alone, like any unopposed Check: it succeeds on {{Default Success Threshold}} or more net Successes and fumbles on {{Default Fumble Threshold}} or more net failures.
 
@@ -165,8 +165,8 @@ Every elemental attack Spell — one series for each Damage Type — climbs the 
 
 How a target resists depends on the rung:
 
-- **Tiers 0 and 1** are answered with a **Combat Save**, and the target's Successes come off yours.
-- **Tier 2**, the burst: the creature you aim at makes a Combat Save, but takes at least half damage whatever it rolls — half of what the cast would have dealt it undefended. Every other creature in a square touching its own, diagonals included, makes a Dexterity save for half.
+- **Tiers 0 and 1** are answered with a **defense**, and the target's Successes come off yours.
+- **Tier 2**, the burst: the creature you aim at defends, but takes at least half damage whatever it rolls — half of what the cast would have dealt it undefended. Every other creature in a square touching its own, diagonals included, makes a Dexterity save for half.
 - **Tiers 3 to 5**: every creature caught makes a Dexterity save, to halve the damage and to avoid the Spell's conditions.
 
 The sizes are on the Spell list.
@@ -669,8 +669,8 @@ Every elemental attack Spell (one per damage type) shares this ladder. The ladde
 
 **Saves against the ladder.**
 
-- **Tiers 0 and 1 (single target):** the target defends as against any other ranged attack — a **Combat Save** (its Dodge, or a Block with a shield). Its successes are subtracted from the caster's. This is the *save to reduce*.
-- **Tier 2 (burst):** the targeted creature makes a Combat Save but takes **at least half damage** whatever it rolls. Every other creature within {{Burst Radius Feet}} feet of the target, diagonals included, makes a Dexterity save for half.
+- **Tiers 0 and 1 (single target):** the target defends as against any other ranged attack — its Dodge, or a Block with a shield. Its successes are subtracted from the caster's: a defense reduces the damage, where a save for half can only halve it.
+- **Tier 2 (burst):** the targeted creature defends but takes **at least half damage** whatever it rolls. Every other creature within {{Burst Radius Feet}} feet of the target, diagonals included, makes a Dexterity save for half.
 - **Tiers 3–5:** every creature in the area makes a Dexterity save to halve the damage and avoid the spell's conditions. A save on the cast does not reappear on later rolls where the table says "only the first roll allows a save".
 
 **In the catalog.** A burst is a Variant with `attack_roll: true` and an Area whose `anchor` is `target`. A Variant with an Area and no `target` is placed by its caster (Tiers 3 and 4). A Variant with `target: all` reaches every creature in range (Tier 5). Combat resolves the damage and the saves from those fields (`../encounter/encounter_design.md` → *Attack / Cast / Use Item* → *A burst*). Tier 3's *After the cast* is the Area's `linger: quarter`, which Combat applies (`../encounter/encounter_design.md` → *Lingering Areas*); the Tier 4 and Tier 5 rows of that column are applied by the DM.

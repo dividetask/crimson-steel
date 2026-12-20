@@ -17,6 +17,8 @@ Defines the vocabulary used by `check_resolution_design.md` and `check_resolutio
 - **Helper** — Any Roll in a Check that is not a primary roller. It rolls at its own TN but takes no Starting Value.
 - **Individual Check** — A Check with one Roll; its creature is the primary roller.
 - **Assisted Check** — One creature attempts and allies add Supporting Rolls; the creature attempting is the primary roller.
-- **Saving Throw (Check kind)** — A save, alone or against an opposing Roll (a casting check, a Combat Maneuver, a trap); the creature saving is the primary roller, and saves when its Successes less the opposing Roll's reach the Default Success Threshold.
+- **Saving Throw (Check kind)** — A save, alone or against an opposing Roll (a casting check, a trap), always named for an Attribute; the creature saving is the primary roller, and saves when its Successes less the opposing Roll's reach the Default Success Threshold.
 - **Attack Roll (Check kind)** — An attack against a target's defense; the attacker is the primary roller.
-- **Opposed Skill Check** — Two creatures each working against the other; the first Roll on each side is a primary roller.
+- **Defense** — The target's Roll against an attack: a Dodge, Block or Parry. A helper in the attacker's Check, never a save.
+- **Opposed Skill Check** — A Skill against a Skill; the creature attempting rolls first and must reach the Default Success Threshold, and the first Roll on each side is a primary roller.
+- **Resist Roll** — The other creature's Roll in an Opposed Skill Check, such as the Athletics check against a Combat Maneuver. Never a save.
