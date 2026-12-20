@@ -67,6 +67,8 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 
 ## Engine
 
+- **Saves are the saver's Check, in the docs only.** Ruled: the primary roller is listed first, so a save answered by a cast is the saver's Check, and the saver must net the Default Success Threshold to save; anything less and the Spell takes hold ([check_resolution_design.md](../common/check_resolution/check_resolution_design.md) → *Kinds of Check and the primary roller*). The code still lists the casting check first and makes the cast net the Threshold, on every branch. To change with it: the `margin` kept with an aimed cone's Saves (now the Save's Successes less the cast's), and the specs for the tests rewritten in `check_resolution_tests.md` and `encounter_tests.md`.
+
 - **Saves at the start of a turn — not built** ([encounter_design.md](../common/encounter/encounter_design.md) → *Saves at the start of a turn*):
   - The damage a save deals at Start Turn makes no damage card on the phones and no *Just happened* line.
   - A player's save takes no Luck: nobody is offered a reroll on it.
@@ -189,6 +191,8 @@ Found and told to the author, not changed. Not re-checked since 2026-12-09 unles
 - **A race's Spell is still cast in a turn** (a Doppelganger's Surface Thoughts, a Cloaker's Darkvision): a spell-like Ability, not a Class's Spell.
 
 ## Rules that disagree with each other
+
+- **A Combat Maneuver: whose Check?** [check_resolution_design.md](../common/check_resolution/check_resolution_design.md) lists it among the Saving Throws, so the target would be the primary roller and must net the Success Threshold to resist. [combat_maneuvers_design.md](../common/combat_maneuvers/combat_maneuvers_design.md) makes it the attacker's Check: the attacker must net it. Since saves are the saver's Check, the two give opposite odds.
 
 Found while the rulebook chapters were brought up to date (2026-12-15). Each chapter follows its own design document's implementer text; none of these is decided. The longer list, with what the engine does, is [rulebook_index.md](../rulebook_index.md) → *Rules to settle*.
 

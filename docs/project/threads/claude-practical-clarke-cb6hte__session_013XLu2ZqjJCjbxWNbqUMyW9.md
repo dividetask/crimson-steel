@@ -273,3 +273,34 @@ Specialization improve the Attribute Check instead of the Skill check.
 names the first Roll of the Supporting side, which is not always primary (a
 casting check a save answers). 60 uses there, and "Defending Roll", wait for
 the author's ruling on what replaces the position's name.
+
+## 11. Primary roller first; the saver must net two (2026-12-19 and 20)
+
+**Decided:**
+
+- The primary roller is listed first in a Check (not a rename of the position).
+- When a Spell is cast, the target rolls its save and the caster the spell
+  check. The target must net two Successes (the Default Success Threshold) to
+  save; anything less and the Spell takes effect. The author noted this differs
+  from what `main` says.
+
+**Done:**
+
+- Check Resolution (design, explainer, tests, glossary) and the common
+  glossary: "Initiating Roll" is the **Primary Roll**, the first Roll of the
+  Check, made by its primary roller; "Defending Roll" is the **lead Opposing
+  Roll**. A save answered by a cast lists the save first and the casting check
+  opposing. A Spread Check holds the saves as its Supporting Rolls and the
+  caster's Roll opposing; a burst is an Attack Roll and a Spread Check sharing
+  one casting Roll.
+- Kept: a save answered by a Roll fumbles by its own Roll alone, not by losing
+  to the cast; Spell damage still reads the casting Roll's own Successes.
+- `abilities_design.md` (the cast's steps, *Saves and spell attacks*),
+  `encounter_design.md` (the kept `margin`, save-based Spells, a fumbled Save,
+  building a Saving Throw) and the tests whose results turned
+  (`encounter_tests.md`: saves for half, the aimed cone's margins, a fumbled
+  Save).
+
+**Open:** the code on every branch still makes the cast net the Threshold
+(`open_items.md` → *Engine*). Whether a Combat Maneuver is the target's Check
+or the attacker's (`open_items.md` → *Rules that disagree with each other*).

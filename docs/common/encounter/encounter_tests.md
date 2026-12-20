@@ -248,7 +248,7 @@ Fire Burst (Tier 2, `damage_mod: half`), casting attribute 10, no Competency: un
 | 12 | Dodges with 11 Successes | `hit` | 9 — the net 1 gives 8; half of the undefended 19 is 9 |
 | 0 | does not defend | `half_damage` | `floor(7 / 2) = 3` |
 
-**The others save for half.** With 4 Successes, a creature beside the target that rolls 1 Success on its Dexterity save takes 11 (`failed_save`); one that rolls 4 takes 5 (`saved_halved`).
+**The others save for half.** With 4 Successes, a creature beside the target that rolls 1 Success on its Dexterity save takes 11 (`failed_save`); one that rolls 4 fails too; one that rolls 6 takes 5 (`saved_halved`).
 
 **Only the Combat Save costs Combat Pool.** The aimed-at creature Dodging with 3 dice spends 3; a creature rolling the Save spends nothing.
 
@@ -268,7 +268,7 @@ The caster knows *Trivial Surface Thoughts* (a Wisdom save, a cone of 6 squares 
 
 **Aimed on the Map with one.** With the caster's Token on the active Map, the Target step offers one option, `place`, carrying `{ shape: cone, size: 6, angle: 90, save: true, origin: <the caster's Combat ID> }`.
 
-**Each creature rolls the Save, and it is kept.** Cast with 3 Successes at the Goblin (0 Successes on its Save), the Orc (1) and the Wolf (5): the outcomes are `failed_save`, `failed_save`, `saved_negated`, the cast begins Concentration, and the entry's `saves` are the Goblin with margin 3, the Orc with margin 2 and the Wolf with margin −2. They read `Failed: Goblin (by 3), Orc (by 2) · Saved: Wolf (by 2)`. An Orc that rolls 2 has saved (margin 1, under the Default Success Threshold). A Goblin whose Save comes to −2 is kept with margin 5 and `fumbled`, and reads `Goblin (by 5, fumbled)`. A Combat State reloaded from its file has the same.
+**Each creature rolls the Save, and it is kept.** Cast with 3 Successes at the Goblin (0 Successes on its Save), the Orc (1) and the Wolf (5): the outcomes are `failed_save`, `failed_save`, `saved_negated`, the cast begins Concentration, and the entry's `saves` are the Goblin with margin −3, the Orc with margin −2 and the Wolf with margin 2. They read `Failed: Goblin (by 3), Orc (by 2) · Saved: Wolf (by 2)`. An Orc that rolls 4 has failed (margin 1, under the Default Success Threshold). A Goblin whose Save comes to −2 is kept with margin −5 and `fumbled`, and reads `Goblin (by 5, fumbled)`. A Combat State reloaded from its file has the same.
 
 **A preview keeps nothing.** The same cast previewed begins no Concentration.
 
@@ -278,9 +278,9 @@ The caster knows *Trivial Surface Thoughts* (a Wisdom save, a cone of 6 squares 
 
 - The Cast list offers the held cast's channel, `Trivial Surface Thoughts (aim again)` (the key `channel:<its id>`), and beside it the Spell under its own name.
 - Asked for the Save Rolls of the Goblin, the Orc, the Wolf and the caster, the channel returns the Orc's alone; aimed by hand, the Orc is the only creature offered.
-- The channel with 2 Successes at the Goblin (9) and the Orc (1): it returns `channeled`, 0 Mana spent, one target — the Orc, `failed_save` — and `rolled_before` naming the Goblin (`failed_save`) and the Wolf (`saved_negated`). The caster's Mana spent is what it was after the first cast. The caster holds one Concentration Entry, `channeled_this_turn` true, whose `saves` are the Goblin (3), the Wolf (−2) and the Orc (1).
+- The channel with 2 Successes at the Goblin (9) and the Orc (1): it returns `channeled`, 0 Mana spent, one target — the Orc, `failed_save` — and `rolled_before` naming the Goblin (`failed_save`) and the Wolf (`saved_negated`). The caster's Mana spent is what it was after the first cast. The caster holds one Concentration Entry, `channeled_this_turn` true, whose `saves` are the Goblin (−3), the Wolf (2) and the Orc (−1).
 
-- Aimed away from the Goblin instead — at the Orc (1) alone — and, a turn later, back onto it: asked for the Save Rolls of the Goblin and the Orc, the channel returns none. Channeled with 1 Success at the Goblin (9), it returns no target, and the Goblin's kept Save is still `failed_save` with a margin of 3, in `rolled_before` as in `saves`.
+- Aimed away from the Goblin instead — at the Orc (1) alone — and, a turn later, back onto it: asked for the Save Rolls of the Goblin and the Orc, the channel returns none. Channeled with 1 Success at the Goblin (9), it returns no target, and the Goblin's kept Save is still `failed_save` with a margin of −3, in `rolled_before` as in `saves`.
 
 **Cast again.** In the turn after the first cast, the Spell itself is cast with 2 Successes at the Goblin (9) and the Orc (1): it returns neither `channeled` nor `rolled_before`, the caster's Mana spent goes up, and both roll — the Goblin `saved_negated`, the Orc `failed_save`. The caster holds two Concentration Entries: the first's `saves` are still the Goblin and the Wolf, the second's the Goblin and the Orc. That turn ends: the first, not aimed in it, ends; the second goes on.
 
@@ -664,8 +664,8 @@ The caster knows *Faint Hearsay* (`roll_table: [Town Spirits, Spirit Interests]`
 **Conditions from a Save.** A Cast whose Save has `fail: stunned` and whose `duration` is `1 turn`: a target that fails carries `stunned` with `turns_left = 1`; a target that saves carries nothing. With `fail: [stunned, prone]` the failing target carries both. With `success: dazzled`, the target that saves carries `dazzled`. With a `duration` of `rank minutes` the Condition carries no turn count. With `save_target: observers`, nothing is laid on the one who rolls. A `fail` outcome of `halved` lays nothing.
 
 **A fumbled Save.** Default Success Threshold 2, Default Fumble Threshold 2; the caster rolled 2 Successes. A Save with `fail: distracted` and `fumble: stunned`:
-- The target rolls 1 Success: `saved_negated`, it carries nothing.
-- The target rolls 0, or −1: `failed_save`, it carries `distracted`.
+- The target rolls 4 Successes: `saved_negated`, it carries nothing.
+- The target rolls 3, 0, or −1: `failed_save`, it carries `distracted`.
 - The target rolls −2: `fumbled_save`, it carries `stunned` and not `distracted`.
 - The same Save with no `fumble`, rolled at −3: `failed_save`, `distracted`.
 - A Spell whose Save and whose Area's `on_enter` both read `fail: hampered`, `fumble: held`: the target that rolls −2 carries `held` and not `hampered`; the one that rolls 0 carries `hampered`.

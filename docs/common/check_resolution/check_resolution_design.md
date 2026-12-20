@@ -18,8 +18,8 @@ Every Check is two ordered lists of Rolls:
 
 The first Roll on each side has a special name:
 
-- The **Initiating Roll** is the first Supporting Roll. It's the Roll made by the creature actually attempting the action.
-- The **Defending Roll** is the first Opposing Roll, when one exists. It's the Roll made by whoever is the primary target. The Opposing side may have Rolls without any Defender (a hazardous environment contributing resistance, for example); in that case the Defender slot is left blank.
+- The **Primary Roll** is the first Supporting Roll. It is made by the Check's primary roller, the creature the Check is about: the attacker in an attack, the creature saving in a save.
+- The **lead Opposing Roll** is the first Opposing Roll, when one exists. It is the Roll that answers the Primary Roll: the target's defense against an attack, the caster's casting Roll against a save. The Opposing side may have Rolls without a lead (a hazardous environment contributing resistance, for example); in that case the lead Opposer slot is left blank.
 
 Any number of additional Rolls can pile in on either side — an ally throwing in moral support, a second guard joining the patrol — and they aggregate using the rules below.
 
@@ -30,8 +30,8 @@ Any number of additional Rolls can pile in on either side — an ally throwing i
 @implementation
 A Check is two ordered lists of Rolls:
 
-- `supporting_roll_list` — required, non-empty. The first entry is the Initiating Roll.
-- `opposing_roll_list` — may be empty. The first entry is either the Defending Roll or null. A null first entry indicates the Check has Opposing Rolls but no Defender.
+- `supporting_roll_list` — required, non-empty. The first entry is the Primary Roll.
+- `opposing_roll_list` — may be empty. The first entry is either the lead Opposing Roll or null. A null first entry indicates the Check has Opposing Rolls but no lead.
 
 Each Roll uses the structure defined by the dice resolution domain. Check Resolution does not extend or modify it.
 
@@ -43,7 +43,7 @@ A single Roll's resolved result, as returned by dice resolution's roll-with-TN e
 ## Kinds of Check and the primary roller
 
 @player
-Every Check has one or more **primary rollers**: the creatures whose own attempt or resistance the Check is about. Only a primary roller keeps its **Starting Value** — the free Successes or Starting Failures that Bonuses and Penalties past the TN limits turn into (see the **Dice Resolution** chapter). Every other Roll in the Check is a **helper**: it rolls at its Target Number like any Roll, but starts from zero. A helper's own 1s can still cost the side, but helping is always more likely to help than to hurt.
+Every Check has one or more **primary rollers**: the creatures whose own attempt or resistance the Check is about. A Check lists its primary roller first: the Supporting side is the primary roller's, and the Check's result is counted from it. Only a primary roller keeps its **Starting Value** — the free Successes or Starting Failures that Bonuses and Penalties past the TN limits turn into (see the **Dice Resolution** chapter). Every other Roll in the Check is a **helper**: it rolls at its Target Number like any Roll, but starts from zero. A helper's own 1s can still cost the side, but helping is always more likely to help than to hurt.
 
 There are five kinds of Check:
 
@@ -55,7 +55,7 @@ There are five kinds of Check:
 | **Attack Roll** | The attacker, against the target's defense | The attacker |
 | **Opposed Skill Check** | Two creatures, each working against the other | Both |
 
-**Saving Throws.** A save is an Individual Check when nothing rolls against it — Bleeding, a poison, a lingering Spell. It is opposed when a hostile caster targets you (their casting check), when someone uses a Combat Maneuver on you (their Athletics, or their Larceny for a Steal), or when a trap rolls against you. Either way the creature saving is the primary roller, and the caster, attacker or trap is not. A save is usually named for an Attribute — a Dexterity save, a Strength save — but some Checks are answered with a Skill, such as Athletics or Sense Motive; it is still a Saving Throw.
+**Saving Throws.** A save is an Individual Check when nothing rolls against it — Bleeding, a poison, a lingering Spell. It is opposed when a hostile caster targets you (their casting check), when someone uses a Combat Maneuver on you (their Athletics, or their Larceny for a Steal), or when a trap rolls against you. Either way the creature saving is the primary roller: its save is the Primary Roll, and the caster's, attacker's or trap's Roll opposes it. The creature **saves** when the Check succeeds, its Successes less the opposing Roll's reaching the Default Success Threshold of {{Default Success Threshold}}; anything less and it has failed the save. A save is usually named for an Attribute — a Dexterity save, a Strength save — but some Checks are answered with a Skill, such as Athletics or Sense Motive; it is still a Saving Throw.
 
 A Spell that catches several creatures makes one separate Saving Throw for each of them, each its own Check with that creature as its primary roller. The caster rolls only once: the same dice are scored against each creature's save, at the Target Number that creature's save gives the caster.
 
@@ -67,10 +67,12 @@ A Spell that catches several creatures makes one separate Saving Throw for each 
 A Roll may carry an optional boolean **`primary`**. After cross-side propagation each Roll is marked primary by this rule, and TN computation gives a Roll with `primary: false` a Starting Value of 0 — its `starting_contribution` and the overflow past the TN bounds both drop. Its TN is unchanged.
 
 1. A Roll's own `primary` flag wins.
-2. Otherwise, in a Spread Check every Opposing Roll is primary and no Supporting Roll is.
-3. Otherwise only the Initiating Roll is primary.
+2. Otherwise, in a Spread Check every Supporting Roll is primary and no Opposing Roll is.
+3. Otherwise only the Primary Roll is primary.
 
-So an Attack Roll and an Individual or Assisted Check need no flag. A builder sets it where the rule differs: the casting check a save answers is `primary: false` and the save `primary: true` (`set_primary` patch); an Opposed Skill Check's Defending Roll is primary. Implemented in `CheckResolution.prepare` / `isPrimary` (`public/js/check.js`), `TnComputation.compute`, and `ServerBuilder#primary?` for the phones; the DM's opposed skill check (`combatant_skill_rolls`) zeroes every Roll after the first on each side. A weapon's extra dice never take a Starting Value either.
+So an Attack Roll, a Saving Throw and an Individual or Assisted Check need no flag: the builder lists the primary roller's Roll first, a save before the casting check it answers. An Opposed Skill Check's lead Opposing Roll is flagged `primary: true`. A weapon's extra dice never take a Starting Value either.
+
+**Not built.** The code still lists a casting check first, flags the save that answers it primary (`set_primary` patch) and nets the cast against the save (`CheckResolution.prepare` / `isPrimary` in `public/js/check.js`, `TnComputation.compute`, `ServerBuilder#primary?` for the tablets). The DM's opposed skill check (`combatant_skill_rolls`) zeroes every Roll after the first on each side.
 
 ## Solo Checks — one Roll, no opposition
 
@@ -87,11 +89,11 @@ When both sides have Rolls, something distinctive happens: **Bonuses and Penalti
 ```mermaid
 flowchart LR
   subgraph Sup["Supporting side"]
-    I[Initiating Roll]
+    I[Primary Roll]
     S2["Other Supporting Rolls<br/>(allies)"]
   end
   subgraph Opp["Opposing side"]
-    D[Defending Roll]
+    D[lead Opposing Roll]
     O2["Other Opposing Rolls<br/>(other foes)"]
   end
   D -. inverts to .-> I
@@ -106,37 +108,37 @@ The rules are uniform once you internalize the two lead roles:
 
 | Roll | Receives inverted entries from |
 |---|---|
-| **Initiating Roll** | every Opposing Roll |
-| **Defending Roll** | every Supporting Roll |
-| Other Supporting Rolls | the Defending Roll only |
-| Other Opposing Rolls | the Initiating Roll only |
+| **Primary Roll** | every Opposing Roll |
+| **lead Opposing Roll** | every Supporting Roll |
+| Other Supporting Rolls | the lead Opposing Roll only |
+| Other Opposing Rolls | the Primary Roll only |
 
-Only Bonus/Penalty entries propagate. A defender's Reroll modifier doesn't affect an attacker's dice, and the Initiator's Starting Value doesn't subtract from the Defender's. The cross-side effect is purely about TN shifting.
+Only Bonus/Penalty entries propagate. A defender's Reroll modifier doesn't affect an attacker's dice, and the Primary Roll's Starting Value doesn't subtract from the lead Opposer's. The cross-side effect is purely about TN shifting.
 
-### Worked example — Bonus on Initiator becomes Penalty on Defender
+### Worked example — a Bonus on the Primary Roll becomes a Penalty on the lead Opposer
 
 @player
-The Initiator has a +2 Skill Bonus. The Defender has a +1 Equipment Bonus. There are no other Rolls.
+The Primary Roll has a +2 Skill Bonus. The lead Opposer has a +1 Equipment Bonus. There are no other Rolls.
 
 | Roll | Before propagation | After propagation |
 |---|---|---|
-| Initiator | `[(Skill, +2)]` | `[(Skill, +2), (Equipment, -1)]` |
-| Defender | `[(Equipment, +1)]` | `[(Equipment, +1), (Skill, -2)]` |
+| Primary | `[(Skill, +2)]` | `[(Skill, +2), (Equipment, -1)]` |
+| Lead Opposer | `[(Equipment, +1)]` | `[(Equipment, +1), (Skill, -2)]` |
 
-Each Roll then computes its own TN via the usual per-Type stacking and TN clamping from the Dice Resolution chapter. The Initiator now faces an *easier* TN (its +2 Skill stacks with a small inverted Penalty from the Defender's Equipment), and the Defender faces a *harder* TN (the +1 Equipment is partly canceled by the inverted Skill Penalty).
+Each Roll then computes its own TN via the usual per-Type stacking and TN clamping from the Dice Resolution chapter. The Primary Roll now faces an *easier* TN (its +2 Skill stacks with a small inverted Penalty from the lead Opposer's Equipment), and the lead Opposer faces a *harder* TN (the +1 Equipment is partly canceled by the inverted Skill Penalty).
 
-### Worked example — an ally piles on against the Defender
+### Worked example — an ally piles on against the lead Opposer
 
 @player
-Two Supporting Rolls (the Initiator with `[(Skill, +5)]` and an unarmed ally with `[]`) face a Defender with `[(Armor, +2)]`.
+Two Supporting Rolls (the Primary Roll with `[(Skill, +5)]` and an unarmed ally with `[]`) face a lead Opposer with `[(Armor, +2)]`.
 
 | Roll | Before propagation | After propagation |
 |---|---|---|
-| Initiator | `[(Skill, +5)]` | `[(Skill, +5), (Armor, -2)]` |
+| Primary | `[(Skill, +5)]` | `[(Skill, +5), (Armor, -2)]` |
 | Ally | `[]` | `[(Armor, -2)]` |
-| Defender | `[(Armor, +2)]` | `[(Armor, +2), (Skill, -5)]` |
+| Lead Opposer | `[(Armor, +2)]` | `[(Armor, +2), (Skill, -5)]` |
 
-The ally's empty list contributes nothing back to the Defender — there's nothing to invert. But the Defender's Armor still propagates to *both* Supporting Rolls (the Defender is the lead Opposer, so it broadcasts to all Supporters). The ally's whole contribution on this Check is to throw an extra DoIS attempt at the Defender, paying the inverted Armor cost in exchange for whatever dice they roll.
+The ally's empty list contributes nothing back to the lead Opposer — there's nothing to invert. But the lead Opposer's Armor still propagates to *both* Supporting Rolls (the lead Opposer is the lead Opposer, so it broadcasts to all Supporters). The ally's whole contribution on this Check is to throw an extra DoIS attempt at the lead Opposer, paying the inverted Armor cost in exchange for whatever dice they roll.
 
 ## Ascendancy — when raw power tips the scales
 
@@ -154,7 +156,7 @@ The **gate**: a Roll derives Ascendancy only when it carries an Inherent **Penal
 ### Worked example — Adam, Ben, Carol, and Dawn
 
 @player
-Adam makes the Initiating Roll and Ben supports him; Dawn makes the Defending Roll and Carol opposes alongside her.
+Adam makes the Primary Roll and Ben supports him; Dawn makes the lead Opposing Roll and Carol opposes alongside her.
 
 **Everyone equal.** All four carry `Inherent +2`. After propagation each Roll holds `+2` and a crossed `−2` — balanced. **No one gets an Ascendancy.**
 
@@ -169,6 +171,8 @@ After every Roll resolves on its own, sum them across the two sides:
 
 **Degree of Success = (sum of Supporting DoIS) − (sum of Opposing DoIS)**
 
+The Degree of Success is the primary roller's: an attack's says how well the attacker hit, a save's how well the creature saved.
+
 When this number is negative, its absolute value is the **Degree of Failure** — used by anything (damage, follow-on effects) that scales with how badly you missed.
 
 ### Worked example — three Supporting Rolls, two Opposing
@@ -177,10 +181,10 @@ When this number is negative, its absolute value is the **Degree of Failure** �
 
 | Side | Roll | DoIS |
 |---|---|---|
-| Supporting | Initiator | +3 |
+| Supporting | Primary | +3 |
 | Supporting | Ally A | +1 |
 | Supporting | Ally B | −1 |
-| Opposing | Defender | +2 |
+| Opposing | Lead Opposer | +2 |
 | Opposing | Hazard | +1 |
 
 Degree of Success = (3 + 1 + (−1)) − (2 + 1) = 3 − 3 = **0**.
@@ -207,6 +211,8 @@ flowchart LR
 ```
 
 Unlike a single Roll, a Check **can always Fumble**. The per-Roll rule that says "a Roll with `failure_modifier = 0` can't Fumble" doesn't propagate to the Check level — even if every Supporting Roll individually ignores its 1s, the Check as a whole can still Fumble if its Degree of Success drops far enough below zero.
+
+One Check is the exception: a Saving Throw that an opposing Roll answers. Losing to a strong cast is not a fumble. Such a save fumbles only when its own Roll comes up with {{Default Fumble Threshold}} or more net failures, whatever was rolled against it.
 
 ## Ordering-only Checks
 
@@ -281,18 +287,18 @@ This entry point does not apply cross-side propagation, does not aggregate, and 
 @implementation
 Bonuses and Penalties on Rolls on one side are inverted (Bonus ↔ Penalty) and added to the `bonus_penalty_list` of specific Roll(s) on the other side. The propagation rules:
 
-- The Initiating Roll receives inverted entries from **every** Opposing Roll.
-- The Defending Roll receives inverted entries from **every** Supporting Roll.
-- Other Supporting Rolls receive inverted entries from the Defending Roll only.
-- Other Opposing Rolls receive inverted entries from the Initiating Roll only.
+- The Primary Roll receives inverted entries from **every** Opposing Roll.
+- The lead Opposing Roll receives inverted entries from **every** Supporting Roll.
+- Other Supporting Rolls receive inverted entries from the lead Opposing Roll only.
+- Other Opposing Rolls receive inverted entries from the Primary Roll only.
 
-Only `bonus_penalty_list` propagates. `starting_contribution` and Roll Modifiers (reroll, nudge, failure modifier, critical modifier) do not. A Defender's reroll doesn't affect the Initiator's dice; a Supporting ally's `starting_contribution` doesn't affect anyone else's Starting Value.
+Only `bonus_penalty_list` propagates. `starting_contribution` and Roll Modifiers (reroll, nudge, failure modifier, critical modifier) do not. A lead Opposer's reroll doesn't affect the Primary Roll's dice; a Supporting ally's `starting_contribution` doesn't affect anyone else's Starting Value.
 
 The propagation is structural — every entry in a Roll's `bonus_penalty_list` propagates per the rules above, **except** Bonus Types named in the Roll's optional **`no_propagate`** field (a list of Bonus Type names). Those entries stay on the Roll's own side: the Roll's own Target Number still includes them, but they are **not** inverted onto the opponent. (A Dodge uses this so its Competency helps the dodger's own Roll without penalizing the attacker.)
 
 Every Bonus Type keeps its name when it crosses — an opponent's Inherent Bonus arrives as an Inherent Penalty. The Tier-mismatch **Ascendancy** amplification then reads that imbalance, but it is no longer a Check operation: it is derived per Roll during TN computation (see **Ascendancy** below).
 
-When `opposing_roll_list` is empty, no Opposing Roll exists to propagate from, and the Initiating Roll receives no inverted entries. Other Supporting Rolls also receive no inverted entries (they would have received them from a non-existent Defending Roll). The Check resolves with Supporting-side DoIS only.
+When `opposing_roll_list` is empty, no Opposing Roll exists to propagate from, and the Primary Roll receives no inverted entries. Other Supporting Rolls also receive no inverted entries (they would have received them from a non-existent lead Opposing Roll). The Check resolves with Supporting-side DoIS only.
 
 ### Ascendancy
 
@@ -301,25 +307,25 @@ The Tier-mismatch Ascendancy amplification is **not** a Check Resolution step. I
 
 Check Resolution's only role is to deliver the Inherent entries the derivation reads: cross-side propagation inverts each side's Inherent onto the other as an Inherent Penalty (keeping its name), so after propagation a Roll holds its own Inherent Bonus plus the strongest opponent's Inherent as a Penalty. The amplification then multiplies that gap by {{Ascendancy Per Point}} at TN time.
 
-Worked examples — Adam is the Initiating Roll, Dawn the Defending Roll, Carol another Opposing Roll. The lists shown are **after propagation**, before TN computation derives each Roll's Ascendancy:
+Worked examples — Adam is the Primary Roll, Dawn the lead Opposing Roll, Carol another Opposing Roll. The lists shown are **after propagation**, before TN computation derives each Roll's Ascendancy:
 
 1. **Everyone equal.** All Rolls carry `Inherent +2`; each ends with `Inherent +2` and a crossed `Inherent −2` — balanced, so TN computation derives **no Ascendancy anywhere**.
 2. **Adam +2 vs Dawn +1.** Adam ends `Inherent +2`, `Inherent −1` (Dawn's, crossed) → TN computation derives `Ascendancy +{{Ascendancy Per Point}}`. Dawn ends `Inherent +1`, `Inherent −2` → `Ascendancy −{{Ascendancy Per Point}}`.
-3. **Adam +2 vs Dawn +1 (defending) and Carol +3 (opposing).** Adam receives every Opposer's Inherent (−1 and −3); per-Type stacking counts only the −3 → `Ascendancy −{{Ascendancy Per Point}}`. Carol receives Adam's +2 (`Inherent +3`, `Inherent −2`) → `Ascendancy +{{Ascendancy Per Point}}`. Dawn receives the +2 (`Inherent +1`, `Inherent −2`) → `Ascendancy −{{Ascendancy Per Point}}`.
+3. **Adam +2 vs Dawn +1 (the lead Opposer) and Carol +3 (opposing).** Adam receives every Opposer's Inherent (−1 and −3); per-Type stacking counts only the −3 → `Ascendancy −{{Ascendancy Per Point}}`. Carol receives Adam's +2 (`Inherent +3`, `Inherent −2`) → `Ascendancy +{{Ascendancy Per Point}}`. Dawn receives the +2 (`Inherent +1`, `Inherent −2`) → `Ascendancy −{{Ascendancy Per Point}}`.
 
 Combat is what places Inherent entries on Rolls — a Creature's own Tier Inherent on its attack, cast, and defense Rolls (emitted even at Tier 0, as a `0`, so it crosses and the opponent's Ascendancy gate fires; a Spell's Tier rides the casting Roll as a **Guidance** Bonus, not an Inherent, so it stays out of the Ascendancy). When one side does not roll at all (a No-defense attack), the combat builder injects the un-rolled side's Inherent, negated — `0` included — so the gap, and the derived Ascendancy, match the defended case. Opposed *skill* checks carry no Inherent entries and so derive nothing.
 
 ### Spread Check (area effects)
 
 @implementation
-A Check flagged `spread: true` models an **area effect**: one Supporting side (the caster, plus any supports) opposed by *N independent* Opposing Rolls — every creature caught in the spell's footprint makes its own Save. **None of the Opposers is the singular Target / Defending Roll**; they are peers, each opposed only to the caster.
+A Check flagged `spread: true` models an **area effect**: every creature caught makes its own Saving Throw against one casting Roll. Each save is a Primary Roll, so the Supporting side holds the saves — *N independent* Rolls, peers, none leading the others — and the Opposing side holds the caster's Roll, with any Roll supporting the cast behind it.
 
 A Spread Check **prepares exactly like any other** (the standard bidirectional cross-side propagation; TN computation then derives each Roll's Ascendancy from its propagated Inherent imbalance) — it only **aggregates differently**:
 
-- **Preparation is bidirectional**, so the caster and every Opposer exchange bonuses: the caster's casting bonuses (Competency, the caster's own Tier Inherent, the Spell's Tier as a Guidance Bonus, …) invert onto **each** caught creature's Save, and every Opposer's bonuses invert back onto the caster. TN computation then derives each Roll's Ascendancy from its Inherent imbalance: every caught creature measures against the caster's Inherent, while the caster — having received every Opposer's Inherent — measures against the strongest creature it caught (per-Type stacking counts only the deepest crossed Penalty).
-- **Resolution is per-Opposer.** The Supporting side resolves once into a single Supporting DoIS total; each Opposing Roll then resolves and nets independently: `degree_of_success_i = Σ Supporting DoIS − Opposer_i DoIS`, classified into its own Outcome. There is **no single Check-level Degree of Success** — the result is one Outcome per caught creature.
+- **Preparation is bidirectional**, so the caster and every save exchange bonuses: the caster's casting bonuses (Competency, the caster's own Tier Inherent, the Spell's Tier as a Guidance Bonus, …) invert onto **each** caught creature's save, and every save's bonuses invert back onto the caster. TN computation then derives each Roll's Ascendancy from its Inherent imbalance: every caught creature measures against the caster's Inherent, while the caster — having received every save's Inherent — measures against the strongest creature it caught (per-Type stacking counts only the deepest crossed Penalty).
+- **Resolution is per save.** The Opposing side resolves once into a single Opposing DoIS total; each save then resolves and nets independently: `degree_of_success_i = Save_i DoIS − Σ Opposing DoIS`, classified into its own Outcome. There is **no single Check-level Degree of Success** — the result is one Outcome per caught creature.
 
-A burst (`../encounter/encounter_design.md` → *A burst*) is a Spread Check as well: the Defensive Action of the creature it is aimed at and the Saves of the creatures around it are its Opposers, each netting against the cast by itself.
+A burst (`../encounter/encounter_design.md` → *A burst*) shares one casting Roll between two Checks: an Attack Roll at the creature it is aimed at, the casting Roll first and that creature's Defensive Action opposing it, and a Spread Check of the Saves of the creatures around it.
 
 A non-spread Check uses the same preparation but the pooled aggregation `Σ Supporting − Σ Opposing`.
 
@@ -328,7 +334,7 @@ A non-spread Check uses the same preparation but the pooled aggregation `Σ Supp
 @implementation
 Once `degree_of_success` is computed, the Check Outcome is derived by calling dice resolution's "classify a value against outcome thresholds" entry point with `can_fumble = true`. The Default Success and Default Fumble Thresholds applied are the dice resolution config values.
 
-A Check can always Fumble — the Roll-level "failure_modifier == 0 suppresses Fumble" rule does not apply at the Check level.
+A Check can always Fumble — the Roll-level "failure_modifier == 0 suppresses Fumble" rule does not apply at the Check level. A Saving Throw with an Opposing Roll is the exception: its Outcome is `success` or `failure` by its Degree of Success, and whether it fumbled is read from the save's own Roll (a DoIS of −Default Fumble Threshold or less).
 
 ## Cross-domain interactions
 

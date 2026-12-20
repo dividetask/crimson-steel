@@ -56,9 +56,9 @@ Cross-domain vocabulary used by more than one domain. Definitions in this file t
 
 **Opposing Roll**: A Roll on the side resisting the Check. Contributes negatively to the Degree of Success.
 
-**Initiating Roll**: The Supporting Roll made by the creature attempting the Check. Always the first entry on the Supporting side.
+**Primary Roll**: The Supporting Roll made by the Check's primary roller: the attacker in an attack, the creature saving in a save. Always the first entry on the Supporting side.
 
-**Defending Roll**: The Opposing Roll made by the creature targeted by the Check, when one exists. Always the first entry on the Opposing side.
+**Lead Opposing Roll**: The Opposing Roll that answers the Primary Roll, when one exists: a defense against an attack, a casting check against a save. Always the first entry on the Opposing side.
 
 **Degree of Success**: Net result of a Check. Sum of Supporting Rolls' DoIS minus sum of Opposing Rolls' DoIS.
 

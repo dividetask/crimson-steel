@@ -99,7 +99,7 @@ A cast is a Check (see **Check Resolution**). The target of your Spell is usuall
 3. **Commit dice.** Roll at least the Action Minimum for the Spell's activation — {{Main Action Minimum}} dice for a Main Action, {{Bonus Action Minimum}} for a Bonus Action, {{Reaction Action Minimum}} for a Reaction — and at most the Skill's Dice Cap. In a fight, every die committed is spent from your Combat Pool.
 4. **Find your Target Number.** Start at the Base TN of {{Base Target Number}} and apply the Skill's **Competency**, your **Inherent** Bonus, and a **Guidance** Bonus equal to the Spell's Tier (none at Tier 0).
 5. **The target answers** with a Saving Throw or a Combat Save, as the Spell dictates.
-6. **Roll.** Your DoIS minus the target's is the Degree of Success. The cast succeeds when it reaches the Default Success Threshold of {{Default Success Threshold}}.
+6. **Roll.** Against a save, the Check is the target's: its DoIS minus yours is the Degree of Success, and the target saves only when that reaches the Default Success Threshold of {{Default Success Threshold}}. Anything less and your Spell takes hold. A Spell with an attack roll is yours: it hits when your DoIS minus the target's reaches the same Threshold.
 
 {{table: Mana Cost Per Tier | label: Spell Tier | value: Mana}}
 
@@ -123,13 +123,13 @@ Best is the highest bonus on the Roll, an equipped instrument's or other gear's 
 ### Saves and spell attacks
 
 @player
-A Spell with a **save** is resisted by a Saving Throw in the Attribute it names — a Wisdom save, a Dexterity save. The target rolls its full Dice Cap for that save, and a Saving Throw costs neither Combat Pool nor a Reaction. A creature without Reactions (see **Combat**) — one in the middle of a Long Cast, for instance — rolls no Strength or Dexterity save: it fails it. Its other saves are rolled as always. Bonuses and Penalties cross between the two Rolls as in any opposed Check, Inherent included, so Ascendancy applies when your Tiers differ. The creature saving is the primary roller: your casting check keeps no Starting Successes or Starting Failures against a save (see *Kinds of Check and the primary roller* in **Check Resolution**).
+A Spell with a **save** is resisted by a Saving Throw in the Attribute it names — a Wisdom save, a Dexterity save. The target rolls its full Dice Cap for that save, and a Saving Throw costs neither Combat Pool nor a Reaction. A creature without Reactions (see **Combat**) — one in the middle of a Long Cast, for instance — rolls no Strength or Dexterity save: it fails it. Its other saves are rolled as always. Bonuses and Penalties cross between the two Rolls as in any opposed Check, Inherent included, so Ascendancy applies when your Tiers differ. The creature saving is the primary roller and rolls first; your casting check opposes it and keeps no Starting Successes or Starting Failures (see *Kinds of Check and the primary roller* in **Check Resolution**).
 
-- If the cast succeeds, the target has **failed** its save and takes the Spell's *fail* result.
-- Otherwise the target has **saved** and takes the *success* result: often nothing, sometimes a lesser effect, sometimes the full effect **halved**.
+- If the target's Successes less yours reach {{Default Success Threshold}}, it has **saved** and takes the *success* result: often nothing, sometimes a lesser effect, sometimes the full effect **halved**.
+- Otherwise the target has **failed** its save and takes the Spell's *fail* result.
 - A *fumble* result, where the Spell lists one, replaces the fail result when the save itself **fumbled**: its own Roll came up with {{Default Fumble Threshold}} or more net failures, whatever you rolled.
 
-Those are two questions with two answers. Whether the Spell takes hold is your cast against the save; whether the save fumbled is the save's Roll alone.
+Those are two questions with two answers. Whether the Spell takes hold is the save against your cast; whether the save fumbled is the save's Roll alone.
 
 A Spell with an **attack roll** is an attack, and the target's answer to it is a **Combat Save**: it defends as against any ranged attack — a Dodge, or a Block if it carries a shield — paying Combat Pool as usual, or stands undefended. Its Successes come off yours, and a cast that still succeeds is a hit. A Spell cannot be parried, with one exception: the strike of a Spiritual Weapon is a melee attack, and can be parried like one.
 
@@ -784,7 +784,7 @@ A Save outcome may be a list of Effect Names, and a Spell's description may dres
 
 A Save Spec may carry a `condition` field (`on_fail` or `on_fumble`) that gates whether the save is offered. The Abilities module reports conditional saves verbatim; **dispatch is the caller's job** — the Abilities module never inspects prior save results.
 
-`fumble` outcome dispatch is also caller-side: when the cast took hold and the save's own Roll fumbled — a DoIS of −Default Fumble Threshold or less — the `fumble` outcome (if defined) replaces the plain `fail` outcome. The casting check plays no part in whether a save fumbled.
+`fumble` outcome dispatch is also caller-side: when the save failed and its own Roll fumbled — a DoIS of −Default Fumble Threshold or less — the `fumble` outcome (if defined) replaces the plain `fail` outcome. The casting check plays no part in whether a save fumbled.
 
 A save made later against a lasting Spell, with no new casting check against it, is an unopposed Check: Success at the Default Success Threshold, Fumble at −Default Fumble Threshold.
 
