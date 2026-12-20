@@ -438,3 +438,12 @@ Unaligned for Druid. Asked which other Classes.
   held-back `skills.yaml` and `creatures_advancement.yaml` changes listed.
 
 **Open:** Endurance for Warrior, Feral, Paladin, Serf, Bard, Rogue, Paragon.
+
+## 18. Endurance for the other Classes (2026-12-20)
+
+**Decided:** Wizard and Sorcerer Opposed; Cleric Unaligned; the rest of the
+proposal stands (Warrior, Feral, Paladin, Serf and Paragon Aligned; Bard and
+Rogue Unaligned).
+
+**Done:** `skill_uses.md`: the full list under *Ruled*, and the exact
+`creatures_advancement.yaml` lists to change under *Held-back YAML to change*.

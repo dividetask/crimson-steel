@@ -63,7 +63,10 @@ our own.
 - **Concentration is a Use**, so Skill Specialization can be taken for it.
 - **Ciphers and forgeries are Investigation's**, made and caught, under its Use *documents*. Lore (Linguistics) keeps languages; Appraisal's *fakes* keeps coin, gems and copied works.
 - **Endurance is a Skill**, driven by Constitution: marching, breath, privation, exposure, labor. *Enduring heat or cold* left Survival's *shelter*. Poison, disease and pain stay Constitution saves.
-- **Endurance by Class:** Aligned for Barbarian, Fighter and Ranger; Unaligned for Druid.
+- **Endurance by Class:**
+  - **Aligned:** Barbarian (its Archetypes take it from it), Fighter, Warrior, Feral, Ranger, Paladin, Serf, Paragon.
+  - **Unaligned:** Druid, Cleric, Bard, Rogue.
+  - **Opposed:** Wizard, Sorcerer.
 - **Cheating at a game is the Game's**, as spotting it is.
 - **Evocation covers scrolls**, with wands, potions and other items.
 - **Auras:** any creature of Tier 1 or higher senses them, a sixth Use of Perception. Stealth has a Use to hide an aura and Disguise one to falsify it, as [magical_tier_design.md](../common/magical_tier/magical_tier_design.md) already says can be learned.
@@ -75,13 +78,12 @@ our own.
 3. **Profession** has one list of three Uses for every profession, in place of a list each.
 4. **Added Uses:** Evocation's *potions*; Healing's *wounds* and *diagnosis*; Stealth's *concealing*; Intimidate's *facing down*; Investigation's *research*.
 5. **Tying up and knots** have no Skill.
-6. **Endurance for the other Classes.** Proposed:
-   - **Aligned:** Warrior and Feral (they share the Fighter's list), Paladin (marching in armor), Serf (labor), Paragon (its list already has Athletics and Survival).
-   - **Unaligned:** Cleric, Wizard and Sorcerer, by not listing it.
-   - **Bard and Rogue** list their Unaligned Skills, so Endurance is Aligned for them unless it is added to that list. Proposed: add it.
-   - Barbarian's Archetypes take it from the Barbarian. The Ranger is an Archetype of the Druid, so it names Endurance itself.
 
 ## Held-back YAML to change
 
 - `skills.yaml`: add `endurance` (`attribute: con`); Lore (Linguistics) reads "Languages." only; Investigation's description gains ciphers and forgeries.
-- `creatures_advancement.yaml`: `endurance` in `aligned_proficiencies` of `barbarian`, `fighter` and `ranger`, and whatever point 6 rules.
+- `creatures_advancement.yaml`, `endurance` added to:
+  - `aligned_proficiencies` of `barbarian`, `fighter`, `warrior`, `feral`, `serf`, `paragon`, and of the Archetypes `ranger` (its parent the Druid is Unaligned) and `paladin` (its parent the Cleric is Unaligned);
+  - `unaligned_proficiencies` of `bard` and `rogue`, which list their Unaligned Skills and hold every other Skill Aligned;
+  - `opposed_proficiencies` of `wizard` and `sorcerer`.
+  - `druid` and `cleric` need nothing: a Skill they do not list is Unaligned.
