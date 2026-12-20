@@ -23,9 +23,10 @@ our own.
 | Larceny | Open Lock, Disable Device, Sleight of Hand | Pathfinder 2e Thievery (Steal) |
 | Stealth | Hide, Move Silently | Pathfinder 2e Conceal an Object, Avoid Notice |
 | Martial | Base attack bonus | — |
-| Appraisal | Appraise; Forgery (spotting one) | This game's sensing of magic in objects |
-| Investigation | Search | D&D 5e Investigation (deduction, research) |
-| Lore | Every Knowledge; Decipher Script; Speak Language | Pathfinder 2e Recall Knowledge |
+| Appraisal | Appraise | This game's sensing of magic in objects |
+| Investigation | Search; Forgery; Decipher Script (ciphers) | D&D 5e Investigation (deduction, research) |
+| Endurance | Constitution checks; the Endurance feat | D&D 4e Endurance |
+| Lore | Every Knowledge; Decipher Script (languages); Speak Language; Spellcraft's naming of a Spell (Arcana) | Pathfinder 2e Recall Knowledge |
 | Magical Skills | Spellcraft, Concentration | Pathfinder 2e Identify Magic |
 | Evocation | Use Magic Device | — |
 | Healing | Heal | Pathfinder 2e Medicine (Treat Wounds); D&D 5e Medicine (diagnosis) |
@@ -44,9 +45,6 @@ our own.
 
 - **Raw force:** forcing a door, lifting a gate, dragging a load. It is a Strength Attribute Check, not Athletics ([Proficiencies → Attribute Checks](../common/proficiencies/proficiencies_design.md)).
 - **Tying up and knots** (3.5 Use Rope).
-- **Making a forgery** (3.5 Forgery). Spotting one is Appraisal's.
-- **Endurance:** a forced march, holding your breath. The other games use Constitution, not a skill.
-- **Cheating at a game.** Spotting it is the Game's.
 - **Mounted combat** is not designed.
 
 ## Ruled
@@ -54,17 +52,36 @@ our own.
 - **Combat Maneuvers are Athletics, never Martial**, and not a Skill of their own. Each is a Use of its own: grappling, Bull Rush, Disarm, Trip.
 - **Steal is Larceny.** It only takes the item; knocking it away is the new **Disarm**, on Athletics. Combat Maneuvers and the rules that named Athletics for them are changed to match.
 - **Athletics has no Use for raw force.** Break Free, an Athletics Check in the rules, is under *grappling*.
+- **No Feat improves an Attribute Check.**
+- **Disarm has no bonus; a Steal takes a −2 penalty** (`Steal Penalty`), taking being harder than knocking away.
+- **A Steal is defended with Athletics**, as every Maneuver is.
+
+- **Break Free is Athletics or Acrobatics, whichever is better.** It is under Athletics' *grappling* and Acrobatics' *escaping*.
+- **Traps and secret doors.** Perception notices a plain one passively and never works it out. Investigation finds plain and difficult ones and works out how one works, and is never passive. Larceny disables a trap whether or not it is understood.
+- **Getting answers.** Persuasion and Intimidate get someone to talk; Investigation's *interrogation* is knowing what to ask and reading more from the answers.
+- **Naming a Spell as it is cast** is Lore (Arcana), or the Skill that casts it (*reading magic*).
+- **Concentration is a Use**, so Skill Specialization can be taken for it.
+- **Ciphers and forgeries are Investigation's**, made and caught, under its Use *documents*. Lore (Linguistics) keeps languages; Appraisal's *fakes* keeps coin, gems and copied works.
+- **Endurance is a Skill**, driven by Constitution: marching, breath, privation, exposure, labor. *Enduring heat or cold* left Survival's *shelter*. Poison, disease and pain stay Constitution saves.
+- **Endurance by Class:** Aligned for Barbarian, Fighter and Ranger; Unaligned for Druid.
+- **Cheating at a game is the Game's**, as spotting it is.
+- **Evocation covers scrolls**, with wands, potions and other items.
+- **Auras:** any creature of Tier 1 or higher senses them, a sixth Use of Perception. Stealth has a Use to hide an aura and Disguise one to falsify it, as [magical_tier_design.md](../common/magical_tier/magical_tier_design.md) already says can be learned.
 
 ## To rule
 
-1. **No Feat improves an Attribute Check** (ruled: the idea is dropped).
-2. **Disarm keeps the +2** that knocking an item away had under Steal (`Disarm Bonus`).
-3. **A Steal is resisted with Athletics**, as every Maneuver is: the target keeps its grip.
-4. **Breaking a hold.** Break Free is Athletics; Acrobatics keeps bonds, nets and tight spaces. The Skill list still says Acrobatics slips grapples.
-5. **Noticing or searching.** Perception notices a trap or a secret door at a glance; Investigation searches by hand and works out how it opens. Which one finds it when both could is the DM's.
-6. **Auras** are a sixth Use of Perception, usable only with an ability that senses them (Trapfinding, See Injury).
-7. **Getting answers from someone** is three Uses by method: Investigation's interrogation (questions), Intimidate's coercion (threats), Persuasion's gathering information (talk).
-8. **Naming a Spell as it is cast** is the casting Skill's *reading magic*; Lore (Arcana) knows magical traditions and beasts.
-9. **Concentration** is a Use, so Skill Specialization can be taken for it.
-10. **Profession** has one list of three Uses for every profession, in place of a list each.
-11. **Evocation** gained *potions*; **Healing** gained *wounds* and *diagnosis*; **Stealth** gained *concealing*; **Intimidate** gained *facing down*; **Investigation** gained *research*.
+1. **Bonus type by scope, not by source.** Proposed by the author: a bonus on part of a Skill is Focus and one on a whole Skill is Training, whoever gives it. Today Training is what an Ability gives and Focus what a Feat gives. Under it the Rogue's Trapfinding is Focus, and is to read that it counts on Perception and Investigation against traps and secret doors (`talents.yaml`, held back). Two same-type bonuses do not stack, so Trapfinding would no longer add to a Skill Specialization in *sight* or *searching*.
+2. **Held's penalty on a Break Free.** Held penalizes Strength checks, so it weighs on Athletics and not on Acrobatics: a held creature good at both would slip free with Acrobatics unpenalized.
+3. **Profession** has one list of three Uses for every profession, in place of a list each.
+4. **Added Uses:** Evocation's *potions*; Healing's *wounds* and *diagnosis*; Stealth's *concealing*; Intimidate's *facing down*; Investigation's *research*.
+5. **Tying up and knots** have no Skill.
+6. **Endurance for the other Classes.** Proposed:
+   - **Aligned:** Warrior and Feral (they share the Fighter's list), Paladin (marching in armor), Serf (labor), Paragon (its list already has Athletics and Survival).
+   - **Unaligned:** Cleric, Wizard and Sorcerer, by not listing it.
+   - **Bard and Rogue** list their Unaligned Skills, so Endurance is Aligned for them unless it is added to that list. Proposed: add it.
+   - Barbarian's Archetypes take it from the Barbarian. The Ranger is an Archetype of the Druid, so it names Endurance itself.
+
+## Held-back YAML to change
+
+- `skills.yaml`: add `endurance` (`attribute: con`); Lore (Linguistics) reads "Languages." only; Investigation's description gains ciphers and forgeries.
+- `creatures_advancement.yaml`: `endurance` in `aligned_proficiencies` of `barbarian`, `fighter` and `ranger`, and whatever point 6 rules.

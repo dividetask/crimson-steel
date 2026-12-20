@@ -60,8 +60,7 @@ There are five kinds of Check:
 | The target's Roll | Whose Check | Who must reach the Default Success Threshold |
 |---|---|---|
 | A **save** (a Saving Throw) | The target's: it rolls first | The target, to save |
-| A **defense** (a Dodge, Block or Parry) | The attacker's | The attacker, to hit |
-| A **resist** Roll (a Skill against a Skill) | That of the creature attempting; both are primary rollers | The creature attempting |
+| A **defense** (a Dodge, Block or Parry; a Skill answering a Skill) | The attacker's, or that of the creature attempting | The attacker or the creature attempting |
 
 **Saving Throws.** A save is an Individual Check when nothing rolls against it — Bleeding, a poison, a lingering Spell. It is opposed when a hostile caster targets you (their casting check) or when a trap rolls against you. Either way the creature saving is the primary roller: its save is the Primary Roll, and the caster's or trap's Roll opposes it. The creature **saves** when the Check succeeds, its Successes less the opposing Roll's reaching the Default Success Threshold of {{Default Success Threshold}}; anything less and it has failed the save. A save is always named for an Attribute — a Dexterity save, a Strength save. A Roll with a Skill is never a save.
 
@@ -69,7 +68,7 @@ A Spell that catches several creatures makes one separate Saving Throw for each 
 
 **Attack Rolls.** Weapon attacks, Spells with an attack roll and a Spiritual Weapon's strike. The target's Roll is a **defense**: its own Dodge, Block or Parry, an ally's shield blocking for it and any other Roll that joins the defense are helpers.
 
-**Opposed Skill Checks.** A Skill against a Skill: a lie against Sense Motive, a Combat Maneuver against Athletics. The creature attempting rolls first and must reach the Threshold; the other **resists**. The first Roll on each side is a primary roller; anyone who joins either side helps.
+**Opposed Skill Checks.** A Skill against a Skill: a lie against Sense Motive, a Combat Maneuver against Athletics. The creature attempting rolls first and must reach the Threshold; the other's Roll is a **defense**. Unlike a defense against an attack it keeps its Starting Value: the first Roll on each side is a primary roller, and anyone who joins either side helps.
 
 @implementation
 A Roll may carry an optional boolean **`primary`**. After cross-side propagation each Roll is marked primary by this rule, and TN computation gives a Roll with `primary: false` a Starting Value of 0 — its `starting_contribution` and the overflow past the TN bounds both drop. Its TN is unchanged.

@@ -142,3 +142,12 @@ Karthak's is `[Battleaxe]`. `EquipmentTraining.weapon_proficient?` counts the
 deity of any Class's `choices.deity`. Stumpy now attacks with the Last Laugh
 Axe without the Non-Proficient Weapon Penalty. Docs: equipment_design.md,
 deities.yaml header. Spec in training_spec.rb.
+
+## 10. Merge practical-clarke again; implement all doc changes (2026-12-20)
+
+Asked: pull and merge `claude/practical-clarke-cb6hte` again, and implement
+all of its doc changes in code (entry 9's list A–F, all of them).
+
+**Merge (v0.107 a):** five new docs commits (defense as the one word; Steal
+−2, Disarm no bonus; Break Free by the better Skill; traps and doors; auras;
+Endurance). Clean, docs only.

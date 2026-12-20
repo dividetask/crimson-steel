@@ -1,6 +1,6 @@
 # Combat Maneuvers — Glossary
 
-**Combat Maneuver**: A check against an adjacent target that moves, takes or disrupts rather than damages: Athletics, or Larceny for a Steal. The target resists with an Athletics check.
+**Combat Maneuver**: A check against an adjacent target that moves, takes or disrupts rather than damages: Athletics, or Larceny for a Steal. The target defends with an Athletics check.
 
 **Bull Rush**: A Combat Maneuver that moves the target {{Bull Rush Push Distance}} feet, plus the same again per Ace.
 

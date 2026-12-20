@@ -329,3 +329,112 @@ an attack (the attacker must). A **resist** Roll answers a Skill with a Skill
   records what was found then.
 - `open_items.md`: the maneuver contradiction is settled and removed; the
   held-back `modifier_abilities.yaml` wording is noted.
+
+## 13. Two words, not three (2026-12-20)
+
+**Asked:** call it a defense roll, not a resist roll, to have fewer terms.
+
+**Done:** "resist Roll" is gone. The target's Roll is a **save** (its own
+Check) or a **defense** (someone else's Check: a Dodge, Block or Parry against
+an attack, or a Skill answering a Skill). Check Resolution, Proficiencies,
+Combat Maneuvers, the glossaries and `skill_uses.yaml` say "defends". A
+defense in an Opposed Skill Check still keeps its Starting Value; one against
+an attack does not.
+
+## 14. The open questions; three answered (2026-12-20)
+
+**Asked:** a reminder of every open question. Sixteen were listed.
+
+**Decided:**
+
+1. Disarm has no bonus. A Steal takes a −2 penalty instead, taking being harder
+   than forcing a drop.
+2. A Steal is defended with Athletics.
+3. `claude/temp-main` pulls this branch's work periodically (it merged it on
+   2026-12-20, up to `5ea93e72`). This branch pulls theirs before its changes
+   are moved to `main`, not now.
+
+**Done:** Combat Maneuvers (design, config, tests): `Disarm Bonus` is gone,
+`Steal Penalty: -2` is added. `skill_uses.md`: the three points are under
+*Ruled*.
+
+**Open:** points 4 to 16 of the list (the Skill Uses choices, what no Skill
+covers, a save's fumble, Knock Back and the bite as saves, area Spells' Target
+Number, the 44 rulings of `docs_review.md`). The notes removed here are still
+on `claude/temp-main`.
+
+## 15. Break Free, traps and doors, auras (2026-12-20)
+
+**Decided:**
+
+- (4) Break Free is Athletics or Acrobatics, whichever is better.
+- (5) Traps and secret doors are split between Perception and Investigation,
+  the more difficult or complex being Investigation's. The Rogue's ability
+  should say it works on both. Being a focused part of Perception, it should
+  probably be Focus; maybe bonus types should follow scope alone, not source.
+- (6) Anyone of Tier 1 or higher senses auras. It is a sixth Use of
+  Perception, and Stealth and Disguise each get a Use for auras.
+
+**Done:**
+
+- `skill_uses.yaml`: Break Free under Acrobatics' *escaping* too; plain traps
+  and secret doors in Perception's *sight*, difficult or complex ones in
+  Investigation's *searching*; Perception's *auras* open to Tier 1 and up;
+  Stealth and Disguise gain *auras*.
+- Break Free in `encounter_design.md`, `feats_design.md`, `app_actions.md`.
+- `skill_uses.md`: three points ruled; `open_items.md`: the code rolls
+  Athletics only.
+
+**Asked back, open:** whether to define Training and Focus by scope (the
+stacking consequence is in `skill_uses.md` → *To rule*), and whether Held's
+Strength penalty should weigh on an Acrobatics Break Free.
+
+## 16. Traps, getting answers, naming Spells, forgery, cheating (2026-12-20)
+
+**Decided:**
+
+- Perception only notices plain traps and does not work them out.
+  Investigation works out how one works and finds plain and difficult ones,
+  but is not passive. Larceny can disable a trap without that.
+- (7) Persuasion and Intimidate convince someone to talk; Investigation is
+  the right questions and the added insight.
+- (8) Naming a Spell another creature is casting is Lore (Arcana) or the
+  Skill used to cast it.
+- (9) Concentration is a Use. (11) Evocation covers scrolls too.
+- (12) Making a forgery should be Linguistics. Cheating is the Game skill's.
+  Asked for a few options for a Constitution skill.
+
+**Done:**
+
+- `skill_uses.yaml`: Perception's *sight*, Investigation's *searching* and
+  *interrogation*, Larceny's *traps*, Persuasion's and Intimidate's talking
+  checks reworded; `game_` gains *Cheating*; forged documents leave
+  Appraisal's *fakes*; a Set Skill's `defined` gives Lore (Arcana)
+  *identifying spells* and Lore (Linguistics) *forgery*.
+- `proficiencies_design.md` and `_tests.md`: the traps rule, the two Lores,
+  the `defined` field, passive Checks.
+- `skill_uses.md`: seven points moved to *Ruled*; the Constitution Skill
+  options under *To rule*. Scrolls were already an Evocation Use.
+
+**Open:** which Constitution option; Profession's shared list; the added
+Uses; tying up and knots; bonus type by scope; Held's penalty on an
+Acrobatics Break Free; points 13 to 16 of the earlier list.
+
+## 17. Ciphers and forgeries to Investigation; Endurance added (2026-12-20)
+
+**Decided (changing entry 16):** ciphers and forgeries are Investigation's,
+not Linguistics'. Add Endurance: Barbarian, Ranger and Fighter have it;
+Unaligned for Druid. Asked which other Classes.
+
+**Done:**
+
+- `skill_uses.yaml`: Investigation gains the Use *documents* (ciphers and
+  forgeries, made and caught); Lore (Linguistics) loses its own Use; new
+  Skill `endurance` (marching, breath, privation, exposure, labor), which
+  takes *Enduring heat or cold* from Survival's *shelter*.
+- `proficiencies_design.md` and `_tests.md` to match, with the line between
+  Endurance and the Constitution save.
+- `skill_uses.md`: both ruled; the Class proposal under *To rule*; the
+  held-back `skills.yaml` and `creatures_advancement.yaml` changes listed.
+
+**Open:** Endurance for Warrior, Feral, Paladin, Serf, Bard, Rogue, Paragon.

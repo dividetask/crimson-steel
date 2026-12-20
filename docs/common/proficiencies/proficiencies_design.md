@@ -116,6 +116,12 @@ Three kinds of Skill differ:
 - **Magical Skills** have four Uses besides their own. Spellcasting is never narrowed as a whole, only by spell school, through School Specialization.
 - **Martial** is narrowed by weapon group, through Weapon Specialization.
 
+Lore (Arcana) has a Use of its own besides: it names a Spell as it is cast, whatever Skill casts it.
+
+**Endurance** is effort you choose to keep up: a march, a held breath, a night without sleep. What is done to you, such as poison, disease or pain, is answered by a Constitution save, never by Endurance.
+
+**Traps and secret doors.** Perception notices a plain one in passing, and tells you nothing of how it works; it never notices a difficult one. Investigation finds both, and works out how one works, but only when you search. Larceny disables a trap, understood or not.
+
 Each **Combat Maneuver** is a Use of its own: of Athletics, or of Larceny for a Steal. Raw force with no technique to it, such as forcing a door, is no Use of any Skill: it is a Strength Attribute Check (*Attribute Checks*).
 
 **Magical Skills**
@@ -138,6 +144,10 @@ Each **Combat Maneuver** is a Use of its own: of Athletics, or of Larceny for a 
 
 {{table: skill_uses.yaml > Skill Uses > stealth > uses | columns: description=Covers, checks=Common checks | label: Use}}
 
+**Endurance**
+
+{{table: skill_uses.yaml > Skill Uses > endurance > uses | columns: description=Covers, checks=Common checks | label: Use}}
+
 **Appraisal**
 
 {{table: skill_uses.yaml > Skill Uses > appraisal > uses | columns: description=Covers, checks=Common checks | label: Use}}
@@ -145,6 +155,10 @@ Each **Combat Maneuver** is a Use of its own: of Athletics, or of Larceny for a 
 **Investigation**
 
 {{table: skill_uses.yaml > Skill Uses > investigation > uses | columns: description=Covers, checks=Common checks | label: Use}}
+
+**Lore (Arcana)**
+
+{{table: skill_uses.yaml > Skill Uses > lore_ > defined > arcana > uses | columns: description=Covers, checks=Common checks | label: Use}}
 
 **Healing**
 
@@ -201,6 +215,8 @@ The catalog is `skill_uses.yaml` (*Common types → Skill Use catalog entry*). A
 - **Open Uses.** A Skill whose entry has `open` takes any Use the player names; the DM rules whether a Check falls under it. A Check falls under no more than one.
 - **Magical Skills** (`magical: true`) have the `Magical Uses` as well as their own. `spellcasting` cannot be chosen as a Use: a spell school narrows it.
 - **Martial** has no Use: a weapon group narrows it.
+- **Defined Skills.** A Set Skill's `defined` gives one of its Defined Skills Uses besides the Set Skill's: `lore_arcana` has `identifying_spells` and any subject named.
+- **Passive Checks.** Investigation's `searching` is never rolled passively. A passive Perception Check notices a plain trap or secret door and no other.
 - **Not built.** No Roll names its Use yet, so nothing bound to a Use changes a Roll.
 
 ## Abilities that change your ranks
@@ -243,7 +259,7 @@ There is no difficulty number to roll against. The bar never moves: a Check need
 
 ### Opposed Skill Checks
 
-When someone is actively working against you, both sides roll and the Check is resolved as in the **Check Resolution** chapter. The one attempting rolls first and must reach the Default Success Threshold of {{Default Success Threshold}}; the other **resists**, and that Roll is never called a save. Both of you are primary rollers and keep your Starting Values: your Bonuses become their Penalties and theirs become yours, and their Degree of Individual Success is subtracted from yours. The DM names the Skill the other side answers with. Two pairings are fixed:
+When someone is actively working against you, both sides roll and the Check is resolved as in the **Check Resolution** chapter. The one attempting rolls first and must reach the Default Success Threshold of {{Default Success Threshold}}; the other's Roll is a **defense**, never a save. Both of you are primary rollers and keep your Starting Values: your Bonuses become their Penalties and theirs become yours, and their Degree of Individual Success is subtracted from yours. The DM names the Skill the other side answers with. Two pairings are fixed:
 
 - **Deception** is opposed by the listener's **Sense Motive**.
 - **Persuasion** is opposed by the listener's **Persuasion** or **Sense Motive**, whichever serves the listener better.
@@ -282,6 +298,7 @@ A Defined Skill may share its name with another Skill (`lore_arcana`, `lore_natu
 | `open` | string | none | What one freely named Use of the Skill is. With `examples` (list of string) and `checks`. |
 | `magical` | boolean | `false` | The Skill also has every Use under `Magical Uses`. |
 | `narrowed_by` | string | none | What narrows the Skill where it has no Use. |
+| `defined` | map of Defined Skill key → `{ uses }` | `{}` | Set Skills only. The Uses that Defined Skill has besides the Set Skill's. |
 
 ### Creature accessor
 

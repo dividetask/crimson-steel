@@ -99,7 +99,7 @@ Everything you do in a fight is an **action** of one of four kinds:
 
 Attacking, moving, breaking free and using an item are Main Actions. Casting a Spell takes the action its casting time names — Main, Bonus, Free or Reaction — though from a Potion or a Scroll it is never less than a Main Action. An ability's description says which kind it takes.
 
-A **Combat Maneuver** — pushing a foe back, knocking away or taking what it holds — is an Athletics Check against an adjacent target (Larceny to take what it holds), which resists with an Athletics Check of its own (see **Combat Maneuvers**).
+A **Combat Maneuver** — pushing a foe back, knocking away or taking what it holds — is an Athletics Check against an adjacent target (Larceny to take what it holds), which defends with an Athletics Check of its own (see **Combat Maneuvers**).
 
 A **Reaction** answers another Creature's Main Action, or someone else's Reaction to it. You get one per Main Action: defending yourself, spending Luck on another Creature's Roll, and reacting with an ability all draw on the same one. You have none in your own action — your Main Action, or a Saving Throw you roll — and a Saving Throw spends none.
 
@@ -123,7 +123,7 @@ A **Move** is a Main Action that costs {{Move Cost}} Combat Pool dice and takes 
 ### Breaking free
 
 @player
-A Creature that is **Held**, **Frozen** or **Pinned** may **Break Free**: a Main Action spent on an Athletics Check. Choose and pay for its dice like any Main Action's — at least {{Main Action Minimum}}, at most your Athletics Dice Cap, a Combat Pool die each. The Check carries the modifiers of your own Conditions, Held's {{conditions_effect_names.yaml > Effect Names > held > mechanics > 1 > amount}} on Strength checks among them, and needs {{Break Free Successes}} or more Successes.
+A Creature that is **Held**, **Frozen** or **Pinned** may **Break Free**: a Main Action spent on an Athletics or an Acrobatics Check, whichever is better for you. Choose and pay for its dice like any Main Action's — at least {{Main Action Minimum}}, at most that Skill's Dice Cap, a Combat Pool die each. The Check carries the modifiers of your own Conditions — Held's {{conditions_effect_names.yaml > Effect Names > held > mechanics > 1 > amount}} on Strength checks weighs on Athletics — and needs {{Break Free Successes}} or more Successes.
 
 One Break Free ends one Condition. Breaking out of Held leaves nothing behind; out of Pinned leaves you {{conditions_effect_names.yaml > Effect Names > pinned > break_free > leaves}}; out of Frozen leaves you {{conditions_effect_names.yaml > Effect Names > frozen > break_free > leaves}}. What is left lasts as long as the Condition it replaces still had to run.
 
@@ -753,10 +753,10 @@ Returns: the dice spent and the Combat Pool remaining, or an error.
 
 ### Break Free
 
-A Creature that is held, frozen or pinned may spend a Main Action on an Athletics check to break free: `Break Free Successes` ({{Break Free Successes}}) Successes free it. The Effect Names it applies to are those the Conditions catalog marks `break_free`; the mark also says what breaking free leaves behind — held leaves nothing, pinned leaves held, frozen leaves hampered.
+A Creature that is held, frozen or pinned may spend a Main Action on an Athletics or Acrobatics check, whichever is better, to break free: `Break Free Successes` ({{Break Free Successes}}) Successes free it. The Effect Names it applies to are those the Conditions catalog marks `break_free`; the mark also says what breaking free leaves behind — held leaves nothing, pinned leaves held, frozen leaves hampered.
 
-- **The check** is the Creature's Athletics Skill, with its own Condition Modifiers on Strength checks and on ability checks (held's penalty among them).
-- **Its dice** are chosen like any Main Action's — from the Main Action Minimum ({{Main Action Minimum}}) up to the Athletics Dice Cap — and paid from the Combat Pool: a die each, and never less than the Main Action Minimum. Luck may be spent on the check as on any other.
+- **The check** is the better of the Creature's Athletics and Acrobatics Rolls, each with the Creature's own Condition Modifiers on checks of that Skill's Attribute and on ability checks (held's penalty on Strength checks counts for Athletics). Better is the higher bonus on the Roll, then the higher Prowess, then Athletics.
+- **Its dice** are chosen like any Main Action's — from the Main Action Minimum ({{Main Action Minimum}}) up to that Skill's Dice Cap — and paid from the Combat Pool: a die each, and never less than the Main Action Minimum. Luck may be spent on the check as on any other.
 - **Which Condition.** One Break Free ends one Condition: the one that leaves the Creature no other action first (*Conditions on a turn → Break free only*), then by name.
 - **What is left** takes the turn count the Condition still had; a Condition with no turn count leaves one without.
 - **A Main Action either way.** Freed or not, the Break Free spends a Main Action and ends the full round attack.

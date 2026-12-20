@@ -12,6 +12,8 @@
 #   magical:    true for a Magical Skill: it has the Magical Uses as well.
 #   narrowed_by: what narrows the Skill instead of a Use, where a Feat other
 #               than Skill Specialization does it.
+#   defined:    under a Set Skill, the Uses one of its Defined Skills has
+#               besides the Set Skill's own.
 
 # Held by every Skill with `magical: true`, besides its own Uses.
 Magical Uses:
@@ -25,8 +27,8 @@ Magical Uses:
     description: Performing a Ritual with the Skill, alone or leading others.
     checks: [Performing a Ritual, Leading a Ritual others join, Cutting a Ritual short safely]
   reading_magic:
-    description: Recognizing magic the Skill could cast.
-    checks: [Naming a Spell as it is cast, Reading a scroll or spellbook, Telling what a Spell in place does]
+    description: Recognizing magic the Skill could cast. Lore (Arcana) names any Spell as it is cast, whatever Skill casts it.
+    checks: [Naming a Spell this Skill casts as it is cast, Reading a scroll or spellbook, Telling what a Spell in place does]
 
 Skill Uses:
   # Strength
@@ -44,18 +46,20 @@ Skill Uses:
       # Each Combat Maneuver is a Use of its own, for attacker and target alike.
       # Raw force with no technique to it (forcing a door, lifting a gate) is a
       # Strength Attribute Check, not a Use of Athletics.
+      # Break Free is rolled with the better of Athletics (grappling) and
+      # Acrobatics (escaping).
       grappling:
-        description: Seizing a creature and keeping hold of it, or getting loose.
-        checks: [A grapple, Pinning a held creature, Resisting either, Breaking Free when Held, Frozen or Pinned]
+        description: Seizing a creature and keeping hold of it, or getting loose by force.
+        checks: [A grapple, Pinning a held creature, Defending against either, Breaking Free when Held, Frozen or Pinned]
       bull_rush:
         description: Driving a creature back.
-        checks: [A Bull Rush, Resisting one]
+        checks: [A Bull Rush, Defending against one]
       disarm:
         description: Knocking what a creature holds out of its hand, or keeping your own grip.
-        checks: [A Disarm, Resisting a Disarm, Resisting a Steal]
+        checks: [A Disarm, Defending against a Disarm, Defending against a Steal]
       trip:
         description: Putting a creature on the ground.
-        checks: [A Trip, Resisting one]
+        checks: [A Trip, Defending against one]
 
   # Dexterity
   acrobatics:
@@ -68,7 +72,7 @@ Skill Uses:
         checks: [Passing a foe without provoking, Moving through a foe's space, Rolling to your feet]
       escaping:
         description: Getting out of what holds you.
-        checks: [Slipping ropes or manacles, Wriggling out of a net or a web, Squeezing through a tight space]
+        checks: [Slipping ropes or manacles, Wriggling out of a net or a web, Squeezing through a tight space, Breaking Free when Held, Frozen or Pinned]
       falling:
         description: Landing well.
         checks: [Softening a fall, Landing on your feet, Catching a ledge on the way down]
@@ -82,15 +86,15 @@ Skill Uses:
         description: Opening a lock without its key.
         checks: [Picking a lock, Opening manacles, Relocking so it does not show]
       traps:
-        description: Dealing with a trap once it is found.
-        checks: [Disarming a trap, Bypassing it without disarming, Resetting or setting a trap]
+        description: Dealing with a trap once it is found. Disabling one takes no knowledge of how it works; working that out is Investigation's.
+        checks: [Disabling a trap, Bypassing it without disabling, Resetting or setting a trap]
       sabotage:
         description: Rigging something to fail.
         checks: [Weakening a wagon wheel or a saddle strap, Jamming a mechanism, Setting it to fail later]
       sleight_of_hand:
         description: Hand-work nobody notices.
         checks: [Picking a pocket, Planting an object on someone, Palming or hiding a small object, Drawing a hidden weapon unseen]
-      # A Combat Maneuver. The target resists with Athletics (disarm).
+      # A Combat Maneuver. The target defends with Athletics (disarm).
       steal:
         description: Taking what a creature holds out of its hand, in a fight.
         checks: [A Steal]
@@ -103,7 +107,7 @@ Skill Uses:
     uses:
       hiding:
         description: Staying unseen where you are.
-        checks: [Hiding behind cover or in shadow, Staying hidden after an attack, Lying in ambush, Hiding your aura]
+        checks: [Hiding behind cover or in shadow, Staying hidden after an attack, Lying in ambush]
       moving_silently:
         description: Moving without being heard or seen.
         checks: [Sneaking past a guard, Creeping up on someone, Moving quietly in armor]
@@ -113,6 +117,28 @@ Skill Uses:
       concealing:
         description: Hiding something other than yourself.
         checks: [Hiding an object in a room, Camouflaging a camp, Hiding a body or a cache]
+      auras:
+        description: Keeping your aura from being sensed.
+        checks: [Hiding your aura, Hiding an injury or an affliction from one who sees them, Hiding the aura of an item you carry]
+
+  # Constitution
+  endurance:
+    uses:
+      marching:
+        description: Keeping going on foot.
+        checks: [A forced march, Running a long distance, Keeping pace under a heavy load]
+      breath:
+        description: Going without air.
+        checks: [Holding your breath, Staying under water, Exerting yourself in thin air]
+      privation:
+        description: Going without what the body needs.
+        checks: [Going without food or water, Going without sleep, Staying alert through a long watch]
+      exposure:
+        description: Bearing heat and cold.
+        checks: [Enduring heat or cold, Working through a storm, Sleeping rough without harm]
+      labor:
+        description: Hard work kept up for hours.
+        checks: [Rowing or digging for hours, Hauling a load over distance, Working through the night]
 
   # Intelligence
   appraisal:
@@ -128,7 +154,7 @@ Skill Uses:
         checks: [Telling whether an item is magical, Judging how strong its magic is, Telling what the magic does]
       fakes:
         description: Telling the real from the false.
-        checks: [Spotting counterfeit coin, Spotting a forged document or seal, Spotting a false gem or a copy]
+        checks: [Spotting counterfeit coin, Spotting a false gem, Spotting a copy of a work]
 
   arcana:
     magical: true
@@ -143,30 +169,39 @@ Skill Uses:
   game_:
     open: One game of the kind.
     examples: [Poker, Chess, Draughts, Tafl, Knucklebones, Riddles]
-    checks: [Playing to win, Reading the odds, Spotting a cheat]
+    checks: [Playing to win, Reading the odds, Cheating, Spotting a cheat]
 
   investigation:
     uses:
       searching:
-        description: Going over a place by hand for what is built to stay hidden. Noticing it at a glance is Perception.
-        checks: [Searching a wall or a chest for a hidden compartment, Working out how a secret door opens, Working out what a mechanism or a trap does]
+        description: Searching for what is built to stay hidden, plain or difficult, and working out how it works. It is never passive, so you find only what you search for.
+        checks: ["Finding a trap, plain or difficult", Finding a secret door or compartment, Working out what a trap does and how, Working out how a mechanism opens]
       clues:
         description: Finding what was left behind.
         checks: [Searching a room or a body, Finding what is missing or out of place, Gathering evidence]
       deduction:
         description: Reasoning from what you have found.
-        checks: [Reconstructing what happened, Solving a puzzle or a cipher, Telling which clue matters]
+        checks: [Reconstructing what happened, Solving a puzzle, Telling which clue matters]
+      documents:
+        description: Writing made to hide its meaning or to deceive.
+        checks: [Breaking a cipher, Writing in cipher, Forging a document or a seal, Spotting a forged document or seal]
       research:
         description: Finding an answer in records.
         checks: [Searching a library or an archive, Following a paper trail, Comparing accounts]
       interrogation:
-        description: Questioning someone to get at the facts.
+        description: Knowing what to ask and reading more from the answers. Getting someone to talk is Persuasion's or Intimidate's.
         checks: [Asking the question that matters, Catching a contradiction, Piecing a story from several witnesses]
 
   lore_:
     open: One subject within the field.
     examples: ["Lore (History): the Dwarven wars", "Lore (Religion): one deity", "Lore (Nature): one kind of beast"]
     checks: [Recalling a fact, Identifying a creature and what it can do, Knowing who or where to ask]
+    defined:
+      arcana:
+        uses:
+          identifying_spells:
+            description: Naming magic at work, whatever Skill casts it.
+            checks: [Naming a Spell as it is cast, Naming a Spell from its effect]
 
   # Wisdom
   druidic:
@@ -206,8 +241,8 @@ Skill Uses:
   perception:
     uses:
       sight:
-        description: Noticing by eye.
-        checks: [Spotting a hidden creature, Noticing a trap or a secret door, Noticing a detail at a distance, Seeing through a disguise]
+        description: Noticing by eye. A plain trap or secret door is noticed, never understood; a difficult one is not noticed at all.
+        checks: [Spotting a hidden creature, Noticing a plain trap or secret door, Noticing a detail at a distance, Seeing through a disguise]
       hearing:
         description: Noticing by ear.
         checks: [Hearing someone approach, Listening at a door, Locating a creature you cannot see]
@@ -218,8 +253,8 @@ Skill Uses:
         description: Noticing by feel.
         checks: [Feeling a hand in your pocket, Feeling tremors or a draft, Finding your way in the dark]
       auras:
-        description: Noticing magic or life by a sense that reaches it. Needs an ability that gives one.
-        checks: [Noticing a hidden Spell's aura, Sensing the magic of a trap or an illusion, Seeing an injury or an affliction]
+        description: Sensing the aura of magic around a creature or a thing. Any creature of Tier 1 or higher can.
+        checks: [Reading a creature's Tier from its aura, Noticing a hidden or disguised aura, Noticing a hidden Spell's aura, Sensing the magic of a trap or an illusion]
 
   profession_:
     uses:
@@ -264,7 +299,7 @@ Skill Uses:
         checks: [Keeping a heading, Not getting lost, Finding a safe path past natural hazards, Guiding others]
       shelter:
         description: Staying alive against the weather.
-        checks: [Making shelter or camp, Starting a fire, Predicting the weather, Enduring heat or cold]
+        checks: [Making shelter or camp, Starting a fire, Predicting the weather]
 
   # Charisma
   deception:
@@ -296,6 +331,9 @@ Skill Uses:
       another_station:
         description: Passing as another rank or trade.
         checks: [Posing as a guard or a servant, Posing as a noble or a priest, Wearing a uniform convincingly]
+      auras:
+        description: Making your aura read as something it is not.
+        checks: [Passing as a higher or a lower Tier, Giving your aura another creature's look, Disguising the aura of an item]
 
   intimidate:
     uses:
@@ -304,7 +342,7 @@ Skill Uses:
         checks: [Demoralizing a foe, Breaking a foe's nerve as it falters]
       coercion:
         description: Making someone do or tell what they would not.
-        checks: [Forcing an answer, Forcing a service, Threatening through a message]
+        checks: [Making someone talk, Forcing a service, Threatening through a message]
       facing_down:
         description: Making someone back off before it comes to blows.
         checks: [Staring down a challenger, Turning thugs away, Scaring off a beast]
@@ -333,8 +371,8 @@ Skill Uses:
         description: Moving people to act.
         checks: [Rallying allies, Swaying a crowd, Recruiting to a cause]
       gathering_information:
-        description: Learning what people know by talking to them.
-        checks: [Asking around for rumors, Finding a person or a contact, Learning the mood of a place]
+        description: Getting people to tell what they know.
+        checks: [Getting someone to talk, Asking around for rumors, Finding a person or a contact, Learning the mood of a place]
 
   handle_animal:
     uses:
