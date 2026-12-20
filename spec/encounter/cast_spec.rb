@@ -288,7 +288,7 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
     cond.state.magic_toxicity = 9 # now over the threshold of 5
     blocked = s.resolve_cast_payload(
       caster: { id: caster[:id], dice: 1, speed: 0, successes: 0 },
-      spell:  { name: 'Burst', tier: 1, mana_cost: 0, toxicity: 3 },
+      spell:  { name: 'Burst', tier: 1, mana_cost: 0, toxicity: 3, bleed_reduction: 2 },
       targets: [{ id: caster[:id], effects: [{ kind: 'heal', severity_map: { minor: 1 } }] }]
     )
     expect(blocked[:toxicity][:accepted]).to be false
@@ -312,6 +312,26 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
     expect(out[:toxicity][:targets]).to eq([{ id: tgt[:id], requested: 4, accepted: true, charisma_damage: 0 }])
     expect(target_cond.state.magic_toxicity).to eq(4)
     expect(caster_cond.state.magic_toxicity).to eq(0)
+  end
+
+  it 'lands no toxicity on a target that made its Save' do
+    caster_cond = build_instance
+    target_cond = build_instance
+    s = Encounter::State.new({}, data_path: data_path,
+                             creature_lookup: ->(_id) { creature(cha: 10, tier: 2) },
+                             conditions_for: ->(id) { id.to_s == '1' ? caster_cond : target_cond },
+                             current_timestamp_fn: -> { { day_index: 0, round_of_day: 0 } },
+                             rounds_per_day: 10_000)
+    caster = s.add_combatant('1'); tgt = s.add_combatant('2')
+    out = s.resolve_cast_payload(
+      caster: { id: caster[:id], dice: 2, speed: 0, successes: 2 },
+      spell:  { name: 'Harm', tier: 1, mana_cost: 0, toxicity: 4, polarity: 'forced' },
+      targets: [{ id: tgt[:id], save: { successes: 3, on_success: 'halved' },
+                  effects: [{ kind: 'damage', amount: 6, damage_type: 'physical', threshold: 0 }] }]
+    )
+    expect(out[:targets].first[:outcome]).to eq('saved_halved')
+    expect(out[:toxicity][:targets]).to eq([])
+    expect(target_cond.state.magic_toxicity).to eq(0)
   end
 
   it 'nets the caster Successes against a target Save (save-for-half / negates)' do

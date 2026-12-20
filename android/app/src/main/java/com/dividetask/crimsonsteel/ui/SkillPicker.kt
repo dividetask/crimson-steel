@@ -45,6 +45,8 @@ class SkillPicker(
     private val dropped: () -> List<String> = { emptyList() },
     /** The Class picking the Skills (an Archetype by its parent): its advice, and a Bard's Perform details. */
     private val classKey: () -> String? = { null },
+    /** A Set Skill's subject with a rate of its own for the Class (Lore: Religion), else null. */
+    private val subjectRate: (String) -> String? = { null },
 ) {
     /** Where the list was scrolled to: it is drawn anew on every tap. */
     private var listY = 0
@@ -58,7 +60,8 @@ class SkillPicker(
         skills.keyList().find { it.endsWith("_") && key.startsWith(it) && key.length > it.length } ?: key
 
     fun rate(key: String): String =
-        offered().find { it.first == key }?.second ?: offered().find { it.first == setFamily(key) }?.second ?: "unaligned"
+        offered().find { it.first == key }?.second ?: subjectRate(key)
+            ?: offered().find { it.first == setFamily(key) }?.second ?: "unaligned"
 
     /** The Skill whose description shows: the one tapped last, else the first trained. */
     fun focused(): String? = getFocus() ?: trained.firstOrNull()

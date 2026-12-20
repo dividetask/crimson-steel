@@ -395,13 +395,18 @@ module Feats
     end.uniq { |o| o[:value] }
   end
 
+  # A Choice typed by hand is kept as typed, so it is held to plain text.
+  TEXT_CHOICE = /\A[\p{L}\p{M}\p{N} .,'’()-]{1,60}\z/
+
   # Why the Choice does not stand for the Feat, or nil.
   def choice_refused(accessor, name, choice, grant_key = nil)
     q = choice_question(accessor, name, grant_key)
     values = Array(choice).map { |c| c.to_s.strip }.reject(&:empty?)
     return (values.empty? ? nil : "#{name} asks for no choice.") unless q
     return "#{q[:title]}: choose #{q[:count]}." unless values.length == q[:count] && values.uniq.length == q[:count]
-    return nil if q[:kind] == 'text'
+    if q[:kind] == 'text'
+      return values.all? { |v| v.match?(TEXT_CHOICE) } ? nil : "#{q[:title]}: at most 60 letters, numbers and plain punctuation."
+    end
     bad = values.find { |v| q[:options].none? { |o| o[:value] == v } }
     bad ? "#{name} cannot take #{bad}." : nil
   end
@@ -468,6 +473,9 @@ module Feats
       end
       return "#{accessor.name} has #{name} (#{choice_label(choice)})#{with} already." if !entry['stacks'] && same.positive?
       reason = choice_refused(accessor, name, choice, slot[:key]) and return reason
+    elsif (q = choice_question(accessor, name, slot[:key])) && q[:kind] != 'text' && q[:options].length < q[:count]
+      # Asked before a Choice is made: a Feat with nothing to choose is not offered.
+      return "#{name} has nothing to choose yet."
     end
 
     min = entry['minimum_skill_bonus']

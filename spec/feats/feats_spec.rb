@@ -2,6 +2,7 @@ require 'spec_helper'
 require 'creatures'
 require 'character_creation'
 require 'feat_wizard'
+require 'creature_sheet'
 require_relative '../creatures/fixtures'
 
 # docs/common/feats/feats_design.md and feats_tests.md.

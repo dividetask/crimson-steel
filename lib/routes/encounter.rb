@@ -1043,12 +1043,22 @@ post '/encounter/post_combat_cleanup' do
   redirect back || '/encounter'
 end
 
+helpers do
+  # The pile a loot form names. A pile lies on the ground: no form may name a
+  # Creature's own Inventory, the party's or a shop's as the pile to take from.
+  def loot_pile_param!
+    pile = params[:pile_owner_id].to_s
+    halt 400, 'not a loot pile' unless pile.start_with?('ground:')
+    pile
+  end
+end
+
 # Loot (equipment_loot_pile_stub.md → the bottom "Loot" button). Each pile Stack carries a `flag_<ref>` checkbox: when set to
 # "discard" the Stack stays on the pile; otherwise it goes to the Party's
 # Sell Pile. Runs Equipment's *Distribute Loot Pile* (party / skip), which
 # transfers the Sell-Pile Stacks and cleans the pile up if it empties.
 post '/encounter/loot_pile/loot' do
-  pile = params[:pile_owner_id].to_s
+  pile = loot_pile_param!
   inst = Equipment.instance
   stacks = inst.get_inventory(pile)
   unless pile.empty? || stacks.nil? || stacks.empty?
@@ -1068,14 +1078,15 @@ end
 # or cleans up the pile, so an emptied Stack stays on the pile. Only Loot
 # distributes everything and removes Stacks.
 post '/encounter/loot_pile/give' do
-  pile   = params[:pile_owner_id].to_s
+  pile   = loot_pile_param!
   idx    = params[:index].to_i
   target = params["give_#{idx}"].to_s
   inst   = Equipment.instance
   stack  = inst.get_inventory(pile)[idx]
   if stack && combat_creature?(target)
-    qty = loot_give_quantity(params["qty_#{idx}"], stack.quantity)
-    inst.transfer_stack(pile, "creature:#{target}", idx, quantity: qty, allow_overdraw: true)
+    # Only the DM hands out more than the pile holds.
+    qty = dm_view? ? loot_give_quantity(params["qty_#{idx}"], stack.quantity) : inventory_quantity(params["qty_#{idx}"], stack.quantity)
+    inst.transfer_stack(pile, "creature:#{target}", idx, quantity: qty, allow_overdraw: dm_view?)
   end
   redirect back || '/encounter'
 end

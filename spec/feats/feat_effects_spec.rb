@@ -144,6 +144,15 @@ RSpec.describe 'Feat effects' do
       expect(names.map { |o| o[:value] } - invocation).to eq([])
     end
 
+    it 'does not offer a Feat whose Choice has nothing to choose' do
+      korth = acc(FX.korth)
+      slot = Feats.open_slots(korth).find { |s| Feats.selectable(korth, s[:key]).any? { |o| o[:name] == 'Intuitive Caster' } }
+      expect(slot).not_to be_nil
+      allow(Feats).to receive(:spell_options).and_return([])
+      expect(Feats.selectable(korth, slot[:key]).map { |o| o[:name] }).not_to include('Intuitive Caster')
+      expect(Feats.refused(korth, slot[:key], 'Intuitive Caster', nil, check_choice: false)).to eq('Intuitive Caster has nothing to choose yet.')
+    end
+
     it 'offers Signature Spell the Spells of a school held with School Specialization once per Tier' do
       once = with(FX.vex, feat('School Specialization', 'arcana_feat', 'illusion'))
       opts = Feats.choice_question(once, 'Signature Spell', 'arcana_feat')[:options]
@@ -206,6 +215,18 @@ RSpec.describe 'Feat effects' do
       expect(s.combatants.find { |x| x[:id] == c[:id] }[:initiative_string]).to eq('6' + ('5' * (n - 1)))
     end
 
+    it 'raises the Improved Initiative die after Luck has rerolled' do
+      wise = FX.brenna.merge(id: 9106, attributes: FX.brenna[:attributes].merge(wis: 14), feats: [feat('Improved Initiative')])
+      s = state(wise)
+      c = s.add_combatant('9106')
+      n = Encounter::Initiative.dice_count_for(acc(wise))
+      calls = 0
+      roller = ->(count) { calls += 1; Array.new(count, calls == 1 ? 5 : 9) }
+      s.reroll_initiative(luck_insight: { c[:id] => [1, 0] }, roller: roller)
+      expect(s.combatants.find { |x| x[:id] == c[:id] }[:initiative_string])
+        .to eq(DiceResolution.dice_result_string([10] + Array.new(n - 1, 5)))
+    end
+
     it 'adds Shield Focus to the Resilience against a hit the Block did not stop, unless a Condition gives as much' do
       shield = FX.brenna.merge(id: 9105, feats: [feat('Shield Focus')])
       s = state(shield)
@@ -215,6 +236,27 @@ RSpec.describe 'Feat effects' do
       rage = Conditions.store.instance_for('9105').get_modifiers('damage_resilience')
                        .select { |type, amount| type == 'Circumstance' && amount.positive? }.map(&:last).max.to_i
       expect(s.send(:failed_block_resilience, c[:id])).to eq([1 - rage, 0].max)
+    end
+
+    it 'buckets a weapon hit by the Resilience it reports when Shield Focus meets a failed Block' do
+      shield = FX.brenna.merge(id: 9107, feats: [feat('Shield Focus')])
+      hit = lambda do |record, commit|
+        s = state(FX.brenna.merge(id: 9108), record)
+        atk = s.add_combatant('9108')
+        dfn = s.add_combatant(record[:id].to_s)
+        s.resolve_attack_payload(
+          target_id: dfn[:id], commit: commit, weapon: { base_damage: 0, threshold: 1, damage_types: ['physical'], bleed: 0 },
+          attacker: { id: atk[:id], dice: 6, speed: 0, successes: 8 },
+          defense: { choice: 'block', id: dfn[:id], dice: 2, speed: 0, successes: 1 }, allies: [])
+      end
+      [false, true].each do |commit|
+        plain = hit.call(FX.brenna.merge(id: 9109), commit)
+        focus = hit.call(shield, commit)
+        expect(focus[:damage]).to eq(plain[:damage])
+        expect(focus[:damage_resilience]).to eq(plain[:damage_resilience] + 1)
+        expect(focus[:severity_map]).not_to eq(plain[:severity_map])
+        expect(focus[:severity_map][:minor].to_i).to be > plain[:severity_map][:minor].to_i
+      end
     end
   end
 end

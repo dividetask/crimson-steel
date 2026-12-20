@@ -51,7 +51,7 @@
 %>
 
 <div class="pc-card<%= chrome_on ? '' : ' pc-card-bare' %>" data-creature-id="<%= creature[:id] %>">
-  <h3 class="pc-name tier-<%= creature[:tier] %>"><%= creature[:name] %></h3>
+  <h3 class="pc-name tier-<%= creature[:tier] %>"><%= Rack::Utils.escape_html(creature[:name].to_s) %></h3>
   <div class="pc-subtitle">
     <%= creature[:race] %> <%= creature[:klass] %> &middot; Tier <%= creature[:tier] %>
   </div>

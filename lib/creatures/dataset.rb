@@ -85,6 +85,7 @@ module Creatures
     # never be shown or written back.
     def load!
       @records = nil
+      @last_id = nil
       @order   = nil
       found = []
       source_files.each do |basename|
@@ -130,16 +131,21 @@ module Creatures
 
     def reset!
       @records = nil
+      @last_id = nil
       @order = nil
       @data_dir = nil
     end
 
+    ID_LOCK = Mutex.new
+
     # Used by Spawn Creature From Template. Allocates a fresh id one past
-    # the current maximum across the dataset.
+    # the current maximum across the dataset. An id is handed out once, so
+    # two devices creating at the same moment cannot be given the same one.
     def next_id
-      load! unless defined?(@records) && @records
-      max = @records.keys.max || 0
-      max + 1
+      ID_LOCK.synchronize do
+        load! unless defined?(@records) && @records
+        @last_id = [@records.keys.max || 0, @last_id.to_i].max + 1
+      end
     end
 
     # Insert a record and persist its source file. A record's `:source`
@@ -172,6 +178,8 @@ module Creatures
       return false unless rec
       @records.delete(i)
       @order.delete(i)
+      # The top id is free again for the next spawn (delete_forgets_spec).
+      ID_LOCK.synchronize { @last_id = nil if @last_id == i }
       persist_source!(rec[:source]) if rec[:source]
       true
     end

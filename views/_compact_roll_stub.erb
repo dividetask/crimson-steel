@@ -31,7 +31,7 @@
              roll_name: roll[:roll_name], ranks: roll[:ranks].to_i,
              base_tn: roll[:base_tn], bonus_penalty_list: roll[:bonus_penalty_list] }
 %>
-<span class="compact-roll" data-config='<%= config.to_json %>' data-meta='<%= meta.to_json %>'>
+<span class="compact-roll" data-config='<%= Rack::Utils.escape_html(config.to_json) %>' data-meta='<%= Rack::Utils.escape_html(meta.to_json) %>'>
   <span class="compact-roll-param">TN <%= roll[:tn] %></span>
   <span class="compact-roll-dice"><span class="dice-placeholder">[ <%= starting_squares %>&mdash; ]</span></span>
   <span class="compact-roll-result"></span>

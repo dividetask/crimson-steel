@@ -646,14 +646,18 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
 
         root.addView(h3("Saving Throw"), Ui.matchWidth(Ui.dp(ctx, 16)))
         a.save?.let { s ->
-            // A Save is good unless its Class lists it as Opposed (ClassList.good_saves).
+            // A Save is good unless its Class lists it as Opposed (ClassList.good_saves);
+            // a Creature without a Class has no rate, so no tag.
             val good = a.saveRate != "Opposed"
             val line = android.text.SpannableStringBuilder()
-            val tag = if (good) "Good Save" else "Bad Save"
-            line.append(tag)
-            line.setSpan(android.text.style.ForegroundColorSpan(if (good) Ui.DIE_SUCCESS else Ui.YELLOW), 0, tag.length, 0)
-            line.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, tag.length, 0)
-            line.append("  ").append(diceText(s.diceCount, bonusOf(s)))
+            if (a.saveRate != null) {
+                val tag = if (good) "Good Save" else "Bad Save"
+                line.append(tag)
+                line.setSpan(android.text.style.ForegroundColorSpan(if (good) Ui.DIE_SUCCESS else Ui.YELLOW), 0, tag.length, 0)
+                line.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, tag.length, 0)
+                line.append("  ")
+            }
+            line.append(diceText(s.diceCount, bonusOf(s)))
             root.addView(mathLine(Ui.text(ctx, line, 16f, Ui.TEXT), a.saveMath), Ui.matchWidth(Ui.dp(ctx, 4)))
         }
         rollButtons(root, dialog, d.name, a.save)

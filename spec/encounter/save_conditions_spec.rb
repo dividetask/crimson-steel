@@ -67,6 +67,15 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     expect(target_conditions).to eq([])
   end
 
+  it 'halves Harm on a target that saves, and lands none of its toxicity' do
+    full = cast('Lesser Harm', save: 0, commit: false)
+    expect(full['outcome']).to eq('failed_save')
+    out = cast('Lesser Harm', save: 5)
+    expect(out['outcome']).to eq('saved_halved')
+    expect(out['applied'].first['amount']).to eq(full['applied'].first['amount'] / 2)
+    expect(@cond['2'].state.magic_toxicity).to eq(0)
+  end
+
   it 'lays every Condition of a list outcome (a laughing fit is stunned and prone)' do
     cast('Hideous Laughter', save: 0) # fail: [stunned, prone], duration: rank turns
     expect(target_conditions.map { |c| c[:name] }).to eq(%w[stunned prone])

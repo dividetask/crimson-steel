@@ -102,6 +102,16 @@ RSpec.describe EquipmentTraining do
       expect(described_class.weapon_penalty(bard, 'Great axe')).to eq(-2)
     end
 
+    it 'trains every elf with the Longbow and the Rapier, whatever its Class' do
+      elf = ->(race) { acc(FT.record(id: 9305, race: race, classes: { wizard: { level: 6, skills: %w[arcana] } })) }
+      %w[high_elf wood_elf eladrin].each do |race|
+        expect(described_class.weapon_penalty(elf.(race), 'Longbow')).to eq(0)
+        expect(described_class.weapon_penalty(elf.(race), 'Rapier')).to eq(0)
+        expect(described_class.weapon_penalty(elf.(race), 'Long sword')).to eq(-2)
+      end
+      expect(described_class.weapon_penalty(wizard, 'Longbow')).to eq(-2)
+    end
+
     it 'never takes it for a natural weapon' do
       expect(described_class.weapon_penalty(wizard, 'Claw')).to eq(0)
       expect(described_class.weapon_penalty(wizard, 'Unarmed')).to eq(0)

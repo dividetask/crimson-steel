@@ -164,6 +164,10 @@ helpers do
     inputs.merge(competency_modifier: Feats.raise_competency(inputs[:competency_modifier], bonus))
   end
 
+  # The attacker's equipped weapons (plus natural attacks and Unarmed), each
+  # with its Martial Dice Cap and Competency — Dexterity drives a ranged
+  # weapon's Martial, Strength a melee one. Shared by the DM's Attack builder
+  # and the Android app's turn options (lib/routes/api.rb).
   def attack_weapons(attacker, acc = (Creatures.lookup(attacker[:creature_id]) rescue nil))
     favor = weapon_blessing(attacker[:creature_id])
     equipped_weapons(attacker[:creature_id]).map do |w|

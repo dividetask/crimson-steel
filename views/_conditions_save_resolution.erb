@@ -153,7 +153,7 @@
     rolled DoIS to the given URL (Conditions' Resolve Affliction). Absent —
     e.g. the Status demo — Confirm only disables the button (no mutation). %>
 <div class="rolls-wrapper save-resolution" data-stub-id="<%= stub_id %>"
-     data-preview='<%= preview_data.to_json %>'<% if s[:resolve] %>
+     data-preview='<%= Rack::Utils.escape_html(preview_data.to_json) %>'<% if s[:resolve] %>
      data-resolve-url="<%= s[:resolve][:url] %>"
      data-resolve-combatant="<%= s[:resolve][:combatant_id] %>"
      data-resolve-affliction="<%= s[:resolve][:affliction] %>"<% end %>>

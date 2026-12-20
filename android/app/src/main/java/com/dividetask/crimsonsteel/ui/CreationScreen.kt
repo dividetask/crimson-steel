@@ -368,10 +368,15 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         handler.postDelayed(fetchPreview, 250)
     }
 
+    private var previewSeq = 0
+
     private fun runPreview() {
         // Past the Levels step the sheet is the one they leave.
         val answers = st.levelAnswers.toList().takeIf { st.levelsOwed > 0 && st.step > CreationStep.LEVELS }
+        // Only the newest request's answer is shown: an older one can arrive last.
+        val seq = ++previewSeq
         Session.creationPreview(st.choices(), answers) { r ->
+            if (seq != previewSeq) return@creationPreview
             r.onSuccess {
                 preview = it
                 st.levelsOwed = it.optInt("levels_owed")
@@ -784,7 +789,8 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             getFocus = { st.focusSkill }, setFocus = { st.focusSkill = it },
             changed = { changed() }, redraw = { render() }, locked = { locked(it) }, math = { prowess(it) },
             prowess = { key -> sheetSkill(preview?.optJSONObject("sheet"), key)?.optInt("prowess_value") },
-            classKey = { st.cls })
+            classKey = { st.cls },
+            subjectRate = { key -> classObj()?.optJSONObject("skill_rates")?.optString(key)?.takeIf { it.isNotEmpty() } })
     }
 
     private fun focusedSkill(): String? = picker.focused()

@@ -46,6 +46,14 @@ RSpec.describe 'Device ids from the Android app', type: :request do
     expect(DeviceRegistry.instance.list.map { |d| d['device_id'] }).to eq(['0123456789abcdef'])
   end
 
+  it 'does not hand one app’s record to another app that names its id' do
+    hello('1111111111111111')
+    DeviceRegistry.instance.assign_character('1111111111111111', Creatures.player_controlled.first[:id])
+    j = hello('2222222222222222', '1111111111111111')
+    expect(j['character']).to be_nil
+    expect(DeviceRegistry.instance.list.map { |d| d['device_id'] }).to contain_exactly('1111111111111111', '2222222222222222')
+  end
+
   it 'still issues a random id to a browser' do
     get '/api/hello', {}, phone
     expect(last_response.headers['set-cookie'].to_s).to include('crimson_device_id=')

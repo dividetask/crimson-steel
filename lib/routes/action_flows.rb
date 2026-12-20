@@ -396,7 +396,14 @@ helpers do
     verb = flow.kind == 'item' ? 'used' : 'cast'
     target = flow.target_id ? " on #{flow.name_of(flow.target_id)}" : ''
     count = draw_count_text(result)
-    "#{flow.actor_name} #{verb} #{spell}#{target}#{": #{count}" if count}."
+    "#{flow.actor_name} #{verb} #{spell}#{target}#{": #{count}" if count}.#{toxicity_refusal_text(flow, result)}"
+  end
+
+  # A positive Spell does nothing to a target over its toxicity threshold
+  # (conditions_design.md → Magic Toxicity): the DM and the players are told.
+  def toxicity_refusal_text(flow, result)
+    names = Array(result[:targets]).select { |t| t[:toxicity_blocked] }.map { |t| flow.name_of(t[:id]) }
+    names.empty? ? '' : " It failed on #{names.join(', ')}: too much magic toxicity."
   end
 
   # "3 spirits": how many draws a committed cast made on its Roll Tables.

@@ -136,9 +136,9 @@
 <article class="cs-card cs-minimal tier-<%= h[:tier] %><%= ' cs-bare' unless chrome_on %>" data-creature-id="<%= demo[:id] %>">
 
   <header class="cs-header">
-    <h2 class="cs-name"><%= h[:name] %></h2>
+    <h2 class="cs-name"><%= Rack::Utils.escape_html(h[:name].to_s) %></h2>
     <% if h[:player] %>
-      <span class="cs-player">Player: <strong><%= h[:player] %></strong></span>
+      <span class="cs-player">Player: <strong><%= Rack::Utils.escape_html(h[:player].to_s) %></strong></span>
     <% end %>
   </header>
   <div class="cs-subtitle"><em><%= h[:summary] %><% unless h[:hide_tier] %>, Tier <span class="cs-tier-num"><%= h[:tier] %></span><% end %></em></div>

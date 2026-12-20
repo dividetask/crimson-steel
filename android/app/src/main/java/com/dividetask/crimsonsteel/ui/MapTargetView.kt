@@ -84,7 +84,6 @@ object MapImages {
     }
 }
 
-/** An image from the server, shown once loaded ([MapImages]); blank until then or if it fails. */
 /**
  * What the map draws for a creature with no token picture: a grey disc with the
  * first letter of its name. Always square, as wide as it is laid out.
