@@ -513,3 +513,28 @@ prices recommended; 51, 52 and the nine code-following changes unanswered.
 **Not done:** removing the Reservoir rules and Shield of Faith from
 `abilities_design.md`, `encounter_design.md`, their tests and three page
 specs.
+
+## 20. The changes made to follow the code (2026-12-20)
+
+**Decided:**
+
+- A Creature that cannot act: it depends. Hideous Laughter allows a full
+  round check to resist, so it keeps its turn with only that action. One
+  with Afflictions must still handle them. Otherwise it skips its turn.
+- An Action is Main, Bonus, Free or Reaction, or a Full Round action (two
+  Main Actions).
+- Yes to: the weapon Training penalty, the Potency Save Penalty as Focus,
+  Dazzled, Nature → Druidic, a thrown item as an Attack.
+- The healing Feat Slot's five Feats and the two Ritual Magic Feats: "Let's
+  examine them".
+
+**Done:** `encounter_design.md`, `_tests.md`, `_glossary.md` and
+`abilities_design.md` → *Target Escape Save* for the first two;
+`docs_review.md` lists the seven as confirmed; `open_items.md` → *Engine*
+notes the code still stops on such a Creature. The five Feats were listed
+for the author in chat.
+
+**Read as:** a skipped turn still runs its upkeep and counts its timed
+Conditions off.
+
+**Open:** the test arithmetic was not answered; the questions of entry 19.

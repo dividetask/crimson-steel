@@ -438,7 +438,7 @@ For each Severity from Major down to Minor:
 | `action` | string | Activation Time string for the action the target spends on its own turn. |
 | `attribute` | enum | Save attribute the target re-rolls. One of `str`, `dex`, `con`, `int`, `wis`, `cha`. |
 
-Resolution is caller-side: Combat / Conditions presents the option to the target on its turn; on success, the effect ends.
+Resolution is caller-side: Combat presents the option to the target on its turn, whatever the effect takes away from that turn, and it is then the only action the turn offers a target that cannot otherwise act (`../encounter/encounter_design.md` → *A Creature that cannot act is skipped, not passed over*). On success, the effect ends.
 
 ### Channel Block
 

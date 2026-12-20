@@ -53,7 +53,7 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 - **Terms to translate** — the draft says "magical saturation", "spell level", spell colours and "competency/competence"; the docs use magic toxicity, Tier, and the Competency Bonus Type.
 - **Concentration Check wording** — Abilities now defines the Concentration Check ([abilities_design.md](../common/abilities/abilities_design.md)); Encounter still calls the damage one a Concentration Save and could cross-refer.
 - **Practiced Caster** — the draft says "a skill check"; assumed to mean the checks made with the Magical Skill that offers it, as other Magical Feats do.
-- **Full Round Action** is defined (two Main Actions) but no spell has a one-round casting time yet.
+- **Full Round Action** is defined (two Main Actions) and is a kind of Action. The catalog and Magic and Abilities write it as a *full turn*; one name is to be chosen.
 - **Suggested Feats once the first ones are tested** — a Feat per Magical Skill for rituals; a Feat that adds a Skill's next rank-threshold ability early.
 - **Dwarven Magic's earth descriptor**: the Feat takes a Tier 1 spell with the earth descriptor, but Spells carry no descriptors, so the pick offers every Tier 1 spell and the DM holds it to earth ones.
 
@@ -85,6 +85,7 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
   - `data/` and the loot assignment use `character:<id>`; ruled, `creature:<id>` (the code takes both).
   - An Attuned Caster's Class entry grants no Spells yet (`creatures_advancement.yaml`, held back).
   - Dodge's catalog effect; `feats.yaml` now only describes it.
+  - *Advance Turn* stops on a Creature that cannot act and waits for the DM; ruled, it is skipped unless it has a Save to roll or a Target Escape Save to try. No turn offers a Target Escape Save yet.
 - **Saves at the start of a turn — not built** ([encounter_design.md](../common/encounter/encounter_design.md) → *Saves at the start of a turn*):
   - The damage a save deals at Start Turn makes no damage card on the phones and no *Just happened* line.
   - A player's save takes no Luck: nobody is offered a reroll on it.

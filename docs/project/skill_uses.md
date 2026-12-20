@@ -71,6 +71,7 @@ our own.
 - **Auras:** any creature of Tier 1 or higher senses them, a sixth Use of Perception. Stealth has a Use to hide an aura and Disguise one to falsify it, as [magical_tier_design.md](../common/magical_tier/magical_tier_design.md) already says can be learned.
 
 - **Training and Focus follow what the bonus covers:** the whole Skill is Training, part of it (a Use, a weapon group, a school) is Focus, whoever gives it. The Rogue's Trapfinding is so Focus, on Perception and Investigation against traps and secret doors (`talents.yaml`, held back), and does not add to a Skill Specialization in the same Use.
+- **A weapon or shield without proficiency stays a Competency (Training) penalty**, the one exception to that rule, so only the worse of it and the untrained penalty counts.
 - **A Skill-bonus Prerequisite counts Competency (Prowess) alone**, never a bonus from a Feat or an Ability.
 - **Held does not weigh on a Break Free**, with either Skill. It penalizes every other Strength and Dexterity check.
 - **Profession** has one list of three Uses for every profession.
@@ -80,7 +81,6 @@ our own.
 ## To rule
 
 1. **Craft against Profession.** A Skill Specialization in a Profession's *plying the trade* covers all of that trade, where one in a Craft covers one kind of item. Proposed: a trade that makes goods is a Craft and never a Profession (no Profession in the catalog makes goods today), and a Profession's *plying the trade* never makes an item a Craft makes.
-2. **A weapon or shield without proficiency** is a Competency (Training) penalty, though it covers part of Martial. Under the rule above it would be Focus, and would then add to the untrained penalty instead of only the worse counting.
 
 ## Held-back YAML to change
 

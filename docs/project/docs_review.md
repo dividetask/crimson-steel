@@ -57,19 +57,22 @@ The first and the last are done. Each of the others needs a change in the code t
 | `abilities/spell_icons.yaml`, `equipment/item_icons.yaml` | One `icons.yaml`, or a field on each Spell and Item | 115, 101 | 3 and 2 files. |
 | The four `creatures_data_general_*_tier` and four `creatures_data_bestiary_tier_*` example files | **Done:** `creatures_data_general.example.yaml` and `creatures_data_bestiary.example.yaml`, the records unchanged. The campaign's `data/creatures_data_general_red_tier.yaml` still holds the eight Red Tier templates: the new loader lets the campaign's copy win, with a warning for each. Fold it into `data/creatures_data_general.yaml` when `data/` is brought. | 230, 827 | Loaded by pattern. |
 
-## Changed in this pass without a ruling
+## Changed in this pass to follow the code
 
-Each follows the code. Say if the other reading was meant.
+Confirmed by the author on 2026-12-20, two with changes:
 
-- **A Creature that cannot act keeps its turn** (encounter_design.md → *Conditions on a turn*; it said both).
-- **An Action is Main, Bonus, Free or Reaction** (encounter_glossary.md; it listed three).
-- **A weapon without proficiency costs a Competency (Training) penalty** (equipment_glossary.md → Proficient; it said Focus).
-- **The Potency Save Penalty is a Focus entry** (conditions_design.md, conditions_tests.md; they said Competency in one place and Focus in another).
-- **Dazzled** applies to attack checks and Wisdom Skill Checks (conditions_tests.md:292).
-- **Nature → Druidic** where proficiencies_design.md speaks of casting (lines 73, 120).
+- **A Creature that cannot act** is skipped, unless it owes an Affliction Save or its Condition allows it an action (Hideous Laughter's Full Round check). It was written as keeping its turn, which is what the code does.
+- **An Action is Main, Bonus, Free, Reaction or Full Round** (two Main Actions).
+- A weapon without proficiency costs a Competency (Training) penalty.
+- The Potency Save Penalty is a Focus entry.
+- Dazzled applies to attack checks and Wisdom Skill Checks.
+- Nature → Druidic where proficiencies_design.md speaks of casting.
+- Throwing an item at a creature runs as an Attack ([app_actions.md](app_actions.md)).
+
+Not answered:
+
 - **Test arithmetic:** check_resolution_tests.md:32 (TN 11, Starting Value −2); creatures_tests.md:68, 303, 377 (a repeated pick is `2 + floor(2 / 2)`).
-- **feats_tests.md:** the healing Slot offers five Feats; Ritual Magic Feats has two.
-- **Throwing an item at a creature runs as an Attack** ([app_actions.md](app_actions.md); the old text had the DM finish it in the builder).
+- **feats_tests.md:** the healing Slot offers five Feats; Ritual Magic Feats has two. The author is looking at the lists.
 
 ## Rulings needed
 

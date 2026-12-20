@@ -48,11 +48,11 @@ Defines the vocabulary used by `encounter_design.md` and `encounter_tests.md`. C
 
 ## Action Economy
 
-**Action**: Anything a Combatant does during the active Combat. Every Action is categorized as Main, Bonus, Free, or Reaction.
+**Action**: Anything a Combatant does during the active Combat. Every Action is categorized as Main, Bonus, Free, Reaction, or Full Round.
 
 **Main Action**: An Action with a minimum dice cost. A Combatant gets {{Main Actions Per Turn}} Main Actions per turn and may take them only on their own turn. *(configurable: Main Action Minimum)*
 
-**Full Round Action**: An Action that uses both of a Combatant's Main Actions in one turn.
+**Full Round Action**: An Action that uses both of a Combatant's Main Actions in one turn, neither spent before. A Spell's entry writes it as a casting time of a *full turn*.
 
 **Light Attack**: An attack (weapon or spell) rolled with the minimum dice its skill allows, never fewer than the Main Action Minimum. *(configurable: Main Action Minimum)*
 

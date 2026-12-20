@@ -88,7 +88,7 @@ Some Feats and abilities add dice to the pool; fatigue shrinks it (see *Down and
 ## Actions
 
 @player
-Everything you do in a fight is an **action** of one of four kinds:
+Everything you do in a fight is an **action** of one of these kinds:
 
 | Kind | When | How many | Fewest dice |
 |---|---|---|---|
@@ -96,6 +96,8 @@ Everything you do in a fight is an **action** of one of four kinds:
 | **Bonus Action** | Your own turn | As many as you can pay for | {{Bonus Action Minimum}} |
 | **Free Action** | Any time | Any number | {{Free Action Minimum}} |
 | **Reaction** | During another Creature's Main Action | One per such action | {{Reaction Action Minimum}} |
+
+A **Full Round Action** takes both of your turn's Main Actions, neither spent before: a Spell whose casting time is a full turn, or the check some Conditions allow you to throw them off.
 
 Attacking, moving, breaking free and using an item are Main Actions. Casting a Spell takes the action its casting time names — Main, Bonus, Free or Reaction — though from a Potion or a Scroll it is never less than a Main Action. An ability's description says which kind it takes.
 
@@ -158,7 +160,12 @@ The limit of {{Main Actions Per Turn}} Main Actions has one exception. As long a
 5. **Act.** Only now are your {{Main Actions Per Turn}} Main Actions counted, so an effect that has just ended limits nothing. A **Stunned** Creature has none, and an empty Combat Pool; a **Distracted** one has a single Main Action, and so no full round attack. Take your actions in any order.
 6. **End.** A Spell you are sustaining ends unless you gave it a Main Action this turn — casting it counts, and a few Spells sustain themselves. A Long Cast ends unless you began it this turn, or maintained it (see *Saves and concentration*). If you stand in a Zone, the DM may call for its end-of-turn save. Last, each Condition that is timed in your own turns counts this turn off; a turn you were already in the middle of when the Condition landed does not count.
 
-Only the Dead are passed over. A Creature that cannot act — Dying, Paralyzed, Unconscious — still has its turn: steps 1 to 4 happen to it, and its timed Conditions count the turn off. If the upkeep leaves it able to act again, the turn is its own to take.
+The Dead are passed over. A Creature that cannot act — Dying, Paralyzed, Unconscious — keeps its turn only for what is left to it:
+
+- **Its Afflictions.** A save it owes is still rolled (step 1).
+- **An action its Condition allows.** Some Conditions let you spend a Full Round Action on a check to throw them off, as Hideous Laughter does. Your turn then offers that action and no other.
+
+With neither, the turn is skipped: steps 2 to 4 happen to it, its timed Conditions count the turn off, and play moves on with nothing asked of anyone. If the upkeep leaves it able to act again, the turn is its own to take.
 
 ## Making an attack
 
@@ -365,7 +372,7 @@ Pointing a sustained Spell at a new target is a Main Action costing {{Retarget C
 - **Dead.** **Conditions** gives the three ways a Creature dies.
 - **Unable to act.** Some Conditions, Paralyzed and Unconscious among them, also stop a Creature acting; so does an Attribute damaged down to zero (see **Conditions**). Others leave it able to act but take most of its turn: Stunned leaves it no Main Actions and an empty Combat Pool, Distracted one Main Action and no Reactions, Frozen and Pinned nothing to do but break free.
 
-A Creature that cannot act is **Helpless**: it takes no actions, no Reactions and no Defensive Actions, attacks against it gain the Helpless advantage, and any Spell it was sustaining or casting is lost. It still has its turns (see *Your turn, start to finish*); only the Dead are passed over.
+A Creature that cannot act is **Helpless**: it takes no actions, no Reactions and no Defensive Actions, attacks against it gain the Helpless advantage, and any Spell it was sustaining or casting is lost. Its turn is skipped unless it has a save to roll or an action its Condition allows (see *Your turn, start to finish*).
 
 **Fatigue** is a track of three stages — **Winded**, **Tired**, **Exhausted** — each cutting your Strength, Combat Pool and Speed more deeply than the last. Gaining fatigue moves you up one stage, or straight to the stage named if that is higher; gaining it while Exhausted knocks you **Unconscious**. A stage lasts as long as its cause says.
 
@@ -623,7 +630,7 @@ Behavior:
 1. If the outgoing Combatant's turn was never started, *Start Turn* runs for it first: a turn ended before it was started still happens to its Creature. Then apply Per-Turn Cleanup to the Combatant identified by `acting_combatant_id` (the Combatant whose turn just ended) — unless its turn was ended already in this Time Tick (`ended_tick`): a turn the Game Master stepped back to is not ended twice. Nor is a turn that was given back (*Back A Turn* → Ending a turn given back), which also takes the place of steps 2–5. Either way the outgoing Combatant is added to `ended_turns`.
 2. Compute the Acting Combatants for the current Time Tick — every Combatant whose `time_tick_schedule` contains the current Time Tick (a joining Combatant excepted: *Add Combatant*), sorted by `initiative_string` ASCII-descending then by Combat ID. Combatants who have not rolled Initiative (empty `initiative_string`) sort **last**, so the turn order matches the Combat Tracker's display order — the bottom row is the last to act, and ending its turn rolls the Round over.
 3. Find the outgoing Acting Combatant's position in that list and pick the next entry as the new `acting_combatant_id`. If the move falls off the end of the list, call *Advance Time Tick* and pick the first Acting Combatant of the new Time Tick.
-4. **Pass over the Dead.** Before settling on a new `acting_combatant_id`, query *Creature Is Dead?*. If it returns true, *Apply Per-Turn Setup* runs for that Combatant — what lasts until the start of its next turn (its Luck Points) ends there — and steps 2–3 repeat to find the next one. Every other Combatant keeps its turn, one that cannot act included (Dying, paralyzed, unconscious): the turn stops on it and waits to be started or automated (*Automate Turn*), so its Saves are rolled and its upkeep runs in front of the Game Master.
+4. **Pass over the Dead.** Before settling on a new `acting_combatant_id`, query *Creature Is Dead?*. If it returns true, *Apply Per-Turn Setup* runs for that Combatant — what lasts until the start of its next turn (its Luck Points) ends there — and steps 2–3 repeat to find the next one. A Combatant that cannot act (Dying, paralyzed, unconscious) is **skipped**: its turn is started and ended in one step, as *Automate Turn* does, and steps 2–3 repeat to find the next one. It is not skipped, and the turn stops on it, when it owes an Affliction Save this Round, when a Condition it carries offers a Target Escape Save (`../abilities/abilities_design.md`), or when the upkeep of that start leaves it able to act. Every other Combatant keeps its turn.
 5. The turn passes to the new Acting Combatant as *Start Turn* → Once a turn says: *Start Turn* runs for it at once when it owes no Affliction Save this Round, and it waits for *Start Turn* otherwise, unless it was started already in this Time Tick.
 6. Persist.
 
@@ -666,7 +673,7 @@ While a turn waits to be started, the Game Master is shown each Affliction Save 
 
 Inputs: none.
 
-For a Combatant that does nothing with its turn — one that is incapacitated, most often. In one step the Acting Combatant's turn, not yet started, is started as *Start Turn* does (its Saves rolled, or landed as they were left; its upkeep run) and ended as *Advance Turn* does. Nothing is rolled in the open, and nothing more is asked of the Game Master. *Advance Turn* stops on a Combatant that cannot act, so this is how its turn is passed. A turn that has been started is not automated: it is ended.
+For a Combatant that does nothing with its turn — one that is incapacitated, most often. In one step the Acting Combatant's turn, not yet started, is started as *Start Turn* does (its Saves rolled, or landed as they were left; its upkeep run) and ended as *Advance Turn* does. Nothing is rolled in the open, and nothing more is asked of the Game Master. *Advance Turn* passes a Combatant that cannot act this way by itself (step 4); the Game Master uses it for one whose turn stopped, such as a Combatant with Saves due and nothing else to do. A turn that has been started is not automated: it is ended.
 
 **Ending a turn.** A turn is ended only once it has been started: until then the Game Master is offered *Start Turn* and *Automate Turn*, and no way to end the turn.
 
@@ -1293,7 +1300,7 @@ The upkeep runs before the turn's Main Actions are granted, so an Effect that ha
 
 **Outside a fight** nobody takes a turn, so nothing above runs: a timed Effect ends as the clock passes it instead (`../conditions/conditions_design.md` → *Pass Time*), and Regeneration mends its Major for each hour the clock passes (*Regeneration* there). While a fight is on that reaches only the Creatures that are not in it, and when the fight ends, everyone.
 
-**A Creature that cannot act still has its turn.** *Advance Turn* stops on it like on any other Combatant. When its turn is started or automated the upkeep above runs for it, and its Effects timed in turns count the turn off when it ends. If the upkeep leaves the Combatant able to act — the Effect holding it ran out, or Regeneration brought it back from Dying — the turn is its own to take. A Dead Creature is passed over and gets neither.
+**A Creature that cannot act is skipped, not passed over.** *Advance Turn* starts and ends its turn in one step (step 4), unless it owes an Affliction Save or its Condition offers a Target Escape Save: then the turn stops on it, and it is offered its Saves and that action alone. Either way the upkeep above runs for it, and its Effects timed in turns count the turn off when the turn ends. If the upkeep leaves the Combatant able to act — the Effect holding it ran out, or Regeneration brought it back from Dying — the turn is its own to take. A Dead Creature is passed over and gets neither.
 
 **Lingering Areas.** An Area whose `linger` is set (`../abilities/abilities_design.md` → *Area*; the Elemental Ladder's Tier 3) keeps hurting for as long as its Zone stands. When the cast is committed, what it deals is fixed and kept with its Zone Effect (`metadata.linger`): the default Spell damage on no Successes — the `linger` mod of the casting attribute + Tier + the casting skill's Competency — with the Spell's Damage Type and its caster's Tier.
 
@@ -1313,7 +1320,7 @@ A second cast of the same Spell by the same caster places a Zone of its own; the
 
 `no_main_actions` wins when both apply. A turn that begins with fewer than `MAIN_ACTIONS_PER_TURN` Main Actions has no full round attack (`weapon_attacks_only` starts `false`).
 
-A stunned Creature keeps its place in the order: its turn comes up with no Main Actions and an empty Combat Pool (the Condition sets its Combat Pool to nothing, which *Get Combat Pool* reads through Conditions' *Adjust Value*). A Creature whose Condition carries `cannot_act` (paralyzed, unconscious) keeps its turn as well (*A Creature that cannot act still has its turn*, above): only the Dead are passed over.
+A stunned Creature keeps its place in the order: its turn comes up with no Main Actions and an empty Combat Pool (the Condition sets its Combat Pool to nothing, which *Get Combat Pool* reads through Conditions' *Adjust Value*). A Target Escape Save is offered whatever the Condition takes away: Hideous Laughter leaves a stunned Creature its Full Round check and nothing else. A Creature whose Condition carries `cannot_act` (paralyzed, unconscious) is skipped (*A Creature that cannot act is skipped, not passed over*, above); the Dead are passed over.
 
 **No reactions.** *Creature Can React?* closes every Reaction to a Combatant that cannot act, whose Condition carries `cannot_react` (distracted, frozen, pinned, casting), or that is in the middle of a Long Cast (*Long Cast → While casting*) — see *Defensive Actions → No reactions*.
 

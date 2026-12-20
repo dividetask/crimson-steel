@@ -86,7 +86,7 @@ Optional:
 
 ## Cannot-act highlight
 
-A Combatant for whom *Creature Can Act?* returns false (Dead, Dying, or affected by a "cannot act" condition) is shown with a red row background. The row is still listed in initiative order. Its turn still comes up, to be started or automated by the GM (`turn_action_stub.md` → *Turn start*); only the Dead are passed over by *Advance Turn*.
+A Combatant for whom *Creature Can Act?* returns false (Dead, Dying, or affected by a "cannot act" condition) is shown with a red row background. The row is still listed in initiative order. *Advance Turn* skips its turn, upkeep run, unless it owes an Affliction Save or its Condition allows it an action (`../encounter/encounter_design.md` → *A Creature that cannot act is skipped, not passed over*).
 
 The stub queries *Creature Can Act?* for each Combatant when rendering. The result is presentation-only — the stub does not call *Advance Turn* or otherwise mutate Combat state.
 
