@@ -74,6 +74,12 @@ module Creatures
       Array((deities[deity_name.to_s] || {})['unaligned_proficiencies']).map(&:to_s)
     end
 
+    # Weapons the deity's Clerics are proficient with (deities.yaml).
+    def weapon_proficiencies(deity_name)
+      return [] if deity_name.to_s.empty?
+      Array((deities[deity_name.to_s] || {})['weapon_proficiencies']).map(&:to_s)
+    end
+
     # Whether a new Cleric may choose the deity (deities.yaml → Selectable).
     def selectable?(deity_name)
       list = Array(data['Selectable']).map(&:to_s)

@@ -23,6 +23,9 @@
 #     Optional `unaligned_proficiencies` lists Skills its Clerics advance
 #     at the Unaligned rate where their Class would make them Opposed
 #     (Druidic, for the deities of the wild).
+#     Optional `weapon_proficiencies` lists weapons (item types, or a
+#     `proficiency` class such as `martial`) its Clerics are proficient
+#     with, on top of their Class's.
 #
 # Cleric domain rules:
 #   - A Cleric chooses two domains (`choices.domains: [a, b]`; the
@@ -249,6 +252,7 @@ Deities:
 
   Karthak:
     domains: [Strength, Glory, Chaos, War, Fire]
+    weapon_proficiencies: [Battleaxe]
     anathema: [Humility, Harmony, Despair, Knowledge, Cunning]
     channel_divinity: Karthak's Resolve
     description: >

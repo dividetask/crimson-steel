@@ -2,6 +2,7 @@ require_relative 'equipment'
 require_relative 'class_list'
 require_relative 'feats'
 require_relative 'creatures/races'
+require_relative 'creatures/deities'
 
 # Proficiency with Armor and weapons, and the weapon groups
 # (docs/common/equipment/equipment_design.md → Armor and Weapon Proficiency).
@@ -94,7 +95,8 @@ module EquipmentTraining
     definition = weapon_definition(item_type)
     return true if definition.empty? || definition['natural']
     texts = class_texts(accessor) or return true
-    rules = texts.flat_map { |t| Array(t['weapon_proficiencies']).map(&:to_s) } + race_weapons(accessor)
+    rules = texts.flat_map { |t| Array(t['weapon_proficiencies']).map(&:to_s) } + race_weapons(accessor) +
+            deity_weapons(accessor)
     return true if rules.include?(definition['proficiency'].to_s) || rules.include?(item_type.to_s)
     trained = Feats.effects(accessor, 'weapon_proficiency').flat_map { |f, _| Array(f[:choice]) }.map { |c| Feats.normal(c) }
     ([item_type, *weapon_groups(item_type, definition)].map { |n| Feats.normal(n) } & trained).any?
@@ -103,6 +105,12 @@ module EquipmentTraining
   def race_weapons(accessor)
     race = Creatures::Races.look_up(accessor.record[:race]) or return []
     Array(race[:weapon_proficiencies])
+  end
+
+  def deity_weapons(accessor)
+    (accessor.record[:classes] || {}).values.flat_map do |c|
+      Creatures::Deities.weapon_proficiencies((c[:choices] || {})['deity'])
+    end
   end
 
   # 0, or the Competency penalty on attacks made with the weapon.

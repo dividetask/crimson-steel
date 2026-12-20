@@ -120,6 +120,13 @@ RSpec.describe EquipmentTraining do
       expect(described_class.weapon_penalty(elf.('high_elf'), 'Long sword')).to eq(-2)
       expect(described_class.weapon_penalty(elf.('human'), 'Longbow')).to eq(-2)
     end
+
+    it "counts the deity: a Cleric of Karthak is proficient with the Battleaxe" do
+      cleric = ->(deity) { acc(FT.record(id: 9306, classes: { cleric: { level: 4, skills: %w[invocation], choices: { 'deity' => deity } } })) }
+      expect(described_class.weapon_penalty(cleric.('Karthak'), 'Battleaxe')).to eq(0)
+      expect(described_class.weapon_penalty(cleric.('Karthak'), 'Greataxe')).to eq(-2)
+      expect(described_class.weapon_penalty(cleric.('Kesser'), 'Battleaxe')).to eq(-2)
+    end
   end
 
   describe 'the sheet' do

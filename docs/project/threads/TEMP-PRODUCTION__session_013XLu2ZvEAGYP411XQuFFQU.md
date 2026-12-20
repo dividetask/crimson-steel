@@ -131,3 +131,14 @@ log kept. Docs only; all specs pass.
 **Left open:** Karthak's weapon. Karthak is only a deity (Stumpy's) in the
 data, with no weapon; asked the author which creature or item is meant.
 Stumpy's axe is the Last Laugh Axe (Battleaxe, Tier 1, Emotional).
+
+## 9. Karthak grants the Battleaxe (2026-12-20)
+
+Answer to entry 8: Karthak is Stumpy's god; Stumpy should be proficient with
+the Battleaxe because of him. Asked to give the god that weapon.
+
+**Done (v0.106 a):** deities.yaml takes an optional `weapon_proficiencies`;
+Karthak's is `[Battleaxe]`. `EquipmentTraining.weapon_proficient?` counts the
+deity of any Class's `choices.deity`. Stumpy now attacks with the Last Laugh
+Axe without the Non-Proficient Weapon Penalty. Docs: equipment_design.md,
+deities.yaml header. Spec in training_spec.rb.
