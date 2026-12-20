@@ -44,8 +44,10 @@ Skill Uses:
       # Each Combat Maneuver is a Use of its own, for attacker and target alike.
       # Raw force with no technique to it (forcing a door, lifting a gate) is a
       # Strength Attribute Check, not a Use of Athletics.
+      # Break Free is rolled with the better of Athletics (grappling) and
+      # Acrobatics (escaping).
       grappling:
-        description: Seizing a creature and keeping hold of it, or getting loose.
+        description: Seizing a creature and keeping hold of it, or getting loose by force.
         checks: [A grapple, Pinning a held creature, Defending against either, Breaking Free when Held, Frozen or Pinned]
       bull_rush:
         description: Driving a creature back.
@@ -68,7 +70,7 @@ Skill Uses:
         checks: [Passing a foe without provoking, Moving through a foe's space, Rolling to your feet]
       escaping:
         description: Getting out of what holds you.
-        checks: [Slipping ropes or manacles, Wriggling out of a net or a web, Squeezing through a tight space]
+        checks: [Slipping ropes or manacles, Wriggling out of a net or a web, Squeezing through a tight space, Breaking Free when Held, Frozen or Pinned]
       falling:
         description: Landing well.
         checks: [Softening a fall, Landing on your feet, Catching a ledge on the way down]
@@ -103,7 +105,7 @@ Skill Uses:
     uses:
       hiding:
         description: Staying unseen where you are.
-        checks: [Hiding behind cover or in shadow, Staying hidden after an attack, Lying in ambush, Hiding your aura]
+        checks: [Hiding behind cover or in shadow, Staying hidden after an attack, Lying in ambush]
       moving_silently:
         description: Moving without being heard or seen.
         checks: [Sneaking past a guard, Creeping up on someone, Moving quietly in armor]
@@ -113,6 +115,9 @@ Skill Uses:
       concealing:
         description: Hiding something other than yourself.
         checks: [Hiding an object in a room, Camouflaging a camp, Hiding a body or a cache]
+      auras:
+        description: Keeping your aura from being sensed.
+        checks: [Hiding your aura, Hiding an injury or an affliction from one who sees them, Hiding the aura of an item you carry]
 
   # Intelligence
   appraisal:
@@ -148,8 +153,8 @@ Skill Uses:
   investigation:
     uses:
       searching:
-        description: Going over a place by hand for what is built to stay hidden. Noticing it at a glance is Perception.
-        checks: [Searching a wall or a chest for a hidden compartment, Working out how a secret door opens, Working out what a mechanism or a trap does]
+        description: Finding what is built to stay hidden and is too difficult or complex to notice. The plain ones are Perception's.
+        checks: [Finding a difficult or complex trap, Finding a well-hidden secret door or compartment, Working out how a mechanism opens or what a trap does]
       clues:
         description: Finding what was left behind.
         checks: [Searching a room or a body, Finding what is missing or out of place, Gathering evidence]
@@ -207,7 +212,7 @@ Skill Uses:
     uses:
       sight:
         description: Noticing by eye.
-        checks: [Spotting a hidden creature, Noticing a trap or a secret door, Noticing a detail at a distance, Seeing through a disguise]
+        checks: [Spotting a hidden creature, Noticing a plain trap or secret door, Noticing a detail at a distance, Seeing through a disguise]
       hearing:
         description: Noticing by ear.
         checks: [Hearing someone approach, Listening at a door, Locating a creature you cannot see]
@@ -218,8 +223,8 @@ Skill Uses:
         description: Noticing by feel.
         checks: [Feeling a hand in your pocket, Feeling tremors or a draft, Finding your way in the dark]
       auras:
-        description: Noticing magic or life by a sense that reaches it. Needs an ability that gives one.
-        checks: [Noticing a hidden Spell's aura, Sensing the magic of a trap or an illusion, Seeing an injury or an affliction]
+        description: Sensing the aura of magic around a creature or a thing. Any creature of Tier 1 or higher can.
+        checks: [Reading a creature's Tier from its aura, Noticing a hidden or disguised aura, Noticing a hidden Spell's aura, Sensing the magic of a trap or an illusion]
 
   profession_:
     uses:
@@ -296,6 +301,9 @@ Skill Uses:
       another_station:
         description: Passing as another rank or trade.
         checks: [Posing as a guard or a servant, Posing as a noble or a priest, Wearing a uniform convincingly]
+      auras:
+        description: Making your aura read as something it is not.
+        checks: [Passing as a higher or a lower Tier, Giving your aura another creature's look, Disguising the aura of an item]
 
   intimidate:
     uses:

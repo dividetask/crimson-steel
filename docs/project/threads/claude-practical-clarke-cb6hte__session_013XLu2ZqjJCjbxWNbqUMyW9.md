@@ -362,3 +362,29 @@ an attack does not.
 covers, a save's fumble, Knock Back and the bite as saves, area Spells' Target
 Number, the 44 rulings of `docs_review.md`). The notes removed here are still
 on `claude/temp-main`.
+
+## 15. Break Free, traps and doors, auras (2026-12-20)
+
+**Decided:**
+
+- (4) Break Free is Athletics or Acrobatics, whichever is better.
+- (5) Traps and secret doors are split between Perception and Investigation,
+  the more difficult or complex being Investigation's. The Rogue's ability
+  should say it works on both. Being a focused part of Perception, it should
+  probably be Focus; maybe bonus types should follow scope alone, not source.
+- (6) Anyone of Tier 1 or higher senses auras. It is a sixth Use of
+  Perception, and Stealth and Disguise each get a Use for auras.
+
+**Done:**
+
+- `skill_uses.yaml`: Break Free under Acrobatics' *escaping* too; plain traps
+  and secret doors in Perception's *sight*, difficult or complex ones in
+  Investigation's *searching*; Perception's *auras* open to Tier 1 and up;
+  Stealth and Disguise gain *auras*.
+- Break Free in `encounter_design.md`, `feats_design.md`, `app_actions.md`.
+- `skill_uses.md`: three points ruled; `open_items.md`: the code rolls
+  Athletics only.
+
+**Asked back, open:** whether to define Training and Focus by scope (the
+stacking consequence is in `skill_uses.md` → *To rule*), and whether Held's
+Strength penalty should weigh on an Acrobatics Break Free.

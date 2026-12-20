@@ -58,13 +58,16 @@ our own.
 - **Disarm has no bonus; a Steal takes a −2 penalty** (`Steal Penalty`), taking being harder than knocking away.
 - **A Steal is defended with Athletics**, as every Maneuver is.
 
+- **Break Free is Athletics or Acrobatics, whichever is better.** It is under Athletics' *grappling* and Acrobatics' *escaping*.
+- **Traps and secret doors** are Perception's when plain and Investigation's when difficult or complex: each names the Skill that finds it.
+- **Auras:** any creature of Tier 1 or higher senses them, a sixth Use of Perception. Stealth has a Use to hide an aura and Disguise one to falsify it, as [magical_tier_design.md](../common/magical_tier/magical_tier_design.md) already says can be learned.
+
 ## To rule
 
-1. **Breaking a hold.** Break Free is Athletics; Acrobatics keeps bonds, nets and tight spaces. The Skill list still says Acrobatics slips grapples.
-2. **Noticing or searching.** Perception notices a trap or a secret door at a glance; Investigation searches by hand and works out how it opens. Which one finds it when both could is the DM's.
-3. **Auras** are a sixth Use of Perception, usable only with an ability that senses them (Trapfinding, See Injury).
-4. **Getting answers from someone** is three Uses by method: Investigation's interrogation (questions), Intimidate's coercion (threats), Persuasion's gathering information (talk).
-5. **Naming a Spell as it is cast** is the casting Skill's *reading magic*; Lore (Arcana) knows magical traditions and beasts.
-6. **Concentration** is a Use, so Skill Specialization can be taken for it.
-7. **Profession** has one list of three Uses for every profession, in place of a list each.
-8. **Evocation** gained *potions*; **Healing** gained *wounds* and *diagnosis*; **Stealth** gained *concealing*; **Intimidate** gained *facing down*; **Investigation** gained *research*.
+1. **Bonus type by scope, not by source.** Proposed by the author: a bonus on part of a Skill is Focus and one on a whole Skill is Training, whoever gives it. Today Training is what an Ability gives and Focus what a Feat gives. Under it the Rogue's Trapfinding is Focus, and is to read that it counts on Perception and Investigation against traps and secret doors (`talents.yaml`, held back). Two same-type bonuses do not stack, so Trapfinding would no longer add to a Skill Specialization in *sight* or *searching*.
+2. **Held's penalty on a Break Free.** Held penalizes Strength checks, so it weighs on Athletics and not on Acrobatics: a held creature good at both would slip free with Acrobatics unpenalized.
+3. **Getting answers from someone** is three Uses by method: Investigation's interrogation (questions), Intimidate's coercion (threats), Persuasion's gathering information (talk).
+4. **Naming a Spell as it is cast** is the casting Skill's *reading magic*; Lore (Arcana) knows magical traditions and beasts.
+5. **Concentration** is a Use, so Skill Specialization can be taken for it.
+6. **Profession** has one list of three Uses for every profession, in place of a list each.
+7. **Evocation** gained *potions*; **Healing** gained *wounds* and *diagnosis*; **Stealth** gained *concealing*; **Intimidate** gained *facing down*; **Investigation** gained *research*.

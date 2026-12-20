@@ -24,7 +24,7 @@ A Feat is a Catalog entry with a name, a description, an optional Prerequisite l
 **Skill Feats in the dice.** Every roll with the Bound Skill applies them wherever it is rolled (a tablet's check, the DM's skill roll, a group check, an opposed check, a combat Roll):
 
 - **Methodical** sets the roll's Fumble Threshold to 3 in place of {{Default Fumble Threshold}}; the outcome label (Success / Failure / Fumble) is read with it.
-- A combat Roll checks a Skill as follows: an attack, a Block or a Parry the martial skill; Break Free athletics; a casting the Skill its dice name; a Performance its Perform skill; Dodging the Skill the Creature dodges with. Saves are not Skills.
+- A combat Roll checks a Skill as follows: an attack, a Block or a Parry the martial skill; Break Free athletics or acrobatics, whichever it is rolled with; a casting the Skill its dice name; a Performance its Perform skill; Dodging the Skill the Creature dodges with. Saves are not Skills.
 
 ## Earning Feats
 
