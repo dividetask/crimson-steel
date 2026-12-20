@@ -12,6 +12,8 @@
 #   magical:    true for a Magical Skill: it has the Magical Uses as well.
 #   narrowed_by: what narrows the Skill instead of a Use, where a Feat other
 #               than Skill Specialization does it.
+#   defined:    under a Set Skill, the Uses one of its Defined Skills has
+#               besides the Set Skill's own.
 
 # Held by every Skill with `magical: true`, besides its own Uses.
 Magical Uses:
@@ -25,8 +27,8 @@ Magical Uses:
     description: Performing a Ritual with the Skill, alone or leading others.
     checks: [Performing a Ritual, Leading a Ritual others join, Cutting a Ritual short safely]
   reading_magic:
-    description: Recognizing magic the Skill could cast.
-    checks: [Naming a Spell as it is cast, Reading a scroll or spellbook, Telling what a Spell in place does]
+    description: Recognizing magic the Skill could cast. Lore (Arcana) names any Spell as it is cast, whatever Skill casts it.
+    checks: [Naming a Spell this Skill casts as it is cast, Reading a scroll or spellbook, Telling what a Spell in place does]
 
 Skill Uses:
   # Strength
@@ -84,8 +86,8 @@ Skill Uses:
         description: Opening a lock without its key.
         checks: [Picking a lock, Opening manacles, Relocking so it does not show]
       traps:
-        description: Dealing with a trap once it is found.
-        checks: [Disarming a trap, Bypassing it without disarming, Resetting or setting a trap]
+        description: Dealing with a trap once it is found. Disabling one takes no knowledge of how it works; working that out is Investigation's.
+        checks: [Disabling a trap, Bypassing it without disabling, Resetting or setting a trap]
       sabotage:
         description: Rigging something to fail.
         checks: [Weakening a wagon wheel or a saddle strap, Jamming a mechanism, Setting it to fail later]
@@ -133,7 +135,7 @@ Skill Uses:
         checks: [Telling whether an item is magical, Judging how strong its magic is, Telling what the magic does]
       fakes:
         description: Telling the real from the false.
-        checks: [Spotting counterfeit coin, Spotting a forged document or seal, Spotting a false gem or a copy]
+        checks: [Spotting counterfeit coin, Spotting a false gem, Spotting a copy of a work]
 
   arcana:
     magical: true
@@ -148,30 +150,41 @@ Skill Uses:
   game_:
     open: One game of the kind.
     examples: [Poker, Chess, Draughts, Tafl, Knucklebones, Riddles]
-    checks: [Playing to win, Reading the odds, Spotting a cheat]
+    checks: [Playing to win, Reading the odds, Cheating, Spotting a cheat]
 
   investigation:
     uses:
       searching:
-        description: Finding what is built to stay hidden and is too difficult or complex to notice. The plain ones are Perception's.
-        checks: [Finding a difficult or complex trap, Finding a well-hidden secret door or compartment, Working out how a mechanism opens or what a trap does]
+        description: Searching for what is built to stay hidden, plain or difficult, and working out how it works. It is never passive, so you find only what you search for.
+        checks: ["Finding a trap, plain or difficult", Finding a secret door or compartment, Working out what a trap does and how, Working out how a mechanism opens]
       clues:
         description: Finding what was left behind.
         checks: [Searching a room or a body, Finding what is missing or out of place, Gathering evidence]
       deduction:
         description: Reasoning from what you have found.
-        checks: [Reconstructing what happened, Solving a puzzle or a cipher, Telling which clue matters]
+        checks: [Reconstructing what happened, Solving a puzzle, Telling which clue matters]
       research:
         description: Finding an answer in records.
         checks: [Searching a library or an archive, Following a paper trail, Comparing accounts]
       interrogation:
-        description: Questioning someone to get at the facts.
+        description: Knowing what to ask and reading more from the answers. Getting someone to talk is Persuasion's or Intimidate's.
         checks: [Asking the question that matters, Catching a contradiction, Piecing a story from several witnesses]
 
   lore_:
     open: One subject within the field.
     examples: ["Lore (History): the Dwarven wars", "Lore (Religion): one deity", "Lore (Nature): one kind of beast"]
     checks: [Recalling a fact, Identifying a creature and what it can do, Knowing who or where to ask]
+    defined:
+      arcana:
+        uses:
+          identifying_spells:
+            description: Naming magic at work, whatever Skill casts it.
+            checks: [Naming a Spell as it is cast, Naming a Spell from its effect]
+      linguistics:
+        uses:
+          forgery:
+            description: False documents, made and caught.
+            checks: [Forging a document or a seal, Copying a hand, Spotting a forged document or seal]
 
   # Wisdom
   druidic:
@@ -211,7 +224,7 @@ Skill Uses:
   perception:
     uses:
       sight:
-        description: Noticing by eye.
+        description: Noticing by eye. A plain trap or secret door is noticed, never understood; a difficult one is not noticed at all.
         checks: [Spotting a hidden creature, Noticing a plain trap or secret door, Noticing a detail at a distance, Seeing through a disguise]
       hearing:
         description: Noticing by ear.
@@ -312,7 +325,7 @@ Skill Uses:
         checks: [Demoralizing a foe, Breaking a foe's nerve as it falters]
       coercion:
         description: Making someone do or tell what they would not.
-        checks: [Forcing an answer, Forcing a service, Threatening through a message]
+        checks: [Making someone talk, Forcing a service, Threatening through a message]
       facing_down:
         description: Making someone back off before it comes to blows.
         checks: [Staring down a challenger, Turning thugs away, Scaring off a beast]
@@ -341,8 +354,8 @@ Skill Uses:
         description: Moving people to act.
         checks: [Rallying allies, Swaying a crowd, Recruiting to a cause]
       gathering_information:
-        description: Learning what people know by talking to them.
-        checks: [Asking around for rumors, Finding a person or a contact, Learning the mood of a place]
+        description: Getting people to tell what they know.
+        checks: [Getting someone to talk, Asking around for rumors, Finding a person or a contact, Learning the mood of a place]
 
   handle_animal:
     uses:

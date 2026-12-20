@@ -388,3 +388,34 @@ on `claude/temp-main`.
 **Asked back, open:** whether to define Training and Focus by scope (the
 stacking consequence is in `skill_uses.md` → *To rule*), and whether Held's
 Strength penalty should weigh on an Acrobatics Break Free.
+
+## 16. Traps, getting answers, naming Spells, forgery, cheating (2026-12-20)
+
+**Decided:**
+
+- Perception only notices plain traps and does not work them out.
+  Investigation works out how one works and finds plain and difficult ones,
+  but is not passive. Larceny can disable a trap without that.
+- (7) Persuasion and Intimidate convince someone to talk; Investigation is
+  the right questions and the added insight.
+- (8) Naming a Spell another creature is casting is Lore (Arcana) or the
+  Skill used to cast it.
+- (9) Concentration is a Use. (11) Evocation covers scrolls too.
+- (12) Making a forgery should be Linguistics. Cheating is the Game skill's.
+  Asked for a few options for a Constitution skill.
+
+**Done:**
+
+- `skill_uses.yaml`: Perception's *sight*, Investigation's *searching* and
+  *interrogation*, Larceny's *traps*, Persuasion's and Intimidate's talking
+  checks reworded; `game_` gains *Cheating*; forged documents leave
+  Appraisal's *fakes*; a Set Skill's `defined` gives Lore (Arcana)
+  *identifying spells* and Lore (Linguistics) *forgery*.
+- `proficiencies_design.md` and `_tests.md`: the traps rule, the two Lores,
+  the `defined` field, passive Checks.
+- `skill_uses.md`: seven points moved to *Ruled*; the Constitution Skill
+  options under *To rule*. Scrolls were already an Evocation Use.
+
+**Open:** which Constitution option; Profession's shared list; the added
+Uses; tying up and knots; bonus type by scope; Held's penalty on an
+Acrobatics Break Free; points 13 to 16 of the earlier list.
