@@ -997,7 +997,7 @@ class ActionFlow
     c = @declare.to_h.merge(@choices)
     case r['id'].to_s
     when 'attacker' then 'martial'
-    when 'break_free' then 'athletics'
+    when 'break_free' then (r['skill'] || 'athletics').to_s
     when 'caster' then c['dice'].to_s.split('|')[1].to_s.then { |k| k.empty? ? nil : k }
     when 'performance' then c['performance']&.to_s
     when /\Arider-/, 'enchant' then nil
@@ -1095,7 +1095,7 @@ class ActionFlow
     case r['id'].to_s
     when /\Arider-/ then r['creature_name'].to_s # "Vicious"
     when 'attacker' then 'Martial'
-    when 'break_free' then 'Athletics'
+    when 'break_free' then pretty_skill((r['skill'] || 'athletics').to_s)
     when 'caster'
       skill = c['dice'].to_s.split('|')[1].to_s
       skill.empty? ? r['roll_name'].to_s.delete('()') : pretty_skill(skill)

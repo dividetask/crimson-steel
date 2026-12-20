@@ -398,7 +398,7 @@ helpers do
                dice: [], pool_cost: 0, mana_cost: 0 }
     end
 
-    # Break Free (encounter_design.md → Break Free): an Athletics check the
+    # Break Free (encounter_design.md → Break Free): an Athletics or Acrobatics check the
     # player rolls, its dice paid from the Combat Pool. While the Condition
     # leaves no other action, nothing else is offered.
     if (held = es.break_free_condition(combatant[:id]))
@@ -410,7 +410,7 @@ helpers do
       comp  = Array(roll[:bonus_penalty_list]).find { |type, _| type.to_s == 'Competency' }
       out.unshift({ key: 'break_free', label: label, name: label, kind: 'break_free', category: 'main',
                     icon: SpellIcons.web_path('Break Free'),
-                    skill: api_skill_view('Athletics', roll[:dice_count], comp), speed: 0,
+                    skill: api_skill_view(CreatureSheet.pretty_skill_name(roll[:skill] || 'athletics'), roll[:dice_count], comp), speed: 0,
                     detail: "1 Combat Pool die per die rolled · #{needs} #{needs == 1 ? 'Success' : 'Successes'} #{after}.",
                     dice: break_free_dice(roll[:dice_count].to_i, pool), pool_cost: nil, mana_cost: 0 })
       if es.break_free_only?(combatant[:id])

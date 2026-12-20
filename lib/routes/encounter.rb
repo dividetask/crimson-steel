@@ -485,20 +485,27 @@ helpers do
     row
   end
 
-  # The Athletics check of a Break Free: the Skill at its Dice Cap, with the
-  # Creature's own Condition Modifiers on that check (held's penalty to
-  # Strength checks among them).
+  BREAK_FREE_SKILLS = %w[athletics acrobatics].freeze
+
+  # The check of a Break Free (encounter_design.md → Break Free): the better
+  # of Athletics and Acrobatics, at its Dice Cap, with the Creature's own
+  # Condition Modifiers on that check (held's penalty to Strength checks
+  # among them). Better: the higher bonus, then Prowess, then Athletics.
   def break_free_roll(combatant)
-    acc  = (Creatures.lookup(combatant[:creature_id]) rescue nil) or return nil
-    roll = CreatureSheet.skill_roll(acc, 'athletics') or return nil
-    attr = Proficiencies.attribute_for('athletics').to_s
-    mods = %W[ability_checks #{attr}_checks #{attr}_skill_checks].flat_map do |key|
-      CreatureModifiers.check_modifiers(acc, key)
+    acc = (Creatures.lookup(combatant[:creature_id]) rescue nil) or return nil
+    rolls = BREAK_FREE_SKILLS.filter_map.with_index do |skill, i|
+      roll = CreatureSheet.skill_roll(acc, skill) or next
+      attr = Proficiencies.attribute_for(skill).to_s
+      mods = %W[ability_checks #{attr}_checks #{attr}_skill_checks].flat_map do |key|
+        CreatureModifiers.check_modifiers(acc, key)
+      end
+      bpl = roll[:bonus_penalty_list] + mods
+      tn  = DiceResolution.compute_target_number(bpl)
+      [[tn[:starting_value].to_i - tn[:tn].to_i, roll[:prowess].to_i, -i],
+       roll.merge(id: 'break_free', side: 'supporting', creature_name: tracker_name(combatant), bonus_penalty_list: bpl,
+                  tn: tn[:tn], starting_value: tn[:starting_value], speed: 0, excluded: false, skill: skill)]
     end
-    bpl = roll[:bonus_penalty_list] + mods
-    tn  = DiceResolution.compute_target_number(bpl)
-    roll.merge(id: 'break_free', side: 'supporting', creature_name: tracker_name(combatant), bonus_penalty_list: bpl,
-               tn: tn[:tn], starting_value: tn[:starting_value], speed: 0, excluded: false)
+    rolls.max_by(&:first)&.last
   end
 
   # The dice a Break Free may be rolled with (encounter_design.md → Break
@@ -1209,7 +1216,7 @@ post '/encounter/move' do
   end
 end
 
-# Break Free (encounter_design.md → Break Free): the Athletics check as an
+# Break Free (encounter_design.md → Break Free): the better Skill's check as an
 # Action Builder for the turn panel — its dice, then the Roll.
 get '/encounter/break_free_builder' do
   require_dm!

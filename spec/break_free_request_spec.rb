@@ -112,12 +112,13 @@ RSpec.describe 'Break Free requests', type: :request do
       expect(html).not_to include('data-ta-action="attack"', 'data-ta-action="move"', 'data-ta-action="cast"', 'ta-special-opt')
     end
 
-    it 'rolls Athletics with the Creature’s own penalties on that check' do
+    it 'rolls the better of Athletics and Acrobatics, each with the Creature’s own penalties' do
       lay('held')
+      expect(app.new!.break_free_roll(@mine)[:skill]).to eq('acrobatics')
       blob = builder
-      expect(last_response.body).to include('Athletics check', 'btn-roll-all')
+      expect(last_response.body).to include('Acrobatics check', 'btn-roll-all')
       roll = blob['rolls'].first
-      expect(roll).to include('id' => 'break_free', 'side' => 'supporting', 'roll_name' => 'Athletics check')
+      expect(roll).to include('id' => 'break_free', 'side' => 'supporting', 'roll_name' => 'Acrobatics check')
       expect(roll['bonus_penalty_list']).to include(['Circumstance', -2])
     end
 
@@ -197,7 +198,7 @@ RSpec.describe 'Break Free requests', type: :request do
                                     'disabled' => false, 'pool_cost' => nil,
                                     'detail' => "1 Combat Pool die per die rolled · 2 Successes free you.")
       cap = opts.first['skill']['dice']
-      expect(opts.first['skill']).to include('name' => 'Athletics')
+      expect(opts.first['skill']).to include('name' => 'Acrobatics')
       expect(opts.first['dice']).to eq((minimum..cap).map { |n| { 'dice' => n, 'pool_cost' => n, 'affordable' => n <= pool } })
       expect(opts.find { |o| o['key'] == 'move' }).to include('disabled' => true, 'disabled_reason' => 'you cannot move')
       expect(opts.find { |o| o['kind'] == 'attack' }['disabled']).to be(false)
@@ -258,7 +259,7 @@ RSpec.describe 'Break Free requests', type: :request do
       prompt = player_roll_prompt
       expect(prompt).to include('headline' => 'Break Free (Held)', 'action_line' => 'You Break Free (Held)',
                                 'waiting_for' => 'Waiting on the DM')
-      expect(prompt['roll']).to include('name' => 'Athletics check', 'dice_count' => minimum + 1, 'locked' => true)
+      expect(prompt['roll']).to include('name' => 'Acrobatics check', 'dice_count' => minimum + 1, 'locked' => true)
       release(flow, prompt)
       expect(player_roll_prompt['roll']).not_to have_key('locked')
       roll_on_phone(flow, prompt, Array.new(minimum + 1, DiceResolution.config.die_size))

@@ -613,7 +613,7 @@ helpers do
     [action_flows.add(flow.note_hidden!(hidden_combatant_ids)), nil]
   end
 
-  # Create a Break Free flow from a player's request: its Athletics check is
+  # Create a Break Free flow from a player's request: its check is
   # rolled on their own phone (encounter_design.md → Break Free). Returns
   # [flow, error].
   def start_break_free_flow(combatant, opt, dice)
