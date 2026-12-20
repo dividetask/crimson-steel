@@ -103,8 +103,8 @@ RSpec.describe 'An aimed cone', type: :request do
     it 'keeps a fumble with the Save: two net failures on its own Roll' do
       cast({ @goblin => -2, @orc => 0 })
       expect(es.cast_saves(@caster[:id], THOUGHTS)).to eq(
-        [{ id: @goblin[:id], outcome: 'failed_save', margin: 5, fumbled: true },
-         { id: @orc[:id], outcome: 'failed_save', margin: 3 }]
+        [{ id: @goblin[:id], outcome: 'failed_save', margin: -5, fumbled: true },
+         { id: @orc[:id], outcome: 'failed_save', margin: -3 }]
       )
       expect(Sinatra::Application.new!.cast_saves_text(@caster[:id], THOUGHTS))
         .to eq('Failed: Creature c2 (by 5, fumbled), Creature c3 (by 3)')
@@ -115,9 +115,9 @@ RSpec.describe 'An aimed cone', type: :request do
       expect(out['targets'].map { |t| t['outcome'] }).to eq(%w[failed_save failed_save saved_negated])
       expect(out['sustain']).to include('kind' => 'concentration', 'spell_name' => THOUGHTS)
       expect(es.cast_saves(@caster[:id], THOUGHTS)).to eq(
-        [{ id: @goblin[:id], outcome: 'failed_save', margin: 3 },
-         { id: @orc[:id], outcome: 'failed_save', margin: 2 },
-         { id: @wolf[:id], outcome: 'saved_negated', margin: -2 }]
+        [{ id: @goblin[:id], outcome: 'failed_save', margin: -3 },
+         { id: @orc[:id], outcome: 'failed_save', margin: -2 },
+         { id: @wolf[:id], outcome: 'saved_negated', margin: 2 }]
       )
     end
 
@@ -165,7 +165,7 @@ RSpec.describe 'An aimed cone', type: :request do
       expect(entries.size).to eq(1)
       expect(entries.first[:channeled_this_turn]).to be true
       expect(es.cast_saves(@caster[:id], THOUGHTS).map { |s| [s[:id], s[:outcome], s[:margin]] })
-        .to eq([[@goblin[:id], 'failed_save', 3], [@wolf[:id], 'saved_negated', -2], [@orc[:id], 'failed_save', 2]])
+        .to eq([[@goblin[:id], 'failed_save', -3], [@wolf[:id], 'saved_negated', 2], [@orc[:id], 'failed_save', -2]])
     end
 
     it 'asks no second Save of a creature that left the cone and came back into it' do
@@ -175,9 +175,9 @@ RSpec.describe 'An aimed cone', type: :request do
       expect(save_rolls(@goblin, @orc, spell: aim_key)).to eq([])
       out = cast({ @goblin => 9 }, successes: 1, spell: aim_key)
       expect(out['targets']).to eq([])
-      expect(out['rolled_before'].find { |s| s['id'] == @goblin[:id] }).to include('outcome' => 'failed_save', 'margin' => 3)
+      expect(out['rolled_before'].find { |s| s['id'] == @goblin[:id] }).to include('outcome' => 'failed_save', 'margin' => -3)
       expect(es.cast_saves(@caster[:id], THOUGHTS).find { |s| s[:id] == @goblin[:id] })
-        .to include(outcome: 'failed_save', margin: 3)
+        .to include(outcome: 'failed_save', margin: -3)
     end
 
     it 'ends at the end of a turn it was not aimed in' do
@@ -239,9 +239,9 @@ RSpec.describe 'An aimed cone', type: :request do
     it 'is made by enough, with Aces enough' do
       expect(JSON.parse(last_response.body)['targets'].map { |t| t['critical'] }).to eq([true, nil, nil])
       expect(es.cast_saves(@caster[:id], THOUGHTS)).to eq(
-        [{ id: @goblin[:id], outcome: 'saved_negated', margin: -by, critical: true },
-         { id: @orc[:id], outcome: 'saved_negated', margin: -by },
-         { id: @wolf[:id], outcome: 'saved_negated', margin: 1 - by }]
+        [{ id: @goblin[:id], outcome: 'saved_negated', margin: by, critical: true },
+         { id: @orc[:id], outcome: 'saved_negated', margin: by },
+         { id: @wolf[:id], outcome: 'saved_negated', margin: by - 1 }]
       )
     end
 

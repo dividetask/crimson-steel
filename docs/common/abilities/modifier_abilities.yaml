@@ -168,7 +168,7 @@ pack_tactics:
   description: "The creature fights as a coordinated pack: it strikes with greater accuracy against any enemy that has one of the creature's allies adjacent to it."
 
 trip_bite:
-  description: "On a successful bite the creature can attempt to knock a Large or smaller target prone (the target resists with a Strength save)."
+  description: "On a successful bite the creature can attempt to knock a Large or smaller target prone (the target makes a Strength save)."
 
 false_appearance:
   description: "While it remains motionless the creature is indistinguishable from an ordinary object — a cloaker looks like a dark leather cloak — until it moves or attacks. Creatures may make an Intelligence check to notice the inconsistency, as with an illusion."

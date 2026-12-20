@@ -62,29 +62,35 @@ RSpec.describe Encounter::Cast do
       expect(out).to eq(['failed_save', effects])
     end
 
-    it 'is saved against when the caster is ahead by less than the Default Success Threshold' do
+    it 'is failed when the Save is ahead by less than the Default Success Threshold' do
       out = described_class.resolve_save(effects: effects, caster_successes: 3,
-                                         save: { successes: 2, on_success: 'none' })
+                                         save: { successes: 4, on_success: 'none' })
+      expect(out).to eq(['failed_save', effects])
+    end
+
+    it 'is made when the Save is ahead by the Default Success Threshold' do
+      out = described_class.resolve_save(effects: effects, caster_successes: 3,
+                                         save: { successes: 5, on_success: 'none' })
       expect(out).to eq(['saved_negated', []])
     end
 
     it 'floor-halves every Effect when the Save succeeds with on_success: halved' do
       outcome, halved = described_class.resolve_save(effects: effects, caster_successes: 2,
-                                                     save: { successes: 3, on_success: 'halved' })
+                                                     save: { successes: 4, on_success: 'halved' })
       expect(outcome).to eq('saved_halved')
       expect(halved).to eq([{ kind: 'damage', amount: 3, damage_type: 'fire' }])
     end
 
     it 'negates every Effect when the Save succeeds with on_success: none' do
       expect(described_class.resolve_save(effects: effects, caster_successes: 1,
-                                          save: { successes: 1, on_success: 'none' }))
+                                          save: { successes: 3, on_success: 'none' }))
         .to eq(['saved_negated', []])
     end
 
     it 'swaps in success_effects for any other on_success directive' do
       alt = [{ kind: 'effect', name: 'dazzled' }]
       out = described_class.resolve_save(effects: effects, caster_successes: 0,
-                                         save: { successes: 1, on_success: 'dazzled', success_effects: alt })
+                                         save: { successes: 2, on_success: 'dazzled', success_effects: alt })
       expect(out).to eq(['saved_alternate', alt])
     end
   end
@@ -326,7 +332,7 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
     out = s.resolve_cast_payload(
       caster: { id: caster[:id], dice: 2, speed: 0, successes: 2 },
       spell:  { name: 'Harm', tier: 1, mana_cost: 0, toxicity: 4, polarity: 'forced' },
-      targets: [{ id: tgt[:id], save: { successes: 3, on_success: 'halved' },
+      targets: [{ id: tgt[:id], save: { successes: 4, on_success: 'halved' },
                   effects: [{ kind: 'damage', amount: 6, damage_type: 'physical', threshold: 0 }] }]
     )
     expect(out[:targets].first[:outcome]).to eq('saved_halved')
@@ -338,11 +344,11 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
     cond = build_instance
     s = state(cond)
     caster = s.add_combatant('1'); tgt = s.add_combatant('2')
-    # Caster 2 vs Save 3 → target saves; on_success halved → 6 damage becomes 3.
+    # Save 4 vs caster 2 → the target saves by 2; on_success halved → 6 damage becomes 3.
     out = s.resolve_cast_payload(
       caster: { id: caster[:id], dice: 2, speed: 0, successes: 2 },
       spell:  { name: 'Fireball', tier: 3, mana_cost: 0 },
-      targets: [{ id: tgt[:id], save: { successes: 3, on_success: 'halved' },
+      targets: [{ id: tgt[:id], save: { successes: 4, on_success: 'halved' },
                   effects: [{ kind: 'damage', amount: 6, damage_type: 'fire', threshold: 0 }] }]
     )
     expect(out[:targets].first[:outcome]).to eq('saved_halved')
@@ -375,7 +381,7 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
       caster: { id: caster[:id], dice: 3, speed: 1, successes: 4 },
       spell:  { name: 'Scorch', tier: 2, mana_cost: 0, default_damage: true,
                 damage_type: 'fire', casting_attribute: 'cha' },
-      targets: [{ id: tgt[:id], save: { successes: 5, on_success: 'halved' }, effects: [] }]
+      targets: [{ id: tgt[:id], save: { successes: 6, on_success: 'halved' }, effects: [] }]
     )
     # Saved: default 10 -> halved 5 fire; +1 per hit -> 6.
     expect(out[:targets].first[:outcome]).to eq('saved_halved')

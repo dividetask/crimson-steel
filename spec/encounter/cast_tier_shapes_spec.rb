@@ -122,7 +122,7 @@ RSpec.describe 'A cast uses its own Tier\'s Variant', type: :request do
 
     it 'halves Fireball on a Dexterity save, with no defense to subtract' do
       body = resolve('Fireball', targets: [{ id: @one[:id], save: { successes: 1 } },
-                                           { id: @two[:id], save: { successes: 3 } }])
+                                           { id: @two[:id], save: { successes: 5 } }])
       # Half Mod 9 (attribute 18) + Tier 3 + 3 Successes.
       expect(outcome(body, @one)).to eq(['failed_save', 15])
       expect(outcome(body, @two)).to eq(['saved_halved', 7])
@@ -137,7 +137,7 @@ RSpec.describe 'A cast uses its own Tier\'s Variant', type: :request do
     end
 
     it 'resolves a series named by its key at the Tier sent with it (an Item\'s spell)' do
-      body = resolve('Fire', tier: 3, targets: [{ id: @one[:id], save: { successes: 3 } }])
+      body = resolve('Fire', tier: 3, targets: [{ id: @one[:id], save: { successes: 5 } }])
       expect(outcome(body, @one)).to eq(['saved_halved', 7])
     end
   end

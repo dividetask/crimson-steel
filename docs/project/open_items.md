@@ -67,8 +67,6 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 
 ## Engine
 
-- **Saves are the saver's Check, in the docs only.** Ruled: the primary roller is listed first, so a save answered by a cast is the saver's Check, and the saver must net the Default Success Threshold to save; anything less and the Spell takes hold ([check_resolution_design.md](../common/check_resolution/check_resolution_design.md) → *Kinds of Check and the primary roller*). The code still lists the casting check first and makes the cast net the Threshold, on every branch. The held-back `modifier_abilities.yaml` says a bite's target "resists with a Strength save": by the naming rule (save, defense, resist) it is a save, and should read "makes a Strength save". Break Free is ruled Athletics or Acrobatics, whichever is better; the code and [turn_action_stub.md](../common/ui/turn_action_stub.md) roll Athletics. To change with it: the `margin` kept with an aimed cone's Saves (now the Save's Successes less the cast's), and the specs for the tests rewritten in `check_resolution_tests.md` and `encounter_tests.md`.
-
 - **Saves at the start of a turn — not built** ([encounter_design.md](../common/encounter/encounter_design.md) → *Saves at the start of a turn*):
   - The damage a save deals at Start Turn makes no damage card on the phones and no *Just happened* line.
   - A player's save takes no Luck: nobody is offered a reroll on it.

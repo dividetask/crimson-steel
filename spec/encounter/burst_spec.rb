@@ -88,9 +88,11 @@ RSpec.describe 'A burst' do
     end
 
     it 'gives every other creature a save for half' do
+      tied = burst(successes: 4, targets: [{ id: near, save: { successes: 4, on_success: 'halved' } }]).first
+      expect(tied[:outcome]).to eq('failed_save')
       failed, saved = burst(successes: 4, targets: [
         { id: near, save: { successes: 1, on_success: 'halved' } },
-        { id: aimed, save: { successes: 4, on_success: 'halved' } }
+        { id: aimed, save: { successes: 6, on_success: 'halved' } }
       ])
       expect([failed[:outcome], damage(failed)]).to eq(['failed_save', 11])
       expect([saved[:outcome], damage(saved)]).to eq(['saved_halved', 5])
@@ -259,7 +261,7 @@ RSpec.describe 'A burst' do
     it 'resolves the aimed-at creature\'s defense and the others\' saves in one cast' do
       body = resolve([{ id: @ogre[:id], defense: { choice: 'dodge', successes: 5, dice: 5, speed: 0 } },
                       { id: @goblin[:id], save: { successes: 0 } },
-                      { id: @wolf[:id], save: { successes: 3 } }])
+                      { id: @wolf[:id], save: { successes: 5 } }])
       # Half Mod 9 (attribute 18) + Tier 2 + 3 Successes = 14 undefended.
       expect(outcome(body, @ogre)).to eq(['half_damage', 7])
       expect(outcome(body, @goblin)).to eq(['failed_save', 14])

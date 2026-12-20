@@ -2773,9 +2773,9 @@ module Encounter
 
     # The Saves rolled against a Spell that is aimed again each turn
     # (encounter_design.md → An aimed cone): one per creature per cast.
-    #   [{ id:, outcome:, margin:, critical: }] — margin: by how much the Save
-    #   failed (above zero) or held (zero or below); critical: true on a Save
-    #   that was a Critical.
+    #   [{ id:, outcome:, margin:, critical: }] — margin: the Save's Successes
+    #   less the cast's (it saved at the Default Success Threshold or more);
+    #   critical: true on a Save that was a Critical.
     def cast_saves(combatant_id, spell_name)
       c = combatant_for(combatant_id) or return []
       entry = held_entry(c, spell_name) or return []
@@ -3681,7 +3681,7 @@ module Encounter
         next unless t && t[:save] && kept.none? { |s| s[:id].to_i == r[:id].to_i }
         failed = !r[:outcome].to_s.start_with?('saved')
         kept << { id: r[:id].to_i, outcome: r[:outcome].to_s,
-                  margin: caster[:successes].to_i - t[:save][:successes].to_i,
+                  margin: Cast.save_margin(caster[:successes], t[:save]),
                   fumbled: (true if failed && Cast.save_fumbled?(save: t[:save])),
                   critical: r[:critical] }.compact
       end

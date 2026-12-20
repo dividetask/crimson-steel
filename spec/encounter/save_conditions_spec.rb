@@ -98,8 +98,13 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     expect(@cond['1'].active_conditions).to eq([])
   end
 
-  it 'is saved against by a cast less than the Default Success Threshold ahead' do
-    expect(cast('Trivial Daze', save: 1)['outcome']).to eq('saved_negated')
+  it 'fails a Save less than the Default Success Threshold ahead of the cast' do
+    expect(cast('Trivial Daze', save: 3)['outcome']).to eq('failed_save')
+    expect(target_conditions).to eq([{ name: 'distracted', turns_left: 1 }])
+  end
+
+  it 'makes a Save the Default Success Threshold ahead of the cast' do
+    expect(cast('Trivial Daze', save: 4)['outcome']).to eq('saved_negated')
     expect(target_conditions).to eq([])
   end
 

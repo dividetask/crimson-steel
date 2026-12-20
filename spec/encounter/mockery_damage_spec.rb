@@ -65,6 +65,6 @@ RSpec.describe 'Mockery damage', type: :request do
   end
 
   it 'halves on a made Save' do
-    expect(damage_of('Biting Words', save: 3)).to eq(8)
+    expect(damage_of('Biting Words', save: 5)).to eq(8)
   end
 end

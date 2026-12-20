@@ -100,19 +100,18 @@ module Encounter
 
     # Resolve one target's Save against the caster's casting-check Successes
     # and return [outcome, effects]. With no Save the full Effects always
-    # land. With a Save, the cast is an opposed Check (mirrors the Attack
-    # flow's Supporting − Opposing): when the caster's Successes beat the
-    # target's Save Successes by the Default Success Threshold the cast takes
-    # hold — the target *fails* its Save and takes the full
-    # Effects; otherwise the Save succeeds and `on_success` decides the
-    # reduction — `halved` floor-halves every Effect, `none`/`0` negates them,
-    # anything else swaps in the Save's `success_effects`.
+    # land. A Save is the saver's own Check with the casting check opposing
+    # it (check_resolution_design.md → Kinds of Check and the primary roller):
+    # the target saves when its Successes less the caster's reach the Default
+    # Success Threshold, and `on_success` decides the reduction — `halved`
+    # floor-halves every Effect, `none`/`0` negates them, anything else swaps
+    # in the Save's `success_effects`. Anything less and it takes the full
+    # Effects.
     def resolve_save(effects:, caster_successes:, save:)
       effects = Array(effects)
       return ['hit', effects] unless save
 
-      net = caster_successes.to_i - save[:successes].to_i
-      return ['failed_save', effects] if DiceResolution.success?(net)
+      return ['failed_save', effects] unless DiceResolution.success?(save_margin(caster_successes, save))
 
       case (save[:on_success] || 'none').to_s
       when 'halved'
@@ -122,6 +121,11 @@ module Encounter
       else
         ['saved_alternate', Array(save[:success_effects])]
       end
+    end
+
+    # The saver's net: its Save Successes less the casting check's.
+    def save_margin(caster_successes, save)
+      save[:successes].to_i - caster_successes.to_i
     end
 
     # A Save is fumbled by its own Roll: the Default Fumble Threshold of net
