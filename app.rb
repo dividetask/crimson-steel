@@ -1,7 +1,7 @@
 require 'bundler/setup'
 require 'sinatra'
 
-set :port, 4567
+set :port, (ENV['CRIMSON_PORT'] || 4567).to_i
 set :bind, '0.0.0.0'
 # Enough web-server threads for a full table: each phone and the DM's page
 # holds one live-updates connection (lib/change_feed.rb).
@@ -125,6 +125,7 @@ require_relative 'lib/action_sounds'
 require_relative 'lib/data_migrations'
 require_relative 'lib/app_release'
 require_relative 'lib/device_logs'
+require_relative 'lib/test_dice'
 require_relative 'lib/effect_log'
 require_relative 'lib/release_channel'
 require_relative 'lib/pending_issues'
@@ -133,6 +134,7 @@ require_relative 'lib/turn_undo'
 %w[input_cleaning home character_sheets character_creation store notes compendium status devices chronicle encounter encounter_looting encounter_afflictions encounter_turn_saves encounter_reactions encounter_special encounter_attack_ui encounter_damage_reactions scenes dm_tablet dm_adjust encounter_cast_ui encounter_cast_resolution inventory atlas sheet_modals dm monster_creation api downtime_api group_checks compendium_api player_creation check_requests action_flows server_flows live_events hotspot pending_issues].each do |name|
   require_relative "lib/routes/#{name}"
 end
+require_relative 'lib/routes/test_dice' if TestDice.enabled?
 
 # LAN discovery for the Android app: answer its UDP probe so it can find this
 # server without typing an IP address (lib/lan_discovery.rb). Only when this
@@ -150,8 +152,11 @@ if Sinatra::Application.run?
   EffectLog.enabled = true
   # Still waiting for the build automation's APK? Say so in the console.
   (w = AppRelease.pending_warning) && warn("\n#{w}\n\n")
-  LanDiscovery.start(http_port: settings.port, name: -> { Chronicle.store.campaign_name },
-                     on_probe: ->(ip) { Hotspot.instance.heard(:searches, ip) })
-  # Starts the hotspot when the DM has it enabled, and keeps it up (lib/hotspot.rb).
-  Hotspot.keeper!
+  # A test server must not answer the real tablets' discovery probes or run the hotspot.
+  unless TestDice.enabled?
+    LanDiscovery.start(http_port: settings.port, name: -> { Chronicle.store.campaign_name },
+                       on_probe: ->(ip) { Hotspot.instance.heard(:searches, ip) })
+    # Starts the hotspot when the DM has it enabled, and keeps it up (lib/hotspot.rb).
+    Hotspot.keeper!
+  end
 end

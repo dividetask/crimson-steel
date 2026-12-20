@@ -113,7 +113,7 @@ helpers do
     roll = object_throw_roll(mine, acc, w, dice)
     # Acting for a creature, the DM tablet rolls it here: nobody else is asked.
     if dm_device?
-      roll['dice'] = Array.new(roll['dice_count']) { rand(1..ActionFlow.die_size) }
+      roll['dice'] = Array.new(roll['dice_count']) { TestDice.rng('object throw').rand(1..ActionFlow.die_size) }
       dois = ActionFlow.dois(roll['dice'], roll['tn'], roll['starting_value'])
       text = object_throw_result!(roll['throw'], dois)
       RollLog.store.add('scene_id' => encounter_state.current_scene_id, 'creature_id' => acc.id, 'creature_name' => acc.name, 'roll_name' => text, 'tn' => roll['tn'],

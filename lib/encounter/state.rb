@@ -1,3 +1,4 @@
+require_relative '../test_dice'
 require_relative '../data_dir'
 require 'fileutils'
 require 'json'
@@ -2506,7 +2507,7 @@ module Encounter
     # name), dice (Combat Pool spent on the channel check), successes
     # (Channel Successes rolled), face (optional — a die the DM rolled
     # client-side; omitted rolls server-side via `rng`).
-    def use_roll_table_payload(payload, rng: Random.new)
+    def use_roll_table_payload(payload, rng: TestDice.rng)
       p = deep_symbolize(payload)
       # A preview (commit:false) rolls the table to show the entry and lets the
       # DM reroll, spending nothing; the Confirm (commit:true, default) commits

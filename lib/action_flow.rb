@@ -1,3 +1,4 @@
+require_relative 'test_dice'
 require 'set'
 require 'securerandom'
 require 'cgi'
@@ -658,7 +659,7 @@ class ActionFlow
   # A player answers their own task. A choice waits for the builder to pick
   # it; a roll waits for the DM's approval (and replaces a DM roll not yet
   # approved).
-  def submit(task_id, value, by: 'player', rng: Random.new)
+  def submit(task_id, value, by: 'player', rng: TestDice.rng('roll submit'))
     t = task(task_id) or raise ArgumentError, 'unknown task'
     raise ArgumentError, 'that step is finished' if t['status'] == 'approved' || t['stage'] != @stage
     return answer_reaction(t, value) if t['step'].start_with?('reaction:')
@@ -786,7 +787,7 @@ class ActionFlow
   # DM rolls a Roll on the owner's behalf (server-side dice), for the DM's
   # eyes only until Confirm shares it. May be repeated as often as the DM
   # likes. The Rolls thrown with it (a weapon's extra dice) are rolled too.
-  def roll_for(task_id, rng: Random.new)
+  def roll_for(task_id, rng: TestDice.rng('action roll'))
     t = task(task_id) or raise ArgumentError, 'unknown task'
     raise ArgumentError, 'not a roll' unless t['kind'] == 'roll'
     with = roll_tasks.select do |c|
@@ -845,7 +846,7 @@ class ActionFlow
   # up to +count+ non-Successes, lowest first; a negative reroll up to +count+
   # Successes, highest first. Each die is rerolled at most once.
   # Returns [final, rerolled] where rerolled[i] is the new value or nil.
-  def self.apply_rerolls(dice, tn, positive, negative, rng = Random.new, condition: nil)
+  def self.apply_rerolls(dice, tn, positive, negative, rng = TestDice.rng, condition: nil)
     final = dice.dup
     rerolled = Array.new(dice.length)
     dice.each_index do |i|
@@ -1149,7 +1150,7 @@ class ActionFlow
   end
 
   # Check a roll answer and score it on the server (the phone's own total is not trusted).
-  def score_roll(t, value, rng = Random.new)
+  def score_roll(t, value, rng = TestDice.rng('roll score'))
     v = value.is_a?(Hash) ? value.transform_keys(&:to_s) : {}
     r = t['roll']
     dice = Array(v['dice']).map(&:to_i)

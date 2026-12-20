@@ -1,3 +1,5 @@
+require_relative '../test_dice'
+
 module Encounter
   # Spell Cast assembly (encounter_design.md → Attack / Cast / Use Item;
   # turn_action_stub.md → Cast). Parallel to Encounter::Attack: a pure helper
@@ -163,7 +165,7 @@ module Encounter
     end
 
     # Roll a random casting time: its dice, summed. A fixed time is itself.
-    def roll_casting_time(time, rng: Random)
+    def roll_casting_time(time, rng: TestDice.rng('casting time'))
       m = time[:dice].to_s.match(/\A(\d+)d(\d+)\z/) or return time
       rolled = Array.new(m[1].to_i) { rng.rand(1..m[2].to_i) }
       time.merge(amount: rolled.sum, rolled: rolled)

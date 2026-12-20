@@ -74,7 +74,7 @@ helpers do
   end
 
   def group_check_throw!(r)
-    r['dice'] = Array.new(r['dice_count']) { rand(1..ActionFlow.die_size) }
+    r['dice'] = Array.new(r['dice_count']) { TestDice.rng('group check').rand(1..ActionFlow.die_size) }
     r['dois'] = ActionFlow.dois(r['dice'], r['tn'], r['starting_value'])
   end
 
