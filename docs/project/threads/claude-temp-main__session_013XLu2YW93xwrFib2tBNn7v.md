@@ -58,3 +58,18 @@ tablet works out success); Tier 0 explained as an average of 0.5.
   combat paragraph are gone (step 2 now covers Rounds and Initiative).
 
 **Open:** the author confirms the capitalization rule.
+
+## 4. Terms in colour, not capitals (2026-12-20)
+
+**Asked:** don't capitalize game terms; colour them to mark them as terms.
+Show Chapter 1 with the changes.
+
+**Done:** Chapter 1 in *Compendium Rewrite* rewritten with lower-case terms,
+each coloured teal (dungeon master, party wipe, roll, d10s, rounds, creature,
+initiative, check, tier, aura, perception, stealth, attributes, hit points,
+mana, magic toxicity). "How to read this book" now says a word in this colour
+is a game term. Sentences that used "round" or "roll" as ordinary words were
+reworded ("at one table", "throw the dice", "drop the fraction").
+
+**Open:** the Compendium has no term colour yet; moving the text in needs a
+way to mark a term in the markdown and a style for it on the page and the app.
