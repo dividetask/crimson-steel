@@ -54,17 +54,17 @@ our own.
 - **Combat Maneuvers are Athletics, never Martial**, and not a Skill of their own. Each is a Use of its own: grappling, Bull Rush, Disarm, Trip.
 - **Steal is Larceny.** It only takes the item; knocking it away is the new **Disarm**, on Athletics. Combat Maneuvers and the rules that named Athletics for them are changed to match.
 - **Athletics has no Use for raw force.** Break Free, an Athletics Check in the rules, is under *grappling*.
+- **No Feat improves an Attribute Check.**
+- **Disarm has no bonus; a Steal takes a −2 penalty** (`Steal Penalty`), taking being harder than knocking away.
+- **A Steal is defended with Athletics**, as every Maneuver is.
 
 ## To rule
 
-1. **No Feat improves an Attribute Check** (ruled: the idea is dropped).
-2. **Disarm keeps the +2** that knocking an item away had under Steal (`Disarm Bonus`).
-3. **A Steal is defended with Athletics**, as every Maneuver is: the target keeps its grip.
-4. **Breaking a hold.** Break Free is Athletics; Acrobatics keeps bonds, nets and tight spaces. The Skill list still says Acrobatics slips grapples.
-5. **Noticing or searching.** Perception notices a trap or a secret door at a glance; Investigation searches by hand and works out how it opens. Which one finds it when both could is the DM's.
-6. **Auras** are a sixth Use of Perception, usable only with an ability that senses them (Trapfinding, See Injury).
-7. **Getting answers from someone** is three Uses by method: Investigation's interrogation (questions), Intimidate's coercion (threats), Persuasion's gathering information (talk).
-8. **Naming a Spell as it is cast** is the casting Skill's *reading magic*; Lore (Arcana) knows magical traditions and beasts.
-9. **Concentration** is a Use, so Skill Specialization can be taken for it.
-10. **Profession** has one list of three Uses for every profession, in place of a list each.
-11. **Evocation** gained *potions*; **Healing** gained *wounds* and *diagnosis*; **Stealth** gained *concealing*; **Intimidate** gained *facing down*; **Investigation** gained *research*.
+1. **Breaking a hold.** Break Free is Athletics; Acrobatics keeps bonds, nets and tight spaces. The Skill list still says Acrobatics slips grapples.
+2. **Noticing or searching.** Perception notices a trap or a secret door at a glance; Investigation searches by hand and works out how it opens. Which one finds it when both could is the DM's.
+3. **Auras** are a sixth Use of Perception, usable only with an ability that senses them (Trapfinding, See Injury).
+4. **Getting answers from someone** is three Uses by method: Investigation's interrogation (questions), Intimidate's coercion (threats), Persuasion's gathering information (talk).
+5. **Naming a Spell as it is cast** is the casting Skill's *reading magic*; Lore (Arcana) knows magical traditions and beasts.
+6. **Concentration** is a Use, so Skill Specialization can be taken for it.
+7. **Profession** has one list of three Uses for every profession, in place of a list each.
+8. **Evocation** gained *potions*; **Healing** gained *wounds* and *diagnosis*; **Stealth** gained *concealing*; **Intimidate** gained *facing down*; **Investigation** gained *research*.

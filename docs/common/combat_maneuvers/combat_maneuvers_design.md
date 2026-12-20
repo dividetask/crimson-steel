@@ -25,15 +25,15 @@ Distance moved by the target = `Bull Rush Push Distance × (1 + Ace Count)` on a
 ## Steal
 
 @player
-**Steal.** A Larceny check. On a success you put an item the target holds into your own hand.
+**Steal.** A Larceny check. On a success you put an item the target holds into your own hand. Taking an item is harder than knocking it away: you take a {{Steal Penalty}} Circumstance penalty to the check.
 
 @implementation
-On a success the item is placed in the attacker's free hand; a Steal cannot be attempted with none free. The item must be held, not worn or fastened.
+The Steal Penalty is added to the attacker's check. On a success the item is placed in the attacker's free hand; a Steal cannot be attempted with none free. The item must be held, not worn or fastened.
 
 ## Disarm
 
 @player
-**Disarm.** An Athletics check. On a success you knock an item out of the target's hand. Knocking an item away is easier than taking it: you gain a +{{Disarm Bonus}} Circumstance bonus to the check.
+**Disarm.** An Athletics check. On a success you knock an item out of the target's hand.
 
 @implementation
-The Disarm Bonus is added to the attacker's check. On a success the item falls to the target's square. The item must be held, not worn or fastened.
+On a success the item falls to the target's square. The item must be held, not worn or fastened.

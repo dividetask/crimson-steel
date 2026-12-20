@@ -340,3 +340,25 @@ an attack, or a Skill answering a Skill). Check Resolution, Proficiencies,
 Combat Maneuvers, the glossaries and `skill_uses.yaml` say "defends". A
 defense in an Opposed Skill Check still keeps its Starting Value; one against
 an attack does not.
+
+## 14. The open questions; three answered (2026-12-20)
+
+**Asked:** a reminder of every open question. Sixteen were listed.
+
+**Decided:**
+
+1. Disarm has no bonus. A Steal takes a −2 penalty instead, taking being harder
+   than forcing a drop.
+2. A Steal is defended with Athletics.
+3. `claude/temp-main` pulls this branch's work periodically (it merged it on
+   2026-12-20, up to `5ea93e72`). This branch pulls theirs before its changes
+   are moved to `main`, not now.
+
+**Done:** Combat Maneuvers (design, config, tests): `Disarm Bonus` is gone,
+`Steal Penalty: -2` is added. `skill_uses.md`: the three points are under
+*Ruled*.
+
+**Open:** points 4 to 16 of the list (the Skill Uses choices, what no Skill
+covers, a save's fumble, Knock Back and the bite as saves, area Spells' Target
+Number, the 44 rulings of `docs_review.md`). The notes removed here are still
+on `claude/temp-main`.

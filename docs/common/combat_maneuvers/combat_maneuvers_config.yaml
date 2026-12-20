@@ -13,6 +13,6 @@ Bull Rush Push Distance: 5
 Bull Rush Charge Distance: 10
 Bull Rush Charge Bonus: 1
 
-# Disarm: Circumstance bonus on the check. Knocking an item away is easier
-# than taking it (Steal).
-Disarm Bonus: 2
+# Steal: Circumstance penalty on the check. Taking an item is harder than
+# knocking it away (Disarm, which has none).
+Steal Penalty: -2
