@@ -86,3 +86,19 @@ attackers and more effective attacks and spells against lower-tier creatures;
 
 **Open:** disguise has no aura use in `skill_uses.yaml` yet (only stealth
 lists one); add it when Skills (Chapter 5) is rewritten.
+
+## 6. Chapter 2: Dice (2026-12-20)
+
+**Asked:** "worlds" (plural) is intended; write the next chapter.
+
+**Done:** Chapter 2 (Dice) in *Compendium Rewrite*, from
+`dice_resolution_design.md` and the Bonus Types table of
+`abilities_design.md`: a roll's parts and order (a numbered list instead of
+the Mermaid chart), reading a die (with the tablet's die colours), bonuses
+and penalties with the bonus-type table (moved here from Magic), the TN
+limits and starting value, counting the DoIS, success/failure/fumble, rerolls
+(luck) and nudges (providence). Terms lower case and teal. Criticals move to
+Chapter 3 (they need a check's degree of success); Contents updated.
+
+**Open:** a die's "success"/"failure" and a roll's success/failure share
+words; the author decides whether to rename one.
