@@ -73,3 +73,16 @@ reworded ("at one table", "throw the dice", "drop the fraction").
 
 **Open:** the Compendium has no term colour yet; moving the text in needs a
 way to mark a term in the markdown and a style for it on the page and the app.
+
+## 5. Chapter 1: worlds, aura disguise, what tier gives (2026-12-20)
+
+**Asked:** "The worlds of the game are saturated with magic" (Crimson Steel is
+the game, not the world); an aura is hidden with stealth and disguised as
+another tier with disguise; tier also gives less damage from lower-tier
+attackers and more effective attacks and spells against lower-tier creatures;
+"Other creatures advance at different rates."
+
+**Done:** all four in Chapter 1 of *Compendium Rewrite*, terms coloured.
+
+**Open:** disguise has no aura use in `skill_uses.yaml` yet (only stealth
+lists one); add it when Skills (Chapter 5) is rewritten.
