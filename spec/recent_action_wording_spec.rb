@@ -1,7 +1,7 @@
 require 'spec_helper'
 require_relative '../app'
 
-# app_layout.md → Recent Action: the short form of an attack's line.
+# docs/tablet_design/cards.md → Recent Action: the short form of an attack's line.
 RSpec.describe 'Recent Action wording' do
   let(:flow) do
     ActionFlow.new(kind: 'attack', category: 'main', actor_id: 1, actor_name: 'Banshee', turn_key: 't', blob: nil,

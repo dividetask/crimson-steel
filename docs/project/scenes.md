@@ -53,9 +53,25 @@ What it did is not rewritten: showing a creature later does not name it in an ea
 
 ## What the tablets show
 
-In a Social Encounter with a Scene, the first tab (titled *Encounter*) of every tablet shows the Scene card under the Sky bar ([app_layout.md](app_layout.md) → Social Encounter): the title; under it the picture, a fixed square a quarter of the card's width (cropped to fit; a tap opens it full screen — pinch to zoom, drag to pan, a tap closes it), with the player text beside it on the right; then the map under them (the Active Map as players see it, [app_layout.md](app_layout.md) → Picking a target). The DM tablet's card also has the DM text, under the player text beside the picture. The Recent Action and the second box follow under the card.
+In a Social Encounter with a Scene, the first tab (titled *Encounter*) of every tablet shows the Scene card under the Sky bar, with its map when it has one, and the DM tablet's card also the DM text ([social_encounter.md](../tablet_design/social_encounter.md)). Once public, a Scene is listed on the tablet's **Notes** tab like any other note.
 
-Once public, a Scene is listed on the tablet's **Notes** tab like any other note.
+## Group checks
+
+Out of combat the DM tablet runs group checks ([dm_tablet.md](../tablet_design/dm_tablet.md) → Group checks). What each setting means:
+
+| Setting | Choices |
+|---|---|
+| **Silent / Public** | Silent rolls everyone at once on the server; only the DM sees it. Public asks each player picked to roll on their tablet. |
+| **Players** | **All** (every Player Character in the encounter) or the ones picked. |
+| **NPCs** | **None**, or the NPCs picked. Picking any turns the Skills into opposed pairs. |
+| **Circumstance** | **−** / **+**. It applies to the players' rolls only. |
+| **Skills** | Perception, Sense Motive, Investigation, Appraisal, Lore. **Lore** asks which Lore; a player without it rolls Lore (Untrained). |
+
+**Against NPCs** the Skills are opposed pairs, the players' Skill first: Deception / Sense Motive, Sense Motive / Deception, Disguise / Perception, Perception / Disguise, Intimidate / Sense Motive, Sense Motive / Intimidate, and Any / Any (which asks the DM for both Skills). The NPCs are rolled at once. The side named by the active Skill (Deception, Disguise, Intimidate) makes the check; Any / Any has the players make it. Each player is matched against each NPC: the checking side's DoIS minus the other's, a success at the Default Success Threshold ([check_resolution_design.md](../common/check_resolution/check_resolution_design.md) → Opposed Checks).
+
+**On a player's tablet** a public check is a card under *Checks from the DM* ([cards.md](../tablet_design/cards.md) → Checks from the DM). Until it is rolled the player's box shows only the vitals and the check. For a Lore check the player sees only *Lore check*, the dice and the outcome — never the Lore, the TN or the bonuses.
+
+**Afterwards.** The DM tablet shows the newest group check only, every roll and match, until the next check replaces it. A player's tablet shows each check still to roll, else its newest rolled one. Nothing has a ✕. Each player's roll goes into the Roll Log, so it is in the DM Page's Roll Log and every tablet's History.
 
 ## Data
 

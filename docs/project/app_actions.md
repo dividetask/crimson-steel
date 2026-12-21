@@ -1,6 +1,6 @@
 # App: Actions
 
-What a Character can do from the tablet, what each action costs, and how it is sent. Where the actions sit on the screen is in [app_layout.md](app_layout.md) → *The action panel*; how an action runs once it is asked for is in [action_flow.md](action_flow.md).
+What a Character can do from the tablet, what each action costs, and how it is sent. How the actions look on the screen is in [action_panel.md](../tablet_design/action_panel.md); how an action runs once it is asked for is in [action_flow.md](action_flow.md).
 
 ## Sending an action
 
@@ -16,7 +16,7 @@ The server rejects a request when it isn't the player's turn, the option is unkn
 
 ## The options
 
-The options come from the same server code that builds the DM's turn menu (`api_turn_options` in `lib/routes/api.rb` reuses the Attack, Cast, Item and Special builders), so they match what the DM can pick. Out of combat the same options are offered without Move, and Main Actions are not counted ([app_layout.md](app_layout.md) → *Social Encounter*).
+The options come from the same server code that builds the DM's turn menu (`api_turn_options` in `lib/routes/api.rb` reuses the Attack, Cast, Item and Special builders), so they match what the DM can pick. Out of combat the same options are offered without Move, and Main Actions are not counted ([social_encounter.md](../tablet_design/social_encounter.md)).
 
 | Option | Action type | Dice | Combat Pool cost | Mana |
 |---|---|---|---|---|
@@ -56,6 +56,8 @@ A cone its caster aims ([encounter_design.md](../common/encounter/encounter_desi
 
 A spell aimed at nobody — one that only rolls its Roll Tables, as Hearsay draws its spirits — asks for its dice and no target (`target: none`). What the tables drew goes to the DM alone ([encounter_design.md](../common/encounter/encounter_design.md) → *Roll Tables of a Spell*): the tablet's outcome line names how many came and nothing else — *Thora Stoneveil cast Faint Hearsay: 3 spirits.*
 
+A Spell aimed at a creature or a point (Silence) is listed twice: as itself, at a creature, and as *Silence (at a point)* (`target` `point`), which the DM places on the map: no save, and nothing rolled.
+
 ## Active Spells
 
 Everything an active Spell offers — a conjured weapon's strike, **Retarget**, its channel, **Maintain**, **Stop casting** and its *End* / *(conc)* — sits behind one tile under the Spell's name and icon, with *Active* under it. The tile opens onto those actions as cards (`tile_spell` on each option).
@@ -70,7 +72,7 @@ A **Rituals** tile beside the Spell tiles opens the Ritual books' Spells (and a 
 
 ## Consumables
 
-Tiles as on the sheet (icon, name, *×N*). A Potion's or Oil's magic toxicity is shown as what will land on its target: the item's own plus its Spell's. A Potion's or Scroll's pop-up also shows its Spell's description as that Tier reads it, with what its channel does (Heal: the bleeding). The pop-up and the confirmation name the item in its Tier's colour with *Tier 1* under it; a mundane item (no Spell, Tier 0) stays plain.
+How they look: [action_panel.md](../tablet_design/action_panel.md) → Consumables. A Potion's or Oil's magic toxicity is shown as what will land on its target: the item's own plus its Spell's. A Potion's or Scroll's pop-up also shows its Spell's description as that Tier reads it, with what its channel does (Heal: the bleeding).
 
 **In combat** a Potion or a Scroll is a tile under **Items** that opens onto its **Use** card, and a thrown item is **Attack: Alchemist's fire** among the ranged attacks under **Mundane**.
 
@@ -95,3 +97,19 @@ Tiles as on the sheet (icon, name, *×N*). A Potion's or Oil's magic toxicity is
 - **At a creature** it runs as an Attack, which the target may Dodge; the commit uses one item up.
 - **At an object** the roll window opens waiting for the DM's Approve (fudge and Circumstance, as for any public roll), then the player rolls. The dice and one item are spent, and the Recent Action reads the damage as against a flat-footed creature — *Alchemist's fire at an object: 7 fire damage* (base damage + Martial Competency + Successes), or *miss*. Nothing is applied.
 - The DM tablet acting for a creature rolls it at once.
+
+## Items
+
+What the Sheet's item card offers ([sheet.md](../tablet_design/sheet.md) → Item card), through the web sheet's routes ([equipment_inventory_stub.md](../common/ui/equipment_inventory_stub.md)):
+
+| Group | Actions |
+|---|---|
+| Equipped | **Unequip** (`/inventory/unequip`) |
+| Carried | **Equip** for equippable items (`/inventory/equip`); **Discard** to the Sell Pile (`/inventory/discard`), always confirmed, asking how many when the stack has more than one. A Tattoo has no Discard. |
+| Sell Pile | **Claim**, asking how many (`/inventory/claim`); **Equip** to claim one and equip it (`/inventory/claim_equip`) |
+
+The server refuses to discard a Tattoo, and the web sheet's Discard asks for confirmation too. The Sell Pile's **Delete** stays DM-only, as on the web. What an item does by the rules comes from the server (`mechanics`, `lib/item_mechanics.rb`); a magic item is one `ItemMechanics.magic?` says is.
+
+### Equip rules
+
+[troubleshooting_issues.md](troubleshooting_issues.md) → T-07; the web sheet the same. A two-handed weapon is equipped alone; at most two other weapons, one-handed or ranged; one body Armor, one Shield, two rings, and one Item in every other worn Slot (one Tattoo per Tattoo Slot); the `bag` Slot holds any number. Natural weapons are not counted. An **Equip** that breaks a rule asks first: *Unequip and equip* when everything in the way must go, or one **Unequip \<item\>** button per item when any one is enough (a third weapon, a third ring). The server checks again (`EquipRules`, `lib/equipment/equip_rules.rb`): each inventory row carries `equip_block` (`message`, `unequip` indexes, `choose`), the routes take the agreed `unequip` indexes, and a refused Equip answers 409 when the request asked for `reply=json` (the tablet), or goes back to the sheet unchanged.

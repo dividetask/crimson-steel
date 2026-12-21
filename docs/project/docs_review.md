@@ -4,7 +4,7 @@ What a read of every document found when the docs were brought from `claude/temp
 
 What the same pass fixed is not listed: typos, dead paths, old names (a die's *Critical* is an *Ace*; *phone* is *tablet*), literals that have a config key, and the "(author, date)" stamps, which the thread logs make unnecessary.
 
-The tablet layout's own gaps are in [app_layout.md](app_layout.md) → *Not built yet*.
+The tablet's own gaps are in each [docs/tablet_design/](../tablet_design/README.md) file's *App changes needed*.
 
 ## Work that is on no branch `main` will get
 

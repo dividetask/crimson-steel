@@ -2,6 +2,8 @@
 
 How the Android app ([android_app.md](android_app.md)) finds the server and stays on its network. This document says *phone* throughout, because mobile data and VPNs are what make connecting hard; a tablet on Wi-Fi alone takes the simple path.
 
+What each screen says and offers: [before_play.md](../tablet_design/before_play.md).
+
 The app never asks for an IP address, and never probes other devices on the network one by one. It tries, in order:
 
 1. **The last server** it used (remembered on the phone).
