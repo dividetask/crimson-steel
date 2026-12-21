@@ -222,3 +222,29 @@ rolls, who goes first. Terms recoloured; Contents updated.
 opposed skill checks losing starting successes (the engine keeps them);
 whether "Who goes first" stays; what replaces "degree of failure" where damage
 grows with it.
+
+## 13. Chapter 3 answers; Chapters 4–11 drafted (2026-12-21)
+
+**Asked:** (1) bonuses cross both ways: the primary roll affects every other
+roll and every other roll affects it. (2) Opposed checks have two primary
+rolls, both with starting successes and flops; one succeeds on a net of two
+successes, otherwise a tie with no result; critical successes and fumbles still
+happen and are largely the DM's call. (3) There is no "who goes first"; dice
+are often all rolled at once. (4) No degree of success or failure, only net
+successes. (5) A fumble comes from the check's net successes, not the count of
+1s, so a creature can roll well and still fumble. Then: generate every
+remaining chapter for one review.
+
+**Done:** Chapter 3 rewritten to match (sections: the result, bonuses cross
+over, ascendancy, skill checks, opposed checks, saving throws, attack rolls);
+the save-fumble exception and "Who goes first" removed. Chapters 4–11
+(characters, skills, feats, equipment, combat, conditions, magic and
+abilities, time and the calendar) drafted from the design docs and added to
+*Compendium Rewrite*, terms coloured, Contents updated. DM-only material was
+noted for the *Dungeon Master's Guide*.
+
+**Open:** each chapter's questions, sent in chat for the author's review:
+among them the dodge exception to crossing bonuses, maneuvers as opposed
+checks, the save-fumble code (`save_fumbled?`) disagreeing with Chapter 3,
+scroll toxicity, weapon "speed" vs movement speed, the toxicity spiral, and
+feat texts still using retired terms.
