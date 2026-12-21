@@ -278,3 +278,32 @@ opposing roll and applies ascendancy to an affliction save (an individual
 check); Chapter 8 still writes maneuvers as opposed checks; Chapter 4's data
 questions (Fighter perception, arcana, the tier example, hand-written table
 numbers, tables to level 20, the Druid's one archetype, deities shown).
+
+## 15. Answers on Chapters 3–4 (2026-12-21)
+
+**Asked:** documents only for now; another thread implements the changes
+afterwards. Ascendancy applies to every check where there is an inherent
+penalty. Combat maneuvers have the attacker as the primary roller, unlike
+opposed checks, which have two. The tier example should label its bonuses:
+at tier 2 every attribute's inherent bonus is at least +2 (one more than at
+tier 1), and +4 or +5 on chosen attributes; don't say every attribute rises
+by 1. The server generates the class tables; they stop at level 5. The Druid
+has more archetypes from a recent push. List only the two selectable gods.
+
+**Done:** Chapter 3: ascendancy now applies wherever another creature's
+inherent bonus counts against you, including a save against its poison or
+affliction when nothing rolls; a creature that only resists is not a primary
+roller; against a combat maneuver the save is an opposing roll. Chapter 8's
+combat maneuvers rewritten the same way (the target's athletics is a
+reaction from its combat pool). Chapter 4: the tier example relabelled; the
+eight class tables replaced by `{{class table: <class> | levels: 1-5}}`;
+Domain Druid and Weredruid (from `docs/project/pending_approval.md`) added
+beside Ranger.
+
+**For the implementing thread:** the `{{class table: …}}` directive (Level,
+martial ranks, good and poor save ranks, features, spell points); an
+assisting roll's bonuses must not cross to the lead opposing roll; the
+Fighter's (and Barbarian's) perception should not be aligned.
+
+**Open:** whether the rest of the pending Druid (saves, mana, Wild Kinship,
+Ranger as its own class) replaces the live one in Chapter 4.
