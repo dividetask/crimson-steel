@@ -35,6 +35,19 @@ RSpec.describe 'Archetypes' do
     expect(out[:question]).to include(title: 'Bard Archetype', kind: 'one')
   end
 
+  it 'never aligns a casting Skill the Archetype adds rather than inherits' do
+    Creatures::Advancement.classes.each do |key, entry|
+      parent = entry['parent_class'] or next
+      inherited = Creatures::Advancement.casting_skill(parent)
+      added = ([Creatures::Advancement.casting_skill(key)] +
+               Creatures::Advancement.spell_lists(key).map { |_, sel, _| sel && sel['casting_skill'] }).compact.uniq - [inherited]
+      added.each do |skill|
+        probe = skill.end_with?('_') ? "#{skill}x" : skill
+        expect(Proficiencies::Ranks.skill_rate(key, probe, trained: true).to_s).not_to eq('aligned'), "#{key}: #{skill}"
+      end
+    end
+  end
+
   it 'changes only proficiencies and aligned Skills for a Paladin and a Scoundrel' do
     adv = ->(k) { Creatures::Advancement.look_up_class(k) }
     expect(adv['paladin']).to include('martial_advancement' => 'aligned')

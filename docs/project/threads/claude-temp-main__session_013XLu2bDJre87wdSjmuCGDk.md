@@ -60,3 +60,16 @@ Barbarians.
 - Lists changed as asked; Berserker and Weretouched Barbarian lists dropped
   (Endurance is now the Barbarian's). Evocation was already Unaligned for
   Barbarians (Aligned for Bloodragers); no change.
+
+## 3. Archetype casting Skills never Aligned (2026-12-21)
+
+**Asked:** Evocation Unaligned for Bloodragers. Rule: an Archetype's casting
+Skill is Aligned only when it comes from the parent Class.
+
+**Done:**
+- Bloodrager: Evocation moved from Aligned to Unaligned.
+- Mystic Theurge: Arcana (its arcane list's casting Skill) moved from Aligned
+  to Unaligned; Lore stays Aligned. The only other break of the rule.
+- Rule written in `creatures_design.md` → Casting Skill and the advancement
+  config's header; `spec/archetype_spec.rb` checks every Archetype.
+- v0.131 built (from f4fb0eb).

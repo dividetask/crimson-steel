@@ -35,6 +35,8 @@ Tier Breakpoints:
 # Archetypes (a Class with `parent_class:`) inherit absent fields
 # from their parent. Their proficiency lists move the named Skills to
 # that rate; the parent's form (inclusion or inverse) is kept.
+# A casting Skill the Archetype adds (not its parent's) is Unaligned,
+# never Aligned (creatures_design.md → Casting Skill).
 # A Creature cannot hold levels in both a parent Class and one of
 # its Archetypes simultaneously — see Archetype Exclusivity in the
 # design.
@@ -144,7 +146,7 @@ Classes:
     casting_skill: evocation
     ability_progression:
       "3": [bloodrager_spellcasting]
-    aligned_proficiencies:
+    unaligned_proficiencies:
       - evocation
     spell_selection:
       mode: tiered_count
@@ -238,8 +240,9 @@ Classes:
     ability_progression:
       "3": [mystic_theurgy]
     aligned_proficiencies:
-      - arcana
       - lore_
+    unaligned_proficiencies:
+      - arcana
     # Arcane spells beside the Cleric's own, bought as a Prepared Caster buys them with
     # half the Wizard's Arcane Study Points (every Cleric level counts), kept
     # in `choices.arcane_spellcasting` and cast with Arcana.

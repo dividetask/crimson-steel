@@ -61,7 +61,7 @@ RSpec.describe 'Compendium Classes', type: :request do
       b = Creatures::Advancement.look_up_class('bloodrager')
       expect(b['martial_advancement']).to eq('unaligned')
       expect(b['mana_per_level']).to eq(2)
-      expect(b['aligned_proficiencies']).to include('evocation')
+      expect(Proficiencies::Ranks.skill_rate('bloodrager', 'evocation', trained: true).to_s).to eq('unaligned')
       expect(b['ability_progression']['3']).to include('bloodrager_spellcasting')
     end
 
