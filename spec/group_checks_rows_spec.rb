@@ -97,13 +97,15 @@ RSpec.describe 'Group checks with two rows', type: :request do
     expect(mine['title']).to eq("Stealth check against #{Creatures.lookup(2001).name}")
   end
 
-  it 'lets a player who dismissed the check unrolled stop holding the NPCs back' do
+  it 'lets a player dismiss a check only once they have rolled it' do
     gc = check!(public: true, first_mode: 'pick', first: [cid(3)], second: [cid(2001)], pair: stealth_perception)
     post "/api/group_checks/#{gc['id']}/dismiss", {}, phone
+    expect(last_response.status).to eq(422)
+    expect(mine['id']).to eq(gc['id'])
+    post "/api/group_checks/#{gc['id']}/roll", {}, phone
+    post "/api/group_checks/#{gc['id']}/dismiss", {}, phone
     expect(last_response.status).to eq(200)
-    rolls = GROUP_CHECKS.last['rolls']
-    expect(rolls.find { |r| r['pc'] }['dice']).to be_nil
-    expect(rolls.find { |r| !r['pc'] }['dice']).to be_an(Array)
+    expect(mine).to be_nil
   end
 
   it 'rolls NPCs at once when no Player Character is in it' do

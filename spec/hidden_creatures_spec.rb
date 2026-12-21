@@ -175,6 +175,7 @@ RSpec.describe 'Hidden creatures', type: :request do
     json_env = tab.merge('CONTENT_TYPE' => 'application/json')
     post '/api/dm/group_check', { public: true, players: [], npcs: [npc[:id]], pair: 3 }.to_json, json_env
     check = initiative(phone)['group_checks'].first
+    post "/api/group_checks/#{check['id']}/roll", {}, phone
     post "/api/group_checks/#{check['id']}/dismiss", {}, phone
     expect(last_response.status).to eq(200)
     expect(initiative(phone)['group_checks']).to eq([])

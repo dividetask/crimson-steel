@@ -307,7 +307,7 @@ Rolled:
 | ④ | Outcome | *Success*, *Failure* | 18 sp bold; green for Success, else red | `outcome` |
 | ⑤ | Against each NPC | *Succeeded against \<npc\>* / *Failed against \<npc\>* | Body | `against` |
 | ⑥ | Replay | *Replay*, once rolled | Pill | Throws the same dice again |
-| ⑦ | Dismiss | *Dismiss* | Pill, beside Replay | `POST /api/group_checks/:id/dismiss`: off this tablet only |
+| ⑦ | Dismiss | *Dismiss*, once rolled | Pill, beside Replay | `POST /api/group_checks/:id/dismiss`: off this tablet only |
 
 Each check still to roll is shown, else the newest one rolled. Until it is
 rolled the player's box shows only the vitals and the check. A Phase change

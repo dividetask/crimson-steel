@@ -612,10 +612,12 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 Ui.matchWidth(Ui.dp(ctx, 6))) }
             for (a in g.against) body.addView(Ui.text(ctx, a, 15f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 2)))
         }
-        val foot = Ui.horizontal(ctx)
-        if (dice != null) foot.addView(pill("Replay") { dv.roll(dice, g.tn) })
-        foot.addView(pill("Dismiss") { send { Session.dismissGroupCheck(g.id, it) } }, Ui.wrap().apply { if (dice != null) leftMargin = Ui.dp(ctx, 8) })
-        body.addView(foot, Ui.wrap().apply { topMargin = Ui.dp(ctx, 8) })
+        if (dice != null) {
+            val foot = Ui.horizontal(ctx)
+            foot.addView(pill("Replay") { dv.roll(dice, g.tn) })
+            foot.addView(pill("Dismiss") { send { Session.dismissGroupCheck(g.id, it) } }, Ui.wrap().apply { leftMargin = Ui.dp(ctx, 8) })
+            body.addView(foot, Ui.wrap().apply { topMargin = Ui.dp(ctx, 8) })
+        }
         card.addView(body)
         return card
     }

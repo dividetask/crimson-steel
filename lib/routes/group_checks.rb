@@ -135,10 +135,8 @@ helpers do
   end
 
   # The other creatures roll once every Player Character has (author, 2026-12-21).
-  # A player who dismissed the check unrolled no longer holds the NPCs back.
   def group_check_unrolled_pcs(gc)
-    gone = Array(gc['dismissed'])
-    gc['rolls'].select { |r| r['pc'] && !r['dice'] && !gone.include?(r['creature_id']) }
+    gc['rolls'].select { |r| r['pc'] && !r['dice'] }
   end
 
   def group_check_settle!(gc)
@@ -274,12 +272,13 @@ post '/api/dm/group_check' do
   api_json(ok: true, check: group_check_dm_view(gc))
 end
 
-# A player takes the check off their own tablet; a part not rolled is left unrolled.
+# A player takes a check they have rolled off their own tablet (author, 2026-12-21).
 post '/api/group_checks/:id/dismiss' do
   acc = api_character!
   gc = GROUP_CHECKS.find { |x| x['id'] == params[:id] } or api_error(404, 'that check is gone')
+  mine = gc['rolls'].find { |r| r['pc'] && r['creature_id'] == acc.id.to_s }
+  api_error(422, 'roll it first') if mine && !mine['dice']
   (gc['dismissed'] ||= []) << acc.id.to_s
-  group_check_settle!(gc) if gc['public']
   api_json(ok: true)
 end
 

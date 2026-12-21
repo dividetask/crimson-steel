@@ -77,3 +77,18 @@ Perception / Stealth; NPC rolls always come after the players' rolls.
 - DM tablet panel: the two rows, plus the *Roll for \<n\> players* button.
 - Docs: scenes.md and dm_tablet.md → Group checks.
 - Spec: `spec/group_checks_rows_spec.rb`.
+
+## 4. 2026-12-21 — Dismiss only once rolled
+
+**Asked:** A player shouldn't be able to dismiss a roll they haven't made yet.
+Dismiss was meant only for completed rolls.
+
+**Done:**
+- `POST /api/group_checks/:id/dismiss` now refuses (422 *roll it first*) while
+  the player's part is unrolled.
+- The player's card shows **Dismiss** only once rolled, beside **Replay**.
+- Dropped the earlier rule that let a dismissed, unrolled player stop
+  holding the NPCs back.
+- Overwrote the uncommitted edits in the checkout that rolled an unrolled
+  part on Dismiss.
+- Docs: scenes.md and cards.md.
