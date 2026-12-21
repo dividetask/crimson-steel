@@ -249,7 +249,8 @@ module SpotCheckWizard
         held = Array(entry[:choices][choice])
         next unless rebuy || held.empty?
 
-        offer = SP.study_offer(sel, [], level: entry[:level], tier: acc.tier, int: acc.attribute_value(:int))
+        offer = SP.study_offer(sel, [], level: entry[:level], tier: acc.tier, int: acc.attribute_value(:int),
+                               char_level: acc.total_level)
         next unless offer[:free].positive?
 
         stage(rebuy ? 'Confirm Spells' : 'Buy Spells')
@@ -269,13 +270,13 @@ module SpotCheckWizard
       level = entry[:level]
       tier = acc.tier
       int = acc.attribute_value(:int)
-      offer = SP.study_offer(sel, [], level: level, tier: tier, int: int)
+      offer = SP.study_offer(sel, [], level: level, tier: tier, int: int, char_level: acc.total_level)
       options = offer[:learn].map { |e| { value: e[:name], label: e[:name], tier: e[:tier], cost: e[:cost], series: e[:series] } }
       arcane = SP.lower_versions_needed?(sel)
       points = arcane ? 'Arcane Study Point' : 'Spell Point'
       names = step do
         picked = ask("#{offer[:free]} #{points}#{'s' unless offer[:free] == 1}", 'buy', 0, options,
-                     points: offer[:free], **spell_extra_for(key), lower_first: arcane,
+                     points: offer[:free], **spell_extra_for(key), **later(offer), lower_first: arcane,
                      **suggest(with_lower_versions(held_values(entry, options), options, arcane))) do |answer|
           values = answer.split(SEPARATOR)
           found = values.map { |v| options.find { |o| o[:value] == v } }
@@ -327,7 +328,8 @@ module SpotCheckWizard
       total = caps.values.sum
       title = caps.map { |t, n| "#{n} Tier #{t}" }.join(', ') + ' spells'
       names = step do
-        many(title, total, options, **spell_extra_for(key), **suggest(held_values(entry, options))).map { |o| o[:value] }
+        many(title, total, options, **spell_extra_for(key), **tiered_later(sel, entry[:level]),
+             **suggest(held_values(entry, options))).map { |o| o[:value] }
       end
       caps.each do |t, n|
         got = names.count { |v| options.find { |o| o[:value] == v }[:tier] == t }

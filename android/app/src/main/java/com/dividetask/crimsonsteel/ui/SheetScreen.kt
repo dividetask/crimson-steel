@@ -924,6 +924,16 @@ class InnerScroll(ctx: android.content.Context, private val onScrolled: (Int) ->
         onScrolled(t)
     }
 
+    /** Where to scroll once laid out: a post can run before the content is measured, and then lands at the top. */
+    private var keepY = -1
+
+    fun restore(y: Int): InnerScroll = apply { keepY = y }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        super.onLayout(changed, l, t, r, b)
+        if (keepY >= 0) { val y = keepY; keepY = -1; scrollTo(0, y) }
+    }
+
     private val arrowPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
         color = Ui.GOLD
         textAlign = android.graphics.Paint.Align.CENTER

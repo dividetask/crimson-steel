@@ -1071,7 +1071,9 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
                 val nm = names[i]
                 val on = nm in st.spells
                 val cost = v.optInt("cost")
-                SpellPicker.Spell(nm, v.optInt("tier"), "$cost point" + if (cost == 1) "" else "s", on, enabled = true) {
+                val unlock = if (v.optBoolean("locked")) v.optInt("unlock_level").takeIf { it > 0 } ?: 0 else null
+                SpellPicker.Spell(nm, v.optInt("tier"), "$cost point" + if (cost == 1) "" else "s", on, enabled = unlock == null,
+                    unlock = unlock?.takeIf { it > 0 }) {
                     if (on) {
                         st.spells.remove(nm)
                         if (arcane) st.spells.removeAll(names.drop(i + 1))
@@ -1083,7 +1085,8 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
                 }
             }
             SpellPicker.Group(series.optString("series"), series.optString("series"), versions.minOfOrNull { it.optInt("tier") },
-                picked = list.any { it.on }, spells = list)
+                picked = list.any { it.on }, spells = list,
+                unlock = versions.takeIf { vs -> vs.all { it.optBoolean("locked") } }?.minOfOrNull { it.optInt("unlock_level") })
         }.sortedBy { it.tier ?: 0 }
     }
 

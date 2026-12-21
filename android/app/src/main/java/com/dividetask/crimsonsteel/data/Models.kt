@@ -425,7 +425,9 @@ data class LevelUpOption(val value: String, val label: String, val group: String
                          val set: Boolean = false,
                          /** A spell's Tier; what buying it costs, its series and the version it replaces. */
                          val tier: Int? = null, val cost: Int? = null, val series: String? = null,
-                         val replaces: String? = null)
+                         val replaces: String? = null,
+                         /** A spell learned later: the class level it opens at. */
+                         val unlockLevel: Int? = null)
 
 /** An attribute on an "Attribute +N" question: before the level, the Tier's rise and the picks so far. */
 data class LevelUpAttribute(val key: String, val label: String, val was: Int, val tier: Int, val chosen: Int)
@@ -452,7 +454,9 @@ data class LevelUpQuestion(val title: String, val kind: String, val count: Int, 
                            /** A "deity" question: the deities, domains and max_domains, as New Character has them. */
                            val deitySel: JSONObject? = null,
                            /** A Spot Check: answering with the pick shown first ends it (its button reads Confirm). */
-                           val last: Boolean = false)
+                           val last: Boolean = false,
+                           /** Spells the Class learns at later levels: shown greyed, never picked. */
+                           val later: List<LevelUpOption> = emptyList())
 
 /**
  * Where the answers so far lead (POST /api/level_up): the next [question], or
@@ -469,15 +473,20 @@ data class LevelUpStep(val answers: List<String>, val summary: List<String>, val
             summary = j.optJSONArray("summary").stringList(),
             question = j.optJSONObject("question")?.let { q ->
                 LevelUpQuestion(q.optString("title"), q.optString("kind"), q.optInt("count", 1),
-                    q.optJSONArray("options").mapObjects {
-                        LevelUpOption(it.optString("value"), it.optString("label"), it.optStringOrNull("group"),
-                            held = if (it.has("held")) it.optInt("held") else null,
-                            selected = it.optBoolean("selected", false), detail = it.optStringOrNull("detail"),
-                            rate = it.optStringOrNull("rate"), set = it.optBoolean("set", false),
-                            tier = if (it.has("tier")) it.optInt("tier") else null,
-                            cost = if (it.has("cost")) it.optInt("cost") else null,
-                            series = it.optStringOrNull("series"), replaces = it.optStringOrNull("replaces"))
+                    q.optJSONArray("options").mapObjects { option(it) },
+                    q.optJSONArray("attributes").mapObjects {
+                        LevelUpAttribute(it.optString("key"), it.optString("label"), it.optInt("was"), it.optInt("tier"), it.optInt("chosen"))
                     },
+                    q.optStringOrNull("suggested"), q.optStringOrNull("stage"),
+                    skills = q.optBoolean("skills", false), spells = q.optBoolean("spells", false),
+                    points = q.optInt("points", 0), lowerFirst = q.optBoolean("lower_first", false),
+                    classKey = q.optStringOrNull("class_key"), classLevel = q.optInt("class_level", 1),
+                    archetype = q.optStringOrNull("archetype"),
+                    bonus = q.optInt("bonus", 0), again = q.optInt("again", 0),
+                    dropped = q.optJSONArray("dropped").stringList(),
+                    deitySel = q.optJSONObject("deity_sel"), last = q.optBoolean("last", false),
+                    later = q.optJSONArray("later").mapObjects { option(it) })
+            },
                     q.optJSONArray("attributes").mapObjects {
                         LevelUpAttribute(it.optString("key"), it.optString("label"), it.optInt("was"), it.optInt("tier"), it.optInt("chosen"))
                     },
@@ -495,6 +504,15 @@ data class LevelUpStep(val answers: List<String>, val summary: List<String>, val
             sheet = j.optJSONObject("sheet"),
             changes = if (j.has("changes") && !j.isNull("changes")) j.optJSONArray("changes").stringList() else null,
         )
+
+        private fun option(it: JSONObject) = LevelUpOption(it.optString("value"), it.optString("label"), it.optStringOrNull("group"),
+            held = if (it.has("held")) it.optInt("held") else null,
+            selected = it.optBoolean("selected", false), detail = it.optStringOrNull("detail"),
+            rate = it.optStringOrNull("rate"), set = it.optBoolean("set", false),
+            tier = if (it.has("tier")) it.optInt("tier") else null,
+            cost = if (it.has("cost")) it.optInt("cost") else null,
+            series = it.optStringOrNull("series"), replaces = it.optStringOrNull("replaces"),
+            unlockLevel = if (it.has("unlock_level")) it.optInt("unlock_level") else null)
     }
 }
 

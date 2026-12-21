@@ -73,7 +73,8 @@ RSpec.describe CharacterCreation, type: :model do
       expect(sel[:mode]).to eq('prepared')
       expect(sel[:budget_by_int][20]).to eq(16) # 20 / 2 + 1 * 1 + 5 at level 1
       fire = sel[:series].find { |s| s[:series] == 'Fire' }
-      expect(fire[:versions].map { |v| [v[:name], v[:cost]] }).to eq([['Fire Dart', 1], ['Fire Bolt', 2]])
+      expect(fire[:versions].reject { |v| v[:locked] }.map { |v| [v[:name], v[:cost]] }).to eq([['Fire Dart', 1], ['Fire Bolt', 2]])
+      expect(fire[:versions].select { |v| v[:locked] }).to all(include(unlock_level: be > 1))
       expect(sel[:series].map { |s| s[:series] }).not_to include('Sacred Flame')
     end
 
@@ -82,13 +83,14 @@ RSpec.describe CharacterCreation, type: :model do
       expect(sel[:mode]).to eq('spontaneous')
       expect(sel[:budget_by_int].values.uniq).to eq([6]) # 1 * 1 + 5, whatever the Intelligence
       fire = sel[:series].find { |s| s[:series] == 'Fire' }
-      expect(fire[:versions].map { |v| [v[:name], v[:cost]] }).to eq([['Fire Dart', 1], ['Fire Bolt', 2]])
-      # Hold Person is Tier 2: learnable by a Sorcerer, but not at level 1.
+      expect(fire[:versions].reject { |v| v[:locked] }.map { |v| [v[:name], v[:cost]] }).to eq([['Fire Dart', 1], ['Fire Bolt', 2]])
+      # Hold Person is Tier 2: learnable by a Sorcerer, but not at level 1, so it shows locked.
       names = sel[:series].map { |s| s[:series] }
       expect(names).to include('Charm')
       # Arcane spells only: nothing cast with Invocation, Druidic or Perform alone.
       expect(names).not_to include('Heal', 'Entangle', 'Mockery')
-      expect(names).not_to include('Hold Person')
+      hold = sel[:series].find { |s| s[:series] == 'Hold Person' }
+      expect(hold[:versions]).to all(include(locked: true))
     end
 
     it 'gives Bards level^2 / 2 + 4 Spell Points on Perform spells' do
@@ -105,7 +107,7 @@ RSpec.describe CharacterCreation, type: :model do
       end
       expect(every_perform).to be(true)
       mockery = sel[:series].find { |s| s[:series] == 'Mockery' }
-      expect(mockery[:versions].map { |v| v[:name] }).to eq(['Petty Mockery', 'Biting Words'])
+      expect(mockery[:versions].reject { |v| v[:locked] }.map { |v| v[:name] }).to eq(['Petty Mockery', 'Biting Words'])
     end
 
     it 'does not offer archetypes or NPC classes at creation (archetypes are chosen at level 3)' do

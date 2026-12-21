@@ -125,7 +125,9 @@ class SpellPicker(
 
     /** One spell of a group picked version by version (a Spontaneous or a Prepared Caster's). */
     class Spell(val name: String, val tier: Int?, val detail: String, val on: Boolean,
-                val enabled: Boolean, val onTap: () -> Unit)
+                val enabled: Boolean, val onTap: () -> Unit,
+                /** Learned later: the class level it opens at. */
+                val unlock: Int? = null)
 
     /**
      * A spell group (a series). [spells] are its versions the class picks one by
@@ -135,7 +137,9 @@ class SpellPicker(
      */
     class Group(val key: String, val label: String, val tier: Int?, val picked: Boolean,
                 val spells: List<Spell>? = null, val on: Boolean = false, val enabled: Boolean = true,
-                val onTap: () -> Unit = {})
+                val onTap: () -> Unit = {},
+                /** Nothing of it can be learned yet: the class level it opens at (its tile shows faded). */
+                val unlock: Int? = null)
 
     private var groupFocus: String? = null
     private var groupY = 0
@@ -157,7 +161,7 @@ class SpellPicker(
             groupTile(g, g.key == groupFocus) { groupFocus = g.key; redraw() }
         }
         val box = InnerScroll(ctx) { groupY = it }.apply { addView(grid(tiles, COLUMNS)) }
-        box.post { box.scrollTo(0, groupY) }
+        box.restore(groupY)
         col.addView(Ui.card(ctx).apply {
             setPadding(0, 0, 0, 0)
             addView(box, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -166,7 +170,7 @@ class SpellPicker(
         focus?.let { spellCards(it, atLevel).forEachIndexed { i, c -> list.addView(c, Ui.matchWidth(if (i == 0) 0 else Ui.dp(ctx, 8))) } }
         // As tall as the spells need, so the groups above take the rest.
         val below = InnerScroll(ctx) { spellsY = it }.apply { addView(list) }.capTo(SPELLS_MAX)
-        below.post { below.scrollTo(0, spellsY) }
+        below.restore(spellsY)
         col.addView(below, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             .apply { topMargin = Ui.dp(ctx, 8) })
         return col
@@ -179,6 +183,7 @@ class SpellPicker(
             setPadding(Ui.dp(ctx, 4), Ui.dp(ctx, 6), Ui.dp(ctx, 4), Ui.dp(ctx, 6))
             background = Ui.rounded(if (focused) Ui.SURFACE_HI else 0, Ui.dpf(ctx, 8f),
                 if (g.picked) Ui.GOLD else if (focused) Ui.TEXT_FAINT else null, Ui.dp(ctx, if (g.picked) 2 else 1))
+            if (g.unlock != null && !g.picked) alpha = 0.5f
         }
         val icon = icons()?.let { i -> i.optString(g.label).ifEmpty { g.spells?.firstOrNull()?.let { i.optString(it.name) }.orEmpty() } }
         icon?.takeIf { it.isNotEmpty() }?.let { tile.addView(remoteImage(ctx, it), LinearLayout.LayoutParams(Ui.dp(ctx, 56), Ui.dp(ctx, 56))) }
@@ -199,10 +204,10 @@ class SpellPicker(
         if (g.spells == null) {
             known ?: return listOf(Ui.text(ctx, "Loading…", 14f, Ui.TEXT_FAINT))
             return listOfNotNull(schoolCard(known)) +
-                known.map { v -> spellCard(v.name, v.tierMin, "", v, g.on, g.enabled, atLevel, g.onTap) }
+                known.map { v -> spellCard(v.name, v.tierMin, "", v, g.on, g.enabled && g.unlock == null, atLevel, g.onTap, g.unlock) }
         }
         return listOfNotNull(known?.let { schoolCard(it) }) + g.spells.sortedBy { it.tier ?: 0 }.map { s ->
-            spellCard(s.name, s.tier, s.detail, known?.find { it.name == s.name }, s.on, s.enabled, atLevel, s.onTap)
+            spellCard(s.name, s.tier, s.detail, known?.find { it.name == s.name }, s.on, s.enabled, atLevel, s.onTap, s.unlock)
         }
     }
 
@@ -221,7 +226,7 @@ class SpellPicker(
     }
 
     private fun spellCard(name: String, tier: Int?, detail: String, i: SpellInfo?, on: Boolean, enabled: Boolean,
-                          atLevel: Int, onTap: () -> Unit): View {
+                          atLevel: Int, onTap: () -> Unit, unlock: Int? = null): View {
         val card = Ui.vertical(ctx).apply {
             setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 10), Ui.dp(ctx, 12), Ui.dp(ctx, 10))
             background = if (on) Ui.rounded(Ui.SURFACE_HI, Ui.dpf(ctx, 8f), Ui.GOLD, Ui.dp(ctx, 2))
@@ -230,7 +235,7 @@ class SpellPicker(
         }
         val line = SpannableStringBuilder(name)
         line.setSpan(ForegroundColorSpan(tier?.let { Ui.tierColor(it) } ?: Ui.TEXT), 0, line.length, 0)
-        unlockNote(tier, atLevel)?.let { note ->
+        (unlock?.let { "(Unlocked ${className() ?: "Class"} Level $it)" } ?: unlockNote(tier, atLevel))?.let { note ->
             val start = line.length
             line.append("  $note")
             line.setSpan(ForegroundColorSpan(Ui.TEXT_FAINT), start, line.length, 0)

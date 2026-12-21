@@ -494,16 +494,19 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
             !one -> head += spellPicker.counter("${q.count - ticked.size} of ${q.count} remaining", q.count - ticked.size)
         }
         val groups = if (q.kind == "buy") {
-            q.options.groupBy { it.series ?: it.label }.map { (series, opts) ->
+            (q.options + q.later).groupBy { it.series ?: it.label }.map { (series, opts) ->
                 val list = opts.map { o ->
-                    val on = o.value in ticked
+                    val on = o.value in ticked && o.unlockLevel == null
                     val detail = listOfNotNull(
                         o.cost?.let { "$it point" + if (it == 1) "" else "s" },
                         o.replaces?.let { "in place of $it" },
                     ).joinToString(" · ")
-                    SpellPicker.Spell(o.label, o.tier, detail, on, enabled = true) { buy(q, o); redraw() }
+                    SpellPicker.Spell(o.label, o.tier, detail, on, enabled = o.unlockLevel == null, unlock = o.unlockLevel) {
+                        buy(q, o); redraw()
+                    }
                 }
-                SpellPicker.Group(series, series, opts.mapNotNull { it.tier }.minOrNull(), list.any { it.on }, spells = list)
+                SpellPicker.Group(series, series, opts.mapNotNull { it.tier }.minOrNull(), list.any { it.on }, spells = list,
+                    unlock = opts.mapNotNull { it.unlockLevel }.minOrNull()?.takeIf { opts.all { o -> o.unlockLevel != null } })
             }.sortedBy { it.tier ?: 0 }
         } else {
             q.options.map { o ->
@@ -516,6 +519,8 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
                     }
                     redraw()
                 }
+            } + q.later.map { o ->
+                SpellPicker.Group(o.value, o.label, o.tier, false, enabled = false, unlock = o.unlockLevel)
             }
         }
         return spellPicker.groups(head, groups, atLevel = q.classLevel)

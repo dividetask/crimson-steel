@@ -376,7 +376,7 @@ module Creatures
         entry = @work[:classes][@key]
         after = Accessor.new(@work)
         SpellPoints.study_offer(sel, entry[:choices]['spellcasting'], level: entry[:level], tier: after.tier,
-                                int: after.attribute_value(:int))
+                                int: after.attribute_value(:int), char_level: after.total_level)
       end
 
       def buy(learn, replace = nil)

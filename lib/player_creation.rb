@@ -420,7 +420,7 @@ end
     spells = list(c, 'spells')
     case sel[:mode]
     when 'spontaneous', 'prepared'
-      costs = sel[:series].flat_map { |s| s[:versions] }.to_h { |v| [v[:name], v[:cost]] }
+      costs = sel[:series].flat_map { |s| s[:versions] }.reject { |v| v[:locked] }.to_h { |v| [v[:name], v[:cost]] }
       bad = spells.reject { |s| costs.key?(s) }
       return ["Not on offer: #{bad.join(', ')}."] if bad.any?
       budget = sel[:budget_by_int][[[effective(c, 'int'), 0].max, Creatures::Config.maximum_attribute_score].min]
@@ -639,7 +639,7 @@ end
   def prefill_spells(cls, had)
     sel = cls && cls[:spell_selection] or return []
     offered = case sel[:mode]
-              when 'spontaneous', 'prepared' then sel[:series].flat_map { |x| x[:versions].map { |v| v[:name] } }
+              when 'spontaneous', 'prepared' then sel[:series].flat_map { |x| x[:versions].reject { |v| v[:locked] }.map { |v| v[:name] } }
               when 'divine' then sel[:class_candidates] + sel[:domains].flat_map { |d| d[:spells] }
               when 'count' then sel[:spells].map { |x| x[:key] }
               else []

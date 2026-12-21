@@ -91,3 +91,22 @@ of Resonance. Light, sound…*.
 **Done:** the server's spell detail `schools` names the Subschool line
 *Resonance (illusion)* and starts its text *Subschool of Resonance.*; the app
 puts a colon after each name.
+
+## 6. Every Tier on the spell screen; no scroll jump (2026-12-21)
+
+**Asked:** show spells of every Tier while picking spells, the ones not yet
+available marked so; knowing what opens later matters. Then: picking a spell
+must not scroll the list back up.
+
+**Done:**
+- `SpellPoints.study_offer` adds `later`: the versions above what the Class
+  may buy now, each with `unlock_level` (the first class level that allows it,
+  counting Tier breakpoints and `tier_limit`). Level up, Spot Check and a
+  second list's buy questions send them as `later`; per-Tier picks
+  (Bloodrager) send the Tiers not yet open. New Character's spell blob lists
+  them with `locked: true`; they are never accepted as picks.
+- The app shows them greyed with *(Unlocked <Class> Level L)*; a group with
+  nothing to learn yet has a faded tile.
+- The spell screen's two boxes restore their scroll after layout
+  (`InnerScroll.restore`), not by a post that could land before the list was
+  measured and reset it to the top. Not seen on a tablet; inferred from code.

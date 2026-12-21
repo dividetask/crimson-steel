@@ -260,6 +260,7 @@ module LevelUpWizard
           options = pool.select { |s| s[:tier] == tier }.map { |s| { value: s[:key], label: s[:label], tier: s[:tier] } }
           was = old_spells(draft.key).filter_map { |n| options.find { |o| norm(o[:value]) == n }&.dig(:value) }
           many("#{count} Tier #{tier} spell#{'s' unless count == 1}", count, options, **spell_extra(draft),
+               **tiered_later(draft.selection, draft.work[:classes][draft.key][:level]),
                **suggest(was.first(count).join(SEPARATOR))).map { |o| o[:value] }
         end
       end
@@ -283,7 +284,7 @@ module LevelUpWizard
       end
       title = "#{offer[:free]} #{points}#{'s' unless offer[:free] == 1}"
       buys = step do
-        picked = ask(title, 'buy', 0, options, points: offer[:free], **spell_extra(draft),
+        picked = ask(title, 'buy', 0, options, points: offer[:free], **spell_extra(draft), **later(offer),
                      lower_first: draft.buying['mode'].to_s != 'spontaneous', **suggest(old_buys(draft.key, options))) do |answer|
           values = answer.split(SEPARATOR)
           found = values.map { |v| options.find { |o| o[:value] == v } }
@@ -321,6 +322,31 @@ module LevelUpWizard
 
     def suggest(value) = value.to_s.empty? ? {} : { suggested: value.to_s }
 
+    # A tiered_count Class's spells of the Tiers it knows none of yet, each
+    # with the class level its first one opens at.
+    def tiered_later(sel, level)
+      rows = sel['by_level'] || {}
+      tiers = Array(sel['tiers']).map(&:to_i)
+      opens = tiers.each_with_index.to_h do |t, i|
+        at = rows.keys.map(&:to_i).sort.find { |l| Array(rows[l.to_s] || rows[l])[i].to_i.positive? }
+        [t, at]
+      end
+      list = Creatures::Advancement.spell_pool(sel['filter']).filter_map do |s|
+        at = opens[s[:tier]]
+        { value: s[:key], label: s[:label], tier: s[:tier], unlock_level: at } if at && at > level.to_i
+      end
+      list.empty? ? {} : { later: list }
+    end
+
+    # The versions the Class learns at a later level, shown greyed on the
+    # spell screen with the level each opens at; never an answer.
+    def later(offer)
+      list = Array(offer[:later]).map do |e|
+        { value: e[:name], label: e[:name], tier: e[:tier], cost: e[:cost], series: e[:series], unlock_level: e[:unlock_level] }.compact
+      end
+      list.empty? ? {} : { later: list }
+    end
+
     # A second spell list the level opens (a new Mystic Theurge's arcane
     # spells): bought whole, as a Prepared Caster's first spells are. { list => names }.
     def list_step(draft)
@@ -328,7 +354,8 @@ module LevelUpWizard
         stage 'Buy Spells'
         entry = draft.work[:classes][draft.key]
         acc = Creatures::Accessor.new(draft.work)
-        offer = Creatures::SpellPoints.study_offer(sel, [], level: entry[:level], tier: acc.tier, int: acc.attribute_value(:int))
+        offer = Creatures::SpellPoints.study_offer(sel, [], level: entry[:level], tier: acc.tier, int: acc.attribute_value(:int),
+                                                   char_level: acc.total_level)
         old = @old && @old[:classes].values.flat_map { |e| Array((e[:choices] || {})[choice]) }
         names = list_buy(list, sel, offer, suggested: Array(old).join(SEPARATOR))
         refuse(draft.fill_list(list, names))
@@ -345,7 +372,7 @@ module LevelUpWizard
       class_key = Creatures::Advancement.class_of(list)
       step do
         picked = ask("#{offer[:free]} #{points}#{'s' unless offer[:free] == 1}", 'buy', 0, options,
-                     points: offer[:free], spells: true, class_key: base(class_key), lower_first: arcane,
+                     points: offer[:free], spells: true, class_key: base(class_key), lower_first: arcane, **later(offer),
                      **suggest(with_lower_versions(options.select { |o| suggested.split(SEPARATOR).map { |n| norm(n) }.include?(norm(o[:value])) }
                                       .map { |o| o[:value] }.join(SEPARATOR), options, arcane))) do |answer|
           values = answer.split(SEPARATOR)

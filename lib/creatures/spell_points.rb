@@ -111,6 +111,35 @@ module Creatures
                                   .map { |v| own_copy(v) }
     end
 
+    # The versions of the series the Class will learn later: above the Tier
+    # it may buy now, and of a kind it learns (no advanced version when it
+    # learns none). Each with the class level it opens at.
+    def later_versions(sel, series, level:, tier:, char_level: level)
+      cap = max_tier(sel, level: level, tier: tier)
+      version_entry(series)[:list].select { |v| v[:tier] > cap && (sel['advanced'] || !v[:advanced]) }.map do |v|
+        own_copy(v).merge(unlock_level: unlock_level(sel, v[:tier], level: level, char_level: char_level))
+      end
+    end
+
+    # The first class level at which a version of `version_tier` can be
+    # bought, taking every further level in this Class. nil past level 60.
+    def unlock_level(sel, version_tier, level:, char_level: level)
+      breakpoints = Array(Creatures::Advancement.breakpoints['player_character'])
+      ((level.to_i + 1)..(level.to_i + 60)).find do |l|
+        at = char_level.to_i + l - level.to_i
+        t = breakpoints.each_with_index.select { |bp, _| bp <= at }.map(&:last).max.to_i
+        max_tier(sel, level: l, tier: t) >= version_tier
+      end
+    end
+
+    # Every later version of every series the Class may buy, priced.
+    def later_offer(sel, level:, tier:, char_level: level)
+      allowed_series(sel).flat_map do |series|
+        later_versions(sel, series, level: level, tier: tier, char_level: char_level)
+          .map { |v| v.merge(series: series, cost: cost(sel, v[:tier])) }
+      end.sort_by { |v| [v[:tier], v[:name]] }
+    end
+
     # Map a picked name (display name or snake_case key) to
     # { series:, name:, tier:, axis:, advanced: }, or nil for an unknown spell.
     def locate(pick, allowed)
@@ -195,7 +224,7 @@ module Creatures
     # what study_options offers, not yet narrowed to what is affordable or to
     # versions whose lower ones are held — buying them lowest Tier first checks
     # that. { free:, learn: [{ name:, tier:, series:, cost:, replaces: }] }.
-    def study_offer(sel, picks, level:, tier:, int: 0)
+    def study_offer(sel, picks, level:, tier:, int: 0, char_level: nil)
       chk  = check(sel, picks, level: level, tier: tier)
       held = chk[:picks]
       have = held.map { |f| norm(f[:name]) }
@@ -209,7 +238,8 @@ module Creatures
         [priced(sel, v)] + lower.map { |f| priced(sel, v, f) }
       end
       { free: budget(sel, level: level, int: int) - chk[:spent],
-        learn: learn.sort_by { |v| [v[:tier], v[:name], v[:replaces].to_s] } }
+        learn: learn.sort_by { |v| [v[:tier], v[:name], v[:replaces].to_s] },
+        later: later_offer(sel, level: level, tier: tier, char_level: char_level || level) }
     end
 
     # A version with what it costs: outright, or in place of `replaces`.

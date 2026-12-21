@@ -240,4 +240,20 @@ RSpec.describe 'Study Spells', type: :model do
       expect(study.first[:forget].map { |f| f[:name] }).not_to include('Fire Dart')
     end
   end
+
+  describe 'the versions learned later' do
+    it 'offers them apart, each with the class level it opens at' do
+      offer = points.study_offer(selection('arcane_trickster'), [], level: 4, tier: 2, int: 14, char_level: 4)
+      expect(offer[:learn].map { |v| v[:tier] }.uniq.sort).to eq([0, 1])
+      later = offer[:later].to_h { |v| [v[:tier], v[:unlock_level]] }
+      expect(later).to eq(2 => 6, 3 => 8, 4 => 16, 5 => 30)
+    end
+
+    it 'shows them greyed on New Character, never as a pick' do
+      blob = CharacterCreation.spell_selection_blob(Creatures::Advancement.look_up_class('wizard'))
+      versions = blob[:series].flat_map { |s| s[:versions] }
+      expect(versions.select { |v| v[:tier] >= 2 }).to all(include(locked: true))
+      expect(versions.select { |v| v[:tier] <= 1 }).to all(satisfy { |v| !v[:locked] })
+    end
+  end
 end

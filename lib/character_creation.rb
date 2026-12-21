@@ -378,10 +378,16 @@ module CharacterCreation
     points = Creatures::SpellPoints
     by_int = (0..Creatures::Config.maximum_attribute_score).to_h { |i| [i, points.budget(sel, level: CharacterCreation.creation_level, int: i)] }
     return nil if by_int.values.all?(&:zero?)
+    level = CharacterCreation.creation_level
     series = points.allowed_series(sel).sort.filter_map do |name|
-      vs = points.buyable_versions(sel, name, level: CharacterCreation.creation_level, tier: creation_tier)
-      next if vs.empty?
-      { series: name, versions: vs.map { |v| { name: v[:name], tier: v[:tier], cost: points.cost(sel, v[:tier]) } } }
+      vs = points.buyable_versions(sel, name, level: level, tier: creation_tier)
+      # Versions it learns later show greyed, with the level they open at.
+      later = points.later_versions(sel, name, level: level, tier: creation_tier)
+      next if vs.empty? && later.empty?
+
+      { series: name,
+        versions: vs.map { |v| { name: v[:name], tier: v[:tier], cost: points.cost(sel, v[:tier]) } } +
+                  later.map { |v| { name: v[:name], tier: v[:tier], cost: points.cost(sel, v[:tier]), locked: true, unlock_level: v[:unlock_level] }.compact } }
     end
     { mode: sel['mode'], budget_by_int: by_int, series: series }
   end
