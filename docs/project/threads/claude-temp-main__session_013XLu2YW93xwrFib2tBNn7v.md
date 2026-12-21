@@ -307,3 +307,23 @@ Fighter's (and Barbarian's) perception should not be aligned.
 
 **Open:** whether the rest of the pending Druid (saves, mana, Wild Kinship,
 Ranger as its own class) replaces the live one in Chapter 4.
+
+## 16. Druid: the pending design, in part (2026-12-21)
+
+**Asked:** first, to give both values in the Druid comparison, not only the
+pending ones. Then: 2 mana per level, 4 for the Domain Druid; the Druid knows
+every druidic spell; it gains the new features as descriptions only, not
+implemented; it keeps all the archetypes (Ranger, Domain Druid, Weredruid).
+
+**Done:** the live and pending Druid compared value by value in chat (good
+saves were already Intelligence and Wisdom in both). In Chapter 4: Wild
+Kinship and Favored Terrain described under the Druid's features; handle
+animal added to its aligned skills; the Domain Druid's mana now a
+`{{… domain_druid > mana_per_level}}` reference.
+
+**For the implementing thread:** `druid > mana_per_level` becomes 2 and
+`domain_druid` (4 mana, one Cleric domain, animal companion at class level
+4) and `weredruid` (aligned martial, Hybrid Form at class level 4) are
+added; Ranger stays a Druid archetype; handle animal becomes aligned for
+the Druid. Wild Kinship, Favored Terrain, the companion and Hybrid Form are
+described only and need no code yet.
