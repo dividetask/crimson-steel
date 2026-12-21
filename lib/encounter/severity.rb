@@ -30,6 +30,11 @@ module Encounter
       { severity: sev, mechanics: mechanics || [] }
     end
 
+    # Whether a Damage Type has a mechanic of this kind (its parents' included).
+    def mechanic(type, kind)
+      resolve_type(type)[:mechanics].find { |m| m['kind'] == kind.to_s }
+    end
+
     # Compute the Severity Map + side effects.
     #   raw               — raw damage integer
     #   type              — Damage Type name
@@ -60,6 +65,8 @@ module Encounter
         when 'inflict'
           amt = m['amount'].to_s == 'damage_dealt' ? amount : Integer(m['amount'] || 0)
           side_effects << { kind: 'inflict', effect: m['effect'].to_s, amount: amt }
+        when 'reduce_bleeding'
+          side_effects << { kind: 'reduce_bleeding', constant: Integer(m['constant'] || 0) }
         end
       end
 

@@ -134,7 +134,7 @@ while it waits on this tablet, else Surface high.
 | ③ | The weapon or check and its TN | `<weapon> (TN <tn>)`; *TN ?* until the builder reaches the dice | H2 | `title`, `tn` | Always |
 | ④ | Bonus | *Bonus +4* (*Penalty −2* when negative), its parts small after it: *(+1 Competency +1 Guidance +2 Circumstance)* — each Bonus or Penalty, then the Roll's Circumstance once the DM set it. A fudge is never shown. | 16 sp bold; the parts 0.75× Dim | `bonuses`, `circumstance` | The Roll has a Bonus or Penalty |
 | ⑤ | Rerolls | A Condition's (*Full Concealment rerolls every Success*) and Luck's (*Luck reroll +1 / −2*) | 12 sp Faint | `condition_reroll`, `luck` | Any |
-| ⑥ | The weapon's extra dice | One line each: *1 Additional Enhancement Die* (unflavoured); *2 Additional Fire Dice (Fire does 1 more damage on a hit)*; *1 Additional Emotional Die (Emotional dice deal 3 damage on an Ace instead of 2)*. The note is written from the Damage Type's `mechanics` in `encounter_config.yaml`. | 15 sp bold in the flavour's colour; the note 0.85× Dim | `flavor { type, label, note }` | The weapon has extra dice |
+| ⑥ | The weapon's extra dice | One line each: *1 Additional Enhancement Die* (unflavoured); *2 Additional Fire Dice (Fire does 1 more damage on a hit; Fire reduces Bleeding by 5 + its damage; Fire weapons inflict no Bleeding)*; *1 Additional Emotional Die (Emotional dice deal 3 damage on an Ace instead of 2)*. The note is written from the Damage Type's `mechanics` in `encounter_config.yaml`. | 15 sp bold in the flavour's colour; the note 0.85× Dim | `flavor { type, label, note }` | The weapon has extra dice |
 | ⑦ | The dice | The player's dice and the extra dice in one row: the player's in their colour, the extra dice in the flavour's (table below). Blank until rolled; Starting dice before the first ([rolling.md](rolling.md)). | Dice | `dice_count`, `starting_value` | Always |
 | ⑧ | Roll | *Roll* | System button, full width | — | Rolls every line at once on the dice table, then sends it. Greyed while ② shows. | Until rolled |
 | ⑨ | Result | *N successes · K crits*; + * (waiting for the DM)* until the DM confirms; *Rolling…* while thrown | 14 sp Dim | — | After the roll |
@@ -315,8 +315,6 @@ ends every check.
 
 ## Not built yet
 
-- **Fire's bleeding reduction** is not in the Damage Type data, so the Fire
-  dice note does not mention it.
 - **The flavour colours** were chosen without the author and are open to change.
 
 ## App changes needed

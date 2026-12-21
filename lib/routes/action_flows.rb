@@ -104,6 +104,8 @@ helpers do
     parts = Encounter::Severity.resolve_type(dt)[:mechanics].filter_map do |m|
       case m['kind']
       when 'damage_per_hit' then "#{name} does #{m['amount']} more damage on a hit"
+      when 'reduce_bleeding' then "#{name} reduces Bleeding by #{m['constant']} + its damage"
+      when 'no_weapon_bleed' then "#{name} weapons inflict no Bleeding"
       when 'critical_value' then "#{name} dice deal #{m['amount']} damage on an Ace instead of 2"
       when 'inflict' then "#{name} inflicts #{m['effect'].to_s.capitalize} equal to the damage dealt" if m['amount'].to_s == 'damage_dealt'
       when 'apply_acid_counter' then "#{name} adds its damage to the target's Pain"
@@ -662,15 +664,16 @@ helpers do
   # anyone else's, Free actions (Rage…) — never End Turn, a Draw or a
   # conjured weapon's free attack — and, while they can react, the Spells
   # they cast as a Reaction (encounter_design.md → A Reaction Spell).
-  # Kinds offered out of combat ("combat without initiative", T-08): no
-  # attack, move or turn of its own; Main Actions are not counted.
-  OUT_OF_COMBAT_KINDS = %w[cast item special stop_cast].freeze
+  # Out of combat ("combat without initiative", T-08) everything but moving
+  # and the turn itself is offered; an attack or maneuver resolves like one in
+  # combat, and only the DM's phase change starts a Combat (author, 2026-12-21).
+  OUT_OF_COMBAT_EXCLUDED = %w[move five_foot_step end_turn].freeze
 
   def api_available_options(mine, my_turn)
     return [] unless mine
     unless api_in_combat?
       return [] if blocking_flow(mine)
-      return api_turn_options(mine).select { |o| OUT_OF_COMBAT_KINDS.include?(o[:kind]) }
+      return api_turn_options(mine).reject { |o| OUT_OF_COMBAT_EXCLUDED.include?(o[:kind]) }
     end
     # Nothing is offered on a turn the DM has not started.
     return [] if my_turn && !encounter_state.turn_started?(mine[:id])

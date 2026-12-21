@@ -77,7 +77,7 @@ it: only the vitals and the check.
 | — | Loot | *Loot* below | | `loot` | | Looting Phase |
 | ⑩ | Skill checks | *SKILL CHECKS*, then one button per Skill Category, all in one row | Section; big buttons, 14 sp; the open one filled | `skill_categories` | Opens / closes that category's list (below) | Player's tablet; never on the DM tablet |
 | ⑪ | Casting | *CASTING*; one line per Long Cast under way: *Casting \<Spell\>, until \<time\>* | Section; card, Body | `downtime.casting` | — | A Long Cast under way |
-| ⑫ | Action panel | Without Move ([action_panel.md](action_panel.md)) | | `options` | | The Character is in the encounter |
+| ⑫ | Action panel | Without Move and the Five-Foot Step ([action_panel.md](action_panel.md)); an attack or maneuver resolves as in combat, and only the DM's phase change starts a Combat | | `options` | | The Character is in the encounter |
 
 A Character not in the encounter reads *Not in the encounter.* (16 sp Dim)
 after the vitals' place, and nothing more.
@@ -169,8 +169,4 @@ while it waits.
 
 ## App changes needed
 
-- **Out of combat the action panel is *without Move*:** the server sends only
-  Spells, Items, special actions and Stop casting, so there are no attacks,
-  maneuvers, Draw or Five-Foot Step either (`lib/routes/action_flows.rb:665-672`).
-  To decide which of them belong out of combat; the docs say everything but
-  Move.
+None known.

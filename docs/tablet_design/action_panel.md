@@ -42,7 +42,7 @@ ITEMS③
 | # | Section | Header | Tiles, in order | Across | Shown when |
 |---|---|---|---|---|---|
 | ① | Abilities | *ABILITIES*; *REACTIONS* on anyone else's turn when only Spells are left to offer | One per Spell group; one per active Spell; one per other special action (an Ability such as Rage, **Break Free**, **Finish**, **Retarget**, **Maintain**, **Stop casting**); **Rituals** out of combat | 3 | Any |
-| ② | Mundane | *MUNDANE*; *FREE ACTIONS* on anyone else's turn | Melee attacks, **Bull Rush**, **Steal**, **Disarm**, ranged attacks and **Draw**, **Move**, **Five-Foot Step**. Out of combat no Move. | 3 | Any |
+| ② | Mundane | *MUNDANE*; *FREE ACTIONS* on anyone else's turn | Melee attacks, **Bull Rush**, **Steal**, **Disarm**, ranged attacks and **Draw**, **Move**, **Five-Foot Step**. Out of combat no Move or Five-Foot Step. | 3 | Any |
 | ③ | Items | *ITEMS* | The Consumables, then everything else the Character carries. Left out: what is equipped, Tattoos, Armor, Shields, Clothing, the Sell Pile, a weapon already under Mundane. | As on the Sheet: as many as fit at 120 dp, at least 4 | Not on anyone else's turn |
 
 **End Turn** is the bottom bar's, never a tile ([combat.md](combat.md)).

@@ -318,6 +318,8 @@ Damage from Spells and abilities is reduced and split by the same rules.
 @player
 A weapon hit that deals physical damage also opens a wound — one whose physical damage is all taken off, or all turned into its enchantment's damage, opens none: the target gains the **Bleeding** Affliction (see **Conditions**) at a Potency equal to the weapon's **Bleed** plus the damage dealt, added to any Bleeding it already has. A weapon that carries a poison or another Affliction delivers it the same way, at the weapon's own figure plus the damage dealt. Either first resolves at the start of the victim's next turn — this Round if it has yet to act, next Round if it has. The Undead never bleed: their Race grants *Undead Traits*, which makes them immune to Bleeding (`../abilities/stateful_abilities.yaml` → `undead_traits`).
 
+**Fire cauterizes.** Fire damage from any source — a weapon's Fire dice, a Spell, an Item, Burning — reduces the target's Bleeding by a constant plus the Fire damage dealt (`reduce_bleeding` in the Fire Damage Type, `encounter_config.yaml`: 5 + the damage). A weapon whose extra dice are Fire inflicts no Bleeding at all (`no_weapon_bleed`): its hit splits into physical and Fire damage, and only the Fire part counts, toward the reduction.
+
 ### Worked example — a hit, start to finish
 
 @player

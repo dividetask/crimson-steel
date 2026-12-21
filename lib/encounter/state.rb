@@ -1185,6 +1185,13 @@ module Encounter
 
       damage_dealt = result[:severity_map].values.sum
       DamageFeed.damage(combatant_id, damage_dealt, type)
+      # Fire cauterizes: constant + the Fire damage dealt comes off Bleeding.
+      bleed_reduced = 0
+      result[:side_effects].each do |fx|
+        next unless fx[:kind] == 'reduce_bleeding' && damage_dealt.positive?
+        bleed_reduced += inst.reduce_affliction_potency('bleeding', fx[:constant].to_i + damage_dealt)
+      end
+      DamageFeed.affliction(combatant_id, "Bleeding \u2212#{bleed_reduced}") if bleed_reduced.positive?
       # Unhealed acid/fire *hit-point damage* suppresses Regeneration (see
       # Conditions). This is the damage actually dealt by the hit — distinct
       # from the acid_counter, which is a separate lingering-corrosion pool.
@@ -1194,7 +1201,7 @@ module Encounter
       notifications = trigger_concentration_saves(c, damage_dealt, save_resolver)
 
       { severity_map: result[:severity_map], side_effects: result[:side_effects],
-        concentration_notifications: notifications }
+        concentration_notifications: notifications, bleed_reduced: bleed_reduced }
     end
 
     # Whether a Damage Type is one whose unhealed damage shuts down
@@ -1446,13 +1453,17 @@ module Encounter
         end
         # No physical damage, no wound: nothing bleeds (author, 2026-12-18).
         bleed_immune = bleed_immunity(p[:target_id])
-        bleed  = if bleed_immune then 0
+        # A Fire weapon inflicts no Bleeding (encounter_config.yaml → no_weapon_bleed).
+        no_bleed = enchantment && Severity.mechanic(enchantment[:damage_type], :no_weapon_bleed) &&
+                   enchantment[:damage_type].to_s
+        bleed  = if bleed_immune || no_bleed then 0
                  elsif over.key?(:bleed) then over[:bleed].to_i
                  elsif damage.positive? then weapon[:bleed].to_i + damage
                  else 0
                  end
         math[:bleed] = { weapon: weapon[:bleed].to_i, damage: damage }
         math[:bleed][:immune] = bleed_immune if bleed_immune
+        math[:bleed][:no_bleed] = no_bleed if no_bleed
         # Poison potency = the weapon's Affliction Potency constant + the
         # damage dealt (the same "constant + damage" shape as Bleed), editable
         # by the DM. Only weapons carrying an Affliction offer it.
@@ -1848,6 +1859,9 @@ module Encounter
         amount = over[:enchant_damage].to_i if over.key?(:enchant_damage)
         out[:damage] = amount
         out[:damage_type] = dtype
+        if amount.positive? && (rb = Severity.mechanic(dtype, :reduce_bleeding))
+          out[:bleed_reduction] = rb['constant'].to_i + amount
+        end
         out[:severity_map] = rider_target_severity(target_id, amount, ench, commit)
       end
 

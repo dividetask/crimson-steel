@@ -311,3 +311,27 @@ Asked: the moon from a full moon to a crescent, so it is plainer what it is.
 
 **Done (v0.137 b):** the tablet's Sky bar draws the moon as a crescent (the
 website's sky already did). social_encounter.md → ① updated.
+
+## 17. Out-of-combat actions, Fire and Bleeding, sheathed weapons (2026-12-21)
+
+Asked:
+- Out of combat the panel offers everything but Move, attacks and maneuvers
+  included, resolved like a combat action; only the DM's phase change starts a
+  Combat. The Five-Foot Step counts as a Move and stays out.
+- Fire damage from any source (weapon, Spell, Item) reduces Bleeding by
+  5 + the Fire damage, the 5 in a YAML. A Fire weapon inflicts no Bleeding:
+  its hit splits into physical and Fire damage, and only the Fire part counts.
+- Weapons are drawn or sheathed, each on its own; a sheathed weapon cannot
+  attack and must be drawn first, typically a Main Action. Sheathing one's
+  weapons sheathes them all. Ask whether to sheathe or keep them drawn when
+  the phase leaves combat.
+
+**Done (v0.138 c):**
+- Out of combat every option but Move, the Five-Foot Step and End Turn is
+  offered; maneuvers are no longer combat-only.
+- Fire: `reduce_bleeding` (constant 5) and `no_weapon_bleed` in the Fire
+  Damage Type (`encounter_config.yaml`). `apply_damage` takes 5 + the Fire
+  damage dealt off Bleeding; a Fire weapon's hit inflicts none. The Fire dice
+  note says both. encounter_design.md → *Fire cauterizes*.
+
+**Left open:** sheathed and drawn weapons; questions asked.

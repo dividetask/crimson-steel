@@ -264,7 +264,7 @@ helpers do
     end
 
     # Combat Maneuvers (combat_maneuvers_design.md): Bull Rush, Steal, Disarm.
-    out.concat(maneuver_turn_options(combatant)) if api_in_combat?
+    out.concat(maneuver_turn_options(combatant))
 
     move = Encounter::Config.move_cost
     move_opt = { key: 'move', label: 'Move', name: 'Move', kind: 'move', category: 'main',

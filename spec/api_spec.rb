@@ -342,10 +342,35 @@ RSpec.describe 'Android app JSON API', type: :request do
       expect(api_get('/api/initiative')['me']['creatures_before']).to eq(ahead.uniq.length - 1)
     end
 
-    it 'offers only spells, items and abilities out of combat, with no turn (T-08)' do
+    it 'offers everything but moving and the turn out of combat (T-08; author, 2026-12-21)' do
       j = api_get('/api/initiative')
       expect(j['my_turn']).to be false
-      expect(j['options'].map { |o| o['kind'] }.uniq - %w[cast item special stop_cast]).to eq([])
+      kinds = j['options'].map { |o| o['kind'] }.uniq
+      expect(kinds).to include('attack', 'maneuver')
+      expect(kinds & %w[move five_foot_step end_turn]).to eq([])
+    end
+
+    it 'resolves an attack out of combat like one in combat, without starting a Combat' do
+      j = api_get('/api/initiative')
+      atk = j['options'].find { |o| o['kind'] == 'attack' && Array(o['dice']).any? { |d| d['affordable'] } }
+      target = j['targets'].find { |t| !t['self'] }
+      dice = atk['dice'].find { |d| d['affordable'] }['dice']
+      res = api_post('/api/turn/requests', key: atk['key'], dice: dice, target_id: target['combatant_id'])
+      expect(last_response.status).to eq(200), res.inspect
+      expect(ActionFlows.instance.active.last.kind).to eq('attack')
+      expect(Encounter.state.phase).not_to eq(:combat)
+    end
+
+    it 'resolves a maneuver out of combat' do
+      # Reach is the map's business (maneuver_flow_spec); here only the phase matters.
+      allow_any_instance_of(Sinatra::Application).to receive(:maneuver_blocked).and_return(nil)
+      j = api_get('/api/initiative')
+      opt = j['options'].find { |o| o['key'] == 'maneuver:bull_rush' }
+      target = j['targets'].find { |t| !t['self'] }
+      dice = opt['dice'].find { |d| d['affordable'] }['dice']
+      res = api_post('/api/turn/requests', key: opt['key'], dice: dice, target_id: target['combatant_id'])
+      expect(last_response.status).to eq(200), res.inspect
+      expect(ActionFlows.instance.active.last.kind).to eq('maneuver')
     end
 
     it 'sends the out-of-combat view: vitals, items with their buttons, rituals (T-08)' do

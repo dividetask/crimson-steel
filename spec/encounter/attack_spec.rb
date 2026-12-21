@@ -521,6 +521,32 @@ RSpec.describe 'Encounter::State#resolve_attack_payload (weapon-aware)' do
       expect(out[:enchantment][:severity_map]).to eq(moderate: 7) # fire: moderate, +1 per hit
     end
 
+    it 'a Fire weapon inflicts no Bleeding, and its Fire damage reduces Bleeding by 5 + that damage' do
+      cond = build_instance
+      cond.inflict_affliction('bleeding', inflicter_tier: 1, delta: 20)
+      before = cond.state.afflictions['bleeding'][:potency]
+      s = state(cond)
+      atk = s.add_combatant('1'); tgt = s.add_combatant('2')
+      out = hit(s, atk, tgt, { enchantment: flaming, bleed: 3 })
+      expect(out[:bleed]).to eq(0)
+      expect(out[:damage_math][:bleed][:no_bleed]).to eq('fire')
+      expect(out[:enchantment][:bleed_reduction]).to eq(5 + 6)
+      fire = out[:enchantment][:severity_map].values.sum # 6, +1 on a hit
+      expect(cond.state.afflictions.dig('bleeding', :potency).to_i).to eq([before - (5 + fire), 0].max)
+    end
+
+    it 'Fire damage from any source reduces Bleeding' do
+      cond = build_instance
+      cond.inflict_affliction('bleeding', inflicter_tier: 1, delta: 20)
+      before = cond.state.afflictions['bleeding'][:potency]
+      s = state(cond)
+      tgt = s.add_combatant('2')
+      out = s.apply_damage(tgt[:id], 3, 'fire', hit: false)
+      expect(out[:bleed_reduced]).to eq(5 + 3)
+      expect(cond.state.afflictions.dig('bleeding', :potency).to_i).to eq(before - 8)
+      expect(s.apply_damage(tgt[:id], 3, 'slashing')[:bleed_reduced]).to eq(0)
+    end
+
     it 'takes Damage Reduction off the physical damage first, the rest off the enchantment (author, 2026-12-18)' do
       cond = Conditions::Instance.new
       s = state(cond)
