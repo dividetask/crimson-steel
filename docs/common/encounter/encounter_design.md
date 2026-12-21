@@ -118,7 +118,7 @@ Two things add to Speed:
 ### Moving
 
 @player
-A **Move** is a Main Action that costs {{Move Cost}} Combat Pool dice and takes you to another square of the Map (see **The Map**); your Speed, in feet, limits how far (see **Characters**). A **Small Step** is a Free Action that moves you one square, once per turn, and only on a turn in which you do not Move. A Creature that is Held, Frozen or Pinned cannot Move.
+A **Move** is a Main Action that costs {{Move Cost}} Combat Pool dice and takes you to another square of the Map (see **The Map**); your Speed, in feet, limits how far (see **Characters**). A **Small Step** is a Free Action that moves you one square, once per turn, and only on a turn in which you do not Move; it costs no Combat Pool, does not provoke, and once taken you cannot Move that turn. A Creature that is Held, Frozen or Pinned can do neither.
 
 ### Breaking free
 

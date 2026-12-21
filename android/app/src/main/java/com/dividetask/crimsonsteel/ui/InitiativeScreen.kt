@@ -1462,14 +1462,14 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         "attack" -> if (o.ranged) "Ranged" else "Melee"
         "draw" -> "Ranged"
         "maneuver" -> "Maneuver"
-        "move" -> "Move"
+        "move", "small_step" -> "Move"
         "end_turn" -> "End Turn"
         else -> "Special"
     }
 
     /**
      * Your Turn (android_app.md → Actions), as tiles: **Abilities** (special abilities and
-     * Spells), **Mundane** (melee attacks by their weapon's icon, Combat Maneuvers, ranged attacks, Draw, Move) and
+     * Spells), **Mundane** (melee attacks by their weapon's icon, Combat Maneuvers, ranged attacks, Draw, Move, Small Step) and
      * **Items** (Consumables, then everything else carried). Out of combat Move is left out and
      * Skills come first. End Turn is the bottom bar's.
      */

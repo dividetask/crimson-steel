@@ -195,3 +195,18 @@ items; Bard and Rogue get Endurance as Unaligned (ruling point 6).
 
 **Left open:** Five-foot step (no rule defines it); Mage Hand's Maneuvers;
 a Disarmed item lands in the Map's ground pile, not the target's square.
+
+## 12. Five-foot step; Steal may drop the item (2026-12-21)
+
+Ruled: a five-foot step moves 5 ft as a Free Action, does not provoke, and
+bars any other Move that turn. Also: "Steal might cause it to be dropped
+depending upon choices."
+
+**Done (v0.118 a):** the existing **Small Step** (encounter_design.md, the
+glossary term) on the tablets: a Free Action on the player's own turn, no
+Combat Pool, once per turn; closed after a Move, and Move closed after it;
+closed while held, frozen or pinned. The token is moved on the Map as for a
+Move. encounter_design.md says it costs nothing and does not provoke.
+Spec: `spec/small_step_spec.rb`.
+
+**Left open:** the Steal ruling; asked the author which choices drop the item.

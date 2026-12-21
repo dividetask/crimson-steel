@@ -341,6 +341,7 @@ module Encounter
         # Nothing is held ready and every thrown weapon is back in hand.
         c[:ready_draw]          = nil
         c[:thrown]              = []
+        c[:moved] = c[:stepped] = false
         c[:turn_start]          = []
         c[:started_tick] = c[:upkeep_tick] = c[:ended_tick] = nil
       end
@@ -444,12 +445,34 @@ module Encounter
     def apply_move(combatant_id, cost: nil)
       return { ok: false, error: 'unknown combatant' } unless combatant_for(combatant_id)
       return { ok: false, error: 'cannot move' } unless can_move?(combatant_id)
+      return { ok: false, error: 'took a Small Step this turn' } if combatant_for(combatant_id)[:stepped]
       cost = cost.nil? ? Config.move_cost : [cost.to_i, 0].max
       remaining = spend_combat_pool(combatant_id, cost)
       return { ok: false, error: 'not enough Combat Pool' } if remaining.nil?
       spend_main_action(combatant_id) # Move is a Main Action
       end_weapon_attacks_only(combatant_id) unless pounces?(combatant_id)
+      combatant_for(combatant_id)[:moved] = true
+      persist!
       { ok: true, pool_spent: cost, pool_remaining: remaining }
+    end
+
+    # Why +combatant_id+ cannot take a Small Step now, or nil
+    # (encounter_design.md → Move): one square, once per turn, never on a turn
+    # with a Move.
+    def small_step_refusal(combatant_id)
+      c = combatant_for(combatant_id) or return 'unknown combatant'
+      return 'you cannot move' unless can_move?(combatant_id)
+      return 'already taken this turn' if c[:stepped]
+      return 'you moved this turn' if c[:moved]
+      nil
+    end
+
+    # A Free Action: no Combat Pool, no Main Action. The token is moved on the Map.
+    def small_step(combatant_id)
+      why = small_step_refusal(combatant_id) and return { ok: false, error: why }
+      combatant_for(combatant_id)[:stepped] = true
+      persist!
+      { ok: true }
     end
 
     # ---------- Rend (talents.yaml → Rend) ----------
@@ -2123,6 +2146,7 @@ module Encounter
       c[:turn_saves]   = {}
       c[:started_tick] = c[:upkeep_tick] = @elapsed_time_ticks
       c[:combat_pool_spent] = 0
+      c[:moved] = c[:stepped] = false
       apply_per_turn_setup(combatant_id)
       # A Long Cast is not kept up by itself: its caster gives it this turn
       # (maintain_long_cast), or it ends with the turn.
@@ -3832,7 +3856,7 @@ module Encounter
       { id: id, creature_id: creature_id, name: name,
         initiative_string: '', initiative_preroll: '', combat_pool_spent: 0, time_tick_schedule: [],
         luck_points: 0, concentration: [], casting: [], drawn: [], main_actions_remaining: -1,
-        weapon_attacks_only: false, ready_draw: nil, thrown: [], rend_held: nil, rend_round: nil }
+        weapon_attacks_only: false, ready_draw: nil, thrown: [], rend_held: nil, rend_round: nil, moved: false, stepped: false }
     end
 
     def recompute_schedules!
@@ -4232,6 +4256,8 @@ module Encounter
         # Draw: the piece held ready, and the thrown weapons out of hand.
         ready_draw:          (c['ready_draw'].to_s.empty? ? nil : c['ready_draw'].to_s),
         thrown:              Array(c['thrown']).map(&:to_s),
+        moved:               c['moved'] == true,
+        stepped:             c['stepped'] == true,
         turn_start:          Array(c['turn_start']).map { |e| symbolize(e) },
         # Absent in data saved before Start Turn: that turn had begun.
         turn_started:        c['turn_started'] != false,
@@ -4255,7 +4281,7 @@ module Encounter
         'main_actions_remaining' => c[:main_actions_remaining],
         'weapon_attacks_only' => !!c[:weapon_attacks_only],
         'rend_held' => (c[:rend_held] ? stringify(c[:rend_held]) : nil), 'rend_round' => c[:rend_round],
-        'ready_draw' => c[:ready_draw], 'thrown' => Array(c[:thrown]),
+        'ready_draw' => c[:ready_draw], 'thrown' => Array(c[:thrown]), 'moved' => !!c[:moved], 'stepped' => !!c[:stepped],
         'turn_start' => Array(c[:turn_start]).map { |e| stringify(e) },
         'turn_started' => c[:turn_started] != false, 'upkeep_done' => c[:upkeep_done] == true,
         'started_tick' => c[:started_tick], 'upkeep_tick' => c[:upkeep_tick], 'ended_tick' => c[:ended_tick],
