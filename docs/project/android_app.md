@@ -113,4 +113,4 @@ What the server sends for each part of the screen ([docs/tablet_design/](../tabl
 | Target map | `map` in `GET /api/initiative`. |
 | Phase | `POST /api/dm/phase` `{ phase, places, scene_id, map_id }` (`map_id` null for no map); `maps` and `active_map_id` in the DM tablet's `GET /api/initiative`. |
 | Pass time, Act for, Loot | `POST /api/dm/time`; `actor_id` on `GET /api/initiative` and the requests; `POST /api/loot/claim`, `/give`, `/sweep` (`lib/routes/downtime_api.rb`). |
-| Group checks | `group_checks` (the player's part); `POST /api/dm/group_check`, `POST /api/dm/group_checks/:id/close`, `POST /api/group_checks/:id/roll` (`lib/routes/group_checks.rb`). |
+| Group checks | `group_checks` (the player's part); `POST /api/dm/group_check`, `POST /api/dm/group_checks/:id/close`, `POST /api/group_checks/:id/roll`, `POST /api/group_checks/:id/dismiss` (`lib/routes/group_checks.rb`). |

@@ -20,6 +20,13 @@ GROUP_CHECKS = []
 # Roll Log entries made by group checks: the DM tablet shows them on the check's own card.
 GROUP_CHECK_LOG_IDS = Set.new
 
+# Loading a save point or changing the Phase ends every check on the tablets
+# (author, 2026-12-21). Their rolls stay in the Roll Log, still kept off the
+# DM tablet's new rolls.
+def clear_group_checks!
+  GROUP_CHECKS.clear
+end
+
 # [label, players' skill, NPCs' skill, initiator]. "Any" asks the DM for both.
 GROUP_CHECK_PAIRS = [
   ['Deception / Sense Motive', 'deception', 'sense_motive', 'players'],
@@ -134,7 +141,7 @@ helpers do
   end
 
   def group_check_player_views(creature_id)
-    GROUP_CHECKS.select { |gc| gc['public'] }.filter_map do |gc|
+    GROUP_CHECKS.select { |gc| gc['public'] && !Array(gc['dismissed']).include?(creature_id.to_s) }.filter_map do |gc|
       r = gc['rolls'].find { |x| x['side'] == 'players' && x['creature_id'] == creature_id.to_s } or next
       lore = gc['lore']
       mine = group_check_matches(gc).select { |m| m[:player] == r['name'] && !m[:npc_hidden] }
@@ -199,6 +206,14 @@ post '/api/dm/group_check' do
   GROUP_CHECKS.reject! { |old| old['rolls'].all? { |x| x['dice'] } }
   GROUP_CHECKS << gc
   api_json(ok: true, check: group_check_dm_view(gc))
+end
+
+# A player takes the check off their own tablet; a part not rolled is left unrolled.
+post '/api/group_checks/:id/dismiss' do
+  acc = api_character!
+  gc = GROUP_CHECKS.find { |x| x['id'] == params[:id] } or api_error(404, 'that check is gone')
+  (gc['dismissed'] ||= []) << acc.id.to_s
+  api_json(ok: true)
 end
 
 post '/api/dm/group_checks/:id/close' do

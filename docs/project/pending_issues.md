@@ -37,7 +37,8 @@ After a confirmation, **Load data**:
    (git-ignored);
 2. empties `data/` and copies the issue's `data/` in — a full replace;
 3. has every store read `data/` again, and drops the action flows, check
-   requests and player requests in progress. No restart is needed; open pages
+   requests, player requests and group checks in progress, and the Recent
+   Action. No restart is needed; open pages
    are told something changed.
 
 `devices.json`, `hotspot.json` and `hotspot_state.json` belong to the server's

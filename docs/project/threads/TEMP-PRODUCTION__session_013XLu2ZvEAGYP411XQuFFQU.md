@@ -229,3 +229,26 @@ is a Critical, when a creature with a free hand may choose to catch it.
   app_actions.md. Specs: combat_maneuvers_spec, maneuver_flow_spec.
 
 **Left open:** entry 12's Steal question is answered.
+
+## 14. Group checks: Dismiss, cleared on save point and Phase, small dice (2026-12-21)
+
+Asked: after loading save point 004 and a public Disguise / Perception check
+against the Fox that only Lysander rolled, a button to dismiss the latest
+check on both the DM and player tablets. Loading another save point (tiger
+dream) left the check on screen: a save point load should delete the checks,
+and a Phase change should hide the last one. Much smaller dice on these
+cards, so the DM sees the rolls without scrolling.
+
+**Done (v0.127 a):**
+- **Dismiss** pill on the DM tablet's group check card (ends the check for
+  everyone, `POST /api/dm/group_checks/:id/close`) and on the player's card
+  (off that tablet only, new `POST /api/group_checks/:id/dismiss`).
+- A Phase change and `PendingIssues.reload!` end every group check and clear
+  the Recent Action. The checks' rolls stay in the Roll Log.
+- Both cards draw dice twelve to a row, from the left.
+- Docs: scenes.md → Group checks, pending_issues.md → Load data,
+  android_app.md, tablet_design dm_tablet.md and cards.md. Spec:
+  hidden_creatures_spec (dismiss, close, Phase change).
+
+**Left open:** none. Only Lysander rolling was read as the DM's choice: the
+save point's four PCs are all offered under *All*.

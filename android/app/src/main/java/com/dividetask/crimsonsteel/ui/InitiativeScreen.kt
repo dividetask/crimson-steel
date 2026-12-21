@@ -598,7 +598,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         head.addView(Ui.text(ctx, g.params ?: "", 17f, Ui.TEXT_DIM, bold = true).apply { gravity = Gravity.CENTER }, Ui.weighted())
         head.addView(View(ctx), LinearLayout.LayoutParams(0, 0, 1f))
         body.addView(head, Ui.matchWidth())
-        val dv = DiceView(ctx).apply { bodyColor = Session.diceColor; colorByResult = true; startingValue = g.startingValue }
+        // Small dice, so the whole check fits on the screen (author, 2026-12-21).
+        val dv = DiceView(ctx).apply { perRow = 12; alignStart = true; bodyColor = Session.diceColor; colorByResult = true; startingValue = g.startingValue }
         val dice = g.dice
         if (dice == null) dv.showBlank(g.diceCount)
         else if (shownRolling.add("gc:${g.id}")) dv.roll(dice, g.tn) else dv.show(dice, g.tn)
@@ -610,8 +611,11 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             g.outcome?.let { body.addView(Ui.text(ctx, it, 18f, if (it == "Success") Ui.DIE_SUCCESS else Ui.DIE_FAIL, bold = true),
                 Ui.matchWidth(Ui.dp(ctx, 6))) }
             for (a in g.against) body.addView(Ui.text(ctx, a, 15f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 2)))
-            body.addView(pill("Replay") { dv.roll(dice, g.tn) }, Ui.wrap().apply { topMargin = Ui.dp(ctx, 8) })
         }
+        val foot = Ui.horizontal(ctx)
+        if (dice != null) foot.addView(pill("Replay") { dv.roll(dice, g.tn) })
+        foot.addView(pill("Dismiss") { send { Session.dismissGroupCheck(g.id, it) } }, Ui.wrap().apply { if (dice != null) leftMargin = Ui.dp(ctx, 8) })
+        body.addView(foot, Ui.wrap().apply { topMargin = Ui.dp(ctx, 8) })
         card.addView(body)
         return card
     }
@@ -695,7 +699,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 when (r.outcome) { null -> Ui.TEXT_FAINT; "Success" -> Ui.DIE_SUCCESS; else -> Ui.DIE_FAIL }, bold = true))
             body.addView(row, Ui.matchWidth(Ui.dp(ctx, 4)))
             r.dice?.let { dice ->
-                val dv = DiceView(ctx).apply { colorByResult = true; startingValue = r.startingValue
+                val dv = DiceView(ctx).apply { perRow = 12; alignStart = true; colorByResult = true; startingValue = r.startingValue
                     bodyColor = if (r.side == "npcs") Ui.DICE_DM else Ui.DICE_DEFAULT }
                 dv.show(dice, r.tn)
                 body.addView(dv, Ui.matchWidth(Ui.dp(ctx, 2)))
@@ -709,6 +713,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             }
             body.addView(Ui.text(ctx, text, 15f, Ui.GOLD, bold = true), Ui.matchWidth(Ui.dp(ctx, 4)))
         }
+        body.addView(pill("Dismiss") { send { Session.dmCloseGroupCheck(g.id, it) } }, Ui.wrap().apply { topMargin = Ui.dp(ctx, 8) })
         card.addView(body)
         return card
     }
