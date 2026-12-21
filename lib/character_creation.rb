@@ -182,6 +182,17 @@ module CharacterCreation
   # ---- Spell Selection ------------------------------------------------
 
   # Resolve a Class's spell_selection block into the client view. Returns
+  # A spell series' lowest version's Tier, by name: the colour its name is drawn in.
+  def series_tier(series)
+    (Abilities.lookup(series, axis_index: 0) || {})['tier']&.to_i
+  rescue StandardError
+    nil
+  end
+
+  def series_tiers_for(names)
+    names.uniq.to_h { |n| [n, series_tier(n)] }.compact
+  end
+
   # nil for non-casters and for `attuned` casters (no pick → step skipped).
   def spell_selection_blob(cls)
     sel = cls['spell_selection']
@@ -192,7 +203,8 @@ module CharacterCreation
       { mode: 'divine', max_domains: Integer(sel['domains'] || 2),
         series_picks: Integer(sel['series_picks'] || 8),
         class_candidates: Creatures::Deities.candidate_series(cls, []),
-        domains: domains_blob, deities: deities_blob }
+        domains: domains_blob, deities: deities_blob,
+        series_tiers: series_tiers_for(Creatures::Deities.candidate_series(cls, []) + domains_blob.flat_map { |d| d[:spells] }) }
     when 'prepared', 'spontaneous'
       spell_points_blob(sel)
     when 'count'

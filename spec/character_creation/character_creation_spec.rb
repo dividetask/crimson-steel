@@ -128,6 +128,8 @@ RSpec.describe CharacterCreation, type: :model do
       # The global domain catalog carries each domain's candidate series.
       war = sel[:domains].find { |d| d[:name] == 'War' }
       expect(war[:spells]).to include('Spiritual Weapon')
+      # Each series' lowest version's Tier, for the colour of its name (new_character.md → Spells).
+      expect(sel[:series_tiers]).to include('Sacred Flame' => Integer, 'Spiritual Weapon' => Integer)
       # Deities carry favored (ability-granting) and anathema (forbidden) lists.
       karthak = sel[:deities].find { |d| d[:name] == 'Karthak' }
       expect(karthak[:favored]).to include('War')

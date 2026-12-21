@@ -191,6 +191,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
             val attrs = Ui.vertical(ctx).apply {
                 addView(section("Attributes", slots.attributes?.invoke() ?: attributes(d)), Ui.matchWidth())
                 slots.below?.let { (title, body) -> body()?.let { addView(section(title, it), Ui.matchWidth()) } }
+                if (slots.items) d.inventory?.let { addView(section("Items", items(it)), Ui.matchWidth()) }
             }
             val side = slots.side
             val row = Ui.horizontal(ctx).apply { isBaselineAligned = false }
@@ -883,6 +884,8 @@ class SheetSlots(
     val fitSide: () -> Boolean = { false },
     /** Under the Attributes, in their column: the trained Skills. */
     val below: Pair<String, () -> View?>? = null,
+    /** A rebuild: the character's own Items under the Attributes (new_character.md → Rebuild Character). */
+    val items: Boolean = false,
 )
 
 /**

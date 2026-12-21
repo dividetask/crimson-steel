@@ -288,10 +288,4 @@ token and Items in place of starting gear.
 
 ## App changes needed
 
-- **Items on a rebuild:** the sheet page leaves out Items (`SheetScreen.kt:185-207`),
-  and Feats, Deity, Spells and Name have no sheet, so a rebuild shows its Items
-  only on Review. Every step of a rebuild shows them.
-- **A Cleric's spell series** have no Tier, so their names are Text, not their
-  lowest version's Tier colour (`CreationScreen.kt:1099`, `SpellPicker.kt:182`).
-- **The *Description* heading** of the Skill description is in the Skill's shade;
-  it is in its rate letter's colour, like *Prowess* (`SkillPicker.kt:212-217, 253`).
+None known.

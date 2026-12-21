@@ -85,6 +85,8 @@ RSpec.describe 'A Spell\'s strike from the phone', type: :request do
     expect(opt['dice'].first).to eq('dice' => minimum, 'pool_cost' => 0, 'affordable' => true)
     expect(opt['dice'].map { |d| d['pool_cost'] }).to eq(opt['dice'].map { |d| d['dice'] - minimum })
     expect(opt['dice'].last['dice']).to eq(opt['skill']['dice'])
+    # Under *Active* on its tile (action_panel.md → An active Spell's tile).
+    expect(opt['strike_cost']).to eq('Free attack')
   end
 
   it 'ends the Spell at once, and leaves its Refill to the DM' do
@@ -112,6 +114,7 @@ RSpec.describe 'A Spell\'s strike from the phone', type: :request do
     opt = strike
     expect(opt['category']).to eq('main')
     expect(opt['detail']).to eq('Main Action: 1 Combat Pool die per die')
+    expect(opt['strike_cost']).to eq('Main Action')
     expect(opt['dice'].map { |d| d['pool_cost'] }).to eq(opt['dice'].map { |d| d['dice'] })
   end
 

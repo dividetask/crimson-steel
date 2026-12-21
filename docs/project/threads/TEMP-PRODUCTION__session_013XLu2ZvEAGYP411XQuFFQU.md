@@ -291,3 +291,16 @@ and dm_tablet.md:
   acting creature's pool dice on the turn card always; no *Waiting for you*;
   Mana less everything pending (a cast's `mana_cost` until committed); the DM
   tablet's turn order shows each creature's Mana and Combat Pool.
+
+**Done (v0.136 a):** level_up.md, new_character.md:
+- A rebuild shows the character's Items on every step: under the Attributes on
+  Race, Class and Skills; an *Items:* line on Feats, Deity, Spells and Name.
+- A Cleric's spell series are drawn in their lowest version's Tier colour
+  (`series_tiers` in the divine spell selection; `tier` on the level-up
+  wizard's series options).
+- The Skill description's *Description* heading is in its rate letter's colour.
+
+**Left open:** social_encounter.md → which actions the panel offers out of
+combat (asked the author). The *Not built yet* notes (Fire's bleeding
+reduction, the flavour colours, a tablet with several creatures) are not app
+changes and stay.

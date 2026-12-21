@@ -94,8 +94,4 @@ question.
 
 ## App changes needed
 
-- **Items on a rebuild** are not on the questions' sheet
-  (`SheetScreen.kt:185-207`).
-- **A Cleric's spell series** (*\<n\> spell series*) have no Tier, so their names
-  are Text, not their lowest version's Tier colour (`lib/level_up_wizard.rb:240`,
-  `LevelUpScreen.kt:510`).
+None known.

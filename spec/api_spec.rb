@@ -592,6 +592,8 @@ RSpec.describe 'Android app JSON API', type: :request do
       ini = api_get('/api/initiative')
       target = ini['targets'].find { |t| t['name'] == other_pc[:name] }
       expect(ini['targets'].last['self']).to be true
+      # An ally's magic toxicity is on its target row (action_panel.md ⑩).
+      expect(target['toxicity']).to include('current', 'threshold')
       atk = ini['options'].find { |o| o['kind'] == 'attack' && o['dice'].any? { |d| d['affordable'] } }
       dice = atk['dice'].find { |d| d['affordable'] }['dice']
       j = api_post('/api/turn/requests', key: atk['key'], dice: dice, target_id: target['combatant_id'])

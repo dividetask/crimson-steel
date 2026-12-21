@@ -425,6 +425,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             val col = Ui.vertical(ctx)
             val detail = Ui.vertical(ctx)
             pickedLine()?.let { col.addView(it, Ui.matchWidth()) }
+            rebuildItems()?.let { col.addView(it, Ui.matchWidth(Ui.dp(ctx, 4))) }
             when (st.step) {
                 CreationStep.FEATS -> { featsStep(col); featDetail(detail) }
                 CreationStep.DEITY -> { deityPicker.picks(col); deityPicker.detail(detail) }
@@ -453,6 +454,14 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
                 onBackFirst = { goBack() }, onReady = { goForward() }))
         levels = screen
         return screen.view
+    }
+
+    /** A rebuild's Items on a step with no sheet (new_character.md → Rebuild Character): their names. */
+    private fun rebuildItems(): View? {
+        if (rebuild == null) return null
+        val inv = currentSheet().inventory ?: return null
+        val names = (inv.equipped + inv.carried).map { if (it.quantity > 1) "${it.name} \u00d7${it.quantity}" else it.name }
+        return if (names.isEmpty()) null else Ui.text(ctx, "Items: " + names.joinToString(", "), 13f, Ui.TEXT_DIM)
     }
 
     /** What was picked on the steps before this one: "Forest Gnome Sorcerer". */
@@ -512,11 +521,11 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         val attributes = { attributePanel(editable = true, highlight = attributeHighlight()) }
         return when (step) {
             CreationStep.RACE -> SheetSlots(attributes, side = "Race" to { racePicker() }, lower = { details { droppedLine(it); raceDetails(it) } },
-                onName = { askName() })
+                onName = { askName() }, items = rebuild != null)
             CreationStep.CLASS -> SheetSlots(attributes, side = "Class" to { classPicker() }, lower = { details { classDetails(it) } },
-                onName = { askName() })
+                onName = { askName() }, items = rebuild != null)
             else -> SheetSlots(attributes, side = "Skills" to { picker.listBox() }, below = "Trained Skills" to { chosenSkills() },
-                lower = { picker.description() }, onName = { askName() }, fitSide = { true })
+                lower = { picker.description() }, onName = { askName() }, fitSide = { true }, items = rebuild != null)
         }
     }
 
@@ -1020,6 +1029,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         val sel = spellSel() ?: return View(ctx)
         val head = mutableListOf<View>()
         pickedLine()?.let { head += it }
+        rebuildItems()?.let { head += it }
         val groups = when (spellMode()) {
             "spontaneous", "prepared" -> pointSpells(head, sel, sel.optString("mode") == "prepared")
             "divine" -> domainSpells(head, sel)
@@ -1094,9 +1104,11 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     private fun domainSpells(head: MutableList<View>, sel: JSONObject): List<SpellPicker.Group> {
         val picks = minOf(sel.optInt("series_picks"), domainCandidates(sel).size)
         head += spells.counter("${picks - st.spells.size} of $picks spells remaining", picks - st.spells.size)
+        val tiers = sel.optJSONObject("series_tiers")
         return domainCandidates(sel).map { nm ->
             val on = nm in st.spells
-            SpellPicker.Group(nm, nm, null, on, on = on) {
+            // The series' lowest version's Tier colour (new_character.md → Spells).
+            SpellPicker.Group(nm, nm, tiers?.takeIf { it.has(nm) }?.optInt(nm), on, on = on) {
                 if (on) st.spells.remove(nm) else st.spells.add(nm)
                 render()
             }

@@ -240,7 +240,7 @@ module LevelUpWizard
         count  = draft.series_count(domains)
         was = Array(choices['spellcasting']) & draft.series_options(domains)
         stage 'Choose Spells'
-        series = many("#{count} spell series", count, draft.series_options(domains).map { |s| { value: s, label: s } }, **spell_extra(draft),
+        series = many("#{count} spell series", count, draft.series_options(domains).map { |s| { value: s, label: s, tier: CharacterCreation.series_tier(s) }.compact }, **spell_extra(draft),
                       **suggest(was.first(count).join(SEPARATOR))).map { |o| o[:value] }
         [deity, domains, series]
       end

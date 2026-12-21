@@ -216,7 +216,7 @@ class SkillPicker(
         prowessLine(focus, group, attr)?.let { card.addView(Ui.text(ctx, it, 14f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 6))) }
         val text = listOfNotNull(s.optString("description").takeIf { it.isNotBlank() },
             subject?.optString("description")?.takeIf { it.isNotBlank() }).joinToString("\n\n")
-        if (text.isNotEmpty()) card.addView(Ui.text(ctx, headed("Description", text, CreationScreen.SKILL_COLORS.getValue(group)), 14f, Ui.TEXT_DIM),
+        if (text.isNotEmpty()) card.addView(Ui.text(ctx, headed("Description", text, CreationScreen.RATE_COLORS.getValue(group)), 14f, Ui.TEXT_DIM),
             Ui.matchWidth(Ui.dp(ctx, 8)))
         performDetails(card, focus, CreationScreen.SKILL_COLORS.getValue(group))
         return card
