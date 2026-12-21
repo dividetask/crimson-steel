@@ -48,6 +48,7 @@ There is no login, password, or account selection. A viewer is identified by whe
 ### Ask questions often
 
 - Ask questions often, especially when there is ambiguity or you believe I have made a mistake.
+- Every question carries its own context: what the thing is, where it stands now, and what each answer would change. Never point back at an earlier message for it.
 - Ask questions in plain chat text, not via the `AskUserQuestion` / multiple-choice prompt tool. Do not use that tool in this project — write the question(s) as normal prose and wait for a reply.
 
 ### Say what's missing first

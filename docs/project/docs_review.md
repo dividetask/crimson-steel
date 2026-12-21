@@ -61,7 +61,7 @@ The first and the last are done. Each of the others needs a change in the code t
 
 Confirmed by the author on 2026-12-20, two with changes:
 
-- **A Creature that cannot act** is skipped, unless it owes an Affliction Save or its Condition allows it an action (Hideous Laughter's Full Turn check). It was written as keeping its turn, which is what the code does.
+- **A Creature that cannot act** is skipped, unless it owes an Affliction Save or its Condition allows it an action (Hideous Laughter's Full Turn check). A skipped turn still handles its Conditions: they are handled every turn unless the Creature is dead. It was written as keeping its turn, which is what the code does.
 - **An Action is Main, Bonus, Free, Reaction or Full Turn** (two Main Actions). The name is Full Turn Action, as the catalog's `full turn`.
 - A weapon without proficiency costs a Competency (Training) penalty.
 - The Potency Save Penalty is a Focus entry.

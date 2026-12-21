@@ -604,3 +604,17 @@ their text, so the folder is left for the code piece and listed in
 
 **Open:** the held-back catalogs and the code still have Reservoirs and
 Shield of Faith.
+
+## 23. Questions need their context; skipped turns (2026-12-21)
+
+**Asked:** not to be made to reread the conversation to understand a
+question: "If you have a question provide the context along with the
+question." The author did not know which healing Feat was meant.
+
+**Decided:** a skipped turn still handles its Conditions. "Conditions must be
+handled each turn unless the creature is dead."
+
+**Done:** the rule was already written that way (`encounter_design.md` →
+*Your turn, start to finish*); `docs_review.md` records it as confirmed.
+`CLAUDE.md` → *Ask questions often* gains the rule on context. The open
+questions were asked again, each with its context.
