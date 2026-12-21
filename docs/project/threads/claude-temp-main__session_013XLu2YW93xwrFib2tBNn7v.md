@@ -248,3 +248,33 @@ among them the dodge exception to crossing bonuses, maneuvers as opposed
 checks, the save-fumble code (`save_fumbled?`) disagreeing with Chapter 3,
 scroll toxicity, weapon "speed" vs movement speed, the toxicity spiral, and
 feat texts still using retired terms.
+
+## 14. Chapters 1–4 review (2026-12-21)
+
+**Asked:** the author chose to edit the Claude Doc directly rather than a repo
+file. Chapter 1: their own "What you need", "How the game works" and "Seeing
+tier" text; drop "How to read this book". Chapter 2: competency (training) →
+competency (general); the counting example showed flop twice; rerolls come
+before nudges, once per die, keeping the reroll. Chapter 3: assisting rolls
+keep their bonuses and penalties; "a check with only one creature rolling is
+an individual check"; the new fumble sentence; no rolling door; the
+crossing example with final TNs; inherent bonuses count on every check, and
+ascendancy never on an individual check; the ascendancy example with Carol
+casting a deflecting spell and every TN shown; a maneuver has one primary
+roll, unlike a bluff's two; skills can stand in for saves (a bull rush allows
+an athletics save); the save paragraph reworded; attack rolls reworded.
+Chapter 4: rebuild it in the tablet's order (race, class, attributes,
+skills), one section per class with an advancement table and its archetypes,
+the author's text for gaining a level, tier and skill ranks, no fluff, hit
+points apart from speed, organized like Pathfinder and D&D.
+
+**Done:** all of it in *Compendium Rewrite*. The term-colour and fraction
+notes moved to the Contents intro. The ascendancy example uses literal TNs
+(base TN 8, ascendancy 2), since the config substitution can't combine two
+keys. Chapter 4 rewritten from scratch; its step list was dropped as asked.
+
+**Open:** the code lets an assisting roll's bonuses cross to the lead
+opposing roll and applies ascendancy to an affliction save (an individual
+check); Chapter 8 still writes maneuvers as opposed checks; Chapter 4's data
+questions (Fighter perception, arcana, the tier example, hand-written table
+numbers, tables to level 20, the Druid's one archetype, deities shown).
