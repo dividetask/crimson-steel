@@ -187,3 +187,16 @@ starting flops.
 **Open:** whether a die's success gets its own name (answered in chat with a
 recommendation; the author decides). The engine keeps the reroll of 1s apart
 from luck (`floor_reroll`) and can reroll only some of them.
+
+## 11. Keep successes; Chapter 3, Checks (2026-12-21)
+
+**Asked:** keep "success" as a die's name, and go on to the next chapter.
+
+**Done:** Chapter 3 (Checks) written in *Compendium Rewrite*, terms
+coloured: sides and the primary roller, kinds of check, bonuses crossing
+sides, ascendancy, degree of success, who goes first. Contents updated.
+
+**Open:** whether "degree of success" / "degree of failure" keep their
+names; that opposed skill checks get no ascendancy; the "who goes first"
+order; the save-fumble exception. The engine's reroll of 1s is not luck and
+can be partial; the code and docs still say DoIS.
