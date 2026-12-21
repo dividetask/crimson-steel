@@ -130,7 +130,7 @@ helpers do
   def flow_status_view(flow)
     mine = [flow.actor_id]
     { flow_id: flow.id, kind: flow.kind, category: flow.category, stage: flow.stage, summary: flow.summary, blocking: flow.blocking?,
-      pool_cost: flow.declared_pool_cost,
+      pool_cost: flow.declared_pool_cost, mana_cost: flow.mana_cost.to_i,
       tasks: flow.tasks.reject { |t| t['kind'] == 'declare' }.map do |t|
         shown = t['kind'] != 'roll' || flow.visible_to?(t, mine)
         view = { step: t['step'], owner: t['owner_name'], status: shown ? t['status'] : 'waiting', summary: shown ? t['summary'] : nil }
@@ -597,6 +597,7 @@ helpers do
                           turn_key: PlayerRequests.turn_key(encounter_state, combatant[:id]), blob: blob,
                           declare: [['spell', spell[:value]], ['dice', dice_opt[:value]], (['target', target] if target)].compact,
                           summary: "#{opt[:name]}#{n_text}#{where}", pool_cost: n, names: flow_names)
+    flow.mana_cost = opt[:mana_cost].to_i
     [action_flows.add(flow.note_hidden!(hidden_combatant_ids)), nil]
   end
 

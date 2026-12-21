@@ -254,23 +254,4 @@ that rolls (the d10 picker above, its affordable counts), and a confirmation
 
 ## App changes needed
 
-- **Card order:** the app puts the target first and *Which skill?* after the
-  Pool, Mana and magic toxicity lines (`InitiativeScreen.kt:1731-1787`); the
-  order is the table's: *Which skill?*, target, kind, Pool, Mana, magic
-  toxicity, *How many dice?*, Send.
-
-- **Free actions and reactions:** on anyone else's turn with both, the header
-  should read *Free actions and reactions*; the app has only *Reactions* and
-  *Free actions* (`InitiativeScreen.kt:1497-1499`).
-- **An active Spell's tile** always reads *Active*; it should also say what the
-  strike costs now (*Free attack*, *2 left*, *Main Action*). The app shows that
-  only on the strike's card (`InitiativeScreen.kt:1610`).
-- **A Potion's or Scroll's Use card** has no Range / Duration / Save line and no
-  Spell description (`InitiativeScreen.kt:1616, 1710-1718`).
-- **Magic toxicity** on a card is the actor's own meter, whoever the target is
-  (`InitiativeScreen.kt:1757-1760`); out of combat a Potion's or Oil's pop-up
-  shows none (the server sends none: `lib/routes/downtime_api.rb:72-95`).
-- **How many dice? out of combat** is a list of *N dice* lines in a dialog, not
-  the d10 picker (`InitiativeScreen.kt:503-526`).
-- **The map does not come back** when another card is picked in the same open
-  tile (`InitiativeScreen.kt:1724-1727` leaves `mapOpen` as it was).
+None known.

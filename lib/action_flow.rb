@@ -60,6 +60,8 @@ class ActionFlow
               :last_sync
   attr_accessor :stage, :status, :needs_open
   attr_reader :category, :strike_spell
+  # The Mana a cast will spend once committed: the player's tablet leaves it out of their Mana until then.
+  attr_accessor :mana_cost
 
   # +kind+: attack / cast / item / special / break_free. +blob+: the builder blob (symbol
   # keys) of a player's request, or nil. +declare+: the player's choices as

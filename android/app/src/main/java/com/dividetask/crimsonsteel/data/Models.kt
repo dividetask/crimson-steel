@@ -622,6 +622,8 @@ data class TurnOption(
     val quantity: Int = 1,
     /** An active Spell's own actions (strike, Retarget, channel, End…): that Spell, whose one tile they share. */
     val tileSpell: String? = null,
+    /** An active Spell's strike: what it costs now ("Free attack", "2 left", "Main Action"). */
+    val strikeCost: String? = null,
     /** An action ending an Ability (End Rage): [icon] is the Ability's, shown greyed. */
     val iconEnded: Boolean = false,
 ) {
@@ -666,7 +668,9 @@ data class TurnRequest(
 }
 
 /** Someone an attack can target (enemies first). */
-data class TargetChoice(val combatantId: Int, val name: String, val enemy: Boolean, val dying: Boolean, val self: Boolean = false)
+data class TargetChoice(val combatantId: Int, val name: String, val enemy: Boolean, val dying: Boolean, val self: Boolean = false,
+                        /** An ally's magic toxicity, against their threshold; null for an enemy. */
+                        val toxicity: Meter? = null)
 
 /** One answer a prompt offers. Options sharing a [group] with a [dice] count form one dice picker. */
 data class PromptOption(
@@ -860,7 +864,9 @@ data class Prompt(
 
 /** One of this player's own attacks in progress, for the status lines. */
 data class FlowStatus(val flowId: String, val stage: String, val summary: String, val poolCost: Int, val steps: List<FlowStep>,
-                      val kind: String = "", val category: String? = null) {
+                      val kind: String = "", val category: String? = null,
+                      /** Mana a cast spends once committed. */
+                      val manaCost: Int = 0) {
     /** A Main Action that is not a weapon attack: ends a full round attack. */
     val breaksFullRound: Boolean get() = kind != "attack" && category in setOf("main", "minute")
     val isMainAction: Boolean get() = category == "main" || category == "minute"
@@ -1276,12 +1282,14 @@ data class Initiative(
                         meta = o.optString("meta"),
                         quantity = o.optInt("quantity", 1),
                         tileSpell = o.optStringOrNull("tile_spell"),
+                        strikeCost = o.optStringOrNull("strike_cost"),
                         iconEnded = o.optBoolean("icon_ended"),
                     )
                 },
                 requests = TurnRequest.list(j.optJSONArray("requests")),
                 targets = j.optJSONArray("targets").mapObjects {
-                    TargetChoice(it.optInt("combatant_id"), it.optString("name"), it.optBoolean("enemy"), it.optBoolean("dying"), it.optBoolean("self"))
+                    TargetChoice(it.optInt("combatant_id"), it.optString("name"), it.optBoolean("enemy"), it.optBoolean("dying"), it.optBoolean("self"),
+                        Meter.from(it.optJSONObject("toxicity"), maxKey = "threshold"))
                 },
                 prompts = Prompt.list(j.optJSONArray("prompts")),
                 downtime = Downtime.from(j.optJSONObject("downtime")),
@@ -1320,7 +1328,7 @@ data class Initiative(
                                 dice = it.optJSONArray("dice").ints(), rerolled = it.optJSONArray("rerolled").intsOrNull(),
                                 final = it.optJSONArray("final").ints(), successes = it.optIntOrNull("successes"),
                                 tn = it.optInt("tn"), startingValue = it.optInt("starting_value"))
-                        }, kind = f.optString("kind"), category = f.optStringOrNull("category"))
+                        }, kind = f.optString("kind"), category = f.optStringOrNull("category"), manaCost = f.optInt("mana_cost"))
                 },
             )
         }
@@ -1397,7 +1405,8 @@ data class Downtime(
                         o.optStringOrNull("spell"), o.optBoolean("rolls"), o.optStringOrNull("icon"),
                         o.optString("spell_description"), o.optBoolean("thrown"),
                         o.optInt("tier").takeIf { t -> t > 0 || !o.isNull("spell") },
-                        o.optJSONArray("throw_dice").mapObjects { c -> DiceChoice(c.optInt("dice"), c.optInt("pool_cost"), c.optBoolean("affordable")) })
+                        o.optJSONArray("throw_dice").mapObjects { c -> DiceChoice(c.optInt("dice"), c.optInt("pool_cost"), c.optBoolean("affordable")) },
+                        o.optInt("toxicity"))
                 },
                 rituals = it.optJSONArray("rituals").mapObjects { o ->
                     Ritual(o.optString("spell"), o.optInt("tier"), o.optString("time"), o.optInt("gold"), o.optBoolean("allowed"), o.optInt("mana"))
@@ -1427,6 +1436,8 @@ data class DowntimeItem(
     val tier: Int? = null,
     /** Thrown: the dice it may be thrown with, as a thrown weapon's attack. */
     val throwDice: List<DiceChoice> = emptyList(),
+    /** Magic toxicity it adds to its user (a Potion, an Oil); 0 when none. */
+    val toxicity: Int = 0,
 )
 
 data class Ritual(val spell: String, val tier: Int, val time: String, val gold: Int, val allowed: Boolean, val mana: Int = 0)

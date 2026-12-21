@@ -321,19 +321,4 @@ ends every check.
 
 ## App changes needed
 
-- **Pending Roll ①** shows the action's third-person line (*Ash Attacks The
-  Banshee with …*, *\<name\>'s saves*) instead of the player's own headline
-  (`InitiativeScreen.kt:2165`).
-- **Pending Roll ②** shows two waiting lines while the DM has not approved
-  (*Waiting on the DM* at the top and *Waiting for DM to calculate modifiers*
-  under the dice; `InitiativeScreen.kt:2166, 2229`): one line, at the top.
-- **Pending Roll ⑩ and ⑪** (the reroll line and **Repeat**) are on the older
-  roll card only, which the live screen no longer uses
-  (`InitiativeScreen.kt:2298, 2334`).
-- **Saves on a player's tablet:** with two or more saves only the first is
-  shown and rolled, and the second never gets a **Roll**
-  (`InitiativeScreen.kt:2158-2160, 2207`); **Automate saves** is never shown
-  while a save is left, because the saves' Pending Roll takes the box first
-  (`InitiativeScreen.kt:157`).
-- **Open on the DM's page** is added beside the other buttons instead of
-  replacing them (`InitiativeScreen.kt:1071-1078`).
+None known.

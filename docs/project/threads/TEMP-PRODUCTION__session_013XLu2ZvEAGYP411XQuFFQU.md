@@ -274,3 +274,20 @@ and dm_tablet.md:
 - One **Unequip \<item\>** per item in the way.
 - Phase → Social Encounter during a fight asks *End combat?* before the Scene.
   Adjust sends what is typed.
+
+**Done (v0.135 a):** action_panel.md, cards.md, combat.md:
+- Action card order: *Which skill?*, target, kind, Pool, Mana, toxicity, dice.
+  *Free actions and reactions* on another's turn with both. An active Spell's
+  tile reads what its strike costs (`strike_cost`). A Potion's or Scroll's card
+  has its Spell's Range / Duration / Save and description. Magic toxicity is the
+  target's meter (`toxicity` on each ally in `targets`); out of combat a Potion's
+  or Oil's pop-up shows it (`toxicity` on the item). *How many dice?* out of
+  combat is the d10 picker. The map comes back when another card is picked.
+- Pending Roll: the player's own headline, one waiting line at the top, the
+  reroll line and **Repeat**. Saves: every save on one card with one **Roll**,
+  and **Automate saves** under it. *Open on the DM's page* replaces the other
+  buttons.
+- Combat: Free actions and *Waiting for: …* while Initiative is rolled; the
+  acting creature's pool dice on the turn card always; no *Waiting for you*;
+  Mana less everything pending (a cast's `mana_cost` until committed); the DM
+  tablet's turn order shows each creature's Mana and Combat Pool.

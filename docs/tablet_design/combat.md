@@ -324,19 +324,4 @@ something. *?* for a value that is hidden.
 
 ## App changes needed
 
-- **Free actions before the first turn:** the app offers none while Initiative
-  is rolled (`InitiativeScreen.kt:159-163`).
-- **Waiting for: \<names\>** is not drawn in the Active Box while Initiative is
-  rolled; the names show only in the bottom bar, which does not exist yet then
-  (`InitiativeScreen.kt:239, 266`).
-- **The turn card's pool dice** are drawn only when someone else acts, and
-  never on the DM tablet (`InitiativeScreen.kt:1391-1393`): draw them for the
-  acting creature always.
-- **The bottom bar reads *Waiting for you*** when a step waits on the player's
-  own tablet (`InitiativeScreen.kt:246`): the red tab says that; leave *you* out.
-- **Mana** in ⑤ subtracts nothing, and in the status it subtracts pending
-  requests but not actions under way (`InitiativeScreen.kt:115, 1401`): both
-  less everything pending, as the pool is.
-- **DM tablet's turn order** shows only conditions and the HP bar (with
-  numbers), not each creature's Mana and Combat Pool
-  (`InitiativeScreen.kt:1433-1446`).
+None known.

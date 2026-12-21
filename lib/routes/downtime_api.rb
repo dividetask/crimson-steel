@@ -94,7 +94,9 @@ helpers do
         # A Potion's or Scroll's Spell, as its tier reads, for the item's pop-up.
         spell_description: sp && api_spell_text(sp[:spell], sp[:tier]),
         # Whether using it on its user goes to the DM for a roll.
-        rolls: !!(sp && downtime_item_rolls?(sp, mine[:creature_id])) }
+        rolls: !!(sp && downtime_item_rolls?(sp, mine[:creature_id])),
+        # Magic toxicity a Potion or Oil adds to its user (action_panel.md ⑩).
+        toxicity: (item_toxicity_on(form, s.tier, sp && sp[:spell], acc) rescue 0) }
     end
   end
 

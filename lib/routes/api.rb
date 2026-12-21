@@ -329,6 +329,13 @@ helpers do
       end
       # A Consumable's tile on the tablet: its picture and how many are carried.
       opt.merge!(icon: sp[:item][:icon], quantity: sp[:quantity].to_i) if kind == 'item' && sp[:item]
+      # A Potion's or Scroll's card: its Spell's Range, Duration and Save, and
+      # the Spell with what its channel does (action_panel.md → Action card ③ ④).
+      if kind == 'item'
+        card = api_spell_card(sp[:name])
+        opt[:meta] = card[:meta].to_s
+        opt[:description] = card[:description] unless card[:description].to_s.empty?
+      end
       # A Bard picks which Perform Skill casts it; the first is the default.
       if rolled && Array(sp[:skill_options]).size > 1
         opt[:skills] = sp[:skill_options].map do |so|
@@ -502,7 +509,12 @@ helpers do
               skill: api_skill_view(Encounter::Special.pretty_skill(skill), cap, ri[:competency_modifier]), speed: 0,
               detail: parts.join(" \u00b7 "),
               dice: (min..cap).map { |n| { dice: n, pool_cost: [n - free, 0].max, affordable: [n - free, 0].max <= pool } },
-              pool_cost: nil, mana_cost: 0, tile_spell: name }.merge(api_spell_tile_fields(name))
+              pool_cost: nil, mana_cost: 0, tile_spell: name,
+              # Under *Active* on its tile (action_panel.md → An active Spell's tile).
+              strike_cost: if !free.positive? then 'Main Action'
+                           elsif frees > 1 && !frees.infinite? then "#{frees} left"
+                           else 'Free attack'
+                           end }.merge(api_spell_tile_fields(name))
       # A weapon already aimed strikes its target: the picker offers no one else,
       # and the app picks it by itself (android_app.md → Spells).
       opt[:not_targets] = seen_combatants(keep: combatant[:id]).map { |c| c[:id] } - [aim[:id]] if aim
@@ -659,8 +671,11 @@ helpers do
       pc = creature_is_pc?(c[:creature_id])
       me = c[:id] == mine[:id]
       name = dm_device? ? dm_name(c) : tracker_name(c)
-      { combatant_id: c[:id], name: me ? "#{name} (you)" : name, enemy: !me && pc != mine_pc,
-        self: me, dying: !!(encounter_state.creature_dying?(c[:id]) rescue false) }
+      enemy = !me && pc != mine_pc
+      # What an action's magic toxicity lands on: the target's own meter (an ally's; an enemy's stays hidden).
+      tox = !enemy && ((acc = Creatures.lookup(c[:creature_id])) && CreatureSheet.vitals(acc, acc.tier)[:toxicity] rescue nil)
+      { combatant_id: c[:id], name: me ? "#{name} (you)" : name, enemy: enemy,
+        self: me, dying: !!(encounter_state.creature_dying?(c[:id]) rescue false), toxicity: tox || nil }
     end.sort_by { |t| [t[:self] ? 2 : (t[:enemy] ? 0 : 1), t[:name]] }
   end
 
