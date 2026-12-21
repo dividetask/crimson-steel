@@ -200,3 +200,25 @@ sides, ascendancy, degree of success, who goes first. Contents updated.
 names; that opposed skill checks get no ascendancy; the "who goes first"
 order; the save-fumble exception. The engine's reroll of 1s is not luck and
 can be partial; the code and docs still say DoIS.
+
+## 12. Chapter 3 restructured (2026-12-21)
+
+**Asked:** a check is made of one or more rolls; cut the "most checks" lines,
+the "Sides and the primary roller" heading and the opposing-side line. The
+primary roller is the creature making the check, and success is judged from
+their side; drop "comes first" and the lead opposing roll. Every other roll
+is an assisting or opposing roll: its own TN, never starting successes or
+flops, its net successes added to (or taken from) the primary roll's;
+opposing rolls also put their bonuses and penalties, inverted, on the primary
+roll. Kinds of check as one section per roll, not a table; attack rolls can
+be individual. Remove "degree of success" as a term.
+
+**Done:** Chapter 3 of *Compendium Rewrite* rewritten that way: the result,
+bonuses from opposing rolls, ascendancy, skill checks, saving throws, attack
+rolls, who goes first. Terms recoloured; Contents updated.
+
+**Open:** whether the primary roll's bonuses still invert onto opposing rolls
+(the engine does both ways, and ascendancy reads it); opposing rolls in
+opposed skill checks losing starting successes (the engine keeps them);
+whether "Who goes first" stays; what replaces "degree of failure" where damage
+grows with it.
