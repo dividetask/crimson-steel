@@ -174,3 +174,16 @@ failure is now a flop everywhere in the chapter (a roll still fails).
 a max good-luck reroll (every non-success) and a separate reroll of 1s,
 written for now as "a rarer effect rerolls every flop". Whether "starting
 failures" become "starting flops".
+
+## 10. Major and minor luck, starting flops (2026-12-21)
+
+**Asked:** rerolls are always luck: the reroll of every flop is **minor
+luck**, beside **major luck** (every non-success). Starting failures are
+**starting flops**. Asked whether die successes should be renamed too.
+
+**Done:** Chapter 2 of *Compendium Rewrite* says major luck, minor luck and
+starting flops.
+
+**Open:** whether a die's success gets its own name (answered in chat with a
+recommendation; the author decides). The engine keeps the reroll of 1s apart
+from luck (`floor_reroll`) and can reroll only some of them.
