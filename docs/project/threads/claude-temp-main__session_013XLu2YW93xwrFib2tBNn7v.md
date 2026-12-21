@@ -102,3 +102,26 @@ Chapter 3 (they need a check's degree of success); Contents updated.
 
 **Open:** a die's "success"/"failure" and a roll's success/failure share
 words; the author decides whether to rename one.
+
+## 7. Chapter 2 edits (2026-12-21)
+
+**Asked:** Chapter 2 edits: the intro says it covers one creature rolling
+(not several together or against each other); the dice count also comes from
+how much attention the character can spare; the TN is the minimum a die must
+reach, starting at the base; the outcome list names critical success,
+success, failure and fumble (criticals back in Chapter 2); drop the
+"each step sees only" paragraph, the tablet die-colour paragraph and the
+neutral/success fluff; an ace is +2 by default but sometimes more. The
+documents must not write config numbers (6, 10): they reference the YAML as
+`{{Config Key}}`. "There is no training bonus; it's circumstance (training)".
+From now on, apply the changes, restate open questions and share the draft
+without asking whether to go on.
+
+**Done:** Chapter 2 rewritten in *Compendium Rewrite* with every config
+number as a `{{Config Key}}` (Chapter 1's tier table too); terms recoloured;
+Contents updated ("The outcome", Criticals removed from Chapter 3).
+
+**Open:** the rule files call it competency (training), so the draft says
+that, not circumstance (training): the author decides. The worked examples
+still need literal numbers ("six dice", "TN 6"). Whether "attention your
+character can spare" points to a chapter (combat pool).
