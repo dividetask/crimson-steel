@@ -131,6 +131,14 @@ RSpec.describe 'Spot Check', type: :request do
       expect(sheet['spot_checks']).to eq(%w[feats spells archetype])
     end
 
+    it 'names the Skills screen\'s Class, and its Archetype only once it has one' do
+      q = post_json('/api/spot_check', 'aspect' => 'skills', 'answers' => [])['question']
+      expect(q['class_key']).to eq('cleric')
+      expect(q).not_to have_key('archetype')
+      walk = LevelUpWizard::Walk.allocate
+      expect(walk.send(:skill_class, 'arcane_trickster')).to eq(class_key: 'rogue', archetype: 'arcane_trickster')
+    end
+
     it 'asks for as many Skills as the rules give, not as many as are held' do
       budget = thora_at_budget!
       rec = Creatures::Dataset.get(thora)

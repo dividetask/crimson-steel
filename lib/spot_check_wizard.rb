@@ -198,7 +198,7 @@ module SpotCheckWizard
         picked = step do
           options = skill_options(key, [], selected: held)
           chosen = skill_pick("#{LU.label(key)}: #{count} Skill#{'s' unless count == 1}", count, options,
-                              class_key: base(key), **suggest(held.join(SEPARATOR)))
+                              **skill_class(key), **suggest(held.join(SEPARATOR)))
           chosen.map { |o| o[:set] ? o[:value] + text("Which #{o[:label]}?") : o[:value] }
         end
         refuse("#{LU.label(key)} cannot train #{picked.find { |s| !LU.skill?(s) }}.") unless picked.all? { |s| LU.skill?(s) }

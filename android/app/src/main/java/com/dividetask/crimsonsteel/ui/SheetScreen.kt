@@ -61,6 +61,8 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         const val BUTTON_ROOM_DP = 66
         /** The Attributes and side row's share of a fitted sheet; the description below has 1. */
         const val UPPER_WEIGHT = 1.4f
+        /** On Skills, the description is as tall as its text, at most this share of the screen. */
+        const val SKILL_DESCRIPTION_MAX = 0.3f
         val CARD_COLORS = mapOf(
             "highlight" to Ui.YELLOW,
             "minor" to 0xFFF9A8D4.toInt(),
@@ -78,7 +80,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
     private val boxY = mutableMapOf<String, Int>()
 
     /** [content] in a box that scrolls on its own, keeping its place under [key]. */
-    private fun boxed(key: String, content: View): View {
+    private fun boxed(key: String, content: View): InnerScroll {
         val box = InnerScroll(ctx) { boxY[key] = it }.apply { addView(content) }
         box.post { box.scrollTo(0, boxY[key] ?: 0) }
         return box
@@ -200,8 +202,16 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
             col2.addView(if (slots.fitSide()) sideBody else boxed("side", sideBody),
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
             row.addView(col2, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
-            col.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, UPPER_WEIGHT))
             val lower = slots.lower?.invoke()
+            if (slots.fitSide()) {
+                // Skills: the description is only as tall as it needs, so the lists get the rest.
+                col.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+                col.addView(boxed("lower", lower ?: View(ctx)).capTo(SKILL_DESCRIPTION_MAX),
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                        .apply { topMargin = Ui.dp(ctx, 8) })
+                return col
+            }
+            col.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, UPPER_WEIGHT))
             col.addView(boxed("lower", lower ?: View(ctx)), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
                 .apply { topMargin = Ui.dp(ctx, 8) })
             return col

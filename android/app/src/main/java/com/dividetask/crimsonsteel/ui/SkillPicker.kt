@@ -26,7 +26,8 @@ class SkillPicker(
     private val catalog: () -> JSONObject,
     /** Each Skill offered, in order, with its rate for the Class; a Set Skill by its own key (lore_). */
     private val offered: () -> List<Pair<String, String>>,
-    private val recommended: () -> List<String>,
+    /** Each recommended Skill, with the Archetypes it is recommended for ("Arcane Trickster") when it is theirs alone. */
+    private val recommended: () -> Map<String, String?>,
     private val required: () -> Set<String>,
     val trained: MutableList<String>,
     val names: MutableMap<String, String>,
@@ -85,10 +86,11 @@ class SkillPicker(
             col.addView(listHeader("Recommended Dropped Skills"))
             alphabetical(drop).forEach { col.addView(row(it, inRecommended = false), Ui.matchWidth()) }
         }
-        val rec = recommended()
+        // A trained Skill leaves Recommended and comes back once untrained; a Set Skill stays, for another subject.
+        val rec = recommended().filterKeys { it.endsWith("_") || it !in trained }
         if (rec.isNotEmpty()) {
             col.addView(listHeader("Recommended"))
-            alphabetical(rec).forEach { col.addView(row(it, inRecommended = true), Ui.matchWidth()) }
+            alphabetical(rec.keys.toList()).forEach { col.addView(row(it, inRecommended = true, tag = rec[it]), Ui.matchWidth()) }
         }
         if (rec.isNotEmpty() || drop.isNotEmpty()) col.addView(listHeader("All"))
         alphabetical(offered().map { it.first }).forEach { col.addView(row(it, inRecommended = false), Ui.matchWidth()) }
@@ -105,17 +107,17 @@ class SkillPicker(
     }
 
     /** A Set Skill opens its list ("Lore (any)", "Lore (…)"); the rest train like any other. */
-    private fun row(key: String, inRecommended: Boolean): View {
+    private fun row(key: String, inRecommended: Boolean, tag: String? = null): View {
         val req = key in required()
         val group = rate(key)
         if (key.endsWith("_")) {
             val label = skillObj(key)?.optString("label") ?: key
             val taken = trained.any { setFamily(it) == key }
-            val shown = if (inRecommended) "$label (${if (req) "required" else "any"})" else "$label (…)"
+            val shown = (if (inRecommended) "$label (${if (req) "required" else "any"})" else "$label (…)") + (tag?.let { " ($it)" } ?: "")
             return skillRow(key, shown, group, taken) { askInstance(key, label) }
         }
         val on = key in trained
-        val shown = label(key) + if (inRecommended && req) " (required)" else ""
+        val shown = label(key) + (if (inRecommended && req) " (required)" else "") + (tag?.let { " ($it)" } ?: "")
         return skillRow(key, shown, group, on, locked = on && locked(key)) {
             if (on) untrain(key) else {
                 if (key != setFamily(key)) names[key] = label(key)
@@ -319,9 +321,11 @@ class SkillPicker(
          * highest Attribute (a Set Skill once, as itself), less any recommended Skill of
          * the lowest that isn't required (character creation config → Recommended
          * Skills). Ties count; with every Attribute equal there is no highest or lowest.
+         * An [archetype] adds its own list; with none yet, every Archetype's Skills the
+         * Class doesn't already recommend come tagged with the Archetypes' names.
          */
-        fun recommend(catalog: JSONObject, cls: JSONObject?, scores: Map<String, Int>): List<String> {
-            if (cls == null) return emptyList()
+        fun recommend(catalog: JSONObject, cls: JSONObject?, scores: Map<String, Int>, archetype: String? = null): Map<String, String?> {
+            if (cls == null) return emptyMap()
             val skills = catalog.optJSONObject("skills")
             fun family(k: String) = skills.keyList().find { it.endsWith("_") && k.startsWith(it) && k.length > it.length } ?: k
             fun attr(k: String) = skills?.optJSONObject(family(k))?.optString("attribute")
@@ -333,8 +337,15 @@ class SkillPicker(
             val low = if (even) emptySet() else scores.filterValues { it == lo }.keys
             val byAttribute = skills.keyList().filter { attr(it) in high }.map { family(it) }.distinct()
                 .sortedBy { skills?.optJSONObject(it)?.optString("label") ?: it }
-            return (cls.optJSONArray("recommended_skills").strs() + req + byAttribute).distinct()
-                .filter { it in req || attr(it) !in low }
+            val archetypes = cls.optJSONArray("archetypes").objs()
+            val chosen = archetypes.find { it.optString("key") == archetype }
+            val own = (cls.optJSONArray("recommended_skills").strs() + chosen?.optJSONArray("recommended_skills").strs() +
+                req + byAttribute).distinct()
+            val tagged = if (chosen != null) emptyMap() else archetypes
+                .flatMap { a -> a.optJSONArray("recommended_skills").strs().map { it to a.optString("label") } }
+                .filter { it.first !in own }
+                .groupBy({ it.first }, { it.second }).mapValues { it.value.joinToString(", ") }
+            return (own.associateWith { null as String? } + tagged).filterKeys { it in req || attr(it) !in low }
         }
     }
 }

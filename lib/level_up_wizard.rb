@@ -147,7 +147,7 @@ module LevelUpWizard
           options = skill_options(key, held)
           title   = "#{LU.label(key)}: #{count} new Skill#{'s' unless count == 1}"
           was = old_skills(key, options, count)
-          picked  = skill_pick(title, count, options, class_key: base(key), **suggest(was.join(WizardAsking::SEPARATOR)))
+          picked  = skill_pick(title, count, options, **skill_class(key), **suggest(was.join(WizardAsking::SEPARATOR)))
           [key, picked.map { |o| o[:set] ? o[:value] + text("Which #{o[:label]}?") : o[:value] }]
         end
       end
@@ -209,7 +209,7 @@ module LevelUpWizard
         count = held.length
         options = skill_options(draft.key, [], selected: held)
         stage 'Choose Skills'
-        picked = skill_pick("#{LU.label(draft.key)}: #{count} Skills", count, options, class_key: base(draft.key),
+        picked = skill_pick("#{LU.label(draft.key)}: #{count} Skills", count, options, **skill_class(draft.key),
                             dropped: draft.covered(perform), **suggest(old_skills(draft.key, options, count).join(SEPARATOR)))
         [perform, picked.map { |o| o[:set] ? o[:value] + text("Which #{o[:label]}?") : o[:value] }]
       end
@@ -362,6 +362,10 @@ module LevelUpWizard
     end
 
     def base(key) = (Creatures::Advancement.classes[key.to_s] || {})['parent_class'] || key.to_s
+
+    # The Skills screen's Class, and its Archetype once it has one: the app
+    # recommends that Archetype's Skills, else every Archetype's by name.
+    def skill_class(key) = { class_key: base(key), archetype: (key.to_s unless base(key) == key.to_s) }.compact
 
     def old_entry(key)
       return nil unless @old

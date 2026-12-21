@@ -202,7 +202,7 @@ def archetypes(class_key)
   ClassList.archetypes_of(class_key).map do |a|
     raw = Creatures::Advancement.classes[a[:key]] || {}
     { key: a[:key], label: a[:name], summary: ClassList.content[a[:key]].to_h['summary'].to_s,
-      features: features(raw) }
+      recommended_skills: recommended_skills(a[:key]), features: features(raw) }
   end
 end
 

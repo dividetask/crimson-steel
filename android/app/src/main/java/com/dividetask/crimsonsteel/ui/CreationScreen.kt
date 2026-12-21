@@ -804,7 +804,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         }
     }
 
-    private fun recommendedSkills(): List<String> =
+    private fun recommendedSkills(): Map<String, String?> =
         SkillPicker.recommend(cat, classObj(), attrDefs.map { it.optString("key") }.associateWith { effective(it) })
 
     /** A trained Skill's Prowess, (ranks + Attribute modifier), where the server's sheet has it. */

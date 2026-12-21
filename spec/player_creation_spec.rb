@@ -247,5 +247,13 @@ RSpec.describe 'Player Character creation from the app', type: :request do
       expect(barbarian[:recommended_skills]).to include('handle_animal')
       expect(cat[:classes].find { |c| c[:key] == 'rogue' }[:required_skills]).to eq(['perception'])
     end
+
+    it 'gives each Archetype its own recommended Skills' do
+      rogue = cat[:classes].find { |c| c[:key] == 'rogue' }
+      expect(rogue[:recommended_skills]).to include('investigation')
+      expect(rogue[:recommended_skills]).not_to include('appraisal')
+      trickster = rogue[:archetypes].find { |a| a[:key] == 'arcane_trickster' }
+      expect(trickster[:recommended_skills]).to eq(['arcana'])
+    end
   end
 end

@@ -100,7 +100,9 @@ sheet's own code, the numbers worked out by the server from the choices so far.
 | ④ | Description box | Full width, a fixed place at the bottom, scrolls on its own | |
 
 The upper row (② and ③, half the width each, 8 dp apart) takes 1.4 parts of
-the height under the top, the description box 1 part. Spells, Items, Skills and
+the height under the top, the description box 1 part. On Skills the description
+box is as tall as its text (at most 30% of the screen) and the upper row takes
+the rest. Spells, Items, Skills and
 Abilities are not shown.
 
 **The name pop-up:** an Alert titled *Character's name*, a one-line field
@@ -156,7 +158,7 @@ DEX   (−) 10 (+)   (cost 1)   (10 Base)
 
 | # | Part | Text | Style | Tap |
 |---|---|---|---|---|
-| ① | Skills box | *RECOMMENDED* (when there is one), then *ALL*, each A–Z. A row: the toggle (40 dp; ◉ Gold trained, ○ Faint not, ◉ Dim locked), then the name in its category's shade (Aligned `#F4EDE0` bold, Unaligned `#DCDFE4`, Opposed `#B4B9C1` at 13.5 sp; others 15 sp); the Skill in view on a Surface-high band. *\<Skill\> (required)*; a Set Skill *Lore (any)* under Recommended, *Lore (…)* under All. | List headers 12 sp Faint bold caps | Toggle: trains / untrains, and shows it. A Set Skill's toggle lists its subjects not yet taken and **Custom…** (a field, 30 characters, **Train** / **Cancel**). The name: shows it. |
+| ① | Skills box | *RECOMMENDED* (when there is one), then *ALL*, each A–Z. A row: the toggle (40 dp; ◉ Gold trained, ○ Faint not, ◉ Dim locked), then the name in its category's shade (Aligned `#F4EDE0` bold, Unaligned `#DCDFE4`, Opposed `#B4B9C1` at 13.5 sp; others 15 sp); the Skill in view on a Surface-high band. *\<Skill\> (required)*; *\<Skill\> (\<Archetype\>)* for an Archetype's Skill before one is chosen; a trained Skill drops out of Recommended; a Set Skill *Lore (any)* under Recommended, *Lore (…)* under All. | List headers 12 sp Faint bold caps | Toggle: trains / untrains, and shows it. A Set Skill's toggle lists its subjects not yet taken and **Custom…** (a field, 30 characters, **Train** / **Cancel**). The name: shows it. |
 | ② | Remaining | *\<n\> Remaining (\<c\> Class + \<i\> Intelligence)*, with * +1 optional* once a free Craft, Game or Profession is trained | 14 sp bold; Amber below 0, Dim at 0, Gold above | — |
 | ③ | A trained Skill | Its rate letter *A* / *U* / *O* (13 sp bold, green / Amber / red), its name (15 sp, bold when in view), its Prowess (once the server has it), a gap, its parts *(1 + 3)* (14 sp Dim), its toggle (◉ Gold; Dim when required) | | Name: shows it. Toggle: untrains. |
 | ④ | A place to fill | *Perform (choose one)* with ○, for a required Set Skill not yet picked | | Its subjects |

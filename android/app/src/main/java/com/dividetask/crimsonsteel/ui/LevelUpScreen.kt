@@ -459,11 +459,12 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
         redraw()
     }
 
-    private fun recommendedSkills(): List<String> {
-        val q = question() ?: return emptyList()
+    private fun recommendedSkills(): Map<String, String?> {
+        val q = question() ?: return emptyMap()
         val scores = sheet().attributes.associate { it.key to it.score }
         val offered = q.options.map { it.value }.toSet()
-        return SkillPicker.recommend(catalog ?: return emptyList(), q.classKey?.let { classEntry(it) }, scores).filter { it in offered }
+        return SkillPicker.recommend(catalog ?: return emptyMap(), q.classKey?.let { classEntry(it) }, scores, q.archetype)
+            .filterKeys { it in offered || skillPicker.setFamily(it) in offered }
     }
 
     private fun trainedSkills(): View {
