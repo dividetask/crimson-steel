@@ -78,7 +78,7 @@ Defines the vocabulary used by `encounter_design.md` and `encounter_tests.md`. C
 
 **Held Ready**: Ammunition, or a thrown weapon, drawn in advance and not yet used. It stays ready across turns; a Combatant holds only one piece ready.
 
-**Small Step**: A Free Action a Combatant can take during their turn to move a single square. This can only be taken once per Turn and only on Turns where they did not Move.
+**Five-Foot Step**: A Free Action a Combatant can take during their turn to move 5 feet (one square). It does not provoke, can only be taken once per Turn and only on Turns where they did not Move, and no Move can follow it that Turn.
 
 **Granted Action**: An Action made available to a Combatant by another domain (Spells, Abilities, Equipment), to be presented as part of that Combatant's action options.
 

@@ -265,7 +265,7 @@ One panel serves Combat and Social Encounters, so a Spell or a Consumable is pic
 | Section | Tiles | On anyone else's turn |
 |---|---|---|
 | **Abilities** | One per Spell group, one per active Spell, one per other special action (an Ability such as Rage, **Break Free**, **Finish**, **Retarget**, **Maintain**, **Stop casting**), and **Rituals** out of combat. | Titled **Reactions** when only Spells are left to offer. |
-| **Mundane** | One per action, in this order: melee attacks, **Bull Rush**, **Steal** and **Disarm**, ranged attacks and **Draw**, **Move**, **Small Step**. A weapon's tile carries the weapon's own icon; Move, the boots. | Titled **Free actions**. |
+| **Mundane** | One per action, in this order: melee attacks, **Bull Rush**, **Steal** and **Disarm**, ranged attacks and **Draw**, **Move**, **Five-Foot Step**. A weapon's tile carries the weapon's own icon; Move, the boots. | Titled **Free actions**. |
 | **Items** | Consumables first, then everything else the Character carries (a tap shows its description). | Not shown. |
 
 Left out of **Items**: what is equipped, Tattoos, Armor, Shields, Clothing, the Sell Pile, and a weapon already under Mundane. Out of combat Move is left out. **End Turn** is the bottom bar's, never a tile.

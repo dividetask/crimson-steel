@@ -445,7 +445,7 @@ module Encounter
     def apply_move(combatant_id, cost: nil)
       return { ok: false, error: 'unknown combatant' } unless combatant_for(combatant_id)
       return { ok: false, error: 'cannot move' } unless can_move?(combatant_id)
-      return { ok: false, error: 'took a Small Step this turn' } if combatant_for(combatant_id)[:stepped]
+      return { ok: false, error: 'took a Five-Foot Step this turn' } if combatant_for(combatant_id)[:stepped]
       cost = cost.nil? ? Config.move_cost : [cost.to_i, 0].max
       remaining = spend_combat_pool(combatant_id, cost)
       return { ok: false, error: 'not enough Combat Pool' } if remaining.nil?
@@ -456,10 +456,10 @@ module Encounter
       { ok: true, pool_spent: cost, pool_remaining: remaining }
     end
 
-    # Why +combatant_id+ cannot take a Small Step now, or nil
+    # Why +combatant_id+ cannot take a Five-Foot Step now, or nil
     # (encounter_design.md → Move): one square, once per turn, never on a turn
     # with a Move.
-    def small_step_refusal(combatant_id)
+    def five_foot_step_refusal(combatant_id)
       c = combatant_for(combatant_id) or return 'unknown combatant'
       return 'you cannot move' unless can_move?(combatant_id)
       return 'already taken this turn' if c[:stepped]
@@ -468,8 +468,8 @@ module Encounter
     end
 
     # A Free Action: no Combat Pool, no Main Action. The token is moved on the Map.
-    def small_step(combatant_id)
-      why = small_step_refusal(combatant_id) and return { ok: false, error: why }
+    def five_foot_step(combatant_id)
+      why = five_foot_step_refusal(combatant_id) and return { ok: false, error: why }
       combatant_for(combatant_id)[:stepped] = true
       persist!
       { ok: true }

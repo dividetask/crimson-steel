@@ -53,7 +53,7 @@ our own.
 - **Steal is Larceny.** It only takes the item; knocking it away is the new **Disarm**, on Athletics. Combat Maneuvers and the rules that named Athletics for them are changed to match.
 - **Athletics has no Use for raw force.** Break Free, an Athletics Check in the rules, is under *grappling*.
 - **No Feat improves an Attribute Check.**
-- **Disarm has no bonus; a Steal takes a −2 penalty** (`Steal Penalty`), taking being harder than knocking away.
+- **Neither Disarm nor Steal has a modifier.** A Steal makes the item fall; on a Critical the attacker may catch it in a free hand (author, 2026-12-21; the −2 Steal Penalty is gone).
 - **A Steal is defended with Athletics**, as every Maneuver is.
 
 - **Break Free is Athletics or Acrobatics, whichever is better.** It is under Athletics' *grappling* and Acrobatics' *escaping*.

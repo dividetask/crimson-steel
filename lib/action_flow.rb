@@ -54,7 +54,7 @@ class ActionFlow
 
   # Steps the other players answer; every other step is the actor's own
   # choice, which the DM makes in the builder.
-  PLAYER_STEPS = /\A(defense|maneuver_item|charge|ally_defense|luck:.+|inspire:\d+)\z/
+  PLAYER_STEPS = /\A(defense|maneuver_item|charge|catch|ally_defense|luck:.+|inspire:\d+)\z/
 
   attr_reader :id, :kind, :actor_id, :actor_name, :turn_key, :blob, :choices, :tasks, :rolls, :created_at, :ability,
               :last_sync
@@ -918,7 +918,7 @@ class ActionFlow
   def step_owner(step)
     case step['key'].to_s
     when 'defense' then target_id
-    when 'maneuver_item', 'charge' then @actor_id
+    when 'maneuver_item', 'charge', 'catch' then @actor_id
     when 'ally_defense' then shield_caster(Array(step['options']).map { |o| o['value'].to_s })
     when /\Ainspire:(\d+)\z/ then Regexp.last_match(1).to_i
     else

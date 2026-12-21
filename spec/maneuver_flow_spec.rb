@@ -96,11 +96,12 @@ RSpec.describe 'A Combat Maneuver run on the server', type: :request do
     expect(post_json("/api/prompts/#{f.id}/#{pr['task_id']}", { value: opt['value'] }, env)[0]).to eq(200)
   end
 
-  def roll(env, f, roll_id, die)
+  def roll(env, f, roll_id, die, faces: nil)
     t = f.roll_tasks.find { |x| x['roll']['roll_id'] == roll_id }
     expect(t).not_to be_nil, "no #{roll_id} roll; rolls: #{f.roll_tasks.map { |x| x['roll']['roll_id'] }.inspect}"
     post_json("/api/dm/flows/#{f.id}/rolls/#{t['id']}/release", {}, tab) if f.locked?(t)
-    dice = [die] * t['roll']['dice_count']
+    n = t['roll']['dice_count']
+    dice = faces ? (faces + [1] * n).first(n) : [die] * n
     status, body = post_json("/api/prompts/#{f.id}/#{t['id']}", { roll: { dice: dice, rerolled: [nil] * dice.size, final: dice } }, env)
     expect(status).to eq(200), body.inspect
   end
@@ -170,13 +171,44 @@ RSpec.describe 'A Combat Maneuver run on the server', type: :request do
     expect(pile.find { |s| s.item_type == 'Quarterstaff' }.equipped).to be(false)
   end
 
-  it 'puts the held item in the attacker’s hand on a Steal' do
+  it 'makes the target drop the item on a Steal that is not a Critical' do
+    f = ask('steal', lira)
+    answer(lira_phone, f, 'defense') { |o| o['value'] == 'none' }
+    roll(phone, f, 'maneuver', 10, faces: [10, 10, 5, 5])
+    finish(f)
+    expect(f.outcome).to eq('Lira Duskmoor drops Quarterstaff.')
+    expect(inst.get_inventory(app.new!.combat_pile_owner).map(&:item_type)).to include('Quarterstaff')
+  end
+
+  it 'lets the attacker catch it on a Critical with a free hand' do
     f = ask('steal', lira)
     answer(lira_phone, f, 'defense') { |o| o['value'] == 'none' }
     roll(phone, f, 'maneuver', 10)
+    get_json('/api/initiative', tab)
+    answer(phone, f, 'catch') { |o| o['value'] == 'catch' }
     finish(f)
     expect(f.outcome).to include('steals Quarterstaff from')
     staff = inst.get_inventory("creature:#{cleric_id}").find { |s| s.item_type == 'Quarterstaff' }
     expect(staff&.equipped).to be(true)
+  end
+
+  it 'lets the item fall when the attacker lets it go, and asks nothing with both hands full' do
+    f = ask('steal', lira)
+    answer(lira_phone, f, 'defense') { |o| o['value'] == 'none' }
+    roll(phone, f, 'maneuver', 10)
+    get_json('/api/initiative', tab)
+    answer(phone, f, 'catch') { |o| o['value'] == 'drop' }
+    finish(f)
+    expect(f.outcome).to eq('Lira Duskmoor drops Quarterstaff.')
+
+    inst.send(:write_inventory, 'creature:3', [Equipment::Stack.new(item_type: 'Quarterstaff', equipped: true)])
+    inst.send(:write_inventory, "creature:#{cleric_id}", [Equipment::Stack.new(item_type: 'Great sword', equipped: true)])
+    es.begin_turn_for(cleric[:id])
+    f = ask('steal', lira)
+    answer(lira_phone, f, 'defense') { |o| o['value'] == 'none' }
+    roll(phone, f, 'maneuver', 10)
+    finish(f)
+    expect(prompt(phone, f, 'catch')).to be_nil
+    expect(f.outcome).to eq('Lira Duskmoor drops Quarterstaff.')
   end
 end

@@ -20,7 +20,6 @@ module CombatManeuvers
   def push_distance       = Integer(config['Bull Rush Push Distance'] || 5)
   def charge_distance     = Integer(config['Bull Rush Charge Distance'] || 10)
   def charge_bonus_step   = Integer(config['Bull Rush Charge Bonus'] || 1)
-  def steal_penalty       = Integer(config['Steal Penalty'] || -2)
 
   def skill(kind) = kind.to_s == 'steal' ? 'larceny' : 'athletics'
 
@@ -28,19 +27,23 @@ module CombatManeuvers
 
   def charge_bonus(feet_charged) = (feet_charged.to_i / charge_distance) * charge_bonus_step
 
-  # The Maneuver's own Circumstance modifier on the attacker's check.
-  def circumstance(kind, feet_charged: 0)
-    case kind.to_s
-    when 'bull_rush' then charge_bonus(feet_charged)
-    when 'steal' then steal_penalty
-    else 0
-    end
-  end
+  # The Maneuver's own Circumstance modifier on the attacker's check: only a
+  # Bull Rush's charge has one.
+  def circumstance(kind, feet_charged: 0) = kind.to_s == 'bull_rush' ? charge_bonus(feet_charged) : 0
 
   # Degree of Success: the attacker's DoIS less the target's; the Maneuver is
   # the attacker's Check.
   def degree(attacker_dois, target_dois) = attacker_dois.to_i - target_dois.to_i
   def success?(attacker_dois, target_dois) = DiceResolution.success?(degree(attacker_dois, target_dois))
+
+  # A Steal's Critical lets the attacker catch the item in a free hand.
+  def critical?(aces, attacker_dois, target_dois)
+    DiceResolution.critical?(ace_count: aces, degree_of_success: degree(attacker_dois, target_dois))
+  end
+
+  def can_catch?(aces, attacker_dois, target_dois, attacker_inventory, catalog)
+    critical?(aces, attacker_dois, target_dois) && free_hand?(attacker_inventory, catalog)
+  end
 
   def bull_rush_feet(success, aces) = success ? push_distance * (1 + aces.to_i) : 0
 
@@ -79,7 +82,6 @@ module CombatManeuvers
     if %w[steal disarm].include?(kind.to_s) && target_inventory && catalog && held_items(target_inventory, catalog).empty?
       return 'target holds nothing'
     end
-    return 'no free hand' if kind.to_s == 'steal' && attacker_inventory && catalog && !free_hand?(attacker_inventory, catalog)
     nil
   end
 

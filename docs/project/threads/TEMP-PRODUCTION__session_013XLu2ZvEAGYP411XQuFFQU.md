@@ -210,3 +210,22 @@ Move. encounter_design.md says it costs nothing and does not provoke.
 Spec: `spec/small_step_spec.rb`.
 
 **Left open:** the Steal ruling; asked the author which choices drop the item.
+
+## 13. Five-Foot Step, not Small Step; Steal drops the item (2026-12-21)
+
+Asked: call it a five foot step everywhere, never Small Step. Steal: no
+penalty for trying to grab it; the item falls to the ground unless the Steal
+is a Critical, when a creature with a free hand may choose to catch it.
+
+**Done (v0.120 a):**
+- **Five-Foot Step** replaces Small Step in the glossary, encounter_design.md,
+  the app docs, the code (`five_foot_step`) and the spec. Wording: 5 feet (one
+  square), does not provoke, no Move after it that turn.
+- **Steal:** the `Steal Penalty` config key is gone; a Steal can be attempted
+  with no free hand. A success drops the item on the Map's ground pile. On a
+  Critical (Critical Ace Threshold Aces and Critical Success Threshold Degree)
+  with a free hand, the attacker's tablet asks *Catch it* / *Let it fall*.
+  Docs: combat_maneuvers design, glossary, tests, config; skill_uses.md;
+  app_actions.md. Specs: combat_maneuvers_spec, maneuver_flow_spec.
+
+**Left open:** entry 12's Steal question is answered.

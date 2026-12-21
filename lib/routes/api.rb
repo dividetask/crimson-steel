@@ -271,12 +271,12 @@ helpers do
                  icon: (item_icon_web_path('Boots') rescue nil),
                  detail: "Costs #{move} Combat Pool dice", dice: [], pool_cost: move, mana_cost: 0 }
     move_opt[:disabled_reason] = 'you cannot move' unless es.can_move?(combatant[:id])
-    move_opt[:disabled_reason] ||= 'you took a Small Step this turn' if combatant[:stepped]
+    move_opt[:disabled_reason] ||= 'you took a Five-Foot Step this turn' if combatant[:stepped]
     out << move_opt
-    step_opt = { key: 'small_step', label: 'Small Step', name: 'Small Step', kind: 'small_step', category: 'free',
+    step_opt = { key: 'five_foot_step', label: 'Five-Foot Step', name: 'Five-Foot Step', kind: 'five_foot_step', category: 'free',
                  icon: (item_icon_web_path('Boots') rescue nil),
                  detail: "#{Atlas::Config.feet_per_square} ft. No Move this turn.", dice: [], pool_cost: 0, mana_cost: 0 }
-    (why = es.small_step_refusal(combatant[:id])) && step_opt[:disabled_reason] = why
+    (why = es.five_foot_step_refusal(combatant[:id])) && step_opt[:disabled_reason] = why
     out << step_opt
 
     castable = lambda do |sp, kind, prefix|
@@ -1052,8 +1052,8 @@ post '/api/turn/requests' do
   end
   # Drawing is the player's own Free Action: it happens at once, with no DM
   # approval (encounter_design.md → Draw).
-  if opt[:kind] == 'small_step'
-    out = es.small_step(mine[:id])
+  if opt[:kind] == 'five_foot_step'
+    out = es.five_foot_step(mine[:id])
     api_error(422, out[:error]) unless out[:ok]
     api_json(ok: true, stepped: true)
   end

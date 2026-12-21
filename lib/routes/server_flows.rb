@@ -136,6 +136,7 @@ helpers do
     b = r[:builder]
     a = f.builder_view[:answer] or return false
     if r[:ask] && r[:ask]['key'] == a[:step]
+      return server_catch!(f, a[:value].to_s) if a[:step] == 'catch'
       return server_rend!(f, a[:value].to_s)
     end
     st = b.active_step
@@ -380,6 +381,15 @@ helpers do
       r[:rend] = 'decline'
       server_preview!(f)
     end
+    true
+  end
+
+  # A Steal's Critical: the attacker catches the item, or lets it fall.
+  def server_catch!(f, value)
+    r = f.runner
+    r[:catch] = value == 'catch' ? 'catch' : 'drop'
+    r[:ask] = nil
+    server_preview!(f)
     true
   end
 

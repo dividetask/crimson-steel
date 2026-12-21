@@ -60,17 +60,13 @@ helpers do
       skill = CombatManeuvers.skill(kind)
       roll = maneuver_roll(combatant, skill, id: 'maneuver', side: 'supporting') || {}
       comp = Array(roll[:bonus_penalty_list]).find { |type, _| type.to_s == 'Competency' }
-      mod = kind == 'bull_rush' ? nil : CombatManeuvers.circumstance(kind)
       detail = { 'bull_rush' => "Push the target #{CombatManeuvers.push_distance} ft, more per Ace.",
-                 'steal' => "Take an item it holds into your free hand (#{mod} Circumstance).",
+                 'steal' => 'Make it drop an item. On a Critical, catch it in a free hand.',
                  'disarm' => 'Knock an item out of its hand.' }[kind]
       opt = { key: "maneuver:#{kind}", label: name, name: name, kind: 'maneuver', category: 'main', target: 'creature',
               skill: api_skill_view(CreatureSheet.pretty_skill_name(skill), roll[:dice_count], comp), speed: 0,
               detail: detail, dice: maneuver_dice(roll[:dice_count].to_i, pool, Encounter::Config.main_action_minimum),
               pool_cost: nil, mana_cost: 0, not_targets: [combatant[:id]] }
-      if kind == 'steal' && !CombatManeuvers.free_hand?(maneuver_inventory(combatant), Equipment.catalog)
-        opt[:disabled_reason] = 'no free hand'
-      end
       opt
     end
   end
@@ -103,7 +99,7 @@ helpers do
                  end }
     else
       held = CombatManeuvers.held_items(maneuver_inventory(target), Equipment.catalog)
-      steps << { key: 'maneuver_item', label: kind == 'steal' ? 'Item to take' : 'Item to knock away',
+      steps << { key: 'maneuver_item', label: kind == 'steal' ? 'Item to steal' : 'Item to knock away',
                  options: held.map do |s, i|
                    name = CreatureSheet.item_display_name(s, Equipment.catalog)
                    { value: i, label: name, summary: name, auto: held.length == 1 }
@@ -151,14 +147,25 @@ helpers do
     dfn = server_pending(f, 'maneuver_defense')
     roll = Array(r[:detail]['rolls']).find { |x| x['id'] == 'maneuver' } || {}
     success = CombatManeuvers.success?(atk['successes'], dfn['successes'])
+    actor = encounter_state.combatant(f.actor_id)
+    catchable = success && rules['kind'] == 'steal' && actor &&
+                CombatManeuvers.can_catch?(roll['crits'], atk['successes'], dfn['successes'], maneuver_inventory(actor), Equipment.catalog)
+    if catchable && r[:catch].nil?
+      r[:notes] = [{ label: 'Steal', value: 'A Critical: the item can be caught in a free hand.' }]
+      r[:ask] = { 'key' => 'catch', 'label' => 'Catch it?',
+                  'options' => [{ 'value' => 'catch', 'label' => 'Catch it', 'group' => 'catch' },
+                                { 'value' => 'drop', 'label' => 'Let it fall', 'group' => 'drop' }] }
+      return
+    end
+    caught = catchable && r[:catch] == 'catch'
     r[:pending] = { 'kind' => rules['kind'], 'target_id' => rules['target_id'], 'success' => success,
                     'aces' => roll['crits'].to_i, 'item' => f.runner[:detail]['choices']['maneuver_item'],
-                    'luck' => atk['luck'] }
+                    'caught' => caught, 'luck' => atk['luck'] }
     tname = f.name_of(rules['target_id'])
     outcome =
       if !success then 'Fails'
       elsif rules['kind'] == 'bull_rush' then "#{tname} is pushed #{CombatManeuvers.bull_rush_feet(true, roll['crits'])} ft"
-      elsif rules['kind'] == 'steal' then "#{f.actor_name} takes it"
+      elsif caught then "#{f.actor_name} catches it"
       else "#{tname} drops it"
       end
     r[:fields] = [{ key: 'pool', label: "Combat Pool — #{f.actor_name}", value: atk['dice'] },
@@ -198,15 +205,16 @@ helpers do
       stack = idx && (inst.get_inventory(from) || [])[idx]
       return { item: nil } unless stack&.equipped
       name = CreatureSheet.item_display_name(stack, Equipment.catalog)
-      to = body['kind'] == 'steal' ? "creature:#{actor[:creature_id]}" : combat_pile_owner
+      caught = body['kind'] == 'steal' && body['caught']
+      to = caught ? "creature:#{actor[:creature_id]}" : combat_pile_owner
       inst.unequip_stack(from, idx)
       inst.transfer_stack(from, to, idx, quantity: 1)
       inst.cleanup(from)
-      if body['kind'] == 'steal'
+      if caught
         got = inst.get_inventory(to).rindex { |s| s.item_type == stack.item_type && !s.equipped }
         inst.equip_stack(to, got) if got
       end
-      { item: name }
+      { item: name, caught: !!caught }
     else {}
     end
   end
@@ -230,7 +238,11 @@ helpers do
     return "#{a}'s #{name} against #{t} fails." unless result[:success]
     case result[:kind]
     when 'bull_rush' then "#{a} pushes #{t} #{result[:feet]} ft#{' (move the token)' unless result[:moved]}."
-    when 'steal' then result[:item] ? "#{a} steals #{result[:item]} from #{t}." : "#{a}'s Steal succeeds, but #{t} holds nothing."
+    when 'steal'
+      if !result[:item] then "#{a}'s Steal succeeds, but #{t} holds nothing."
+      elsif result[:caught] then "#{a} steals #{result[:item]} from #{t}."
+      else "#{t} drops #{result[:item]}."
+      end
     else result[:item] ? "#{a} knocks #{result[:item]} out of #{t}'s hand." : "#{a}'s Disarm succeeds, but #{t} holds nothing."
     end
   end

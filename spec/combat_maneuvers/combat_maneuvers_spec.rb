@@ -16,9 +16,9 @@ RSpec.describe CombatManeuvers do
     expect(described_class.circumstance('bull_rush', feet_charged: 25)).to eq(2)
   end
 
-  it 'gives Disarm no modifier, Steal -2, and Steal rolls Larceny' do
+  it 'gives Disarm and Steal no modifier, and Steal rolls Larceny' do
     expect(described_class.circumstance('disarm')).to eq(0)
-    expect(described_class.circumstance('steal')).to eq(-2)
+    expect(described_class.circumstance('steal')).to eq(0)
     expect(described_class.skill('steal')).to eq('larceny')
     expect(described_class.skill('disarm')).to eq('athletics')
     expect(described_class::DEFENSE_SKILL).to eq('athletics')
@@ -34,12 +34,14 @@ RSpec.describe CombatManeuvers do
     expect(described_class.blocked_reason('bull_rush', feet: 5)).to be_nil
   end
 
-  it 'cannot Steal with both hands full, but can still Disarm' do
+  it 'can Steal with both hands full, but catches only on a Critical with a free hand' do
     full = [st('Battleaxe'), st('Light wooden shield')]
     target = [st('Club')]
-    expect(described_class.blocked_reason('steal', feet: 5, attacker_inventory: full, catalog: cat, target_inventory: target)).to eq('no free hand')
-    expect(described_class.blocked_reason('disarm', feet: 5, attacker_inventory: full, catalog: cat, target_inventory: target)).to be_nil
-    expect(described_class.blocked_reason('steal', feet: 5, attacker_inventory: [st('Battleaxe')], catalog: cat, target_inventory: target)).to be_nil
+    expect(described_class.blocked_reason('steal', feet: 5, attacker_inventory: full, catalog: cat, target_inventory: target)).to be_nil
+    expect(described_class.can_catch?(3, 6, 2, full, cat)).to be(false)
+    expect(described_class.can_catch?(3, 6, 2, [st('Battleaxe')], cat)).to be(true)
+    expect(described_class.can_catch?(2, 6, 2, [st('Battleaxe')], cat)).to be(false)
+    expect(described_class.can_catch?(3, 5, 2, [st('Battleaxe')], cat)).to be(false)
   end
 
   it 'takes only held items, never worn ones' do

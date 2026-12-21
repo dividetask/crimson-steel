@@ -7,7 +7,6 @@ Tests use the values in `combat_maneuvers_config.yaml`:
 - Maneuver Reach: 5
 - Bull Rush Push Distance: 5
 - Bull Rush Charge Distance: 10, Bull Rush Charge Bonus: 1
-- Steal Penalty: -2
 
 **Bull Rush distance.** A success with an Ace Count of 2 moves the target 15 feet (5 × (1 + 2)). A failure moves it 0.
 
@@ -15,7 +14,7 @@ Tests use the values in `combat_maneuvers_config.yaml`:
 
 **Disarm.** The attacker's Athletics check carries no modifier of the Maneuver's. On success the item lands in the target's square.
 
-**Steal.** The attacker rolls Larceny with a −2 Circumstance penalty, the target Athletics. On success the item is in the attacker's free hand. With both hands full the attacker cannot Steal; Disarm is still possible.
+**Steal.** The attacker rolls Larceny with no modifier of the Maneuver's, the target Athletics. On a success that is not a Critical the item lands in the target's square. On a Critical the attacker with a free hand chooses: caught, the item is in that hand; not caught, it lands in the target's square. With both hands full the attacker can still Steal, and the item always falls.
 
 **Whose Check.** Attacker DoIS +3, target DoIS +2: Degree of Success +1, the Maneuver fails. Attacker +4, target +2: it succeeds. Both Rolls keep their Starting Values.
 
