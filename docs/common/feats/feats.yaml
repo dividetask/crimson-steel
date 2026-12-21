@@ -33,7 +33,9 @@
 #                  Slot the Feat is taken from, `max_tier: half_competency`
 #                  half that Skill's total Competency bonus, `school: school_specialization`
 #                  Spells of a school held with School Specialization once
-#                  per Tier of the Spell (at least once).
+#                  per Tier of the Spell (at least once). `next_tier: true`
+#                  also offers the version one Tier above the highest this
+#                  Feat already gave of a Spell, with the same Bound Skill.
 #   grants         Abilities the Feat gives while it is active.
 #   grants_choice  true if the Choice itself is given as an Ability (a Spell
 #                  as a spell-like ability, a racial trait).
@@ -331,10 +333,11 @@ Hidden Spell:
 Intuitive Caster:
   skill: magical
   category: Magical
+  repeatable: true
   choice: spell
-  choice_filter: {skill: grant, max_tier: half_competency}
+  choice_filter: {skill: grant, tier: 0, next_tier: true}
   grants_choice: true
-  description: "You gain a single spell-like ability from the skill's spell list. You may only choose spells whose Tier is less than or equal to half your total Competency bonus (Prowess + Training + Focus) in the skill."
+  description: "You gain a single Tier 0 spell from the skill's spell list as a spell-like ability. Each time you take this feat again you gain another Tier 0 spell, or the next Tier's version of a spell this feat has already given you."
 
 Practiced Caster:
   skill: magical

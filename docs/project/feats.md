@@ -73,7 +73,7 @@ Feat is its text: the DM and the player apply it.
 | Rapid Shot | Drawing ammunition costs no Combat Pool dice. |
 | School Specialization | +1 Competency (Focus) on the casting roll and the Spell's damage, for the school or subschool chosen; +1 more for each copy of the same school, up to the Tier (at least 1). |
 | Shield Focus | +1 Competency on a Block; +1 Damage Resilience against a hit the Block did not stop. |
-| Intuitive Caster | Offers the Spells of the Skill it is taken with, up to half its Competency bonus; the Spell is cast as a spell-like ability. |
+| Intuitive Caster | Offers the Tier 0 Spells of the Skill it is taken with; the Spell is cast as a spell-like ability. Ruled 2026-12-21 and not built: repeatable, each further take offering the next Tier's version of a Spell it already gave. The code still offers Spells up to half the Competency bonus, once. |
 | Signature Spell | Offers only Spells of a school held with School Specialization once per Tier of the Spell (at least once), for one Bound Skill. The halved mana cost (rounded down: a Tier 0 Spell is free) is its text: the cost shown is not halved yet. |
 | Blind Fight | A blind attacker rerolls each Ace of its attack roll instead of each Success. |
 | Armor Proficiency | One more Armor category worn without its penalty (below). |

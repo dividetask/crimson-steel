@@ -7,7 +7,7 @@ See `ui_conventions.md` for shared rules. Cross-domain terms (Affliction, Potenc
 ## When it shows
 
 - **Phase** — every Encounter Phase *except* Combat (Downtime, Traveling, Social, Looting). During Combat, Affliction saves are taken one Combatant at a time in the Start of Turn pane (`turn_action_stub.md`); this panel is the out-of-combat counterpart. Note that leaving the Combat Phase does **not** end Combat: when a fight winds down the DM typically switches to a peaceful Phase and keeps an active Combat running here until every Affliction is treated.
-- **Viewer** — DM only. Players never see another Creature's Affliction internals; their view of the peaceful page is the PC health cards (`conditions_downtime_pc_card_stub.md`).
+- Players are never sent another Creature's Affliction internals.
 - **Gate** — shown only while at least one Creature on the roster carries an **active Affliction**. The save rows inside it are limited further to the Afflictions that are **due** per the Chronicle clock (their Next Resolution Round has arrived); a Creature with active-but-not-yet-due Afflictions contributes no save rows until time advances.
 
 ## Parameters
@@ -48,4 +48,3 @@ Repeated End Turns walk the party forward turn by turn — each one resolves the
 - It does not decide which Afflictions are due — the parent page enumerates them from the Conditions schedule against the Chronicle clock.
 - It does not advance the Chronicle clock. Passing larger spans of time is the Advance Time control's job; End Turn only moves Combat by a single turn.
 - It does not roll or display non-Affliction Conditions. Natural Recovery (HP / Ability Damage / Mana / Toxicity drift) is the Advance Time path, not this panel.
-- It does not gate on viewer role internally — the parent page renders it for the DM only.

@@ -39,7 +39,7 @@ The panel itself is purely presentational — the host owns the fetch path and t
 
 ## DM-only
 
-This panel is only ever rendered for DM viewers. Host-page guards enforce that.
+This panel is the DM's, as its page is.
 
 ## Parameters
 

@@ -44,7 +44,7 @@ The Edit affordance appears in the footer as a clickable label reading `Edit` pr
 When the Edit affordance is expanded, the following controls render inside an inset panel:
 
 - **Field editors** — title, chapter selector (only for the Game Master), public description, GM-only description. For Creature References, a Tier override input (blank = use the Creature's own Tier).
-- **Visibility toggles** — a `Shared with players` checkbox bound to the `shared` flag, and an `Active in current scene` checkbox bound to the `active` flag. Both are DM-only; player-owned-note editors do not see them (the parent context controls those flags on the player's behalf).
+- **Visibility toggles** — a `Shared with players` checkbox bound to the `shared` flag, and an `Active in current scene` checkbox bound to the `active` flag. A player's own note, written on a tablet, has these set for it by the project.
 - **Hidden-from checklist** (DM-only) — a compact list of player-controlled Creatures, one checkbox per Creature. A checked entry indicates the Creature is *not* in `hidden_from`; unchecking adds the Creature, rechecking removes it. The checklist edits the Entry's `hidden_from` field only; the `shared` flag is toggled separately via the Shared checkbox above.
 - **Image controls** — an Upload affordance that replaces the current image (multipart file input), and a Clear affordance that nulls the `image` field when an image is currently set. For Creature References, a second pair of Upload/Clear controls manages the `creature_token` field. Both are DM-only.
 - **Delete** — a destructive action at the bottom of the panel, separated visually from the rest. Confirms before removing the Entry. DM-only.

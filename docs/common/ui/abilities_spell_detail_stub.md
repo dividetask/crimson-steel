@@ -25,7 +25,6 @@ A single panel with these blocks, stacked top to bottom:
 
 Required:
 - Spell name — the base name or a Variant name. The stub looks the Ability up via the Abilities domain's *Look up a Catalog Ability by name* entry point.
-- Viewer role — `dm` or `player`. Player and DM see the same content; viewer role is carried for consistency with other UI specs.
 
 Optional:
 - Variant index — when the caller arrived at a specific Variant (e.g. a `prefix`-decorated name), the resolved `axis_index`. When omitted, the page renders the full multi-Tier reference.

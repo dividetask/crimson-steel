@@ -64,7 +64,6 @@ Required:
   - `npcs` — Scene-active NPCs; list of `{ id, name, sheet_index, active }`.
   - `inactive_npcs` — NPCs not in the current Scene; same shape as `npcs`.
   - `categories` — list of `{ key, name, templates, random_encounter_tables }`. Each `templates` entry is `{ id, name, sheet_index, copy_count, spawned }`, where `spawned` is the list of instance rows `{ creature_id, combatant_id, name }` cloned from that template; each `random_encounter_tables` entry is `{ table_id, name }`.
-- The viewer role — must be `dm`. The stub renders nothing for player viewers.
 
 Optional:
 - Current `sheet_index` — when the sidebar is rendered next to a specific Creature's sheet, the matching row is highlighted.

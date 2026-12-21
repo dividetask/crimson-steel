@@ -14,11 +14,9 @@ A two-region card:
 ## Parameters
 
 Required:
-- Viewer role — `dm` or `player`. Determines which toolbar affordances appear and whether hidden Tokens render.
 
 Optional:
 - Map ID — the Map to render. When omitted, the stub renders the Active Map. When the Active Map is null and no Map ID is supplied, the canvas displays an empty-state message (`No active map`).
-- Viewing Creature ID — used for visibility filtering of Tokens and for the *Move Token* affordance (a player viewer may move only Tokens whose `owner_id` matches).
 - `chrome` — boolean, default true. When false, the toolbar is suppressed and the canvas fills the card.
 - Combat roster — optional list of Creature IDs that are Combatants in the active Combat. When supplied, the stub may visually distinguish Tokens whose `creature_id` is in the roster (see *Token rendering* below). The stub does not call Combat directly; the parent supplies the list.
 
@@ -44,7 +42,7 @@ Icon precedence:
 
 When the parent supplies a Combat roster, Tokens whose `creature_id` is in the roster are outlined with a Combatant ring. Tokens whose `creature_id` matches the active Combat's `acting_combatant_id` (the parent supplies this separately) get a thicker, animated ring.
 
-A Combatant taken out by damage — Dying, Dead, or an attribute at 0 that leaves it unable to act (`Encounter::State#down_from_damage?`) — is crossed out with a red X over its Token, for every viewer, so players see who is left to target.
+A Combatant taken out by damage — Dying, Dead, or an attribute at 0 that leaves it unable to act (`Encounter::State#down_from_damage?`) — is crossed out with a red X over its Token, on the DM's page and on the tablets' map, so players see who is left to target.
 
 When a Token's referenced Creature does not exist (deleted from the Creatures domain), the icon falls back to a neutral `?` marker. (If a Creature's `creature_token` path fails to load, the icon also falls back to the `?` marker.)
 
@@ -56,10 +54,7 @@ On touch devices where hover is not available, a tap-to-pin variant displays the
 
 ## Drag-and-drop
 
-A Token may be dragged to a new position. The drag updates the Token's visual position locally during the drag and commits via Atlas's *Move Token* on release. Dragging is gated by viewer role and ownership:
-
-- DM viewer: may drag every Token.
-- Player viewer: may drag only Tokens whose `owner_id` matches the Viewing Creature ID.
+A Token may be dragged to a new position. The drag updates the Token's visual position locally during the drag and commits via Atlas's *Move Token* on release. The DM may drag every Token. A Token moved by its owner is planned, not built (`atlas_design.md`).
 
 Dragging is suppressed entirely when `chrome = false`.
 
@@ -105,10 +100,10 @@ Beside the Terrain group (DM only) is a **Fog** group that conceals part of the 
 - **Clear Fog** — removes all fog on the Map via *Clear Fog On Map*, revealing the whole Map to players again.
 - **Fog: Shown / Hidden** — a DM-only toggle that shows or hides the fog overlay in **the DM's own view** (the cross-hatch can obscure the map when the DM is working). It changes nothing about the fog data or the player view — players still see the fog. The preference is sticky (persisted in the browser) and never applies to a player viewer. Any fog adjustment automatically switches this back to *Shown*, so the DM always sees the fog they are editing — otherwise, with the overlay toggled off, the change lands in a hidden layer and looks like nothing happened. This covers selecting either fog brush (**Hide** or **Reveal**), drawing or erasing fog, **Clear Fog**, and editing or deleting a fog region from the **Elements** panel.
 
-Fog renders as the same **grey diagonal cross-hatch** with a dashed border for both viewers; only the base differs:
+Fog renders as the same **grey diagonal cross-hatch** with a dashed border on the DM's page and in the players' view; only the base differs:
 
 - **DM** — the cross-hatch is **translucent**, so the DM sees the concealed area through it and knows at a glance what the players cannot (unless the DM has toggled the overlay off in their view).
-- **Player** — the same cross-hatch is **opaque**, drawn on top of everything, so the map image, terrain, and any token beneath it are hidden. A token whose center sits under fog is also dropped from the player's snapshot server-side (its position never reaches the browser), so revealing the fog is the only way a player learns what was there.
+- **The players' view** (the tablets' map) — the same cross-hatch is **opaque**, drawn on top of everything, so the map image, terrain, and any token beneath it are hidden. A token whose center sits under fog is also dropped from the player's snapshot server-side (its position never reaches the tablet), so revealing the fog is the only way a player learns what was there.
 
 Fog is permanent map structure like Terrain: only the DM may paint, reveal, or clear it, **Clear Drawings does not remove it**, and it cascades with the Map on *Delete Map*.
 
@@ -134,10 +129,10 @@ The panel is built from the render snapshot and refreshes after every edit, dele
 
 ## Visibility filtering
 
-- DM viewer: every Token on the rendered Map is shown, regardless of `hidden`.
-- Player viewer: Tokens with `hidden = true` are not shown. Tokens with `hidden = false` are shown regardless of `owner_id`. Additionally, a Token whose center lies under a **Fog** region is not shown (see *Fog of war*).
+- The DM's page: every Token on the rendered Map is shown, regardless of `hidden`.
+- The players' snapshot: Tokens with `hidden = true` are not shown. Tokens with `hidden = false` are shown regardless of `owner_id`. Additionally, a Token whose center lies under a **Fog** region is not shown (see *Fog of war*).
 
-The stub does the filtering itself for performance reasons; the parent does not need to pre-filter the Token list.
+The server filters the players' snapshot; the DM's page is never filtered.
 
 ## Map picker
 

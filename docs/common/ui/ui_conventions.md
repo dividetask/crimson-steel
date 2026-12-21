@@ -16,7 +16,7 @@ These apply to all UI specs regardless of kind.
 
 ### Viewer role
 
-A spec may take a viewer role, `dm` or `player`, and say what each sees. Which roles are drawn is the project's choice: where players have no pages, a spec's `player` behaviour is unused.
+Every spec describes the DM's page: players have no pages on the website. A spec takes no viewer role. What a player may know of a thing is a rule of its concept, and it reaches players through the consuming project's player surface (here the Android app), which a spec names only to say what is left out for it.
 
 ### Dice highlighting
 
@@ -33,7 +33,7 @@ The categories are defined by the dice resolution domain. The colors are a UI co
 
 ### Modifier presentation
 
-Bonuses display with a `+` prefix; Penalties display with a `-` prefix. The numeric magnitude follows. The label (the domain-supplied name of the source — e.g., "Bardic Inspiration") follows the magnitude, separated by a space.
+Bonuses display with a `+` prefix; Penalties display with a `-` prefix. The numeric magnitude follows. The label (the domain-supplied name of the source — e.g., "Defensive Stance") follows the magnitude, separated by a space.
 
 ### Per-step traces
 

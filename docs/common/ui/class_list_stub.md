@@ -15,7 +15,7 @@ design document.
 - Each card shows the Class **name** and its one-line **summary**
   (`docs/common/creatures/class_descriptions.yaml` → `summary`). The summary
   appears **only** on the list — the detail page carries no prose blurb.
-- The list is read-only reference data, visible to both the DM and players.
+- The list is read-only reference data.
 
 ## Detail (click-through modal)
 

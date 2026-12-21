@@ -74,15 +74,13 @@ Below the Actions / Skills / Spells / Rituals / Items two-column body the sheet 
 
 Required:
 - A Creature ID (or a Creature Accessor). The stub looks up the Creature from the roster.
-- Viewer role — `dm` or `player`.
 
 Optional:
-- Viewing Player ID. Used by the application to determine the player's identity for visibility filtering done at the parent level.
 - `chrome` — boolean, default true. When false, the outer card framing (parchment background, top Tier-Color border, section rules) is suppressed and the stub renders as a bare block suitable for embedding inside a parent stub's wrapper. Parents that compose multiple creature blocks under a shared header pass `chrome = false` to avoid stacked card chrome.
 
 ## Visibility
 
-The stub itself does not filter. The parent page is responsible for ensuring the requested Creature is visible to the viewer.
+The stub itself does not filter.
 
 ## Data sources
 

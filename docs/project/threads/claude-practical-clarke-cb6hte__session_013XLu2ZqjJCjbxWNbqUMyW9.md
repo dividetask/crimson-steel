@@ -618,3 +618,33 @@ handled each turn unless the creature is dead."
 *Your turn, start to finish*); `docs_review.md` records it as confirmed.
 `CLAUDE.md` → *Ask questions often* gains the rule on context. The open
 questions were asked again, each with its context.
+
+## 24. Five questions answered (2026-12-21)
+
+**Decided:**
+
+1. A healing ritual needs the Ritual Casting Feat for Healing: yes.
+2. The healing Slot's six Feats are good. Add a Feat that makes a Spell
+   castable, like the racial Feats that grant Spells: repeatable, a Tier 0
+   Spell, or the next Tier's version of a Spell this Feat granted; common,
+   offered to each casting Class. "I think we might have already written it."
+3. `docs/website_design/`: wait until it is safe to delete.
+4. Bardic Inspiration grants no Bonus on the Target Number: it grants luck or
+   unluck.
+5. Strip the player viewer from the page specs: yes.
+
+**Done:**
+
+- 2: the Feat already written is Intuitive Caster (`feats.yaml`). It is now
+  repeatable, with `choice_filter: {skill: grant, tier: 0, next_tier: true}`;
+  `feats_design.md`, `feats_tests.md` and `docs/project/feats.md` follow. Its
+  old cap (Tier up to half the Competency bonus) is dropped.
+- 4: the example label in `ui_conventions.md` → *Modifier presentation* is
+  Defensive Stance. The sign question itself was asked with a wrong example
+  and is still open.
+- 5: 25 files of `docs/common/ui/` no longer take a viewer role;
+  `ui_conventions.md` → *Viewer role* says every spec is the DM's page. What
+  the tablets are sent stays. "phone" → "tablet" in `turn_action_stub.md`.
+- 1, 3: already so; recorded in `docs_review.md`.
+
+**Open:** whether Intuitive Caster keeps a Tier cap; the tooltip's signs.

@@ -31,7 +31,6 @@ Inside a group:
 Required:
 - The Creature roster — Creatures' *List Creatures* result, filtered to exclude any Creature whose `tags` include `player_character`. The parent page may pre-group the roster.
 - The active Combat's Combatant list — to compute per-Creature copy counts. Sourced from the Combat State.
-- Viewer role — must be `dm`. The stub renders nothing for player viewers.
 
 ## Copy count
 
@@ -39,7 +38,7 @@ For each Creature record, the count is the number of entries in the Combat State
 
 ## DM-only
 
-The entire sidebar is DM-only. Player viewers do not see the sidebar.
+The entire sidebar is the DM's, as its page is.
 
 ## Composition
 
