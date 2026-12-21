@@ -89,8 +89,8 @@ class SettingsActivity : Activity() {
             "Forgets the server used last time and searches the Wi-Fi network again.",
             12f, Ui.TEXT_FAINT), Ui.matchWidth(Ui.dp(this, 2)))
 
-        // --- Devices (the DM tablet only) ---------------------------------------------
-        if (Session.dm) {
+        // --- Devices (the DM tablet only, whoever it views as) --------------------------
+        if (Session.dmTablet) {
             col.addView(Ui.sectionHeader(this, "Devices"))
             devicesBox = Ui.vertical(this, 0).also { it.addView(Ui.text(this, "Loading\u2026", 13f, Ui.TEXT_FAINT)) }
             col.addView(devicesBox, Ui.matchWidth())
@@ -193,11 +193,10 @@ class SettingsActivity : Activity() {
     }
 
     private fun pickForDevice(d: com.dividetask.crimsonsteel.data.DmDevice, options: List<com.dividetask.crimsonsteel.data.DeviceChoice>) {
-        val others = options.filter { it.key != d.value }
-        com.dividetask.crimsonsteel.ui.Popup.pick(this, d.label + " \u00B7 " + d.short, others.map { it.label }) { i ->
-            val choice = others[i]
+        com.dividetask.crimsonsteel.ui.Popup.pick(this, d.label + " \u00B7 " + d.short, options.map { it.label }) { i ->
+            val choice = options[i]
             // There is one DM tablet: changing this one, or making another the DM, takes the role from this one.
-            val leaves = d.mine || choice.key == "dm"
+            val leaves = choice.key != d.value && (d.mine || choice.key == "dm")
             val set: () -> Unit = {
                 Session.dmSetDevice(d.id, choice.key) { r ->
                     r.onFailure { e -> toast("Not sent: ${apiError(e)}") }

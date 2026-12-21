@@ -836,12 +836,17 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         val names = (inv.equipped + inv.carried).associate { it.index to it.name }
         val d = Popup.alert(ctx).setTitle("Equip ${row.name}?")
         if (b.choose) {
-            d.setMessage(b.message)
-            b.unequip.take(2).forEachIndexed { i, idx ->
-                val label = "Unequip ${names[idx] ?: "item"}"
-                val go = { act(inv, action, row, null, listOf(idx)) }
-                if (i == 0) d.setPositiveButton(label) { _, _ -> go() } else d.setNeutralButton(label) { _, _ -> go() }
+            // One button per item in the way: a dialog has room for only three of its own.
+            val box = Ui.vertical(ctx, 20)
+            box.addView(Ui.text(ctx, b.message, 15f, Ui.TEXT), Ui.matchWidth())
+            var shown: android.app.AlertDialog? = null
+            for (idx in b.unequip) {
+                box.addView(Ui.bigButton(ctx, "Unequip ${names[idx] ?: "item"}") {
+                    shown?.dismiss(); act(inv, action, row, null, listOf(idx))
+                }, Ui.matchWidth(Ui.dp(ctx, 8)))
             }
+            shown = d.setView(box).setNegativeButton("Cancel", null).show()
+            return
         } else {
             d.setMessage(b.message).setPositiveButton("Unequip and equip") { _, _ -> act(inv, action, row, null, b.unequip) }
         }

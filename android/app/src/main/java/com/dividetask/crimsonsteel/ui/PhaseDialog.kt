@@ -35,7 +35,7 @@ object PhaseDialog {
 
     private fun pick(ctx: Context, d: Initiative, phase: String, done: () -> Unit) {
         when {
-            phase == "social" && d.scenes.isNotEmpty() -> pickScene(ctx, d, done)
+            phase == "social" && d.scenes.isNotEmpty() -> endingCombat(ctx, d) { pickScene(ctx, d, done) }
             phase == d.phase && (phase != "combat" || d.combatActive) -> Unit
             phase == "combat" && !d.combatActive -> fudge(ctx, d, done)
             else -> endingCombat(ctx, d) { send(ctx, phase, emptyMap(), done) }
@@ -55,7 +55,7 @@ object PhaseDialog {
         Popup.alert(ctx)
             .setTitle("Scene")
             .setItems(choices.mapIndexed { i, id -> if (id == current) "${labels[i]}  ✓" else labels[i] }.toTypedArray()) { _, i ->
-                endingCombat(ctx, d) { send(ctx, "social", emptyMap(), done, scene = choices[i], withScene = true) }
+                send(ctx, "social", emptyMap(), done, scene = choices[i], withScene = true)
             }
             .setNegativeButton("Cancel", null)
             .show()

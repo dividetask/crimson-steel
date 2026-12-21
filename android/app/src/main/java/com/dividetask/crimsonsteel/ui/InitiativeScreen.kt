@@ -901,7 +901,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             .setPositiveButton("Set") { _, _ ->
                 val changed = inputs.mapNotNull { (f, field) ->
                     val n = field.text.toString().trim().toIntOrNull()
-                    if (n == null || n == f.value) null else Pair(f.key, if (f.max != null) minOf(n, f.max) else n)
+                    if (n == null || n == f.value) null else Pair(f.key, n)
                 }.toMap()
                 if (changed.isNotEmpty()) send { Session.dmAdjust(a.combatantId, changed, it) }
             }
@@ -1277,10 +1277,11 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         }
         var round: String? = null
         past.forEachIndexed { i, h ->
-            if (h.round != null && (i == 0 || h.round != round)) {
+            // A public roll has no Round: it neither draws a heading nor ends the Round's run.
+            if (h.round != null && h.round != round) {
                 col.addView(Ui.text(ctx, h.round, 13f, Ui.TEXT_DIM, bold = true), Ui.matchWidth(Ui.dp(ctx, if (i == 0) 4 else 14)))
+                round = h.round
             }
-            round = h.round
             col.addView(rollCard(pastView(h), past = true), Ui.matchWidth(Ui.dp(ctx, 6)))
         }
         return col
@@ -2099,7 +2100,9 @@ card: LinearLayout, d: Initiative, opt: TurnOption) {
         for (a in d.shared) {
             val fresh = a.rolls.filter { r -> r.final != null && "${r.taskId}:${r.final}" !in thrownShared && r.taskId !in shownRolling }
             if (fresh.isEmpty()) continue
-            val zones = a.rolls.mapIndexed { i, r ->
+            // The player's own Rolls first (docs/tablet_design/rolling.md → The dice table ③).
+            val (mine, others) = a.rolls.withIndex().partition { (_, r) -> r.taskId in myRollTasks || r.owner == d.characterName }
+            val zones = (mine + others).map { (i, r) ->
                 RollTable.Zone(r.taskId, zoneLabel(r), r.color ?: RollTable.colorFor(i), r.extra)
             }
             for (r in fresh) {
@@ -2299,10 +2302,12 @@ card: LinearLayout, d: Initiative, opt: TurnOption) {
         for (line in lines) {
             val mineP = ownById[line.taskId]
             val mine = mineP != null
+            // The server sends a Lore check's TN as 0: neither the TN nor the bonus is shown.
+            val lore = line.tn == 0
             val label = (if (mine) "" else "${line.owner} ") + (if (line.extra) "$EXTRA_MARK " else "") +
-                listOf(line.what.ifBlank { line.name }, Ui.signed(line.bonus)).joinToString(" ")
+                (listOf(line.what.ifBlank { line.name }) + if (lore) emptyList() else listOf(Ui.signed(line.bonus))).joinToString(" ")
             card.addView(Ui.text(ctx, label, 16f, if (mine) Ui.TEXT else Ui.TEXT_DIM, bold = true), Ui.matchWidth(Ui.dp(ctx, 12)))
-            val params = RollFlow.paramsLine(line.diceCount, line.tn, line.startingValue)
+            val params = if (lore) "${line.diceCount} dice" else RollFlow.paramsLine(line.diceCount, line.tn, line.startingValue)
             // The DM's Circumstance is shown to the roller; a fudge never is (T-13).
             val circ = RollFlow.modifierWords(listOf("Circumstance" to line.circumstance)).joinToString("") { " · $it" }
             card.addView(Ui.text(ctx, (if (mine && tnUnknown) params.replace("TN ${line.tn}", "TN ?") else params) + circ +

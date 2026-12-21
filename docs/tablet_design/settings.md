@@ -71,8 +71,4 @@ connected to the server.* · *Updated.* / *Not installed: \<reason\>*.
 
 ## App changes needed
 
-- **Devices** is missing while the DM tablet views as a Character: the app
-  shows it only when `hello.dm` is true, which is false then
-  (`SettingsActivity.kt:93`).
-- **Devices** leaves the tablet's current choice out of its list
-  (`SettingsActivity.kt:196`); the list is every choice.
+None known.

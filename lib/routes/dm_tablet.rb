@@ -92,7 +92,10 @@ helpers do
     cid = es.combatant(es.acting_combatant_id)&.dig(:creature_id).to_s if cid.empty? && es.combat_active?
     cid = Creatures.player_controlled.first&.dig(:id).to_s if cid.empty?
     acc = (Creatures.lookup(cid) rescue nil) or api_error(404, 'no such creature')
-    api_sheet(acc).merge(levels_to_take: 0, dm_view: true, following_turn: creature_id.to_s.empty?)
+    # A Roll the DM rolls for a player is in that player's colour; any other in the DM's.
+    pc = Creatures.player_controlled.any? { |c| c[:id].to_s == acc.id.to_s }
+    api_sheet(acc).merge(levels_to_take: 0, dm_view: true, following_turn: creature_id.to_s.empty?,
+                         dice_color: DiceColors.instance.hex_for(pc ? acc.id : DiceColors::DM))
   end
 
   SAVE_ATTRIBUTES = { 'str' => 'Strength', 'dex' => 'Dexterity', 'con' => 'Constitution', 'int' => 'Intelligence',

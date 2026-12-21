@@ -134,9 +134,4 @@ While a tab's first answer loads, it reads *Loading…* (Body, Dim, centred,
 
 ## App changes needed
 
-- **Polling without live updates:** Sheet and Notes poll every 3 seconds after
-  the first, not every 5 and 10 (`pollDelay`, `MainActivity.kt:111`); the
-  Compendium is polled for nothing.
-- **First tab's title:** the app reads `tab_title` from `GET /api/hello` only,
-  so it can lag a Phase change until the next assignment check; read it from
-  `GET /api/initiative` too.
+None known.

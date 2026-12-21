@@ -96,8 +96,9 @@ post '/api/assignment' do
 end
 
 # The DM tablet's Devices list: every tablet and what the DM may set it to.
+# The DM tablet, even while it views as a Character (docs/tablet_design/settings.md ⑤).
 get '/api/dm/devices' do
-  api_dm!
+  api_error(403, 'DM only') unless dm_tablet?
   devices = DeviceRegistry.instance.list.map do |d|
     { id: d['device_id'], short: assignment_short_id(d['device_id']), label: device_assignment_label(d),
       value: device_assignment_value(d), on: device_on?(d), mine: d['device_id'] == current_device_id }
@@ -107,7 +108,7 @@ end
 
 # Body: { "choice": "<a key of the options>" }.
 post '/api/dm/devices/:id' do
-  api_dm!
+  api_error(403, 'DM only') unless dm_tablet?
   api_error(404, 'no such device') unless DeviceRegistry.instance.find(params[:id].to_s)
   body = (JSON.parse(request.body.read) rescue nil)
   choice = body.is_a?(Hash) ? body['choice'].to_s : nil

@@ -118,6 +118,14 @@ RSpec.describe 'A tablet picks what it plays', type: :request do
       expect(dm_post('nobody', '')).to eq(404)
     end
 
+    it 'answers the DM tablet while it views as a Character (settings.md ⑤)' do
+      as = env(ONE).merge('HTTP_X_CRIMSON_AS' => pcs.first[:id].to_s)
+      get '/api/dm/devices', {}, as
+      expect(last_response.status).to eq(200)
+      post "/api/dm/devices/#{TWO}", JSON.generate(choice: ''), as.merge('CONTENT_TYPE' => 'application/json')
+      expect(last_response.status).to eq(200)
+    end
+
     it 'answers the DM tablet only' do
       get '/api/dm/devices', {}, env(TWO)
       expect(last_response.status).to eq(403)

@@ -213,9 +213,4 @@ ACT FOR
 
 ## App changes needed
 
-- **Social Encounter during a fight, with Scenes:** the app shows the Scene list
-  first and asks *End combat?* after a Scene is picked (`PhaseDialog.kt:38,
-  57-58`); *End combat?* comes first.
-- **Adjust** clamps a typed value above a field's most down to the most before
-  sending (`InitiativeScreen.kt:879`); what is typed is sent as written, and the
-  server answers.
+None known.

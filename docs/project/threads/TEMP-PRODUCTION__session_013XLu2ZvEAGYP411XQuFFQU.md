@@ -252,3 +252,25 @@ cards, so the DM sees the rolls without scrolling.
 
 **Left open:** none. Only Lysander rolling was read as the DM's choice: the
 save point's four PCs are all offered under *All*.
+
+## 15. Session 013XLu2YEsH9scDmbjL3mZoH's changes (2026-12-21)
+
+Asked: are the changes of session `013XLu2YEsH9scDmbjL3mZoH` implemented?
+Answered: its docs (`docs/tablet_design/`) are in; the *App changes needed*
+it lists (about 35) were not built. Asked: build all the app changes.
+
+**Done (v0.133 a):** rolling.md, history.md, settings.md, frame.md, sheet.md
+and dm_tablet.md:
+- The roll window names the DM's Circumstance after the Bonus, reads
+  *N Ace(s)*, and a Roll from a player's sheet on the DM tablet is in that
+  player's colour (`dice_color` on the DM tablet's sheet).
+- The dice table puts the player's own strips first for a shared action too.
+- History: a Lore check shows no TN or bonus; the Round heading once per Round.
+- Settings → Devices on the DM tablet while it views as a Character (the
+  devices routes take the DM tablet, viewing or not), listing every choice.
+- Sheet every 5 s and Notes every 10 s without live updates; the Compendium is
+  not refreshed by time. The first tab's title also comes from
+  `GET /api/initiative`.
+- One **Unequip \<item\>** per item in the way.
+- Phase → Social Encounter during a fight asks *End combat?* before the Scene.
+  Adjust sends what is typed.

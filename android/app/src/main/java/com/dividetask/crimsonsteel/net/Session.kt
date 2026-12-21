@@ -42,6 +42,8 @@ object Session {
 
     /** This tablet is the DM tablet (from /api/hello): Settings then has Devices. */
     var dm: Boolean = false
+    /** The DM tablet, even while it views as a Character. */
+    var dmTablet: Boolean = false
         private set
 
     /** Last sheet fetched — used for the character name and to label public rolls. */
@@ -179,6 +181,7 @@ object Session {
         val h = helloFrom(a.get("/api/hello"))
         h.diceColor?.let { diceColor = it }
         dm = h.dm
+        dmTablet = h.dmTablet
         // The server has seen the phone's own id (and carried over the old one): stop sending the old one.
         if (phoneId != null && prefs.contains(KEY_COOKIE)) {
             DebugLog.i(TAG, "device id is now this phone's own (${phoneId!!.take(8)})")
@@ -271,7 +274,7 @@ object Session {
     private fun SharedPreferences.Editor.put(key: String, value: String?): SharedPreferences.Editor =
         if (value != null) putString(key, value) else remove(key)
 
-    fun hello(done: (Result<Hello>) -> Unit) = withApi({ helloFrom(it.get("/api/hello")).also { h -> h.diceColor?.let { c -> diceColor = c }; dm = h.dm } }, done)
+    fun hello(done: (Result<Hello>) -> Unit) = withApi({ helloFrom(it.get("/api/hello")).also { h -> h.diceColor?.let { c -> diceColor = c }; dm = h.dm; dmTablet = h.dmTablet } }, done)
 
     /** This player's dice colour and every colour on offer (Settings). */
     fun diceColors(done: (Result<com.dividetask.crimsonsteel.data.DiceColors>) -> Unit) =
@@ -356,8 +359,14 @@ object Session {
 
     private fun acting(path: String) = dmActorId?.let { "$path?actor_id=$it" } ?: path
 
+    /** Called on the main thread with the first tab's title from each `GET /api/initiative`. */
+    var onTabTitle: ((String) -> Unit)? = null
+
     fun initiative(done: (Result<Pair<Initiative, String>>) -> Unit) =
-        withApi({ val j = it.get(acting("/api/initiative")); Pair(Initiative.from(j), j.toString()) }, done)
+        withApi({ val j = it.get(acting("/api/initiative")); Pair(Initiative.from(j), j.toString()) }) { r ->
+            r.getOrNull()?.let { (d, _) -> onTabTitle?.invoke(d.tabTitle) }
+            done(r)
+        }
 
     // --- Out of combat (lib/routes/downtime_api.rb, T-08) ---
 

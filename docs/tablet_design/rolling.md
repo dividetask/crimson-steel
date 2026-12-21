@@ -158,11 +158,4 @@ table (after the strip's label) and the saves.
 
 ## App changes needed
 
-- **Circumstance** set by the DM is folded into the Bonus but never named in
-  the roll window's title (`RollFlow.kt:105, 148-152`).
-- **Aces:** the window reads *N crit* / *N crits* (`RollFlow.kt:246-247`).
-- **A check the DM tablet rolls for a player** uses the DM's dice colour, not
-  the player's (`RollFlow.kt:68`).
-- **The dice table's strips** come in the server's order; the player's own
-  Roll is put first only for their own prompt
-  (`InitiativeScreen.kt:2077-2079, 2103-2107`).
+None known.

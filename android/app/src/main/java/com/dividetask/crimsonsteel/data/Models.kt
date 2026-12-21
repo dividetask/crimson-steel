@@ -319,6 +319,8 @@ data class Sheet(
     val afflictions: List<SheetAffliction> = emptyList(),
     /** Opened on the DM tablet: any creature's sheet ([followingTurn]: the acting creature's, by default). */
     val dmView: Boolean = false,
+    /** On the DM tablet: the dice colour of a Roll made from this sheet. */
+    val diceColor: Int? = null,
     val followingTurn: Boolean = false,
     val initiativeDice: Int? = null,
     /** "Tier 2, Level 6 Halfling Bard 2/Cleric 4". */
@@ -373,6 +375,7 @@ data class Sheet(
                         it.optInt("potency"), it.optString("save"), it.optString("effect"), it.optIntOrNull("next_round"))
                 },
                 dmView = j.optBoolean("dm_view"),
+                diceColor = com.dividetask.crimsonsteel.ui.Ui.parseHex(j.optStringOrNull("dice_color")),
                 followingTurn = j.optBoolean("following_turn"),
                 initiativeDice = j.optIntOrNull("initiative_dice"),
                 title = j.optString("title"),

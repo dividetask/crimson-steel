@@ -51,7 +51,4 @@ actions while it runs.
 
 ## App changes needed
 
-- **A Lore check** reads *N dice @ TN 0* and a *+0* bonus: the server sends
-  `tn: 0` and the app prints it (`InitiativeScreen.kt:2278-2280`).
-- **The Round heading** is drawn again after every public roll, which has no
-  Round (`InitiativeScreen.kt:1254-1258`): once per Round.
+None known.

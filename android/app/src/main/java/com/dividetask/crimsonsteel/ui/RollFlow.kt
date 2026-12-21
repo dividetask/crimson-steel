@@ -45,8 +45,15 @@ object RollFlow {
     }
 
     /** "TN 7, Bonus +1"; no Bonus when it is 0. */
-    fun tnLine(tn: Int, bonus: Int): String =
-        "TN $tn" + if (bonus != 0) ", Bonus ${if (bonus < 0) "-${-bonus}" else "+$bonus"}" else ""
+    fun tnLine(tn: Int, bonus: Int, circumstance: Int = 0): String =
+        "TN $tn" + (if (bonus != 0) ", Bonus ${Ui.signed(bonus)}" else "") +
+            if (circumstance != 0) " (${Ui.signed(circumstance)} Circumstance)" else ""
+
+    /** The Circumstance the DM set (docs/tablet_design/rolling.md ②): the strongest bonus plus the strongest penalty. */
+    private fun circumstanceOf(spec: RollSpec): Int {
+        val c = spec.bonusPenaltyList.filter { it.first == "Circumstance" }.map { it.second }
+        return (c.filter { it > 0 }.maxOrNull() ?: 0) + (c.filter { it < 0 }.minOrNull() ?: 0)
+    }
 
     private fun open(ctx: Context, request: RollSpec, first: RollVisibility?, askedId: String? = null) {
         val (dialog, root) = Popup.shell(ctx)
@@ -65,7 +72,7 @@ object RollFlow {
         head.addView(badgeBox, Ui.weighted())
         root.addView(head, Ui.matchWidth())
 
-        val diceView = DiceView(ctx).apply { bodyColor = Session.diceColor }
+        val diceView = DiceView(ctx).apply { bodyColor = Session.sheet?.takeIf { it.dmView }?.diceColor ?: Session.diceColor }
         root.addView(diceView, Ui.matchWidth(Ui.dp(ctx, 12)))
 
         val resultView = Ui.text(ctx, " ", 18f, Ui.TEXT, bold = true).apply { gravity = Gravity.CENTER }
@@ -93,7 +100,7 @@ object RollFlow {
 
         var spec = request
         fun blank() {
-            tnView.text = if (spec.loreAny && spec.diceCount == 0) "" else tnLine(spec.tn, spec.netBonus)
+            tnView.text = if (spec.loreAny && spec.diceCount == 0) "" else tnLine(spec.tn, spec.netBonus, circumstanceOf(spec))
             diceView.startingValue = spec.startingValue
             diceView.showBlank(spec.diceCount)
             resultView.text = " "
@@ -102,7 +109,7 @@ object RollFlow {
         var last: RollResult? = null
         fun throwDice(result: RollResult, then: () -> Unit) {
             last = result
-            tnView.text = tnLine(spec.tn, spec.netBonus)
+            tnView.text = tnLine(spec.tn, spec.netBonus, circumstanceOf(spec))
             diceView.startingValue = spec.startingValue
             resultView.text = " "
             detailView.text = " "
@@ -243,7 +250,6 @@ object RollFlow {
                 com.dividetask.crimsonsteel.dice.Outcome.FAILURE -> Ui.TEXT
             },
         )
-        val crits = if (r.criticalCount > 0) " · ${r.criticalCount} crit${if (r.criticalCount == 1) "" else "s"}" else ""
-        detailView.text = crits.removePrefix(" · ").ifEmpty { " " }
+        detailView.text = if (r.criticalCount > 0) "${r.criticalCount} Ace${if (r.criticalCount == 1) "" else "s"}" else " "
     }
 }

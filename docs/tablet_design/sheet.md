@@ -371,7 +371,4 @@ refreshes.
 
 ## App changes needed
 
-- **Equip conflict:** one **Unequip \<item\>** button per item in the way. The
-  app shows at most two (`SheetScreen.kt:830`).
-- **Circumstance in a check:** see [rolling.md](rolling.md) → *App changes
-  needed*.
+None known.

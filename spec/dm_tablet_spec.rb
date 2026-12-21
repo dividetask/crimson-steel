@@ -472,6 +472,13 @@ RSpec.describe 'The DM tablet', type: :request do
       expect(body).to include('id' => 3, 'following_turn' => false)
     end
 
+    it "rolls in the player's dice colour on a player's sheet, else the DM's (rolling.md ③)" do
+      _, body = get_json('/api/sheet?creature_id=3', tab)
+      expect(body['dice_color']).to eq(DiceColors.instance.hex_for(3))
+      _, body = get_json('/api/sheet', tab)
+      expect(body['dice_color']).to eq(DiceColors.instance.hex_for(DiceColors::DM))
+    end
+
     it "keeps a player's device on its own Character" do
       _, body = get_json('/api/sheet?creature_id=2003', phone)
       expect(body['id']).to eq(3)

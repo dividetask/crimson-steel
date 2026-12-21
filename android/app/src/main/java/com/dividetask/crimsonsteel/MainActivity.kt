@@ -42,7 +42,8 @@ class MainActivity : Activity() {
         INITIATIVE("Initiative", 2000),
         SHEET("Sheet", 5000),
         NOTES("Notes", 10000),
-        COMPENDIUM("Compendium", 60_000),
+        // Read only when the tab or one of its pages is opened (docs/tablet_design/frame.md).
+        COMPENDIUM("Compendium", Long.MAX_VALUE),
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -112,11 +113,18 @@ class MainActivity : Activity() {
         else -> 3000
     }
 
+    private var lastScreenRefresh = 0L
+
     private val poll = object : Runnable {
         override fun run() {
             if (!resumed) return
             if (playing) {
-                screen?.refresh()
+                // The loop runs at least every 3 s for the prompts; the screen keeps its own pace.
+                val at = System.currentTimeMillis()
+                if (current != Tab.COMPENDIUM && (live.connected || at - lastScreenRefresh >= current.pollMs)) {
+                    lastScreenRefresh = at
+                    screen?.refresh()
+                }
                 // The DM may move this device to another Character at any time:
                 // without live updates, check every few seconds.
                 val now = System.currentTimeMillis()
@@ -169,6 +177,12 @@ class MainActivity : Activity() {
     /** Steps waiting on this tablet's input (or the DM's Approve): the first tab turns red. */
     private var waitingCount = 0
 
+    private fun setTabTitle(title: String) {
+        if (title == initiativeTitle) return
+        initiativeTitle = title
+        paintFirstTab()
+    }
+
     private fun paintFirstTab() {
         val tv = tabViews[Tab.INITIATIVE] ?: return
         tv.text = initiativeTitle
@@ -184,6 +198,7 @@ class MainActivity : Activity() {
         // The installer's answer can arrive after this screen was closed: it is reopened with it.
         com.dividetask.crimsonsteel.net.AppUpdater.handleStatus(this, intent)?.let { updateStatus = it }
         Session.init(this)
+        Session.onTabTitle = ::setTabTitle
         savedInstanceState?.getString(KEY_TAB)?.let { n -> Tab.entries.find { it.name == n }?.let { current = it } }
         root = FrameLayout(this).apply {
             setBackgroundColor(Ui.BG)
@@ -225,6 +240,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        if (Session.onTabTitle == (::setTabTitle as Any)) Session.onTabTitle = null
         audioBar?.detach()
         handler.removeCallbacks(joinWatch)
         HotspotHold.cancel(this)
@@ -494,10 +510,7 @@ class MainActivity : Activity() {
             return
         }
         updateStatus = null
-        if (h.tabTitle != initiativeTitle) {
-            initiativeTitle = h.tabTitle
-            paintFirstTab()
-        }
+        setTabTitle(h.tabTitle)
         val options = h.shared ?: h.characters?.takeIf { h.dmTablet }
         val sharedChanged = options?.map { it.id } != sharedOptions?.map { it.id } || h.dmTablet != dmTablet
         sharedOptions = options
@@ -905,10 +918,11 @@ class MainActivity : Activity() {
         content?.removeAllViews()
         content?.addView(s.view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         s.refresh(force = true)
+        lastScreenRefresh = System.currentTimeMillis()
         // The sheet also feeds public rolls (character id + name), so make sure it is loaded once.
         if (tab != Tab.SHEET && Session.sheet == null && !playingDm) Session.sheet { }
         handler.removeCallbacks(poll)
-        handler.postDelayed(poll, if (live.connected) FALLBACK_MS else tab.pollMs)
+        handler.postDelayed(poll, pollDelay())
     }
 
     private fun openSettings() {
