@@ -63,7 +63,7 @@ it: only the vitals and the check.
 
 | # | Element | Text | Style | Data | Tap | Shown when |
 |---|---|---|---|---|---|---|
-| ① | Sky bar: the sun or moon | The time is never written. The bar is a sky, 72 dp tall, 10 dp corners: night blue `rgb(14,20,46)` blending to day blue `rgb(74,128,196)` as the sun rises, reddening (`rgb(190,90,60)`, up to 60 %) within 90 minutes of 06:00 and 18:00. The sun (`rgb(255,214,92)`) and moon (`rgb(226,232,240)`), 9 dp discs, travel an arc from the bottom left, over the top middle, to the bottom right: the sun tops it at noon, the moon at midnight; each is up twelve hours, so at 06:00 and 18:00 they sit in opposite corners. | — | `clock.minute` | — | Always |
+| ① | Sky bar: the sun or moon | The time is never written. The bar is a sky, 72 dp tall, 10 dp corners: night blue `rgb(14,20,46)` blending to day blue `rgb(74,128,196)` as the sun rises, reddening (`rgb(190,90,60)`, up to 60 %) within 90 minutes of 06:00 and 18:00. The sun (`rgb(255,214,92)`), a 9 dp disc, and the moon (`rgb(226,232,240)`), a crescent cut from a 9 dp disc, travel an arc from the bottom left, over the top middle, to the bottom right: the sun tops it at noon, the moon at midnight; each is up twelve hours, so at 06:00 and 18:00 they sit in opposite corners. | — | `clock.minute` | — | Always |
 | ② | Title | The Scene's name, else the Phase's | 20 sp Text bold, black shadow, centred | `clock.title` | — | Always |
 | ③ | Date | `<date>` | 12 sp Text, shadow, right, 10 dp in | `clock.date` | — | Always |
 | ④ | Scene title | `<title>` | 20 sp Gold bold | `scene.title` | — | A Scene is picked ([scenes.md](../project/scenes.md)) |

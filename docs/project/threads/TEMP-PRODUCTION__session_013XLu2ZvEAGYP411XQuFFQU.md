@@ -304,3 +304,10 @@ and dm_tablet.md:
 combat (asked the author). The *Not built yet* notes (Fire's bleeding
 reduction, the flavour colours, a tablet with several creatures) are not app
 changes and stay.
+
+## 16. A crescent moon (2026-12-21)
+
+Asked: the moon from a full moon to a crescent, so it is plainer what it is.
+
+**Done (v0.137 b):** the tablet's Sky bar draws the moon as a crescent (the
+website's sky already did). social_encounter.md → ① updated.

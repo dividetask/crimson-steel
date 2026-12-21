@@ -53,15 +53,20 @@ class SkyBar(ctx: Context, private val title: String, private val date: String, 
         canvas.drawRoundRect(RectF(0f, 0f, w, h), 10 * density, 10 * density, fill)
 
         val r = 9 * density
-        fun body(t: Float, color: Int) {
+        fun body(t: Float, color: Int, crescent: Boolean = false) {
             if (t < -0.02f || t > 1.02f) return
             val x = r + 4 * density + t * (w - 2 * (r + 4 * density))
             val y = h - r - 3 * density - sin(PI * t.coerceIn(0f, 1f)).toFloat() * (h - 2 * r - 6 * density)
             fill.color = color
-            canvas.drawCircle(x, y, r, fill)
+            if (!crescent) { canvas.drawCircle(x, y, r, fill); return }
+            // A crescent, so it reads as the moon: the disc less one shifted up and right.
+            val disc = android.graphics.Path().apply { addCircle(x, y, r, android.graphics.Path.Direction.CW) }
+            val bite = android.graphics.Path().apply { addCircle(x + r * 0.5f, y - r * 0.35f, r * 0.85f, android.graphics.Path.Direction.CW) }
+            disc.op(bite, android.graphics.Path.Op.DIFFERENCE)
+            canvas.drawPath(disc, fill)
         }
         body(sun, SUN)
-        body(place(MIDNIGHT), MOON)
+        body(place(MIDNIGHT), MOON, crescent = true)
 
         canvas.drawText(title, w / 2, h / 2 - (titlePaint.ascent() + titlePaint.descent()) / 2, titlePaint)
         canvas.drawText(date, w - 10 * density, h - 8 * density, datePaint)
