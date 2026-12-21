@@ -125,9 +125,10 @@ class SpellPicker(
 
     /** One spell of a group picked version by version (a Spontaneous or a Prepared Caster's). */
     class Spell(val name: String, val tier: Int?, val detail: String, val on: Boolean,
-                val enabled: Boolean, val onTap: () -> Unit,
+                val enabled: Boolean,
                 /** Learned later: the class level it opens at. */
-                val unlock: Int? = null)
+                val unlock: Int? = null,
+                val onTap: () -> Unit)
 
     /**
      * A spell group (a series). [spells] are its versions the class picks one by
@@ -137,9 +138,9 @@ class SpellPicker(
      */
     class Group(val key: String, val label: String, val tier: Int?, val picked: Boolean,
                 val spells: List<Spell>? = null, val on: Boolean = false, val enabled: Boolean = true,
-                val onTap: () -> Unit = {},
                 /** Nothing of it can be learned yet: the class level it opens at (its tile shows faded). */
-                val unlock: Int? = null)
+                val unlock: Int? = null,
+                val onTap: () -> Unit = {})
 
     private var groupFocus: String? = null
     private var groupY = 0

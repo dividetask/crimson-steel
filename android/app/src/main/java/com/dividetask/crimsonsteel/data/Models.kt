@@ -487,18 +487,6 @@ data class LevelUpStep(val answers: List<String>, val summary: List<String>, val
                     deitySel = q.optJSONObject("deity_sel"), last = q.optBoolean("last", false),
                     later = q.optJSONArray("later").mapObjects { option(it) })
             },
-                    q.optJSONArray("attributes").mapObjects {
-                        LevelUpAttribute(it.optString("key"), it.optString("label"), it.optInt("was"), it.optInt("tier"), it.optInt("chosen"))
-                    },
-                    q.optStringOrNull("suggested"), q.optStringOrNull("stage"),
-                    skills = q.optBoolean("skills", false), spells = q.optBoolean("spells", false),
-                    points = q.optInt("points", 0), lowerFirst = q.optBoolean("lower_first", false),
-                    classKey = q.optStringOrNull("class_key"), classLevel = q.optInt("class_level", 1),
-                    archetype = q.optStringOrNull("archetype"),
-                    bonus = q.optInt("bonus", 0), again = q.optInt("again", 0),
-                    dropped = q.optJSONArray("dropped").stringList(),
-                    deitySel = q.optJSONObject("deity_sel"), last = q.optBoolean("last", false))
-            },
             error = j.optStringOrNull("error"),
             owed = j.optInt("owed", 1),
             sheet = j.optJSONObject("sheet"),

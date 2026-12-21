@@ -110,3 +110,6 @@ must not scroll the list back up.
 - The spell screen's two boxes restore their scroll after layout
   (`InnerScroll.restore`), not by a post that could land before the list was
   measured and reset it to the top. Not seen on a tablet; inferred from code.
+- v0.139 a failed to build (a duplicated block left in `Models.kt`, and
+  `unlock` placed after `onTap` so trailing lambdas bound to it); fixed in
+  v0.139 b.
