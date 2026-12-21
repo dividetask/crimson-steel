@@ -78,7 +78,6 @@ Not answered:
 Still open. The rest were ruled on 2026-12-20 (below).
 
 - **Chronicle:** a *Scene* is a type of Entry (ruled); the glossary and *The Scene* still use the word for the Active Entries, and whether an Entry's chapter is fixed or refiled is open. Left for the notes rework.
-- **The Target Number tooltip's signs:** ui_conventions.md → *Modifier presentation* shows a Bonus with `+`; dice_resolution_roll_tooltip.md signs each term by what it does to the Target Number, which a Bonus lowers. Asked with a wrong example (Bardic Inspiration gives Luck, not a Target Number Bonus; the example in ui_conventions.md is now Defensive Stance); still open.
 
 ### Ruled on 2026-12-20
 
@@ -86,7 +85,8 @@ On 2026-12-21:
 
 - **A healing Ritual needs Ritual Casting** for the healing Skill, like any other.
 - **The healing Slot's six Feats stand** (Skill Specialization, Methodical, Multidisciplinary, Ritual Casting, Spend Thrift, Memorized Rituals).
-- **Intuitive Caster is the common spell Feat** of every Magical Skill: repeatable, a Tier 0 Spell of the Skill each time, or the next Tier's version of a Spell it already gave. Its cap of half the Competency bonus is gone; whether to keep one is asked.
+- **Intuitive Caster is the common spell Feat** of every Magical Skill: repeatable, a Tier 0 Spell of the Skill each time, or the next Tier's version of a Spell it already gave, never above half the Competency bonus in the Skill.
+- **A line that works out a Target Number signs a Bonus `-` and a Penalty `+`**, by what each does to the Target Number. Everywhere else a Bonus is `+`.
 - **The page specs describe the DM's page only.** No spec takes a viewer role; what the tablets are sent (fog, hidden Tokens, redacted Initiative rows) is still said where it applies (ui_conventions.md → *Viewer role*).
 - **`docs/website_design/` is to be deleted, with the code that reads it.** `main`'s Compendium loads its four pages (`lib/design_docs.rb`) and a spec expects their text, so deleting the folder alone breaks `main`. It stays until the code piece ([open_items.md](open_items.md) → *Engine*).
 - **The nine "For the DM" sections are the DM's alone** (Characters, Equipment, Combat), marked `@implementation` like *Adjudicating Magic*.

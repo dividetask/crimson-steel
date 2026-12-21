@@ -24,7 +24,7 @@ Required:
 - DoIS — signed integer.
 
 Optional:
-- Modifier list — an ordered list of `(magnitude, label)` pairs that contributed to the final TN. Each entry's sign is encoded in `magnitude` (positive raises, negative lowers). When empty or omitted, the computation line collapses to `<Base TN> = TN <Base TN>`.
+- Modifier list — an ordered list of `(magnitude, label)` pairs that contributed to the final TN. Each entry's sign is encoded in `magnitude` by what it does to the TN: a Bonus lowers it and is negative, a Penalty raises it and is positive. When empty or omitted, the computation line collapses to `<Base TN> = TN <Base TN>`.
 
 ## Identity line
 
@@ -44,7 +44,7 @@ Reads as an arithmetic expression with the Base TN on the left, each modifier as
 <Base TN> <±magnitude> <label> <±magnitude> <label> ... = TN <final TN>
 ```
 
-Each modifier term is rendered per `ui_conventions.md` (sign prefix, magnitude, space, label). When the modifier list is empty, the line is just `<Base TN> = TN <Base TN>`.
+Each modifier term is its sign, magnitude, a space and its label. The sign is what the term does to the TN, so a +2 Competency Bonus on a Base TN of 8 reads `8 -2 Competency = TN 6` and a 2-point Penalty `8 +2 … = TN 10` (`ui_conventions.md` → *Modifier presentation*). When the modifier list is empty, the line is just `<Base TN> = TN <Base TN>`.
 
 ## Dice line
 

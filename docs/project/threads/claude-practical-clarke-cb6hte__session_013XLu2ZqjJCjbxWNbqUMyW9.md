@@ -648,3 +648,23 @@ questions were asked again, each with its context.
 - 1, 3: already so; recorded in `docs_review.md`.
 
 **Open:** whether Intuitive Caster keeps a Tier cap; the tooltip's signs.
+
+## 25. Intuitive Caster's cap; the tooltip's signs (2026-12-21)
+
+**Decided:** (A) Intuitive Caster keeps a Tier cap. (B) The Target Number
+line uses a negative for a Bonus and a positive for a Penalty. The author did
+not know what "Defensive Stance" was.
+
+**Done:** `feats.yaml` → Intuitive Caster has `max_tier: half_competency`
+again, beside the ladder; `feats_design.md`, `feats_tests.md` and
+`docs/project/feats.md` follow. `ui_conventions.md` → *Modifier
+presentation* and `dice_resolution_roll_tooltip.md` state the sign rule.
+"Defensive Stance" was a label made up from the Feat Defensive Fighting's
+text; the example is now Flatfooted. That Feat's "full round action" is
+"full turn action". The header of `feats.yaml` said a Skill-bonus
+Prerequisite counts the total Competency bonus; it now says Prowess alone, as
+ruled on 2026-12-20.
+
+**Open:** whether the cap counts the total Competency bonus (as it was
+written) or Prowess alone; `views/_roll_stub.erb` signs a Bonus `+`
+(`open_items.md` → *Engine*).

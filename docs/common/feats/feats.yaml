@@ -18,7 +18,7 @@
 #                  another held Feat's `grants`.
 #                  `feat: <name>` asks for that Feat; `same_choice: true`
 #                  asks for its Choice to be the same.
-#   minimum_skill_bonus  Total Competency bonus (Prowess + Training + Focus) the Skill must give: to take the Feat
+#   minimum_skill_bonus  Competency (Prowess) bonus the Skill must give; Training and Focus never count: to take the Feat
 #                  (the Skill that offers it) and to use it on a Spell (the
 #                  Skill the Spell is cast with).
 #   repeatable     true if it may be taken more than once. Default false.
@@ -258,7 +258,7 @@ Close Quarters Archery:
 Defensive Fighting:
   skill: combat
   category: Active Defense
-  description: "You can choose to spend a main action entering a defensive stance granting you a +2 Circumstance bonus to any reaction you take dodging, parrying, or blocking attacks. This bonus lasts until the start of your next turn and, as a Circumstance bonus, it will stack with any Competency bonuses you gain from other feats or abilities. This bonus is increased to +3 if you use a full round action to enter this defensive stance."
+  description: "You can choose to spend a main action entering a defensive stance granting you a +2 Circumstance bonus to any reaction you take dodging, parrying, or blocking attacks. This bonus lasts until the start of your next turn and, as a Circumstance bonus, it will stack with any Competency bonuses you gain from other feats or abilities. This bonus is increased to +3 if you use a full turn action to enter this defensive stance."
 
 Parry Allies:
   skill: combat
@@ -335,9 +335,9 @@ Intuitive Caster:
   category: Magical
   repeatable: true
   choice: spell
-  choice_filter: {skill: grant, tier: 0, next_tier: true}
+  choice_filter: {skill: grant, tier: 0, next_tier: true, max_tier: half_competency}
   grants_choice: true
-  description: "You gain a single Tier 0 spell from the skill's spell list as a spell-like ability. Each time you take this feat again you gain another Tier 0 spell, or the next Tier's version of a spell this feat has already given you."
+  description: "You gain a single Tier 0 spell from the skill's spell list as a spell-like ability. Each time you take this feat again you gain another Tier 0 spell, or the next Tier's version of a spell this feat has already given you. That version's Tier can be no higher than half your total Competency bonus (Prowess + Training + Focus) in the skill."
 
 Practiced Caster:
   skill: magical
