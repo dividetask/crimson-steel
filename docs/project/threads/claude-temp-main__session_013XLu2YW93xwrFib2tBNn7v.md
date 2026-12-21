@@ -333,3 +333,31 @@ described only and need no code yet.
 **Asked:** handle animal is aligned for the Druid. **Done:** nothing to
 change; Chapter 4 already lists it. The implementing thread adds it to the
 Druid's `aligned_proficiencies`.
+
+## 18. Chapter 4 edits; Chapters 1–4 approved (2026-12-21)
+
+**Asked:** after a last round of Chapter 4 edits, Chapters 1–4 are approved;
+move them to the live Compendium. The edits: each race as its own section
+(an italic description, then bullets: size and speed, attribute
+adjustments, its feat list, each racial ability with its description, its
+subraces); class skills referenced from the YAML, as they change; base and
+effective attributes reworded, no minimum attribute score; a simpler skills
+example (a magic item's extra skills come after a week); feats come from
+race, class and every 5 skill ranks; the Cleric's series must be invocation
+or domain spells; drop "Only Karthak and Kesser…", Kesser's nickname, the
+full domain list and the channel divinity list; "Also grants" renamed;
+replace "If your class picks spells at level 1…" and "Starting above level
+1" with the rules and formulas for picking spells.
+
+**Done in the doc:** all of the above. Races now read Human, Dwarves (Hill,
+Mountain), Elves (High, Wood), Gnomes (Forest, Rock), Halfling, Satyr; feat
+lists and racial ability text are `{{feat_lists.yaml …}}` and
+`{{modifier_abilities.yaml … > description}}` references. Spells has a
+table of each point-buying class's points formula and cost per spell tier,
+and the rules for spell points, arcane study, the Cleric's series and the
+Druid. "Starting above level 1" removed from the Contents.
+
+**Not done yet:** the move to the live Compendium. Asked how the chapters
+map onto the concept design files, whether to renumber the live chapters,
+and what to do with the references the server cannot resolve yet (eight
+`{{class table: …}}`, `domain_druid`), which fail the Compendium specs.
