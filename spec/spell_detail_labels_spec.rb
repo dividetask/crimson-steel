@@ -37,4 +37,11 @@ RSpec.describe 'GET /spell-detail — school, advanced and damage', type: :reque
   it 'leads Hearsay with its shared text' do
     expect(detail('Modest Hearsay')).to include('Only works in a town or larger settlement.')
   end
+
+  it 'writes the Subschool under its School, as the spell line does' do
+    expect(SpellDetail.schools(Abilities.lookup('Clatter'))).to eq([
+      { name: 'Resonance', description: 'Creation magic. Illusions, warding, and evocation.' },
+      { name: 'Resonance (illusion)', description: 'Subschool of Resonance. Light, sound and false appearances.' }
+    ])
+  end
 end

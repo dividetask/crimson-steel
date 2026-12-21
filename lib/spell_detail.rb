@@ -56,9 +56,14 @@ module SpellDetail
     config = Abilities.catalog.config
     school = spell['school'].to_s
     sub = spell['subschool'].to_s
-    [[school, config.spell_schools[school]], [sub, config.spell_subschools.dig(sub, 'description')]]
-      .reject { |name, _| name.empty? }
-      .map { |name, text| { name: name.capitalize, description: text.to_s } }
+    return [] if school.empty?
+
+    out = [{ name: school.capitalize, description: config.spell_schools[school].to_s }]
+    return out if sub.empty?
+
+    # Written as the spell's own school line has it, so it doesn't read as a School of its own.
+    out << { name: "#{school.capitalize} (#{sub})",
+             description: "Subschool of #{school.capitalize}. #{config.spell_subschools.dig(sub, 'description')}".strip }
   end
 
   def titleize(key) = key.to_s.tr('_', ' ').split.map(&:capitalize).join(' ')

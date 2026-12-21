@@ -81,3 +81,13 @@ Skill is Aligned only when it comes from the parent Class.
 
 **Done:** the local branch renamed to `claude/temp-main`, tracking its
 remote. v0.132 built (from 0d8f9b6).
+
+## 5. Subschool reads as part of its School (2026-12-21)
+
+**Asked:** on Clatter the School and Subschool lines look like two Schools.
+Write them *Resonance: Creation magic…* and *Resonance (illusion): Subschool
+of Resonance. Light, sound…*.
+
+**Done:** the server's spell detail `schools` names the Subschool line
+*Resonance (illusion)* and starts its text *Subschool of Resonance.*; the app
+puts a colon after each name.

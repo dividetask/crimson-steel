@@ -211,7 +211,7 @@ class SpellPicker(
         val schools = known.firstOrNull()?.schools?.takeIf { it.isNotEmpty() } ?: return null
         val col = Ui.vertical(ctx).apply { setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 4), Ui.dp(ctx, 12), Ui.dp(ctx, 2)) }
         for ((name, text) in schools) {
-            val line = SpannableStringBuilder(name)
+            val line = SpannableStringBuilder("$name:")
             line.setSpan(ForegroundColorSpan(CreationScreen.HIGHLIGHT), 0, line.length, 0)
             line.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, line.length, 0)
             if (text.isNotBlank()) line.append("  $text")
