@@ -78,21 +78,6 @@ There is no login, password, or account selection. A viewer is identified by whe
   - 🔀 **Git:** only when a repo changed.
 - Bold the key actions, so the bold words alone answer the question.
 
-### Tell me what to update: server, APK, or both
-
-After every push (and in the final message of any task that changed code), state plainly what I need to do to get the change, using one of:
-
-| Say | When | I do |
-|---|---|---|
-| **APK only** | The change touches only `android/`. | Grab the newest APK; the server can keep running as is. |
-| **Server update** | The change touches anything the running server loads: `app.rb`, `config.ru`, `lib/`, `views/`, `public/`, `Gemfile` / `Gemfile.lock` (also run `bundle install`), or the shape of the `data/` files. | Pull the branch and restart the server (`ruby app.rb`). Say whether the **old APK still works** with the new server, or whether I must also install the new APK. |
-| **Both** | The app calls a new or changed `/api` route, for example. | Server update and the new APK. Say which to do first if the order matters (normally: server first, then APK). |
-| **Nothing to update** | Docs, specs, or `CLAUDE.md` only. | — |
-
-- Changes under `public/` (JS/CSS) only need a browser refresh, not a restart, but say "Server update" anyway so I pull them; mention that a refresh is enough.
-- Server state held in memory (e.g. actions in progress) is lost on restart; warn me if a restart would drop something I'm likely mid-way through.
-- Put the same line at the end of the commit message body, e.g. `Update: APK only` or `Update: server + APK`.
-
 ## Git
 
 ### Never touch `main`
