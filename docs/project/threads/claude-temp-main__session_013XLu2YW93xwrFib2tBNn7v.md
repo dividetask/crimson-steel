@@ -34,3 +34,71 @@ and the first chapter, pasted in chat for review.
 
 **Open:** the author's review of both; where Map/Chronicle and the DM sections
 go; whether Scrolls add Magic Toxicity (Ch 4 says yes, Ch 11 says no).
+
+## 3. A Dungeon Master's Guide document; Chapter 1 edits (2026-12-20)
+
+**Asked:** make a second document, the Dungeon Master's Guide, for the DM-only
+material (overlap with the Player's Manual is expected); keep working on the
+Player's Manual first. The author won't review the Contents: update it when a
+chapter's content calls for it. Chapter 1 edits: is "Character" capitalized;
+the DM "decides how the rules apply" (cut "when a moment is unusual"); new
+text on followers and familiars, no win or loss but character death and party
+wipes, cooperative storytelling and the DM's role; d10s optional, playable
+with paper sheets; "How play works" steps reworded (combat turn order, the
+tablet works out success); Tier 0 explained as an average of 0.5.
+
+**Done:**
+- Claude Doc *Dungeon Master's Guide*
+  (https://claude.ai/artifact/Swvb35p4hKaYuPbPeUbKUn), with a Contents of the
+  DM material the Compendium already holds (running the game, Creatures,
+  running a fight, adjudicating magic, treasure and trade).
+- Chapter 1 edited as asked, lightly reworded for grammar. "character" is
+  lower case (an ordinary word, not a Glossary term); "Creature" stays
+  capitalized (a Glossary term). The DM's Roll approval line and the separate
+  combat paragraph are gone (step 2 now covers Rounds and Initiative).
+
+**Open:** the author confirms the capitalization rule.
+
+## 4. Terms in colour, not capitals (2026-12-20)
+
+**Asked:** don't capitalize game terms; colour them to mark them as terms.
+Show Chapter 1 with the changes.
+
+**Done:** Chapter 1 in *Compendium Rewrite* rewritten with lower-case terms,
+each coloured teal (dungeon master, party wipe, roll, d10s, rounds, creature,
+initiative, check, tier, aura, perception, stealth, attributes, hit points,
+mana, magic toxicity). "How to read this book" now says a word in this colour
+is a game term. Sentences that used "round" or "roll" as ordinary words were
+reworded ("at one table", "throw the dice", "drop the fraction").
+
+**Open:** the Compendium has no term colour yet; moving the text in needs a
+way to mark a term in the markdown and a style for it on the page and the app.
+
+## 5. Chapter 1: worlds, aura disguise, what tier gives (2026-12-20)
+
+**Asked:** "The worlds of the game are saturated with magic" (Crimson Steel is
+the game, not the world); an aura is hidden with stealth and disguised as
+another tier with disguise; tier also gives less damage from lower-tier
+attackers and more effective attacks and spells against lower-tier creatures;
+"Other creatures advance at different rates."
+
+**Done:** all four in Chapter 1 of *Compendium Rewrite*, terms coloured.
+
+**Open:** disguise has no aura use in `skill_uses.yaml` yet (only stealth
+lists one); add it when Skills (Chapter 5) is rewritten.
+
+## 6. Chapter 2: Dice (2026-12-20)
+
+**Asked:** "worlds" (plural) is intended; write the next chapter.
+
+**Done:** Chapter 2 (Dice) in *Compendium Rewrite*, from
+`dice_resolution_design.md` and the Bonus Types table of
+`abilities_design.md`: a roll's parts and order (a numbered list instead of
+the Mermaid chart), reading a die (with the tablet's die colours), bonuses
+and penalties with the bonus-type table (moved here from Magic), the TN
+limits and starting value, counting the DoIS, success/failure/fumble, rerolls
+(luck) and nudges (providence). Terms lower case and teal. Criticals move to
+Chapter 3 (they need a check's degree of success); Contents updated.
+
+**Open:** a die's "success"/"failure" and a roll's success/failure share
+words; the author decides whether to rename one.
