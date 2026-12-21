@@ -151,3 +151,26 @@ already add no toxicity in the docs.
 
 **Open:** a major nudge shifts every die, but the parts list says a single
 die. The die result "failure" still shares its name with a failed roll.
+
+## 9. Chapter 2 wording, flops (2026-12-21)
+
+**Asked:** "in combat you may choose to throw fewer dice"; new bonus-type
+descriptions (training: every aspect of a skill; focus: a specific part,
+such as sight-based perception; circumstance: fog, uneven terrain, being
+distracted; inherent: tier lets body or mind do supernatural feats;
+ascendancy: an unfair advantage against lower-tier creatures; racial:
+longer legs, tougher skin, natural fortitude); drop the guidance sentence;
+a critical success or fumble may carry extra effects from spells or
+abilities, and the DM may add a boon or a disaster; ignoring failures is
+uncommon and only when a spell or ability says so; major good luck rerolls
+all non-successes and "minor good luck" rerolls all failures (names to be
+checked); a nudge can also come from wandering spirits; a die's 1 is a
+**flop**; a major nudge shifts every die and is exceedingly rare.
+
+**Done:** all of it in Chapter 2 of *Compendium Rewrite*, recoloured. A die's
+failure is now a flop everywhere in the chapter (a roll still fails).
+
+**Open:** the docs name neither "major" nor "minor" good luck: the engine has
+a max good-luck reroll (every non-success) and a separate reroll of 1s,
+written for now as "a rarer effect rerolls every flop". Whether "starting
+failures" become "starting flops".
