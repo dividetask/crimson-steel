@@ -45,8 +45,20 @@ module SpellDetail
       skills:      Array(spell['skills']).reject { |s| universal.include?(s.to_s) }.map { |s| titleize(s) },
       description: spell['description'].to_s.strip.empty? ? nil : spell['description'].to_s,
       channel:     channel.to_s.empty? ? nil : channel.to_s,
-      items:       Array(spell['items']).map { |s| titleize(s) }
+      items:       Array(spell['items']).map { |s| titleize(s) },
+      schools:     schools(spell)
     }
+  end
+
+  # The School and Subschool, each with its config description
+  # (abilities_config.yaml → Spell Schools / Spell Subschools).
+  def schools(spell)
+    config = Abilities.catalog.config
+    school = spell['school'].to_s
+    sub = spell['subschool'].to_s
+    [[school, config.spell_schools[school]], [sub, config.spell_subschools.dig(sub, 'description')]]
+      .reject { |name, _| name.empty? }
+      .map { |name, text| { name: name.capitalize, description: text.to_s } }
   end
 
   def titleize(key) = key.to_s.tr('_', ' ').split.map(&:capitalize).join(' ')

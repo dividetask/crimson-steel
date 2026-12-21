@@ -346,14 +346,27 @@ module LevelUpWizard
       step do
         picked = ask("#{offer[:free]} #{points}#{'s' unless offer[:free] == 1}", 'buy', 0, options,
                      points: offer[:free], spells: true, class_key: base(class_key), lower_first: arcane,
-                     **suggest(options.select { |o| suggested.split(SEPARATOR).map { |n| norm(n) }.include?(norm(o[:value])) }
-                                      .map { |o| o[:value] }.join(SEPARATOR))) do |answer|
+                     **suggest(with_lower_versions(options.select { |o| suggested.split(SEPARATOR).map { |n| norm(n) }.include?(norm(o[:value])) }
+                                      .map { |o| o[:value] }.join(SEPARATOR), options, arcane))) do |answer|
           values = answer.split(SEPARATOR)
           found = values.map { |v| options.find { |o| o[:value] == v } }
           found unless found.include?(nil) || values.uniq.length != values.length
         end
         picked.sort_by { |o| [o[:tier], o[:label]] }.map { |o| o[:label] }
       end
+    end
+
+    # Arcane Study: a version held without its lower ones (picked under older
+    # rules) comes with them, even past the points; the player then drops
+    # some before the screen can be confirmed.
+    def with_lower_versions(held, options, arcane)
+      return held unless arcane
+
+      picks = held.split(SEPARATOR).filter_map { |v| options.find { |o| o[:value] == v } }
+      lower = options.select do |o|
+        o[:series] && picks.any? { |p| p[:series] == o[:series] && o[:tier].to_i < p[:tier].to_i }
+      end
+      (picks + lower).uniq.sort_by { |o| [o[:tier].to_i, o[:label]] }.map { |o| o[:value] }.join(SEPARATOR)
     end
 
     # What the spell screen needs for "(Unlocked Cleric Level 4)": the Class and the level being taken.

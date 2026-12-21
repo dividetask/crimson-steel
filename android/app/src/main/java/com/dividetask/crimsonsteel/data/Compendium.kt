@@ -131,6 +131,8 @@ data class SpellInfo(
     val name: String, val school: String?, val tier: String?, val tierMin: Int?, val advanced: Boolean,
     val range: String, val duration: String, val activation: String, val save: String, val damage: String?,
     val skills: List<String>, val description: String?, val channel: String?, val items: List<String>,
+    /** The School, then the Subschool: name to description. */
+    val schools: List<Pair<String, String>> = emptyList(),
 ) {
     companion object {
         fun from(j: JSONObject): SpellInfo? {
@@ -139,7 +141,9 @@ data class SpellInfo(
                 if (s.isNull("tier_min")) null else s.optInt("tier_min"), s.optBoolean("advanced"),
                 s.optString("range"), s.optString("duration"), s.optString("activation"), s.optString("save"),
                 s.str("damage"), s.optJSONArray("skills").strings(), s.str("description"), s.str("channel"),
-                s.optJSONArray("items").strings())
+                s.optJSONArray("items").strings(),
+                s.optJSONArray("schools")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) }
+                    .map { it.optString("name") to it.optString("description") } }.orEmpty())
         }
     }
 }

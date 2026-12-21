@@ -14,6 +14,12 @@ their own domains and are not restated per Spell. If a Spell is silent on
 something — how to escape it, how it is removed, how many dice a block costs —
 the general rules cover it. Keep descriptions to a short paragraph.
 
+Name the Skill's use with the Skill where the Skill alone would leave a player
+guessing: *a Larceny (sleight of hand) check*, not *a Larceny check*. A bonus
+says what it applies to (*+1 Circumstance bonus to Larceny (sleight of hand)
+checks with the item*), never *checks involving the item*, which reads as
+attacks too.
+
 Not every Spell needs a range, a target, or a rank reference. Don't reach for
 `rank` just to have it there.
 

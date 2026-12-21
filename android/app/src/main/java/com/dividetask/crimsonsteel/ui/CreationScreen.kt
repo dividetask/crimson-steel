@@ -1096,7 +1096,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         head += spells.counter("${picks - st.spells.size} of $picks spells remaining", picks - st.spells.size)
         return domainCandidates(sel).map { nm ->
             val on = nm in st.spells
-            SpellPicker.Group(nm, nm, null, on, on = on, enabled = st.spells.size < picks) {
+            SpellPicker.Group(nm, nm, null, on, on = on) {
                 if (on) st.spells.remove(nm) else st.spells.add(nm)
                 render()
             }
@@ -1109,7 +1109,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         return sel.optJSONArray("spells").objs().map { s ->
             val key = s.optString("key")
             val on = key in st.spells
-            SpellPicker.Group(key, s.optString("label"), s.optInt("tier"), on, on = on, enabled = st.spells.size < budget) {
+            SpellPicker.Group(key, s.optString("label"), s.optInt("tier"), on, on = on) {
                 if (on) st.spells.remove(key) else st.spells.add(key)
                 render()
             }

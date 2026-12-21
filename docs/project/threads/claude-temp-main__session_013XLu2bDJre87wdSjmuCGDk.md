@@ -32,3 +32,31 @@ Before an Archetype is chosen, its Skills show in the Class's list as
 
 **Open:** the author to review the Archetype lists, and Evocation on the Rogue
 list.
+
+## 2. Spot Check spells, spell screen, Calm Draw, recommendations (2026-12-21)
+
+**Asked:** Lysander's Spot Check shows spells without their lower versions
+(picked under old rules): tick the lower versions too, even past the points,
+and let New Character and Spot Checks pick past the limit with Confirm off
+until it is met. The spell screen: School and Subschool descriptions above the
+versions, no *Tier N —* before the names. Name a Skill's use with the Skill
+(Calm Draw: *Larceny (sleight of hand) check*; its +1 only to those checks
+with the item). The empty space under the spells (screenshot
+`device-logs/20261221-140149-lysander.png`). Healing off the Cleric and Druid
+lists; Endurance on Fighter, Paladin and Barbarian; Evocation Unaligned for
+Barbarians.
+
+**Done:**
+- Spot Check / level-up Arcane Study buys: a held version's lower versions
+  come ticked in the suggestion (`with_lower_versions`). The app already let
+  bought spells go past the points with Next off; series and Tier-count picks
+  now go past their count too (New Character, Spot Check).
+- Spell screen: School and Subschool lines (config descriptions, from the
+  server's spell detail `schools`) above the versions; names without *Tier N*;
+  School dropped from each card's facts; the versions box as tall as its cards
+  (at most 55% of the screen), the groups take the rest.
+- Calm Draw reworded; the Skill-use rule added to
+  `docs/review/spells_conventions.md`. Spelled *sleight* (the Skill use's key).
+- Lists changed as asked; Berserker and Weretouched Barbarian lists dropped
+  (Endurance is now the Barbarian's). Evocation was already Unaligned for
+  Barbarians (Aligned for Bloodragers); no change.

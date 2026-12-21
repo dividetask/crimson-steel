@@ -96,8 +96,9 @@ class SpellPicker(
         return "(Unlocked ${className() ?: "Class"} Level $level)"
     }
 
-    private fun facts(i: SpellInfo, withTier: Boolean): String = listOfNotNull(
-        i.tier?.takeIf { withTier }?.let { "Tier $it" }, i.school, "Range ${i.range}",
+    /** [full] adds the Tier and School, which the spell screen shows by colour and above the group. */
+    private fun facts(i: SpellInfo, full: Boolean): String = listOfNotNull(
+        i.tier?.takeIf { full }?.let { "Tier $it" }, i.school?.takeIf { full }, "Range ${i.range}",
         "Duration ${i.duration}", i.activation, i.save.takeIf { it != "—" }?.let { "Save $it" },
     ).joinToString(" · ")
 
@@ -109,7 +110,7 @@ class SpellPicker(
         if (!info.containsKey(name)) return card.also { para(it, "Loading…", 14f, Ui.TEXT_FAINT, 4) }
         val i = info[name] ?: return card
         i.tierMin?.let { title.setTextColor(Ui.tierColor(it)) }
-        para(card, facts(i, withTier = true), 13f, CreationScreen.HIGHLIGHT, 4)
+        para(card, facts(i, full = true), 13f, CreationScreen.HIGHLIGHT, 4)
         i.description?.let { para(card, it, 14f, Ui.TEXT_DIM, 8) }
         i.damage?.let { para(card, "Damage: $it", 13f, Ui.TEXT_DIM, 6) }
         i.channel?.let { para(card, it, 13f, Ui.TEXT_DIM, 6) }
@@ -163,9 +164,11 @@ class SpellPicker(
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply { topMargin = Ui.dp(ctx, 8) })
         val list = Ui.vertical(ctx)
         focus?.let { spellCards(it, atLevel).forEachIndexed { i, c -> list.addView(c, Ui.matchWidth(if (i == 0) 0 else Ui.dp(ctx, 8))) } }
-        val below = InnerScroll(ctx) { spellsY = it }.apply { addView(list) }
+        // As tall as the spells need, so the groups above take the rest.
+        val below = InnerScroll(ctx) { spellsY = it }.apply { addView(list) }.capTo(SPELLS_MAX)
         below.post { below.scrollTo(0, spellsY) }
-        col.addView(below, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1.4f).apply { topMargin = Ui.dp(ctx, 8) })
+        col.addView(below, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            .apply { topMargin = Ui.dp(ctx, 8) })
         return col
     }
 
@@ -195,11 +198,26 @@ class SpellPicker(
         val known = versions[fetchName]
         if (g.spells == null) {
             known ?: return listOf(Ui.text(ctx, "Loading…", 14f, Ui.TEXT_FAINT))
-            return known.map { v -> spellCard(v.name, v.tierMin, "", v, g.on, g.enabled, atLevel, g.onTap) }
+            return listOfNotNull(schoolCard(known)) +
+                known.map { v -> spellCard(v.name, v.tierMin, "", v, g.on, g.enabled, atLevel, g.onTap) }
         }
-        return g.spells.sortedBy { it.tier ?: 0 }.map { s ->
+        return listOfNotNull(known?.let { schoolCard(it) }) + g.spells.sortedBy { it.tier ?: 0 }.map { s ->
             spellCard(s.name, s.tier, s.detail, known?.find { it.name == s.name }, s.on, s.enabled, atLevel, s.onTap)
         }
+    }
+
+    /** The group's School and Subschool, each with what it is. */
+    private fun schoolCard(known: List<SpellInfo>): View? {
+        val schools = known.firstOrNull()?.schools?.takeIf { it.isNotEmpty() } ?: return null
+        val col = Ui.vertical(ctx).apply { setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 4), Ui.dp(ctx, 12), Ui.dp(ctx, 2)) }
+        for ((name, text) in schools) {
+            val line = SpannableStringBuilder(name)
+            line.setSpan(ForegroundColorSpan(CreationScreen.HIGHLIGHT), 0, line.length, 0)
+            line.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, line.length, 0)
+            if (text.isNotBlank()) line.append("  $text")
+            col.addView(Ui.text(ctx, line, 14f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 2)))
+        }
+        return col
     }
 
     private fun spellCard(name: String, tier: Int?, detail: String, i: SpellInfo?, on: Boolean, enabled: Boolean,
@@ -210,7 +228,7 @@ class SpellPicker(
                          else Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 8f))
             if (!enabled && !on) alpha = 0.5f
         }
-        val line = SpannableStringBuilder("Tier ${i?.tier ?: tier ?: "?"} — $name")
+        val line = SpannableStringBuilder(name)
         line.setSpan(ForegroundColorSpan(tier?.let { Ui.tierColor(it) } ?: Ui.TEXT), 0, line.length, 0)
         unlockNote(tier, atLevel)?.let { note ->
             val start = line.length
@@ -220,7 +238,7 @@ class SpellPicker(
         card.addView(Ui.text(ctx, line, 15f, Ui.TEXT, bold = true), Ui.matchWidth())
         para(card, detail, 13f, Ui.TEXT_FAINT, 2)
         if (i != null) {
-            para(card, facts(i, withTier = false), 13f, CreationScreen.HIGHLIGHT, 2)
+            para(card, facts(i, full = false), 13f, CreationScreen.HIGHLIGHT, 2)
             if (LONG_CAST.containsMatchIn(i.activation)) para(card, RITUAL_NOTE, 14f, Ui.RED, 6, bold = true)
             i.description?.let { para(card, it, 14f, Ui.TEXT_DIM, 4) }
         }
@@ -234,5 +252,7 @@ class SpellPicker(
         const val RITUAL_NOTE = "You can already cast this spell using a ritual. " +
             "Choosing this spell will allow you to cast it without spending gold"
         const val COLUMNS = 3
+        /** The spells of the group in view: at most this share of the screen. */
+        const val SPELLS_MAX = 0.55f
     }
 }

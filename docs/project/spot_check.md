@@ -62,11 +62,16 @@ away; its Back returns to the last question.
   own choice (a spell, a Skill) with it.
 - **Spells:** each Class that picks spells, its whole list on one screen:
   - points or Arcane Study: every point the level gives, the spells known
-    ticked;
+    ticked; with Arcane Study, a version known without its lower versions
+    (picked under older rules) comes with them ticked too, even past the
+    points;
   - a Cleric: first the **deity and its domains on one screen**, as on New
     Character ([player_creation.md](player_creation.md) → Deity), then its
     spell series;
   - a Class that knows a number of each Tier: one list, so many of each Tier.
+
+  Picks can go past what the Class allows; the counter goes Amber below 0
+  and the screen can't be confirmed until enough are dropped.
 
 - **Archetype:** not a flag. The button is there while a Class of the
   character is at the Archetype Level or higher, has Archetypes, and holds

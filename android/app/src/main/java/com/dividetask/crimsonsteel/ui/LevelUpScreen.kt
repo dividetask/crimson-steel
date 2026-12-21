@@ -508,7 +508,7 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
         } else {
             q.options.map { o ->
                 val on = if (one) o.value == focus else o.value in ticked
-                SpellPicker.Group(o.value, o.label, o.tier, on, on = on, enabled = on || one || ticked.size < q.count) {
+                SpellPicker.Group(o.value, o.label, o.tier, on, on = on, enabled = on || one || confirm != null || ticked.size < q.count) {
                     when {
                         one -> focus = o.value
                         on -> ticked.remove(o.value)

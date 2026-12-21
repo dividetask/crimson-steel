@@ -247,10 +247,10 @@ Forest Gnome Sorcerer
 | # | Part | Text | Style | Tap |
 |---|---|---|---|---|
 | ① | Counter | *\<n\> of \<budget\> spell points remaining*; *\<n\> of \<picks\> spells remaining* (Cleric series, a count) | 15 sp bold; Gold above 0, Dim at 0, Amber below | — |
-| ② | Spell groups | A tile per group (a series), three across: icon 56 dp, its name (14 sp, in its lowest version's Tier colour, bold when picked), *\<n\> picked* (11 sp Faint). The group in view on Surface high; a picked group with a 2 dp Gold edge; one in view but not picked a 1 dp Faint edge. At first the first group with a pick is in view, else the first. 1 part of the height. | | Shows the group; picks nothing |
-| ③ | Its versions | A full-width card each, lowest Tier first, 8 dp apart: *Tier N — \<Name\>* (15 sp bold, Tier colour) with *  (Unlocked \<Class\> Level L)* (Faint) when above the character's Tier; its cost (*2 points*, 13 sp Faint); *School · Range … · Duration … · \<activation\> · Save …* (13 sp Highlight); for a minute or longer *You can already cast this spell using a ritual. Choosing this spell will allow you to cast it without spending gold* (14 sp red bold); its text (14 sp Dim). Picked: Surface high, 2 dp Gold edge. Half strength when it can't be picked. 1.4 parts of the height. | | Picks by the caster type ([player_creation.md](../project/player_creation.md) → Spells) |
+| ② | Spell groups | A tile per group (a series), three across: icon 56 dp, its name (14 sp, in its lowest version's Tier colour, bold when picked), *\<n\> picked* (11 sp Faint). The group in view on Surface high; a picked group with a 2 dp Gold edge; one in view but not picked a 1 dp Faint edge. At first the first group with a pick is in view, else the first. the height the versions leave. | | Shows the group; picks nothing |
+| ③ | Its versions | First the School and the Subschool, a line each: the name (14 sp Highlight bold) and its description (14 sp Dim). Then a full-width card each, lowest Tier first, 8 dp apart: *\<Name\>* (15 sp bold, Tier colour) with *  (Unlocked \<Class\> Level L)* (Faint) when above the character's Tier; its cost (*2 points*, 13 sp Faint); *Range … · Duration … · \<activation\> · Save …* (13 sp Highlight); for a minute or longer *You can already cast this spell using a ritual. Choosing this spell will allow you to cast it without spending gold* (14 sp red bold); its text (14 sp Dim). Picked: Surface high, 2 dp Gold edge. Half strength when it can't be picked. As tall as its cards, at most 55% of the screen; ② takes the rest. | | Picks by the caster type ([player_creation.md](../project/player_creation.md) → Spells) |
 
-Points can be overspent; Next waits for exactly 0.
+Points and picks can be overspent; Next waits for exactly 0.
 
 ## Levels
 

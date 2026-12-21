@@ -139,6 +139,15 @@ RSpec.describe 'Spot Check', type: :request do
       expect(walk.send(:skill_class, 'arcane_trickster')).to eq(class_key: 'rogue', archetype: 'arcane_trickster')
     end
 
+    it 'suggests the lower versions of a held Arcane Study spell, even past the points' do
+      opts = [{ value: 'Calm Draw', label: 'Calm Draw', tier: 0, series: 'Calm' },
+              { value: 'Illusion of Calm', label: 'Illusion of Calm', tier: 1, series: 'Calm' },
+              { value: 'Dazzle', label: 'Dazzle', tier: 0, series: 'Dazzle' }]
+      walk = LevelUpWizard::Walk.allocate
+      expect(walk.send(:with_lower_versions, 'Illusion of Calm', opts, true)).to eq('Calm Draw;Illusion of Calm')
+      expect(walk.send(:with_lower_versions, 'Illusion of Calm', opts, false)).to eq('Illusion of Calm')
+    end
+
     it 'asks for as many Skills as the rules give, not as many as are held' do
       budget = thora_at_budget!
       rec = Creatures::Dataset.get(thora)

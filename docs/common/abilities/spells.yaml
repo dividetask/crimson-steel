@@ -652,7 +652,7 @@ Illusion of Calm:
   range: Self
   target: self
   variant_overrides:
-    - { duration: rank turns, description: "Draw a single item while making it appear you did not. Using it in any way takes Larceny checks, with a +1 Circumstance bonus to checks involving the item. When the spell ends, anyone watching sees you holding it, if you still are." }
+    - { duration: rank turns, description: "Draw a single item while making it appear you did not. Using it in any way you must make a Larceny (sleight of hand) check, with a +1 Circumstance bonus to Larceny (sleight of hand) checks with the item. When the spell ends, anyone watching sees you holding it, if you still are." }
     - { duration: "rank minutes", save: [{ attribute: int, save_target: observers, fail: believes_illusion, success: "0" }], description: "Create an illusion of yourself that hides your real actions. You can control the apparent actions of your illusion but it must remain exactly where you are. Can be used as a reaction in combat to evade attacks." }
   description: "Hide what you are really doing."
 

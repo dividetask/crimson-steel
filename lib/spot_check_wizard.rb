@@ -276,7 +276,7 @@ module SpotCheckWizard
       names = step do
         picked = ask("#{offer[:free]} #{points}#{'s' unless offer[:free] == 1}", 'buy', 0, options,
                      points: offer[:free], **spell_extra_for(key), lower_first: arcane,
-                     **suggest(held_values(entry, options))) do |answer|
+                     **suggest(with_lower_versions(held_values(entry, options), options, arcane))) do |answer|
           values = answer.split(SEPARATOR)
           found = values.map { |v| options.find { |o| o[:value] == v } }
           found unless found.include?(nil) || values.uniq.length != values.length
