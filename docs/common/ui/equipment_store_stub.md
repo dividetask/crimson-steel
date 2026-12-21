@@ -68,7 +68,6 @@ Required:
 - The buyer roster — Creatures' *List Creatures*.
 - The Equipment catalog — Item Types, Properties, Tier surcharges. Used by the cascading selectors and price math.
 - The Abilities catalog — Spells (filtered by *Is Item-Only?* and by Casting Skill / Tier) and Rituals.
-- Viewer role.
 
 ## Behavior
 
@@ -78,7 +77,7 @@ Required:
 
 ## DM-only
 
-The store has no DM-only affordances beyond what any logged-in viewer has. Custom Item creation lives in a separate stub (`equipment_add_item_stub.md`).
+The store is the DM's page. Custom Item creation lives in a separate stub (`equipment_add_item_stub.md`).
 
 ## Composition
 

@@ -28,7 +28,7 @@ page.
 | File | Contains | Where it surfaces |
 |---|---|---|
 | `<concept>_design.md` | The rules. Player prose and implementer rules in one document, split by the visibility markers below. | The concept's page (DM, whole document) and its chapter of the player's manual (players, `@player` passages only). |
-| `<concept>_config.yaml` | Tunable values. | A table on both the DM page and the player chapter. |
+| `<concept>_config.yaml` | Tunable values. | A table on the DM page. Never in a player's chapter: a chapter names the values a player needs in its own prose (`{{Config Key}}`). |
 | `<concept>_glossary.md` | Terms this concept owns. | Merged into the Compendium Glossary. |
 | `<concept>_tests.md` | Canonical test cases. | The end of the DM page. Never shown to players. |
 
@@ -82,17 +82,13 @@ Bonuses *lower* the TN, Penalties *raise* it...
 Per-Type stacking: for each Bonus/Penalty Type, only the highest-positive...
 ```
 
-The two defaults are deliberately opposite, because each is right for its medium:
-
 > **Prose is implementer-first: players see only what is marked `@player`.**
-> **Config is rule data: players see everything except keys marked `@dm`.**
+> **The config table is the DM's: players never see it.** A value reaches a player only where `@player` prose names it.
 
 Prose defaults hidden so the player's manual stays curated — a forgotten marker
 costs a paragraph in the book, which is obvious when you read the chapter, and
-never puts implementer notes in front of players. Config defaults visible
-because nearly all of it is player knowledge (Die Size, Base Target Number,
-Round Length, the Month names), and the exceptions are few enough to mark by
-hand.
+never puts implementer notes in front of players. A config key marked `@dm`
+is badged on the DM's table.
 
 ### Where a player section goes
 

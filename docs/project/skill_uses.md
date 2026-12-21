@@ -44,7 +44,6 @@ our own.
 ## No Skill covers these
 
 - **Raw force:** forcing a door, lifting a gate, dragging a load. It is a Strength Attribute Check, not Athletics ([Proficiencies → Attribute Checks](../common/proficiencies/proficiencies_design.md)).
-- **Tying up and knots** (3.5 Use Rope).
 - **Mounted combat** is not designed.
 
 ## Ruled
@@ -63,24 +62,38 @@ our own.
 - **Concentration is a Use**, so Skill Specialization can be taken for it.
 - **Ciphers and forgeries are Investigation's**, made and caught, under its Use *documents*. Lore (Linguistics) keeps languages; Appraisal's *fakes* keeps coin, gems and copied works.
 - **Endurance is a Skill**, driven by Constitution: marching, breath, privation, exposure, labor. *Enduring heat or cold* left Survival's *shelter*. Poison, disease and pain stay Constitution saves.
-- **Endurance by Class:** Aligned for Barbarian, Fighter and Ranger; Unaligned for Druid.
+- **Endurance by Class:**
+  - **Aligned:** Barbarian (its Archetypes take it from it), Fighter, Warrior, Feral, Ranger, Paladin, Serf, Paragon.
+  - **Unaligned:** Druid, Cleric, Bard, Rogue.
+  - **Opposed:** Wizard, Sorcerer.
 - **Cheating at a game is the Game's**, as spotting it is.
 - **Evocation covers scrolls**, with wands, potions and other items.
 - **Auras:** any creature of Tier 1 or higher senses them, a sixth Use of Perception. Stealth has a Use to hide an aura and Disguise one to falsify it, as [magical_tier_design.md](../common/magical_tier/magical_tier_design.md) already says can be learned.
 
-## To rule
-
-1. **Bonus type by scope, not by source.** Proposed by the author: a bonus on part of a Skill is Focus and one on a whole Skill is Training, whoever gives it. Today Training is what an Ability gives and Focus what a Feat gives. Under it the Rogue's Trapfinding is Focus, and is to read that it counts on Perception and Investigation against traps and secret doors (`talents.yaml`, held back). Two same-type bonuses do not stack, so Trapfinding would no longer add to a Skill Specialization in *sight* or *searching*.
-2. **Held's penalty on a Break Free.** Held penalizes Strength checks, so it weighs on Athletics and not on Acrobatics: a held creature good at both would slip free with Acrobatics unpenalized.
-3. **Profession** has one list of three Uses for every profession, in place of a list each.
-4. **Added Uses:** Evocation's *potions*; Healing's *wounds* and *diagnosis*; Stealth's *concealing*; Intimidate's *facing down*; Investigation's *research*.
-5. **Tying up and knots** have no Skill.
-6. **Endurance for the other Classes.** Proposed:
-   - **Aligned:** Warrior and Feral (they share the Fighter's list), Paladin (marching in armor), Serf (labor), Paragon (its list already has Athletics and Survival).
-   - **Unaligned:** Cleric, Wizard and Sorcerer, by not listing it.
-   - **Bard and Rogue** list their Unaligned Skills, so Endurance is Aligned for them unless it is added to that list. Proposed: add it.
-   - Barbarian's Archetypes take it from the Barbarian. The Ranger is an Archetype of the Druid, so it names Endurance itself.
+- **Training and Focus follow what the bonus covers:** the whole Skill is Training, part of it (a Use, a weapon group, a school) is Focus, whoever gives it. The Rogue's Trapfinding is so Focus, on Perception and Investigation against traps and secret doors (`talents.yaml`, held back), and does not add to a Skill Specialization in the same Use.
+- **A weapon or shield without proficiency stays a Competency (Training) penalty**, the one exception to that rule, so only the worse of it and the untrained penalty counts.
+- **A Skill-bonus Prerequisite counts Competency (Prowess) alone**, never a bonus from a Feat or an Ability.
+- **Held does not weigh on a Break Free**, with either Skill. It penalizes every other Strength and Dexterity check.
+- **Profession** has one list of three Uses for every profession.
+- **The added Uses stand:** Evocation's *potions*; Healing's *wounds* and *diagnosis*; Stealth's *concealing*; Intimidate's *facing down*; Investigation's *research*.
+- **A trade that makes goods is a Craft, never a Profession.** A Profession's *plying the trade* never makes an item a Craft makes, so a Skill Specialization in it cannot stand in for one in a Craft.
+- **Knock Back and a Trip are defended with Athletics**, a Knock Back as a Bull Rush is. A free Trip after a bite (`trip_bite`) is a Trip like any other.
+- **Tying up a pinned creature is Athletics**, under *grappling*, as Pathfinder 1e did with its maneuver bonus. Slipping the ropes is Acrobatics' *escaping*.
 
 ## Held-back YAML
 
 Done on `claude/temp-main`: `skills.yaml` has `endurance` (`attribute: con`), Lore (Linguistics) reads "Languages.", Investigation's description has traps, ciphers and forgeries, and Athletics' has no raw force; `creatures_advancement.yaml` makes `endurance` Aligned for `barbarian`, `fighter` and `ranger`, and for `warrior` and `feral`, which share the Fighter's list (the Druid leaves it Unaligned). Skill Specialization offers the Skill's Uses from `skill_uses.yaml` (`Proficiencies::SkillUses`), or a named Use where the Skill is open. Point 6 is not applied: Bard and Rogue list their Unaligned Skills, so Endurance is Aligned for them until it is ruled.
+
+Still to change, as ruled (check each against the line above):
+
+- `skills.yaml`: add `endurance` (`attribute: con`); Lore (Linguistics) reads "Languages." only; Investigation's description gains ciphers and forgeries.
+- `conditions_effect_names.yaml`: Held's description names Athletics or Acrobatics, and its penalty leaves Break Free out.
+- `modifier_abilities.yaml`: `trip_bite` is a free Trip after a bite that hits, defended with Athletics; its text says "Strength save".
+- `skills.yaml`: no entry under `profession_ > defined` may be a trade that makes goods.
+- `talents.yaml`: Trapfinding is Focus, on Perception and Investigation.
+- `creatures_advancement.yaml`, `endurance` added to:
+  - `aligned_proficiencies` of `barbarian`, `fighter`, `warrior`, `feral`, `serf`, `paragon`, and of the Archetypes `ranger` (its parent the Druid is Unaligned) and `paladin` (its parent the Cleric is Unaligned);
+  - `unaligned_proficiencies` of `bard` and `rogue`, which list their Unaligned Skills and hold every other Skill Aligned;
+  - `opposed_proficiencies` of `wizard` and `sorcerer`.
+  - `druid` and `cleric` need nothing: a Skill they do not list is Unaligned.
+  - `wizard` and `arcane_trickster` hold the Feat Ritual Casting, bound to `arcana`, from level 1 ([feats_design.md](../common/feats/feats_design.md) → *Earning Feats*).

@@ -50,10 +50,10 @@ Skill Uses:
       # Acrobatics (escaping).
       grappling:
         description: Seizing a creature and keeping hold of it, or getting loose by force.
-        checks: [A grapple, Pinning a held creature, Defending against either, Breaking Free when Held, Frozen or Pinned]
+        checks: [A grapple, Pinning a held creature, Tying up a pinned creature, Defending against either, Breaking Free when Held, Frozen or Pinned]
       bull_rush:
         description: Driving a creature back.
-        checks: [A Bull Rush, Defending against one]
+        checks: [A Bull Rush, Defending against one, Resisting a Knock Back]
       disarm:
         description: Knocking what a creature holds out of its hand, or keeping your own grip.
         checks: [A Disarm, Defending against a Disarm, Defending against a Steal]
@@ -259,7 +259,7 @@ Skill Uses:
   profession_:
     uses:
       plying:
-        description: Doing the trade's own work.
+        description: Doing the trade's own work. A trade that makes goods is a Craft, so this never makes an item.
         checks: [A day's work done well, A difficult job, Working fast or with poor tools]
       earning:
         description: Making the trade pay.

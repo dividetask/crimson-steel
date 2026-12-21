@@ -39,7 +39,7 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 - **Tier assumption** — "1st level" spells read as Tier 1 and cantrips as Tier 0 in the racial Feats.
 - **Feats are chosen and held**: Slots from Race, Class and Skill ranks, Prerequisites, Choices, and the abilities and Spells a Feat grants ([feats.md](feats.md)). `race_choices` is gone; a saved Elven Study pick is read as the Feat. What a Feat does beyond that: *Feat effects*, below.
 - **Feat Skills**: Base Attack Bonus is an obsolete term, replaced everywhere by the martial skill and its ranks. Druidic was merged into Nature, and split back out on 2026-12-15 (below). Magical Performance is what a Bard does with Perform. The Magical Skills are Arcana, Restricted Magic, Evocation, Invocation, Druidic and Perform: anyone with the ranks earns a Magical Feat or a Ritual Magic Feat from each, and a Feat is used only with the Skill whose Slot it came from — or, for a Feat from a Class, with that Class's Skill. Healing earns Ritual Magic Feats only. A Feat is held once for each Skill it is bound to (Silent Spell for Invocation and again for Arcana). Invocation and Evocation are to get Feats of their own.
-- **Ritual Magic Feats**: Spend Thrift and Memorized Rituals, both repeatable, offered by the Magical Skills and Healing. Applied by their text. Open: how a Ritual Magic Feat applies once Rituals are cast through the engine.
+- **Ritual Magic Feats**: Spend Thrift, Memorized Rituals (both repeatable) and Ritual Casting, offered by the Magical Skills and Healing; Invocation leaves Ritual Casting out. Applied by their text. Open: how a Ritual Magic Feat applies once Rituals are cast through the engine.
 - **Perform is a category, not a Skill**: each Perform skill (sing, dance, comedy) earns its own Feats from its own ranks, used only with that skill. A Feat the Bard Class grants works with every Perform skill.
 - **Feat effects** (all of them, in an order of the agent's choosing). The always-on ones are computed — which, and what every other Feat waits on, is listed in [feats.md](feats.md) → *What a Feat does*.
 - **Proficiency with Armor and weapons**: a Circumstance penalty by category (`Non-Proficient Armor Penalty`: Light −1, Medium −2, Heavy −4, since 2026-12-19) on every check and Saving Throw in Armor worn without proficiency, −2 Competency on attacks with a weapon wielded without it ([equipment_design.md](../common/equipment/equipment_design.md) → *Armor and Weapon Proficiency*). Confirmed by the author (2026-12-10): the weapon penalty also lowers that weapon's bonus damage, as the martial Competency is both; the penalty does not add to the untrained −2 (same Bonus Type). A Creature whose Class lists no proficiencies (monsters, NPC Classes) is proficient with everything **for now — the author will change this later**.
@@ -53,8 +53,7 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 - **Terms to translate** — the draft says "magical saturation", "spell level", spell colours and "competency/competence"; the docs use magic toxicity, Tier, and the Competency Bonus Type.
 - **Concentration Check wording** — Abilities now defines the Concentration Check ([abilities_design.md](../common/abilities/abilities_design.md)); Encounter still calls the damage one a Concentration Save and could cross-refer.
 - **Practiced Caster** — the draft says "a skill check"; assumed to mean the checks made with the Magical Skill that offers it, as other Magical Feats do.
-- **Full Round Action** is defined (two Main Actions) but no spell has a one-round casting time yet.
-- **Suggested Feats once the first ones are tested** — a Feat per Magical Skill for rituals; a Feat that adds a Skill's next rank-threshold ability early.
+- **Suggested Feats once the first ones are tested** — a Feat that adds a Skill's next rank-threshold ability early.
 - **Dwarven Magic's earth descriptor**: the Feat takes a Tier 1 spell with the earth descriptor, but Spells carry no descriptors, so the pick offers every Tier 1 spell and the DM holds it to earth ones.
 
 ## Skills
@@ -67,6 +66,28 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 
 ## Engine
 
+- **Ruled on 2026-12-20, in the docs only.** The code on every branch still does otherwise ([docs_review.md](docs_review.md) → *Ruled on 2026-12-20*):
+  - The Main Action limit is not enforced for the DM's Creatures.
+  - Healing Word: no second approval of the damage after a cast, and none skipped when everyone declines.
+  - An area Spell crosses every save's bonuses onto one casting Target Number; ruled, a Target Number for each save.
+  - Break Free rolls Athletics only, with Held's penalty on it; ruled, the better of Athletics and Acrobatics, without Held's penalty. `conditions_effect_names.yaml` (held back) still says "An Athletics check".
+  - The Toxicity Block is strict (`>`), and blocks any beneficial Spell; ruled, at the Threshold, and only healing, Potions and Oils.
+  - A Class Feat Grant has its own Slot and list; ruled, a Slot of the Skill, the list added to that Skill's.
+  - The Skill-bonus Prerequisite counts Training and Focus; ruled, Prowess alone.
+  - Versatile Performance has the Bard pick its whole Skill list anew; ruled, keep or replace each Skill the Perform covers.
+  - Luck takes one source of each sign on a Roll; ruled, the largest of each.
+  - Training and Focus follow what gives the bonus; ruled, what it covers (whole Skill, or part of one).
+  - A Tier 0 Roll shows a `0` Inherent entry; ruled, none shown.
+  - `data/` and the loot assignment use `character:<id>`; ruled, `creature:<id>` (the code takes both).
+  - An Attuned Caster's Class entry grants no Spells yet (`creatures_advancement.yaml`, held back).
+  - Dodge's catalog effect; `feats.yaml` now only describes it.
+  - *Advance Turn* stops on a Creature that cannot act and waits for the DM; ruled, it is skipped unless it has a Save to roll or a Target Escape Save to try. No turn offers a Target Escape Save yet.
+  - Set-Value Spend is deleted from the docs: `Encounter::State#set_value_spend`, `Encounter::Config.set_value_spend_ratio`, their examples in `spec/encounter/combat_state_spec.rb` and the config key are to go.
+  - Ritual Casting: nothing checks the Feat before a Ritual, no Class gives a Feat outright, and `creatures_advancement.yaml` (held back) does not give it to the Wizard and the Arcane Trickster.
+  - Item Form prices: the code prices a generated Scroll and Wand by the standard formula; ruled, the Item Forms table of equipment_design.md.
+  - Knock Back and a Trip are defended with Athletics; no Maneuver from a Feat is run by the engine yet.
+  - Intuitive Caster: the code offers Spells up to half the Competency bonus, once; ruled, repeatable from Tier 0 up one Tier at a time (`choice_filter` → `next_tier`).
+  - **`docs/website_design/` is ruled deleted and still there.** `lib/design_docs.rb` reads its four pages into the Compendium and `spec/compendium/dm_design_docs_spec.rb` expects their text, so the folder goes with that code, its route, its nav group and its spec. [menu_layout.md](menu_layout.md), [compendium.md](compendium.md) and file_conventions.md describe it until then.
 - **Saves at the start of a turn — not built** ([encounter_design.md](../common/encounter/encounter_design.md) → *Saves at the start of a turn*):
   - The damage a save deals at Start Turn makes no damage card on the phones and no *Just happened* line.
   - A player's save takes no Luck: nobody is offered a reroll on it.
@@ -125,6 +146,10 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 - **A Saving Throw in the middle of a Long Cast** — undecided (TODO in the same section).
 - **Dodge without proficiency** — **not built.** Dodging any attack, a spell attack included, takes a −2 Circumstance penalty unless the Creature has the Dodge Feat, which gives the proficiency. A Dodge's Competency stays on the dodger's Roll and never crosses to the attacker; a Block's or a Parry's does (checked 2026-12-16: weapon attacks did this already; spell attacks let a Dodge's Competency cross, fixed in v0.274 a).
 
+## The Map — pending
+
+Ruled 2026-12-20: the Map needs significant work before it is built further. Player-drawn arrows and Tokens moved by their owners ([atlas_design.md](../common/atlas/atlas_design.md), [atlas_stub.md](../common/ui/atlas_stub.md)) stay planned: every `/atlas` route is the DM's and the app has no call for either.
+
 ## Phone connection and hotspot
 
 - **Nothing of the Wi-Fi-only connection has run on a phone** ([app_connecting.md](app_connecting.md) → Wi-Fi only). What a test should show on a phone with a firewall app (NetGuard), the hotspot up and the computer offline:
@@ -154,7 +179,7 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 - **Rally and Jeer** are drafted ([spell_review/spells_not_approved.yaml](spell_review/spells_not_approved.yaml) → Part 4) and not approved. **Search** is not written: the author has not approved merging Sift into it.
 - **The Healing domain's Spells.** A domain grants no Spell: it opens whole Spell series to pick, never single versions. `e78e9809` meant the Healing domain to offer Healing Word, Surgery, Protection from Poison and Resistance: when `spells.yaml` reaches `main`, each series takes `Healing` in its `domains`. Today only Heal, Restoration and Cleanse list it.
 - **The Druid knows no Spell** (`mode: attuned` grants nothing yet). **Repair**'s Tiers 1–5 read "TBD".
-- **Signature Spell** halves a Spell's Mana cost; the mana code does not, and with `floor()` a Tier 0 Spell would be free.
+- **Signature Spell** halves a Spell's Mana cost, rounded down, so a Tier 0 Spell is free (ruled: intended; the Feat is taken once). The mana code does not halve it.
 - **Skill Specialization** can be picked and does nothing. Its choices are now the Skill Uses (`skill_uses.yaml`); the rulings they still need are in [skill_uses.md](skill_uses.md), with the held-back YAML the new Endurance Skill needs.
 - **`bloodrager_spellcasting`** is not one of the Abilities that grant a Class's Spell picks (`Creatures::Accessor::SPELLCASTING_ABILITIES`), so a Bloodrager's picks give it no Spell.
 
@@ -210,7 +235,7 @@ Found while the rulebook chapters were brought up to date (2026-12-15). Each cha
 
 **Magic**
 
-- **Reservoirs.** abilities_design.md → *Channel Block* and *Reservoir Block*, and encounter_design.md, still describe Spells that keep a Reservoir, with Shield of Faith as the model; no Spell in the catalog has one. The same text gives `check_successes` to Bardic Inspiration; `talents.yaml` puts the Luck grant on Magical Performance.
+- **Reservoirs and Shield of Faith are removed from the docs** (2026-12-21). Still to go: the `reservoir` Channel Mode, *Discharge Reservoir*, Refill and the Bardic Inspiration discharge panel in the code (`lib/encounter/state.rb`, `cast.rb`, `special.rb`, the routes and pages), and the held-back data: `spells.yaml` (Shield of Faith, the `reservoir` blocks), `talents.yaml` (Bardic Inspiration's), `conditions_effect_names.yaml` ("Reservoir dice" in `shielded` and the spiritual weapon), `deities.yaml` (Shield of Faith in a domain) and `encounter_data.example.json`.
 - **The Elemental Ladder** makes Tier 5 "every enemy in range" and says no elemental Spell needs concentration; Fire's Tier 5 is a placed circle and Elemental Dart is channeled (`spells.yaml`).
 - **Rituals.** abilities_design.md says nothing tracks a Ritual being drawn; the engine runs one as a Long Cast.
 
@@ -227,5 +252,5 @@ Found while the rulebook chapters were brought up to date (2026-12-15). Each cha
 - Skills: Competency Penalty.
 - Equipment: Tattoo, Orb, Potion Minimum Rank, natural weapon, extra dice, flavored dice.
 - Combat: Helpless, Break Free, full and partial concealment, Blind, Prone, Stunned, Distracted, Frozen, Pinned, Hampered, Burning, Full Round Attack.
-- Magic: Channeled, Reservoir, Discharge, Concentration Check, series, tier word, Elemental Ladder, Luck pool, verbal and somatic components.
+- Magic: Channeled, Concentration Check, series, tier word, Elemental Ladder, Luck pool, verbal and somatic components.
 - The Map: aimed cone.

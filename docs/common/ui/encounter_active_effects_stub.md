@@ -30,14 +30,13 @@ When no Active Effects are attached to any Combatant, the panel renders `No acti
 Required:
 - The list of Active Effects to display — typically the union of every Combatant's `effects` list (from Conditions) plus any Temporary HP grants, with per-Effect display metadata already resolved by the parent page.
 - The current Round (from Chronicle).
-- Viewer role — `dm` or `player`.
 
 Optional:
 - Combat ID filter — when set, only Effects whose target list includes the supplied Combat ID are shown. Used by a per-row "view this Combatant's effects" toggle on the initiative stub.
 
 ## DM-only
 
-Dismiss buttons render only when the viewer role is `dm`. Players see the same rows but cannot remove anything.
+Every row has its Dismiss button.
 
 ## Composition
 

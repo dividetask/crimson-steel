@@ -23,7 +23,7 @@ Tier 0 Spells are cantrips. Pathfinder 1e cantrips are the yardstick: around two
 points of damage, a +1 buff, one temporary hit point, trivial utility, or one
 action denied to a weak creature.
 
-Tier 0 durations measured in rounds are rank rounds, not a flat count. A flat
+Tier 0 durations measured in turns are `rank turns`, not a flat count. A flat
 duration makes a cantrip worse for a skilled caster than an unskilled one at the
 same moment, which is backwards.
 
@@ -45,6 +45,11 @@ mean one of them is wrong.
 
 ## Schools
 
+The schools are those of `abilities_config.yaml` → `Spell Schools`: pneumancy,
+resonance, enchantment, augury, convergence and transmutation, with universal for
+what every school may cast. A subschool (`Spell Subschools`: illusion, calling)
+is written after its school, `resonance (illusion)`.
+
 Flesh is Transmutation, soul is Pneumancy. Permanent damage is soul damage and
 only Pneumancy treats it. Undead cannot heal permanent damage.
 
@@ -60,8 +65,9 @@ Convergence summoning and Pneumancy spirit binding are the same act pointed at
 different vessels. What separates them is the vessel and its danger — a summoned
 beast is dangerous, an animated clock is not.
 
-Shapecraft bonuses are always Racial, so a creature that already has the feature
-gains nothing. Humours bonuses are always Morale.
+A bonus from taking on a creature's shape or feature is always Racial, so a
+creature that already has the feature gains nothing. A bonus from a change of
+mood or body chemistry is always Morale.
 
 ## Casting skills
 
@@ -75,11 +81,21 @@ determined by their class, not by the Spell.
 
 ## Naming
 
-A Spell with versions at other Tiers carries a Tier adjective, held in `prefix`
-or `suffix` rather than in the key. Spells with no other Tier need no adjective.
+A Spell with versions at other Tiers is one entry, a series, and each Tier's
+version is named in one of two ways, never in the key:
 
-Tier 0: Petty, Faint, Trivial, Fleeting, Meagre, Rough, Crude.
-Tier 1: Lesser, Minor, Passable, Modest, Coarse.
+- `name:` lists a whole name for each Tier (Fire Dart, Fire Bolt, Fire Burst,
+  Fireball, Firestorm, Inferno);
+- `prefix:` or `suffix:` lists one word for each Tier, added to the key, with
+  `null` where a Tier's version takes none (Faint, Lesser, Steady, Grand, Dire,
+  Legendary).
+
+A Spell with no other Tier needs neither. The words belong to the series: none
+is fixed to a Tier, and a series picks words that suit it. Tier 0 words in use
+are Faint, Trivial, Petty and Fleeting; Tier 1, Lesser, Minor and Temporary.
+
+A duration counted in the caster's ranks is written `rank turns`, `rank
+minutes`, `rank hours` or `rank days`.
 
 ## Dice effects
 
@@ -88,9 +104,11 @@ A Spell that helps or hinders a Roll has more levers than a bonus.
 **Bonus / Penalty** — shifts the Target Number. Must be typed, and the same Type
 never stacks with itself. Overflow past the TN limits converts to Starting Value.
 All bonus / penalty types are already defined and only those types should ever
-be used. The defined types are: Competency, Circumstance, Morale, Guidance,
-Inherent, Ascendancy, and Racial. Ascendancy cannot be granted by effects, only
-reduced.
+be used: those of `abilities_config.yaml` → `Bonus Types List`. They are
+Competency's three (Prowess, Training, Focus), Circumstance, Morale, Guidance,
+Inherent, Ascendancy and Racial. A Spell that makes a creature better at a whole
+Skill gives Training; at part of one (a Use, a weapon group), Focus. No Spell
+grants Prowess. Ascendancy cannot be granted by effects, only reduced.
 
 Luck and Providence are the two exceptions. They do not shift the Target Number.
 Luck Bonus/Penalties grant advantage or disadvantage, and Providence grants Nudge.

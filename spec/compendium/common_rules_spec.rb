@@ -46,9 +46,9 @@ RSpec.describe 'Compendium Common Rules', type: :request do
     it 'orders the player manual by @chapter and reports duplicates' do
       expect(CommonDocs.chapters.map { |c| [c.chapter, c.chapter_title] })
         .to eq([[1, 'Magical Tier'], [2, 'Dice Resolution'], [3, 'Check Resolution'],
-                [4, 'Conditions'], [5, 'Combat Maneuvers'], [6, 'Feats'], [7, 'Characters'],
-                [8, 'Skills'], [9, 'Equipment'], [10, 'Combat'], [11, 'Magic and Abilities'],
-                [12, 'Time and the Calendar'], [13, 'The Map'], [14, 'The Chronicle']])
+                [4, 'Conditions'], [5, 'Feats'], [6, 'Characters'], [7, 'Skills'],
+                [8, 'Equipment'], [9, 'Combat'], [10, 'Magic and Abilities'],
+                [11, 'Time and the Calendar'], [12, 'The Map'], [13, 'The Chronicle']])
       expect(CommonDocs.duplicate_chapters).to be_empty
     end
 
@@ -221,7 +221,7 @@ RSpec.describe 'Compendium Common Rules', type: :request do
     end
 
     it 'orders the Common Rules group by chapter, then the unnumbered concepts' do
-      expect(CommonDocs.in_nav_order.map(&:chapter)).to eq((1..14).to_a)
+      expect(CommonDocs.in_nav_order.map(&:chapter)).to eq((1..13).to_a + [nil]) # combat_maneuvers has no chapter
       body = visit('/compendium').body
       # equipment is chapter 7, conditions chapter 4.
       expect(body.index('?view=common:equipment'))
@@ -233,7 +233,8 @@ RSpec.describe 'Compendium Common Rules', type: :request do
       unlisted = CommonDocs::Concept.new(key: 'aaa_demo', title: 'Aaa Demo', chapter: nil, chapter_title: 'Aaa Demo')
       allow(CommonDocs).to receive(:concepts).and_return([unlisted] + real)
 
-      expect(CommonDocs.in_nav_order.map(&:key).last).to eq('aaa_demo')
+      order = CommonDocs.in_nav_order
+      expect(order.index { |c| c.key == 'aaa_demo' }).to be > order.rindex(&:chapter)
     end
 
     it 'shows a chapter number in the Common Rules group exactly as the player list does' do
@@ -371,10 +372,11 @@ RSpec.describe 'Compendium Common Rules', type: :request do
     end
 
     it 'skips a glossary file that defines no terms' do
-      # check_resolution's glossary is an H1 and intro prose only.
-      expect(GlossaryDocs.render_source(
-        GlossaryDocs.sources.find { |s| s[:key] == 'check_resolution' }
-      )).to eq('')
+      Dir.mktmpdir do |dir|
+        path = File.join(dir, 'demo_glossary.md')
+        File.write(path, "# Demo Glossary\n\nIntro prose only.\n")
+        expect(GlossaryDocs.render_source(key: 'demo', title: 'Demo', path: path)).to eq('')
+      end
     end
   end
 end

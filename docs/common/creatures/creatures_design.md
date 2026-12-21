@@ -1,4 +1,4 @@
-@chapter 7 Characters
+@chapter 6 Characters
 
 # Creatures — Design
 
@@ -119,7 +119,7 @@ The Class list gives all of this for every Class, level by level.
 
 A casting Class chooses its spells in one of these ways. A spell comes in versions, one for each Spell Tier it exists at, and the two ways that use points buy one version at a time, each costing points by its Spell Tier.
 
-- **Spell Points** — the way of a **Spontaneous Caster** (Sorcerer, Bard). The budget grows with Class Level. A version needs no lower version of the same spell, and trading one for a higher version of that spell costs only the difference. A Spontaneous Caster buys only when it gains a level and never forgets what it bought; points left unspent wait in the budget.
+- **Spell Points** — the way of the Sorcerer and the Bard, two of the **Spontaneous Casters**. The third, the Bloodrager, picks a number of spells of each Tier instead. The budget grows with Class Level. A version needs no lower version of the same spell, and trading one for a higher version of that spell costs only the difference. A Spontaneous Caster buys only when it gains a level and never forgets what it bought; points left unspent wait in the budget.
 - **Arcane Study** — the way of a **Prepared Caster** (Wizard, Arcane Trickster). The budget of **Arcane Study Points** comes from Intelligence and Class Level. A version may be learned only by a caster who holds every lower version of that spell. Its first spells are bought with the level that first gives it points. From then on it changes them by study: a day of study forgets one version, learns one, or both, as long as what it holds still fits the budget and no version is left without the lower ones it rests on.
 - **A number of spells** — a fixed count, or a count of each Spell Tier read from the Class's table and filled up at each new level.
 - **A deity and domains** — the Cleric's way (see *Deities and domains*).
@@ -149,7 +149,7 @@ A Creature with several Classes keeps a separate level, trained Skills and spell
 ### Taking an Archetype
 
 @player
-An **Archetype** is a specialised form of a Class, its **Parent Class**. A Creature takes an Archetype in place of its Parent Class with a level that leaves it at Class Level {{Archetype Level}} or higher in that Class, and in no other way. A Class that offers {{Archetype Required Count}} or more Archetypes must take one with that level; a Class that offers fewer may wait, or never take one. Every level held in the Parent Class becomes a level in the Archetype, and new levels are taken there from then on: an Archetype is not given back. With the same level the Creature chooses that Class's trained Skills anew — as many as it trained, plus any the level adds — and each gains ranks at the Archetype's rate for every level held.
+An **Archetype** is a specialised form of a Class, its **Parent Class**. A Creature takes an Archetype in place of its Parent Class with a level that leaves it at Class Level {{Archetype Level}} or higher in that Class, and in no other way. A Class that offers {{Archetype Required Count}} or more Archetypes must take one with that level; a Class that offers fewer may wait, or never take one. Every level held in the Parent Class becomes a level in the Archetype, and new levels are taken there from then on: an Archetype is not given back. The Creature keeps the Skills that Class trained, and each gains ranks at the Archetype's rate for every level held.
 
 An Archetype keeps whatever its Parent Class sets unless it states its own value. Its class features are added to the parent's at each level, and any Skills it names adjust the parent's lists; neither replaces them.
 
@@ -250,7 +250,7 @@ The domains. One with no Channel Divinity beside it has none yet; the Spell list
 
 ## For the DM — NPCs and monsters
 
-@player
+@implementation
 Everything above applies unchanged to the Creatures you run. What differs is the setting up.
 
 - **Tags set the pace.** Tag a Creature for what it is — hero, boss, noble, commoner, animal — and its levels become Tier on that list, so the same levels can mean a different Tier for a commoner than for a hero.
@@ -262,7 +262,7 @@ Everything above applies unchanged to the Creatures you run. What differs is the
 
 ## For the DM — Templates and spawning
 
-@player
+@implementation
 Keep a Creature you expect to reuse as a **template**: a complete Creature that never enters play itself. When you need one, **spawn** a copy. Each copy is its own Creature with its own wounds and gear; copies are numbered so no two share a name, and are discarded once the fight and its looting are over.
 
 A template may leave some facts open, to be rolled once for each copy:
@@ -278,7 +278,7 @@ To roll on a list of chances, roll a percentage with two d{{Die Size}}s — tens
 
 ## For the DM — Random encounter tables
 
-@player
+@implementation
 A **Random Encounter Table** builds a group of Creatures for you. Read its rows from top to bottom. Each row names templates and how many copies of each to spawn, and is one of these kinds:
 
 - **Guaranteed** — it always happens.
@@ -344,7 +344,7 @@ The value under a key in `advancement.classes`.
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `level` | integer | required | Class Level (≥ 0). |
-| `skills` | list of string | `[]` | Skill keys the Creature has chosen to train in this Class. Set Instances are valid (e.g. `perform_dance`); bare Set Skill keys (ending in `_`) are not. A Merged Skill's key (Proficiencies) is read as the Skill it was merged into, listed once; the same holds for a `class_table` entry's `skills` and for `skill_table`. |
+| `skills` | list of string | `[]` | Skill keys the Creature has chosen to train in this Class. Set Instances are valid (e.g. `perform_dance`); bare Set Skill keys (ending in `_`) are not. A key that is no Skill of the catalog is ignored, never read as another Skill; the same holds for a `class_table` entry's `skills` and for `skill_table`. |
 | `choices` | dict | `{}` | Per-Class catalog choices. Free-form keys; the consuming Class entry interprets each one. Common keys include `versatile_performance: [<Perform suffix or key>, ...]` (the Perform Skill a Bard chose for Versatile Performance: `[sing]`), `spellcasting: [<spell_name>, ...]` (the spells chosen for the Class's Spellcasting-type ability — Bardic Spellcasting, Arcane Spellcasting, Druidic Spellcasting, or the Cleric's `domain` resolution), `deity: <name>` and `domains: [<name>, ...]` (Cleric — as many domains as the Class's `spell_selection.domains`; the legacy single `domain: <name>` is still accepted), Bard's Versatile Performance subject, etc. Creatures stores and round-trips the dict opaquely; spells listed under `choices.spellcasting` are surfaced as Granted Abilities by *Get Granted Abilities*. |
 
 A bare integer in place of a Class Entry is shorthand: `fighter: 1` is equivalent to `fighter: { level: 1 }`.
@@ -887,7 +887,7 @@ The level asks for these picks, in this order. Each is checked against the recor
 
 1. **Archetype.** A Class Entry the level leaves at `Archetype Level` or above, whose Class is the Parent Class of at least one Archetype, may take one of them. It must take one when its Class offers `Archetype Required Count` Archetypes or more. The Archetype takes the Class Entry over: the entry keeps its place, level, Skills and choices under the Archetype's key, and every pick below is the Archetype's. An Archetype is taken no other way, and is not given back.
 2. **Chosen bonuses.** The count owed is the sum of `Tier Inherent Chosen Bonus Count[t]` over Tiers `2..T`, less the length of `tier_attribute_advancement`, never below zero — `T` being the Tier the Creature has once the level is gained. Exactly that many attribute keys must be given; they are appended to the list. A Creature whose earlier picks were never made is so asked for them at its next level. Under a Tier Override the level reaches no new Tier, and `T` is the override.
-3. **Skills.** A new Class trains the Skills the `Multiclass Skill Pick Formula` counts for it. Every other Class Entry of the Creature's own trains one Skill for each point its Skill Pick Budget (`Skill Pick Formula`) rose by with the level. Both formulas read the Class's `bonus_skills` and the Creature's Intelligence as the record alone gives it once the chosen bonuses are in: Base, Racial Adjustment and the per-Tier bonuses — no Aggregated Modifier, no Condition. Exactly the Skills owed must be given for each Class Entry, under its key after the level: catalog Skills or Set Instances (never a bare Set Skill) that the entry does not train already. A Class Entry that took an Archetype with this level instead gives its whole list anew: as many Skills as it trains, plus those owed, any it trains now among them.
+3. **Skills.** A new Class trains the Skills the `Multiclass Skill Pick Formula` counts for it. Every other Class Entry of the Creature's own trains one Skill for each point its Skill Pick Budget (`Skill Pick Formula`) rose by with the level. Both formulas read the Class's `bonus_skills` and the Creature's Intelligence as the record alone gives it once the chosen bonuses are in: Base, Racial Adjustment and the per-Tier bonuses — no Aggregated Modifier, no Condition. Exactly the Skills owed must be given for each Class Entry, under its key after the level: catalog Skills or Set Instances (never a bare Set Skill) that the entry does not train already. Taking an Archetype with the level changes nothing here: the Class Entry keeps the Skills it trains.
    **Versatile Performance.** When the level gives the Class the Substitution Ability, and the Creature trains a source of the Substitution Map: one such source, recorded as `choices.versatile_performance`, and for each Skill the entry trains that the source covers, that Skill kept or another the entry does not train in its place.
 4. **Deity**, for a Class whose `spell_selection.mode` is `divine` and whose entry holds no deity, domain or spell: a deity of `deities.yaml`, `spell_selection.domains` domains — any but the deity's `anathema` — and `spell_selection.series_picks` of the spell series those domains offer, or all of them when they offer fewer.
 5. **Spells**, for a Class that learns a count of each Tier (`spell_selection.mode: tiered_count`): for each Tier, the count its `by_level` row gives the new Class Level, less the spells of that Tier the entry holds. Exactly those must be given, from the Class's pool, none of them held.

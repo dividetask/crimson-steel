@@ -22,7 +22,7 @@ A single-column panel:
 
 ## DM-only
 
-Random Encounter Tables are DM operational data. Player viewers should never reach this stub — the host route guards by viewer role.
+Random Encounter Tables are DM operational data.
 
 ## Parameters
 

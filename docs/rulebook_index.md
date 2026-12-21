@@ -12,19 +12,18 @@ Each chapter is the `@player` half of one concept's design document.
 | 2 | Dice Resolution | `dice_resolution` | One Roll: dice, Target Number, Bonuses and Penalties, Rerolls, Nudges, the outcome. |
 | 3 | Check Resolution | `check_resolution` | Several Rolls at once: opposed Checks, Ascendancy, Degree of Success. |
 | 4 | Conditions | `conditions` | What persists: damage by Severity, healing, Mana, magic toxicity, Afflictions, effects, recovery, death. |
-| 5 | Combat Maneuvers | `combat_maneuvers` | Special attacks made in place of a strike. |
-| 6 | Feats | `feats` | Feat Slots from Race, Class and Skill ranks; what a Feat needs and does. |
-| 7 | Characters | `creatures` | Making a character, Races, Classes and levels, Tier, ranks, Hit Points and Mana; NPCs and monsters for the DM. |
-| 8 | Skills | `proficiencies` | Ranks to Prowess to dice, untrained use, saves and Martial, making and opposing a Skill Check. |
-| 9 | Equipment | `equipment` | Money, weapons, armor, proficiency, magical items, consumables, prices; shops, loot and the loot economy for the DM. |
-| 10 | Combat | `encounter` | Rounds and turns, Initiative, the Combat Pool, actions, attacking and defending, damage, being taken out. |
-| 11 | Magic and Abilities | `abilities` | Reading and casting a Spell, areas, channeling, Rituals, Talents, Bonus Types. |
-| 12 | Time and the Calendar | `timekeeping` | The Round, the calendar, keeping the clock. |
-| 13 | The Map | `atlas` | Maps and grids, Tokens, Zones, fog of war. |
-| 14 | The Chronicle | `chronicle` | The campaign record: Chapters, notes, who sees what, the Scene. |
+| 5 | Feats | `feats` | Feat Slots from Race, Class and Skill ranks; what a Feat needs and does. |
+| 6 | Characters | `creatures` | Making a character, Races, Classes and levels, Tier, ranks, Hit Points and Mana; NPCs and monsters for the DM. |
+| 7 | Skills | `proficiencies` | Ranks to Prowess to dice, untrained use, saves and Martial, making and opposing a Skill Check. |
+| 8 | Equipment | `equipment` | Money, weapons, armor, proficiency, magical items, consumables, prices; shops and loot for the DM. The Loot Economy is designed, not built, and not printed. |
+| 9 | Combat | `encounter` | Rounds and turns, Initiative, the Combat Pool, actions, Combat Maneuvers, attacking and defending, damage, being taken out. |
+| 10 | Magic and Abilities | `abilities` | Reading and casting a Spell, areas, channeling, Rituals, Talents, Bonus Types. |
+| 11 | Time and the Calendar | `timekeeping` | The Round, the calendar, keeping the clock. |
+| 12 | The Map | `atlas` | Maps and grids, Tokens, Zones, fog of war. |
+| 13 | The Chronicle | `chronicle` | The campaign record: Chapters, notes, who sees what, the Scene. |
 | — | Spells, Classes, Glossary | catalogs | Reference lists the site builds from the catalogs. |
 
-Chapters 7–14 were written in one pass on 2026-11-26 from the implementer rules, as chapters 5–12, and brought up to the rules of 2026-12-15. They have not been play-tested as prose.
+Combat Maneuvers, once a chapter of their own, are part of Combat, and the chapters after it were renumbered on 2026-12-21. Chapters 6–13 were written in one pass on 2026-11-26 from the implementer rules and brought up to the rules of 2026-12-15. They have not been play-tested as prose.
 
 ## Reference books
 
@@ -46,53 +45,53 @@ What the reference books cover, and where it lives here. **Written** means the b
 | Topic | 3.5 | Pathfinder | Here | Status |
 |---|---|---|---|---|
 | The core mechanic | PHB intro | 1 | ch. 2, 3, Glossary | Written |
-| Ability scores | PHB 1 | 1 | ch. 1, ch. 7 | Written |
-| Races | PHB 2 | 2 | ch. 7 | Written |
-| Classes | PHB 3 | 3 | ch. 7, Class list | Written — Monk and Druid await approval |
-| Prestige classes | DMG 6 | 11 | Archetypes, ch. 7, Class list | Written |
-| Skills | PHB 4 | 4 | ch. 8 | Partly — one line per Skill; no per-Skill uses, no retry or time-taken rules |
-| Feats | PHB 5 | 5 | ch. 6; Talents, ch. 11; Class list | Partly — Slots, lists and prerequisites written; the 82 Feats are not printed, only some effects are computed, weapon-group Feats wait on the groups |
+| Ability scores | PHB 1 | 1 | ch. 1, ch. 6 | Written |
+| Races | PHB 2 | 2 | ch. 6 | Written |
+| Classes | PHB 3 | 3 | ch. 6, Class list | Written — Monk and Druid await approval |
+| Prestige classes | DMG 6 | 11 | Archetypes, ch. 6, Class list | Written |
+| Skills | PHB 4 | 4 | ch. 7 | Partly — one line per Skill; no per-Skill uses, no retry or time-taken rules |
+| Feats | PHB 5 | 5 | ch. 5; Talents, ch. 10; Class list | Partly — Slots, lists and prerequisites written; the 82 Feats are not printed, only some effects are computed, weapon-group Feats wait on the groups |
 | Alignment | PHB 6 | 7 | — | Not designed |
-| Religion | PHB 6 | 3 | Deities and domains, ch. 7 | Written |
+| Religion | PHB 6 | 3 | Deities and domains, ch. 6 | Written |
 | Age, height, weight, languages | PHB 6 | 7 | — | Not designed |
-| Wealth and money | PHB 7 | 6 | ch. 9; starting Gold, ch. 7 | Written — selling is left to the DM |
-| Weapons, armor | PHB 7 | 6 | ch. 9 | Partly — proficiency and drawing ammunition written; no weapon ranges, ammunition is not counted |
-| Goods and services, mounts, lodging | PHB 7 | 6 | Goods and starting gear, ch. 7, ch. 9 | Partly — no services, mounts or lodging |
+| Wealth and money | PHB 7 | 6 | ch. 8; starting Gold, ch. 6 | Written — selling is left to the DM |
+| Weapons, armor | PHB 7 | 6 | ch. 8 | Partly — proficiency and drawing ammunition written; no weapon ranges, ammunition is not counted |
+| Goods and services, mounts, lodging | PHB 7 | 6 | Goods and starting gear, ch. 6, ch. 8 | Partly — no services, mounts or lodging |
 | Carrying capacity | PHB 9 | 7 | — | Not designed |
-| How combat works: round, initiative, surprise | PHB 8 | 8 | ch. 10 | Written |
-| Attack, defence, damage, saves | PHB 8 | 8 | ch. 10 | Written |
-| Actions in combat | PHB 8 | 8 | ch. 10 | Written |
-| Injury and death, healing | PHB 8 | 8 | ch. 4, ch. 10 | Partly — Dying has no written rule, no way to stabilise |
-| Movement, position and distance | PHB 8 | 8 | Speed (ch. 7), Move (ch. 10), ch. 13 | Partly — a Move has a cost and no distance |
-| Cover, concealment, flanking | PHB 8 | 8 | Concealment and blindness, ch. 10 | Partly — no cover, no flanking |
-| Special attacks: grapple, trip, disarm, charge, mounted | PHB 8 | 8 | ch. 5; held and Break Free, ch. 10 | Partly — Bull Rush, Steal and Disarm designed, not built; no grapple, trip, charge or mounted rules |
+| How combat works: round, initiative, surprise | PHB 8 | 8 | ch. 9 | Written |
+| Attack, defence, damage, saves | PHB 8 | 8 | ch. 9 | Written |
+| Actions in combat | PHB 8 | 8 | ch. 9 | Written |
+| Injury and death, healing | PHB 8 | 8 | ch. 4, ch. 9 | Partly — Dying has no written rule, no way to stabilise |
+| Movement, position and distance | PHB 8 | 8 | Speed (ch. 6), Move (ch. 9), ch. 12 | Partly — a Move has a cost and no distance |
+| Cover, concealment, flanking | PHB 8 | 8 | Concealment and blindness, ch. 9 | Partly — no cover, no flanking |
+| Special attacks: grapple, trip, disarm, charge, mounted | PHB 8 | 8 | Combat Maneuvers, held and Break Free, ch. 9 | Partly — Bull Rush, Steal and Disarm designed, not built; no grapple, trip, charge or mounted rules |
 | Delay and ready | PHB 8 | 8 | — | Not designed |
-| Overland movement, travel | PHB 9 | 7 | "Traveling" phase named, ch. 10 | Not designed |
+| Overland movement, travel | PHB 9 | 7 | "Traveling" phase named, ch. 9 | Not designed |
 | Vision and light | PHB 9 | 7 | Light Level scale and abilities named, no rules | Not designed |
-| Casting spells, spell descriptions | PHB 10 | 9 | ch. 11 | Written — no counterspelling, dispelling, or line of sight |
+| Casting spells, spell descriptions | PHB 10 | 9 | ch. 10 | Written — no counterspelling, dispelling, or line of sight |
 | Spell lists | PHB 11 | 10 | Spell list | Written — what is special about a Tier 4 or 5 version is left to the DM |
 
 ### The DM's side
 
 | Topic | 3.5 | Pathfinder | Here | Status |
 |---|---|---|---|---|
-| Running the game, table rules | DMG 1 | 12, GMG 2 | "For the DM" sections, ch. 7, 9, 10, 11 | Not designed — no table rules |
-| Adjudicating checks and difficulty | DMG 2 | 4 | ch. 8 | Partly — no table of typical modifiers |
-| Experience and levelling | DMG 2 | 12, GMG 5 | Tier breakpoints, ch. 7 | Partly — the DM grants a level and the player takes it; nothing says how one is earned |
-| Designing encounters, difficulty | DMG 3 | 12 | Tier guidance (ch. 1), random encounter tables (ch. 7) | Partly — no way to size a fight |
-| Placing treasure, wealth by level | DMG 3 | 12 | Loot tables, shops, Loot Economy (ch. 9) | Partly — no guidance on how much |
+| Running the game, table rules | DMG 1 | 12, GMG 2 | "For the DM" sections, ch. 6, 8, 9, 10 | Not designed — no table rules |
+| Adjudicating checks and difficulty | DMG 2 | 4 | ch. 7 | Partly — no table of typical modifiers |
+| Experience and levelling | DMG 2 | 12, GMG 5 | Tier breakpoints, ch. 6 | Partly — the DM grants a level and the player takes it; nothing says how one is earned |
+| Designing encounters, difficulty | DMG 3 | 12 | Tier guidance (ch. 1), random encounter tables (ch. 6) | Partly — no way to size a fight |
+| Placing treasure, wealth by level | DMG 3 | 12 | Loot tables, shops (ch. 8) | Partly — no guidance on how much |
 | Dungeons, doors, traps | DMG 3 | 13 | — | Not designed |
 | Wilderness, weather, getting lost | DMG 3 | 13 | — | Not designed |
-| Environmental dangers | DMG 8 | 13 | Falling (ch. 10), acid (ch. 4) | Partly — no cold, heat, starvation, suffocation, drowning, darkness |
-| NPC classes, creating NPCs | DMG 4 | 14 | ch. 7 | Written |
-| NPC attitudes, social encounters | DMG 4 | 4 | Opposed Skills (ch. 8) | Partly |
-| Campaigns and world-building | DMG 5 | GMG 6 | Calendar (ch. 12), record (ch. 14) | Not designed — campaign content, not common rules |
+| Environmental dangers | DMG 8 | 13 | Falling (ch. 9), acid (ch. 4) | Partly — no cold, heat, starvation, suffocation, drowning, darkness |
+| NPC classes, creating NPCs | DMG 4 | 14 | ch. 6 | Written |
+| NPC attitudes, social encounters | DMG 4 | 4 | Opposed Skills (ch. 7) | Partly |
+| Campaigns and world-building | DMG 5 | GMG 6 | Calendar (ch. 11), record (ch. 13) | Not designed — campaign content, not common rules |
 | Cohorts, familiars, mounts, animal companions | DMG 6 | 3 | Familiar Feat, text only (`feats.yaml`) | Not designed |
-| Magic items: use, slots, kinds, buying | DMG 7 | 15 | ch. 9 | Written — nothing on selling; the Loot Economy is designed and not built |
-| Creating magic items | DMG 7 | 15 | Rituals (ch. 11), Essence Shards (ch. 9) | Not designed |
+| Magic items: use, slots, kinds, buying | DMG 7 | 15 | ch. 8 | Written — nothing on selling; the Loot Economy is designed and not built |
+| Creating magic items | DMG 7 | 15 | Rituals (ch. 10), Essence Shards (ch. 8) | Not designed |
 | Condition summary | DMG 8 | appendix | ch. 4; catalog of named conditions | Partly — the named conditions and Afflictions are not printed |
-| Monsters | Monster Manual | Bestiary | Monster Races (`creatures_race.yaml`), templates in campaign data | Partly — no bestiary; ch. 7 prints the playable Races only |
-| Downtime | — | GMG 8 | "Downtime" phase named, ch. 10; Rituals, ch. 11 | Partly — time passes and Rituals are cast out of combat; no downtime activities |
+| Monsters | Monster Manual | Bestiary | Monster Races (`creatures_race.yaml`), templates in campaign data | Partly — no bestiary; ch. 6 prints the playable Races only |
+| Downtime | — | GMG 8 | "Downtime" phase named, ch. 9; Rituals, ch. 10 | Partly — time passes and Rituals are cast out of combat; no downtime activities |
 
 ## Rules to settle
 
@@ -103,7 +102,7 @@ Places where the documents, the config and the engine say different things, and 
 Rulings given on 2026-11-26; what is still to do was re-checked on 2026-12-15. The book follows them.
 
 - **Every Check needs a Degree of Success of the Default Success Threshold** — attacks, spell attacks and saves included — counted after subtracting the opposing Rolls. Done 2026-12-15 (item 1).
-- **One shared book.** There is no DM-only text; what the DM needs sits in sections headed "For the DM — …". A players-only manual may be cut from it later.
+- **The DM's sections are not printed to players.** Overruled on 2026-12-21: what the DM needs still sits in sections headed "For the DM — …", and those are marked `@implementation`, so only the DM's pages show them.
 - **Every die is a d10**, and a percentage is rolled on two of them. *Still to do:* not done. [loot_tables.yaml](common/equipment/loot_tables.yaml) (30 expressions) and [random_encounter_tables.yaml](common/creatures/random_encounter_tables.yaml) (23) still write their quantities in d2, d3, d4, d6, d8 and d16, and `Equipment::DiceExpression` and `Creatures::DiceExpression` roll whatever die is written.
 - **Catalog data is printed live**, with `{{table: …}}` — see [common/file_conventions.md](common/file_conventions.md) → *Paths and tables*.
 
@@ -111,7 +110,7 @@ Rulings given on 2026-11-26; what is still to do was re-checked on 2026-12-15. T
 
 1. **The engine hits on any net Success.** **Settled** ("checks are successful only if they have 2 or more net successes. This is true for all checks"). `DiceResolution.success?` is the one test: `Encounter::State#resolve_attack_payload` hits, `#cast_attack_target` hits and `Encounter::Cast.resolve_save` lets the cast take hold only at the Default Success Threshold, and the result of an attack carries `hit`. `Break Free Successes` is raised to match. A Save is fumbled by its own Roll — the Default Fumble Threshold of net failures — whatever the casting check rolled (`Encounter::Cast.save_fumbled?`). Not built: a later save against a lasting Spell, which the engine does not resolve; the rule is written ([abilities_design.md](common/abilities/abilities_design.md) → *Saves and spell attacks*).
 2. **Should more training ever make a Check worse?** **Open.** Each new point of Competency still resets the Dice Cap to its minimum (`DiceResolution.translate_prowess`; [proficiencies_design.md](common/proficiencies/proficiencies_design.md) → *From Prowess to dice* presents it as a trade). Rolling the full Dice Cap, average net Successes fall at every reset — at the shipped values, 3.0 at Prowess 4 and 2.4 at Prowess 5. In a fight the cheaper dice make up for it; outside a fight nothing does. No ruling was found.
-3. **Is Set-Value Spend in the game?** **Open.** It is still designed ([encounter_design.md](common/encounter/encounter_design.md) → *Set-Value Spend translation*), tested ([encounter_tests.md](common/encounter/encounter_tests.md) → *Set-Value Spend*) and coded (`Encounter::State#set_value_spend`), but nothing calls it, `Set Value Spend Ratio` is still marked `#DELETE ME` in `encounter_config.yaml`, and Dice Resolution has no "Preroll" — not in its glossary, its Roll fields or its code. No chapter mentions it.
+3. **Is Set-Value Spend in the game?** **Settled: no.** It is deleted from the Combat design and tests. `Encounter::State#set_value_spend`, its spec and `Set Value Spend Ratio` in `encounter_config.yaml` are still to go.
 
 ### Characters
 
@@ -120,7 +119,7 @@ Rulings given on 2026-11-26; what is still to do was re-checked on 2026-12-15. T
 6. **At what level is an Archetype taken?** **Partly.** Settled: at `Archetype Level` (3, `creatures_config.yaml`), with a level, and it must be taken when the Class offers `Archetype Required Count` or more ([creatures_design.md](common/creatures/creatures_design.md) → *Level Up*; `Creatures::LevelUp`). Open: `ranger` still has no features of its own ([project/pending_approval.md](project/pending_approval.md) → *Druid*), and only a Player Character already at the Archetype Level takes one without a level (**Choose Archetype**, [project/spot_check.md](project/spot_check.md)) ([project/open_items.md](project/open_items.md) → *Level up*).
 7. **Is the Skill Pick Budget per Class Level or fixed?** **Settled.** Fixed for the Class; it rises only with Intelligence, and Level Up then trains one Skill for each point it rose. A further Class trains what the `Multiclass Skill Pick Formula` counts ([creatures_design.md](common/creatures/creatures_design.md) → *Level Up*; `Creatures::LevelUp.skill_budget`). Left over: the comment above `Skill Pick Formula` in `creatures_config.yaml` still says "per-Class-Level".
 8. **Ability bonuses to Speed, Hit Points and Mana are not applied.** **Settled** (2026-12-15). `Creatures::Accessor#aggregated_modifiers` lists what the always-on Granted Abilities add, and Speed, Hit Points and Mana stack them by Bonus Type: a Barbarian's Fast Movement gives 40, a goblin's 35. Speed also counts what an Active Effect adds, so a cast Expeditious Retreat counts; a Spell that is only known adds nothing. No ability in the catalogs targets `hp_bonus` or `mana_bonus` today.
-9. **Two config keys are out of step with the engine.** **Open.** `Proficiency Advancement Rates` is printed in chapter 7 and on the sheet (`SheetMath.rate_text`), but the rates that count are hard-coded in `Proficiencies::Ranks.apply_rate`. `Default Base Speed` is cited by [creatures_design.md](common/creatures/creatures_design.md) → *Get Speed* and is still missing from `creatures_config.yaml`; `Creatures::Accessor#speed` falls back to 30.
+9. **Two config keys are out of step with the engine.** **Open.** `Proficiency Advancement Rates` is printed in chapter 6 and on the sheet (`SheetMath.rate_text`), but the rates that count are hard-coded in `Proficiencies::Ranks.apply_rate`. `Default Base Speed` is cited by [creatures_design.md](common/creatures/creatures_design.md) → *Get Speed* and is still missing from `creatures_config.yaml`; `Creatures::Accessor#speed` falls back to 30.
 10. **Spells that are never granted.** **Open.** `Creatures::Accessor#granted_abilities` adds a Class's picked spells only behind the abilities in `SPELLCASTING_ABILITIES`. `bloodrager_spellcasting` is not one of them, so a Bloodrager's picks are stored and never granted; and nothing reads `spell_selection.mode: auto`, so a Druid is granted no Nature spell. The Druid is awaiting a merge ([project/pending_approval.md](project/pending_approval.md) → *Druid*).
 11. **Which domains may a Cleric choose?** **Partly.** Settled: two, any domain not anathema to the deity; Channel Divinity only for the deity's own (`deities.yaml` header; [creatures_design.md](common/creatures/creatures_design.md) → *Level Up*; `Creatures::LevelUp`, `PlayerCreation`). Open: the DM's New Character save (`CharacterCreation.build_choices`), `Creatures.set_class_choices` and the data loader accept an anathema domain, and *Class Entry* in the design still says "up to three domains".
 12. **Class abilities that are named but not defined.** **Partly.** Every ability in a live Class's `ability_progression` now has an entry; `casting_feat` is a Feat Grant ([feat_lists.yaml](common/feats/feat_lists.yaml)), and the "background skill" is `Optional Skill` in `character_creation.yaml`. Open: the Monk is out of the catalog until approved, its `stunning_strike` and `ki_pool` still unwritten ([project/pending_approval.md](project/pending_approval.md) → *Monk*), and [abilities_tests.md](common/abilities/abilities_tests.md) still cites `ki_pool`.
@@ -185,12 +184,12 @@ Rulings given on 2026-11-26; what is still to do was re-checked on 2026-12-15. T
 
 ## Data the book does not print
 
-Chapters 7–12 print their tables straight from the config and the catalogs with `{{table: …}}` ([file_conventions.md](common/file_conventions.md) → *Paths and tables*). Chapters 1–6, 13 and 14 print none. What is still missing:
+Chapters 6–11 print their tables straight from the config and the catalogs with `{{table: …}}` ([file_conventions.md](common/file_conventions.md) → *Paths and tables*). Chapters 1–5, 12 and 13 print none. What is still missing:
 
 - **Chapter 4's tables** — the Afflictions (8 in `conditions_afflictions.yaml`), the named conditions such as blind, prone and shaken (48 in `conditions_effect_names.yaml`; 7 still have no description), and the Natural Recovery rates (`Heal Rate`, whose nested shape suits the directive poorly).
-- **Chapter 6's Feats** — 82 in `feats.yaml` and the lists in `feat_lists.yaml`. The chapter prints neither, and there is no Feats reference page beside the Spell list and the Class list.
+- **Chapter 5's Feats** — 82 in `feats.yaml` and the lists in `feat_lists.yaml`. The chapter prints neither, and there is no Feats reference page beside the Spell list and the Class list.
 - **Talents** not reached through a Class (`talents.yaml`, `modifier_abilities.yaml`, `stateful_abilities.yaml`), and the **NPC classes** (warrior, feral, serf, paragon), which the Class list leaves out. Archetypes are now listed on their base Class's page.
-- **Shops and loot tables** (`shops.yaml`, `loot_tables.yaml`) and the **random encounter tables** — chapters 7 and 9 explain how to roll them, and print none. Their nested rows do not fit the directive.
+- **Shops and loot tables** (`shops.yaml`, `loot_tables.yaml`) and the **random encounter tables** — chapters 6 and 8 explain how to roll them, and print none. Their nested rows do not fit the directive.
 - **Anything that needs arithmetic.** `{{…}}` takes an integer offset and nothing else, so a product of two values — a Tier 2 potion's price, the ranks a Class Level is worth — is described, not shown.
 
 ## Review notes on chapters 1–4
@@ -209,7 +208,7 @@ Read against the config, the catalogs and the engine. **Wrong** contradicts them
 
 ### 2 — Dice Resolution
 
-- **Missing.** The chapter never says where a Roll's Dice Count comes from. It needs one line pointing at chapter 8.
+- **Missing.** The chapter never says where a Roll's Dice Count comes from. It needs one line pointing at chapter 7.
 - **Missing.** Two of the four Rerolls are implementer-only: rerolling Aces (the `blurred` condition) and rerolling 1s (Halfling Luck).
 - **Missing.** Which Rolls "ignore Failures"? The extra dice of a magical weapon do; the chapter names none.
 - **Wrong.** The examples use "Skill" and "Equipment" Bonus Types. Neither is in the `Bonus Types List` (Competency, Circumstance, Morale, Guidance, Inherent, Ascendancy, Racial, Luck), and the list itself appears in no chapter before 11.
@@ -219,8 +218,8 @@ Read against the config, the catalogs and the engine. **Wrong** contradicts them
 ### 3 — Check Resolution
 
 - **Wrong.** The same Bonus Type names: "Skill", "Equipment", "Armor".
-- **Missing.** Area effects. One casting Roll is netted against each caught Creature's save separately (the Spread Check); only the implementer half says so. Chapter 11 now covers it from the caster's side.
-- **Wording.** "Ordering-only Checks" describes an entry point and a "sorted permutation". The table rule is: sort each Roll high to low and compare die by die. Chapter 10 spells it out for Initiative.
+- **Missing.** Area effects. One casting Roll is netted against each caught Creature's save separately (the Spread Check); only the implementer half says so. Chapter 10 now covers it from the caster's side.
+- **Wording.** "Ordering-only Checks" describes an entry point and a "sorted permutation". The table rule is: sort each Roll high to low and compare die by die. Chapter 9 spells it out for Initiative.
 - **Wording.** The Ascendancy passage carries builder language ("a combat builder injects a +0 Inherent Penalty").
 - See *Rules to settle* 1.
 
@@ -228,7 +227,7 @@ Read against the config, the catalogs and the engine. **Wrong** contradicts them
 
 - **Wrong.** The Bleeding worked example — *Rules to settle* 41.
 - **Wrong.** Bardic Inspiration is given as a source of Temporary Hit Points and of a "+2 Skill Bonus"; it grants Luck. Prone is given as a "−1 Penalty"; the catalog makes it ±2 on attacks against the prone Creature.
-- **Missing.** Dying. The engine treats a Creature whose damage has reached its Hit Points, but not yet the death threshold, as Dying: it cannot act and is Helpless (`Conditions::Instance#dying?`, which notes the rule is "pending a formal Dying spec"). The chapter goes straight to Dead. Chapter 8 describes it; chapter 4 should own it.
+- **Missing.** Dying. The engine treats a Creature whose damage has reached its Hit Points, but not yet the death threshold, as Dying: it cannot act and is Helpless (`Conditions::Instance#dying?`, which notes the rule is "pending a formal Dying spec"). The chapter goes straight to Dead. Chapter 7 describes it; chapter 4 should own it.
 - **Missing.** Current Hit Points are never defined for the reader: maximum Hit Points less all damage, of every Severity.
 - **Missing.** The named conditions and the fatigue track (winded, tired, exhausted, then unconscious).
 - **Wording.** Several passages describe stored fields and calls rather than rules: `mana_spent`, "Apply Mana Cost", "Set Mana Spent", "every call to apply Toxicity comes tagged", "Source ID", "the Consume Shock call takes a cap", `recovery_ticks`.

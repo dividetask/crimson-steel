@@ -1,4 +1,4 @@
-@chapter 8 Skills
+@chapter 7 Skills
 
 # Proficiencies — Design
 
@@ -38,7 +38,7 @@ Prowess uses the Attribute's *Effective* value — after Race, Tier, anything wo
 @player
 Prowess is spent in blocks of {{Dice Count Range}} — the **Dice Count Range**. Increases to Prowess increase the number of dice you may roll, up to a maximum of {{Maximum Dice Count}} dice. Increasing it past {{Maximum Dice Count}} dice resets the number of dice back to the minimum of {{Minimum Dice Count}}, but grants a +1 **Prowess bonus** to make up for the decrease. Every {{Dice Count Range}} points of Prowess therefore increase the Prowess bonus by 1.
 
-Your **Competency** with a skill is the sum of three Bonus Types, which stack with each other: **Prowess** (from your ranks and Attribute), **Training** (from your Abilities — class and archetype features, spells) and **Focus** (from your Feats).
+Your **Competency** with a skill is the sum of three Bonus Types, which stack with each other: **Prowess** (from your ranks and Attribute), **Training** (a bonus or penalty on the whole Skill) and **Focus** (one on part of it: a single Use, a weapon group, a spell school). What it covers decides which, not where it comes from: a Feat, a Class feature or a Spell can give either.
 
 ```
 Prowess bonus = Prowess ÷ {{Dice Count Range}}, rounded down
@@ -78,7 +78,7 @@ Each Attribute has a saving throw aligned with it. Saving throws are skills that
 ## Magical Skills
 
 @player
-Some skills are used for casting spells in combat, or for casting spells as a ritual. Each caster Class has a required skill that its spellcasting runs on. Arcana, Restricted Magic, Healing and Druidic also let non-casting Classes cast spells using **ritual magic**. Ritual magic is slow and not practical in combat, but it does let characters heal outside of combat without a Cleric. It also needs costly resources that casting Classes do not need to worry about.
+Some skills are used for casting spells in combat, or for casting spells as a ritual. Each caster Class has a required skill that its spellcasting runs on. Every casting skill but Invocation, and Healing with them, also lets any Class cast spells using **ritual magic**, once you take that skill's **Ritual Casting** Feat. Ritual magic is slow and not practical in combat, but it does let characters heal outside of combat without a Cleric. It also needs costly resources that casting Classes do not need to worry about.
 
 **Evocation** allows you to activate magical items regardless of Class, and may improve the effects of potions. Most potions' duration is extended when the drinker has training in the magical skill associated with it, and Evocation can always be substituted for that skill. Some potions have additional effects based upon training in the skill. Healing potions, for example, will reduce bleeding more effectively when the drinker has ranks in the Healing skill, as they can concentrate and guide its healing effects. Characters with Evocation can substitute their skill in Evocation for Healing in that example.
 
@@ -174,6 +174,8 @@ Each **Combat Maneuver** is a Use of its own: of Athletics, or of Larceny for a 
 
 **Profession (any)**
 
+A trade that makes goods is a Craft, never a Profession: a blacksmith trains Craft (smithing). A Profession is a trade of service or labor, and plying it never makes an item a Craft makes.
+
 {{table: skill_uses.yaml > Skill Uses > profession_ > uses | columns: description=Covers, checks=Common checks | label: Use}}
 
 **Sense Motive**
@@ -221,6 +223,7 @@ The catalog is `skill_uses.yaml` (*Common types → Skill Use catalog entry*). A
 
 ## Abilities that change your ranks
 
+@player
 Two abilities bend the arithmetic above.
 
 **The Floor Ability** (`{{Floor Ability}}`). A Creature with it counts as having at least `floor(level ÷ {{Floor Ability Level Divisor}})` ranks in every Skill, where *level* is its level in the Class that granted the ability. If the Creature's real ranks are higher, the real ranks are used. The floor does not reach the **Restricted Skills** (`{{Restricted Skills}}`), and it never changes a Skill's driving Attribute.
@@ -233,16 +236,19 @@ When you make the choice, each Skill you have trained in that Class that your so
 
 ## Saves and Martial
 
+@player
 **Saving Throws** run on the same arithmetic. Each of the six Attributes has a save; its Prowess is your ranks in that save plus the contribution of that same Attribute, and Competency and Dice Cap follow as above. Every Class trains every save, at a rate the Class sets. Two things set a save apart from a Skill Check: it never takes the Non-Proficiency Penalty — though Armor you are not proficient with penalises a save like any other Roll — and you do not choose its dice: a save always rolls its full Dice Cap, and costs nothing to roll.
 
 **Martial** also runs on the same arithmetic, with Dexterity as its driving Attribute. Its ranks come from each Class's Martial rate rather than from a trained-Skill pick. Martial ranks do double duty: they set the dice and Competency of your attacks, parries and blocks, and they also feed your Combat Pool (see the **Combat** chapter).
 
 ## Ranks that earn Feats
 
-Ranks in some Skills earn **Feat Slots** as well as dice. Every {{Skill Ranks Per Feat}} ranks in Martial, in Healing, or in a **Magical Skill** — Arcana, Restricted Magic, Evocation, Invocation, Druidic, and each Perform Skill counted on its own — earn one Slot. A Feat taken from it belongs to that Skill and works only with it. The **Feats** chapter has the rest.
+@player
+Ranks earn **Feat Slots** as well as dice. Every {{Skill Ranks Per Feat}} ranks in any Skill, Martial included, earn one Slot; each Craft, Game, Lore, Perform and Profession Skill is counted on its own. A Feat taken from it belongs to that Skill and works only with it. The **Feats** chapter has the rest.
 
 ## Making a Skill Check
 
+@player
 When the outcome of something you attempt is in doubt, the DM calls for a Check and names the Skill.
 
 1. **Find your numbers.** Look up the Skill's Dice Cap and Competency. They change only when your ranks or the Attribute change, so write them next to the Skill once and reuse them.
@@ -255,10 +261,12 @@ Many effects do not stop at yes or no — they count your Successes, and each on
 
 ### How the DM sets difficulty
 
+@player
 There is no difficulty number to roll against. The bar never moves: a Check needs {{Default Success Threshold}} net Successes. To make a task easier or harder, the DM gives the Roll a **Circumstance** Bonus or Penalty, and that moves the Target Number. A Roll takes only its largest Circumstance Bonus and its largest Circumstance Penalty, so the DM sizes up the whole situation and assigns one of each at most.
 
 ### Opposed Skill Checks
 
+@player
 When someone is actively working against you, both sides roll and the Check is resolved as in the **Check Resolution** chapter. The one attempting rolls first and must reach the Default Success Threshold of {{Default Success Threshold}}; the other's Roll is a **defense**, never a save. Both of you are primary rollers and keep your Starting Values: your Bonuses become their Penalties and theirs become yours, and their Degree of Individual Success is subtracted from yours. The DM names the Skill the other side answers with. Two pairings are fixed:
 
 - **Deception** is opposed by the listener's **Sense Motive**.
@@ -268,6 +276,7 @@ A Skill Roll carries no Inherent Bonus, so a difference in Tier is *not* amplifi
 
 ### Working together
 
+@player
 Allies who can genuinely contribute add their own Rolls to your side as Supporting Rolls, making it an **Assisted Check**. Each helper rolls their own Skill with their own numbers, but takes no Starting Successes or Starting Failures: only you, the one attempting, keep yours (see *Kinds of Check and the primary roller* in **Check Resolution**). Their Degree of Individual Success, good or bad, is added to the side's total. A helper rolling 1s can still cost you, but help is always the better bet.
 
 ## Common types

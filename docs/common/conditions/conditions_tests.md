@@ -103,9 +103,9 @@ Tests that depend on save Rolls state the resolved Roll's `dois` (Degree of Indi
 
 **A positive effect that crosses the threshold deals damage for the overshoot.** Given `magic_toxicity = 8`, `charisma = 5`, `tier = 2` → threshold 10. *Apply Magic Toxicity* with `amount = 5, kind = positive`: not blocked (pre = 8 ≤ 10). New `magic_toxicity = 13`. Charisma damage = `max(0, 13−10) − max(0, 8−10) = 3 − 0 = 3`. Returns `{accepted: true, charisma_damage: 3}`. 3 points of Major Charisma Ability Damage are dispatched via *Apply Ability Damage*.
 
-**Toxicity Block rejects a positive effect when current strictly exceeds threshold.** Given `magic_toxicity = 11`, `charisma = 5`, `tier = 2` → threshold 10. *Apply Magic Toxicity* with `amount = 4, kind = positive`: returns `{accepted: false, charisma_damage: 0}`. `magic_toxicity` stays at 11. The caller is expected to abort the positive effect that triggered the call.
+**Toxicity Block rejects a positive effect when current is at or above threshold.** Given `magic_toxicity = 11`, `charisma = 5`, `tier = 2` → threshold 10. *Apply Magic Toxicity* with `amount = 4, kind = positive`: returns `{accepted: false, charisma_damage: 0}`. `magic_toxicity` stays at 11. The caller is expected to abort the positive effect that triggered the call.
 
-**A positive effect with current exactly at threshold goes through.** Given `magic_toxicity = 10`, threshold 10, `amount = 1, kind = positive`: not blocked (10 is not strictly greater than 10). New `magic_toxicity = 11`. Charisma damage = `max(0, 11−10) − 0 = 1`. Returns `{accepted: true, charisma_damage: 1}`.
+**A positive effect with current exactly at threshold is blocked.** Given `magic_toxicity = 10`, threshold 10, `amount = 1, kind = positive`: returns `{accepted: false, charisma_damage: 0}` and `magic_toxicity` stays 10. With `magic_toxicity = 9` it goes through: new `magic_toxicity = 10`, no Charisma damage.
 
 **Forced toxicity is never blocked.** Given `magic_toxicity = 25`, threshold 10, `amount = 4, kind = forced`. New `magic_toxicity = 29`. Charisma damage = `max(0, 29−10) − max(0, 25−10) = 19 − 15 = 4` (the entire increase lands above threshold). Returns `{accepted: true, charisma_damage: 4}`.
 

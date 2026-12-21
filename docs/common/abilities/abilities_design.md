@@ -1,4 +1,4 @@
-@chapter 11 Magic and Abilities
+@chapter 10 Magic and Abilities
 
 # Abilities — Design
 
@@ -189,7 +189,7 @@ A Spell with an **Area** fills a shape on the map — a line, cone, square or ci
 
 {{table: Area Shapes | label: Shape | value: How its size is counted}}
 
-You make **one** casting Roll. Every creature caught makes its own save, and each save is compared with your Roll separately, so the same cast can take one creature and spare its neighbour. Your Bonuses cross onto every save. Theirs all cross onto your Roll, where only the strongest of each Type counts — for Ascendancy you are measured against the highest-Tier creature you caught.
+You make **one** casting Roll: one set of dice. Every creature caught makes its own save, a Saving Throw like any other, and your dice are read against each save in turn, so the same cast can take one creature and spare its neighbour. Your Bonuses cross onto every save. Each creature's cross onto your Roll for its own save alone, so your Target Number can differ from one creature to the next: the same dice may count more Successes against a weak creature than against a strong one.
 
 An Area with a Duration stays on the map as a **Zone** (see **The Map**). Creatures inside when it appears save at once; if the Spell also lists a save for *entering* the Area or for *ending a turn* in it, the DM calls for that save when it happens. Once the Duration is up, the Zone vanishes at the start of the caster's turn.
 
@@ -208,12 +208,12 @@ A cast is never a channel. Casting the Spell does everything the Spell does, at 
 | **Maintaining** | …is pure upkeep, at exactly {{Main Action Minimum}} dice. |
 | **Sustaining itself** | …is not needed to keep the Spell going: it runs for its whole Duration. A channel is how you use it — the strike of a Spiritual Weapon, with dice up to your casting Skill's Dice Cap. |
 
-### Reservoirs
+### Direct Control
 
 @player
-A **Reservoir** is a store of dice or points set aside for one Ability. Its entry says what fills it and how it is spent: you **discharge** it with the action the entry names, usually a Reaction, for the effect it describes. Dice poured straight into a Reservoir are not limited by your Dice Cap; one filled by the Successes of a Check is filled by an ordinary Check, Dice Cap and all, and dice rolled out of any Reservoir obey the Dice Cap too. Most Reservoirs empty at the start of your turn.
+A conjured shield or weapon is under your **Direct Control**: it blocks or strikes only when you spend your own Combat Pool dice, apart from the free blocks or attacks its entry grants each Round. A free one costs no Combat Pool — a light one rolls {{Main Action Minimum}} dice, a heavy one your Dice Cap — and you may add dice of your own to it.
 
-No Spell keeps a Reservoir. A conjured shield or weapon is under your **Direct Control** instead: it blocks or strikes only when you spend your own Combat Pool dice, apart from the free blocks or attacks its entry grants each Round. A free one costs no Combat Pool — a light one rolls {{Main Action Minimum}} dice, a heavy one your Dice Cap — and you may add dice of your own to it. The Reservoir you are likeliest to meet is a bard's pool of Luck (see *Luck*).
+No Spell or Ability keeps a store of dice of its own. A bard's performance fills the bard's own Luck (see *Luck*).
 
 ### Losing concentration
 
@@ -235,7 +235,9 @@ A time in **turns** counts your own: the turn you begin on, the turns between, a
 
 While you are casting you take no other action and you have no Reactions: no Defensive Action, and a Strength or Dexterity save is failed without a Roll. The cast is lost — no effect, and the Mana is gone — if a turn of yours after the first ends with it neither maintained nor finished, if you fail a Concentration Check for damage, if you cannot act, or if you choose to stop. A turn that leaves you fewer Main Actions than usual cannot maintain it.
 
-A **Ritual** lets a Creature cast a Spell it does not have as an Ability, and is the only way to cast one that no Class spellcasting, spell-like ability or item gives you. Rituals are kept inscribed in a Ritual book: any Creature that carries the book may draw the circle for one of its Spells, whatever its Classes, so long as the Spell's Tier is no higher than its own. The Spells in the book are Rituals to draw, never Spells to cast outright. A Cleric's Sacred Rites needs no book: it covers every Spell that can be cast with Invocation, up to the Cleric's own Tier.
+A **Ritual** lets a Creature cast a Spell it does not have as an Ability, and is the only way to cast one that no Class spellcasting, spell-like ability or item gives you. Rituals are kept inscribed in a Ritual book. To draw the circle for one of its Spells you must carry the book, be of the Spell's Tier or higher, and hold the Feat **Ritual Casting** for a Skill that Spell is cast with, whatever your Classes. A Wizard and an Arcane Trickster hold it for Arcana from level 1; anyone else takes it as a Feat of that Skill. The Spells in the book are Rituals to draw, never Spells to cast outright.
+
+Invocation has no such Feat. Its Rituals are a Cleric's alone, by **Sacred Rites**, which needs no book: it covers every Spell that can be cast with Invocation, up to the Cleric's own Tier.
 
 Drawing the ritual circle costs gold and time set by the Spell's Tier — the **Ritual** table below, in gold and in minutes — and lets you cast that Spell once, at its normal activation time, Mana cost and any other cost. The casting consumes the circle. Even the quickest circle takes many Rounds to draw: a Ritual is never the work of a turn.
 
@@ -261,7 +263,7 @@ The item's Tier decides which version of a series it holds. Prices are in the **
 @player
 Magic that pours energy into a body leaves **magic toxicity** behind (see **Magical Tier** and **Conditions**). Potions and Oils always add it, on top of whatever their Spell adds — more for a higher-Tier item, and more again when the item's Tier is above the drinker's. A Spell adds it when its entry says so, which chiefly means healing and restoring Mana; the toxicity goes to the creature that receives the magic. Scrolls and Wands add nothing of their own.
 
-What happens next depends on the magic. **Beneficial** magic is refused by an **Oversaturated** creature, one whose magic toxicity is already above its Toxicity Threshold: no effect of any kind (a healing Spell does not slow its bleeding either), and no toxicity added. **Harmful** magic is never refused, but a creature that makes its Save against it takes none of its toxicity. Either way, every point that lands above the Threshold is dealt as Charisma Ability Damage. A Spell is harmful if it has an attack roll or deals damage, and beneficial otherwise, unless its entry says differently.
+What happens next depends on the magic. An **Oversaturated** creature, one whose magic toxicity has reached its Toxicity Threshold, gets no healing and no Mana from magic: a healing Spell, a Potion or an Oil restores nothing (a healing Spell does not slow its bleeding either) and adds no toxicity. Every other magical effect still lands on it, a Ward's Temporary Hit Points included. **Harmful** magic is never refused, but a creature that makes its Save against it takes none of its toxicity. Either way, every point that lands above the Threshold is dealt as Charisma Ability Damage. A Spell is harmful if it has an attack roll or deals damage, and beneficial otherwise, unless its entry says differently.
 
 ## Talents
 
@@ -306,7 +308,7 @@ Most Spell buffs and magical gear grant Guidance, so the larger wins rather than
 
 ## For the DM — Adjudicating Magic
 
-@player
+@implementation
 Most magic resolves by the numbers above; some is left to you.
 
 - **Effects in words.** Charms, compulsions, illusions, magical darkness and mist describe what they do rather than count it. You decide what a failed save means in the scene.
@@ -349,7 +351,6 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `luck_grant` | `check_successes` | talent only | The Ability rolls a check with its `skills` and puts 1 Luck per Success in the user's own Luck pool, held until the start of the user's next turn (Magical Performance). Negative net Successes give the DM that much Luck instead. |
 | `effect_hash` | dict | no | Named values referenced from `description` and Effect strings. |
 | `channel` | Channel Block | no | Presence makes the Ability a Channeled Ability. |
-| `reservoir` | Reservoir Block | no | Presence gives the Ability a Reservoir. Required when `channel.mode` is `reservoir`. |
 | `prerequisite` | string | no | Catalog Ability name of a lower-Tier Spell this Spell is based upon. The prerequisite Spell must sometimes be learned before this one can be. |
 | `advanced` | bool | spell only | Default `false`. An advanced Spell is learned only by a Class whose `spell_selection` declares `advanced: true` (see `creatures_advancement.yaml`). Set in a Variant Override, it marks that version alone. |
 | `inherits_from` | string | no | Catalog Ability name of a parent Ability whose fields seed this entry's defaults. The Abilities module resolves a child by starting with the parent's resolved Ability, then shallow-overriding with the child's declared fields. Used for talent families. |
@@ -438,16 +439,16 @@ For each Severity from Major down to Minor:
 | `action` | string | Activation Time string for the action the target spends on its own turn. |
 | `attribute` | enum | Save attribute the target re-rolls. One of `str`, `dex`, `con`, `int`, `wis`, `cha`. |
 
-Resolution is caller-side: Combat / Conditions presents the option to the target on its turn; on success, the effect ends.
+Resolution is caller-side: Combat presents the option to the target on its turn, whatever the effect takes away from that turn, and it is then the only action the turn offers a target that cannot otherwise act (`../encounter/encounter_design.md` → *A Creature that cannot act is skipped, not passed over*). On success, the effect ends.
 
 ### Channel Block
 
-Presence of a Channel Block makes a Catalog Ability a Channeled Ability. The Combatant spends a Main Action on it each of their turns (the cast itself counts as the first such channel) or the spell ends. Reservoir-mode Channeled Abilities require a Reservoir Block (see below) — the Channel Block does not duplicate Reservoir mechanics.
+Presence of a Channel Block makes a Catalog Ability a Channeled Ability. The Combatant spends a Main Action on it each of their turns (the cast itself counts as the first such channel) or the spell ends.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `mode` | enum | required | One of `fire`, `reservoir`, `maintain`, `auto`. See per-mode notes below. |
-| `apply_on_cast` | bool | `false` | Controls whether the channel/discharge effect fires on the initial cast. When `true` in **fire** mode: the cast fires the channel effect (using the cast's dice). When `true` in **reservoir** mode: the cast fires the Discharge effect once using the cast's dice — the Reservoir is **not** filled by the cast. When `false`: the cast applies only the spell's top-level effect (if any); the channel/discharge effect waits until the first subsequent channel. Examples: Heal's `apply_on_cast: true` (heal damage from top-level + reduce bleeding from channel — both fire on cast); Create Illusion's `apply_on_cast: false` (cast resolves the save against the illusion; subsequent channels handle DM-adjudicated alterations). |
+| `mode` | enum | required | One of `fire`, `maintain`, `auto`. See per-mode notes below. |
+| `apply_on_cast` | bool | `false` | Controls whether the channel effect fires on the initial cast. When `true` (**fire** mode): the cast fires the channel effect (using the cast's dice). When `false`: the cast applies only the spell's top-level effect (if any); the channel effect waits until the first subsequent channel. Examples: Heal's `apply_on_cast: true` (heal damage from top-level + reduce bleeding from channel — both fire on cast); Create Illusion's `apply_on_cast: false` (cast resolves the save against the illusion; subsequent channels handle DM-adjudicated alterations). |
 | `retarget` | bool | `false` | Whether the channel may pick a new target each turn (fire-mode spells with a single target). |
 | `description` | string | absent | Free-form description of what the channel does each turn. |
 | `attack_roll` | bool | `false` | When `true`, the channel resolves as an attack roll using the channeled dice. (fire-mode only.) |
@@ -457,33 +458,8 @@ Presence of a Channel Block makes a Catalog Ability a Channeled Ability. The Com
 **Channel Mode notes:**
 
 - **fire**: each turn's channel fuels the spell's effect directly. The channeled dice serve as the Roll (when `attack_roll` or a Save is involved) or drive the effect formula (e.g. Heal's bleed reduction scales with successes on the casting check). Channel dice are Main Action Minimum to Combat Pool Remaining; the Dice Cap does not apply, because the dice are poured straight into the effect rather than rolled as a skill Check.
-- **reservoir**: each turn's channel fills an associated Reservoir Block. With `fill.source: channel_dice` the channeled dice are poured into the Reservoir (Dice Cap does not apply, as in *fire*). With **`fill.source: check_successes`** (Bardic Inspiration) the channel instead rolls a real **skill Check** — each Success fills the Reservoir — so the dice **are** bounded by that skill's **Dice Cap** (Main Action Minimum up to `min(Dice Cap, Combat Pool Remaining)`). The Reservoir is consumed by its Discharge.
-- **maintain**: channel is upkeep only. No fueled effect, no Reservoir. Channel always costs exactly Main Action Minimum dice. The spell's text and the DM resolve what the maintained effect looks like.
-- **auto**: the cast conjures the effect and it self-sustains — no Main Action channel is required each turn to keep it. On any turn the caster may spend a Main Action to channel it (Spiritual Weapon: an attack spending {{Main Action Minimum}} Combat Pool dice up to the casting skill's Dice Cap). The spell ends when its declared `duration` expires or Concentration breaks. A Reservoir Block is optional; when present the cast fills it (`reset: persistent`).
-
-### Reservoir Block
-
-Presence of a Reservoir Block gives a Catalog Ability a Reservoir — a tagged counter filled from a configured source and consumed by a Discharge. Reservoirs may appear on Channeled Abilities (paired with `mode: reservoir` or `mode: auto`) or on standalone Abilities like Talents (e.g. Bardic Inspiration).
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `fill.source` | enum | required | How the Reservoir gains amount. `channel_dice` (per-channel dice add to the Reservoir, used by channeled spells; Dice Cap does not apply) or `check_successes` (each Success on a designated Check adds one — the dice are a real skill Check, so they obey that skill's Dice Cap). *(configurable)* |
-| `fill.ratio` | int | `1` | Multiplier applied to the Fill Source's input. Shield of Faith uses 1; ratios above 1 grant amplification (n channeled dice → ratio × n Reservoir). |
-| `reset` | enum | `per_turn` | When the Reservoir resets to zero. `per_turn` (default) resets at the start of the holder's turn; `persistent` never resets and ends only with the owning Ability. Auto-mode Channeled Abilities use `persistent`. |
-| `discharge` | Discharge | optional | Defines how the Reservoir is spent. Omitted for auto-mode reservoirs (whose amount drives a per-turn effect without being consumed). |
-
-**Discharge**:
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `action` | enum | required | Action category for the Discharge — `bonus`, `reaction`, `free`, or `main`. |
-| `amount` | int or range | `"{{Reaction Action Minimum}}..dice_cap"` | The amount of Reservoir consumed per Discharge. May be a fixed integer or a range. The default `"{{Reaction Action Minimum}}..dice_cap"` lets the caller spend anywhere from Reaction Action Minimum dice up to the Dice Cap. Fixed amounts (e.g. `1`) are valid for Abilities where each Discharge costs a constant. |
-| `description` | string | absent | What the Discharge does. May reference the chosen amount via `{amount}`. |
-| `attack_roll` | bool | `false` | Whether the Discharge resolves as an attack roll. |
-| `save` | list of Save Spec | empty | Saves evaluated on the Discharge effect. |
-| `effect_hash` | dict | empty | Discharge-effect values. May reference `{amount}`. |
-
-A Reservoir Discharge with `amount: "X..dice_cap"` follows the normal Dice Cap rule when the discharge produces a Roll — Dice Cap caps the spend just like any other Roll. Channeling itself (filling the Reservoir) is the exception to Dice Cap; spending from a Reservoir is not.
+- **maintain**: channel is upkeep only, with no fueled effect. Channel always costs exactly Main Action Minimum dice. The spell's text and the DM resolve what the maintained effect looks like.
+- **auto**: the cast conjures the effect and it self-sustains — no Main Action channel is required each turn to keep it. On any turn the caster may spend a Main Action to channel it (Spiritual Weapon: an attack spending {{Main Action Minimum}} Combat Pool dice up to the casting skill's Dice Cap). The spell ends when its declared `duration` expires or Concentration breaks.
 
 ### Area
 
@@ -648,9 +624,9 @@ The `success` / `critical` semantics are caller-defined: defender's save results
 
 The Channel Block has its **own Effect Hash, namespaced separately** from the top-level — the two never share variable names at evaluation time. Resolution mirrors the top-level lookup path: apply Variant Overrides to the block's fields, resolve the block's Effect Hash, substitute `{name}` and `{aspect}` in the block's description.
 
-The Channel Block's `attack_roll` and `save` (in fire mode) and the Discharge's `attack_roll` and `save` (in reservoir mode) are **independent** of the Ability's top-level versions.
+The Channel Block's `attack_roll` and `save` (in fire mode) are **independent** of the Ability's top-level versions.
 
-**Rule: a Channeled Ability ends when channeling stops.** Any Catalog Ability with a Channel Block (fire / reservoir / maintain modes) terminates at end-of-turn on any turn where the caster did not spend a Main Action channeling it. The `duration` value is the **maximum** time the effect can be sustained, not a guaranteed duration. Auto-mode is the exception: the cast fills the Reservoir, and the spell self-sustains for its full `duration` without needing per-turn channeling.
+**Rule: a Channeled Ability ends when channeling stops.** Any Catalog Ability with a Channel Block (fire / maintain modes) terminates at end-of-turn on any turn where the caster did not spend a Main Action channeling it. The `duration` value is the **maximum** time the effect can be sustained, not a guaranteed duration. Auto-mode is the exception: the spell self-sustains for its full `duration` without needing per-turn channeling.
 
 **Rule: a caster who cannot act channels nothing**. Paralyzed, unconscious, Dying or Dead, the caster loses every Channeled Ability it holds at once, auto-mode included, and every Long Cast it is in the middle of, and gets none of them back when it can act again ([encounter_design.md](../encounter/encounter_design.md) → *Concentration enforcement*).
 
@@ -688,7 +664,7 @@ Resolving a Variant at `axis_index` follows a fixed order:
 1. **Apply Variant Overrides.** If `variant_overrides[axis_index]` is a dictionary, shallow-replace each key on a copy of the base Ability. **A `null` override value removes the key entirely** — this is how a higher tier opts out of a Channel Block, or how one aspect of a multi-element Spell drops a save the other aspects retain. List- and dictionary-valued overrides replace the base value wholesale; there is no deep merge.
 2. **Resolve the Effect Hash** for `axis_index` against the merged Ability.
 3. **Construct the Variant name.** If `name[axis_index]` is a non-empty string, that's the name verbatim and `prefix`/`suffix` at this index are ignored. Otherwise the name is `<prefix> <Ability name> <suffix>` with empty/null parts dropped.
-4. **Substitute description tokens.** `{name}` tokens replaced from the resolved Effect Hash. When axis is `aspects`, `{aspect}` is replaced with `aspects[axis_index]`. Substitution applies to `description`, the Channel Block's `description` (and the Discharge `description` in reservoir mode), and any future display-string field.
+4. **Substitute description tokens.** `{name}` tokens replaced from the resolved Effect Hash. When axis is `aspects`, `{aspect}` is replaced with `aspects[axis_index]`. Substitution applies to `description`, the Channel Block's `description`, and any future display-string field.
 
 Variant Overrides may not change `tier`, `aspects`, `prefix`, `suffix`, `name`, or `variant_overrides` itself — those are structural or have their own parallel-list mechanisms.
 
@@ -715,7 +691,7 @@ The Abilities module enforces the rules linking damage Effects to the damage_typ
 - A Catalog Ability whose `damage_type` is **`physical`** must additionally declare a non-negative integer `threshold`. Physical damage opts into Runtime Bucketing, so Severity is decided at damage-application time by Combat — but the Threshold input is data the Ability itself must carry.
 - A `threshold` field on a non-physical Ability is a validation error.
 - Every damage Effect must have a determinable Severity (explicit per-Effect or via the Ability's `damage_type`).
-- A Catalog Ability with `attack_roll: true` and **no** declared damage Effects is allowed — Combat computes implicit damage (`Tier + Degree of Success + attack bonus`).
+- A Catalog Ability with `attack_roll: true` and **no** declared damage Effects is allowed — Combat computes the default Spell damage: Quarter Mod + Tier + Competency + the hit's Degree of Success (*The Elemental Ladder* names the rungs that use the Half Mod).
 
 Aspect-axis Abilities that vary `damage_type` per aspect declare it as a parallel list (e.g. `damage_type: [fire, acid, electricity, cold]`).
 
@@ -757,7 +733,13 @@ The Skill each is cast with is Creatures' ([creatures_design.md](../creatures/cr
 
 ### Rituals
 
-A Ritual is the circle drawn out for one cast of a Spell ([abilities_glossary.md](abilities_glossary.md)). Any Creature may draw one for a Spell of a Ritual book it carries, whatever its Classes, so long as the Spell's Tier is no higher than its own. A Cleric's **Sacred Rites** (level 1) adds every Spell that can be cast with Invocation, no book needed, at or below its Tier.
+A Ritual is the circle drawn out for one cast of a Spell ([abilities_glossary.md](abilities_glossary.md)). A Creature may draw one for a Spell when all of these hold:
+
+- The Spell is in a Ritual book it carries (or among its Memorized Rituals).
+- The Spell's Tier is no higher than its own.
+- It holds the Feat **Ritual Casting** bound to a Skill the Spell lists ([feats_design.md](../feats/feats_design.md) → *Skill Feats*). The Ritual is cast with that Skill. A Wizard and an Arcane Trickster hold the Feat for `arcana` from level 1.
+
+No Ritual Casting is bound to `invocation`. A Cleric's **Sacred Rites** (level 1, an Ability, not a Feat) is the one way to an Invocation Ritual: every Spell that can be cast with Invocation, no book needed, at or below its Tier.
 
 - **Drawing it** takes the `Ritual` config's `cast_time` for the Spell's Tier, in minutes, and its `gold` for that Tier. The shortest of them is many Rounds: a Ritual is never the work of a turn.
 - **Casting from it** is then one cast of the Spell, at the Spell's own `activation_time`, Mana cost and any other cost it carries. The cast uses the Ritual up.
@@ -828,7 +810,7 @@ Flat numeric bonuses while the Creature has the Ability are handled by Modifiers
 - **Damage Type behavior.** Severity defaults, Mechanics, Runtime Bucketing live in damage_types (folded into Combat) and its consumers.
 - **Computing implicit damage from attack rolls.** Combat.
 - **Applying named effects.** Conditions.
-- **Active-effect bookkeeping, channel and Reservoir tracking.** Conditions and Combat.
+- **Active-effect bookkeeping and channel tracking.** Conditions and Combat.
 - **Consuming spell slots, charges, mana.** Creatures and Item modules.
 - **Mapping Creatures to known Abilities.** Creatures.
 - **Determining who is in an `area`.** Combat computes overlap.

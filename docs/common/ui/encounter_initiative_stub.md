@@ -48,7 +48,7 @@ For the GM, a double-click on a row's **Initiative**, **Mana**, **Combat Pool** 
 
 Whatever is set this way lands as written. The one thing it does by itself: a Creature it leaves unable to act loses its channels and casts (Encounter's *End Channels And Casts Of Those Who Cannot Act*).
 
-Not offered to players or on the static demo.
+Not offered on the static demo.
 
 ### Killed combatants
 
@@ -86,7 +86,7 @@ Optional:
 
 ## Cannot-act highlight
 
-A Combatant for whom *Creature Can Act?* returns false (Dead, Dying, or affected by a "cannot act" condition) is shown with a red row background. The row is still listed in initiative order. Its turn still comes up, to be started or automated by the GM (`turn_action_stub.md` → *Turn start*); only the Dead are passed over by *Advance Turn*.
+A Combatant for whom *Creature Can Act?* returns false (Dead, Dying, or affected by a "cannot act" condition) is shown with a red row background. The row is still listed in initiative order. *Advance Turn* skips its turn, upkeep run, unless it owes an Affliction Save or its Condition allows it an action (`../encounter/encounter_design.md` → *A Creature that cannot act is skipped, not passed over*).
 
 The stub queries *Creature Can Act?* for each Combatant when rendering. The result is presentation-only — the stub does not call *Advance Turn* or otherwise mutate Combat state.
 
@@ -102,7 +102,7 @@ Embedded by `views/encounter.erb` directly below the Timekeeping Stub, in the Co
 
 ### Player visibility of non-player vitals
 
-A player reads the same rows in the consuming project's player surface (here the Android app's Initiative tab), redacted first. Only the party's own Player Characters show full vitals to players — every other Combatant's vitals (enemy **or** NPC) are the DM's to see. For a player, no non-Player-Character row carries its Tier, each has its **Mana** and **Conditions** blanked, and its cannot-act flag cleared so incapacitation is not leaked. Its **HP** stays as a rough health gauge, but the raw `current/max` numbers are withheld, and its **Magic Toxicity** is blanked outright — unless the viewer qualifies for the See Injury exception below. The **Combat Pool** stays visible to players. Player-Character rows are always sent in full, and the DM always sees every column.
+A player reads the same rows in the consuming project's player surface (here the Android app's Initiative tab), redacted first. Only the party's own Player Characters show full vitals to players — every other Combatant's vitals (enemy **or** NPC) are the DM's to see. For a player, no non-Player-Character row carries its Tier, each has its **Mana** and **Conditions** blanked, and its cannot-act flag cleared so incapacitation is not leaked. Its **HP** stays as a rough health gauge, but the raw `current/max` numbers are withheld, and its **Magic Toxicity** is blanked outright — unless the player qualifies for the See Injury exception below. The **Combat Pool** stays visible to players. Player-Character rows are always sent in full, and the DM always sees every column.
 
 The one exception is the cleric ability **See Injury** (`see_injury`). When the viewing device's assigned Character has that ability, non-PC rows also show their **HP numbers** and **Magic Toxicity** — but still not Mana or Conditions (identifying an affliction requires a Heal check, per the ability's description). Redaction is applied by `Encounter::Visibility.redact_rows` after the row hashes are built in `build_tracker_row`, keyed off each row's `is_pc` flag and the viewer's `see_injury` status.
 
@@ -110,7 +110,7 @@ The one exception is the cleric ability **See Injury** (`see_injury`). When the 
 
 When the Combat Tracker is embedded inside a scene page (rather than rendered on its own Combat page), the parent passes a flag that makes the table read-only — the `Set` buttons, badge dismiss affordances, and any inline-edit inputs are suppressed. The GM still uses the dedicated Combat page for actual management; the scene embed is informational.
 
-In the embedded scene context the parent may also pass a name-masking flag. When set and the viewer role is `player`, non-`player_character` Combatant names render as `DM` in the Name column so the player cannot see hidden Combatants' identities. The GM viewer always sees the real names regardless of the flag.
+In the embedded scene context the parent may also pass a name-masking flag. It is for the players' surface alone: there, non-`player_character` Combatant names read `DM`, so hidden Combatants' identities are not given away. The DM's page always shows the real names.
 
 ## Acting Combatant indicator
 

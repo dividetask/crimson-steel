@@ -37,7 +37,7 @@ RSpec.describe Feats do
 
     it 'offers a Skill list by Skill, and a fixed Choice as the list gives it' do
       expect(described_class.offered('Magical Feats').map { |o| o[:name] }).to include('Familiar', 'Quicken Spell')
-      expect(described_class.offered('Ritual Magic Feats').map { |o| o[:name] }).to eq(['Spend Thrift', 'Memorized Rituals'])
+      expect(described_class.offered('Ritual Magic Feats').map { |o| o[:name] }).to eq(['Spend Thrift', 'Ritual Casting', 'Memorized Rituals'])
       expect(described_class.offered('Martial Feats').map { |o| o[:name] }).to include('Agile', 'Toughness')
       expect(described_class.offered('Martial Feats').map { |o| o[:name] }).not_to include('Dodge', 'Shield Focus')
       expect(described_class.grant_offered(described_class.grant('combat_feat')).map { |o| o[:name] })
@@ -135,7 +135,7 @@ RSpec.describe Feats do
     it 'offers a Healing Slot the Ritual Magic Feats' do
       healer = acc(F.korth.merge(classes: F.normalize_classes(cleric: { level: 6, skills: %w[invocation healing] })))
       slot = described_class.pickable_slots(healer).find { |s| s[:grant] == 'healing_feat' }
-      expect(slot[:feats].map { |f| f[:name] }).to eq(['Spend Thrift', 'Memorized Rituals', 'Skill Specialization', 'Methodical', 'Multidisciplinary'])
+      expect(slot[:feats].map { |f| f[:name] }).to eq(['Spend Thrift', 'Ritual Casting', 'Memorized Rituals', 'Skill Specialization', 'Methodical', 'Multidisciplinary'])
     end
 
     it 'binds a Class Slot to the Skill of the Class that gives it' do

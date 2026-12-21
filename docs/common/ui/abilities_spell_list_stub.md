@@ -18,7 +18,6 @@ A two-region card:
 ## Parameters
 
 Required:
-- Viewer role — `dm` or `player`. Determines whether the Add Spell form is shown.
 
 Optional:
 - Initial filter selection — pre-populated School / Tier / Skill values from the URL or a navigation context. When omitted the dropdowns start empty (no filter active).
@@ -50,7 +49,7 @@ Each row also carries `icon`: the web path of the Spell's icon from [spell_icons
 
 ## DM-only — Add Spell form
 
-Visible only when the viewer role is `dm`. Fields mirror the Catalog Ability schema (see `abilities_design.md`):
+Fields mirror the Catalog Ability schema (see `abilities_design.md`):
 
 - `name`, `school`, `tier` (single value or list), `save` attribute, `range`, `duration`, `activation_time`, `skills`, `items`, `description`.
 

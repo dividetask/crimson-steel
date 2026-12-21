@@ -19,7 +19,6 @@ Tests use the defaults from `encounter_config.yaml` unless noted:
 - Falling Damage Per 10 Feet = 2, Falling Damage Distance Step = 10, Falling Damage Threshold = 5, Falling Damage Bleed Constant = 0.
 - Burst Radius Feet = 5, Sneak Attack Range Feet = 30, Rage Exhaustion Minutes = 10.
 - Cone Angle = 90 (`atlas_config.yaml`).
-- Set Value Spend Ratio = 1. (Set Value is read from Dice Resolution's Die Size at use time; tests assume Die Size = 10 per the dice_resolution test config.)
 
 Every test assumes Chronicle is present and `creature_lookup` resolves each Combatant's underlying Creature. Dice Resolution behavior is exercised through Combat — tests state rolled dice values rather than calling the random source.
 
@@ -40,7 +39,7 @@ Every test assumes Chronicle is present and `creature_lookup` resolves each Comb
 
 ## End Combat
 
-**End Combat notifies the post-combat consumer.** End Combat is called with three Combatants present. The post-combat consumer (Equipment / Loot — target domain pending) receives a list of three entries, each carrying the Combat ID and Creature ID. After the notification: state is cleared (`time_ticks_per_round = null`, `combatants = []`, etc.).
+**End Combat notifies the post-combat consumer.** End Combat is called with three Combatants present. The post-combat consumer (Equipment / Loot — target domain pending) receives a list of three entries, each carrying the Combat ID and Creature ID. After the notification: the Combat-mode fields are cleared (`time_ticks_per_round = null`, etc.), each of the three has an empty `initiative_string` and a full Combat Pool (`combat_pool_spent = 0`), and all three are still Combatants.
 
 **End Combat does not end Concentrations.** A Combatant carrying two Concentration entries calls End Combat. State is cleared; no end-of-spell notification fires for either entry. Combat does not own how Concentrations behave once the fight is over.
 
@@ -48,7 +47,7 @@ Every test assumes Chronicle is present and `creature_lookup` resolves each Comb
 
 **Add Combatant raising Time Ticks Per Round triggers Time Tick Schedule recompute.** Active Combat with Tiers `[0, 0]` (Time Ticks Per Round = 1). Adding a Tier-3 Combatant raises Time Ticks Per Round to 2. After the call: the two Tier-0 Combatants' Time Tick Schedules recompute to `[1]` (T = 1 at R = 2), and the Tier-3 Combatant (T = Turns Per Round\[3\] = 2) gets `[1, 2]` per the floored-midpoint formula.
 
-**Add Combatant rolls Initiative for the new Combatant only.** Existing Combatants' `initiative_string` values are unchanged.
+**A newcomer rolls Initiative when the Round ends.** A Combatant added in an active Combat has an empty `initiative_string` and no turn. When the Round's last turn ends it rolls, and takes its place in the order; existing Combatants' `initiative_string` values are unchanged.
 
 **Remove Combatant lowering Time Ticks Per Round triggers Time Tick Schedule recompute and tick clamp.** Active Combat with Tiers `[0, 4]` and `tick = 3`. Removing the Tier-4 Combatant drops Time Ticks Per Round to 1 and `time_tick` clamps to 1 (the new max). The remaining Combatant's Time Tick Schedule becomes `[1]`.
 
@@ -72,7 +71,7 @@ Every test assumes Chronicle is present and `creature_lookup` resolves each Comb
 
 **Empty list with currently-excluded-and-absent PCs leaves the roster untouched.** Combat State has `excluded_pcs = ["10"]`, no Combatant for Pippin. *Set PC Exclusions* with `[]`: list cleared; Combatant list still has no entry for Pippin. The consuming page's next render adds Pippin via *Add Combatant*.
 
-**`excluded_pcs` persists across End Combat.** Active Combat with `excluded_pcs = ["10"]`. Call *End Combat*: the Combat State is wiped (combatants, time ticks, etc.) but `excluded_pcs` remains `["10"]`. The next *Start Combat* sees the same exclusion set — sitting out persists across fights.
+**`excluded_pcs` persists across End Combat.** Active Combat with `excluded_pcs = ["10"]`. Call *End Combat*: the Combat-mode fields are wiped (time ticks, Initiative, etc.) but `excluded_pcs` remains `["10"]`. The next *Start Combat* sees the same exclusion set — sitting out persists across fights.
 
 **`excluded_pcs` is unaffected by Add Combatant.** Active Combat with `excluded_pcs = ["10"]`. The DM manually calls *Add Combatant* with `creature_id = "10"` (override). The Combatant is added; `excluded_pcs` is unchanged. The next render-time reconciliation will respect `excluded_pcs` only for PCs *missing* from the roster — Pippin is now present, so reconciliation leaves him alone.
 
@@ -220,7 +219,7 @@ With `Tier Minimum Inherent Bonus: [0, 1, 2, 3, 4, 5]`:
 
 **Equal Tiers inject a crossing that cancels.** `attacker_tier_bonuses(attacker_tier: 2, defender_tier: 2, tier_advantage: 0, no_defense: true)` → `[['Inherent', 2], ['Inherent', -2]]` — net zero on the TN and no derived Ascendancy, matching the defended case where the equal Inherents cross and cancel the same way.
 
-**Tier 0 contributes nothing.** Tier-0 attacker vs Tier-0 defender yields `[]` from both `attacker_tier_bonuses` and `defender_tier_bonuses` (the Inherent Bonus at Tier 0 is 0).
+**Tier 0 shows nothing.** Tier-0 attacker vs Tier-0 defender: `attacker_tier_bonuses` and `defender_tier_bonuses` carry only `0` Inherent entries, which cancel, and neither Roll shows an Inherent or an Ascendancy entry.
 
 ## Resolve Cast payload
 
@@ -378,6 +377,10 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Start Combat empties every Combatant's Combat Pool.** After *Start Combat*, each Combatant's `combat_pool_spent` equals its full *Get Combat Pool* size, so derived remaining is 0. The pool refills at the start of the Combatant's turn.
 
+**A turn starts by itself.** *Advance Turn* lands on B, who owes no Affliction Save: B's turn is started, its pool refilled and its Main Actions granted, with nothing asked of the Game Master. Landing on C, who is Bleeding: C's turn waits, C is offered nothing, and no Save is rolled until the Game Master has approved it.
+
+**The Main Action limit holds for everyone.** A Non-Player Character with no Main Actions left is refused a Move (`No Main Actions left`), as a Player Character is. After *Set Main Actions Remaining* gives it 1, the Move is taken.
+
 **Start Turn refills the Combat Pool.** A Combatant whose pool was emptied at *Start Combat* (derived remaining 0): *Start Turn* sets `combat_pool_spent` to 0, so derived remaining returns to the full Combat Pool value.
 
 **Set Main Actions Remaining sets them as written.** The Acting Combatant, its turn started, has 2 Main Actions left and its full round attack. *Set Main Actions Remaining* with 0: `main_actions_remaining` = 0 and `weapon_attacks_only` is unchanged. With 3: 3. With -1: 0.
@@ -435,41 +438,31 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Emotional damage uses critical_value: 3.** *Critical Modifier For* `emotional` returns 3. The attacker's Roll is built with `critical_modifier = 3`; each Ace on the attack Roll contributes 3 to DoIS (versus the default 2). Emotional damage that lands deals minor severity.
 
-**Apply Damage triggers a Concentration Save per active entry.** Defender has two Concentration Entries when 5 damage lands. Combat issues two save Rolls — each keyed by its entry's `cast_skill` and carrying a Circumstance Penalty of `spell_tier + 5`. On failure for an entry, *End Concentration* runs for that entry's spell name (Reservoir included).
+**Apply Damage triggers a Concentration Save per active entry.** Defender has two Concentration Entries when 5 damage lands. Combat issues two save Rolls — each keyed by its entry's `cast_skill` and carrying a Circumstance Penalty of `spell_tier + 5`. On failure for an entry, *End Concentration* runs for that entry's spell name.
 
 **Concentration Save penalty math.** Defender holds a Concentration Entry with `spell_tier = 3`. Apply Damage of 5 produces a save Roll whose `bonus_penalty_list` includes `(Circumstance, -8)`. Apply Damage of 0 (a hit that dealt no damage) still issues the save with the penalty equal to just the tier — `(Circumstance, -3)`.
 
 ## Granted Actions
 
-**Grant Action persists.** Spell domain calls Grant Action with a `reaction` to Combatant 7 (`source = "Shield of Faith"`, `reaction_to = (3, "attack")`). After persistence: List Granted Actions for Combatant 7 returns the entry.
+**Grant Action persists.** Spell domain calls Grant Action with a `reaction` to Combatant 7 (`source = "Lesser Spiritual Shield"`, `reaction_to = (3, "attack")`). After persistence: List Granted Actions for Combatant 7 returns the entry.
 
-**Revoke Action removes by predicate.** Two Granted Actions with `source = "Shield of Faith"` exist on Combatant 7. Revoking by `source = "Shield of Faith"` removes both.
+**Revoke Action removes by predicate.** Two Granted Actions with `source = "Lesser Spiritual Shield"` exist on Combatant 7. Revoking by `source = "Lesser Spiritual Shield"` removes both.
 
 **List Granted Actions filters by combatant.** Combatant 7 has 2 actions; Combatant 8 has 1. List for 7 returns 2; List for 8 returns 1.
 
 ## Concentration
 
-**Begin Concentration appends an entry.** Combatant 4 calls Begin Concentration with `spell_name = "Sacred Flame"`, `source = "spells:sacred_flame"`, `spell_tier = 0`, `cast_skill = "lore_religion"`, `mode = "fire"`, `reservoir_reset = "per_turn"`, `initial_reservoir = 0`. After call: Combatant 4's `concentration` has one entry with an `id`, `channeled_this_turn = true` (the cast counts as that turn's channel) and `reservoir = 0`.
+**Begin Concentration appends an entry.** Combatant 4 calls Begin Concentration with `spell_name = "Sacred Flame"`, `source = "spells:sacred_flame"`, `spell_tier = 0`, `cast_skill = "lore_religion"`, `mode = "fire"`. After call: Combatant 4's `concentration` has one entry with an `id` and `channeled_this_turn = true` (the cast counts as that turn's channel).
 
 **Each cast is an entry of its own.** A caster casts *Lesser Phantasm* (`maintain`) at Combatant 2, then again at Combatant 3. It holds two entries with different `id`s, the first with `targets = [2]`, the second with `targets = [3]`. A Combat State reloaded from its file has the first under the same `id`, and its `next_cast_id` is above it.
 
-**Begin Concentration with a reservoir.** Combatant 5 casts Shield of Faith and channels 5 dice into it on the cast. Begin Concentration is called with `mode = "reservoir"`, `reservoir_reset = "per_turn"`, and `initial_reservoir = 5` (caller pre-applied the Ability's fill ratio of 1). After call: the new entry has `reservoir = 5` and `channeled_this_turn = true`.
+**Begin Concentration for an auto-mode spell.** Combatant 6 casts Spiritual Weapon with 4 dice. Begin Concentration is called with `mode = "auto"`: the weapon keeps no dice of its own and strikes from the caster's Combat Pool.
 
-**Begin Concentration for an auto-mode spell.** Combatant 6 casts Spiritual Weapon with 4 dice. Begin Concentration is called with `mode = "auto"`, `reservoir_reset = "persistent"`, and `initial_reservoir = 0`: the weapon keeps no Reservoir and strikes from the caster's Combat Pool.
-
-**Channel adds reservoir amount.** Combatant holds a Shield of Faith entry (`mode = "reservoir"`, `reservoir = 0` at start of their turn after Per-Turn Setup reset). On their turn the Combatant calls Channel with `dice_spent = 4`, `reservoir_delta = 4`. The entry's `reservoir` becomes 4 and `channeled_this_turn` becomes true.
+**Channel marks the entry.** A Combatant holding a `fire` entry calls Channel with `dice_spent = 4`: `channeled_this_turn` becomes true.
 
 **Channel below Main Action Minimum is rejected.** Combatant calls Channel with `dice_spent = 2`. The call is refused; the entry is unchanged.
 
 **Channel on an auto-mode entry is rejected.** Combatant holds a Spiritual Weapon entry (`mode = "auto"`). A Channel call refuses.
-
-**Discharge Reservoir decrements.** A reservoir-mode entry with `reservoir = 5` after a *Discharge Reservoir* call with `amount = 3` has `reservoir = 2`. A discharge with `amount = 6` against `reservoir = 5` is refused (over-discharge).
-
-**Discharge Reservoir refuses against auto, fire, and maintain modes.** Auto-mode reservoirs are never spent; fire and maintain modes carry no reservoir. All three reject *Discharge Reservoir*.
-
-**Per-Turn Setup resets per-turn reservoirs.** A Combatant with a Shield of Faith entry (`reservoir_reset = per_turn`, `reservoir = 4`) starts their next turn. Per-Turn Setup runs and the entry's `reservoir` becomes 0.
-
-**Per-Turn Setup leaves persistent reservoirs alone.** A Combatant with an auto-mode entry (`reservoir_reset = persistent`, `reservoir = 4`) starts their next turn. Per-Turn Setup runs; the entry's `reservoir` is still 4.
 
 **End-of-turn check ends spells that were not channeled.** During Apply Per-Turn Cleanup for a Combatant with two Concentration Entries — Sacred Flame `channeled_this_turn = true`, Petty Mockery `channeled_this_turn = false` — the Petty Mockery entry is removed and its `source` receives an end-of-spell notification. Sacred Flame persists.
 
@@ -481,9 +474,9 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Per-Turn Cleanup resets channeled_this_turn.** After Per-Turn Cleanup runs, every retained Concentration Entry has `channeled_this_turn = false` ready for the Combatant's next turn.
 
-**Apply Damage triggers one Concentration Save per entry.** Defender with three Concentration Entries takes damage; Combat issues three save Rolls; failures end the matching entries (and lose any Reservoir they held); successes leave them.
+**Apply Damage triggers one Concentration Save per entry.** Defender with three Concentration Entries takes damage; Combat issues three save Rolls; failures end the matching entries; successes leave them.
 
-**End Concentration removes the entry and notifies the source.** Calling *End Concentration* on a Combatant for a specific `spell_name` removes that entry from `concentration` (Reservoir included) and dispatches an end-of-spell notification to the entry's `source`. Other entries are untouched.
+**End Concentration removes the entry and notifies the source.** Calling *End Concentration* on a Combatant for a specific `spell_name` removes that entry from `concentration` and dispatches an end-of-spell notification to the entry's `source`. Other entries are untouched.
 
 **End Concentration ends one cast.** A caster holds two casts of *Lesser Phantasm*: the first on Combatant 2, with one Zone noted for it (*Note Cast Zone*); the second on Combatant 3. Both targets carry `believes_illusion`. *End Concentration* with the first's `id` returns that `id` and `spell_name = "Lesser Phantasm"`: Combatant 2 loses `believes_illusion` and Combatant 3 keeps it; the Zone removed is the first's own; the second entry still holds `targets = [3]` and no Zone.
 
@@ -598,19 +591,6 @@ The caster knows *Faint Hearsay* (`roll_table: [Town Spirits, Spirit Interests]`
 
 **The builder asks for the check and no target.** With the cast ready and a Dice Cap of 6, the Dice step offers 4, 5 and 6 dice and the Target step one automatic option, `none`.
 
-## Set-Value Spend
-
-**Building a Roll with Preroll.** Combatant has Dice Cap 7, decides to preroll 4 dice. Combat:
-1. Spends `4 × 1 = 4` extra dice from `combat_pool_spent` via Spend Combat Pool.
-2. Builds a Roll with `dice_count = 7 - 4 = 3`, `preroll = +4`.
-3. Hands to Dice Resolution.
-
-**Set-Value Spend with all dice prerolled.** Dice Cap = 5, preroll = 5. Combat builds a Roll with `dice_count = 0`, `preroll = +5`. Dice Resolution rolls nothing and scores 5 prerolled Aces.
-
-**Set-Value Spend bounded by Dice Cap.** Attempting to preroll N > Dice Cap fails — Combat rejects the request before any Spend Combat Pool call. *(Combat enforces the cap; Dice Resolution does not need to know about it.)*
-
-**Set-Value Spend bounded by remaining Combat Pool.** Combatant has 3 dice remaining. Attempting to preroll 4 fails — the Spend Combat Pool call would overdraft — and Combat rejects without modifying state.
-
 ## Luck Points
 
 **Per-Combatant Luck clears at start of that Combatant's turn.** Bard Combatant has `luck_points = 5`. After Apply Per-Turn Cleanup at the end of their turn: still `5`. When their next turn begins: `luck_points = 0`.
@@ -643,7 +623,9 @@ The caster knows *Faint Hearsay* (`roll_table: [Town Spirits, Spirit Interests]`
 
 **Regeneration by Tier.** A Tier 0 Creature with `regeneration` and 5 Minor Damage begins its turn: 4 Minor remain (`floor(0.5 + 1) = 1`). A Tier 2 one: 2 remain (`2 + 1 = 3`).
 
-**The turn of a Creature that cannot act still counts.** Order A, B, C; B carries `paralyzed` for 1 turn, laid while A is acting. *Advance Turn* from A lands on B, which cannot act; once B's turn is started and ended, C is acting and B's `paralyzed` is gone. On the next Round, *Advance Turn* from A lands on B.
+**The turn of a Creature that cannot act still counts.** Order A, B, C; B carries `paralyzed` for 1 turn, laid while A is acting. *Advance Turn* from A skips B, which cannot act: B's turn is started and ended in that step, C is acting and B's `paralyzed` is gone. On the next Round, *Advance Turn* from A lands on B.
+
+**A skipped Creature with something to do is not skipped.** B is `paralyzed` and Bleeding: *Advance Turn* from A stops on B, whose turn waits on its Bleeding save and offers no action. B is `stunned` by Hideous Laughter: the turn stops on B and offers its escape save, a Full Turn Action, and nothing else.
 
 **A turn whose upkeep frees the Creature is its own.** B is Dying and has `regeneration`. *Advance Turn* from A lands on B; *Start Turn* runs B's upkeep once, and when the mending leaves B no longer Dying, B has its Main Actions.
 
@@ -672,7 +654,7 @@ The caster knows *Faint Hearsay* (`roll_table: [Town Spirits, Spirit Interests]`
 
 **Add / Remove Condition.** *Add Condition* `burning` with `amount = 3`: the Creature is Burning 3. Again with `amount = 5`: Burning 5, one Effect (same Source ID `dm:burning`). *Add Condition* with a name the catalog does not hold returns false and lays nothing. *Remove Condition* `burning` removes it, and removes a `stunned` laid by a Cast just the same.
 
-**Break Free.** A held Creature whose check has 2 Successes is no longer held; with 1 Success it stays held. Either way one Main Action is spent and the full round attack ends. A check of 5 dice spends 5 Combat Pool dice; of 4 dice, 4; a check of 3 dice would cost 4 (the Main Action Minimum). With 3 dice left in the Combat Pool a check of 4 dice is refused: the Creature stays held, with its 3 dice and both Main Actions. When the Game Master sends a figure of 2 for a check of 6 dice, 2 dice are spent. A pinned Creature that breaks free is held; a frozen one is hampered, and has nothing more to break free of. Pinned for 3 turns and broken free of: held with 3 turns left. A Creature both held and pinned breaks free of pinned first. *Break Free* for a Creature that is only prone is refused and spends nothing.
+**Break Free.** A held Creature whose check has 2 Successes is no longer held; with 1 Success it stays held. Either way one Main Action is spent and the full round attack ends. A check of 5 dice spends 5 Combat Pool dice; of 4 dice, 4; a check of 3 dice would cost 4 (the Main Action Minimum). With 3 dice left in the Combat Pool a check of 4 dice is refused: the Creature stays held, with its 3 dice and both Main Actions. When the Game Master sends a figure of 2 for a check of 6 dice, 2 dice are spent. A pinned Creature that breaks free is held; a frozen one is hampered, and has nothing more to break free of. Pinned for 3 turns and broken free of: held with 3 turns left. A Creature both held and pinned breaks free of pinned first. *Break Free* for a Creature that is only prone is refused and spends nothing. Held's penalty on Strength and Dexterity checks is not on the Break Free's Roll, with Athletics or with Acrobatics; a shaken Creature's penalty is.
 
 **Can Move?** False for a held, a frozen and a pinned Creature, whose *Move* is refused with nothing spent; true for a hampered one, which moves.
 

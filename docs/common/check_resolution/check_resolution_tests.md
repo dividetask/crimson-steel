@@ -57,7 +57,7 @@ All four examples name the participants: Adam is the Primary Roll, Ben a second 
 
 **A wide gap scales.** A Roll holding `('Inherent', +1)` and a crossed `('Inherent', -4)` (Tier 1 fighting Tier 4) derives `('Ascendancy', -6)`; the mirror image derives `+6`.
 
-**A zero or absent side reads as 0.5 (Tier 0).** A Tier-0 creature carries no Inherent entry, so its Roll against a Tier-1 opponent holds only the crossed `('Inherent', -1)`: gap `0.5 − 1 = −0.5`, so it derives `('Ascendancy', -1)`; the Tier-1 side, holding only its own `('Inherent', +1)`, derives `+1`. Against a Tier-2 opponent the pair is `∓3` (`floor(2 × 1.5)`).
+**A zero side reads as 0.5 (Tier 0).** A Tier-0 creature's Inherent is `0`: it crosses so the gate fires and is shown on neither Roll. Its Roll against a Tier-1 opponent shows only the crossed `('Inherent', -1)`: gap `0.5 − 1 = −0.5`, so it derives `('Ascendancy', -1)`; the Tier-1 side, showing only its own `('Inherent', +1)`, derives `+1`. Against a Tier-2 opponent the pair is `∓3` (`floor(2 × 1.5)`).
 
 **An Ascendancy entry never crosses sides.** Given a Supporting Roll already carrying `('Ascendancy', +4)` (e.g. a re-prepared Check) and an Opposing Roll `[('Competency', +1)]`: the Opposing Roll's effective list gains nothing from it — Ascendancy is derived per Roll, never exchanged.
 
@@ -103,11 +103,13 @@ All four examples name the participants: Adam is the Primary Roll, Ben a second 
 
 In each, the caught creatures' saves are the Supporting Rolls and the caster's Roll is the lead Opposing Roll.
 
-**Each caught creature measures its Inherent against the caster.** A caster carrying `['Inherent', 3]` against saves carrying `['Inherent', 1]` and `['Inherent', 3]`: the caster receives both (`-1`, `-3`); the strongest matches its own `+3`, so the caster derives no Ascendancy. The `+1` save ends `[['Inherent', 1], ['Inherent', -3], ['Ascendancy', -4]]`; the `+3` save ends balanced, with no Ascendancy.
+**Each save is prepared against the caster by itself.** A caster carrying `['Inherent', 3]` against saves carrying `['Inherent', 1]` and `['Inherent', 3]`. Against the first the casting Roll receives `['Inherent', -1]` and derives `['Ascendancy', 4]`, and the save ends `[['Inherent', 1], ['Inherent', -3], ['Ascendancy', -4]]`. Against the second both end balanced, with no Ascendancy. Neither save's bonuses reach the other's Check.
 
-**Spread preparation is bidirectional.** A `spread` Check with a save carrying `['Competency', 3], ['Inherent', 1]` and a caster carrying `['Inherent', 2]`: propagation produces save `[['Competency', 3], ['Inherent', 1], ['Inherent', -2]]` and caster `[['Inherent', 2], ['Competency', -3], ['Inherent', -1]]`. TN computation then derives each Roll's Ascendancy from its Inherent imbalance — save `['Ascendancy', -2]`, caster `['Ascendancy', 2]` (the one-point surplus amplified) — which `previewParameters` surfaces on each `bonusPenaltyList`.
+**One set of dice, a Target Number for each save.** The casting Roll's dice show `[7, 9, 12]`. Against a save that leaves it a Target Number of 8 it counts 2 Successes; against one that leaves it 11 it counts 1. The dice are not rolled again.
 
-**Resolution nets each save against the caster independently.** A `spread` Check where the caster's Opposing DoIS totals +2, save 1 rolls +1 and save 2 rolls +4 yields `degree_of_success` of `-1` and `2` respectively (`1 − 2`, `4 − 2`): the first creature failed its save and the second saved — one Outcome per save, and no single Check-level Degree of Success.
+**A save's Competency crosses onto the casting Roll for that save alone.** A `spread` Check with a save carrying `['Competency', 3], ['Inherent', 1]` and a caster carrying `['Inherent', 2]`: for that save, propagation produces save `[['Competency', 3], ['Inherent', 1], ['Inherent', -2]]` and caster `[['Inherent', 2], ['Competency', -3], ['Inherent', -1]]`, with save `['Ascendancy', -2]` and caster `['Ascendancy', 2]`.
+
+**Resolution nets each save against the caster independently.** A `spread` Check where the caster's Opposing DoIS is +2 against each save, save 1 rolls +1 and save 2 rolls +4 yields `degree_of_success` of `-1` and `2` respectively (`1 − 2`, `4 − 2`): the first creature failed its save and the second saved — one Outcome per save, and no single Check-level Degree of Success.
 
 ---
 

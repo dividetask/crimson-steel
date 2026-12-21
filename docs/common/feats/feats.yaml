@@ -33,7 +33,9 @@
 #                  Slot the Feat is taken from, `max_tier: half_competency`
 #                  half that Skill's total Competency bonus, `school: school_specialization`
 #                  Spells of a school held with School Specialization once
-#                  per Tier of the Spell (at least once).
+#                  per Tier of the Spell (at least once). `next_tier: true`
+#                  also offers the version one Tier above the highest this
+#                  Feat already gave of a Spell, with the same Bound Skill.
 #   grants         Abilities the Feat gives while it is active.
 #   grants_choice  true if the Choice itself is given as an Ability (a Spell
 #                  as a spell-like ability, a racial trait).
@@ -74,7 +76,7 @@ Armor Proficiency:
 Dodge:
   skill: combat
   category: General
-  description: "You gain proficiency with dodging attacks, no longer suffering the -2 Circumstance penalty when doing so. This does not change their modifiers like blocking or parrying does."
+  description: "You dodge with your martial ranks when they are higher than your Dexterity save ranks. It is still a Dodge: its bonuses do not cross to the attacker as those of a Block or a Parry do."
 
 Extended Health:
   skill: combat
@@ -159,7 +161,7 @@ Riposte:
 Knock Back:
   skill: athletics
   category: Active Attack
-  description: "You can make a melee attack that attempts to shove your target back 5 feet. This melee attack can be made with a shield or natural attack but the base damage is reduced to quarter Strength minus 4. The target gains a Strength save to resist the movement."
+  description: "You can make a melee attack that attempts to shove your target back 5 feet. This melee attack can be made with a shield or natural attack but the base damage is reduced to quarter Strength minus 4. The target may resist the movement with an Athletics check, as it defends against a Bull Rush."
 
 Mage Slayer:
   skill: combat
@@ -305,7 +307,7 @@ Signature Spell:
   prerequisites: [{feat: School Specialization}]
   choice: spell
   choice_filter: {school: school_specialization}
-  description: "Choose a single spell from a school you have taken School Specialization for at least once per Tier of the spell (minimum 1). Its mana cost is halved."
+  description: "Choose a single spell from a school you have taken School Specialization for at least once per Tier of the spell (minimum 1). Its mana cost is halved, rounded down, so a Tier 0 spell costs no mana. The feat is taken once: one spell only."
 
 Spirit Trapper:
   skill: magical
@@ -331,10 +333,11 @@ Hidden Spell:
 Intuitive Caster:
   skill: magical
   category: Magical
+  repeatable: true
   choice: spell
-  choice_filter: {skill: grant, max_tier: half_competency}
+  choice_filter: {skill: grant, tier: 0, next_tier: true}
   grants_choice: true
-  description: "You gain a single spell-like ability from the skill's spell list. You may only choose spells whose Tier is less than or equal to half your total Competency bonus (Prowess + Training + Focus) in the skill."
+  description: "You gain a single Tier 0 spell from the skill's spell list as a spell-like ability. Each time you take this feat again you gain another Tier 0 spell, or the next Tier's version of a spell this feat has already given you."
 
 Practiced Caster:
   skill: magical
@@ -405,7 +408,7 @@ Still Spell:
 Quicken Spell:
   skill: magical
   category: Metamagic
-  description: "Quickened spells do not require a concentration action, but do cost twice the normal mana cost. Full round actions (two main actions) become main actions, main actions become bonus actions, and bonus actions become free actions. Additional metamagic feats do not require the concentration action and instead increase the mana cost by 1 per additional metamagic feat."
+  description: "Quickened spells do not require a concentration action, but do cost twice the normal mana cost. Full turn actions (two main actions) become main actions, main actions become bonus actions, and bonus actions become free actions. Additional metamagic feats do not require the concentration action and instead increase the mana cost by 1 per additional metamagic feat."
 
 # --- Ritual Magic --------------------------------------------------------
 
@@ -414,6 +417,11 @@ Spend Thrift:
   category: Ritual
   repeatable: true
   description: "You can create Tier 0 rituals using mundane materials and can ignore the gold cost of the ritual. Doing so doubles the casting time. Each time you take this feat you can use it on rituals up to one Tier higher."
+
+Ritual Casting:
+  skill: ritual
+  category: Ritual
+  description: "You can cast as a ritual any spell this skill casts, from a ritual book you carry, so long as the spell's Tier is no higher than your own."
 
 Memorized Rituals:
   skill: ritual

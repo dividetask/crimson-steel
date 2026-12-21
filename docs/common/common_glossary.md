@@ -8,7 +8,7 @@ Cross-domain vocabulary used by more than one domain. Definitions in this file t
 
 **Toxicity Threshold**: The amount of Magic Toxicity that a Creature can have while still being able to benefit from magical healing and magical potions and oils.
 
-**Oversaturated**: A Creature whose Magic Toxicity is past its Toxicity Threshold, so it cannot benefit from magical healing, potions or oils.
+**Oversaturated**: A Creature whose Magic Toxicity is at or above its Toxicity Threshold, so magical healing, potions and oils restore nothing to it. Other magic still works on it.
 
 **Quarter Mod**: An attribute ÷ 4, rounded down.
 

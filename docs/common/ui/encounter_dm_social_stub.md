@@ -19,7 +19,6 @@ Above the matrix: `Lead PC: <name>` and `Opponent: <name>` labels, plus a `Roll 
 Required:
 - Player-character Creature list — Creatures whose `tags` include `player_character`, surfaced via Creatures' *List Creatures*.
 - Game-Master Creature list — every other Creature, grouped by `group`.
-- Viewer role — must be `dm`. The stub renders nothing for player viewers.
 
 Optional:
 - Pre-computed per-Creature dice counts and modifiers for each social Skill — typically built by the parent page by calling Proficiencies' *Compute Roll inputs for a Proficiency* for each (Creature, Skill) pair. When omitted, the stub renders an empty matrix and emits a `compute_request` event so the parent page can fill it.
@@ -57,7 +56,7 @@ Persuasion's **Persuasion Counter** is the higher-DoIS Skill between Persuasion 
 
 ## DM-only
 
-The entire stub is DM-only. The parent page does not invoke this stub for player viewers.
+The entire stub is the DM's, as its page is.
 
 ## Composition
 

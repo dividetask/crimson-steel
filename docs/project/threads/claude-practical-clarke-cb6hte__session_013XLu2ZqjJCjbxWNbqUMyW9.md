@@ -438,3 +438,213 @@ Unaligned for Druid. Asked which other Classes.
   held-back `skills.yaml` and `creatures_advancement.yaml` changes listed.
 
 **Open:** Endurance for Warrior, Feral, Paladin, Serf, Bard, Rogue, Paragon.
+
+## 18. Endurance for the other Classes (2026-12-20)
+
+**Decided:** Wizard and Sorcerer Opposed; Cleric Unaligned; the rest of the
+proposal stands (Warrior, Feral, Paladin, Serf and Paragon Aligned; Bard and
+Rogue Unaligned).
+
+**Done:** `skill_uses.md`: the full list under *Ruled*, and the exact
+`creatures_advancement.yaml` lists to change under *Held-back YAML to change*.
+
+## 19. Rulings on the pending list (2026-12-20)
+
+Asked for everything pending to rule on, with a description of each; given
+as a numbered list of 52, plus nine changes made to follow the code. The
+author answered 1 to 50 and added a rule on Class Feats.
+
+**Decided:**
+
+- (1) Bonus type by scope. A Prerequisite that needs a competency bonus needs
+  Competency (Prowess), unaffected by Feats or Abilities.
+- (2) Held affects every Strength check except Break Free.
+- (3) Profession's shared list stands. (4) The added Uses stand.
+- (5) Leaning to Athletics for tying up. (36) Every Skill gains a Feat at
+  every 5 ranks.
+- (8) Turns start themselves; no action until Saves are handled; the DM
+  sets a Save's modifiers before it is rolled.
+- (9) Healing Word: a Reaction after the damage is announced and before it is
+  recorded; the DM approves the cast's modifiers, then the damage again. Not
+  used: the damage is applied with no further approval.
+- (10) The Main Action limit holds for both; the DM grants more by hand.
+- (11) One Approval Request at a time. (12) Map arrows and Tokens stay
+  planned; the Map goes to pending.
+- (13) End Combat clears the Initiative order and refills the Combat Pool.
+- (14) No Dice Cap on channeling; a Spell not channeled each turn is lost,
+  the turn it is cast aside. (15) After. (16) When the Round ends.
+- (17) An area Spell follows the Saving Throw rules: one Check for the
+  caster, at a Target Number that may differ for each creature saving.
+- (18) None. (20) Hidden is planned, built before the docs go to `main`.
+- (21) Maneuvers belong inside Combat: Main Actions of at least 4 dice,
+  otherwise an attack. (22) Dodge: Martial ranks, as a defense.
+- (23) Oversaturated stops healing and potions only; reaching the Threshold
+  does it. (24) No toxicity on a save. (25) Potions, Oils and healing Spells
+  (healing Scrolls included), not Scrolls as such.
+- (26) Delete Shield of Faith; eliminate Reservoirs if Bardic Performance
+  survives it. (27) Quarter Mod + bonuses + net Successes.
+- (30) A free Tier 0 Spell is intended; the Feat is not repeatable.
+- (31) Wands impose none; their Spells might. (33) Rewrite the guide.
+- (34) No. (35) Keep or replace each Skill the Perform affects.
+- (37) One enchantment, some as a secondary one, never a third.
+- (38) Equipment. (39) Numbered. (40) `creature`. (41) Bloodrager is
+  Spontaneous; Attuned gets every Spell. (42) Delete the term.
+- (44) Players see only the APK download on the website. (45) Mark it.
+  (46) No. (47) Reformat. (48) A Scene is a type of Entry; notes need a
+  significant refactor. (50) Largest bonus less largest penalty.
+- A Class that grants a Feat grants a Skill Feat: its list is added to the
+  Skill's options and a Skill Feat for that Skill is granted.
+
+**Done:** every ruling above is written into the docs it touches, the
+Reservoir removal aside. `docs_review.md` → *Ruled on 2026-12-20* lists
+them; `open_items.md` → *Engine* lists where the code now differs;
+`skill_uses.md` has the Skill rulings. Combat Maneuvers' player text moved
+into the Combat chapter, which leaves the book with no chapter 5.
+
+**Read as, and told to the author:** End Combat keeps the roster; a second
+enchantment is refused; a Tier 0 Inherent is carried as `0` and not shown;
+a Maneuver's defense is a Reaction; Knock Back's defense names no Skill yet.
+
+**Asked back:** (3) Craft against Profession; (6) and (7) explained;
+(19) Set-Value Spend, (28) Fire's Tier 5, (43) Loot Economy and (49)
+`docs/website_design/` explained; (29) Ritual casting not settled; (32)
+prices recommended; 51, 52 and the nine code-following changes unanswered.
+
+**Not done:** removing the Reservoir rules and Shield of Faith from
+`abilities_design.md`, `encounter_design.md`, their tests and three page
+specs.
+
+## 20. The changes made to follow the code (2026-12-20)
+
+**Decided:**
+
+- A Creature that cannot act: it depends. Hideous Laughter allows a full
+  round check to resist, so it keeps its turn with only that action. One
+  with Afflictions must still handle them. Otherwise it skips its turn.
+- An Action is Main, Bonus, Free or Reaction, or a Full Round action (two
+  Main Actions).
+- Yes to: the weapon Training penalty, the Potency Save Penalty as Focus,
+  Dazzled, Nature → Druidic, a thrown item as an Attack.
+- The healing Feat Slot's five Feats and the two Ritual Magic Feats: "Let's
+  examine them".
+
+**Done:** `encounter_design.md`, `_tests.md`, `_glossary.md` and
+`abilities_design.md` → *Target Escape Save* for the first two;
+`docs_review.md` lists the seven as confirmed; `open_items.md` → *Engine*
+notes the code still stops on such a Creature. The five Feats were listed
+for the author in chat.
+
+**Read as:** a skipped turn still runs its upkeep and counts its timed
+Conditions off.
+
+**Open:** the test arithmetic was not answered; the questions of entry 19.
+
+## 21. Seven of the open questions (2026-12-20)
+
+**Decided:**
+
+1. Craft against Profession: yes, a trade that makes goods is a Craft.
+2. Knock Back is defended with Athletics. "Trip Bite is not a thing, it's
+   just trip", a free Trip after a bite; a Trip is defended with Athletics.
+3. Set-Value Spend: delete it.
+4. "Anything tier 5 doesn't need to coded yet."
+5. Ritual casting: a Feat per casting Skill except Invocation. Cleric,
+   Arcane Trickster and Wizard gain it at level 1; Invocation is granted to
+   Clerics by an Ability, not a Feat.
+6. The price table: yes.
+7. Hide the Loot Economy from players until it is built: yes.
+
+**Done:** `skill_uses.yaml`, `proficiencies_design.md`, `skill_uses.md`
+(1, 2); `feats.yaml` Knock Back (2) and the new Feat Ritual Casting,
+`feat_lists.yaml` (`invocation_feat` leaves it out), `feats_design.md`,
+`_glossary.md`, `_tests.md`, `abilities_design.md` → *Rituals*,
+`abilities_tests.md` (5); `encounter_design.md` and `_tests.md` lose
+Set-Value Spend (3); `equipment_design.md` → *Unit Price formula by
+Category* → *Item Forms* and a test with the table (6); the Loot Economy's
+player passages marked `@implementation`, the sentences that leaned on it
+taken out and listed in `loot_economy.md` → *Hidden from players* (7).
+`docs_review.md` and `open_items.md` updated.
+
+**Read as:** healing has the Feat too, since it casts Rituals; the Feat is
+one Ritual Magic Feat bound to the Slot's Skill; the Cleric gains nothing
+new, Sacred Rites being its level 1 Ability; the Wizard and the Arcane
+Trickster hold the Feat without spending a Slot; the Property limit stays
+in the player's book as a live rule.
+
+**Open:** questions 8 to 12 of entry 20's reply; the held-back YAML for 2,
+3, 5 and 6.
+
+## 22. Questions 8 to 12 (2026-12-21)
+
+**Decided:** (8) delete `docs/website_design/`: yes. (9) Hide the nine other
+"For the DM" sections: yes. (10) Renumber the chapters: yes. (11) Remove the
+Reservoir rules and Shield of Faith: yes. (12) "Full turn action is more
+accurate. Use that term".
+
+**Done:**
+
+- 9: the `@player` markers under the nine "For the DM" headings of
+  `creatures_design.md`, `encounter_design.md` and `equipment_design.md` are
+  `@implementation`.
+- 10: `@chapter` 6–14 are 5–13; `rulebook_index.md` follows.
+- 11: `abilities_design.md` (*Reservoirs* is now *Direct Control*; the
+  `reservoir` Channel Mode and the Reservoir Block are gone),
+  `encounter_design.md` (the Concentration Entry's two fields, *Discharge
+  Reservoir*, the Shield of Faith paragraph rewritten for the Spiritual
+  Shield), `encounter_tests.md`, `turn_action_stub.md`,
+  `action_builder_stub.md`, `encounter_roll_table_stub.md`, `app_actions.md`,
+  `action_flow.md`, `scenarios/README.md`.
+- 12: Full Round Action is Full Turn Action. The full round attack keeps its
+  name.
+
+**Not done:** 8. `main`'s `lib/design_docs.rb` reads the folder's four pages
+into the Compendium and `spec/compendium/dm_design_docs_spec.rb` expects
+their text, so the folder is left for the code piece and listed in
+`open_items.md` → *Engine*.
+
+**Open:** the held-back catalogs and the code still have Reservoirs and
+Shield of Faith.
+
+## 23. Questions need their context; skipped turns (2026-12-21)
+
+**Asked:** not to be made to reread the conversation to understand a
+question: "If you have a question provide the context along with the
+question." The author did not know which healing Feat was meant.
+
+**Decided:** a skipped turn still handles its Conditions. "Conditions must be
+handled each turn unless the creature is dead."
+
+**Done:** the rule was already written that way (`encounter_design.md` →
+*Your turn, start to finish*); `docs_review.md` records it as confirmed.
+`CLAUDE.md` → *Ask questions often* gains the rule on context. The open
+questions were asked again, each with its context.
+
+## 24. Five questions answered (2026-12-21)
+
+**Decided:**
+
+1. A healing ritual needs the Ritual Casting Feat for Healing: yes.
+2. The healing Slot's six Feats are good. Add a Feat that makes a Spell
+   castable, like the racial Feats that grant Spells: repeatable, a Tier 0
+   Spell, or the next Tier's version of a Spell this Feat granted; common,
+   offered to each casting Class. "I think we might have already written it."
+3. `docs/website_design/`: wait until it is safe to delete.
+4. Bardic Inspiration grants no Bonus on the Target Number: it grants luck or
+   unluck.
+5. Strip the player viewer from the page specs: yes.
+
+**Done:**
+
+- 2: the Feat already written is Intuitive Caster (`feats.yaml`). It is now
+  repeatable, with `choice_filter: {skill: grant, tier: 0, next_tier: true}`;
+  `feats_design.md`, `feats_tests.md` and `docs/project/feats.md` follow. Its
+  old cap (Tier up to half the Competency bonus) is dropped.
+- 4: the example label in `ui_conventions.md` → *Modifier presentation* is
+  Defensive Stance. The sign question itself was asked with a wrong example
+  and is still open.
+- 5: 25 files of `docs/common/ui/` no longer take a viewer role;
+  `ui_conventions.md` → *Viewer role* says every spec is the DM's page. What
+  the tablets are sent stays. "phone" → "tablet" in `turn_action_stub.md`.
+- 1, 3: already so; recorded in `docs_review.md`.
+
+**Open:** whether Intuitive Caster keeps a Tier cap; the tooltip's signs.

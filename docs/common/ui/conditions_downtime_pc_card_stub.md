@@ -32,7 +32,6 @@ Empty blocks are not rendered — a Creature at full health with no Afflictions,
 
 Required:
 - A Creature ID. The stub reads the Creature record via Creatures' *Look up Creature*, the Conditions State via the Conditions domain (`hp_damage`, `temporary_hit_points`, `mana_spent`, `magic_toxicity`, `effects`, `afflictions`, `ability_damage`), and the Inventory via Equipment's *Get Inventory* against `creature:<id>`.
-- Viewer role — `dm` or `player`.
 
 Optional:
 - `chrome` — boolean, default true. When false, the outer card framing is suppressed so the card can stack inside a parent stub's wrapper.
@@ -41,14 +40,14 @@ Optional:
 
 Clicking a Consumable opens a small inline form:
 
-- Target dropdown — every Creature visible to the viewer.
+- Target dropdown — every Creature.
 - Submit — emits a `consume_item` event carrying the Consumer Owner ID, the Stack reference, and the chosen target Creature ID.
 
 The parent page resolves the event by calling Equipment's *Consume Item* with a caller-computed Toxicity Threshold for the target (read by combining the target's Charisma and Tier through the formula in `conditions_design.md`). Equipment routes Heal, Mana, and Temporary HP effects through Conditions and applies Magic Toxicity per the *Item-Form Toxicity* rules in `equipment_design.md`.
 
 ## DM-only
 
-The DM sees every PC card in a grid. The card itself does not gate on viewer role.
+The DM sees every PC card in a grid.
 
 ## Composition
 

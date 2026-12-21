@@ -1,4 +1,4 @@
-@chapter 12 Time and the Calendar
+@chapter 11 Time and the Calendar
 
 # Timekeeping — Design
 
@@ -57,7 +57,7 @@ Whenever the clock moves, check what was waiting on it:
 - **Afflictions** come due at their own frequency. If time jumps past several of an Affliction's intervals at once, it is owed one resolution for each interval missed — it does not skip to the present.
 - **Natural Recovery** is counted in whole Recovery Ticks — one Day each in the tabletop game (see the **Conditions** chapter).
 
-Shops and the upkeep of Mana-Bound Items are not on this clock. They go by the Game Day, a count of days the **Equipment** chapter keeps for itself.
+Shops are not on this clock. They go by the Game Day, a count of days the **Equipment** chapter keeps for itself.
 
 ## What lives in the next chapter
 

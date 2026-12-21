@@ -28,7 +28,9 @@ Defines the vocabulary used by `feats_design.md`. *(configurable)* values come f
 
 **Metamagic Feat**: A Magical Feat that changes how a Spell is cast, at the price of a concentration check.
 
-**Ritual Magic Feat**: A Feat that changes Spells cast as Rituals. The Magical Skills and healing offer them.
+**Ritual Magic Feat**: A Feat for Spells cast as Rituals. The Magical Skills and healing offer them.
+
+**Ritual Casting**: The Ritual Magic Feat that lets its holder cast its Bound Skill's Spells as Rituals. Invocation does not offer it.
 
 **Magical Skill**: A Skill that casts Spells and earns Magical Feats and Ritual Magic Feats: arcana, restricted magic, evocation, invocation, druidic and each perform skill.
 
@@ -44,7 +46,7 @@ Defines the vocabulary used by `feats_design.md`. *(configurable)* values come f
 
 **Repeatable Feat**: A Feat that may be taken more than once for the same Bound Skill. Some require a different Choice each time.
 
-**Skill Bonus Prerequisite**: A Feat's minimum total Competency bonus (Prowess + Training + Focus) in a Skill, needed to take the Feat and to use it on a Spell.
+**Skill Bonus Prerequisite**: A Feat's minimum Competency (Prowess) bonus in a Skill (Training and Focus never count), needed to take the Feat and to use it on a Spell.
 
 **Inactive Feat**: A held Feat whose Prerequisites are no longer met. It keeps its Slot and gives nothing until they are met again.
 

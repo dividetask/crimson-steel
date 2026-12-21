@@ -158,7 +158,7 @@ It works on the Inherent entries on a Roll, and nothing else. It is **not** a Ch
 2. TN computation compares the Roll's strongest Inherent Bonus `B` with its strongest Inherent Penalty `P` (only the strongest of each counts, exactly like per-Type stacking).
 3. If they differ, the Roll gains one extra entry: an **Ascendancy Bonus of {{Ascendancy Per Point}} × the gap** (rounded down) when its own Inherent is stronger, or an **Ascendancy Penalty of {{Ascendancy Per Point}} × the gap** when the Penalty is stronger. If they balance, nothing is added.
 
-The **gate**: a Roll derives Ascendancy only when it carries an Inherent **Penalty** (an Inherent entry of value ≤ 0). A lone Inherent Bonus has no opponent, so it derives nothing; an opposed skill check, carrying no Inherent entries at all, likewise sees no Ascendancy. Nobody passes a Tier to Check Resolution; the Inherent entries carry all the information. One wrinkle inherited from the Tier table: a Tier-0 creature's Inherent is 0, so a combat builder **injects a +0 Inherent Penalty** against a Tier-0 opponent precisely so the gate fires — and a zero side of the comparison counts as **{{Tier Zero Value}}**, the usual Tier-0 convention. Fighting a Tier-0 creature as a Tier 1 is a ±1 Ascendancy pair (`floor(2 × 0.5)`), not ±{{Ascendancy Per Point}}.
+The **gate**: a Roll derives Ascendancy only when it carries an Inherent **Penalty** (an Inherent entry of value ≤ 0). A lone Inherent Bonus has no opponent, so it derives nothing; an opposed skill check, carrying no Inherent entries at all, likewise sees no Ascendancy. Nobody passes a Tier to Check Resolution; the Inherent entries carry all the information. An Inherent entry of `0` is carried for this derivation only: it is never shown among a Roll's bonuses, so a Tier-0 creature shows none. One wrinkle inherited from the Tier table: a Tier-0 creature's Inherent is 0, so a combat builder **injects a +0 Inherent Penalty** against a Tier-0 opponent precisely so the gate fires — and a zero side of the comparison counts as **{{Tier Zero Value}}**, the usual Tier-0 convention. Fighting a Tier-0 creature as a Tier 1 is a ±1 Ascendancy pair (`floor(2 × 0.5)`), not ±{{Ascendancy Per Point}}.
 
 ### Worked example — Adam, Ben, Carol, and Dawn
 
@@ -327,14 +327,15 @@ Combat is what places Inherent entries on Rolls — a Creature's own Tier Inhere
 @implementation
 A Check flagged `spread: true` models an **area effect**: every creature caught makes its own Saving Throw against one casting Roll. Each save is a Primary Roll, so the Supporting side holds the saves — *N independent* Rolls, peers, none leading the others — and the Opposing side holds the caster's Roll, with any Roll supporting the cast behind it.
 
-A Spread Check **prepares exactly like any other** (the standard bidirectional cross-side propagation; TN computation then derives each Roll's Ascendancy from its propagated Inherent imbalance) — it only **aggregates differently**:
+A Spread Check is **one Saving Throw for each caught creature, all sharing the caster's dice**. Each follows the Saving Throw rules by itself:
 
-- **Preparation is bidirectional**, so the caster and every save exchange bonuses: the caster's casting bonuses (Competency, the caster's own Tier Inherent, the Spell's Tier as a Guidance Bonus, …) invert onto **each** caught creature's save, and every save's bonuses invert back onto the caster. TN computation then derives each Roll's Ascendancy from its Inherent imbalance: every caught creature measures against the caster's Inherent, while the caster — having received every save's Inherent — measures against the strongest creature it caught (per-Type stacking counts only the deepest crossed Penalty).
-- **Resolution is per save.** The Opposing side resolves once into a single Opposing DoIS total; each save then resolves and nets independently: `degree_of_success_i = Save_i DoIS − Σ Opposing DoIS`, classified into its own Outcome. There is **no single Check-level Degree of Success** — the result is one Outcome per caught creature.
+- **Preparation is per save.** For each caught creature the save and the casting Roll are prepared as a Check of their own: the caster's casting bonuses (Competency, the caster's own Tier Inherent, the Spell's Tier as a Guidance Bonus, …) invert onto that save, and that save's bonuses, and no other creature's, invert onto the casting Roll. TN computation derives each Roll's Ascendancy from that pair's Inherent imbalance. So the casting Roll has **one Target Number for each save**, which may differ from creature to creature.
+- **The dice are rolled once.** The caster rolls one set of dice. Against each save the same faces are counted at the Target Number that save gave the casting Roll, into an Opposing DoIS for that save.
+- **Resolution is per save.** `degree_of_success_i = Save_i DoIS − Opposing DoIS_i`, classified into its own Outcome. There is **no single Check-level Degree of Success** — the result is one Outcome per caught creature.
 
 A burst (`../encounter/encounter_design.md` → *A burst*) shares one casting Roll between two Checks: an Attack Roll at the creature it is aimed at, the casting Roll first and that creature's Defensive Action opposing it, and a Spread Check of the Saves of the creatures around it.
 
-A non-spread Check uses the same preparation but the pooled aggregation `Σ Supporting − Σ Opposing`.
+A non-spread Check pools its Rolls: `Σ Supporting − Σ Opposing`.
 
 ### Check Outcome classification
 

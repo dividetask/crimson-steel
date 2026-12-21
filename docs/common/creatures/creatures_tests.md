@@ -228,7 +228,7 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 **A deity lifts an Opposed Skill to Unaligned.** A Cleric 4 trains `druidic`. With `choices.deity: Drennar` (or Nyrene), whose `unaligned_proficiencies` lists `druidic`, ranks = `4`. With Karthak, or no deity, ranks = `floor(4 × 2 / 3) = 2`.
 
-**A Merged Skill reads as the Skill it was merged into, once.** A Record whose Rogue Class Entry lists `skills: [larceny, sleight_of_hand, survival, history]` loads as `[larceny, survival, lore_history]`. A `skill_table` of `[religion, escape_artist, acrobatics]` loads as `[lore_religion, acrobatics]`.
+**A Skill that no longer exists is ignored.** A Record whose Rogue Class Entry lists `skills: [larceny, sleight_of_hand, survival]` loads as `[larceny, survival]`: `sleight_of_hand` is read as no other Skill. A `skill_table` of `[escape_artist, acrobatics]` loads as `[acrobatics]`.
 
 **Set Instances inherit categorization from their Set Skill prefix.** Birch's `perform_sing` resolves through the `perform_` prefix when checking the Bard's `unaligned_proficiencies` list — neither `perform_sing` nor `perform_` appears there, so the default-aligned rate of the inverse form applies. A hypothetical Cleric who trains `craft_blacksmith` resolves through `craft_` (in cleric's `aligned_proficiencies`) → `aligned` rate.
 
@@ -508,7 +508,7 @@ The Bard in these cases is a `player_character` Bard 3 (Tier 1) holding `[Biting
 
 **Spawn Refs with `loot_table` override stamp every spawn.** Random Encounter Row payload `[{template_id: 100, count: 2, loot_table: "captain_loot"}]`. *Roll Random Encounter* produces two new records, both with `loot_table = "captain_loot"` regardless of the template's own `loot_table`.
 
-**`name_override` stamps every spawn.** Payload `[{template_id: 100, count: 3, name_override: "Skullsplitter"}]`. All three resulting records carry `name = "Skullsplitter"`.
+**`name_override` names every spawn, numbered.** Payload `[{template_id: 100, count: 3, name_override: "Skullsplitter"}]`. The three resulting records are named `Skullsplitter 1`, `Skullsplitter 2` and `Skullsplitter 3`: no two Creatures share a name ([encounter_naming.md](../../project/encounter_naming.md)).
 
 **Roll Random Encounter does NOT touch Combat.** Combat State is unchanged after *Roll Random Encounter*. The caller adds each returned Creature ID via Combat's *Add Combatant*.
 

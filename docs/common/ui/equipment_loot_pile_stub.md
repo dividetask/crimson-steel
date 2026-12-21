@@ -39,4 +39,4 @@ Required:
 
 Optional:
 - `give_options` — list of `{id, name}` (the combat participants) for the Give dropdown. Defaults to the current Combatant roster.
-- `claim_creature_id` — the viewing player's Creature id; `nil` (the DM) hides the Claim button.
+- `claim_creature_id` — the Creature a Claim goes to; `nil` hides the Claim button.

@@ -125,3 +125,29 @@ Contents updated ("The outcome", Criticals removed from Chapter 3).
 that, not circumstance (training): the author decides. The worked examples
 still need literal numbers ("six dice", "TN 6"). Whether "attention your
 character can spare" points to a chapter (combat pool).
+
+## 8. Chapter 2 parts, net successes; merge practical-clarke (2026-12-21)
+
+**Asked:** drop the "A roll, start to finish" heading; the parts list gains
+starting successes and starting failures (dice not thrown, set to a success
+or a failure), rerolls (once per die, the second roll stands; can let you
+reroll a failure or force an ace or success to be rerolled) and nudges (move
+a single die by a set amount). Remove where competency (training) and
+(focus) come from: training covers every check of a type, focus part of one
+(e.g. sight-based perception). The total is the roll's net successes; the
+author thinks the DoIS term may go. Answers: it is competency (training);
+the example's literal numbers are fine; "attention to spare" is the combat
+pool (throwing fewer dice); not "botch"; pull the other branch's changes;
+Scrolls add no toxicity; finish the Player's Manual before the DM's Guide.
+
+**Done:** Chapter 2 edited and recoloured in *Compendium Rewrite* (starting
+successes/failures replace the starting value; net successes replace DoIS in
+the chapter; Contents updated). Merged `claude/practical-clarke-cb6hte`:
+Steal keeps this branch's rule (falls to the ground, caught on a Critical),
+its player text now in the Combat chapter; `conditions_explainer.md` stays
+deleted; open items and skill uses keep both sides. Compendium and feat specs
+updated for the renumbered chapters and the Ritual Casting Feat. Scrolls
+already add no toxicity in the docs.
+
+**Open:** a major nudge shifts every die, but the parts list says a single
+die. The die result "failure" still shares its name with a failed roll.

@@ -29,7 +29,7 @@ level-up title name the kind of Feat being taken: `Arcana Feat`, `Perform
 Slot by its list (`Human Bonus Feat`), with `· N Feats left` while more are
 open. A Slot whose list has no Feat to take (Gnome, Halfling) is not shown.
 The Cleric's level 2 Feat is an Invocation Feat: Magical and Ritual Magic
-Feats, bound to Invocation.
+Feats but Ritual Casting, bound to Invocation.
 
 ## On the sheet
 
@@ -68,13 +68,13 @@ Feat is its text: the DM and the player apply it.
 | Fleet of Foot | Speed 35. |
 | Dodge | The Dodge row of the sheet and the Dodge a target is offered roll with martial ranks when those are the higher. |
 | Improved Initiative | Applied when Initiative is rolled. A typed-in Initiative is left as typed. |
-| Saturation Resistance | The toxicity of a potion or oil, where it is shown and when it is drunk. Spells impose no toxicity yet. |
+| Saturation Resistance | The toxicity of a potion or oil, where it is shown and when it is drunk. |
 | Extended Health | Temporary hit points from a Spell last twice as long on the holder. |
 | Rapid Shot | Drawing ammunition costs no Combat Pool dice. |
 | School Specialization | +1 Competency (Focus) on the casting roll and the Spell's damage, for the school or subschool chosen; +1 more for each copy of the same school, up to the Tier (at least 1). |
 | Shield Focus | +1 Competency on a Block; +1 Damage Resilience against a hit the Block did not stop. |
-| Intuitive Caster | Offers the Spells of the Skill it is taken with, up to half its Competency bonus; the Spell is cast as a spell-like ability. |
-| Signature Spell | Offers only Spells of a school held with School Specialization once per Tier of the Spell (at least once), for one Bound Skill. The halved mana cost is its text: the cost shown is not halved yet. |
+| Intuitive Caster | Offers the Tier 0 Spells of the Skill it is taken with; the Spell is cast as a spell-like ability. Ruled 2026-12-21 and not built: repeatable, each further take offering the next Tier's version of a Spell it already gave. The code still offers Spells up to half the Competency bonus, once. |
+| Signature Spell | Offers only Spells of a school held with School Specialization once per Tier of the Spell (at least once), for one Bound Skill. The halved mana cost (rounded down: a Tier 0 Spell is free) is its text: the cost shown is not halved yet. |
 | Blind Fight | A blind attacker rerolls each Ace of its attack roll instead of each Success. |
 | Armor Proficiency | One more Armor category worn without its penalty (below). |
 | Power Attack | A **Power Attack** step in the DM's Attack builder, after the weapon and dice: hold back 1 or more of the dice paid for, +2 damage each. The attack costs the same. Melee only. |
@@ -140,7 +140,8 @@ Groups`.
 - **Temporary Feats**, and the Skill-bonus check when a Feat is used on a
   Spell.
 - **Ritual Magic Feats.** The list, the healing Slot and `skill: ritual`
-  are there; no such Feat is written.
+  are there; no such Feat is applied. Ritual Casting is ruled and not built:
+  nothing asks for it before a Ritual, and no Class gives a Feat outright.
 - **Power Attack in the app.** A player says how many dice to hold back; the
   DM picks it in the Attack builder.
 - **Weapon Proficiency's other choices.** Its text also offers the weapons of a

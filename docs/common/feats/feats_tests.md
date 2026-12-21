@@ -15,9 +15,9 @@ Tests use the values in `feats_config.yaml`:
 
 **Any Generic Feat.** `Human Bonus Feats` offers every Feat without a `skill`, the Racial Feats of every Race included, and Armor Proficiency, which it names. It does not offer Weapon Specialization, School Specialization or Saturation Resistance (`skill: unassigned`).
 
-**A Skill list.** `Magical Feats` offers every Feat whose `skill` is `magical`, `Martial Feats` every Feat whose `skill` is `martial`. `Ritual Magic Feats` offers Spend Thrift and Memorized Rituals.
+**A Skill list.** `Magical Feats` offers every Feat whose `skill` is `magical`, `Martial Feats` every Feat whose `skill` is `martial`. `Ritual Magic Feats` offers Spend Thrift, Ritual Casting and Memorized Rituals.
 
-**Several lists.** Each Magical Skill Grant (`arcana_feat`, `restricted_magic_feat`, `evocation_feat`, `invocation_feat`, `druidic_feat`, `perform_feat`) names `Magical Feats`, `Ritual Magic Feats` and `Skill Feats`; `healing_feat` names `Ritual Magic Feats` and `Skill Feats`.
+**Several lists.** Each Magical Skill Grant (`arcana_feat`, `restricted_magic_feat`, `evocation_feat`, `invocation_feat`, `druidic_feat`, `perform_feat`) names `Magical Feats`, `Ritual Magic Feats` and `Skill Feats`; `healing_feat` names `Ritual Magic Feats` and `Skill Feats`. `invocation_feat` leaves out Ritual Casting: a Cleric's open Invocation Slot offers Spend Thrift and Memorized Rituals, not Ritual Casting.
 
 **A fixed Choice.** `Bard Performance Feats` offers School Specialization twice, for enchantment and for illusion, and for no other school.
 
@@ -33,11 +33,17 @@ Tests use the values in `feats_config.yaml`:
 
 **A Bard's Class Feat.** Birch's `performance_feat` Feat is bound to `perform_`: it applies with `perform_sing` and `perform_dance`, not with `arcana`.
 
+**A Class Feat is a Skill Feat.** Brenna (Barbarian 2, 6 ranks in `martial`) has two Slots of `martial`, one from her ranks and one from `combat_feat`. Each offers the martial skill's Feats and the `combat_feat` list. A Fighter 1 with 6 ranks in `martial` and no `combat_feat` Grant is not offered that list.
+
+**Skill-bonus Prerequisite.** A Feat with `minimum_skill_bonus: 2`: a Creature whose Prowess bonus with the Skill is +1 and who holds a +1 Focus bonus with it is refused; with a Prowess bonus of +2 it takes the Feat.
+
 **Pending.** With Weapon Specialization marked `pending`, `Martial Feats` does not offer it and a held Weapon Specialization is inactive.
 
 **Except.** `martial_feat` offers the Skill Feats but Skill Specialization.
 
-**Healing.** A Cleric 6 trained in `healing` has an open Slot from `healing_feat` offering Spend Thrift, Memorized Rituals, Skill Specialization, Methodical and Multidisciplinary.
+**Healing.** A Cleric 6 trained in `healing` has an open Slot from `healing_feat` offering Spend Thrift, Ritual Casting, Memorized Rituals, Skill Specialization, Methodical and Multidisciplinary.
+
+**A Feat given outright.** A Wizard 1 holds Ritual Casting bound to `arcana` and has spent no Slot on it.
 
 **A Class Slot's Skill.** Brenna's `combat_feat` Slot is bound to `martial`, Korth's `casting_feat` Slot to `invocation`, Birch's `performance_feat` Slot to `perform_`. Brenna's `bonus_feat` Slot is bound to none.
 
@@ -107,7 +113,7 @@ Brenna is a human Barbarian 4 with 6 ranks in `martial` and 2 in `dex_save`.
 
 **Failed Block.** Holding Shield Focus: +1 Damage Resilience against a hit a Block did not stop; +0 while a Condition already gives a Circumstance +1 or more to Damage Resilience.
 
-**Spell choices.** Intuitive Caster taken from `invocation_feat` offers only Spells `invocation` casts, of a Tier up to half its Competency bonus. Signature Spell with School Specialization (illusion) once offers Faint Illusion (Tier 0) and Tier 1 illusions, not Tier 2 ones and not Fire Dart; held twice, it offers Tier 2 illusions too. School Specialization and Skill Specialization are held up to the Tier (at least once) for one Choice.
+**Spell choices.** Intuitive Caster taken from `invocation_feat` offers only the Tier 0 Spells `invocation` casts. Held once for Trivial Ward, a second take offers the other Tier 0 Spells and Lesser Ward (Tier 1), not Standard Ward; held for Lesser Ward too, a third offers Standard Ward. The ladder is counted for one Bound Skill: with Trivial Resistance held from `druidic_feat`, a take from `arcana_feat` offers Trivial Resistance and not Lesser Resistance. Signature Spell with School Specialization (illusion) once offers Faint Illusion (Tier 0) and Tier 1 illusions, not Tier 2 ones and not Fire Dart; held twice, it offers Tier 2 illusions too. School Specialization and Skill Specialization are held up to the Tier (at least once) for one Choice.
 
 ## The record
 

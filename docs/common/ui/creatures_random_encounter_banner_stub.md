@@ -23,7 +23,6 @@ Required:
 - Outcome Description — string. May be empty.
 - Spawn list — a list of `{creature_id, count}` entries. Each `creature_id` is resolved through Creatures' *Look up Creature* for the display name.
 - Loot list — the Item Stacks produced by Equipment's *Roll Loot Table* call that accompanied the Random Encounter (may be empty).
-- Viewer role — `dm` or `player`. Determines whether the Dismiss button renders.
 
 ## When it renders
 
@@ -31,7 +30,7 @@ The parent page renders the banner only when a Random Encounter has been rolled 
 
 ## Dismiss
 
-The Dismiss button is DM-only. Players see the banner but cannot dismiss it; it remains visible until the DM clears it.
+The banner remains until the DM dismisses it.
 
 ## Composition
 

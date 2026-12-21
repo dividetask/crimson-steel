@@ -81,3 +81,69 @@ code. In order:
 - `shops.yaml` — stock Charge Tattoos and Mana-Bound gear where it fits.
 - `data/` campaign files — migrate any existing Stacks that break the new
   Property limit.
+
+## Hidden from players
+
+Ruled on 2026-12-20: players do not read the Loot Economy until it is built. In
+[equipment_design.md](../common/equipment/equipment_design.md) → *Loot Economy*
+the player passages are marked `@implementation`. These were taken out of the
+rest of the player's text, and go back when it is built:
+
+- **Wearing and wielding, after the stacking rule:**
+
+  > The exception is a magical Item that has gone **dormant** — sworn to another bearer, or Mana-Bound and not fed that day. Equipped or not, it works only as the mundane Item it would be without its magic (see *Loot Economy*, later in this chapter).
+
+- **Wearing and wielding, the Tattoo paragraph:**
+
+  > Only a **Charge Tattoo** ever goes: it fades when its last charge is spent (see *Tattoos and unique items*).
+
+- **Weapon Properties, the Tier 0 enchanted weapon:**
+
+  > a natural weapon that carries one, or a mundane weapon a Charge Tattoo has set alight —
+
+- **Reading an item's name:**
+
+  > A Mana-Bound Item's name starts with *{{Mana Upkeep Display Word}}*, ahead of the Tier prefix.
+
+- **What things cost, the Unit Price table:**
+
+  > | Essence Shard | The entry for its Tier in `Essence Shard Value` |
+  > | Charge Tattoo | Its Base Price |
+
+- **What things cost, the bullets:**
+
+  > - A **Mana-Bound** weapon or piece of armor is cheap: its Tier Surcharge and the cost of its Property, added together, are multiplied by {{Mana Upkeep Price Fraction}} and rounded down. Its Base Price and the cost of a Secondary Property are never reduced.
+
+- **What things cost, what a shop pays:**
+
+  > (see *Loot Economy* for why it is usually little)
+
+- **What things cost, after the Tier Surcharge table:**
+
+  > {{table: Essence Shard Value | label: Tier | value: Value in Gold}}
+
+- **For the DM — shops, the Game Day:**
+
+  > Generic Shops and the upkeep of Mana-Bound Items go by it.
+
+- **For the DM — shops, what a shop buys:**
+
+  > , and no shop buys an Item that carries a Provenance Mark (see *Loot Economy*)
+
+- **For the DM — random magical items, step 6:**
+
+  > 6. **Mana-Bound.** If the recipe gives a chance of it, roll against that chance as for an Independent Chance row; on a success the Item is Mana-Bound.
+
+- **Tattoos and unique items, after the Tattoos table (and the table's `charges=Charges` column):**
+
+  > A **Charge Tattoo** — one with a figure under Charges — holds a few charges of
+  > magic instead of a permanent power. Activating one is a **Free Action**, so it costs you nothing in the action
+  > economy. Its effect — setting your weapon alight, hardening your skin, casting a
+  > spell — lasts {{Charge Tattoo Duration}} turns. When the last charge is spent the
+  > ink fades and the skin is bare again, ready for a new tattoo. Like every tattoo,
+  > it can't be stolen off your body.
+
+- **timekeeping_design.md, the Game Day:**
+
+  > Shops and the upkeep of Mana-Bound Items are not on this clock.
+
