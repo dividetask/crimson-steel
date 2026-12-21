@@ -1,4 +1,4 @@
-@chapter 8 Skills
+@chapter 7 Skills
 
 # Proficiencies — Design
 

@@ -573,3 +573,34 @@ in the player's book as a live rule.
 
 **Open:** questions 8 to 12 of entry 20's reply; the held-back YAML for 2,
 3, 5 and 6.
+
+## 22. Questions 8 to 12 (2026-12-21)
+
+**Decided:** (8) delete `docs/website_design/`: yes. (9) Hide the nine other
+"For the DM" sections: yes. (10) Renumber the chapters: yes. (11) Remove the
+Reservoir rules and Shield of Faith: yes. (12) "Full turn action is more
+accurate. Use that term".
+
+**Done:**
+
+- 9: the `@player` markers under the nine "For the DM" headings of
+  `creatures_design.md`, `encounter_design.md` and `equipment_design.md` are
+  `@implementation`.
+- 10: `@chapter` 6–14 are 5–13; `rulebook_index.md` follows.
+- 11: `abilities_design.md` (*Reservoirs* is now *Direct Control*; the
+  `reservoir` Channel Mode and the Reservoir Block are gone),
+  `encounter_design.md` (the Concentration Entry's two fields, *Discharge
+  Reservoir*, the Shield of Faith paragraph rewritten for the Spiritual
+  Shield), `encounter_tests.md`, `turn_action_stub.md`,
+  `action_builder_stub.md`, `encounter_roll_table_stub.md`, `app_actions.md`,
+  `action_flow.md`, `scenarios/README.md`.
+- 12: Full Round Action is Full Turn Action. The full round attack keeps its
+  name.
+
+**Not done:** 8. `main`'s `lib/design_docs.rb` reads the folder's four pages
+into the Compendium and `spec/compendium/dm_design_docs_spec.rb` expects
+their text, so the folder is left for the code piece and listed in
+`open_items.md` → *Engine*.
+
+**Open:** the held-back catalogs and the code still have Reservoirs and
+Shield of Faith.

@@ -1,4 +1,4 @@
-@chapter 7 Characters
+@chapter 6 Characters
 
 # Creatures — Design
 
@@ -250,7 +250,7 @@ The domains. One with no Channel Divinity beside it has none yet; the Spell list
 
 ## For the DM — NPCs and monsters
 
-@player
+@implementation
 Everything above applies unchanged to the Creatures you run. What differs is the setting up.
 
 - **Tags set the pace.** Tag a Creature for what it is — hero, boss, noble, commoner, animal — and its levels become Tier on that list, so the same levels can mean a different Tier for a commoner than for a hero.
@@ -262,7 +262,7 @@ Everything above applies unchanged to the Creatures you run. What differs is the
 
 ## For the DM — Templates and spawning
 
-@player
+@implementation
 Keep a Creature you expect to reuse as a **template**: a complete Creature that never enters play itself. When you need one, **spawn** a copy. Each copy is its own Creature with its own wounds and gear; copies are numbered so no two share a name, and are discarded once the fight and its looting are over.
 
 A template may leave some facts open, to be rolled once for each copy:
@@ -278,7 +278,7 @@ To roll on a list of chances, roll a percentage with two d{{Die Size}}s — tens
 
 ## For the DM — Random encounter tables
 
-@player
+@implementation
 A **Random Encounter Table** builds a group of Creatures for you. Read its rows from top to bottom. Each row names templates and how many copies of each to spawn, and is one of these kinds:
 
 - **Guaranteed** — it always happens.

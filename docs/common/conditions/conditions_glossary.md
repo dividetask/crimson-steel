@@ -10,7 +10,7 @@ Defines the Conditions-specific vocabulary used by `conditions_design.md` and `c
 
 **Major Damage**: Internal injuries and broken bones. The highest level of damage and the slowest to heal.
 
-**Temporary Hit Points**: Magical reservoir of hit points that disappear when the effect ends. These hit points absorb damage preventing real damage from occurring.
+**Temporary Hit Points**: Magical store of hit points that disappear when the effect ends. These hit points absorb damage preventing real damage from occurring.
 
 **Heal Cascade**: A worst-first heal. A heal supplies one pool per Severity; each pool tries to heal its Severity, with any leftover draining into the next-worse pool. Excess past Minor is wasted.
 

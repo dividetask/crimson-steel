@@ -16,7 +16,7 @@ Either way, everything below happens in the builder — the one on the DM's Enco
 - **The builder is in charge.** The steps run in the builder's order.
 - **A player's choice goes to their tablet.** When the builder reaches a step that is another player's choice, that player is asked on their tablet:
   - the target's **Defense** (No defense, Dodge, Block, Parry, Ring of Parry, Better Lucky Than Good — each with its dice);
-  - an ally's **Shield** (Shield of Faith or similar): whether to interpose it, and with how many dice;
+  - an ally's **Shield** (a Spiritual Shield): whether to interpose it, and with how many dice;
   - each **Luck** source's **Bardic Inspiration** (and Unsettling Words).
 
   The builder shows *Waiting on \<player\>'s tablet, or choose for them here.* The player's answer is picked in the builder by itself. If the DM picks first, the builder moves on and the prompt leaves the tablet. The DM can still **Change** any step.

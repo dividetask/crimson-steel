@@ -405,7 +405,7 @@ Still Spell:
 Quicken Spell:
   skill: magical
   category: Metamagic
-  description: "Quickened spells do not require a concentration action, but do cost twice the normal mana cost. Full round actions (two main actions) become main actions, main actions become bonus actions, and bonus actions become free actions. Additional metamagic feats do not require the concentration action and instead increase the mana cost by 1 per additional metamagic feat."
+  description: "Quickened spells do not require a concentration action, but do cost twice the normal mana cost. Full turn actions (two main actions) become main actions, main actions become bonus actions, and bonus actions become free actions. Additional metamagic feats do not require the concentration action and instead increase the mana cost by 1 per additional metamagic feat."
 
 # --- Ritual Magic --------------------------------------------------------
 

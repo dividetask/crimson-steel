@@ -53,7 +53,6 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 - **Terms to translate** — the draft says "magical saturation", "spell level", spell colours and "competency/competence"; the docs use magic toxicity, Tier, and the Competency Bonus Type.
 - **Concentration Check wording** — Abilities now defines the Concentration Check ([abilities_design.md](../common/abilities/abilities_design.md)); Encounter still calls the damage one a Concentration Save and could cross-refer.
 - **Practiced Caster** — the draft says "a skill check"; assumed to mean the checks made with the Magical Skill that offers it, as other Magical Feats do.
-- **Full Round Action** is defined (two Main Actions) and is a kind of Action. The catalog and Magic and Abilities write it as a *full turn*; one name is to be chosen.
 - **Suggested Feats once the first ones are tested** — a Feat that adds a Skill's next rank-threshold ability early.
 - **Dwarven Magic's earth descriptor**: the Feat takes a Tier 1 spell with the earth descriptor, but Spells carry no descriptors, so the pick offers every Tier 1 spell and the DM holds it to earth ones.
 
@@ -90,6 +89,7 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
   - Ritual Casting: nothing checks the Feat before a Ritual, no Class gives a Feat outright, and `creatures_advancement.yaml` (held back) does not give it to the Wizard and the Arcane Trickster.
   - Item Form prices: the code prices a generated Scroll and Wand by the standard formula; ruled, the Item Forms table of equipment_design.md.
   - Knock Back and a Trip are defended with Athletics; no Maneuver from a Feat is run by the engine yet.
+  - **`docs/website_design/` is ruled deleted and still there.** `lib/design_docs.rb` reads its four pages into the Compendium and `spec/compendium/dm_design_docs_spec.rb` expects their text, so the folder goes with that code, its route, its nav group and its spec. [menu_layout.md](menu_layout.md), [compendium.md](compendium.md) and file_conventions.md describe it until then.
 - **Saves at the start of a turn — not built** ([encounter_design.md](../common/encounter/encounter_design.md) → *Saves at the start of a turn*):
   - The damage a save deals at Start Turn makes no damage card on the phones and no *Just happened* line.
   - A player's save takes no Luck: nobody is offered a reroll on it.
@@ -238,7 +238,7 @@ Found while the rulebook chapters were brought up to date (2026-12-15). Each cha
 
 **Magic**
 
-- **Reservoirs — ruled: remove them, and Shield of Faith.** Not done yet. abilities_design.md → *Channel Block* and *Reservoir Block*, and encounter_design.md, still describe Spells that keep a Reservoir, with Shield of Faith as the model; no Spell in the catalog has one. The same text gives `check_successes` to Bardic Inspiration; `talents.yaml` puts the Luck grant on Magical Performance.
+- **Reservoirs and Shield of Faith are removed from the docs** (2026-12-21). Still to go: the `reservoir` Channel Mode, *Discharge Reservoir*, Refill and the Bardic Inspiration discharge panel in the code (`lib/encounter/state.rb`, `cast.rb`, `special.rb`, the routes and pages), and the held-back data: `spells.yaml` (Shield of Faith, the `reservoir` blocks), `talents.yaml` (Bardic Inspiration's), `conditions_effect_names.yaml` ("Reservoir dice" in `shielded` and the spiritual weapon), `deities.yaml` (Shield of Faith in a domain) and `encounter_data.example.json`.
 - **The Elemental Ladder** makes Tier 5 "every enemy in range" and says no elemental Spell needs concentration; Fire's Tier 5 is a placed circle and Elemental Dart is channeled (`spells.yaml`).
 - **Rituals.** abilities_design.md says nothing tracks a Ritual being drawn; the engine runs one as a Long Cast.
 
@@ -255,5 +255,5 @@ Found while the rulebook chapters were brought up to date (2026-12-15). Each cha
 - Skills: Competency Penalty.
 - Equipment: Tattoo, Orb, Potion Minimum Rank, natural weapon, extra dice, flavored dice.
 - Combat: Helpless, Break Free, full and partial concealment, Blind, Prone, Stunned, Distracted, Frozen, Pinned, Hampered, Burning, Full Round Attack.
-- Magic: Channeled, Reservoir, Discharge, Concentration Check, series, tier word, Elemental Ladder, Luck pool, verbal and somatic components.
+- Magic: Channeled, Concentration Check, series, tier word, Elemental Ladder, Luck pool, verbal and somatic components.
 - The Map: aimed cone.

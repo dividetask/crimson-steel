@@ -61,8 +61,8 @@ The first and the last are done. Each of the others needs a change in the code t
 
 Confirmed by the author on 2026-12-20, two with changes:
 
-- **A Creature that cannot act** is skipped, unless it owes an Affliction Save or its Condition allows it an action (Hideous Laughter's Full Round check). It was written as keeping its turn, which is what the code does.
-- **An Action is Main, Bonus, Free, Reaction or Full Round** (two Main Actions).
+- **A Creature that cannot act** is skipped, unless it owes an Affliction Save or its Condition allows it an action (Hideous Laughter's Full Turn check). It was written as keeping its turn, which is what the code does.
+- **An Action is Main, Bonus, Free, Reaction or Full Turn** (two Main Actions). The name is Full Turn Action, as the catalog's `full turn`.
 - A weapon without proficiency costs a Competency (Training) penalty.
 - The Potency Save Penalty is a Focus entry.
 - Dazzled applies to attack checks and Wisdom Skill Checks.
@@ -79,12 +79,18 @@ Not answered:
 Still open. The rest were ruled on 2026-12-20 (below).
 
 - **Chronicle:** a *Scene* is a type of Entry (ruled); the glossary and *The Scene* still use the word for the Active Entries, and whether an Entry's chapter is fixed or refiled is open. Left for the notes rework.
-- **`docs/website_design/`** is `main`'s older copy of the Encounter page specs: its turn start, Main Action cap and Luck disagree with `docs/common/ui/` and with the rulings below. Keep it or delete it?
 - **The Target Number tooltip's signs:** ui_conventions.md:32 against dice_resolution_roll_tooltip.md:27 and the view.
 - **The website's stubs still describe a `player` viewer** in 17 files; players see only the APK download on the website.
-- **Nine other "For the DM" sections** are marked `@player` (Characters, Equipment, Combat); *Adjudicating Magic* is now the DM's alone.
 
 ### Ruled on 2026-12-20
+
+On 2026-12-21:
+
+- **`docs/website_design/` is to be deleted, with the code that reads it.** `main`'s Compendium loads its four pages (`lib/design_docs.rb`) and a spec expects their text, so deleting the folder alone breaks `main`. It stays until the code piece ([open_items.md](open_items.md) → *Engine*).
+- **The nine "For the DM" sections are the DM's alone** (Characters, Equipment, Combat), marked `@implementation` like *Adjudicating Magic*.
+- **Chapters are renumbered 1–13**: Feats is 5, The Chronicle 13.
+- **Reservoirs and Shield of Faith are removed** from the rules, their tests and the page specs. A Spiritual Shield's block is its caster's Direct Control.
+- **Full Turn Action** is the name of the two-Main-Action kind, as the catalog's `full turn`.
 
 Later the same day:
 
@@ -118,7 +124,7 @@ Magic:
 - Oversaturated, at the Threshold or over it, stops magical healing, Potions and Oils; other magic lands.
 - A save against harmful magic takes none of its toxicity.
 - Potions, Oils and healing Spells add toxicity; a Scroll or a Wand adds none of its own.
-- Reservoirs are to go, and Shield of Faith with them. Nothing in the newer catalog uses one (Magical Performance fills the Luck pool). The rules are still in the docs ([open_items.md](open_items.md)).
+- Reservoirs and Shield of Faith are removed from the docs (2026-12-21). Magical Performance fills the performer's Luck Points. The code and the held-back data still have them ([open_items.md](open_items.md)).
 - An attack Spell with no damage formula deals Quarter Mod + Tier + Competency + net Successes.
 - Signature Spell: a Tier 0 Spell is free; the Feat is taken once.
 - A Wand imposes no toxicity; its Spell may.
@@ -156,7 +162,7 @@ The website and the Compendium:
 - **Website stubs with no page:** creatures_enemy_sidebar, creatures_random_encounter_banner, encounter_active_effects, encounter_dm_social (and its tooltip), equipment_add_item. **Exact copies under an old name:** creatures_encounter_roll_result_stub.md, creatures_encounter_template_stub.md. **Describe a panel that was replaced:** conditions_bulk_affliction_stub.md, equipment_store_stub.md, chronicle_scene_staging_stub.md; encounter_initiative_stub.md:70–76, 119–126.
 - **[domain_index.md](../domain_index.md)** lists Abilities, Equipment, Encounter and Atlas as planned, lacks Combat Maneuvers and Magical Tier, and describes an `orphan_data/` folder that does not exist.
 - **[rulebook_index.md](../rulebook_index.md)** → *Review notes on chapters 1–4* is dated 2026-11-26 and partly resolved; *Rules to settle* items 9 and 41 are done.
-- **Glossary gaps:** Prowess, Dice Cap, Ranks, Dying, Helpless, Break Free, Reservoir, Discharge, Channeling, Concentration Check; and the list in [open_items.md](open_items.md) → *Glossary terms*.
+- **Glossary gaps:** Prowess, Dice Cap, Ranks, Dying, Helpless, Break Free, Channeling, Concentration Check; and the list in [open_items.md](open_items.md) → *Glossary terms*.
 - **Names for one thing:** Roll Resolution / Dice Resolution; Combat / Encounter; DM / GM / Game Master (334 / 44 / 75 in `docs/common`); Concentration Save / Check.
 - **The portability rule** ("no routes, pages or UI" in a design document) is broken throughout the implementer half of encounter_design.md and by most stubs. Either the rule or the text should give.
 - **Cross-references** in `docs/common` are backticked file names, not the relative links `CLAUDE.md` asks for: about 215 against 22. The Compendium does not rewrite `.md` links, so this may be deliberate.

@@ -1,4 +1,4 @@
-@chapter 9 Equipment
+@chapter 8 Equipment
 
 # Equipment — Design
 
@@ -264,7 +264,7 @@ A Tier 2 Potion of Heal has no Base Price and no Properties. Take the Tier 2 ent
 
 ## For the DM — shops
 
-@player
+@implementation
 A **Specific Shop** is a named place whose stock and gold persist; trade changes them until you **refresh** the shop:
 
 1. For every line of stock, coins included, roll a d{{Die Size}}. On the lower half of its faces the line is gone. On the upper half it stays, but only part of it: roll percentile dice and keep that percentage of its Quantity, rounded up.
@@ -278,7 +278,7 @@ Either kind of shop buys only what its gold can cover.
 
 ## For the DM — loot tables
 
-@player
+@implementation
 A **Loot Table** is a list of rows, read top to bottom, saying what a creature carries, a chest holds or a shop stocks. A row is one of four kinds:
 
 | Row | What you do |
@@ -294,7 +294,7 @@ A row can remember its result under a name, and a later row can demand a particu
 
 ## For the DM — random magical items
 
-@player
+@implementation
 A row calling for a magical Item gives a recipe: the kind of gear (melee weapon, ranged weapon, ammunition, any armor, or body armor only), the Tiers allowed, and a weighted list of Properties. In order:
 
 1. **Tier.** Choose among the allowed Tiers, by weight if the recipe gives weights, evenly if not.
@@ -307,7 +307,7 @@ The Item never has more than one Property, and one Secondary Property beside it 
 
 ## For the DM — loot after a fight
 
-@player
+@implementation
 When a fight ends, everything carried by the creatures that were not on the party's side — coins included — goes into one **Ground Pile** where the fight took place, along with whatever each creature's Loot Table adds. Allies keep what is theirs. Then divide the pile: each line goes to a character, to the Party's stash, or stays put. An emptied pile is gone; one left behind lies there until you clear it.
 
 For a record of the haul, open a **Loot Archive** entry for the pile: a list of everything found, with room beside each Item for who claimed it. A claim moves the Item from the pile to the claimant, and each Item can be claimed once. Closing the entry clears whatever is left on the pile; the record stays.

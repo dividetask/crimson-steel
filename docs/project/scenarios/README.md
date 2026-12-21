@@ -19,7 +19,7 @@ lives in this folder; its test lives in `test/scenarios/<name>.rb`.
 | Random Encounter Preview | — | To define: roll Ogre Gang (1 Ogre Brute, 2–4 Ogres) as a preview with nothing added to combat; re-roll; Add to combat. Today each roll spawns and adds |
 | Roll Init Starts the Turn | — | To define: Roll Init begins the first Combatant's turn. Today only Start Combat does |
 | Standard Shield Blocks for an Ally | — | To define: an orc attacks Garroth, who picks No defense on his tablet; Thora interposes from hers. Paired with the same attack unshielded |
-| Spells of Interest | — | To define: Shield of Faith, Standard Shield, Spiritual Weapon / Hammer, Grease, Create Pit, every healing spell, every ward spell (e.g. Ward's temp HP by tier) |
+| Spells of Interest | — | To define: Standard Shield, Spiritual Weapon / Hammer, Grease, Create Pit, every healing spell, every ward spell (e.g. Ward's temp HP by tier) |
 | Long-Term Afflictions | — | To define: hour- and day-long time jumps owe one save per missed interval and apply natural recovery. Today nothing calls the due-save code |
 | Multi-Day Travel | — | To define: pace and distance, rations eaten, a random encounter on the road, the clock advancing. Not tracked today |
 | City and Shops | — | To define: shop stock restocks over days; selling pays. Today restock is never called and the Sell Pile deletes |

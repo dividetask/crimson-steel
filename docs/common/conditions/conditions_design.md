@@ -51,7 +51,7 @@ The Combat domain decides which Severity each incoming hit lands at — the rule
 
 @player
 
-A Creature can have **at most one Temporary HP grant** active at a time — a single magical reservoir from a spell, a potion, a Bardic Inspiration, whatever. When damage comes in, Temporary HP is consumed *before* any real damage lands.
+A Creature can have **at most one Temporary HP grant** active at a time — a single magical store from a spell, a potion, a Bardic Inspiration, whatever. When damage comes in, Temporary HP is consumed *before* any real damage lands.
 
 The grant drains worst-first: Major damage tries to be absorbed before Moderate, Moderate before Minor. The Temporary HP pool is a single running counter — once it's spent, it's gone, and any remaining incoming damage goes to the actual HP counters.
 

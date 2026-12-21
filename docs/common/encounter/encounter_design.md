@@ -1,4 +1,4 @@
-@chapter 10 Combat
+@chapter 9 Combat
 
 # Encounter — Design
 
@@ -97,7 +97,7 @@ Everything you do in a fight is an **action** of one of these kinds:
 | **Free Action** | Any time | Any number | {{Free Action Minimum}} |
 | **Reaction** | During another Creature's Main Action | One per such action | {{Reaction Action Minimum}} |
 
-A **Full Round Action** takes both of your turn's Main Actions, neither spent before: a Spell whose casting time is a full turn, or the check some Conditions allow you to throw them off.
+A **Full Turn Action** takes both of your turn's Main Actions, neither spent before: a Spell whose casting time is a full turn, or the check some Conditions allow you to throw them off.
 
 Attacking, moving, breaking free and using an item are Main Actions. Casting a Spell takes the action its casting time names — Main, Bonus, Free or Reaction — though from a Potion or a Scroll it is never less than a Main Action. An ability's description says which kind it takes.
 
@@ -155,7 +155,7 @@ The limit of {{Main Actions Per Turn}} Main Actions has one exception. As long a
 @player
 1. **Suffer.** Roll the save for each Affliction that has come due — Bleeding, a poison — and take what it leaves you.
 2. **Refill.** Your Combat Pool refills.
-3. **Let go.** Luck Points you still hold from before are lost, and any Reservoir that lasts only a turn empties.
+3. **Let go.** Luck Points you still hold from before are lost.
 4. **Upkeep**, in this order. Effects on you that run out this Round end. Your Acid Counter, if you have one, bites (see **Conditions**). If you are Burning, you take its fire damage — several fires do not add up, only the fiercest burns. An area that lingers deals its damage if you stand in it (see *Zones on the battlefield*). If you regenerate, you mend. A Zone of yours whose time is up then vanishes. Last, any Shock you carry comes out of the pool you just refilled.
 5. **Act.** Only now are your {{Main Actions Per Turn}} Main Actions counted, so an effect that has just ended limits nothing. A **Stunned** Creature has none, and an empty Combat Pool; a **Distracted** one has a single Main Action, and so no full round attack. Take your actions in any order.
 6. **End.** A Spell you are sustaining ends unless you gave it a Main Action this turn — casting it counts, and a few Spells sustain themselves. A Long Cast ends unless you began it this turn, or maintained it (see *Saves and concentration*). If you stand in a Zone, the DM may call for its end-of-turn save. Last, each Condition that is timed in your own turns counts this turn off; a turn you were already in the middle of when the Condition landed does not count.
@@ -163,7 +163,7 @@ The limit of {{Main Actions Per Turn}} Main Actions has one exception. As long a
 The Dead are passed over. A Creature that cannot act — Dying, Paralyzed, Unconscious — keeps its turn only for what is left to it:
 
 - **Its Afflictions.** A save it owes is still rolled (step 1).
-- **An action its Condition allows.** Some Conditions let you spend a Full Round Action on a check to throw them off, as Hideous Laughter does. Your turn then offers that action and no other.
+- **An action its Condition allows.** Some Conditions let you spend a Full Turn Action on a check to throw them off, as Hideous Laughter does. Your turn then offers that action and no other.
 
 With neither, the turn is skipped: steps 2 to 4 happen to it, its timed Conditions count the turn off, and play moves on with nothing asked of anyone. If the upkeep leaves it able to act again, the turn is its own to take.
 
@@ -349,7 +349,7 @@ A **Saving Throw** resists an effect aimed at one of your Attributes — a Spell
 
 Against a Spell, you are the primary roller: the caster's casting Roll opposes your save; when a Spell catches several Creatures, each saves separately against the same casting Roll (see **Magic and Abilities**).
 
-The **Concentration save** is something else, despite its name. If you take damage while sustaining a Spell, or in the middle of a Long Cast, make a Check with that Spell's casting Skill — one for each such Spell — at a Circumstance Penalty equal to the Spell's Tier plus the damage just taken. Fail, and a sustained Spell ends with whatever is left in its Reservoir, or the unfinished casting is wasted.
+The **Concentration save** is something else, despite its name. If you take damage while sustaining a Spell, or in the middle of a Long Cast, make a Check with that Spell's casting Skill — one for each such Spell — at a Circumstance Penalty equal to the Spell's Tier plus the damage just taken. Fail, and a sustained Spell ends, or the unfinished casting is wasted.
 
 Pointing a sustained Spell at a new target is a Main Action costing {{Retarget Cost}} Combat Pool dice (see **Magic and Abilities**).
 
@@ -401,7 +401,7 @@ Some Spells leave a **Zone** on the Map — fog, a web, a pit (see **The Map**).
 
 ## For the DM — running a fight
 
-@player
+@implementation
 - **Starting.** List everyone in the fight. Player Characters are always in unless their player is sitting out, and a Character who sits out stays out of later fights until you bring them back. Count the Time Ticks from the fastest Creature present, start every Combat Pool empty, and have everyone roll Initiative.
 - **Arriving and leaving.** A newcomer has no turn in the Round it arrives in. When that Round's last turn ends it rolls Initiative alone — nobody else rerolls — and takes its place in the order. When a Creature leaves, any Spell it was sustaining or casting ends. If the fastest Creature in the fight changes either way, count the Time Ticks again and work out everyone's ticks afresh.
 - **Ending.** Initiative and DM Luck Points are discarded. Sustained Spells are *not* ended just because the fight is over, and the fallen stay where they lie until looted (see **Equipment**).
@@ -409,13 +409,13 @@ Some Spells leave a **Zone** on the Map — fog, a web, a pit (see **The Map**).
 
 ## For the DM — the phases of play
 
-@player
+@implementation
 Play is always in one of five **Phases**: Combat, Looting, Traveling, Social, or Downtime. The Phase only names what the table is doing — changing it does not start or end a fight, and a fight starting or ending does not change it. This chapter is the rules of Combat; looting is covered in **Equipment**, and time passing between fights in **Time and the Calendar** and **Conditions**.
 
 ## What lives in the next chapter
 
 @player
-**Magic and Abilities** takes up what this chapter only touched: how a Spell is cast and what it costs, channeling a sustained Spell from turn to turn, Reservoirs and areas, casting times, and the Talents that bend the rules above.
+**Magic and Abilities** takes up what this chapter only touched: how a Spell is cast and what it costs, channeling a sustained Spell from turn to turn, areas, casting times, and the Talents that bend the rules above.
 
 ## Common types
 
@@ -457,9 +457,7 @@ One entry per cast of a Channeled spell a Combatant currently holds. A Spell cha
 | `zones` | list of strings | The Source IDs of the Zones this cast placed (*Area Spells place a Zone*), kept as they are placed (*Note Cast Zone*): the ones *End Concentration* removes. Absent on an entry that keeps none (a Special), which takes every Zone of its Spell by its caster. |
 | `spell_tier` | integer | The cast spell's tier. Used in the Concentration Save penalty formula. |
 | `cast_skill` | string | The skill the spell was cast with. The Concentration Saving Throw uses this skill. |
-| `mode` | enum | Channel Mode mirrored from the Ability — `fire`, `reservoir`, `maintain`, or `auto`. |
-| `reservoir` | integer | Current Reservoir amount. Always 0 for `fire` and `maintain` modes. For `reservoir` mode, reset to 0 at the start of the holder's turn (Reservoir Reset = per_turn). For `auto` mode, never reset (Reservoir Reset = persistent); a Spell cast in `auto` mode (Spiritual Weapon) keeps none and strikes from the caster's Combat Pool. |
-| `reservoir_reset` | enum | `per_turn` or `persistent`. Mirrors the Reservoir Block's `reset` field. |
+| `mode` | enum | Channel Mode mirrored from the Ability — `fire`, `maintain`, or `auto`. |
 | `channeled_this_turn` | boolean | True once the Combatant has spent a Main Action channeling this entry on their current turn. Reset to false at the start of each of the Combatant's turns. End-of-turn check ends any entry where this is still false (auto-mode is exempt). |
 | `saves` | list of `{ id, outcome, margin, fumbled, critical }` | An aimed cone only (*An aimed cone*): the Save each creature has rolled against this cast — its Combat ID, the Save's outcome, the margin, the Save's Successes less the casting check's (saved when it reaches the Default Success Threshold), `fumbled`, true on a failed Save whose own Roll fumbled and absent otherwise, and `critical`, true on a Save that was a Critical (*A Critical*) and absent otherwise. Absent on any other Spell. |
 
@@ -647,7 +645,7 @@ A turn starts by itself as it passes to a Combatant — at the top of the order 
 Behavior, for the Acting Combatant whose turn has not been started (anyone else: nothing happens):
 1. Land each Affliction Save the Combatant owes this Round (*Saves at the start of a turn*): the ones rolled beforehand as the Game Master left them, the rest rolled now. Empty `turn_saves`. Set `turn_started = true` and `started_tick`.
 2. Refill the Combat Pool (`combat_pool_spent = 0`).
-3. *Apply Per-Turn Setup*: the Luck Points and the per-turn Reservoirs end here.
+3. *Apply Per-Turn Setup*: the Luck Points end here.
 4. Reset `committed_this_turn` on its Casting Entries.
 5. Run the turn upkeep (*Conditions on a turn*), unless it has run already for this turn (`upkeep_done`).
 6. **Shock.** Call Conditions' *Consume Shock* with the size of the pool (*Get Combat Pool*) and add what it returns to `combat_pool_spent`: the turn starts that many dice short, and Shock the pool could not cover stays for the next turn. It comes after the upkeep, so an Effect that has just run out no longer shrinks the pool it is measured against.
@@ -785,7 +783,7 @@ A Creature that is held, frozen or pinned may spend a Main Action on an Athletic
 
 Inputs: Combat ID, the dice the check was rolled with, its Successes; optionally the Combat Pool figure to spend instead of the dice's cost (the Game Master's own), and the Luck spent on the check.
 
-Behavior: refuses a Combatant that carries nothing to break free of, and one whose Combat Pool cannot pay the cost; neither spends anything. Otherwise spends the cost (*Spend Combat Pool*), the Luck spent on the check (from its giver's Reservoir, or the DM Luck Points) and the Main Action; when the Successes reach `Break Free Successes`, removes the Condition (Conditions' *Remove Effects Named*) and lays what it leaves (*Apply Named Effect*, Source ID `break_free:<name>`).
+Behavior: refuses a Combatant that carries nothing to break free of, and one whose Combat Pool cannot pay the cost; neither spends anything. Otherwise spends the cost (*Spend Combat Pool*), the Luck spent on the check (from its giver's Luck Points, or the DM Luck Points) and the Main Action; when the Successes reach `Break Free Successes`, removes the Condition (Conditions' *Remove Effects Named*) and lays what it leaves (*Apply Named Effect*, Source ID `break_free:<name>`).
 
 Returns: whether it was freed, the Condition, what was left in its place, the dice spent and the Combat Pool remaining; or an error.
 
@@ -841,29 +839,21 @@ Returns: the Granted Actions targeting that Combatant as actor. The caller filte
 
 ### Begin Concentration
 
-Inputs: Combat ID, spell name, source, spell tier (integer), cast skill (string), Channel Mode (`fire` / `reservoir` / `maintain` / `auto`), Reservoir Reset (`per_turn` / `persistent`), initial reservoir amount (integer, may be 0); optionally the entry's `id` (when the cast took one beforehand, to name it in its `source`), its `targets` and its `zones`.
+Inputs: Combat ID, spell name, source, spell tier (integer), cast skill (string), Channel Mode (`fire` / `maintain` / `auto`); optionally the entry's `id` (when the cast took one beforehand, to name it in its `source`), its `targets` and its `zones`.
 
-Behavior: Append a Concentration Entry to the Combatant — never in place of another, whatever the Combatant already holds — with an `id` of its own, `channeled_this_turn` set to true (the cast itself counts as that turn's channel), `reservoir_reset` set to the supplied value, and `reservoir` set to the initial reservoir amount. Persist. Returns the entry. The caller — typically a Spell domain casting routine — is responsible for ensuring the casting itself paid the appropriate dice through *Spend Combat Pool*, that the on-target effect was added to Conditions, and that the initial reservoir amount already accounts for the Ability's Reservoir fill ratio. Combat only owns the channel and breakage flags from this point on.
-
-For `fire` and `maintain` modes the initial reservoir is always 0 and `reservoir_reset` is irrelevant (no Reservoir is held). For `reservoir` mode the caller passes `per_turn`. For `auto` mode the caller passes `persistent`.
+Behavior: Append a Concentration Entry to the Combatant — never in place of another, whatever the Combatant already holds — with an `id` of its own, `channeled_this_turn` set to true (the cast itself counts as that turn's channel). Persist. Returns the entry. The caller — typically a Spell domain casting routine — is responsible for ensuring the casting itself paid the appropriate dice through *Spend Combat Pool*, and that the on-target effect was added to Conditions. Combat only owns the channel and breakage flags from this point on.
 
 ### Channel
 
-Inputs: Combat ID, the entry's `id` or its spell name, dice spent (integer), reservoir delta (integer).
+Inputs: Combat ID, the entry's `id` or its spell name, dice spent (integer).
 
-Behavior: Validate that the Combatant holds that Concentration Entry: the one with that `id`, or the first it holds by that name (a Reservoir, a strike and a Special are held one at a time). *Discharge Reservoir*, *End Concentration* and the other operations that name an entry find it the same way. Refuse if the dice spent is below Main Action Minimum, or — for `maintain` mode — anything other than Main Action Minimum. For `fire` mode the caller is responsible for using the dice spent as the Roll's dice count (Dice Cap does not apply to channeling). For `reservoir` mode, add `reservoir_delta` to the entry's `reservoir` (the caller pre-applies the Ability's fill ratio). For `auto` mode and `maintain` mode, `reservoir_delta` must be 0. Set `channeled_this_turn` to true. Combat does not itself debit `combat_pool_spent` — the caller is expected to call *Spend Combat Pool* for the dice cost in coordination.
-
-### Discharge Reservoir
-
-Inputs: Combat ID, spell name, amount (integer).
-
-Behavior: For a Concentration Entry with `reservoir_reset = per_turn` and `mode = reservoir`, decrement `reservoir` by the supplied `amount`. Refuse when `amount` exceeds the current `reservoir` or is below the Ability's declared minimum. Refuse for `auto`, `fire`, and `maintain` modes (auto-mode Reservoirs are never spent; the other two carry no Reservoir). Persist. The caller is responsible for invoking the Discharge effect through the source domain using `amount` as the discharged size.
+Behavior: Validate that the Combatant holds that Concentration Entry: the one with that `id`, or the first it holds by that name (a strike and a Special are held one at a time). *End Concentration* and the other operations that name an entry find it the same way. Refuse if the dice spent is below Main Action Minimum, or — for `maintain` mode — anything other than Main Action Minimum. For `fire` mode the caller is responsible for using the dice spent as the Roll's dice count (Dice Cap does not apply to channeling). Set `channeled_this_turn` to true. Combat does not itself debit `combat_pool_spent` — the caller is expected to call *Spend Combat Pool* for the dice cost in coordination.
 
 ### End Concentration
 
 Inputs: Combat ID, the entry's `id` or its spell name.
 
-Behavior: Remove the matching Concentration Entry from the Combatant (including any held Reservoir), remove every Active Effect the cast laid on any Combatant (those whose `source_id` starts with the entry's `source`), and remove the Zones the entry kept (`zones`) — for an entry that keeps none, every Zone the caster's Spell placed. Another cast of the same Spell, by the same caster or anyone else, keeps what it laid. Persist. Returns the entry's `id`, `spell_name` and `source`. The same clearing happens when the End-of-turn channel check ends an entry, and when the clock passes a timed channel outside a fight (*End Expired Channels*).
+Behavior: Remove the matching Concentration Entry from the Combatant, remove every Active Effect the cast laid on any Combatant (those whose `source_id` starts with the entry's `source`), and remove the Zones the entry kept (`zones`) — for an entry that keeps none, every Zone the caster's Spell placed. Another cast of the same Spell, by the same caster or anyone else, keeps what it laid. Persist. Returns the entry's `id`, `spell_name` and `source`. The same clearing happens when the End-of-turn channel check ends an entry, and when the clock passes a timed channel outside a fight (*End Expired Channels*).
 
 ### Note Cast Zone
 
@@ -1064,7 +1054,7 @@ In `resolve_cast_payload` the Spell carries `burst: true`; a target sent with a 
 - **Its Skill** is the one its cast was made with (`cast_skill`).
 - **Not channeled.** A turn that ends without an entry's channel ends that cast (*End-of-turn channel check*), and with it everything it laid (*End Concentration*) — and nothing of another cast of the same Spell.
 
-A channel is asked for by its entry's `id`, as the Spell key `channel:<id>`, and never by casting the Spell again. *Cast* takes the entry as `channel_id`; the server sets it from that key alone, with the entry's Spell, Tier and Skill, and whatever the page sent in its place is dropped. A key whose entry is gone is refused: `that Spell is no longer held`. `auto` and `reservoir` Spells (Spiritual Weapon, Shield of Faith) have no channel of this kind: their entry is found by its Spell's name.
+A channel is asked for by its entry's `id`, as the Spell key `channel:<id>`, and never by casting the Spell again. *Cast* takes the entry as `channel_id`; the server sets it from that key alone, with the entry's Spell, Tier and Skill, and whatever the page sent in its place is dropped. A key whose entry is gone is refused: `that Spell is no longer held`. An `auto` Spell (Spiritual Weapon) has no channel of this kind: its entry is found by its Spell's name.
 
 **An aimed cone.** A Variant with a Save and a cone anchored on its caster (Surface Thoughts) is aimed by its caster: at the cast, and again on each of its turns after.
 
@@ -1100,9 +1090,9 @@ What a Critical adds is the Spell's to say and the Game Master's to apply: who f
 
 **Light and Heavy.** The two ends of a dice choice carry their glossary names (`encounter_glossary.md` → *Light Attack*, *Heavy Attack*, *Light Block* / *Heavy Block*). The builders label the count that makes a Light Attack or a Light Block `Light N` and the Dice Cap `Heavy N` on a weapon's dice, an attack-roll Spell's dice, a Block's dice and the dice of an ally's shield Spell. A Light Attack is the fewest dice the attack allows and never fewer than the Main Action Minimum; a Light Block is the Main Action Minimum, though a Block may still be rolled with fewer dice, down to the Reaction Action Minimum. When the fewest dice are also the most, neither name is shown. A Dodge, a Parry and a Spell that makes no attack roll carry no names.
 
-**No-roll casts skip the roll and Luck.** The cast builder only asks the caster to roll a casting check when its Successes matter — a Save, attack-roll, or damage Spell, or one whose caster rolls its Roll Tables once per Success (*Roll Tables of a Spell*). The Dice step adapts to the Spell: a Spell with a **variable** dice count — a rolled cast, or a reservoir-channel pour (Shield of Faith), whose dice are **poured into the Reservoir** at cast (`register_cast_sustain`'s `channel_dice`) rather than rolled — asks for a count from the Spell's **Action Minimum** (*A Spell's action*) up to the casting-skill Dice Cap. A Spell with a **known** dice count — a no-roll, no-Reservoir buff (Ward, Bless, Cure Wounds) costs exactly its Action Minimum — **skips the Dice step entirely**: its option is auto-applied with no button, so the DM never picks a count it can't change. For any no-roll Spell the builder also skips the Luck steps and hides *Roll All*, so the DM just confirms. The builder **hides Spells that take a minute or longer to cast** — they aren't cast in the heat of combat.
+**No-roll casts skip the roll and Luck.** The cast builder only asks the caster to roll a casting check when its Successes matter — a Save, attack-roll, or damage Spell, or one whose caster rolls its Roll Tables once per Success (*Roll Tables of a Spell*). The Dice step adapts to the Spell: a Spell with a **variable** dice count — a rolled cast — asks for a count from the Spell's **Action Minimum** (*A Spell's action*) up to the casting-skill Dice Cap. A Spell with a **known** dice count — a no-roll buff (Ward, Bless, Cure Wounds) costs exactly its Action Minimum — **skips the Dice step entirely**: its option is auto-applied with no button, so the DM never picks a count it can't change. For any no-roll Spell the builder also skips the Luck steps and hides *Roll All*, so the DM just confirms. The builder **hides Spells that take a minute or longer to cast** — they aren't cast in the heat of combat.
 
-**Shield of Faith hangs a defended ally.** A Spell whose Reservoir discharge is `defends: target` (Shield of Faith) grants the caster, on cast, a reaction tied to the chosen ally (`grant_action` with `defends: <ally combatant id>`); the Reservoir itself rides the cast's sustain (a `reservoir`-mode Concentration the caster channels into). When that ally is attacked, the attack builder offers the **caster's block as a second Opposing Roll** (the alternative is simply not defending), which leaves the target's own Defense Roll out. The block rolls up to the **caster's Dice Cap in the casting skill** (stored on the grant), bounded by the Reservoir, **spending one Reservoir die per die rolled**. `resolve_attack_payload` adds the shield's Successes to the attack's Opposing total (`p.shield = { id: caster, successes, dice }`) and, on commit, discharges that many Reservoir dice (no Combat Pool spent).
+**A Spiritual Shield guards an ally.** A Spell with `defends` (Spiritual Shield) grants the caster, on cast, a reaction tied to the chosen ally (`grant_action` with `defends: <ally combatant id>`). Nothing is charged at cast. When that ally is attacked, the attack builder offers the **caster's block as a second Opposing Roll** (the alternative is simply not defending), which leaves the target's own Defense Roll out. The block rolls up to the **caster's Dice Cap in the casting skill** (stored on the grant), paid from the caster's Combat Pool apart from its free blocks (*Free attacks and blocks are used first*) — **Direct Control**. `resolve_attack_payload` adds the shield's Successes to the attack's Opposing total (`p.shield = { id: caster, successes, dice }`) and, on commit, spends the dice from the caster's Combat Pool.
 
 **A Roll Table Reaction answers an attack from the table.** A Reaction Ability that fires on a provided table (talents.yaml `roll_table:`, e.g. Kesser's Gambit → the Kesser Reversal Table) is offered, during an attack, to a Combatant **other than the attacker** — in the same place as the Spiritual Shield's ally block. The channeler spends Combat Pool dice (rolled for **Channel Successes** in its Evocation or Invocation skill — Kesser's Ring channels with Evocation, a Cleric's Channel Divinity with Invocation) plus the Ability's Mana; a die is rolled on the table (`Encounter::State#use_roll_table_payload`) and the matched entry reported for the DM. Combat does **not** apply the entry — the DM adjudicates it. See `../ui/encounter_roll_table_stub.md`.
 
@@ -1163,7 +1153,7 @@ Only an attack roll is an attack. A Spell that rolls to hit and is answered by a
 | paralyzed, frozen, pinned, unconscious (Helpless, no Bonus of their own) | +{{Helpless Bonus > amount}} | +{{Helpless Bonus > amount}} |
 | prone and Helpless (a physical attribute at zero) | +{{Helpless Bonus > amount}} | +{{Helpless Bonus > amount}} − 2 = +{{Helpless Bonus > amount - 2}} |
 
-**No reactions:** A target for whom *Creature Can React?* is false is offered **no Defensive Action** — only *No defense* — against weapon attacks and attack-roll Spells alike. Unlike a Helpless target it can still act on its own turn, and the attacker gains no Helpless advantage from this alone. The same Combatant is offered no other Reaction either: no Reaction Ability (Better Lucky Than Good, Danger Sense, Primal Tenacity), no Reaction Spell (Healing Word on a wound, a roll-table Reaction, a Spell cast as a Reaction — *A Reaction Spell*), no Luck from a Reservoir it holds, and no block from a shield Spell it is concentrating on for an ally. It rolls no Strength or Dexterity Saving Throw either (*Saving Throws*).
+**No reactions:** A target for whom *Creature Can React?* is false is offered **no Defensive Action** — only *No defense* — against weapon attacks and attack-roll Spells alike. Unlike a Helpless target it can still act on its own turn, and the attacker gains no Helpless advantage from this alone. The same Combatant is offered no other Reaction either: no Reaction Ability (Better Lucky Than Good, Danger Sense, Primal Tenacity), no Reaction Spell (Healing Word on a wound, a roll-table Reaction, a Spell cast as a Reaction — *A Reaction Spell*), no Luck from the Luck Points it holds, and no block from a shield Spell it is concentrating on for an ally. It rolls no Strength or Dexterity Saving Throw either (*Saving Throws*).
 
 **Outcome:** Defensive Actions are Opposing Rolls within the single attack Check. The Check's resolution uses Check Resolution's standard machinery — Supporting Roll successes (attacker, ally Reactions) minus Opposing Roll successes (defender's defense + ally Defensive Reactions) yields net DoIS. The attack succeeds iff net DoIS clears the Default Success Threshold. There is no special damage-reduction step keyed off the defense type.
 
@@ -1347,11 +1337,11 @@ The builders carry it as the Roll's `condition_reroll` — `scope` (`successes` 
 
 Four enforcement points.
 
-**End-of-turn channel check** (during *Apply Per-Turn Cleanup*): for each of the Combatant's Concentration Entries, if `channeled_this_turn` is false **and** the entry's mode is not `auto`, end the Concentration — remove the entry (including any Reservoir) and notify the source domain via *End Concentration*. Each entry is checked on its own: of two casts of one Spell, the one channeled goes on and the other ends. An aimed cone is channeled by aiming it (*An aimed cone*).
+**End-of-turn channel check** (during *Apply Per-Turn Cleanup*): for each of the Combatant's Concentration Entries, if `channeled_this_turn` is false **and** the entry's mode is not `auto`, end the Concentration — remove the entry and notify the source domain via *End Concentration*. Each entry is checked on its own: of two casts of one Spell, the one channeled goes on and the other ends. An aimed cone is channeled by aiming it (*An aimed cone*).
 
 **End-of-turn cast check** (during *Apply Per-Turn Cleanup*): for each of the Combatant's Casting Entries, if `committed_this_turn` is false, cancel the Long Cast — remove the entry and notify the source domain via *Cancel Long Cast* with `reason: incomplete_commit` — whether it is counted in turns or on the clock, ready or not (*Long Cast → Maintaining*). Otherwise, for an entry counted in turns and not yet ready, decrement `turns_remaining` by 1; at 0 the cast is ready, and the source domain is told so (`cast_ready`).
 
-**Concentration Damage Save** (during *Apply Damage*): for each Concentration or Casting Entry on the defender, build a check Roll keyed by the entry's `cast_skill` and add a `Circumstance` Penalty of magnitude `spell_tier + damage_dealt` to `bonus_penalty_list`. Resolve through Dice / Check Resolution; TN clamping and outcome are theirs to compute. On failure: for Concentration Entries, end the Concentration as above (the Reservoir is lost with it); for Casting Entries, *Cancel Long Cast* with `reason: damage`. The penalty is unstacked within the entry — Combat appends a single Penalty entry; Roll Resolution's same-type stacking handles interaction with any other Circumstance Penalties already on the Roll.
+**Concentration Damage Save** (during *Apply Damage*): for each Concentration or Casting Entry on the defender, build a check Roll keyed by the entry's `cast_skill` and add a `Circumstance` Penalty of magnitude `spell_tier + damage_dealt` to `bonus_penalty_list`. Resolve through Dice / Check Resolution; TN clamping and outcome are theirs to compute. On failure: for Concentration Entries, end the Concentration as above; for Casting Entries, *Cancel Long Cast* with `reason: damage`. The penalty is unstacked within the entry — Combat appends a single Penalty entry; Roll Resolution's same-type stacking handles interaction with any other Circumstance Penalties already on the Roll.
 
 **Cannot act**: a Combatant for whom *Creature Can Act?* is false channels nothing and casts nothing. Every Concentration Entry it holds ends at once — whatever its mode, an `auto` strike and a timed channel included — each as *End Concentration* ends it, with what its cast laid. Every Casting Entry it holds is dropped with them, ready or not, and the `casting` they laid is lifted: nothing is resolved and nothing is given back, as when a cast is stopped. It is enforced after every change to the game, whatever made it — damage, a Condition, an attribute at zero — and at the start and the end of *Advance Turn*; outside Combat as in it. A Combatant that can act again gets nothing back. A Condition that leaves the Combatant its turn (stunned, distracted, pinned) ends nothing here: the end-of-turn channel check is what ends a channel it could not keep up, and the end-of-turn cast check a cast it could not maintain. A `casting` laid by hand is the Game Master's to take off.
 
@@ -1413,7 +1403,7 @@ The draws are returned with the committed cast and kept on the caster (`drawn`),
 
 ### Channeling and Dice Cap
 
-Channeling — adding dice to a Reservoir, or fueling a fire-mode channel's effect Roll — is an exception to the Dice Cap rule. A Combatant may spend on a channel as many dice as its Combat Pool has left; Dice Cap (from Proficiencies) does not apply. A channeled Spell not channeled on a turn ends with that turn, the turn it was cast aside. When a Combatant later rolls dice **from** a Reservoir (e.g. the auto-mode per-turn attack roll), the normal Dice Cap rule applies to that Roll.
+Channeling — fueling a fire-mode channel's effect Roll — is an exception to the Dice Cap rule. A Combatant may spend on a channel as many dice as its Combat Pool has left; Dice Cap (from Proficiencies) does not apply. A channeled Spell not channeled on a turn ends with that turn, the turn it was cast aside. An `auto` Spell's strike is an ordinary Roll, and the Dice Cap applies to it.
 
 ### Drift detection (Stale Combat)
 
@@ -1432,7 +1422,6 @@ The expected Round at any moment during Combat is `combat_anchor.round_of_day + 
 - Count the turn off the outgoing Combatant's Effects timed in turns (Conditions' *End Turn* — see *Conditions on a turn*).
 
 **Apply Per-Turn Setup** (called by *Start Turn* on the Combatant whose turn is started, and by *Advance Turn* on every Dead Combatant it passes over on the way):
-- For each of the Combatant's Concentration Entries with `reservoir_reset = per_turn`, reset `reservoir` to 0.
 - Clear `luck_points`. No Condition keeps them: a Combatant that cannot act, is Dying or is Dead loses its Luck Points when its turn comes round, like any other.
 
 **Apply Per-Round Cleanup** (called as part of *Advance Time Tick* when `time_tick` resets to 1):
@@ -1461,7 +1450,7 @@ Mutations write `encounter_data.json` atomically. Reads at startup are tolerant:
 - A Spell's action: which casts spend a Main Action, and the Reaction Spells cast on another Combatant's turn.
 - Granted Action registry and dispatch.
 - Attacker Bonus eligibility: Flatfooted, Unaware. Unaware ("has not yet acted") is inferred from the Round and initiative order — a Combatant is Unaware only in Round 1, before its turn comes up (it sits later in the Round's turn order than the Acting Combatant); from Round 2 on everyone has acted. It is not a stored flag. Hidden is resolved per attacker-defender pair and grants the Unaware Bonus on that attack.
-- Concentration: per-Combatant Concentration entries, Reservoir tracking, per-turn channeling enforcement, damage-triggered saves, end-of-spell notification to the source domain.
+- Concentration: per-Combatant Concentration entries, per-turn channeling enforcement, damage-triggered saves, end-of-spell notification to the source domain.
 - Long Cast: per-Combatant Casting entries, a cast begun and later finished by its caster, the casting time settled as it is begun, casts on the clock and casts counted in turns, no actions and no Reactions while casting, a cast maintained with its caster's Main Actions turn by turn and ended when it is not or when its caster cannot act, a cast ready at zero turns_remaining or at the entry's Round, damage-triggered saves, cancellation notification to the source domain.
 - Roll Tables of a Spell: one draw per Success as the cast is committed, each table's `roll` chain followed, the draws kept on the caster until cleared.
 - An aimed cone: the Saves rolled against a cast kept on its Concentration Entry, one Save per creature per cast, the cast repeated as the turn's channel for no Mana.
@@ -1493,6 +1482,6 @@ Mutations write `encounter_data.json` atomically. Reads at startup are tolerant:
 - **The full attack-resolution pipeline.** *Attack / Cast / Use Item* are declared but the multi-step pipeline (Roll construction → Check Resolution → ally Reactions → Apply Damage) is future work. Pieces exist, the composition does not.
 - **Non-divisible Turns Per Round mixes.** When a Combatant's `Turns Per Round[tier]` does not divide cleanly into the active Time Ticks Per Round (e.g., 3 vs 5), the floor-midpoint formula produces unevenly-spaced time ticks. Needs explicit LCM-based handling.
 - **Initiative reroll edge cases.** Multiple iterations of Insight on the same dice list may repeatedly pick the same die unless values change.
-- **Reserved Defense Dice / ally-block flow** (e.g. Shield of Faith). Combat's Granted Action registry can carry such an action, but the exact integration with the attack pipeline depends on the pipeline landing first.
+- **Reserved Defense Dice / ally-block flow** (e.g. Spiritual Shield). Combat's Granted Action registry can carry such an action, but the exact integration with the attack pipeline depends on the pipeline landing first.
 - **Metal Armor classification.** Listed as a configurable list in `encounter_config.yaml` for now; will likely move to Equipment when that domain is designed.
 

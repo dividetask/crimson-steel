@@ -438,41 +438,31 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Emotional damage uses critical_value: 3.** *Critical Modifier For* `emotional` returns 3. The attacker's Roll is built with `critical_modifier = 3`; each Ace on the attack Roll contributes 3 to DoIS (versus the default 2). Emotional damage that lands deals minor severity.
 
-**Apply Damage triggers a Concentration Save per active entry.** Defender has two Concentration Entries when 5 damage lands. Combat issues two save Rolls — each keyed by its entry's `cast_skill` and carrying a Circumstance Penalty of `spell_tier + 5`. On failure for an entry, *End Concentration* runs for that entry's spell name (Reservoir included).
+**Apply Damage triggers a Concentration Save per active entry.** Defender has two Concentration Entries when 5 damage lands. Combat issues two save Rolls — each keyed by its entry's `cast_skill` and carrying a Circumstance Penalty of `spell_tier + 5`. On failure for an entry, *End Concentration* runs for that entry's spell name.
 
 **Concentration Save penalty math.** Defender holds a Concentration Entry with `spell_tier = 3`. Apply Damage of 5 produces a save Roll whose `bonus_penalty_list` includes `(Circumstance, -8)`. Apply Damage of 0 (a hit that dealt no damage) still issues the save with the penalty equal to just the tier — `(Circumstance, -3)`.
 
 ## Granted Actions
 
-**Grant Action persists.** Spell domain calls Grant Action with a `reaction` to Combatant 7 (`source = "Shield of Faith"`, `reaction_to = (3, "attack")`). After persistence: List Granted Actions for Combatant 7 returns the entry.
+**Grant Action persists.** Spell domain calls Grant Action with a `reaction` to Combatant 7 (`source = "Lesser Spiritual Shield"`, `reaction_to = (3, "attack")`). After persistence: List Granted Actions for Combatant 7 returns the entry.
 
-**Revoke Action removes by predicate.** Two Granted Actions with `source = "Shield of Faith"` exist on Combatant 7. Revoking by `source = "Shield of Faith"` removes both.
+**Revoke Action removes by predicate.** Two Granted Actions with `source = "Lesser Spiritual Shield"` exist on Combatant 7. Revoking by `source = "Lesser Spiritual Shield"` removes both.
 
 **List Granted Actions filters by combatant.** Combatant 7 has 2 actions; Combatant 8 has 1. List for 7 returns 2; List for 8 returns 1.
 
 ## Concentration
 
-**Begin Concentration appends an entry.** Combatant 4 calls Begin Concentration with `spell_name = "Sacred Flame"`, `source = "spells:sacred_flame"`, `spell_tier = 0`, `cast_skill = "lore_religion"`, `mode = "fire"`, `reservoir_reset = "per_turn"`, `initial_reservoir = 0`. After call: Combatant 4's `concentration` has one entry with an `id`, `channeled_this_turn = true` (the cast counts as that turn's channel) and `reservoir = 0`.
+**Begin Concentration appends an entry.** Combatant 4 calls Begin Concentration with `spell_name = "Sacred Flame"`, `source = "spells:sacred_flame"`, `spell_tier = 0`, `cast_skill = "lore_religion"`, `mode = "fire"`. After call: Combatant 4's `concentration` has one entry with an `id` and `channeled_this_turn = true` (the cast counts as that turn's channel).
 
 **Each cast is an entry of its own.** A caster casts *Lesser Phantasm* (`maintain`) at Combatant 2, then again at Combatant 3. It holds two entries with different `id`s, the first with `targets = [2]`, the second with `targets = [3]`. A Combat State reloaded from its file has the first under the same `id`, and its `next_cast_id` is above it.
 
-**Begin Concentration with a reservoir.** Combatant 5 casts Shield of Faith and channels 5 dice into it on the cast. Begin Concentration is called with `mode = "reservoir"`, `reservoir_reset = "per_turn"`, and `initial_reservoir = 5` (caller pre-applied the Ability's fill ratio of 1). After call: the new entry has `reservoir = 5` and `channeled_this_turn = true`.
+**Begin Concentration for an auto-mode spell.** Combatant 6 casts Spiritual Weapon with 4 dice. Begin Concentration is called with `mode = "auto"`: the weapon keeps no dice of its own and strikes from the caster's Combat Pool.
 
-**Begin Concentration for an auto-mode spell.** Combatant 6 casts Spiritual Weapon with 4 dice. Begin Concentration is called with `mode = "auto"`, `reservoir_reset = "persistent"`, and `initial_reservoir = 0`: the weapon keeps no Reservoir and strikes from the caster's Combat Pool.
-
-**Channel adds reservoir amount.** Combatant holds a Shield of Faith entry (`mode = "reservoir"`, `reservoir = 0` at start of their turn after Per-Turn Setup reset). On their turn the Combatant calls Channel with `dice_spent = 4`, `reservoir_delta = 4`. The entry's `reservoir` becomes 4 and `channeled_this_turn` becomes true.
+**Channel marks the entry.** A Combatant holding a `fire` entry calls Channel with `dice_spent = 4`: `channeled_this_turn` becomes true.
 
 **Channel below Main Action Minimum is rejected.** Combatant calls Channel with `dice_spent = 2`. The call is refused; the entry is unchanged.
 
 **Channel on an auto-mode entry is rejected.** Combatant holds a Spiritual Weapon entry (`mode = "auto"`). A Channel call refuses.
-
-**Discharge Reservoir decrements.** A reservoir-mode entry with `reservoir = 5` after a *Discharge Reservoir* call with `amount = 3` has `reservoir = 2`. A discharge with `amount = 6` against `reservoir = 5` is refused (over-discharge).
-
-**Discharge Reservoir refuses against auto, fire, and maintain modes.** Auto-mode reservoirs are never spent; fire and maintain modes carry no reservoir. All three reject *Discharge Reservoir*.
-
-**Per-Turn Setup resets per-turn reservoirs.** A Combatant with a Shield of Faith entry (`reservoir_reset = per_turn`, `reservoir = 4`) starts their next turn. Per-Turn Setup runs and the entry's `reservoir` becomes 0.
-
-**Per-Turn Setup leaves persistent reservoirs alone.** A Combatant with an auto-mode entry (`reservoir_reset = persistent`, `reservoir = 4`) starts their next turn. Per-Turn Setup runs; the entry's `reservoir` is still 4.
 
 **End-of-turn check ends spells that were not channeled.** During Apply Per-Turn Cleanup for a Combatant with two Concentration Entries — Sacred Flame `channeled_this_turn = true`, Petty Mockery `channeled_this_turn = false` — the Petty Mockery entry is removed and its `source` receives an end-of-spell notification. Sacred Flame persists.
 
@@ -484,9 +474,9 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Per-Turn Cleanup resets channeled_this_turn.** After Per-Turn Cleanup runs, every retained Concentration Entry has `channeled_this_turn = false` ready for the Combatant's next turn.
 
-**Apply Damage triggers one Concentration Save per entry.** Defender with three Concentration Entries takes damage; Combat issues three save Rolls; failures end the matching entries (and lose any Reservoir they held); successes leave them.
+**Apply Damage triggers one Concentration Save per entry.** Defender with three Concentration Entries takes damage; Combat issues three save Rolls; failures end the matching entries; successes leave them.
 
-**End Concentration removes the entry and notifies the source.** Calling *End Concentration* on a Combatant for a specific `spell_name` removes that entry from `concentration` (Reservoir included) and dispatches an end-of-spell notification to the entry's `source`. Other entries are untouched.
+**End Concentration removes the entry and notifies the source.** Calling *End Concentration* on a Combatant for a specific `spell_name` removes that entry from `concentration` and dispatches an end-of-spell notification to the entry's `source`. Other entries are untouched.
 
 **End Concentration ends one cast.** A caster holds two casts of *Lesser Phantasm*: the first on Combatant 2, with one Zone noted for it (*Note Cast Zone*); the second on Combatant 3. Both targets carry `believes_illusion`. *End Concentration* with the first's `id` returns that `id` and `spell_name = "Lesser Phantasm"`: Combatant 2 loses `believes_illusion` and Combatant 3 keeps it; the Zone removed is the first's own; the second entry still holds `targets = [3]` and no Zone.
 
@@ -635,7 +625,7 @@ The caster knows *Faint Hearsay* (`roll_table: [Town Spirits, Spirit Interests]`
 
 **The turn of a Creature that cannot act still counts.** Order A, B, C; B carries `paralyzed` for 1 turn, laid while A is acting. *Advance Turn* from A skips B, which cannot act: B's turn is started and ended in that step, C is acting and B's `paralyzed` is gone. On the next Round, *Advance Turn* from A lands on B.
 
-**A skipped Creature with something to do is not skipped.** B is `paralyzed` and Bleeding: *Advance Turn* from A stops on B, whose turn waits on its Bleeding save and offers no action. B is `stunned` by Hideous Laughter: the turn stops on B and offers its escape save, a Full Round Action, and nothing else.
+**A skipped Creature with something to do is not skipped.** B is `paralyzed` and Bleeding: *Advance Turn* from A stops on B, whose turn waits on its Bleeding save and offers no action. B is `stunned` by Hideous Laughter: the turn stops on B and offers its escape save, a Full Turn Action, and nothing else.
 
 **A turn whose upkeep frees the Creature is its own.** B is Dying and has `regeneration`. *Advance Turn* from A lands on B; *Start Turn* runs B's upkeep once, and when the mending leaves B no longer Dying, B has its Main Actions.
 
