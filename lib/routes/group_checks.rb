@@ -1,55 +1,68 @@
-# The DM tablet's group checks out of combat (author, 2026-12-15; android_app.md
-# → Group checks). The DM picks Silent or Public, the players (All or some),
-# optionally NPCs, a Circumstance, and a Skill:
+# The DM tablet's group checks out of combat (author, 2026-12-15, 2026-12-21;
+# android_app.md → Group checks). The DM picks Silent or Public, the creatures
+# of the first row (All, All PCs, All NPCs, or any PCs and NPCs), optionally
+# those of the second row (None, or any PCs and NPCs), a Circumstance, and a
+# Skill:
 #
 # - Silent: everyone is rolled here at once; only the DM sees it.
-# - Public: each player picked is asked to roll on their tablet.
+# - Public: each Player Character in it is asked to roll on their tablet; the
+#   DM may roll the ones still to roll. Every other creature is rolled here
+#   once every Player Character has rolled.
 # - Lore: the DM names the Lore; players never see which, nor the TN or
 #   bonuses — only that it is a Lore check, their dice and the outcome. A
-#   player without that Lore rolls Lore (Untrained).
-# - With NPCs the Skills become opposed pairs (players' Skill / NPCs'
-#   Skill); the NPCs are rolled here at once. Each player is matched against
-#   each NPC: the initiator's DoIS minus the other's, a success at the Default
-#   Success Threshold (check_resolution_design.md → Opposed Checks).
-# - A hidden NPC (docs/project/scenes.md → Hidden creatures) is never named to
-#   the players, nor is how they fared against it: with only hidden NPCs a
-#   public check reads as a plain one (*Perception check*).
+#   creature without that Lore rolls Lore (Untrained).
+# - With a second row the Skills become opposed pairs (first row's Skill /
+#   second row's Skill). Each first-row creature is matched against each
+#   second-row one: the initiator's DoIS minus the other's, a success at the
+#   Default Success Threshold (check_resolution_design.md → Opposed Checks).
+# - A hidden creature (docs/project/scenes.md → Hidden creatures) is never named
+#   to the players, nor is how they fared against it: with only hidden
+#   opponents a public check reads as a plain one (*Perception check*).
 #
-# The Circumstance applies to the players' rolls only.
+# The Circumstance applies to the first row, and its inverse to the second.
 GROUP_CHECKS = []
 # Roll Log entries made by group checks: the DM tablet shows them on the check's own card.
 GROUP_CHECK_LOG_IDS = Set.new
 
-# [label, players' skill, NPCs' skill, initiator]. "Any" asks the DM for both.
+# [label, first row's skill, second row's skill, initiator]. "Any" asks the DM for both.
 GROUP_CHECK_PAIRS = [
-  ['Deception / Sense Motive', 'deception', 'sense_motive', 'players'],
-  ['Sense Motive / Deception', 'sense_motive', 'deception', 'npcs'],
-  ['Disguise / Perception', 'disguise', 'perception', 'players'],
-  ['Perception / Disguise', 'perception', 'disguise', 'npcs'],
-  ['Intimidate / Sense Motive', 'intimidate', 'sense_motive', 'players'],
-  ['Sense Motive / Intimidate', 'sense_motive', 'intimidate', 'npcs'],
-  ['Any / Any', nil, nil, 'players']
+  ['Deception / Sense Motive', 'deception', 'sense_motive', 'first'],
+  ['Sense Motive / Deception', 'sense_motive', 'deception', 'second'],
+  ['Disguise / Perception', 'disguise', 'perception', 'first'],
+  ['Perception / Disguise', 'perception', 'disguise', 'second'],
+  ['Intimidate / Sense Motive', 'intimidate', 'sense_motive', 'first'],
+  ['Sense Motive / Intimidate', 'sense_motive', 'intimidate', 'second'],
+  ['Stealth / Perception', 'stealth', 'perception', 'first'],
+  ['Perception / Stealth', 'perception', 'stealth', 'second'],
+  ['Any / Any', nil, nil, 'first']
 ].freeze
 
 GROUP_CHECK_SKILLS = %w[perception sense_motive investigation appraisal lore].freeze
 
 helpers do
-  def group_check_players
+  # Everyone a check can hold, Player Characters (once each) first:
+  # { combatant_id, creature_id, name, pc, hidden }.
+  def group_check_creatures
     pcs = Creatures.player_controlled.map { |c| c[:id].to_s }
-    encounter_state.combatants.select { |c| pcs.include?(c[:creature_id].to_s) }
-                   .uniq { |c| c[:creature_id] }.map { |c| { creature_id: c[:creature_id], name: tracker_name(c) } }
+    all = encounter_state.combatants.map do |c|
+      { combatant_id: c[:id], creature_id: c[:creature_id].to_s, name: tracker_name(c),
+        pc: pcs.include?(c[:creature_id].to_s), hidden: c[:hidden] == true }
+    end
+    all.select { |c| c[:pc] }.uniq { |c| c[:creature_id] } + all.reject { |c| c[:pc] }
   end
 
-  def group_check_npcs
-    pcs = Creatures.player_controlled.map { |c| c[:id].to_s }
-    encounter_state.combatants.reject { |c| pcs.include?(c[:creature_id].to_s) }
-                   .map { |c| { combatant_id: c[:id], creature_id: c[:creature_id], name: tracker_name(c), hidden: c[:hidden] == true } }
-  end
+  # An app from before 2026-12-21 lists the players by Character and the NPCs by Combatant.
+  def group_check_players = group_check_creatures.select { |c| c[:pc] }.map { |c| c.slice(:creature_id, :name) }
+  def group_check_npcs = group_check_creatures.reject { |c| c[:pc] }
+
+  def group_check_dm_name(c) = c[:hidden] ? "#{c[:name]} (hidden)" : c[:name]
 
   # What the DM tablet's panel offers.
   def group_check_panel
-    { players: group_check_players,
-      npcs: group_check_npcs.map { |n| n.except(:hidden).merge(name: n[:hidden] ? "#{n[:name]} (hidden)" : n[:name]) },
+    list = group_check_creatures
+    { creatures: list.map { |c| { combatant_id: c[:combatant_id], name: group_check_dm_name(c), pc: c[:pc] } },
+      players: group_check_players,
+      npcs: group_check_npcs.map { |n| { combatant_id: n[:combatant_id], creature_id: n[:creature_id], name: group_check_dm_name(n) } },
       skills: GROUP_CHECK_SKILLS.map { |k| { key: k, name: k == 'lore' ? 'Lore' : Proficiencies.pretty_name(k) } },
       pairs: GROUP_CHECK_PAIRS.each_with_index.map { |(label, *), i| { key: i.to_s, name: label } },
       lore_types: Proficiencies.defined('lore_').map { |k, v| { key: k, name: v['label'] || k.split('_').map(&:capitalize).join(' ') } },
@@ -57,16 +70,41 @@ helpers do
                                .map { |k| { key: k, name: Proficiencies.pretty_name(k) } }.sort_by { |s| s[:name] } }
   end
 
-  # One Roll for +acc+ at Skill +key+ (a Lore the creature lacks falls back to
-  # Lore (Untrained)).
-  def group_check_roll(acc, key, circumstance, side:, name:, creature_id:, combatant_id: nil)
+  # The two rows from a request body: [first, second], each a list of
+  # group_check_creatures entries. A creature in both rolls in the first only.
+  def group_check_rows(b)
+    list = group_check_creatures
+    if b.key?('first_mode')
+      ids = Array(b['first']).map(&:to_i)
+      first = case b['first_mode'].to_s
+              when 'all' then list
+              when 'pcs' then list.select { |c| c[:pc] }
+              when 'npcs' then list.reject { |c| c[:pc] }
+              else list.select { |c| ids.include?(c[:combatant_id]) }
+              end
+      second_ids = Array(b['second']).map(&:to_i)
+    else
+      wanted = Array(b['players']).map(&:to_s)
+      first = list.select { |c| c[:pc] && (wanted.empty? || wanted.include?(c[:creature_id])) }
+      second_ids = Array(b['npcs']).map(&:to_i)
+    end
+    second = list.select { |c| second_ids.include?(c[:combatant_id]) }
+    [first, second.reject { |c| first.any? { |f| f[:combatant_id] == c[:combatant_id] } }]
+  end
+
+  # One Roll for creature +c+ (group_check_creatures) at Skill +key+ (a Lore
+  # the creature lacks falls back to Lore (Untrained)).
+  def group_check_roll(c, key, circumstance, row:)
+    acc = (Creatures.lookup(c[:creature_id]) rescue nil) or return nil
     if key.start_with?('lore_') && !Array((acc.trained_skills rescue [])).map(&:to_s).include?(key)
       key = CreatureSheet::UNTRAINED_LORE
     end
     spec = CreatureSheet.skill_roll(acc, key) or return nil
     bpl = DiceResolution.with_circumstance(spec[:bonus_penalty_list], circumstance)
     tn = DiceResolution.compute_target_number(bpl)
-    { 'creature_id' => creature_id.to_s, 'combatant_id' => combatant_id, 'name' => name, 'side' => side,
+    # `hidden` as it stood when the check was made: showing the creature later changes no earlier roll.
+    { 'creature_id' => c[:creature_id], 'combatant_id' => c[:combatant_id], 'name' => c[:name], 'row' => row,
+      'pc' => c[:pc], 'hidden' => c[:hidden],
       'skill' => Proficiencies.pretty_name(key), 'dice_count' => spec[:dice_count].to_i,
       'tn' => tn[:tn], 'starting_value' => tn[:starting_value].to_i,
       'bonus' => DiceResolution.net_modifier(bpl), 'dice' => nil,
@@ -78,35 +116,56 @@ helpers do
     r['dois'] = ActionFlow.dois(r['dice'], r['tn'], r['starting_value'])
   end
 
+  # A Player Character's roll, from their tablet or the DM's: into the Roll
+  # Log, so the DM Page and every tablet's History show it.
+  def group_check_throw_pc!(gc, r)
+    group_check_throw!(r)
+    GROUP_CHECK_LOG_IDS << RollLog.store.add('scene_id' => encounter_state.current_scene_id, 'creature_id' => r['creature_id'], 'creature_name' => r['name'],
+                      'roll_name' => group_check_title(gc, r), 'tn' => r['tn'], 'dice_count' => r['dice_count'],
+                      'starting_value' => r['starting_value'], 'dice' => r['dice'], 'dois' => r['dois'],
+                      'bonus_penalty_list' => r['bonus'].to_i.zero? ? [] : [['Bonus', r['bonus']]],
+                      'fumble_threshold' => r['fumble_threshold'], 'at' => Time.now.to_i)['id']
+  end
+
+  # The other creatures roll once every Player Character has (author, 2026-12-21).
+  def group_check_settle!(gc)
+    return unless gc['rolls'].select { |r| r['pc'] }.all? { |r| r['dice'] }
+    gc['rolls'].each { |r| group_check_throw!(r) unless r['dice'] }
+  end
+
   def group_check_outcome(dois, fumble_threshold = nil)
     dois.nil? ? nil : DiceResolution.outcome_label(dois, fumble_threshold)
   end
 
-  # Each player against each NPC: { player, npc, net, player_wins (whether the
-  # player's side won), npc_hidden }.
+  # Each first-row creature against each second-row one: { first, second (the
+  # two Rolls), player, npc (their names), net, player_wins (whether the first
+  # row's side won) }.
   def group_check_matches(gc)
     return [] unless gc['opposed']
-    players = gc['rolls'].select { |r| r['side'] == 'players' }
-    npcs = gc['rolls'].select { |r| r['side'] == 'npcs' }
-    players.product(npcs).map do |p, n|
-      m = { player: p['name'], npc: n['name'], net: nil, player_wins: nil, npc_hidden: n['hidden'] == true }
-      next m unless p['dois'] && n['dois']
-      init, other = gc['initiator'] == 'players' ? [p, n] : [n, p]
+    firsts = gc['rolls'].select { |r| r['row'] == 'first' }
+    seconds = gc['rolls'].select { |r| r['row'] == 'second' }
+    firsts.product(seconds).map do |a, b|
+      m = { first: a, second: b, player: a['name'], npc: b['name'], net: nil, player_wins: nil }
+      next m unless a['dois'] && b['dois']
+      init, other = gc['initiator'] == 'first' ? [a, b] : [b, a]
       net = init['dois'] - other['dois']
       init_wins = net >= DiceResolution.config.default_success_threshold
-      m.merge(net: net, player_wins: gc['initiator'] == 'players' ? init_wins : !init_wins)
+      m.merge(net: net, player_wins: gc['initiator'] == 'first' ? init_wins : !init_wins)
     end
   end
 
-  # The DM's view: everything.
+  # The DM's view: everything. `side` colours a roll as a player's or the DM's.
   def group_check_dm_view(gc)
     { id: gc['id'], label: gc['label'], public: gc['public'],
+      # Player Characters still to roll on their tablets: the DM's Roll button.
+      waiting: gc['public'] ? gc['rolls'].count { |r| r['pc'] && !r['dice'] } : 0,
       rolls: gc['rolls'].map do |r|
-        { name: r['name'], side: r['side'], skill: r['skill'], dice_count: r['dice_count'], tn: r['tn'],
+        { name: r['hidden'] ? "#{r['name']} (hidden)" : r['name'], side: r['pc'] ? 'players' : 'npcs', row: r['row'],
+          skill: r['skill'], dice_count: r['dice_count'], tn: r['tn'],
           starting_value: r['starting_value'], bonus: r['bonus'], dice: r['dice'], dois: r['dois'],
           outcome: group_check_outcome(r['dois'], r['fumble_threshold']) }
       end,
-      matches: group_check_matches(gc).map { |m| m.except(:npc_hidden) } }
+      matches: group_check_matches(gc).map { |m| m.slice(:player, :npc, :net, :player_wins) } }
   end
 
   # "TN 7, Bonus +1" (no Bonus when it is 0).
@@ -114,13 +173,13 @@ helpers do
     "TN #{r['tn']}" + (r['bonus'].to_i.zero? ? '' : ", Bonus #{r['bonus'].positive? ? '+' : "−"}#{r['bonus'].abs}")
   end
 
-  # "Deception check", "Deception check against Kael and Bran" (author, 2026-12-16).
-  # What the players read: a hidden NPC is left out.
+  # "Deception check", "Deception check against Kael and Bran" (author, 2026-12-16):
+  # +r+'s opponents, the other row. What the players read: a hidden creature is left out.
   def group_check_title(gc, r)
     title = gc['lore'] ? 'Lore check' : "#{r['skill']} check"
-    npcs = gc['rolls'].select { |x| x['side'] == 'npcs' && !x['hidden'] }.map { |x| x['name'] }
-    return title if npcs.empty?
-    against = npcs.size == 1 ? npcs[0] : "#{npcs[0..-2].join(', ')}#{npcs.size > 2 ? ',' : ''} and #{npcs[-1]}"
+    names = gc['rolls'].select { |x| gc['opposed'] && x['row'] != r['row'] && !x['hidden'] }.map { |x| x['name'] }
+    return title if names.empty?
+    against = names.size == 1 ? names[0] : "#{names[0..-2].join(', ')}#{names.size > 2 ? ',' : ''} and #{names[-1]}"
     "#{title} against #{against}"
   end
 
@@ -135,66 +194,67 @@ helpers do
 
   def group_check_player_views(creature_id)
     GROUP_CHECKS.select { |gc| gc['public'] }.filter_map do |gc|
-      r = gc['rolls'].find { |x| x['side'] == 'players' && x['creature_id'] == creature_id.to_s } or next
+      r = gc['rolls'].find { |x| x['pc'] && x['creature_id'] == creature_id.to_s } or next
       lore = gc['lore']
-      mine = group_check_matches(gc).select { |m| m[:player] == r['name'] && !m[:npc_hidden] }
+      against = group_check_matches(gc).filter_map do |m|
+        next unless m[:first].equal?(r) || m[:second].equal?(r)
+        other = m[:first].equal?(r) ? m[:second] : m[:first]
+        next if other['hidden'] || m[:player_wins].nil?
+        won = m[:first].equal?(r) ? m[:player_wins] : !m[:player_wins]
+        "#{won ? 'Succeeded' : 'Failed'} against #{other['name']}"
+      end
       { id: gc['id'], title: group_check_title(gc, r), lore: lore,
         dice_count: r['dice_count'], tn: r['tn'], starting_value: (lore ? 0 : r['starting_value']),
         params: (lore ? nil : group_check_tn_line(r)),
         dice: r['dice'], outcome: group_check_outcome(r['dois'], r['fumble_threshold']),
-        against: mine.filter_map { |m| m[:player_wins].nil? ? nil : "#{m[:player_wins] ? 'Succeeded' : 'Failed'} against #{m[:npc]}" } }
+        against: against }
     end
   end
 end
 
-# Body: { public, players: [creature ids] (empty: all), npcs: [combatant ids],
-#         circumstance, skill: key | "lore", lore: type key,
-#         pair: index into GROUP_CHECK_PAIRS, player_skill, npc_skill (Any / Any) }
+# Body: { public, first_mode: all | pcs | npcs | pick, first: [combatant ids],
+#         second: [combatant ids], circumstance, skill: key | "lore", lore: type key,
+#         pair: index into GROUP_CHECK_PAIRS, first_skill, second_skill (Any / Any) }.
+# An app from before 2026-12-21 sends players: [creature ids] (empty: all) and
+# npcs: [combatant ids] for the rows, and player_skill / npc_skill.
 post '/api/dm/group_check' do
   api_dm!
   api_error(409, 'in combat') if api_in_combat?
   b = (JSON.parse(request.body.read) rescue {}) || {}
   pub = !!b['public']
   circ = b['circumstance'].to_i
-  wanted = Array(b['players']).map(&:to_s)
-  players = group_check_players.select { |p| wanted.empty? || wanted.include?(p[:creature_id].to_s) }
-  npc_ids = Array(b['npcs']).map(&:to_i)
-  npcs = group_check_npcs.select { |n| npc_ids.include?(n[:combatant_id]) }
-  api_error(422, 'no players') if players.empty?
+  first, second = group_check_rows(b)
+  api_error(422, 'nobody to roll') if first.empty?
 
   lore = false
-  if npcs.any?
+  if second.any?
     pair = GROUP_CHECK_PAIRS[b['pair'].to_i] or api_error(422, 'unknown pair')
-    p_skill = pair[1] || b['player_skill'].to_s
-    n_skill = pair[2] || b['npc_skill'].to_s
+    a_skill = pair[1] || (b['first_skill'] || b['player_skill']).to_s
+    b_skill = pair[2] || (b['second_skill'] || b['npc_skill']).to_s
     initiator = pair[3]
-    label = "#{Proficiencies.pretty_name(p_skill)} vs #{Proficiencies.pretty_name(n_skill)}"
+    label = "#{Proficiencies.pretty_name(a_skill)} vs #{Proficiencies.pretty_name(b_skill)}"
   else
-    p_skill = b['skill'].to_s
-    if p_skill == 'lore'
+    a_skill = b['skill'].to_s
+    if a_skill == 'lore'
       lore = true
-      p_skill = "lore_#{b['lore']}"
+      a_skill = "lore_#{b['lore']}"
     end
-    label = Proficiencies.pretty_name(p_skill)
+    label = Proficiencies.pretty_name(a_skill)
   end
-  api_error(422, 'unknown skill') unless Proficiencies.attribute_for(p_skill) || p_skill.start_with?('lore_')
+  [a_skill, (b_skill if second.any?)].compact.each do |k|
+    api_error(422, 'unknown skill') unless Proficiencies.attribute_for(k) || k.start_with?('lore_')
+  end
   label += " #{circ.positive? ? '+' : "−"}#{circ.abs}" unless circ.zero?
 
-  rolls = players.filter_map do |p|
-    acc = (Creatures.lookup(p[:creature_id]) rescue nil) or next
-    group_check_roll(acc, p_skill, circ, side: 'players', name: p[:name], creature_id: p[:creature_id])
-  end
-  rolls.each { |r| group_check_throw!(r) } unless pub
-  npcs.each do |n|
-    acc = (Creatures.lookup(n[:creature_id]) rescue nil) or next
-    r = group_check_roll(acc, n_skill, 0, side: 'npcs', name: n[:name], creature_id: n[:creature_id], combatant_id: n[:combatant_id]) or next
-    # As it stood when the check was made: showing the creature later changes no earlier roll.
-    r['hidden'] = true if n[:hidden]
-    group_check_throw!(r)
-    rolls << r
-  end
+  rolls = first.filter_map { |c| group_check_roll(c, a_skill, circ, row: 'first') } +
+          second.filter_map { |c| group_check_roll(c, b_skill, -circ, row: 'second') }
   gc = { 'id' => SecureRandom.hex(4), 'label' => label, 'public' => pub, 'lore' => lore,
-         'opposed' => npcs.any?, 'initiator' => initiator, 'rolls' => rolls }
+         'opposed' => second.any?, 'initiator' => initiator, 'rolls' => rolls }
+  if pub
+    group_check_settle!(gc)
+  else
+    rolls.each { |r| group_check_throw!(r) }
+  end
   # A finished check closes itself when the next one starts (author, 2026-12-16).
   GROUP_CHECKS.reject! { |old| old['rolls'].all? { |x| x['dice'] } }
   GROUP_CHECKS << gc
@@ -207,18 +267,22 @@ post '/api/dm/group_checks/:id/close' do
   api_json(ok: true)
 end
 
+# The DM rolls for every Player Character still to roll; the rest roll after.
+post '/api/dm/group_checks/:id/roll_players' do
+  api_dm!
+  gc = GROUP_CHECKS.find { |x| x['id'] == params[:id] } or api_error(404, 'that check is gone')
+  gc['rolls'].each { |r| group_check_throw_pc!(gc, r) if r['pc'] && !r['dice'] }
+  group_check_settle!(gc)
+  api_json(ok: true, check: group_check_dm_view(gc))
+end
+
 # The player rolls their part of a public check; the dice are thrown here.
 post '/api/group_checks/:id/roll' do
   acc = api_character!
   gc = GROUP_CHECKS.find { |x| x['id'] == params[:id] && x['public'] } or api_error(404, 'that check is gone')
-  r = gc['rolls'].find { |x| x['side'] == 'players' && x['creature_id'] == acc.id.to_s } or api_error(404, 'not yours')
+  r = gc['rolls'].find { |x| x['pc'] && x['creature_id'] == acc.id.to_s } or api_error(404, 'not yours')
   api_error(409, 'already rolled') if r['dice']
-  group_check_throw!(r)
-  # Into the Roll Log, so the DM Page and every tablet's History show it.
-  GROUP_CHECK_LOG_IDS << RollLog.store.add('scene_id' => encounter_state.current_scene_id, 'creature_id' => r['creature_id'], 'creature_name' => r['name'],
-                    'roll_name' => group_check_title(gc, r), 'tn' => r['tn'], 'dice_count' => r['dice_count'],
-                    'starting_value' => r['starting_value'], 'dice' => r['dice'], 'dois' => r['dois'],
-                    'bonus_penalty_list' => r['bonus'].to_i.zero? ? [] : [['Bonus', r['bonus']]],
-                    'fumble_threshold' => r['fumble_threshold'], 'at' => Time.now.to_i)['id']
+  group_check_throw_pc!(gc, r)
+  group_check_settle!(gc)
   api_json(ok: true)
 end

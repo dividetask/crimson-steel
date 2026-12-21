@@ -52,3 +52,28 @@ set Hidden in `data/` or the save points — thread
 
 **Open:** entry 5 of `claude-temp-main__session_013XLu2Ze1rGPePSsfxb7DzU`
 (waiting on this) is now done here.
+
+## 3. 2026-12-21 — Group checks: two rows, Stealth pairs, NPCs roll last
+
+**Asked:** Group checks should list NPCs with the PCs and vice versa; the top
+row should have All NPCs and All PCs; add Stealth / Perception and
+Perception / Stealth; NPC rolls always come after the players' rolls.
+
+**Answers:**
+- Top row: *All*, *All PCs*, *All NPCs*, then each PC, then each NPC. Next
+  row: *None*, then each PC, then each NPC.
+- The top row rolls the first Skill, the second row the second.
+- Once all players have rolled, the NPCs roll on their own, with no button.
+  The DM gets a button to roll any players who haven't, and the NPCs roll
+  after them.
+- The Circumstance applies to the top row, and its inverse to the second.
+
+**Done:**
+- `lib/routes/group_checks.rb`: first/second rows (`first_mode`
+  all|pcs|npcs|pick, `first`, `second`); the old `players`/`npcs` body is
+  still accepted. Added the Stealth pairs, the inverse Circumstance, NPCs
+  settling after every PC has rolled, and `POST
+  /api/dm/group_checks/:id/roll_players`.
+- DM tablet panel: the two rows, plus the *Roll for \<n\> players* button.
+- Docs: scenes.md and dm_tablet.md → Group checks.
+- Spec: `spec/group_checks_rows_spec.rb`.

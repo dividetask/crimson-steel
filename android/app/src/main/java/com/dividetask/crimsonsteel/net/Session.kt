@@ -410,6 +410,10 @@ object Session {
     fun dmCloseRoll(id: String, done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/dm/rolls/$id/close"); Unit }, done)
 
+    /** Roll for every player still to roll the DM's public group check; the NPCs roll after. */
+    fun dmRollGroupPlayers(id: String, done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/dm/group_checks/$id/roll_players"); Unit }, done)
+
     fun dmCloseGroupCheck(id: String, done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/dm/group_checks/$id/close"); Unit }, done)
 

@@ -134,9 +134,11 @@ Out of combat, under the DM tools.
 GROUP CHECKS①
 ╭────────────────────────────────────────────╮
 │ <* Silent *>  < Public >②                  │
-│ <* All *> < Olga > < Lysander > < Kael >③  │
+│ < All > <* All PCs *> < All NPCs >③        │
+│ < Olga > < Lysander > < Banshee > < Fox (hidden) >│
 │ ────────────────────────────────────────── │
-│ <* None *> < Banshee > < Fox (hidden) >④   │
+│ <* None *> < Olga > < Lysander > < Banshee >④│
+│ < Fox (hidden) >                           │
 │ Circumstance          ( − )  +1  ( + )⑤    │
 │ [ Perception ][Sense Motive][Investigation]⑥│
 │ [ Appraisal  ][    Lore    ]               │
@@ -147,13 +149,13 @@ GROUP CHECKS①
 |---|---|---|---|---|
 | ① | Header | *GROUP CHECKS* | Section | — |
 | ② | Silent / Public | Silent is picked at first | Chips, three across | Picks one |
-| ③ | Players | *All* (on while no player is picked), then each Player Character in the encounter | Chips | Picks / unpicks one; *All* unpicks them all |
-| ④ | NPCs | A 2 dp Surface-high line, then *None* (on while none is picked) and each NPC (*\<name\> (hidden)* for a hidden one) | Chips | As ③. Shown when the encounter has NPCs. |
+| ③ | First row | *All*, *All PCs* (on at first), *All NPCs*, then each Player Character and each NPC in the encounter (*\<name\> (hidden)* for a hidden one) | Chips, three across | *All* / *All PCs* / *All NPCs* picks that group alone; a creature picks / unpicks it, and while any is picked the three are off. Unpicking the last goes back to *All PCs*. |
+| ④ | Second row | A 2 dp Surface-high line, then *None* (on while none is picked) and the same creatures | Chips, three across | Picks / unpicks one; *None* unpicks them all. A creature in both rows rolls in the first. |
 | ⑤ | Circumstance | *Circumstance* (15 sp Dim), **−**, the value signed (16 sp bold, 48 dp wide), **+** | Pills | One step down / up |
-| ⑥ | Skills | No NPC picked: *Perception*, *Sense Motive*, *Investigation*, *Appraisal*, *Lore*. Any NPC picked: the pairs, *Deception / Sense Motive* … *Any / Any*. | Big buttons, 14 sp, three across | Sends the check at once |
+| ⑥ | Skills | Second row *None*: *Perception*, *Sense Motive*, *Investigation*, *Appraisal*, *Lore*. Anyone in the second row: the pairs, *Deception / Sense Motive* … *Stealth / Perception*, *Perception / Stealth*, *Any / Any* (the first row's Skill first). | Big buttons, 14 sp, three across | Sends the check at once |
 
-**Lore** first asks a list titled *Which Lore?*. **Any / Any** asks *Players
-roll* then *NPCs roll*, each a list of every Skill. Nothing else is asked. The
+**Lore** first asks a list titled *Which Lore?*. **Any / Any** asks *First
+row rolls* then *Second row rolls*, each a list of every Skill. Nothing else is asked. The
 choices stay as they were for the next check. The rules:
 [scenes.md](../project/scenes.md) → Group checks.
 
@@ -177,7 +179,8 @@ No ✕.
 |---|---|---|---|
 | ① | Title | The check, with *  (silent)* when silent | 17 sp Text bold |
 | ② | A roll | *\<name\>  \<Skill\>  \<n\> Dice TN \<tn\>* at the left (Amber for an NPC); *\<outcome\> (\<DoIS\>)* or *Waiting* at the right (green Success, red otherwise, Faint while waiting); then its dice, still: the DM's colour for an NPC, the default colour for a player | 14 sp; right bold |
-| ③ | A match | *\<player\> beats \<NPC\> (+n)*, *\<NPC\> beats \<player\> (+n)*, or *\<player\> vs \<NPC\>: waiting* | 15 sp Gold bold |
+| ③ | A match | *\<first\> beats \<second\> (+n)*, *\<second\> beats \<first\> (+n)*, or *\<first\> vs \<second\>: waiting*, for each first-row creature against each second-row one | 15 sp Gold bold |
+| ④ | Roll for players | *Roll for \<n\> players* (*Roll for the player* for one), while a public check has players still to roll | Big button | Rolls for them on the server; the NPCs then roll |
 
 What a player's tablet shows: [cards.md](cards.md) → Checks from the DM.
 

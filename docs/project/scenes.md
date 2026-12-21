@@ -62,12 +62,14 @@ Out of combat the DM tablet runs group checks ([dm_tablet.md](../tablet_design/d
 | Setting | Choices |
 |---|---|
 | **Silent / Public** | Silent rolls everyone at once on the server; only the DM sees it. Public asks each player picked to roll on their tablet. |
-| **Players** | **All** (every Player Character in the encounter) or the ones picked. |
-| **NPCs** | **None**, or the NPCs picked. Picking any turns the Skills into opposed pairs. |
-| **Circumstance** | **−** / **+**. It applies to the players' rolls only. |
+| **First row** | **All** (everyone in the encounter), **All PCs** (the default), **All NPCs**, or the Player Characters and NPCs picked. |
+| **Second row** | **None**, or the Player Characters and NPCs picked. Picking any turns the Skills into opposed pairs. A creature in both rows rolls in the first only. |
+| **Circumstance** | **−** / **+**. It applies to the first row's rolls; its inverse applies to the second row's (+2 to the first is −2 to the second). |
 | **Skills** | Perception, Sense Motive, Investigation, Appraisal, Lore. **Lore** asks which Lore; a player without it rolls Lore (Untrained). |
 
-**Against NPCs** the Skills are opposed pairs, the players' Skill first: Deception / Sense Motive, Sense Motive / Deception, Disguise / Perception, Perception / Disguise, Intimidate / Sense Motive, Sense Motive / Intimidate, and Any / Any (which asks the DM for both Skills). The NPCs are rolled at once. The side named by the active Skill (Deception, Disguise, Intimidate) makes the check; Any / Any has the players make it. Each player is matched against each NPC: the checking side's DoIS minus the other's, a success at the Default Success Threshold ([check_resolution_design.md](../common/check_resolution/check_resolution_design.md) → Opposed Checks).
+**With a second row** the Skills are opposed pairs, the first row's Skill first: Deception / Sense Motive, Sense Motive / Deception, Disguise / Perception, Perception / Disguise, Intimidate / Sense Motive, Sense Motive / Intimidate, Stealth / Perception, Perception / Stealth, and Any / Any (which asks the DM for both Skills). Either row may hold Player Characters, NPCs or both. The row named by the active Skill (Deception, Disguise, Intimidate, Stealth) makes the check; Any / Any has the first row make it. Each creature in the first row is matched against each in the second: the checking side's DoIS minus the other's, a success at the Default Success Threshold ([check_resolution_design.md](../common/check_resolution/check_resolution_design.md) → Opposed Checks).
+
+**NPCs roll last.** In a public check the NPCs roll on the server once every player picked has rolled, with no button. Until then the DM tablet offers **Roll for \<n\> players**, which rolls the rest on the server; the NPCs follow. A check with no players rolls its NPCs at once.
 
 **On a player's tablet** a public check is a card under *Checks from the DM* ([cards.md](../tablet_design/cards.md) → Checks from the DM). Until it is rolled the player's box shows only the vitals and the check. For a Lore check the player sees only *Lore check*, the dice and the outcome — never the Lore, the TN or the bonuses.
 

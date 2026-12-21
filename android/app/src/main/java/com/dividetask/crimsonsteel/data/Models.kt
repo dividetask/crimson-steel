@@ -1073,7 +1073,8 @@ data class DmView(val requests: List<DmRequest>, val actions: List<DmAction>,
                         g.optJSONArray("matches").mapObjects { m ->
                             GroupMatch(m.optString("player"), m.optString("npc"), m.optIntOrNull("net"),
                                 if (m.isNull("player_wins")) null else m.optBoolean("player_wins"))
-                        })
+                        },
+                        g.optInt("waiting"))
                 },
                 rolls = HistoryEntry.list(d.optJSONArray("rolls")),
                 backTurn = d.optJSONObject("back_turn")?.optString("name"),
@@ -1447,8 +1448,8 @@ data class LootItem(val index: Int, val name: String, val quantity: Int)
 
 /** The DM tablet's group checks panel (lib/routes/group_checks.rb). Pairs: (index, label). */
 data class GroupPanel(
-    val players: List<Pair<String, String>>,
-    val npcs: List<Pair<Int, String>>,
+    /** Everyone a check can hold, Player Characters first: either row may take any of them. */
+    val creatures: List<GroupCreature>,
     val skills: List<Pair<String, String>>,
     val pairs: List<Pair<String, String>>,
     val loreTypes: List<Pair<String, String>>,
@@ -1458,8 +1459,9 @@ data class GroupPanel(
         private fun keyed(a: JSONArray?) = a.mapObjects { it.optString("key") to it.optString("name") }
         fun from(j: JSONObject?): GroupPanel? = j?.let {
             GroupPanel(
-                players = it.optJSONArray("players").mapObjects { p -> p.optString("creature_id") to p.optString("name") },
-                npcs = it.optJSONArray("npcs").mapObjects { n -> n.optInt("combatant_id") to n.optString("name") },
+                creatures = it.optJSONArray("creatures").mapObjects { c ->
+                    GroupCreature(c.optInt("combatant_id"), c.optString("name"), c.optBoolean("pc"))
+                },
                 skills = keyed(it.optJSONArray("skills")), pairs = keyed(it.optJSONArray("pairs")),
                 loreTypes = keyed(it.optJSONArray("lore_types")), allSkills = keyed(it.optJSONArray("all_skills")),
             )
@@ -1467,7 +1469,11 @@ data class GroupPanel(
     }
 }
 
-data class DmGroupCheck(val id: String, val label: String, val isPublic: Boolean, val rolls: List<GroupRoll>, val matches: List<GroupMatch>)
+data class GroupCreature(val combatantId: Int, val name: String, val pc: Boolean)
+
+/** [waiting]: the Player Characters still to roll a public check on their tablets. */
+data class DmGroupCheck(val id: String, val label: String, val isPublic: Boolean, val rolls: List<GroupRoll>, val matches: List<GroupMatch>,
+                        val waiting: Int = 0)
 
 data class GroupRoll(
     val name: String, val side: String, val skill: String, val diceCount: Int, val tn: Int, val startingValue: Int,

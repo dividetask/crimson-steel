@@ -152,7 +152,7 @@ RSpec.describe 'Hidden creatures', type: :request do
     post '/api/dm/group_check', { public: true, players: [], npcs: [lurker[:id]], pair: 3 }.to_json,
          tab.merge('CONTENT_TYPE' => 'application/json')
     expect(last_response.status).to eq(200)
-    expect(json['check']['rolls'].map { |r| r['name'] }).to include(name)
+    expect(json['check']['rolls'].map { |r| r['name'] }).to include("#{name} (hidden)")
 
     check = initiative(phone)['group_checks'].first
     expect(check['title']).to eq('Perception check')

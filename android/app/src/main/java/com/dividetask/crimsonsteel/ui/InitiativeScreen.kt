@@ -617,9 +617,10 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     }
 
     /**
-     * The DM tablet's group checks: Silent / Public, the players (All or some),
-     * the NPCs (None or some), a Circumstance, then a Skill — or, with NPCs, an
-     * opposed pair (players' Skill / NPCs' Skill).
+     * The DM tablet's group checks: Silent / Public; the first row (All,
+     * All PCs, All NPCs, or any creatures); the second row (None, or any creatures); a
+     * Circumstance for the first row (its inverse for the second); then a Skill — or, with a
+     * second row, an opposed pair (first row's Skill / second row's Skill).
      */
     private fun groupPanel(col: LinearLayout, p: com.dividetask.crimsonsteel.data.GroupPanel) {
         val top = Ui.horizontal(ctx).apply { gravity = Gravity.BOTTOM }
@@ -630,16 +631,25 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             card.addView(Ui.grid(ctx, 3, chips.map { c ->
                 choiceChip(c.first, c.second.first, true, c.second.second).apply { (this as android.widget.TextView).gravity = Gravity.CENTER }
             }), Ui.matchWidth())
-        chipRows(listOf("Silent" to (!gcPublic to { gcPublic = false; render() }), "Public" to (gcPublic to { gcPublic = true; render() })))
-        gcPlayers.retainAll(p.players.map { it.first }.toSet())
-        chipRows(listOf("All" to (gcPlayers.isEmpty() to { gcPlayers.clear(); render() })) +
-            p.players.map { (id, name) -> name to ((id in gcPlayers) to { if (!gcPlayers.remove(id)) gcPlayers.add(id); render() }) })
-        gcNpcs.retainAll(p.npcs.map { it.first }.toSet())
-        if (p.npcs.isNotEmpty()) card.addView(View(ctx).apply { setBackgroundColor(Ui.SURFACE_HI) },
+        fun divider() = card.addView(View(ctx).apply { setBackgroundColor(Ui.SURFACE_HI) },
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(ctx, 2)).apply { topMargin = Ui.dp(ctx, 4); bottomMargin = Ui.dp(ctx, 10) })
-        if (p.npcs.isNotEmpty())
-            chipRows(listOf("None" to (gcNpcs.isEmpty() to { gcNpcs.clear(); render() })) +
-                p.npcs.map { (id, name) -> name to ((id in gcNpcs) to { if (!gcNpcs.remove(id)) gcNpcs.add(id); render() }) })
+        chipRows(listOf("Silent" to (!gcPublic to { gcPublic = false; render() }), "Public" to (gcPublic to { gcPublic = true; render() })))
+        val ids = p.creatures.map { it.combatantId }.toSet()
+        gcFirst.retainAll(ids)
+        gcSecond.retainAll(ids)
+        if (gcFirstMode == "pick" && gcFirst.isEmpty()) gcFirstMode = "pcs"
+        fun mode(m: String) = (gcFirstMode == m) to { gcFirstMode = m; gcFirst.clear(); render() }
+        chipRows(listOf("All" to mode("all"), "All PCs" to mode("pcs"), "All NPCs" to mode("npcs")) +
+            p.creatures.map { c ->
+                c.name to ((gcFirstMode == "pick" && c.combatantId in gcFirst) to {
+                    if (gcFirstMode != "pick") { gcFirstMode = "pick"; gcFirst.clear() }
+                    if (!gcFirst.remove(c.combatantId)) gcFirst.add(c.combatantId)
+                    render()
+                })
+            })
+        divider()
+        chipRows(listOf("None" to (gcSecond.isEmpty() to { gcSecond.clear(); render() })) +
+            p.creatures.map { c -> c.name to ((c.combatantId in gcSecond) to { if (!gcSecond.remove(c.combatantId)) gcSecond.add(c.combatantId); render() }) })
         // Circumstance: − value +
         val circ = Ui.horizontal(ctx).apply { gravity = Gravity.CENTER_VERTICAL }
         circ.addView(Ui.text(ctx, "Circumstance", 15f, Ui.TEXT_DIM), Ui.weighted())
@@ -649,7 +659,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         })
         circ.addView(pill("+") { gcCircumstance += 1; render() })
         card.addView(circ, Ui.matchWidth(Ui.dp(ctx, 8)))
-        val opposed = gcNpcs.isNotEmpty()
+        val opposed = gcSecond.isNotEmpty()
         val buttons = if (opposed) p.pairs else p.skills
         card.addView(Ui.grid(ctx, 3, buttons.map { b ->
             Ui.bigButton(ctx, b.second) { if (opposed) askPair(p, b.first, b.second) else askSkill(p, b.first) }
@@ -659,8 +669,9 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
 
     private fun groupBody(): org.json.JSONObject = org.json.JSONObject()
         .put("public", gcPublic)
-        .put("players", org.json.JSONArray(gcPlayers.toList()))
-        .put("npcs", org.json.JSONArray(gcNpcs.toList()))
+        .put("first_mode", gcFirstMode)
+        .put("first", org.json.JSONArray(gcFirst.toList()))
+        .put("second", org.json.JSONArray(gcSecond.toList()))
         .put("circumstance", gcCircumstance)
 
     private fun sendGroup(body: org.json.JSONObject) = send { Session.dmGroupCheck(body, it) }
@@ -675,14 +686,14 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
 
     private fun askPair(p: com.dividetask.crimsonsteel.data.GroupPanel, key: String, label: String) {
         if (!label.startsWith("Any")) { sendGroup(groupBody().put("pair", key.toInt())); return }
-        pickFrom("Players roll", p.allSkills) { mine ->
-            pickFrom("NPCs roll", p.allSkills) { theirs ->
-                sendGroup(groupBody().put("pair", key.toInt()).put("player_skill", mine).put("npc_skill", theirs))
+        pickFrom("First row rolls", p.allSkills) { mine ->
+            pickFrom("Second row rolls", p.allSkills) { theirs ->
+                sendGroup(groupBody().put("pair", key.toInt()).put("first_skill", mine).put("second_skill", theirs))
             }
         }
     }
 
-    /** A check made with the panel, everything shown: each roll, and each player against each NPC. */
+    /** A check made with the panel, everything shown: each roll, and each first-row creature against each second-row one. */
     private fun dmGroupCheckCard(g: com.dividetask.crimsonsteel.data.DmGroupCheck): View {
         val card = Ui.card(ctx)
         val body = Ui.vertical(ctx)
@@ -709,6 +720,9 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             }
             body.addView(Ui.text(ctx, text, 15f, Ui.GOLD, bold = true), Ui.matchWidth(Ui.dp(ctx, 4)))
         }
+        if (g.waiting > 0) body.addView(Ui.bigButton(ctx, if (g.waiting == 1) "Roll for the player" else "Roll for ${g.waiting} players") {
+            send { Session.dmRollGroupPlayers(g.id, it) }
+        }, Ui.matchWidth(Ui.dp(ctx, 8)))
         card.addView(body)
         return card
     }
@@ -796,10 +810,14 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         const val RITUAL_ICON = "/item_images/ritual_book.svg"
         /** The tile opened onto its action cards: a Spell group's key, or a Consumable's option key. */
         var openTile: String? = null
-        /** The DM's group checks panel: Silent / Public, the players picked (none: All), the NPCs picked, the Circumstance. */
+        /**
+         * The DM's group checks panel: Silent / Public, the first row (all, pcs, npcs, or pick:
+         * the Combatants in [gcFirst]), the second row's Combatants, the Circumstance.
+         */
         var gcPublic = false
-        val gcPlayers = mutableSetOf<String>()
-        val gcNpcs = mutableSetOf<Int>()
+        var gcFirstMode = "pcs"
+        val gcFirst = mutableSetOf<Int>()
+        val gcSecond = mutableSetOf<Int>()
         var gcCircumstance = 0
         val FUDGES = listOf("none" to "No fudge", "success" to "Success", "failure" to "Failure", "crit" to "Critical", "fumble" to "Fumble")
         /** Marks a weapon's extra dice ("Flaming dice"): on their line under the action and on each die on the dice table. */
