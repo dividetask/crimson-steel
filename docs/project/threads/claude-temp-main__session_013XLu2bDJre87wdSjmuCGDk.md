@@ -73,3 +73,11 @@ Skill is Aligned only when it comes from the parent Class.
 - Rule written in `creatures_design.md` → Casting Skill and the advancement
   config's header; `spec/archetype_spec.rb` checks every Archetype.
 - v0.131 built (from f4fb0eb).
+
+## 4. One branch: claude/temp-main (2026-12-21)
+
+**Asked:** *temp-main* means `claude/temp-main`; the author deleted the
+`temp-main` branch, and only `claude/temp-main` is used.
+
+**Done:** the local branch renamed to `claude/temp-main`, tracking its
+remote. v0.132 built (from 0d8f9b6).
