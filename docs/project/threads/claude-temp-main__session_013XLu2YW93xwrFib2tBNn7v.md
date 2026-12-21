@@ -327,3 +327,9 @@ animal added to its aligned skills; the Domain Druid's mana now a
 added; Ranger stays a Druid archetype; handle animal becomes aligned for
 the Druid. Wild Kinship, Favored Terrain, the companion and Hybrid Form are
 described only and need no code yet.
+
+## 17. Handle animal confirmed (2026-12-21)
+
+**Asked:** handle animal is aligned for the Druid. **Done:** nothing to
+change; Chapter 4 already lists it. The implementing thread adds it to the
+Druid's `aligned_proficiencies`.
