@@ -89,7 +89,8 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
   - Ritual Casting: nothing checks the Feat before a Ritual, no Class gives a Feat outright, and `creatures_advancement.yaml` (held back) does not give it to the Wizard and the Arcane Trickster.
   - Item Form prices: the code prices a generated Scroll and Wand by the standard formula; ruled, the Item Forms table of equipment_design.md.
   - Knock Back and a Trip are defended with Athletics; no Maneuver from a Feat is run by the engine yet.
-  - Intuitive Caster: the code offers Spells up to half the Competency bonus, once; ruled, repeatable from Tier 0 up one Tier at a time under the same cap (`choice_filter` → `next_tier`).
+  - Intuitive Caster: the code offers Spells up to half the Competency bonus, once; ruled, repeatable from Tier 0 up one Tier at a time, with no such cap (`choice_filter` → `next_tier`; `max_tier: half_competency` goes).
+  - Defensive Fighting may be removed: the author does not think it can be taken today. It is in `Combat Feats`, which a Class's combat Feat Slot offers, and nothing applies it.
   - The Target Number tooltip: `views/dm.erb` signs a Bonus `−` as ruled; the fallback line in `views/_roll_stub.erb` prints it `+`, against its own comment.
   - **`docs/website_design/` is ruled deleted and still there.** `lib/design_docs.rb` reads its four pages into the Compendium and `spec/compendium/dm_design_docs_spec.rb` expects their text, so the folder goes with that code, its route, its nav group and its spec. [menu_layout.md](menu_layout.md), [compendium.md](compendium.md) and file_conventions.md describe it until then.
 - **Saves at the start of a turn — not built** ([encounter_design.md](../common/encounter/encounter_design.md) → *Saves at the start of a turn*):

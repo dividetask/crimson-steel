@@ -30,8 +30,7 @@
 #   choice_filter  For `choice: spell`, the Spells offered: `tier`, `max_tier`,
 #                  `skill` (a casting Skill the Spell lists), `school` and
 #                  `names`, all optional. `skill: grant` is the Skill whose
-#                  Slot the Feat is taken from, `max_tier: half_competency`
-#                  half that Skill's total Competency bonus, `school: school_specialization`
+#                  Slot the Feat is taken from, `school: school_specialization`
 #                  Spells of a school held with School Specialization once
 #                  per Tier of the Spell (at least once). `next_tier: true`
 #                  also offers the version one Tier above the highest this
@@ -335,9 +334,9 @@ Intuitive Caster:
   category: Magical
   repeatable: true
   choice: spell
-  choice_filter: {skill: grant, tier: 0, next_tier: true, max_tier: half_competency}
+  choice_filter: {skill: grant, tier: 0, next_tier: true}
   grants_choice: true
-  description: "You gain a single Tier 0 spell from the skill's spell list as a spell-like ability. Each time you take this feat again you gain another Tier 0 spell, or the next Tier's version of a spell this feat has already given you. That version's Tier can be no higher than half your total Competency bonus (Prowess + Training + Focus) in the skill."
+  description: "You gain a single Tier 0 spell from the skill's spell list as a spell-like ability. Each time you take this feat again you gain another Tier 0 spell, or the next Tier's version of a spell this feat has already given you."
 
 Practiced Caster:
   skill: magical

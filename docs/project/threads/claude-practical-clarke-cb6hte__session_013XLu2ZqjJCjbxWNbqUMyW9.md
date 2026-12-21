@@ -668,3 +668,17 @@ ruled on 2026-12-20.
 **Open:** whether the cap counts the total Competency bonus (as it was
 written) or Prowess alone; `views/_roll_stub.erb` signs a Bonus `+`
 (`open_items.md` → *Engine*).
+
+## 26. Intuitive Caster's cap removed (2026-12-21)
+
+**Said:** Defensive Fighting is probably not a Feat that can be taken today,
+and may be removed. Feat prerequisites are always based on Competency
+(Prowess), never the other Competencies. The cap of half the Competency bonus
+"is quite old and may need revision", would keep the party from most of its
+Spells, and should be removed.
+
+**Done:** `max_tier: half_competency` is gone from Intuitive Caster and from
+the `choice_filter` rules (`feats.yaml`, `feats_design.md`, `feats_tests.md`,
+`docs/project/feats.md`); no Feat used it but this one. `open_items.md` →
+*Engine* notes that Defensive Fighting may be removed. The prerequisite rule
+was already written as Prowess alone.
