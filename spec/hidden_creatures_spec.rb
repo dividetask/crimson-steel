@@ -169,6 +169,28 @@ RSpec.describe 'Hidden creatures', type: :request do
     expect(initiative(phone)['group_checks'].first['title']).to eq('Perception check')
   end
 
+  # The author, 2026-12-21: Dismiss on both tablets; a Phase change ends the checks.
+  it 'lets a player dismiss a check, the DM close it, and a Phase change end it' do
+    enter!
+    json_env = tab.merge('CONTENT_TYPE' => 'application/json')
+    post '/api/dm/group_check', { public: true, players: [], npcs: [npc[:id]], pair: 3 }.to_json, json_env
+    check = initiative(phone)['group_checks'].first
+    post "/api/group_checks/#{check['id']}/dismiss", {}, phone
+    expect(last_response.status).to eq(200)
+    expect(initiative(phone)['group_checks']).to eq([])
+    expect(GROUP_CHECKS.map { |g| g['id'] }).to include(check['id'])
+
+    post "/api/dm/group_checks/#{check['id']}/close", {}, tab
+    expect(GROUP_CHECKS).to be_empty
+
+    post '/api/dm/group_check', { public: true, players: [], npcs: [npc[:id]], pair: 3 }.to_json, json_env
+    expect(initiative(phone)['group_checks'].size).to eq(1)
+    post '/api/dm/phase', { phase: 'traveling' }.to_json, json_env
+    expect(last_response.status).to eq(200)
+    expect(GROUP_CHECKS).to be_empty
+    expect(initiative(phone)['group_checks']).to eq([])
+  end
+
   it 'names a shown creature in a public check as before' do
     enter!
     post '/api/dm/group_check', { public: true, players: [], npcs: [npc[:id]], pair: 3 }.to_json,

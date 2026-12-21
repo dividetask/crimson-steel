@@ -73,7 +73,9 @@ Out of combat the DM tablet runs group checks ([dm_tablet.md](../tablet_design/d
 
 **On a player's tablet** a public check is a card under *Checks from the DM* ([cards.md](../tablet_design/cards.md) → Checks from the DM). Until it is rolled the player's box shows only the vitals and the check. For a Lore check the player sees only *Lore check*, the dice and the outcome — never the Lore, the TN or the bonuses.
 
-**Afterwards.** The DM tablet shows the newest group check only, every roll and match, until the next check replaces it. A player's tablet shows each check still to roll, else its newest rolled one. Nothing has a ✕. Each player's roll goes into the Roll Log, so it is in the DM Page's Roll Log and every tablet's History.
+**Afterwards.** The DM tablet shows the newest group check only, every roll and match, until the next check replaces it. A player's tablet shows each check still to roll, else its newest rolled one. Each player's roll goes into the Roll Log, so it is in the DM Page's Roll Log and every tablet's History. The dice are small, twelve to a row, so a whole check fits on the screen.
+
+**Dismiss.** Each card has a **Dismiss** button. On the DM tablet it ends the check for everyone; on a player's tablet it takes the check off that tablet only (a part not rolled stays unrolled, and no longer holds the NPCs back). A Phase change and loading a save point ([pending_issues.md](pending_issues.md)) end every check; their rolls stay in the Roll Log.
 
 ## Data
 

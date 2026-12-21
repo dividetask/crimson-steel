@@ -510,6 +510,8 @@ post '/api/dm/phase' do
     end
     es.set_phase(phase)
   end
+  clear_group_checks!
+  action_flows.clear_table!
   api_json(ok: true, phase: es.phase.to_s)
 end
 

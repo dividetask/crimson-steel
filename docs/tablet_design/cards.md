@@ -302,14 +302,16 @@ Rolled:
 | # | Element | Text | Style | Data |
 |---|---|---|---|---|
 | ① | Title line | The check at the left — *Deception check*, or *Deception check against Kael* (*against Kael and Bran*) — and *TN 7, Bonus +1* in the centre. A Lore check: *Lore check*, no TN or bonus. A check against a hidden creature: no *against*. | 18 sp Text bold; the TN 17 sp Dim bold, centred | `title`, `params` |
-| ② | The dice | In the player's colour; blank until rolled | Dice | `dice_count` |
+| ② | The dice | In the player's colour; blank until rolled | Dice, twelve to a row, from the left | `dice_count` |
 | ③ | Roll | *Roll* | Big button, gold-filled, 18 sp | `POST /api/group_checks/:id/roll` |
 | ④ | Outcome | *Success*, *Failure* | 18 sp bold; green for Success, else red | `outcome` |
 | ⑤ | Against each NPC | *Succeeded against \<npc\>* / *Failed against \<npc\>* | Body | `against` |
-| ⑥ | Replay | *Replay* | Pill | Throws the same dice again |
+| ⑥ | Replay | *Replay*, once rolled | Pill | Throws the same dice again |
+| ⑦ | Dismiss | *Dismiss* | Pill, beside Replay | `POST /api/group_checks/:id/dismiss`: off this tablet only |
 
 Each check still to roll is shown, else the newest one rolled. Until it is
-rolled the player's box shows only the vitals and the check. Nothing has a ✕.
+rolled the player's box shows only the vitals and the check. A Phase change
+ends every check.
 
 ## Not built yet
 

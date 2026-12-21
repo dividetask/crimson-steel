@@ -421,6 +421,9 @@ object Session {
     fun rollGroupCheck(id: String, done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/group_checks/$id/roll"); Unit }, done)
 
+    fun dismissGroupCheck(id: String, done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson("/api/group_checks/$id/dismiss"); Unit }, done)
+
     /** The DM tablet passes time: [unit] round, minute, hour or night. */
     fun dmTime(unit: String, amount: Int, done: (Result<Unit>) -> Unit) = withApi({
         it.postJson("/api/dm/time", JSONObject().put("unit", unit).put("amount", amount)); Unit

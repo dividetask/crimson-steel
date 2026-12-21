@@ -24,6 +24,13 @@ GROUP_CHECKS = []
 # Roll Log entries made by group checks: the DM tablet shows them on the check's own card.
 GROUP_CHECK_LOG_IDS = Set.new
 
+# Loading a save point or changing the Phase ends every check on the tablets
+# (author, 2026-12-21). Their rolls stay in the Roll Log, still kept off the
+# DM tablet's new rolls.
+def clear_group_checks!
+  GROUP_CHECKS.clear
+end
+
 # [label, first row's skill, second row's skill, initiator]. "Any" asks the DM for both.
 GROUP_CHECK_PAIRS = [
   ['Deception / Sense Motive', 'deception', 'sense_motive', 'first'],
@@ -128,9 +135,15 @@ helpers do
   end
 
   # The other creatures roll once every Player Character has (author, 2026-12-21).
+  # A player who dismissed the check unrolled no longer holds the NPCs back.
+  def group_check_unrolled_pcs(gc)
+    gone = Array(gc['dismissed'])
+    gc['rolls'].select { |r| r['pc'] && !r['dice'] && !gone.include?(r['creature_id']) }
+  end
+
   def group_check_settle!(gc)
-    return unless gc['rolls'].select { |r| r['pc'] }.all? { |r| r['dice'] }
-    gc['rolls'].each { |r| group_check_throw!(r) unless r['dice'] }
+    return unless group_check_unrolled_pcs(gc).empty?
+    gc['rolls'].each { |r| group_check_throw!(r) unless r['pc'] || r['dice'] }
   end
 
   def group_check_outcome(dois, fumble_threshold = nil)
@@ -158,7 +171,7 @@ helpers do
   def group_check_dm_view(gc)
     { id: gc['id'], label: gc['label'], public: gc['public'],
       # Player Characters still to roll on their tablets: the DM's Roll button.
-      waiting: gc['public'] ? gc['rolls'].count { |r| r['pc'] && !r['dice'] } : 0,
+      waiting: gc['public'] ? group_check_unrolled_pcs(gc).size : 0,
       rolls: gc['rolls'].map do |r|
         { name: r['hidden'] ? "#{r['name']} (hidden)" : r['name'], side: r['pc'] ? 'players' : 'npcs', row: r['row'],
           skill: r['skill'], dice_count: r['dice_count'], tn: r['tn'],
@@ -193,7 +206,7 @@ helpers do
   end
 
   def group_check_player_views(creature_id)
-    GROUP_CHECKS.select { |gc| gc['public'] }.filter_map do |gc|
+    GROUP_CHECKS.select { |gc| gc['public'] && !Array(gc['dismissed']).include?(creature_id.to_s) }.filter_map do |gc|
       r = gc['rolls'].find { |x| x['pc'] && x['creature_id'] == creature_id.to_s } or next
       lore = gc['lore']
       against = group_check_matches(gc).filter_map do |m|
@@ -261,6 +274,15 @@ post '/api/dm/group_check' do
   api_json(ok: true, check: group_check_dm_view(gc))
 end
 
+# A player takes the check off their own tablet; a part not rolled is left unrolled.
+post '/api/group_checks/:id/dismiss' do
+  acc = api_character!
+  gc = GROUP_CHECKS.find { |x| x['id'] == params[:id] } or api_error(404, 'that check is gone')
+  (gc['dismissed'] ||= []) << acc.id.to_s
+  group_check_settle!(gc) if gc['public']
+  api_json(ok: true)
+end
+
 post '/api/dm/group_checks/:id/close' do
   api_dm!
   GROUP_CHECKS.reject! { |gc| gc['id'] == params[:id] }
@@ -271,7 +293,7 @@ end
 post '/api/dm/group_checks/:id/roll_players' do
   api_dm!
   gc = GROUP_CHECKS.find { |x| x['id'] == params[:id] } or api_error(404, 'that check is gone')
-  gc['rolls'].each { |r| group_check_throw_pc!(gc, r) if r['pc'] && !r['dice'] }
+  group_check_unrolled_pcs(gc).each { |r| group_check_throw_pc!(gc, r) }
   group_check_settle!(gc)
   api_json(ok: true, check: group_check_dm_view(gc))
 end

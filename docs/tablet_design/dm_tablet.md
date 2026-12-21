@@ -161,8 +161,9 @@ choices stay as they were for the next check. The rules:
 
 ### Afterwards
 
-The newest group check, in a card under the panel, until the next replaces it.
-No ✕.
+The newest group check, in a card under the panel, until the next replaces it,
+the DM taps **Dismiss** (a pill at the bottom; it ends the check for everyone),
+or the Phase changes. The dice are small, twelve to a row.
 
 ```
 ╭────────────────────────────────────────────╮
