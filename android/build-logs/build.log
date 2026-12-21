@@ -35,137 +35,22 @@ Daemon will be stopped at the end of the build
 > Task :app:processDebugManifestForPackage
 > Task :app:processDebugResources
 
-> Task :app:compileDebugKotlin FAILED
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:476:60 Unresolved reference 'option'.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:488:66 Unresolved reference 'option'.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:490:21 Unresolved reference 'q'.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:490:21 Argument type mismatch: actual type is 'kotlin.collections.List<T>', but 'kotlin.String?' was expected.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:493:21 Unresolved reference 'q'.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:493:21 Argument type mismatch: actual type is 'kotlin.String?', but 'kotlin.Int' was expected.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:493:53 Unresolved reference 'q'.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:493:53 Argument type mismatch: actual type is 'kotlin.String?', but 'org.json.JSONObject?' was expected.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:494:21 No parameter with name 'skills' found.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:494:30 Unresolved reference 'q'.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:494:61 No parameter with name 'spells' found.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:494:70 Unresolved reference 'q'.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:495:21 No parameter with name 'points' found.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:495:30 Unresolved reference 'q'.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:495:53 No parameter with name 'lowerFirst' found.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:495:66 Unresolved reference 'q'.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:496:21 No parameter with name 'classKey' found.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:496:32 Unresolved reference 'q'.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:496:64 No parameter with name 'classLevel' found.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:496:77 Unresolved reference 'q'.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:497:21 No parameter with name 'archetype' found.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:497:33 Unresolved reference 'q'.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:498:21 No parameter with name 'bonus' found.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:498:29 Unresolved reference 'q'.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:498:51 No parameter with name 'again' found.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:498:59 Unresolved reference 'q'.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:499:21 No parameter with name 'dropped' found.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:499:31 Unresolved reference 'q'.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:500:21 No parameter with name 'deitySel' found.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:500:32 Unresolved reference 'q'.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:500:62 No parameter with name 'last' found.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:500:69 Unresolved reference 'q'.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:501:14 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:502:13 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:502:19 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:502:21 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:502:22 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:502:23 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:502:38 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:502:39 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:502:40 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:502:45 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:502:46 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:502:47 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:503:13 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:503:18 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:503:20 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:503:21 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:503:22 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:503:28 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:503:29 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:503:30 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:503:34 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:503:35 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:503:37 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:503:38 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:503:39 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:504:13 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:504:19 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:504:21 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:504:22 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:504:23 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:504:36 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:504:37 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:504:38 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:504:43 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:504:44 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:504:45 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:13 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:21 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:23 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:26 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:27 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:28 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:29 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:32 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:33 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:34 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:41 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:42 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:44 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:47 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:48 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:49 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:50 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:56 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:57 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:58 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:65 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:66 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:67 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:69 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:70 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:71 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:83 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:84 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:85 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:92 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:93 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:94 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:95 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:105 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:106 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:108 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:113 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:505:117 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:506:9 Syntax error: Expecting member declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/data/Models.kt:517:1 Syntax error: Expecting a top level declaration.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/ui/CreationScreen.kt:1076:21 No value passed for parameter 'onTap'.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/ui/CreationScreen.kt:1076:57 Too many arguments for 'constructor(name: String, tier: Int?, detail: String, on: Boolean, enabled: Boolean, onTap: () -> Unit, unlock: Int? = ...): SpellPicker.Spell'.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/ui/CreationScreen.kt:1114:94 Argument type mismatch: actual type is 'kotlin.Function0<kotlin.Unit>', but 'kotlin.Int?' was expected.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/ui/CreationScreen.kt:1127:89 Argument type mismatch: actual type is 'kotlin.Function0<kotlin.Unit>', but 'kotlin.Int?' was expected.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/ui/LevelUpScreen.kt:504:101 No value passed for parameter 'onTap'.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/ui/LevelUpScreen.kt:504:125 Too many arguments for 'constructor(name: String, tier: Int?, detail: String, on: Boolean, enabled: Boolean, onTap: () -> Unit, unlock: Int? = ...): SpellPicker.Spell'.
-e: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/ui/LevelUpScreen.kt:514:139 Argument type mismatch: actual type is 'kotlin.Function0<kotlin.Unit>', but 'kotlin.Int?' was expected.
+> Task :app:compileDebugKotlin
+w: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/ui/CreationScreen.kt:733:25 Java type mismatch: inferred type is 'kotlin.String?', but 'kotlin.String' was expected.
+w: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/ui/SkyBar.kt:24:72 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+w: file:///home/brett/Projects/crimson-steel/android/app/src/main/java/com/dividetask/crimsonsteel/ui/SkyBar.kt:29:72 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+
+> Task :app:compileDebugJavaWithJavac
+> Task :app:dexBuilderDebug
+> Task :app:mergeDebugGlobalSynthetics UP-TO-DATE
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :app:mergeDebugJavaResource UP-TO-DATE
+> Task :app:mergeProjectDexDebug
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
 
 [Incubating] Problems report is available at: file:///home/brett/Projects/crimson-steel/android/build/reports/problems/problems-report.html
-
-FAILURE: Build failed with an exception.
-
-* What went wrong:
-Execution failed for task ':app:compileDebugKotlin'.
-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
-   > Compilation error. See log for more details
-
-* Try:
-> Run with --stacktrace option to get the stack trace.
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights.
-> Get more help at https://help.gradle.org.
 
 Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
 
@@ -173,7 +58,5 @@ You can use '--warning-mode all' to show the individual deprecation warnings and
 
 For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
 
-BUILD FAILED in 13s
-27 actionable tasks: 7 executed, 20 up-to-date
-BUILD FAILED (exit 1) — no new APK. See the Gradle output above;
-re-run with --stacktrace or --info (append to TASK) for more detail.
+BUILD SUCCESSFUL in 22s
+35 actionable tasks: 12 executed, 23 up-to-date
