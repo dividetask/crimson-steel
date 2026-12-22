@@ -96,6 +96,8 @@ poisoner:
   summary: "Brews poisons and lands them where a sneak attack does the most harm."
 ranger:
   summary: "A druid of the hunt: the druid's magic, with a fighter's martial training."
+domain_druid:
+  summary: "A druid who serves one of the gods' domains."
 scoundrel:
   summary: "A bard who fights as well as performs: martial training, medium armor and martial weapons."
   armor: "Light armor, medium armor"

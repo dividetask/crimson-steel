@@ -1,38 +1,116 @@
-@chapter 2 Dice Resolution
+@chapter 2 Dice
 
 # Dice and Resolution Mechanics
 
 @player
-Every Roll in Crimson Steel works the same way: you grab a handful of d{{Die Size}}s, name a Target Number, throw them, and count Successes. The mechanics for *how* you do that — and how the dice you rolled get turned into a yes-or-no answer — live here. Once you've internalized this chapter, every Check, save, attack, and Skill use in the game is a variation on the same theme.
+Every roll in the game works the same way: throw a handful of d10s, count the dice that reach a target number, and read the result. This chapter covers a single creature rolling, as opposed to several creatures rolling together or against each other (Chapter 3).
+
+A roll has these parts:
+
+- **Dice count:** how many d10s you throw, from {{Minimum Dice Count}} to {{Maximum Dice Count}}. It comes from your prowess with the skill you are using (Chapter 5), and from how much attention your character can spare for the check: in combat you may choose to throw fewer dice to save your combat pool (Chapter 8).
+- **Target number (TN):** the minimum number a die must reach to count. It starts at {{Base Target Number}}.
+- **Bonuses and penalties:** they lower or raise the TN before you throw.
+- **Starting successes and starting flops:** especially high bonuses or penalties can add dice to your check that are not thrown but set to a success or a flop.
+- **Rerolls:** they allow, or force, a number of dice to be rerolled. A die can only be rerolled once, and the second roll always stands. A reroll can let you reroll a flop, or force you to reroll an ace or a success.
+- **Nudges:** they move a die’s value up or down by a set amount. A major nudge, which is exceedingly rare, moves every die.
+
+A roll always runs in this order:
+
+1. Work out the TN from your bonuses and penalties.
+2. Throw the dice.
+3. Apply any rerolls.
+4. Apply any nudges.
+5. Count the result.
+6. Read the outcome: critical success, success, failure or fumble.
 
 @implementation
 Owns single-Roll mechanics: rolling dice, applying reroll and nudge modifiers, computing the Degree of Individual Success, and producing a Dice Result String. Multi-Roll composition (Checks, cross-Roll modifier propagation, ordering across Rolls) lives in `check_resolution_design.md`.
 
-## A Roll, end to end
+## Reading a die
 
 @player
-A **Roll** has four ingredients:
+Each die lands as one of four results:
 
-- A **Dice Count** — how many d{{Die Size}}s you throw.
-- A **Target Number** — what value a die needs to hit to count as a Success. Always abbreviated **TN**.
-- Any number of **Bonuses** and **Penalties** that shift the TN before you roll.
-- Optional **Reroll** and **Nudge** modifiers that change dice after they land.
+| The die shows | Result | Counts |
+| --- | --- | --- |
+| {{Die Size}} | ace | +{{Critical Modifier}} |
+| TN to {{Die Size - 1}} | success | +1 |
+| 2 to TN − 1 | neutral | 0 |
+| 1 | flop | {{Failure Modifier}} |
 
-The pipeline runs in this fixed order:
+An ace counts +{{Critical Modifier}} by default; some effects make it count for more.
 
-```mermaid
-flowchart LR
-  TN["Compute TN<br/>(apply Bonuses<br/>and Penalties)"] --> R[Roll dice]
-  R --> RR[Apply Rerolls]
-  RR --> N[Apply Nudge]
-  N --> S[Score the dice]
-  S --> O{Roll Outcome}
-  O -->|DoIS ≥ Success Threshold| OS[Success]
-  O -->|DoIS ≤ -Fumble Threshold| OF[Fumble]
-  O -->|otherwise| OFail[Failure]
-```
+## Bonuses, penalties and the target number
 
-Steps further down only see what the previous steps produced. A Nudge can react to your Reroll, but a Bonus has already done its work by the time you pick up the dice.
+@player
+Each point of bonus lowers the TN by 1, so more dice succeed. Each point of penalty raises it by 1.
+
+**Bonus types.** Every bonus and penalty has a type, and a type never stacks with itself: of each type, only your largest bonus and your largest penalty count. A +1 competency (general) bonus and a +2 competency (general) bonus give +2, not +3. A +2 competency (general) bonus and a +1 guidance bonus give +3, because the types differ.
+
+| Type | Description |
+| --- | --- |
+| competency (prowess) | Your skill, from your ranks and attributes. |
+| competency (general) | Bonuses to your skill from class, abilities and feats that apply to every aspect of the skill. |
+| competency (focus) | Bonuses to your skill from class, abilities and feats that apply to a specific part of the skill, such as sight-based perception checks. |
+| circumstance | Situational modifiers such as fog, uneven terrain or being distracted. |
+| morale | Your emotional state, alchemical substances, or your body’s own chemistry. |
+| guidance | Magic directing your actions or adding force. |
+| inherent | Bonuses from your tier, allowing your body or mind to do supernatural feats. |
+| ascendancy | Bonuses from fighting lower-tier creatures, granting an unfair advantage against them. |
+| racial | Bonuses inherent to your race, such as longer legs, tougher skin or natural fortitude. |
+| luck | A twist of fortune. It grants or forces rerolls. |
+| providence | Fate, foresight or spirits. It grants or forces nudges. |
+
+The three kinds of competency are separate types, so they stack with each other.
+
+**Limits.** The TN never drops below {{Minimum Target Number}} or rises above {{Maximum Target Number}}. A bonus that would push it lower is not lost: each point past the minimum becomes a **starting success**, a die added to the check that is not thrown and counts as a success. Each point of penalty past the maximum becomes a **starting flop** the same way, which counts as a flop.
+
+*Example.* With the base TN of {{Base Target Number}} and a +{{Base Target Number - 1}} bonus, the TN would drop to 1. That is {{Minimum Target Number - 1}} below the minimum, so the TN stops at {{Minimum Target Number}} and you add {{Minimum Target Number - 1}} starting successes.
+
+## Counting the result
+
+@player
+Once the dice settle, add up:
+
+- +{{Critical Modifier}} for each ace;
+- +1 for each success, starting successes included;
+- {{Failure Modifier}} for each flop, starting flops included.
+
+The total is the roll’s **net successes**.
+
+*Example.* You throw five dice at TN 6 and land 7, 6, 3, {{Die Size}}, 1.
+
+| Die | Result | Counts |
+| --- | --- | --- |
+| 7 | success | +1 |
+| 6 | success | +1 |
+| 3 | neutral | 0 |
+| {{Die Size}} | ace | +{{Critical Modifier}} |
+| 1 | flop | {{Failure Modifier}} |
+
+The net successes are the sum of the last column.
+
+## The outcome
+
+@player
+The net successes give the roll its outcome:
+
+- **Critical success:** at least {{Critical Ace Threshold}} aces and at least {{Critical Success Threshold}} net successes. Some spells or abilities grant additional effects on a critical success, and the DM can always choose to interpret a critical success as bringing an additional boon.
+- **Success:** {{Default Success Threshold}} or more net successes.
+- **Fumble:** −{{Default Fumble Threshold}} or fewer net successes. Some spells or abilities grant additional effects on a fumble, and the DM can always choose to interpret a fumble as bringing an additional disaster beyond just failing.
+- **Failure:** anything in between, including 0.
+
+Some rolls ignore flops, counting each 1 as 0. This is uncommon, and only happens when a spell or ability says outright that flops are ignored. When creatures roll against each other, Chapter 3 decides the outcome.
+
+## Rerolls and nudges
+
+@player
+Some effects change dice after they land.
+
+- **Reroll** comes from luck. Each point of good luck rerolls your lowest die that is not a success; each point of bad luck rerolls your highest success. Major luck rerolls every die that is not a success, and minor luck rerolls every flop.
+- **Nudge** comes from providence, or from wandering spirits choosing to interact with your action. A minor nudge shifts one die by its amount, choosing the die where the shift helps most (or, for a penalty, hurts most). A major nudge shifts every die, but is exceedingly rare. No die goes below 1 or above {{Die Size}}.
+
+Rerolls happen before nudges. A die can be rerolled only once, and it keeps the result of the reroll.
 
 ## Common types
 
@@ -72,96 +150,6 @@ One of three string values:
 - `success` — DoIS ≥ Default Success Threshold.
 - `fumble` — DoIS ≤ −Default Fumble Threshold *and* `failure_modifier ≠ 0`. Rolls that ignore Failures cannot Fumble.
 - `failure` — anything else.
-
-## Anatomy of a die
-
-@player
-Each d{{Die Size}} you throw lands in one of four states. The interface renders them like this:
-
-- <span class="die fail">1</span> &nbsp;**Failure** — the die rolled a 1. Subtracts from your Degree of Individual Success.
-- <span class="die neutral">3</span> &nbsp;**Neutral Result** — between 2 and TN minus 1. Contributes nothing.
-- <span class="die success">7</span> &nbsp;**Success** — meets or exceeds the TN. Adds 1.
-- <span class="die crit">{{Die Size}}</span> &nbsp;**Ace** — the die rolled its highest face. Adds {{Critical Modifier}} (the configured Critical Modifier) instead of the regular 1.
-
-Where Neutral ends and Success begins moves with the TN. At TN 6 a `5` is Neutral; at TN 5 the same die is a Success.
-
-## Bonuses, Penalties, and the TN
-
-@player
-Bonuses *lower* the TN (easier to hit), Penalties *raise* it. Every Bonus and Penalty carries a **Bonus/Penalty Type** — the same Type doesn't stack with itself. If you have a +1 Skill Bonus and a +2 Skill Bonus, only the +2 counts; the +1 is wasted because they share a Type. Mix a +2 Skill Bonus with a +1 Equipment Bonus though, and both apply: different Types, no overlap.
-
-After stacking, every contributing Bonus and Penalty sums into the **TN Net Modifier**, which shifts the TN.
-
-The TN can't slide past its hard limits — the Minimum TN of {{Minimum Target Number}} and the Maximum of {{Maximum Target Number}}. If your stack of Bonuses would push the TN below the Minimum, the leftover doesn't disappear — it becomes a **Starting Value**: free Successes added to your DoIS before you even pick up the dice. The same idea in reverse for Penalties: overflow past the Maximum becomes Starting Failures.
-
-### Worked example — overflow becomes free Successes
-
-@player
-The Base TN is {{Base Target Number}} and the Minimum TN is {{Minimum Target Number}}. You have a Skill Bonus of +{{Base Target Number - 1}}.
-
-- The TN would drop from {{Base Target Number}} all the way to 1.
-- That's {{Minimum Target Number - 1}} below the Minimum.
-- The Minimum clamps the TN at {{Minimum Target Number}}.
-- The {{Minimum Target Number - 1}} points of overflow become **+{{Minimum Target Number - 1}} Starting Value**.
-
-You now roll your dice against TN {{Minimum Target Number}} and start with +{{Minimum Target Number - 1}} on the scoreboard.
-
-## Counting the result — Degree of Individual Success
-
-@player
-Once your dice have landed and any after-the-roll modifiers have fired, you tally:
-
-- **+1** for each Success
-- **+{{Critical Modifier}}** for each Ace (replaces the +1; they don't stack)
-- **{{Failure Modifier}}** for each Failure
-- **+ Starting Value** (positive or negative)
-
-The total is the Roll's **Degree of Individual Success** — **DoIS** for short.
-
-### Worked example — scoring a Roll
-
-@player
-You roll six dice at TN 6 with no Starting Value and land:
-
-<span class="die success">7</span> <span class="die success">6</span> <span class="die neutral">3</span> <span class="die crit">{{Die Size}}</span> <span class="die fail">1</span> <span class="die fail">1</span>
-
-| Die | State | Contribution |
-|---|---|---|
-| 7 | Success | +1 |
-| 6 | Success | +1 |
-| 3 | Neutral | 0 |
-| {{Die Size}} | Ace | +{{Critical Modifier}} |
-| 1 | Failure | {{Failure Modifier}} |
-| 1 | Failure | {{Failure Modifier}} |
-
-**DoIS = 1 + 1 + 0 + 2 − 1 − 1 = +2**.
-
-## From DoIS to Roll Outcome
-
-@player
-The DoIS becomes the Roll's verdict using two thresholds from config:
-
-- **Success** if DoIS ≥ Default Success Threshold, which is {{Default Success Threshold}}.
-- **Fumble** if DoIS ≤ −Default Fumble Threshold, which is −{{Default Fumble Threshold}} (and the Roll allows Fumbles).
-- **Failure** otherwise — including a DoIS of exactly zero.
-
-Some Rolls explicitly *ignore* Failures. Those Rolls can't Fumble either; their 1s simply contribute nothing.
-
-### A Critical
-
-@player
-A Check is a **Critical** when its Roll shows at least {{Critical Ace Threshold}} Aces and its Degree of Success is at least {{Critical Success Threshold}}. With nothing rolled against it, a Roll's DoIS is its Degree of Success; rolled against, it is what is left of the DoIS once the Roll against it is taken away. A rule that gives a Critical something more says so.
-
-## After-the-roll modifiers
-
-@player
-Two kinds of modifier can fire *after* the dice land:
-
-**Reroll.** You designate a count of dice to reroll. A positive Reroll targets non-Successes from lowest first; a negative Reroll targets Successes from highest first. Each die can be rerolled at most once. A *max* Reroll expands the count to the entire dice pool.
-
-**Nudge** (also called Value Adjustment). Shifts a die's face value. A standard Nudge picks one die — the one your shift would help most. A *max* Nudge shifts every die. Values are clamped to the legal range, so a `+1` to a <span class="die crit">{{Die Size}}</span> just stays at {{Die Size}}.
-
-If a Roll has both, Reroll happens first.
 
 ## Public entry points
 
@@ -382,8 +370,3 @@ Modifiers apply in this fixed order on each Roll:
 - Callers in higher-level domains construct Roll objects from per-creature state and invoke the public entry points above. They are responsible for sourcing modifiers, assigning Bonus/Penalty Types, and selecting Dice Counts.
 - Check resolution invokes the Full Roll Outcome, Full Roll Ordered and Dice Result String entry points above. It does not invoke the Operations directly.
 - Configuration is loaded from `dice_resolution_config.yaml` at boot. The file's keys are referenced throughout this document by their human-readable name.
-
-## What lives in the next chapter
-
-@player
-This chapter covers a single Roll. **Check Resolution** picks up where it ends: what happens when two or more Rolls collide — opposed Checks, group attacks, primary rollers and their helpers. The single-Roll mechanics above don't change; Check Resolution just composes them.

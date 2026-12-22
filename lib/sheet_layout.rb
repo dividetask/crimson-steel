@@ -112,14 +112,19 @@ module SheetLayout
     out
   end
 
-  # What an Attribute is, from the player's manual (magical_tier_design.md →
-  # Attributes): "**Strength**: Raw physical power. …". nil when not found.
+  # What an Attribute is, from the player's manual (creatures_design.md →
+  # Attributes): its row of the table, "| Strength | Raw physical power: … |".
+  # nil when not found.
   def attribute_description(label)
     @attribute_descriptions ||= begin
-      path = CommonDocs.find('magical_tier')&.design_path
-      path ? File.readlines(path, chomp: true, encoding: 'UTF-8').each_with_object({}) do |l, h|
-        h[Regexp.last_match(1)] = Regexp.last_match(2).gsub(/\*\*|`/, '').strip if l =~ /\A\*\*(\w+)\*\*:\s*(.+)/
-      end : {}
+      path  = CommonDocs.find('creatures')&.design_path
+      lines = path ? File.readlines(path, chomp: true, encoding: 'UTF-8') : []
+      start = lines.index { |l| l =~ /\A##\s+Attributes\s*\z/ }
+      rows  = start ? lines[(start + 1)..].take_while { |l| l !~ /\A##\s/ } : []
+      names = ClassList::ATTR_NAMES.values.join('|')
+      rows.each_with_object({}) do |l, h|
+        h[Regexp.last_match(1)] = Regexp.last_match(2).gsub(/\*\*|`/, '').strip if l =~ /\A\|\s*(#{names})\s*\|\s*(.+?)\s*\|\s*\z/
+      end
     end
     @attribute_descriptions[label.to_s]
   rescue StandardError

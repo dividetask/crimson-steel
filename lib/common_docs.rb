@@ -348,7 +348,9 @@ module CommonDocs
 
   def chart(spec, values, concept)
     catalog = lookup('skills.yaml', values, concept)
-    RuleCharts.render(spec, values, catalog.equal?(MISSING) ? {} : catalog) ||
+    classes = lookup('creatures_advancement.yaml > Classes', values, concept)
+    RuleCharts.render(spec, values, catalog.equal?(MISSING) ? {} : catalog,
+                      classes: classes.is_a?(Hash) ? classes : {}) ||
       missing("unknown chart: #{spec.split('|').first.strip}")
   end
 

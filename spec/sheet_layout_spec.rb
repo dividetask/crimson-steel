@@ -16,6 +16,17 @@ RSpec.describe SheetLayout do
     expect(described_class.attribute_change(own + [{ label: 'damage', amount: -1 }])).to eq(up: false, down: true)
   end
 
+  it "describes each Attribute as the player's manual does" do
+    chapter = CommonDocs.render_design(CommonDocs.find('creatures'), audience: :player)
+    ClassList::ATTR_NAMES.each_value do |name|
+      text = described_class.attribute_description(name)
+      expect(text).not_to be_nil, name
+      expect(chapter).to include("<td>#{name}</td>"), name
+      expect(chapter.gsub('’', "'")).to include(text.gsub('’', "'"))
+    end
+    expect(described_class.attribute_description('Luck')).to be_nil
+  end
+
   it 'gives the best Category of the Classes that train a Skill' do
     acc = double(rank_sources: [{ rate: :unaligned }, { rate: :aligned }, { rate: nil }])
     expect(described_class.rate_letter(acc, 'stealth')).to eq('A')

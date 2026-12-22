@@ -1,4 +1,4 @@
-@chapter 8 Equipment
+@chapter 7 Equipment
 
 # Equipment — Design
 

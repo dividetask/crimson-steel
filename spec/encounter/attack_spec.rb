@@ -216,7 +216,7 @@ RSpec.describe 'Encounter::State#resolve_attack_payload (weapon-aware)' do
     expect(out[:severity_map]).to eq(minor: 3, moderate: 2) # threshold 3: 3 minor, 2 moderate
   end
 
-  # check_resolution_design.md → From Degree of Success to Check Outcome.
+  # check_resolution_design.md → The result.
   describe 'the Default Success Threshold' do
     def strike(s, atk, tgt, attacker:, defender: nil)
       s.resolve_attack_payload(

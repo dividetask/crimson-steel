@@ -19,7 +19,7 @@ Distance moved by the target = `Bull Rush Push Distance × (1 + Ace Count)` on a
 ## Steal
 
 @implementation
-No Circumstance modifier of the Maneuver's. On a success the item falls to the target's square, as for a Disarm. On a Critical (`../dice_resolution/dice_resolution_design.md` → *Critical*; the attacker's Aces and the Maneuver's Degree of Success) the attacker chooses whether to catch it, if it has a free hand: caught, the item is placed in that hand. A Steal can be attempted with no free hand. The item must be held, not worn or fastened.
+No Circumstance modifier of the Maneuver's. On a success the item falls to the target's square, as for a Disarm. On a Critical (`../dice_resolution/dice_resolution_design.md` → *Tell a Critical*; the attacker's Aces and the Maneuver's Degree of Success) the attacker chooses whether to catch it, if it has a free hand: caught, the item is placed in that hand. A Steal can be attempted with no free hand. The item must be held, not worn or fastened.
 
 ## Disarm
 

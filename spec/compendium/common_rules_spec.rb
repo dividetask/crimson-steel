@@ -34,7 +34,7 @@ RSpec.describe 'Compendium Common Rules', type: :request do
   # dice_resolution design doc.
   IMPLEMENTER_ONLY = 'starting_contribution'.freeze
   # A passage that exists only in the player half.
-  PLAYER_ONLY = 'you grab a handful of'.freeze
+  PLAYER_ONLY = 'throw a handful of d10s'.freeze
 
   describe 'discovery' do
     it 'derives a concept from every folder under docs/common/ with no registry' do
@@ -45,9 +45,9 @@ RSpec.describe 'Compendium Common Rules', type: :request do
 
     it 'orders the player manual by @chapter and reports duplicates' do
       expect(CommonDocs.chapters.map { |c| [c.chapter, c.chapter_title] })
-        .to eq([[1, 'Magical Tier'], [2, 'Dice Resolution'], [3, 'Check Resolution'],
-                [4, 'Conditions'], [5, 'Feats'], [6, 'Characters'], [7, 'Skills'],
-                [8, 'Equipment'], [9, 'Combat'], [10, 'Magic and Abilities'],
+        .to eq([[1, 'Introduction'], [2, 'Dice'], [3, 'Checks'],
+                [4, 'Characters'], [5, 'Skills'], [6, 'Feats'], [7, 'Equipment'],
+                [8, 'Combat'], [9, 'Conditions'], [10, 'Magic and Abilities'],
                 [11, 'Time and the Calendar'], [12, 'The Map'], [13, 'The Chronicle']])
       expect(CommonDocs.duplicate_chapters).to be_empty
     end
@@ -223,9 +223,9 @@ RSpec.describe 'Compendium Common Rules', type: :request do
     it 'orders the Common Rules group by chapter, then the unnumbered concepts' do
       expect(CommonDocs.in_nav_order.map(&:chapter)).to eq((1..13).to_a + [nil]) # combat_maneuvers has no chapter
       body = visit('/compendium').body
-      # equipment is chapter 7, conditions chapter 4.
-      expect(body.index('?view=common:equipment'))
-        .to be > body.index('?view=common:conditions')
+      # equipment is chapter 7, conditions chapter 9.
+      expect(body.index('?view=common:conditions'))
+        .to be > body.index('?view=common:equipment')
     end
 
     it 'sorts a concept with no chapter below every numbered one' do
@@ -243,7 +243,7 @@ RSpec.describe 'Compendium Common Rules', type: :request do
       # The number prefixes the label in both groups; nothing renders a
       # trailing "ch. N" badge.
       expect(nav).not_to include('ch. ')
-      expect(nav.scan(%r{<span class="chapter-num">2\.</span>\s*Dice Resolution}).size).to eq(2)
+      expect(nav.scan(%r{<span class="chapter-num">2\.</span>\s*Dice\s*</a>}).size).to eq(2)
     end
 
     it 'puts Coverage at the foot of its group, mirroring the Glossary above' do
@@ -318,12 +318,12 @@ RSpec.describe 'Compendium Common Rules', type: :request do
 
     it 'titles the chapter from @chapter rather than the design doc H1' do
       body = visit('/compendium?view=dice_resolution').body
-      expect(body).to include('>Dice Resolution</h1>')
+      expect(body).to include('>Dice</h1>')
       expect(body).not_to include('Dice and Resolution Mechanics')
     end
 
     it 'substitutes live config values into the chapter prose' do
-      expect(visit('/compendium?view=dice_resolution').body).to include('Base TN is 8')
+      expect(visit('/compendium?view=dice_resolution').body).to include('It starts at 8.')
     end
 
     it 'shows neither the config table nor the tests' do

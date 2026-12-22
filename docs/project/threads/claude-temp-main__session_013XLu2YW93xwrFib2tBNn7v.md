@@ -361,3 +361,61 @@ Druid. "Starting above level 1" removed from the Contents.
 map onto the concept design files, whether to renumber the live chapters,
 and what to do with the references the server cannot resolve yet (eight
 `{{class table: …}}`, `domain_druid`), which fail the Compendium specs.
+
+## 19. Chapters 1–4 moved to the live Compendium (2026-12-22)
+
+**Asked:** to move the approved Chapters 1–4 into the live Compendium. The
+answers to my four questions: each chapter goes in as the player half of its
+concept's design file (Introduction in `magical_tier`, Dice in
+`dice_resolution`, Checks in `check_resolution`, Characters in `creatures`),
+the old player text is deleted and the implementer text left as it is;
+every live chapter is renumbered to the new order now, chapters 5–13
+keeping their old text; "You can do some coding if it is necessary to
+change the docs"; raw skill keys (`lore_history`) are acceptable for now.
+
+**Done:**
+
+- **The four design files.** New player chapters from the doc at rev 4040.
+  Every implementer block is kept, in its old order (checked block by
+  block: dice 19, checks 12, creatures 60). The old player prose and
+  diagrams of those files are gone.
+- **Order.** 1 Introduction, 2 Dice, 3 Checks, 4 Characters, 5 Skills,
+  6 Feats, 7 Equipment, 8 Combat, 9 Conditions, 10–13 unchanged.
+- **Code.** `{{chart: class table | class: <key> | levels: a-b}}`
+  (`lib/rule_charts.rb`, `lib/common_docs.rb`): a Class's ranks per level
+  from `Proficiency Advancement Rates`, spell points for a spontaneous
+  caster, and its features from `ability_progression`, with "Archetype" at
+  `Archetype Level` and "Deity's Channel Divinity" for a divine caster.
+  `SheetLayout.attribute_description`, which the app's sheet shows, reads
+  the Attributes table of chapter 4; the lines it read in `magical_tier`
+  are gone.
+- **Data.** `domain_druid` in `creatures_advancement.yaml` (parent
+  `druid`, 4 mana, nothing else) and its summary in
+  `class_descriptions.yaml`, so the chapter's reference resolves. It is now
+  offered as a Druid archetype at level 3.
+- **Docs.** `rulebook_index.md` (chapter table, the chapter numbers in
+  Coverage and the notes, the review notes on the three replaced chapters
+  dropped), `menu_layout.md`, `file_conventions.md` (the chart),
+  `pending_approval.md` (the Druid decisions), and the pointers to sections
+  the new chapters renamed.
+- **Specs.** The chapter order and wording; new ones for the class table
+  and the attribute descriptions. Full suite: 3049 examples, 0 failures.
+- **The doc.** The eight class table lines now read
+  `{{chart: class table | class: <key> | levels: 1-5}}`, as the server
+  takes them.
+
+**Left for the implementing thread or a later chapter:**
+
+- The Druid prints the data: 4 mana per level and no handle animal among
+  its aligned skills, against the decided 2 and aligned. Asked whether to
+  change the data now.
+- Wild Kinship and Favored Terrain are in the Druid's text and not in its
+  table, which lists the data's features. The Weredruid is in the book and
+  not in the data.
+- The table's feature names come from the data keys ("Domain", "Thieves
+  Cant"), where the text says "Domains", "Thieves' Cant".
+- Formulas print raw (`floor(int / 4) + bonus_skills`), as do skill keys.
+- The live page has no colour for game terms; the Glossary and the
+  implementer halves keep the old capitalized vocabulary.
+- Chapters 5–13 still name the old titles and order ("Dice Resolution",
+  "the previous two chapters" in Conditions).

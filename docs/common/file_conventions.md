@@ -95,9 +95,9 @@ is badged on the DM's table.
 As close to the rules it describes as the document structure allows — the
 adjacency is the whole point. In a document whose implementer sections map
 cleanly onto player concepts, interleave them as siblings
-(`dice_resolution_design.md`). In a large reference-shaped document whose
+(`feats_design.md`). In a large reference-shaped document whose
 structure does not map section-for-section, the player chapter runs first and
-the implementer reference follows (`conditions_design.md`).
+the implementer reference follows (`conditions_design.md`, `creatures_design.md`).
 
 Either way the rendered chapter is contiguous — the book is assembled by
 extracting the `@player` blocks in document order, so interleaving in the source
@@ -191,6 +191,7 @@ formula and no number of its own.
 | `{{chart: prowess dice}}` | Prowess → Competency and Dice Cap, through one full Dice Count Range and into the next. Prowess 0's Competency is starred, with a note giving the `Non-Proficiency Penalty Value`. |
 | `{{chart: skills by attribute}}` | The Skill catalog, a heading and a table for each driving Attribute; a Skill with `required: true` shows "(required)" by its name. |
 | `{{chart: saving throws}}` | Each Attribute's Saving Throw and what it resists, from `skills.yaml > Saves`. |
+| `{{chart: class table \| class: druid \| levels: 1-5}}` | A Class's level table, from its entry in `creatures_advancement.yaml`: its ranks in Martial and in its good and poor saves, its Spell Points where they depend on level alone, and what each level brings (its features, the Archetype choice at `Archetype Level`, a deity's Channel Divinity at `Deity Channel Divinity Level`). An Archetype's key prints its parent's table with its own changes. |
 
 A few values are **derived** from two keys, for prose that would otherwise need
 arithmetic: `{{Maximum Dice Count}}` is `Minimum Dice Count + Dice Count Range − 1`.

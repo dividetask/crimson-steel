@@ -416,6 +416,12 @@ Classes:
     martial_advancement: aligned
     aligned_proficiencies: [endurance]
 
+  # Only the mana is here so far: its Cleric domain and animal companion
+  # are designed and not built (docs/project/pending_approval.md → Druid).
+  domain_druid:
+    parent_class: druid
+    mana_per_level: 4
+
   wizard:
     martial_advancement: opposed
     bonus_skills: 2

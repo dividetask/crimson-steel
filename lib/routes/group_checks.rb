@@ -14,7 +14,7 @@
 # - With a second row the Skills become opposed pairs (first row's Skill /
 #   second row's Skill). Each first-row creature is matched against each
 #   second-row one: the initiator's DoIS minus the other's, a success at the
-#   Default Success Threshold (check_resolution_design.md → Opposed Checks).
+#   Default Success Threshold (check_resolution_design.md → Opposed checks).
 # - A hidden creature (docs/project/scenes.md → Hidden creatures) is never named
 #   to the players, nor is how they fared against it: with only hidden
 #   opponents a public check reads as a plain one (*Perception check*).

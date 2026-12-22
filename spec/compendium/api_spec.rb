@@ -68,7 +68,7 @@ RSpec.describe 'Compendium API', type: :request do
 
   it 'sends Mermaid diagrams as their text' do
     as_player
-    blocks = api('/api/compendium?view=dice_resolution')['page']['blocks']
+    blocks = api('/api/compendium?view=conditions')['page']['blocks']
     code = []
     walk = ->(x) { x.is_a?(Array) ? x.each(&walk) : (x.is_a?(Hash) && (x['t'] == 'code' ? code << x : x.each_value(&walk))) }
     walk.call(blocks)

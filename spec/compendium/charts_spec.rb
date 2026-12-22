@@ -82,6 +82,47 @@ RSpec.describe RuleCharts do
     end
   end
 
+  describe 'class table' do
+    let(:classes) { YAML.safe_load_file('docs/common/creatures/creatures_advancement.yaml')['Classes'] }
+
+    def table(key) = CommonDocs.chart("class table | class: #{key} | levels: 1-5", values, concept)
+    def head(key)  = table(key)[%r{<thead>(.*?)</thead>}m, 1].scan(%r{<th>(.*?)</th>}).flatten
+
+    it "prints the ranks a Class's levels give in Martial and in its saves" do
+      ClassList.base_class_keys.each do |key|
+        speed = classes[key]['martial_advancement'].to_sym
+        ClassList.detail(key)[:progression].first(5).zip(rows("class table | class: #{key} | levels: 1-5")) do |level, row|
+          expect(row.first(4).map(&:to_i)).to eq([level[:level], level[speed], level[:aligned], level[:opposed]]), key
+        end
+      end
+    end
+
+    it 'gives Spell Points only to a Class whose points depend on level alone' do
+      expect(head('wizard')).to eq(['Level', 'Martial ranks', 'Good save ranks', 'Poor save ranks', 'Features'])
+      expect(head('bard')).to include('Spell points')
+      points = ClassList.detail('sorcerer')[:progression].first(5).map { |level| level[:spell_points].to_s }
+      expect(rows('class table | class: sorcerer | levels: 1-5').map { |row| row[4] }).to eq(points)
+    end
+
+    it "names each level's features, the Archetype choice and a deity's Channel Divinity" do
+      features = ->(key) { rows("class table | class: #{key} | levels: 1-5").map(&:last) }
+      expect(features.call('bard')[1]).to eq('Jack of All Trades, Better Lucky Than Good, Performance Feat')
+      expect(features.call('bard')[values['Archetype Level'] - 1]).to end_with(', Archetype')
+      expect(features.call('fighter')).to eq(['Weapon Training, Armor Training'] + [CatalogTables::BLANK] * 4)
+      expect(features.call('cleric')[values['Deity Channel Divinity Level'] - 1]).to eq("Deity's Channel Divinity")
+    end
+
+    it "gives an Archetype its parent's table with its own changes" do
+      martial = ->(key) { rows("class table | class: #{key} | levels: 1-5").map { |row| row[1] } }
+      expect(martial.call('ranger')).to eq(martial.call('fighter'))
+      expect(martial.call('ranger')).not_to eq(martial.call('druid'))
+    end
+
+    it 'marks an unknown Class loudly' do
+      expect(table('nope')).to include('doc-missing-key')
+    end
+  end
+
   it 'names the largest Dice Cap without arithmetic in the prose' do
     expect(values['Maximum Dice Count']).to eq(values['Minimum Dice Count'] + values['Dice Count Range'] - 1)
   end

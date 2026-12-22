@@ -1,4 +1,4 @@
-@chapter 9 Combat
+@chapter 8 Combat
 
 # Encounter — Design
 

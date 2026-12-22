@@ -1,4 +1,5 @@
 require_relative 'creatures/formula'
+require_relative 'creatures/advancement'
 
 # Tables worked out from the rule data, for the {{chart: …}} directive in
 # the design docs (docs/common/file_conventions.md → Charts). A chart
@@ -11,6 +12,8 @@ require_relative 'creatures/formula'
 #   {{chart: prowess dice}}                        Prowess → Competency and Dice Cap
 #   {{chart: skills by attribute}}                 the Skill catalog, a table per driving Attribute
 #   {{chart: saving throws}}                       each Attribute's Saving Throw and what it resists
+#   {{chart: class table | class: druid | levels: 1-5}}
+#                                                  a Class's ranks and features, level by level
 module RuleCharts
   ATTRIBUTE_NAMES = {
     'str' => 'Strength', 'dex' => 'Dexterity', 'con' => 'Constitution',
@@ -20,8 +23,8 @@ module RuleCharts
   module_function
 
   # nil when the chart is unknown or its data is missing.
-  # `catalog` is skills.yaml.
-  def render(spec, values, catalog)
+  # `catalog` is skills.yaml; `classes` is creatures_advancement.yaml → Classes.
+  def render(spec, values, catalog, classes: {})
     name, *rest = spec.split('|').map(&:strip)
     options = rest.to_h { |option| option.split(':', 2).map { |part| part.to_s.strip } }
     case name
@@ -30,7 +33,83 @@ module RuleCharts
     when 'prowess dice' then prowess_dice(values)
     when 'skills by attribute' then skills_by_attribute(values, catalog['Skills'])
     when 'saving throws' then saving_throws(values, catalog['Saves'])
+    when 'class table' then class_table(values, classes, options)
     end
+  end
+
+  # What each level of a Class gives (creatures_design.md → Classes): its
+  # ranks in Martial and in its good and poor saves, the Spell Points of a
+  # Class whose points depend on level alone, and its features.
+  def class_table(values, classes, options)
+    key   = options['class'].to_s
+    cls   = resolved_class(classes, key)
+    rates = values['Proficiency Advancement Rates']
+    return nil unless cls && rates.is_a?(Hash)
+
+    ranks = lambda do |speed, level|
+      formula = rates.find { |name, _| name.to_s.casecmp?(speed.to_s) }&.last
+      formula ? Creatures::Formula.eval(formula.to_s, level: level).to_s : CatalogTables::BLANK
+    end
+    points   = spell_points(cls)
+    features = class_features(values, classes, key, cls)
+
+    first, last = (options['levels'] || '1-5').split('-').map(&:to_i)
+    rows = (first..(last || first)).map do |level|
+      row = [level.to_s, ranks.call(cls['martial_advancement'], level), ranks.call('aligned', level),
+             ranks.call('opposed', level)]
+      row << points.call(level).to_s if points
+      row << (features[level].empty? ? CatalogTables::BLANK : features[level].join(', '))
+    end
+    head = ['Level', 'Martial ranks', 'Good save ranks', 'Poor save ranks']
+    head << 'Spell points' if points
+    table([head + ['Features']], rows)
+  end
+
+  # A Class entry, with its parent's values under it when it is an Archetype.
+  def resolved_class(classes, key)
+    entry = classes[key]
+    return nil unless entry.is_a?(Hash)
+    return entry unless entry['parent_class']
+
+    parent = classes[entry['parent_class']]
+    parent.is_a?(Hash) ? Creatures::Advancement.merge_archetype(entry, parent) : nil
+  end
+
+  # Points by level, for a Class that buys spells with points set by level
+  # alone (`spontaneous`). Arcane Study points also read Intelligence, so
+  # no level has one number.
+  def spell_points(cls)
+    sel = cls['spell_selection']
+    return nil unless sel.is_a?(Hash) && sel['mode'].to_s == 'spontaneous'
+
+    lambda do |level|
+      next 0 if level < sel.fetch('starts_at_level', 1).to_i
+      [Creatures::Formula.eval(sel['budget'].to_s, level: level, int: 0), 0].max
+    end
+  end
+
+  # Level => the names of what it brings: the Class's own features, the
+  # Archetype choice, and a deity's Channel Divinity for a Class with a deity.
+  def class_features(values, classes, key, cls)
+    features = Hash.new { |h, level| h[level] = [] }
+    (cls['ability_progression'] || {}).each do |level, names|
+      features[level.to_i].concat(Array(names).map { |name| feature_name(name) })
+    end
+    archetype = values['Archetype Level']
+    has_archetypes = classes.any? { |_, c| c.is_a?(Hash) && c['parent_class'].to_s == key && !c['npc_class'] }
+    features[archetype] << 'Archetype' if archetype.is_a?(Integer) && has_archetypes
+    deity = values['Deity Channel Divinity Level']
+    divine = cls['spell_selection'].is_a?(Hash) && cls['spell_selection']['mode'].to_s == 'divine'
+    features[deity] << "Deity's Channel Divinity" if deity.is_a?(Integer) && divine
+    features
+  end
+
+  SMALL_WORDS = %w[a an and for in of the to].freeze
+
+  def feature_name(key)
+    key.to_s.split('_').each_with_index.map do |word, i|
+      i.positive? && SMALL_WORDS.include?(word) ? word : word.capitalize
+    end.join(' ')
   end
 
   # The ranks a Skill has at each Class Level, from the Proficiency

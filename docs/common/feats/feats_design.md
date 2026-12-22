@@ -1,4 +1,4 @@
-@chapter 5 Feats
+@chapter 6 Feats
 
 # Feats — Design
 
