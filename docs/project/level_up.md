@@ -31,6 +31,8 @@ nothing: a level is never taken back. Kept in `data/level_targets.json`
 
 ## A player's levels
 
+How each question looks: [level_up.md](../tablet_design/level_up.md).
+
 Every level owed is asked for in turn, one question at a time, each as
 *Level Up* in [creatures_design.md](../common/creatures/creatures_design.md)
 asks it; after each level, every open Feat Slot is filled
@@ -51,11 +53,11 @@ Rules the author added (2026-12-15):
 - **An Archetype must be chosen** whenever one is on offer: there is no
   *No Archetype yet*.
 - **Skills** are picked on New Character's Skills screen
-  ([player_creation.md](player_creation.md) → Skills): the Attributes and the
+  ([new_character.md](../tablet_design/new_character.md) → Skills): the Attributes and the
   trained Skills on the left, the Skills box on the right, the description
   below. A Set Skill is trained for its subject there (`lore_history`).
 - **Spells** are picked on New Character's spell screen
-  ([player_creation.md](player_creation.md) → Spells): the spell groups, then
+  ([new_character.md](../tablet_design/new_character.md) → Spells): the spell groups, then
   the spells of the group in view. Buying is one question
   (kind `buy`): every version on offer, each with its cost, and *X in place of
   Y* as its own line for a version that replaces a lower one; tick any, the
@@ -88,7 +90,7 @@ Rules the author added (2026-12-16, later):
   chosen bonus with the picks so far.
 - **Spells** ~~everywhere are tiles, three to a row: the spell's icon, its
   name under it, highlighted once picked~~ — the spell screen shows spell
-  groups as tiles and their spells below ([player_creation.md](player_creation.md) → Spells). A Feat's spell choice
+  groups as tiles and their spells below ([new_character.md](../tablet_design/new_character.md) → Spells). A Feat's spell choice
   keeps its spell tiles.
 - On a rebuild, the sheet keeps the character's portrait, token and Items on
   every level's question too.
@@ -111,7 +113,7 @@ Rules the author added (2026-12-16, second round):
   2026-12-18). On a rebuild the old spells start ticked even when they
   cost more than this level's points; the counter then shows a negative
   number until enough are unticked.
-- **No page scrolling** — see [player_creation.md](player_creation.md).
+- **No page scrolling** — see [new_character.md](../tablet_design/new_character.md) → Frame.
 
 ## Routes
 

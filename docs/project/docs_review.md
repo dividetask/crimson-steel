@@ -1,19 +1,19 @@
 # Docs Review, 2026-12-19
 
-What a read of every document found when the docs were brought from `claude/temp-main` to `main`. Nothing here is decided; each line is for the author to rule on, fix or drop. Line numbers are as of that date. "The code" is `claude/temp-main` (`ce97cca3`), which `main` does not have yet.
+What a read of every document found when the docs were brought from `claude/temp-main` to `main`. Nothing here is decided; each line is for the author to rule on, fix or drop. Line numbers are as of that date. "The code" is `claude/temp-main` (`ce97cca3`), which `main` does not have yet. The docs were last brought up to `claude/temp-main` on 2026-12-22 (`4dff6d12`).
 
 What the same pass fixed is not listed: typos, dead paths, old names (a die's *Critical* is an *Ace*; *phone* is *tablet*), literals that have a config key, and the "(author, date)" stamps, which the thread logs make unnecessary.
 
-The tablet layout's own gaps are in [app_layout.md](app_layout.md) → *Not built yet*.
+The tablet's own gaps are in each [docs/tablet_design/](../tablet_design/README.md) file's *App changes needed*.
 
 ## Work that is on no branch `main` will get
 
 | Commit | Branch | What | Its docs |
 |---|---|---|---|
-| `cd2f8bba` | `claude/hopeful-gauss-q09eqb` | **Security:** the inventory routes refuse a device that does not play the Character (`spec/inventory_ownership_spec.rb`). `claude/temp-main` does not have it. | Brought over. The code is to be ported. |
-| `368994ee` | `claude/nice-tesla-ln9n7a` | Rulings after review, and input cleaning (`lib/input_cleaning.rb`). | Brought over ([input_cleaning.md](input_cleaning.md)). The code is to be ported. |
+| `cd2f8bba` | `claude/hopeful-gauss-q09eqb` | **Security:** the inventory routes refuse a device that does not play the Character (`spec/inventory_ownership_spec.rb`). | Ported to `claude/temp-main`. |
+| `368994ee` | `claude/nice-tesla-ln9n7a` | Rulings after review, and input cleaning (`lib/input_cleaning.rb`). | Brought over ([input_cleaning.md](input_cleaning.md)) and ported. |
 | `e78e9809` | `claude/practical-hypatia-9ewapj` | Nine Spells added to the Healing domain's list in `deities.yaml`. | Not applied as written: a domain opens whole Spell series to pick and grants none, and `deities.yaml` has no Spell lists. To do with `spells.yaml`: [open_items.md](open_items.md) → *Spells awaiting the author*. |
-| — | `claude/friendly-mendel-yarzhf` | The scenario test harness (`test/scenarios/`, `lib/test_dice.rb`). | Brought over ([scenarios/](scenarios/README.md)). The code is to be ported. |
+| — | `claude/friendly-mendel-yarzhf` | The scenario test harness (`test/scenarios/`, `lib/test_dice.rb`). | Brought over ([scenarios/](scenarios/README.md)) and ported; `simple_combat` waits on a rewrite. |
 
 ## YAML and JSON: what `main` can take now
 
@@ -40,6 +40,14 @@ Tested on `main`'s code with `bundle exec rspec` (1235 examples; 3 fail on `main
 | `equipment_config.yaml` | 5 | Two crashes in weapon details (Damage Riders are gone). |
 
 With all 53 files but Hearsay and the new roll tables in place, `main` has 80 new failures: 12 crashes, and 68 specs that expect the old catalog (Shield of Faith, a Monk, the old Combat Pool). So the 16 are rules data that `main`'s `lib/` and `spec/` have to follow, not files that can go ahead of them.
+
+**Pulled again on 2026-12-22** (`claude/temp-main` at `4dff6d12`). What the two branches still hold differently, on purpose:
+
+- The 16 held-back files stay as `main` has them. The docs now name things only `claude/temp-main`'s copies have: `Draw Weapon Action`, `Sheathe Weapons Action` and the Fire Damage Type's `reduce_bleeding` / `no_weapon_bleed` (`encounter_config.yaml`), and a deity's `weapon_proficiencies` (`deities.yaml`).
+- The four `*_explainer.md` files are deleted on `claude/temp-main` and kept here: `main`'s `lib/explainer_docs.rb` reads them. They go with that code.
+- `app_layout.md` and `app_sheet.md` are gone on both: [docs/tablet_design/](../tablet_design/README.md) replaces them.
+- The notes removed on 2026-12-19 (*Removed*, below) and the four bestiary Tier files (merged into one here) are still on `claude/temp-main`; they were not brought back.
+- Steal follows the newer ruling (2026-12-21, given on `claude/temp-main`): no penalty, the item falls, and a Critical lets a free hand catch it. It replaces the −2 penalty ruled here on 2026-12-20.
 
 ### Files that could be merged
 

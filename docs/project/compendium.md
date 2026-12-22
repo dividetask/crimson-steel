@@ -91,7 +91,7 @@ The config table is the DM's: it appears on the Common Rules page, never in a pl
 
 ## The tablet's Compendium tab
 
-The Android app has a **Compendium** tab, on a player's tablet and on the DM tablet. It shows what this page shows, drawn natively — no web view ([android_app.md](android_app.md)). It reads the same files through the same code, so the two cannot drift:
+The Android app has a **Compendium** tab, on a player's tablet and on the DM tablet. It shows what this page shows, drawn natively — no web view ([android_app.md](android_app.md)); how it looks: [compendium_tab.md](../tablet_design/compendium_tab.md). It reads the same files through the same code, so the two cannot drift:
 
 - **Access** is this page's: `dm?`. A DM tablet gets the Common Rules and Website Design groups; a player's tablet does not, and a DM-only key lands on the first chapter.
 - **Nav.** `Compendium.nav_groups` (`lib/compendium.rb`) builds the nav for both. On the tablet it is the **☰** button at the top, which names the page on screen; picking an entry opens it. **‹ Back** returns to the page before, after a link or a pick.

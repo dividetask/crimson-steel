@@ -79,7 +79,7 @@ A Roll may carry an optional boolean **`primary`**. After cross-side propagation
 
 So an Attack Roll, a Saving Throw and an Individual or Assisted Check need no flag: the builder lists the primary roller's Roll first, a save before the casting check it answers. An Opposed Skill Check's lead Opposing Roll is flagged `primary: true`. A weapon's extra dice never take a Starting Value either.
 
-**Not built.** The code still lists a casting check first, flags the save that answers it primary (`set_primary` patch) and nets the cast against the save (`CheckResolution.prepare` / `isPrimary` in `public/js/check.js`, `TnComputation.compute`, `ServerBuilder#primary?` for the tablets). The DM's opposed skill check (`combatant_skill_rolls`) zeroes every Roll after the first on each side.
+The builders send a save answered by a cast as the Check above with its Rolls flagged: the save `primary: true`, the casting check `primary: false` (`set_primary`; `ServerBuilder#primary?` for the tablets). Propagation and Starting Values come out as for the save listed first, and the server decides the save by the saver's net (`Encounter::Cast.resolve_save`, `save_margin`). The DM's opposed skill check (`combatant_skill_rolls`) keeps the Starting Value of the first Roll on each side and zeroes the rest.
 
 ## Solo Checks — one Roll, no opposition
 

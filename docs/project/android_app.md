@@ -12,8 +12,7 @@ Runs on Android 5.1 (API 22) and newer, so the Fire 7 (2017, Fire OS 5) can use 
 
 | Document | Covers |
 |---|---|
-| [app_layout.md](app_layout.md) | **The screen**: title bar, Character bar, tabs, the first tab in Combat and in a Social Encounter, the cards, the action panel, the DM tablet's additions. |
-| [app_sheet.md](app_sheet.md) | The Sheet tab: character sheet, Items, Level up, the math behind each number, and the roll window. |
+| [docs/tablet_design/](../tablet_design/README.md) | **What every screen looks like**: the frame, connecting and picking, Combat, Social Encounter, the cards, the action panel, rolling, the Sheet, Notes, the Compendium tab, History, Settings, the DM tablet, New Character and Level up. Each file ends with the app changes it still needs. |
 | [app_actions.md](app_actions.md) | Every action a Character can take from the tablet, what it costs, and how it is sent. |
 | [action_flow.md](action_flow.md) | How an action runs between the tablets, the DM tablet and the DM's page. |
 | [app_connecting.md](app_connecting.md) | Finding the server; Wi-Fi, mobile data, VPNs and the hotspot. |
@@ -40,21 +39,21 @@ The API answers only for the Character the tablet plays:
 | A Player Character in the turn order | Name, place, whether it has acted, HP, Mana, Combat Pool, Conditions, and its Tier (for the name's colour). |
 | Any other creature in the turn order | Name, place, whether it has acted, its Combat Pool, its HP bar (never the numbers) and the names of its conditions (never an Affliction's Potency). HP numbers and Mana are marked hidden and the app shows *?*. No Tier. |
 | Notes and scene entries | Only those visible to the Character (`visible_to`), and only the public text, never `dm_description`. |
+| A hidden creature | Never sent ([scenes.md](scenes.md) → Hidden creatures). |
 
 Redaction is `Encounter::Visibility`; the DM tablet sees everything.
 
 ## Settings
 
-Reached from the gear at the top of every screen. **Done** (or back) returns to where the player was.
+Reached from the gear at the top of every screen; **Done** (or back) returns to where the player was. What it shows: [settings.md](../tablet_design/settings.md). Its rules:
 
-| Section | Contents |
-|---|---|
-| App | The version (`BuildConfig.VERSION_NAME`, e.g. `v0.006 a (1a2b)`). |
-| App updates | Checking for and installing a newer build ([app_updates.md](app_updates.md)). |
-| Dice colour | The player's dice colour ([dice_colors.md](dice_colors.md)). |
-| Connection | **Server** — the address of the server the app is talking to, or *Not connected*; never a remembered address. While the app opens its connections on the Wi-Fi itself ([app_connecting.md](app_connecting.md) → *Wi-Fi only*), a **Route** row says so: *Straight over Wi-Fi, which has no internet. Everything else on the phone uses mobile data.* While not connected, two more rows: **Last server** — the address remembered from the last connection, marked *did not answer* once a search has tried it — and **Search** — what the last search did: *No reply to the broadcast on \<addresses\>*, *\<server\> answered the broadcast, but the connection failed*, *Could not send the broadcast* (with the reason: *not on Wi-Fi* when there was no network to search on), or *Searching…* while one runs. Then the device id (the first 8 characters, as in the DM's device table), the assigned Character, whether a VPN is on, and **This phone**: one line per IPv4 address, each named for what it is (*Wi-Fi*, *Mobile data*, *VPN*, *Ethernet*; otherwise the interface name), Wi-Fi first — a phone usually has several at once. The rows are redrawn when a search starts or ends. **Search for the server again** forgets the remembered server and searches from scratch. |
-| Devices | On the DM tablet only: what each tablet plays, and changing it ([device_assignment.md](device_assignment.md) → The DM tablet → Devices). |
-| Debug log | **Send log to server** and **Send screenshots to server** ([device_logs.md](device_logs.md)). **Save debug log** saves a copy as `crimson-steel-debug-<date>-<time>.log` in the device's **Downloads** folder (Android 10+: straight into Downloads, no permission; Android 5.1–9: the system "save as" picker). **Copy log to clipboard**, to paste into a message; a very long log keeps its newest 2,000 lines. **View log** shows the newest 300 lines on screen. **Clear log** empties it, after a confirmation. There is no share sheet. |
+- **Server** shows the server the app is talking to, never a remembered address. **Search for the server again** forgets the remembered server and searches from scratch ([app_connecting.md](app_connecting.md)).
+- **Devices** is on the DM tablet only ([device_assignment.md](device_assignment.md) → The DM tablet → Devices).
+- **Save debug log** saves `crimson-steel-debug-<date>-<time>.log` in the device's **Downloads** folder (Android 10+: straight into Downloads, no permission; Android 5.1–9: the system "save as" picker). **Copy log to clipboard** keeps a very long log's newest 2,000 lines. There is no share sheet ([device_logs.md](device_logs.md)).
+
+## The server does the math
+
+The server computes every Roll's Dice Count, final TN and Starting Value (Proficiencies, Dice Resolution, and the Character's items and active Modifiers), so the app and the web sheet always agree; the app only throws and scores the dice. It also writes every line of the math behind a number (`lib/sheet_math.rb`, worded by `lib/sheet_cards.rb`) from the same code that computes the number, so the math always ends on what the sheet shows. A Creature whose Tier is hidden (`hide_tier`) gets no math, no pop-ups and no **?**, because the math names the Tier.
 
 ## Debug log
 
@@ -83,7 +82,7 @@ All endpoints answer JSON for the device's Character, or `409 {"error":"unassign
 | `GET /api/sheet` | The character sheet with server-computed Rolls, the math behind each number (`math`, `check_math`, `save_math`), and `levels_to_take`: the levels the Character is below the DM's ([level_up.md](level_up.md)). |
 | `POST /api/level_up` | Body `{ "answers": [...] }`, the answers for every level owed in one list: where they lead — `owed`, `answers` (those that stand), `summary`, `question` (`{ title, kind, count, options, attributes }`, or `null` once the levels can be taken), `error` and `sheet` (the Character as the answers leave it). With `"commit": true` it takes every level owed. `403` with none owed ([level_up.md](level_up.md)). |
 | `GET /api/inventory` | Equipped, carried and Sell Pile rows, as the web inventory stub shows them. |
-| `GET /api/initiative` | Everything the first tab shows ([app_layout.md](app_layout.md) → Data): combat state, the turn order with what this viewer may see, the player's pool / Main Actions / Mana, and on their turn the options and this turn's requests. |
+| `GET /api/initiative` | Everything the first tab shows (*What each part reads*, below): combat state, the turn order with what this viewer may see, the player's pool / Main Actions / Mana, and on their turn the options and this turn's requests. |
 | `POST /api/turn/requests` | Body `{ "key": "<option key>", "dice": <n>, "target_id": <Combatant id> }` (`dice` and `target_id` when the option asks for them). Asks for an action, which starts or applies at once ([app_actions.md](app_actions.md) → Sending an action). An option's `not_targets` lists the Combatants its target picker leaves out. |
 | `POST /api/turn/requests/:id/delete` | Withdraws one of this turn's requests. |
 | `GET /api/history` | What has happened: the committed actions with their outcome and shared Rolls ([action_flow.md](action_flow.md) → History). |
@@ -92,3 +91,26 @@ All endpoints answer JSON for the device's Character, or `409 {"error":"unassign
 | `GET /api/scene` | Current chapter, in-game time, and the active Chronicle entries visible to the Character. No longer shown by the app: the Scene tab is gone. |
 | `POST /encounter/player_requests/:id/apply` | DM only: apply an approved Move or Retarget. |
 | `POST /encounter/player_requests/:id/dismiss` | DM only: dismiss a request from the turn panel. |
+
+## What each part reads
+
+What the server sends for each part of the screen ([docs/tablet_design/](../tablet_design/README.md)).
+
+| Part | From |
+|---|---|
+| Character bar | `dm_tablet` and `characters`, or `shared`, in `GET /api/hello`. Viewing as a Character sends the `X-Crimson-As` header with its id. |
+| First tab's title | `tab_title` in `GET /api/hello` and `GET /api/initiative`. |
+| Heading | `round_label`; `order` (each row's `states` and `hp_bar`). |
+| Roll Initiative | `initiative_roll`, `initiative_waiting`, `initiative_board`, `initiative_ready`; `POST /api/initiative/roll`, `POST /api/dm/roll_all_initiative`, `POST /api/dm/start_first_turn`. |
+| Approval Request | `dm.requests` and `dm.actions` (a damage card is `card`); `ApprovalOutbox` in the app; `POST /api/dm/flows/:id/field`, `POST /api/dm/flows/:id/command`. |
+| Pending Roll, Pending Choice | `prompts`. An attacker's roll carries `title` (the weapon's name) and `bonuses`; an extra-dice line carries `flavor { type, label, note }`. |
+| Saves | `turn_saves`, `awaiting_start`; `POST /api/turn/saves/automate`. |
+| Recent Action | `latest`. Roll Log entries carry the `scene_id` they were rolled in. |
+| Sky bar | `clock { date, minute, title }`. |
+| Scene card | `scene`. |
+| Skill checks | `skill_categories` (none in combat, none on the DM tablet). A Lore check: `lore_options` on the request, `lore` in `POST /api/dm/checks/:id/approve`, then `dice_count`, `tn`, `starting_value` and `bonus_penalty_list` in `GET /api/checks/:id`. |
+| Action panel | `options`; on each: `group`, `group_name`, `group_description`, `icon`, `group_icon`, `icon_ended`, `meta`, `tile_spell`, `not_targets`. |
+| Target map | `map` in `GET /api/initiative`. |
+| Phase | `POST /api/dm/phase` `{ phase, places, scene_id, map_id }` (`map_id` null for no map); `maps` and `active_map_id` in the DM tablet's `GET /api/initiative`. |
+| Pass time, Act for, Loot | `POST /api/dm/time`; `actor_id` on `GET /api/initiative` and the requests; `POST /api/loot/claim`, `/give`, `/sweep` (`lib/routes/downtime_api.rb`). |
+| Group checks | `group_checks` (the player's part); `POST /api/dm/group_check`, `POST /api/dm/group_checks/:id/close`, `POST /api/dm/group_checks/:id/roll_players`, `POST /api/group_checks/:id/roll`, `POST /api/group_checks/:id/dismiss` (`lib/routes/group_checks.rb`). |

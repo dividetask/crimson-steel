@@ -120,7 +120,7 @@ Two things add to Speed:
 ### Moving
 
 @player
-A **Move** is a Main Action that costs {{Move Cost}} Combat Pool dice and takes you to another square of the Map (see **The Map**); your Speed, in feet, limits how far (see **Characters**). A **Small Step** is a Free Action that moves you one square, once per turn, and only on a turn in which you do not Move. A Creature that is Held, Frozen or Pinned cannot Move.
+A **Move** is a Main Action that costs {{Move Cost}} Combat Pool dice and takes you to another square of the Map (see **The Map**); your Speed, in feet, limits how far (see **Characters**). A **Five-Foot Step** is a Free Action that moves you 5 feet (one square), once per turn, and only on a turn in which you do not Move; it costs no Combat Pool, does not provoke, and once taken you cannot Move that turn. A Creature that is Held, Frozen or Pinned can do neither.
 
 ### Breaking free
 
@@ -140,7 +140,7 @@ You must be within {{Maneuver Reach}} feet of the target. The Maneuver is your C
 
 - **Bull Rush.** On a success you move the target {{Bull Rush Push Distance}} feet, plus {{Bull Rush Push Distance}} more feet for every Ace you rolled. You gain a +{{Bull Rush Charge Bonus}} Circumstance bonus to the check for every {{Bull Rush Charge Distance}} feet you moved in a straight line towards the target just before making it.
 - **Disarm.** On a success you knock an item out of the target's hand.
-- **Steal.** A Larceny check. On a success you put an item the target holds into your own hand. Taking an item is harder than knocking it away: you take a {{Steal Penalty}} Circumstance penalty to the check.
+- **Steal.** A Larceny check. On a success the item the target holds falls to the ground. On a Critical you may catch it instead, if you have a free hand.
 
 @implementation
 The rules of each Maneuver are Combat Maneuvers' (`../combat_maneuvers/combat_maneuvers_design.md`). Combat gives a Maneuver its action: a Main Action, its dice chosen from the Main Action Minimum up to the Dice Cap of the Maneuver's Skill and paid from the Combat Pool, with the target's Athletics Roll offered as its Defensive Action, a Reaction like any other. A Maneuver is not a weapon attack: it ends the full round attack. One performed by a Spell (Mage Hand) takes the Spell's action.
@@ -317,6 +317,8 @@ Damage from Spells and abilities is reduced and split by the same rules.
 
 @player
 A weapon hit that deals physical damage also opens a wound — one whose physical damage is all taken off, or all turned into its enchantment's damage, opens none: the target gains the **Bleeding** Affliction (see **Conditions**) at a Potency equal to the weapon's **Bleed** plus the damage dealt, added to any Bleeding it already has. A weapon that carries a poison or another Affliction delivers it the same way, at the weapon's own figure plus the damage dealt. Either first resolves at the start of the victim's next turn — this Round if it has yet to act, next Round if it has. The Undead never bleed: their Race grants *Undead Traits*, which makes them immune to Bleeding (`../abilities/stateful_abilities.yaml` → `undead_traits`).
+
+**Fire cauterizes.** Fire damage from any source — a weapon's Fire dice, a Spell, an Item, Burning — reduces the target's Bleeding by a constant plus the Fire damage dealt (`reduce_bleeding` in the Fire Damage Type, `encounter_config.yaml`: 5 + the damage). A weapon whose extra dice are Fire inflicts no Bleeding at all (`no_weapon_bleed`): its hit splits into physical and Fire damage, and only the Fire part counts, toward the reduction.
 
 ### Worked example — a hit, start to finish
 
@@ -770,6 +772,18 @@ Inputs: Combat ID, the piece to draw.
 Behavior: refuses a piece that is already in hand, and a Combatant whose Combat Pool cannot pay the Draw Cost; neither spends anything. Otherwise spends the Draw Cost and records the piece as the one held ready (`ready_draw`).
 
 Returns: the dice spent and the Combat Pool remaining, or an error.
+
+### Sheathed and drawn weapons
+
+A carried weapon is **sheathed** or **drawn**, each weapon on its own; a sheathed weapon is still equipped. Nothing changes it but the Creature: the start of a Combat does not.
+
+- **A sheathed weapon cannot attack** (nor parry): it is drawn first. Natural weapons and Unarmed are never sheathed.
+- **Draw** one weapon: the `Draw Weapon Action` ({{Draw Weapon Action}}). **Sheathe weapons** puts every drawn weapon away at once: the `Sheathe Weapons Action` ({{Sheathe Weapons Action}}). A Feat or Ability may change either for its Creature. Out of combat neither takes an action.
+- **Weapons start sheathed**, and unequipping one sheathes it.
+- **Ammunition is separate.** A drawn bow still draws its arrow (*Draw*); a sheathed bow cannot shoot.
+- **As the phase leaves combat** each Creature with a drawn weapon is asked *Sheathe your weapons?*: **Sheathe** puts them all away, **Keep drawn** leaves them. The question stays until answered, and a new Combat drops it.
+
+Stored on the inventory Stack (`drawn: true`). The asked Creatures are kept on the Encounter (`sheathe_asked`).
 
 ### Break Free
 

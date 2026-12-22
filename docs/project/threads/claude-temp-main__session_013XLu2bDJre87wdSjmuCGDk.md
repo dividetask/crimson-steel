@@ -1,0 +1,115 @@
+# Thread log
+
+- **Branch:** `claude/temp-main`
+- **Session:** `session_013XLu2bDJre87wdSjmuCGDk`
+
+## 1. Skills screen space and recommended Skills (2026-12-21)
+
+**Asked:** the Spot Check Skills screen (screenshot
+`device-logs/20261221-135524-lysander.png`) leaves empty space between the
+Skill description and Confirm: bring it down and lengthen the Skill lists.
+Drop picked Skills from Recommended (back when unpicked). Investigation
+recommended for Rogues, Arcana for Arcane Tricksters; Appraisal should not be
+recommended to Rogues. List each Class's and Archetype's recommended Skills.
+Before an Archetype is chosen, its Skills show in the Class's list as
+*Skill (Archetype)*.
+
+**Done:**
+- Skills screens (New Character, level up, Spot Check): the description box is
+  as tall as its text (at most 30% of the screen); the lists take the rest.
+- Recommended drops a trained Skill (a Set Skill stays, for another subject).
+- Appraisal off the Rogue list (Investigation was already on it).
+- `Recommended Skills` takes Archetype keys too; first lists, proposed from
+  each Archetype's aligned Skills and summary: Berserker / Weretouched
+  Barbarian / Ranger Endurance, Bloodrager Evocation, Scoundrel and Paladin
+  Athletics + Intimidate, Mountebank Disguise, Loremaster Investigation,
+  Mystic Theurge Arcana + Lore, Prophet Perform (Oratory), Inquisitor
+  Intimidate + Investigation, Gravewarden Perception, Arcane Trickster Arcana,
+  Poisoner Craft (Alchemy).
+- The Skills question names the character's Archetype (`archetype`); with one,
+  its list joins the Class's; without, each Archetype's Skill the Class
+  doesn't recommend shows tagged with its name.
+
+**Open:** the author to review the Archetype lists, and Evocation on the Rogue
+list.
+
+## 2. Spot Check spells, spell screen, Calm Draw, recommendations (2026-12-21)
+
+**Asked:** Lysander's Spot Check shows spells without their lower versions
+(picked under old rules): tick the lower versions too, even past the points,
+and let New Character and Spot Checks pick past the limit with Confirm off
+until it is met. The spell screen: School and Subschool descriptions above the
+versions, no *Tier N —* before the names. Name a Skill's use with the Skill
+(Calm Draw: *Larceny (sleight of hand) check*; its +1 only to those checks
+with the item). The empty space under the spells (screenshot
+`device-logs/20261221-140149-lysander.png`). Healing off the Cleric and Druid
+lists; Endurance on Fighter, Paladin and Barbarian; Evocation Unaligned for
+Barbarians.
+
+**Done:**
+- Spot Check / level-up Arcane Study buys: a held version's lower versions
+  come ticked in the suggestion (`with_lower_versions`). The app already let
+  bought spells go past the points with Next off; series and Tier-count picks
+  now go past their count too (New Character, Spot Check).
+- Spell screen: School and Subschool lines (config descriptions, from the
+  server's spell detail `schools`) above the versions; names without *Tier N*;
+  School dropped from each card's facts; the versions box as tall as its cards
+  (at most 55% of the screen), the groups take the rest.
+- Calm Draw reworded; the Skill-use rule added to
+  `docs/review/spells_conventions.md`. Spelled *sleight* (the Skill use's key).
+- Lists changed as asked; Berserker and Weretouched Barbarian lists dropped
+  (Endurance is now the Barbarian's). Evocation was already Unaligned for
+  Barbarians (Aligned for Bloodragers); no change.
+
+## 3. Archetype casting Skills never Aligned (2026-12-21)
+
+**Asked:** Evocation Unaligned for Bloodragers. Rule: an Archetype's casting
+Skill is Aligned only when it comes from the parent Class.
+
+**Done:**
+- Bloodrager: Evocation moved from Aligned to Unaligned.
+- Mystic Theurge: Arcana (its arcane list's casting Skill) moved from Aligned
+  to Unaligned; Lore stays Aligned. The only other break of the rule.
+- Rule written in `creatures_design.md` → Casting Skill and the advancement
+  config's header; `spec/archetype_spec.rb` checks every Archetype.
+- v0.131 built (from f4fb0eb).
+
+## 4. One branch: claude/temp-main (2026-12-21)
+
+**Asked:** *temp-main* means `claude/temp-main`; the author deleted the
+`temp-main` branch, and only `claude/temp-main` is used.
+
+**Done:** the local branch renamed to `claude/temp-main`, tracking its
+remote. v0.132 built (from 0d8f9b6).
+
+## 5. Subschool reads as part of its School (2026-12-21)
+
+**Asked:** on Clatter the School and Subschool lines look like two Schools.
+Write them *Resonance: Creation magic…* and *Resonance (illusion): Subschool
+of Resonance. Light, sound…*.
+
+**Done:** the server's spell detail `schools` names the Subschool line
+*Resonance (illusion)* and starts its text *Subschool of Resonance.*; the app
+puts a colon after each name.
+
+## 6. Every Tier on the spell screen; no scroll jump (2026-12-21)
+
+**Asked:** show spells of every Tier while picking spells, the ones not yet
+available marked so; knowing what opens later matters. Then: picking a spell
+must not scroll the list back up.
+
+**Done:**
+- `SpellPoints.study_offer` adds `later`: the versions above what the Class
+  may buy now, each with `unlock_level` (the first class level that allows it,
+  counting Tier breakpoints and `tier_limit`). Level up, Spot Check and a
+  second list's buy questions send them as `later`; per-Tier picks
+  (Bloodrager) send the Tiers not yet open. New Character's spell blob lists
+  them with `locked: true`; they are never accepted as picks.
+- The app shows them greyed with *(Unlocked <Class> Level L)*; a group with
+  nothing to learn yet has a faded tile.
+- The spell screen's two boxes restore their scroll after layout
+  (`InnerScroll.restore`), not by a post that could land before the list was
+  measured and reset it to the top. Not seen on a tablet; inferred from code.
+- v0.139 a failed to build (a duplicated block left in `Models.kt`, and
+  `unlock` placed after `onTap` so trailing lambdas bound to it); fixed in
+  v0.139 b.

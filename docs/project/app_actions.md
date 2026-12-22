@@ -1,10 +1,10 @@
 # App: Actions
 
-What a Character can do from the tablet, what each action costs, and how it is sent. Where the actions sit on the screen is in [app_layout.md](app_layout.md) → *The action panel*; how an action runs once it is asked for is in [action_flow.md](action_flow.md).
+What a Character can do from the tablet, what each action costs, and how it is sent. How the actions look on the screen is in [action_panel.md](../tablet_design/action_panel.md); how an action runs once it is asked for is in [action_flow.md](action_flow.md).
 
 ## Sending an action
 
-Nothing a player asks for waits for the DM's approval. **Attacks, Spells, Items, Abilities and Break Free** start at once and run step by step on the server — the target chooses a defense (or rolls a save) on their own tablet, allies and Luck holders are asked, everyone rolls on their own tablet. The DM tablet approves each Roll before it is rolled (fudge and Circumstance) and approves a hit's damage; nothing else. See [action_flow.md](action_flow.md). **Move**, **Retarget** and ending an active Spell roll nothing, so they apply at once (`POST /api/turn/requests`); a Refill stays with the DM.
+Nothing a player asks for waits for the DM's approval. **Attacks, Spells, Items, Abilities, Break Free and Combat Maneuvers** start at once and run step by step on the server — the target chooses a defense (or rolls a save) on their own tablet, allies and Luck holders are asked, everyone rolls on their own tablet. The DM tablet approves each Roll before it is rolled (fudge and Circumstance) and approves a hit's damage; nothing else. See [action_flow.md](action_flow.md). **Move**, **Retarget** and ending an active Spell roll nothing, so they apply at once (`POST /api/turn/requests`); a Refill stays with the DM.
 
 Requests belong to the turn they were made in. Once the turn moves on they disappear. They are kept in memory, so restarting the server clears them.
 
@@ -16,13 +16,15 @@ The server rejects a request when it isn't the player's turn, the option is unkn
 
 ## The options
 
-The options come from the same server code that builds the DM's turn menu (`api_turn_options` in `lib/routes/api.rb` reuses the Attack, Cast, Item and Special builders), so they match what the DM can pick. Out of combat the same options are offered without Move, and Main Actions are not counted ([app_layout.md](app_layout.md) → *Social Encounter*).
+The options come from the same server code that builds the DM's turn menu (`api_turn_options` in `lib/routes/api.rb` reuses the Attack, Cast, Item and Special builders), so they match what the DM can pick. Out of combat the same options are offered without Move, and Main Actions are not counted ([social_encounter.md](../tablet_design/social_encounter.md)).
 
 | Option | Action type | Dice | Combat Pool cost | Mana |
 |---|---|---|---|---|
 | Attack: `<weapon>` (one per equipped weapon, natural attack, and Unarmed) | Main | {{Main Action Minimum}} (Main Action Minimum) up to the weapon's Martial Dice Cap | weapon Speed + dice, + the Draw Cost for a ranged weapon whose ammunition is not in hand | — |
 | Break Free (`<Condition>`): held, frozen or pinned. Listed first; under frozen or pinned every other option but End Turn is closed (*pinned: break free first*, or *frozen: …*). A tile under **Abilities**. The player rolls its Athletics or Acrobatics check, whichever is better, on the tablet once the DM approves the Roll | Main | {{Main Action Minimum}} (Main Action Minimum) up to the Athletics Dice Cap | dice | — |
-| Move (closed, *you cannot move*, while held, frozen or pinned) | Main | — | Move Cost ({{Move Cost}}) | — |
+| Bull Rush, Steal, Disarm ([combat_maneuvers_design.md](../common/combat_maneuvers/combat_maneuvers_design.md)): at a creature within {{Maneuver Reach}} ft on the Map (refused farther off; with no Map the DM judges). The player then answers how far they charged (Bull Rush) or which held item (Steal, Disarm; asked only when there are several); the target picks its Athletics defense dice, or No defense, on its own tablet. On a success the target's token is pushed directly away, or the item falls onto the Map's ground pile (Steal, Disarm). On a Steal's Critical with a free hand, the attacker's tablet asks *Catch it* or *Let it fall* | Main | {{Main Action Minimum}} up to the Athletics (Steal: Larceny) Dice Cap; the defense {{Reaction Action Minimum}} up to the target's Athletics Dice Cap | dice, each side | — |
+| Move (closed, *you cannot move*, while held, frozen or pinned; *you took a Five-Foot Step this turn*) | Main | — | Move Cost ({{Move Cost}}) | — |
+| Five-Foot Step: one square, taken at once. Closed once taken (*already taken this turn*), after a Move (*you moved this turn*), and while held, frozen or pinned | Free, own turn only | — | — | — |
 | Draw `<piece>` (one per piece of ammunition or thrown weapon not in hand) | Free, own turn only | — | Draw Cost ({{Draw Cost}}) | — |
 | Cast: `<spell>` (known spells, cast with the Class's Skill, and spells from an equipped Wand or Ring, cast with the Skill the Character is best at — the spell's own or Evocation) | the spell's activation | rolled spells: Action Minimum (Main {{Main Action Minimum}} / Bonus {{Bonus Action Minimum}} / Reaction {{Reaction Action Minimum}}) up to the casting skill's Dice Cap | dice (no-roll spells: the Action Minimum) | Mana Cost Per Tier |
 | Cast: `<Spell>` cast as a Reaction (Glamour, Grasp, Timely Inspiration) | Reaction: on anyone's turn, while the Character can react | as Cast | as Cast | Mana Cost Per Tier |
@@ -54,6 +56,8 @@ A cone its caster aims ([encounter_design.md](../common/encounter/encounter_desi
 
 A spell aimed at nobody — one that only rolls its Roll Tables, as Hearsay draws its spirits — asks for its dice and no target (`target: none`). What the tables drew goes to the DM alone ([encounter_design.md](../common/encounter/encounter_design.md) → *Roll Tables of a Spell*): the tablet's outcome line names how many came and nothing else — *Thora Stoneveil cast Faint Hearsay: 3 spirits.*
 
+A Spell aimed at a creature or a point (Silence) is listed twice: as itself, at a creature, and as *Silence (at a point)* (`target` `point`), which the DM places on the map: no save, and nothing rolled.
+
 ## Active Spells
 
 Everything an active Spell offers — a conjured weapon's strike, **Retarget**, its channel, **Maintain**, **Stop casting** and its *End* / *(conc)* — sits behind one tile under the Spell's name and icon, with *Active* under it. The tile opens onto those actions as cards (`tile_spell` on each option).
@@ -68,7 +72,7 @@ A **Rituals** tile beside the Spell tiles opens the Ritual books' Spells (and a 
 
 ## Consumables
 
-Tiles as on the sheet (icon, name, *×N*). A Potion's or Oil's magic toxicity is shown as what will land on its target: the item's own plus its Spell's. A Potion's or Scroll's pop-up also shows its Spell's description as that Tier reads it, with what its channel does (Heal: the bleeding). The pop-up and the confirmation name the item in its Tier's colour with *Tier 1* under it; a mundane item (no Spell, Tier 0) stays plain.
+How they look: [action_panel.md](../tablet_design/action_panel.md) → Consumables. A Potion's or Oil's magic toxicity is shown as what will land on its target: the item's own plus its Spell's. A Potion's or Scroll's pop-up also shows its Spell's description as that Tier reads it, with what its channel does (Heal: the bleeding).
 
 **In combat** a Potion or a Scroll is a tile under **Items** that opens onto its **Use** card, and a thrown item is **Attack: Alchemist's fire** among the ranged attacks under **Mundane**.
 
@@ -93,3 +97,19 @@ Tiles as on the sheet (icon, name, *×N*). A Potion's or Oil's magic toxicity is
 - **At a creature** it runs as an Attack, which the target may Dodge; the commit uses one item up.
 - **At an object** the roll window opens waiting for the DM's Approve (fudge and Circumstance, as for any public roll), then the player rolls. The dice and one item are spent, and the Recent Action reads the damage as against a flat-footed creature — *Alchemist's fire at an object: 7 fire damage* (base damage + Martial Competency + Successes), or *miss*. Nothing is applied.
 - The DM tablet acting for a creature rolls it at once.
+
+## Items
+
+What the Sheet's item card offers ([sheet.md](../tablet_design/sheet.md) → Item card), through the web sheet's routes ([equipment_inventory_stub.md](../common/ui/equipment_inventory_stub.md)):
+
+| Group | Actions |
+|---|---|
+| Equipped | **Unequip** (`/inventory/unequip`) |
+| Carried | **Equip** for equippable items (`/inventory/equip`); **Discard** to the Sell Pile (`/inventory/discard`), always confirmed, asking how many when the stack has more than one. A Tattoo has no Discard. |
+| Sell Pile | **Claim**, asking how many (`/inventory/claim`); **Equip** to claim one and equip it (`/inventory/claim_equip`) |
+
+The server refuses to discard a Tattoo, and the web sheet's Discard asks for confirmation too. The Sell Pile's **Delete** stays DM-only, as on the web. What an item does by the rules comes from the server (`mechanics`, `lib/item_mechanics.rb`); a magic item is one `ItemMechanics.magic?` says is.
+
+### Equip rules
+
+[troubleshooting_issues.md](troubleshooting_issues.md) → T-07; the web sheet the same. A two-handed weapon is equipped alone; at most two other weapons, one-handed or ranged; one body Armor, one Shield, two rings, and one Item in every other worn Slot (one Tattoo per Tattoo Slot); the `bag` Slot holds any number. Natural weapons are not counted. An **Equip** that breaks a rule asks first: *Unequip and equip* when everything in the way must go, or one **Unequip \<item\>** button per item when any one is enough (a third weapon, a third ring). The server checks again (`EquipRules`, `lib/equipment/equip_rules.rb`): each inventory row carries `equip_block` (`message`, `unequip` indexes, `choose`), the routes take the agreed `unequip` indexes, and a refused Equip answers 409 when the request asked for `reply=json` (the tablet), or goes back to the sheet unchanged.

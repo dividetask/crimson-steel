@@ -682,3 +682,33 @@ the `choice_filter` rules (`feats.yaml`, `feats_design.md`, `feats_tests.md`,
 `docs/project/feats.md`); no Feat used it but this one. `open_items.md` →
 *Engine* notes that Defensive Fighting may be removed. The prerequisite rule
 was already written as Prowess alone.
+
+## 27. Pull temp-main's docs (2026-12-21, done 2026-12-22)
+
+**Said:** "Please pull temp-main docs in one hour." Before it ran the author
+removed *Tell me what to update* from `CLAUDE.md` on this branch
+(`a6b2cfbc`), so commits carry no `Update:` line any more.
+
+**Done:** the docs of `claude/temp-main` at `4dff6d12`, by file, not by a
+merge: a merge commit would record that branch's code as dropped.
+
+- New: `docs/tablet_design/` (16 files, what every screen of the app looks
+  like) and `docs/project/effect_log.md`. `app_layout.md` and `app_sheet.md`
+  are deleted; the tablet design files replace them.
+- Changed: Five-Foot Step for Small Step; Steal (below); sheathed and drawn
+  weapons; Fire reduces Bleeding; a deity's weapon proficiency; an
+  Archetype's casting Skill is never Aligned by the Archetype; hidden
+  creatures and group checks (`scenes.md`); recommended Skills per Archetype
+  (`character_creation.yaml`); the app docs, which now point at the tablet
+  design files; the other threads' logs.
+- Five "(author, date)" stamps in the incoming text are removed.
+- Not taken: the 16 held-back files, the notes removed on 2026-12-19, the
+  four bestiary Tier files, and the deletion of the four `*_explainer.md`
+  files (`main`'s `lib/explainer_docs.rb` reads them). Listed in
+  `docs_review.md` → *Pulled again on 2026-12-22*.
+- `bundle exec rspec`: 1235 examples, the same 3 failures as `main`.
+
+**Differs from a ruling given here:** Steal. Ruled here on 2026-12-20: a −2
+penalty to take the item. Ruled on `claude/temp-main` on 2026-12-21: no
+penalty, the item falls, and on a Critical a free hand may catch it. The
+newer ruling is the one in the docs now.

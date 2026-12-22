@@ -2,7 +2,7 @@
 
 Betatest notes, recorded as the author reports them. Whoever addresses an issue adds its status, cause and fix, with the commit that holds the fix.
 
-Device logs: [device_logs.md](device_logs.md).
+Device logs: [device_logs.md](device_logs.md). Effects log (damage, Conditions and spell effects as they happen): [effect_log.md](effect_log.md).
 
 ## Builds
 
@@ -206,7 +206,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
   - Remove the text "character of interest"; put "(NPC)" after the name instead.
 
 ### T-02 — Notes: tap to enlarge, show attached images
-- **Status:** fix pushed, awaiting test (v0.235 b) — [app_layout.md](app_layout.md) → Notes tab. The sheet's portrait and token open with the same zoom.
+- **Status:** fix pushed, awaiting test (v0.235 b) — [notes.md](../tablet_design/notes.md). The sheet's portrait and token open with the same zoom.
 - **Where:** tablet, Notes
 - **Wanted:**
   - Tapping a note makes its text larger, with zoom and pan gestures.
@@ -221,7 +221,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
 - **Decided:** the map token is the icon; add a second field. Built: `metadata.portrait` ([creatures_design.md](../common/creatures/creatures_design.md)), shown at the sheet's top left, the token at its right. No creature has a portrait yet; set it in the creature's data.
 
 ### T-04 — Items tab layout
-- **Status:** fix pushed, awaiting test (v0.182 d, in APK v0.182) — the Items tab is gone; items are small tiles with their pictures at the bottom of the sheet ([app_sheet.md](app_sheet.md) → Items)
+- **Status:** fix pushed, awaiting test (v0.182 d, in APK v0.182) — the Items tab is gone; items are small tiles with their pictures at the bottom of the sheet ([sheet.md](../tablet_design/sheet.md) → Items)
 - **Where:** tablet, Items tab
 - **Wanted:** look like the website's items page: icons, several columns.
 
@@ -239,7 +239,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
 - **Wanted:** tapping an item opens a card with all the item's details, a larger picture, and the buttons below the picture.
 
 ### T-07 — Equip rules not enforced
-- **Status:** fix pushed, awaiting test (v0.235 a) — the rules in [app_sheet.md](app_sheet.md) → Items → *Equip rules*, on the tablet and the web. Two rings and any number of `bag` items are allowed, and a ranged weapon counts as one of the two weapons: not in the rules as given; see the thread log.
+- **Status:** fix pushed, awaiting test (v0.235 a) — the rules in [app_actions.md](app_actions.md) → *Equip rules*, on the tablet and the web. Two rings and any number of `bag` items are allowed, and a ranged weapon counts as one of the two weapons: not in the rules as given; see the thread log.
 - **Where:** server (`/inventory/equip`); seen on the tablet, and the web page has the same hole
 - **Found while recording:** the tablet equips through the web route, which checks none of this: `set_equipped` in `lib/equipment/instance.rb` only marks the Item. [equipment_design.md](../common/equipment/equipment_design.md) already gives Creatures the one-Item-per-Slot rule at equip time; it was never built. The fix is on the server, then the tablet's question.
 - **Wanted rules:**
@@ -249,7 +249,7 @@ Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a
   - An equip that breaks a rule asks whether to unequip the blocking item.
 
 ### T-08 — Out-of-combat tablet view
-- **Status:** built (v0.237 b), to be tested — see [app_layout.md](app_layout.md) → Social Encounter.
+- **Status:** built (v0.237 b), to be tested — see [social_encounter.md](../tablet_design/social_encounter.md).
 - **Where:** tablet, when combat has not started
 - **Wanted:** each tablet shows:
   - the character's vitals: health, mana, magic toxicity, afflictions;

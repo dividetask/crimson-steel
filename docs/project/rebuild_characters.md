@@ -23,7 +23,7 @@ rebuild.
 
 Only in the app. On the character's tablet — or on a Shared tablet, where a
 character that must be rebuilt (or levelled up) goes before any other, whatever
-is picked — the app shows **Rebuild character** in place of everything else:
+is picked — the app shows **Rebuild Character** in place of everything else ([new_character.md](../tablet_design/new_character.md) → Rebuild Character):
 the New Character steps ([player_creation.md](player_creation.md)) with its old
 choices filled in, and no Equipment step. Its levels are a step of their own,
 before Name and Confirm.

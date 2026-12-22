@@ -52,7 +52,7 @@ our own.
 - **Steal is Larceny.** It only takes the item; knocking it away is the new **Disarm**, on Athletics. Combat Maneuvers and the rules that named Athletics for them are changed to match.
 - **Athletics has no Use for raw force.** Break Free, an Athletics Check in the rules, is under *grappling*.
 - **No Feat improves an Attribute Check.**
-- **Disarm has no bonus; a Steal takes a −2 penalty** (`Steal Penalty`), taking being harder than knocking away.
+- **Neither Disarm nor Steal has a modifier.** A Steal makes the item fall; on a Critical the attacker may catch it in a free hand (2026-12-21; the −2 Steal Penalty is gone).
 - **A Steal is defended with Athletics**, as every Maneuver is.
 
 - **Break Free is Athletics or Acrobatics, whichever is better.** It is under Athletics' *grappling* and Acrobatics' *escaping*.
@@ -80,7 +80,11 @@ our own.
 - **Knock Back and a Trip are defended with Athletics**, a Knock Back as a Bull Rush is. A free Trip after a bite (`trip_bite`) is a Trip like any other.
 - **Tying up a pinned creature is Athletics**, under *grappling*, as Pathfinder 1e did with its maneuver bonus. Slipping the ropes is Acrobatics' *escaping*.
 
-## Held-back YAML to change
+## Held-back YAML
+
+Done on `claude/temp-main`: `skills.yaml` has `endurance` (`attribute: con`), Lore (Linguistics) reads "Languages.", Investigation's description has traps, ciphers and forgeries, and Athletics' has no raw force; `creatures_advancement.yaml` makes `endurance` Aligned for `barbarian`, `fighter` and `ranger`, and for `warrior` and `feral`, which share the Fighter's list (the Druid leaves it Unaligned). Skill Specialization offers the Skill's Uses from `skill_uses.yaml` (`Proficiencies::SkillUses`), or a named Use where the Skill is open. Point 6 is not applied: Bard and Rogue list their Unaligned Skills, so Endurance is Aligned for them until it is ruled.
+
+Still to change, as ruled (check each against the line above):
 
 - `skills.yaml`: add `endurance` (`attribute: con`); Lore (Linguistics) reads "Languages." only; Investigation's description gains ciphers and forgeries.
 - `conditions_effect_names.yaml`: Held's description names Athletics or Acrobatics, and its penalty leaves Break Free out.

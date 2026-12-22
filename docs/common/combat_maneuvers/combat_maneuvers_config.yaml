@@ -12,7 +12,3 @@ Bull Rush Push Distance: 5
 # immediately before the check.
 Bull Rush Charge Distance: 10
 Bull Rush Charge Bonus: 1
-
-# Steal: Circumstance penalty on the check. Taking an item is harder than
-# knocking it away (Disarm, which has none).
-Steal Penalty: -2

@@ -1,6 +1,6 @@
 # Scenario Tests
 
-> **Not on `main`.** The harness these documents describe (`test/scenarios/`, `spec/scenarios/`, `lib/test_dice.rb`, the `CRIMSON_*` switches) is on `claude/friendly-mendel-yarzhf` only, last worked on 2026-12-04 (v0.060). The *Today…* remarks in the list date from then: View As Player is gone, and the equip rules are built since.
+> The harness (`test/scenarios/`, `spec/scenarios/`, `lib/test_dice.rb`, the `CRIMSON_*` switches) is on `claude/temp-main`, ported from `claude/friendly-mendel-yarzhf`. `connect` passes. **Simple Combat** passes up to Start Combat and is pending in `spec/scenarios/` until it is rewritten: initiative is rolled on the tablets now, and its Spells (Standard Shield, Spiritual Hammer) were renamed.
 
 Scenarios simulate a session at the table: the DM's laptop and four or more
 player tablets talking to one Crimson Steel server. Each scenario's outline
@@ -10,7 +10,7 @@ lives in this folder; its test lives in `test/scenarios/<name>.rb`.
 
 | Scenario | Outline | Status |
 |---|---|---|
-| Simple Combat | [simple_combat.md](simple_combat.md) | In progress |
+| Simple Combat | [simple_combat.md](simple_combat.md) | To rewrite from step 11 |
 | Scouting Fort | — | To define |
 | Assault on Cultists | — | To define |
 | Stumpy Dream Encounter | — | To define |

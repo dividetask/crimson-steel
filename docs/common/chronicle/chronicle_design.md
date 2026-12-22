@@ -106,7 +106,7 @@ Scene-specific fields (when `entry_type = scene`). A Scene is a note for a place
 
 | Field | Type | Description |
 |---|---|---|
-| `scene_creatures` | list of `{ creature_id, count }` | The Creatures in the Scene, each with how many (at least 1). One row per Creature: rows for the same Creature are added together; a row with no Creature or a count below 1 is dropped. |
+| `scene_creatures` | list of `{ creature_id, count, hidden }` | The Creatures in the Scene, each with how many (at least 1), and whether they are hidden from the players (`hidden`, written only when true). One row per Creature and `hidden`: rows for the same Creature and `hidden` are added together; a row with no Creature or a count below 1 is dropped. |
 | `map_id` | Map ID or null | The Scene's Map (Atlas domain). Optional. |
 
 ### Chapter

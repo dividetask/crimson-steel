@@ -35,8 +35,32 @@ other Claude threads.
 **Answers:** `claude/temp-main`; delete the old `temp-main`.
 
 **Done:** pushed `claude/temp-main` (including the other thread's 19 commits up
-to `v0.101 q`), deleted `temp-main` on GitHub, renamed this log. Version
+to `v0.101 q`), renamed this log. Deleting `temp-main` was refused (403); the author
+deletes it on GitHub. Version
 `v0.101 r`; the build automation now builds this branch.
 
 **Open:** a thread still set to `temp-main` (e.g. `session_013XLu2Ydtcvavzowc3SAFDA`)
 would recreate it on its next push.
+
+## 3. Are APKs built on the new branch? (2026-12-19)
+
+**Asked:** whether new APKs are generated now that the branch is renamed.
+
+**Done:** yes: `Build v0.101.apk (from e73c10f)` landed on `claude/temp-main`.
+
+## 4. Hide the Fox in Cottonball's Fey Glade Scene (2026-12-19)
+
+**Asked:** set the Fox (#397) as hidden in "Cottonball's Dream (Fey Glade)"
+(#121) in every copy of the data, using what another thread built, and make
+one of the replays have that Scene active.
+
+**Found:** the thread `TEMP-PRODUCTION__session_013XLu2azDYsrLEE9HErZAhd`
+recorded the design for hidden Scene creatures but lists it as open; no branch
+has the code, so there is no data field to set.
+
+## 5. Wait for the hidden-creature feature (2026-12-19)
+
+**Author:** wait for that thread.
+
+**Open:** once hidden Scene creatures exist, hide the Fox in `data/` and the
+save points, and add a Fey Glade replay.

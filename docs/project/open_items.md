@@ -66,8 +66,6 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 
 ## Engine
 
-- **Saves are the saver's Check, in the docs only.** Ruled: the primary roller is listed first, so a save answered by a cast is the saver's Check, and the saver must net the Default Success Threshold to save; anything less and the Spell takes hold ([check_resolution_design.md](../common/check_resolution/check_resolution_design.md) → *Kinds of Check and the primary roller*). The code still lists the casting check first and makes the cast net the Threshold, on every branch. The held-back `modifier_abilities.yaml` says a bite's target "resists with a Strength save": by the naming rule (save, defense, resist) it is a save, and should read "makes a Strength save". Break Free is ruled Athletics or Acrobatics, whichever is better; the code and [turn_action_stub.md](../common/ui/turn_action_stub.md) roll Athletics. To change with it: the `margin` kept with an aimed cone's Saves (now the Save's Successes less the cast's), and the specs for the tests rewritten in `check_resolution_tests.md` and `encounter_tests.md`.
-
 - **Ruled on 2026-12-20, in the docs only.** The code on every branch still does otherwise ([docs_review.md](docs_review.md) → *Ruled on 2026-12-20*):
   - The Main Action limit is not enforced for the DM's Creatures.
   - Healing Word: no second approval of the damage after a cast, and none skipped when everyone declines.
@@ -79,7 +77,6 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
   - Versatile Performance has the Bard pick its whole Skill list anew; ruled, keep or replace each Skill the Perform covers.
   - Luck takes one source of each sign on a Roll; ruled, the largest of each.
   - Training and Focus follow what gives the bonus; ruled, what it covers (whole Skill, or part of one).
-  - Combat Maneuvers are in no code; ruled, a Main Action resolved as an attack.
   - A Tier 0 Roll shows a `0` Inherent entry; ruled, none shown.
   - `data/` and the loot assignment use `character:<id>`; ruled, `creature:<id>` (the code takes both).
   - An Attuned Caster's Class entry grants no Spells yet (`creatures_advancement.yaml`, held back).
@@ -106,9 +103,8 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 - **Phasing out the website**. Done: a player's device no longer reaches the website, and the pages have no player variant or **View As Player** ([menu_layout.md](menu_layout.md) → *Players*); combat runs from the DM tablet with no page open (above). Left, before the DM needs no browser:
   - DM functions the tablet does not have: device assignment and the hotspot switch (Status); level targets; the Store; Chronicle, notes and scenes; the Atlas (tokens, fog, terrain); encounter set-up (adding and removing creatures, random encounters); HP, Mana, Combat Pool, Condition and initiative edits by hand; the clean-up after combat; monster creation; setting the date; the Sell Pile; Pending Issues.
   - A new phone still downloads the app from the Status page in its browser ([app_updates.md](app_updates.md)).
-- **The app's inventory routes act on any Creature** (found 2026-12-17): `POST /inventory/equip|unequip|discard|claim|claim_equip` take the Creature's id from the request and do not check it is the device's own Character (`manageable_creature?` in `lib/routes/inventory.rb`), so one player's device could change another's gear. Fixed on `claude/hopeful-gauss-q09eqb` (`cd2f8bba`, with `spec/inventory_ownership_spec.rb`); that commit is on no other branch, so the fix must be brought over with the code.
 - **Only spells up to Tier 3 are coded**. Tier 4 and 5 versions load and can be cast, but what is special about them is the DM's: the Elemental Ladder's Tier 4 re-roll each turn and Tier 5 re-attack every round, and Inferno's reach (below).
-- **Combat Maneuvers** (Bull Rush, Steal — [combat_maneuvers_design.md](../common/combat_maneuvers/combat_maneuvers_design.md)) are not built; not yet.
+- **Combat Maneuvers** (Bull Rush, Steal, Disarm — [combat_maneuvers_design.md](../common/combat_maneuvers/combat_maneuvers_design.md)) are built on the tablets ([app_actions.md](app_actions.md)). Not built: Mage Hand's Maneuvers (the spell check, measured from the hand), and a Disarmed item landing in the target's own square (it goes to the Map's ground pile).
 - **Spell fields left to the DM**, for now: `effect_range`, `hostile_penalty`, `resolution: dm`, `prerequisite`, `target_escape_save`. The engine reads none of them; the DM applies them from the spell's text. (`reaction_trigger` is read now: `lib/routes/encounter_cast_ui.rb`.)
 - **Quarter/Half Mod weapon damage** is in the docs' wording only: `equipment_config.yaml` still stores `str / 4`, `str / 2`. (`damage_mod` on spells is read.)
 - **Providence** bonuses have no engine behavior yet.
@@ -227,7 +223,7 @@ Found while the rulebook chapters were brought up to date (2026-12-15). Each cha
 - **Refusing a potion.** At or above the Toxicity Threshold ([equipment_design.md](../common/equipment/equipment_design.md) → *Consume Item*); strictly above it ([conditions_design.md](../common/conditions/conditions_design.md) → *Toxicity Block*).
 - **Oil and Orb.** `Item Forms` in `abilities_config.yaml` has an Orb that is thrown and an Oil applied over a minute; equipment_design.md → *Item Forms* has four forms and a thrown Oil, and no Orb rules. Whether an Orb adds magic toxicity is stated nowhere.
 - **A Wand's magic toxicity.** "Imposes no magic toxicity" (equipment_design.md → *Item Forms*); its Spell's own toxicity lands (the same document → *Item-Form Toxicity*).
-- **Slots.** One Item per Slot (equipment_design.md); two rings, any number of bags, and a ranged weapon counted among the two weapons (`lib/equipment/equip_rules.rb`, [app_sheet.md](app_sheet.md) → Items → *Equip rules*, from troubleshooting T-07, which marks them as assumptions). The equip rules themselves are in no common design document.
+- **Slots.** One Item per Slot (equipment_design.md); two rings, any number of bags, and a ranged weapon counted among the two weapons (`lib/equipment/equip_rules.rb`, [app_actions.md](app_actions.md) → *Equip rules*, from troubleshooting T-07, which marks them as assumptions). The equip rules themselves are in no common design document.
 - **Vicious.** Per 1 on any die of the attack (equipment_design.md → *Enhancement and Enchantment*); only on a hit ([encounter_design.md](../common/encounter/encounter_design.md), `Encounter::State`).
 - **The Skill an Item's Spell is cast with.** Competency only (equipment_design.md → *Casting skill*); the engine also counts equipped gear.
 - **Semi-Sentient weapons** still name `damage_rider` and `tier_advantage`, which no longer exist.

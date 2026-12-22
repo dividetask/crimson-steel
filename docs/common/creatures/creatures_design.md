@@ -850,6 +850,8 @@ Best is the highest bonus, then the highest Prowess, as that section has it. A S
 
 The Skill decides the casting check, the Spell's `rank` and its Concentration's Skill. A caster with no ranks in its Class's Skill still casts with it: untrained, at a `rank` of 0.
 
+An Archetype's casting Skill is Aligned only when it is the parent Class's. One the Archetype adds — its own `casting_skill`, or that of a second spell list (a Mystic Theurge's Arcana) — is Unaligned: the Archetype's proficiency lists never make it Aligned.
+
 Who may cast at all is Abilities' ([abilities_design.md](../abilities/abilities_design.md) → *Who casts a Spell*).
 
 ### Archetype Exclusivity
