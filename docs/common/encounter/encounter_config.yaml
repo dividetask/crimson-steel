@@ -134,7 +134,7 @@ damage_types:
     parent: elemental
     severity: moderate
     mechanics:
-      - { kind: bonus_successes_from, source: metal_armor_damage_reduction }
+      - { kind: bonus_successes_against, armor: metal, amount: 2 }
 
   emotional:
     severity: minor

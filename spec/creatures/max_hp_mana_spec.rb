@@ -27,9 +27,9 @@ RSpec.describe 'Creatures Max HP / Max Mana', type: :model do
 
   it 'Tier 2 cleric Max Mana adds class mana_per_level contribution' do
     a = Creatures::Accessor.new(korth)
-    # Mana Base Formula[2] = "int". cleric mana_per_level (4) × level (4) = 16.
+    # Mana Base Formula[2] = "int". cleric mana_per_level (2) × level (4) = 8.
     base = a.effective_attributes[:int]
-    expect(a.max_mana).to eq(base + 16)
+    expect(a.max_mana).to eq(base + 8)
   end
 
   it 'multi-class Max Mana sums per-class contributions' do

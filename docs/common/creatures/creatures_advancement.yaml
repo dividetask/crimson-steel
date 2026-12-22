@@ -122,8 +122,8 @@ Classes:
       - handle_animal
       - healing
       - intimidate
-      - survival
       - perception
+      - survival
     opposed_proficiencies:
       - druidic
 
@@ -175,10 +175,10 @@ Classes:
       "4": [versatile_performance]
     unaligned_proficiencies:
       - arcana
-      - healing
-      - survival
-      - restricted_magic
       - endurance
+      - healing
+      - restricted_magic
+      - survival
     spell_selection:
       mode: spontaneous
       budget: "level * level / 2 + 4"
@@ -205,13 +205,13 @@ Classes:
   cleric:
     martial_advancement: unaligned
     bonus_skills: 2
-    mana_per_level: 4
+    mana_per_level: 2
     casting_skill: invocation
     saves:
       aligned: [wis, cha]
       opposed: [str, dex, con, int]
     ability_progression:
-      "1": [see_injury, improved_healing, domain, sacred_rites]
+      "1": [see_injury, improved_healing, domain, sacred_rites, casting_training]
       "2": [channel_divinity, turn_undead, casting_feat]
       "5": [destroy_undead]
     spell_selection:
@@ -226,11 +226,11 @@ Classes:
       - lore_history
       - lore_linguistics
       - lore_nobility
-      - persuasion
       - lore_planes
+      - lore_religion
+      - persuasion
       - profession_
       - restricted_magic
-      - lore_religion
       - sense_motive
     opposed_proficiencies:
       - druidic
@@ -276,8 +276,8 @@ Classes:
       "3": [unflinching_gaze]
     aligned_proficiencies:
       - intimidate
-      - perception
       - investigation
+      - perception
 
   # Abilities to come (docs/project/open_items.md).
   gravewarden:
@@ -288,22 +288,23 @@ Classes:
   druid:
     martial_advancement: unaligned
     bonus_skills: 4
-    mana_per_level: 4
+    mana_per_level: 2
     casting_skill: druidic
     saves:
       aligned: [int, wis]
       opposed: [str, dex, con, cha]
     ability_progression:
-      "1": [druidic_spellcasting]
+      "1": [druidic_spellcasting, casting_training]
     spell_selection:
       mode: attuned
       filter: druidic
     aligned_proficiencies:
       - druidic
+      - handle_animal
       - healing
-      - survival
-      - perception
       - lore_religion
+      - perception
+      - survival
 
   fighter:
     martial_advancement: aligned
@@ -319,8 +320,8 @@ Classes:
       - athletics
       - endurance
       - handle_animal
-      - lore_history
       - intimidate
+      - lore_history
       - perception
       - survival
     opposed_proficiencies:
@@ -339,8 +340,8 @@ Classes:
       - athletics
       - endurance
       - handle_animal
-      - lore_history
       - intimidate
+      - lore_history
       - perception
       - survival
     opposed_proficiencies:
@@ -359,8 +360,8 @@ Classes:
       - athletics
       - endurance
       - handle_animal
-      - lore_history
       - intimidate
+      - lore_history
       - perception
       - survival
     opposed_proficiencies:
@@ -377,11 +378,11 @@ Classes:
       "1": [trapfinding, sneak_attack, thieves_cant]
       "2": [danger_sense]
     unaligned_proficiencies:
+      - endurance
       - healing
-      - survival
       - lore_religion
       - restricted_magic
-      - endurance
+      - survival
     opposed_proficiencies:
       - arcana
       - druidic
@@ -431,7 +432,7 @@ Classes:
       aligned: [int, wis]
       opposed: [str, dex, con, cha]
     ability_progression:
-      "1": [arcane_study]
+      "1": [arcane_study, casting_training]
     spell_selection:
       mode: prepared
       starts_at_level: 1
@@ -449,8 +450,8 @@ Classes:
       - healing
       - investigation
       - lore_
-      - survival
       - restricted_magic
+      - survival
 
   sorcerer:
     martial_advancement: opposed
@@ -475,9 +476,9 @@ Classes:
       - deception
       - evocation
       - intimidate
-      - persuasion
       - lore_planes
       - lore_religion
+      - persuasion
       - sense_motive
     opposed_proficiencies:
       - druidic
@@ -507,24 +508,24 @@ Classes:
       aligned: [str, con]
       opposed: [dex, int, wis, cha]
     aligned_proficiencies:
-      - athletics
       - acrobatics
-      - larceny
-      - lore_local
-      - stealth
       - arcana
-      - lore_history
-      - investigation
-      - healing
-      - invocation
-      - survival
-      - perception
-      - profession_
+      - athletics
       - deception
       - disguise
+      - evocation
+      - healing
+      - investigation
+      - invocation
+      - larceny
+      - lore_history
+      - lore_local
+      - perception
       - perform_
       - persuasion
-      - evocation
+      - profession_
+      - stealth
+      - survival
     opposed_proficiencies:
       - druidic
 

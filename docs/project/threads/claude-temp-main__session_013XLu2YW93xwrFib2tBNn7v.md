@@ -509,3 +509,64 @@ animal (entry 19).
 **Left open** (in the reply): the placement of Attributes after Races and
 Classes, the Druid data decision from entry 19, the Cleric’s series pool,
 and the rule questions on Chapters 6–12, restated with their context.
+
+## 21. Review of the whole Compendium Rewrite (2026-12-22)
+
+**Asked.** The author reviewed all chapters at once: answers to the 29 open
+questions, and replacement text for most chapters.
+
+**Done in the doc** ("Compendium Rewrite", rev 5753):
+
+- **Order.** Attributes is Chapter 4, before Races; every later chapter
+  moved up by one, pointers included.
+- **Introduction, Checks.** The author's text on the DM, death, the worlds
+  and seeing tier. The front-matter note about the book's making is gone.
+- **Classes.** The author's archetype, new-skill, multiclass and NPC text.
+  Every archetype is laid out like a class: what it changes, its table,
+  its features. Jack of All Trades gives no ranks and no feats, only the
+  prowess's dice and TN, and no untrained penalty. Casting Training is
+  new for the Cleric, Druid and Wizard.
+- **Skills, Feats.** Skill uses are grouped by attribute, then by name.
+  "Which skill?", "Temporary feats" and "Kinds of feat" are gone; a line
+  above the feat list says what its Offered by column means.
+- **Equipment.** The author's text on weapon and armor figures. Orbs and
+  oils are priced as potions. Glory throws twice the extra dice.
+- **Combat.** A table of ticks by tier replaces the formula. All bonuses
+  on the attack roll add to damage. Zero damage is a miss. Drawing and
+  sheathing are one action. Electricity adds 2 successes against metal
+  armor. Resisting a combat maneuver costs dice.
+- **Conditions.** The author's text on toxicity, oversaturation and an
+  attribute at zero. Recovery days count down while travelling. Dying is
+  unconscious. Rest ends shock and acid.
+- **Magic.** "Series", "version" and "aspect" are gone: a spell has a
+  variant for each tier. Learning is defined by spontaneous, prepared,
+  divine and attuned caster. "The casting skill" is one sentence. A
+  "concentration check" is a casting check; "activation time" is casting
+  time. A spell's own toxicity always applies.
+
+**Done in the repo:** Cleric and Druid mana per level 4 → 2 (Domain Druid
+keeps 4); handle animal aligned for the Druid; Casting Training as a
+class feature, by its description only; class skill lists, Charisma
+skills and skill uses in alphabetical order; electricity's config and
+its two text renderers; the deception and persuasion descriptions say
+what opposes them.
+
+**Read by me, to confirm** (asked in the reply): the Charisma damage of an
+oversaturated dose is 1 point per point of toxicity; every bonus counts in
+damage, penalties included; the name Casting Training.
+
+**For the implementing thread:**
+
+- Casting Training's bonus is not applied by any code.
+- The Cleric's spells: any invocation spell, plus the chosen domains'.
+- A save's fumble comes from the check's net successes.
+- Jack of All Trades must not count as ranks for feats or a cast's rank.
+- Spell aspects become separate spells.
+- Glory's doubled dice; electricity's 2 successes; damage from all
+  bonuses; drawing and sheathing several weapons at once.
+- Toxicity and oversaturation; an attribute at zero; dying = unconscious;
+  afflictions once a round; shock and acid end with rest.
+- The Weredruid is in no YAML, so its table has no data. The Domain
+  Druid's domain and companion are in no class table.
+- Orbs have no price in the code.
+- The tick table is written out; generate it from `Turns Per Round`.

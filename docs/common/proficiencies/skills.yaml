@@ -109,10 +109,16 @@ Skills:
   # Charisma
   deception:
     attribute: cha
-    description: Lying convincingly, bluffing, and otherwise misleading on purpose.
+    description: Lying convincingly, bluffing, and otherwise misleading on purpose. Opposed by the listener's Sense Motive.
   disguise:
     attribute: cha
     description: Altering appearance to pose as someone else.
+  evocation:
+    attribute: cha
+    description: Innate magical casting, and activating magical devices.
+  handle_animal:
+    attribute: cha
+    description: Calming, training, and directing animals, and riding a mount.
   intimidate:
     attribute: cha
     description: Coercing through threat, force of personality, or open menace.
@@ -132,13 +138,7 @@ Skills:
       ventriloquism: { instrument: false, description: "Throwing your voice and mimicking other voices and sounds." }
   persuasion:
     attribute: cha
-    description: Earnest argument, negotiation, and inspiring trust.
-  handle_animal:
-    attribute: cha
-    description: Calming, training, and directing animals, and riding a mount.
-  evocation:
-    attribute: cha
-    description: Innate magical casting, and activating magical devices.
+    description: Earnest argument, negotiation, and inspiring trust. Opposed by the listener's Persuasion or Sense Motive, whichever is better.
 
 # What each Attribute's Saving Throw resists, by Attribute key.
 Saves:

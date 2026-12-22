@@ -45,6 +45,14 @@ weapon_training:
       descriptors: [chosen_weapon_category]
       add: "1 + level / 4"
 
+casting_training:
+  description: "+1 bonus on checks with your casting skill, increasing by +1 every 4 levels."
+  modifiers:
+    - target: skill
+      type: Training
+      descriptors: [casting_skill]
+      add: "1 + level / 4"
+
 armor_training:
   description: "+1 to damage reduction and resilience while wearing armor, increasing by +1 every 4 levels."
   modifiers:

@@ -37,7 +37,7 @@ RSpec.describe SheetMath do
     it 'builds Mana from the Tier formula and each Class' do
       int = accessor.attribute_value(:int)
       expect(math[:mana][:lines]).to eq(
-        ["Tier 2: #{int} INT = #{int}", 'Cleric 4 × 4 per level = 16', "#{int} + 16 = #{accessor.max_mana}"]
+        ["Tier 2: #{int} INT = #{int}", 'Cleric 4 × 2 per level = 8', "#{int} + 8 = #{accessor.max_mana}"]
       )
     end
 

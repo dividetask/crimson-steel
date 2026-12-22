@@ -109,7 +109,7 @@ helpers do
       when 'critical_value' then "#{name} dice deal #{m['amount']} damage on an Ace instead of 2"
       when 'inflict' then "#{name} inflicts #{m['effect'].to_s.capitalize} equal to the damage dealt" if m['amount'].to_s == 'damage_dealt'
       when 'apply_acid_counter' then "#{name} adds its damage to the target's Pain"
-      when 'bonus_successes_from' then "#{name} gains Successes from the target's metal armor"
+      when 'bonus_successes_against' then "#{name} gains #{m['amount']} Successes against #{m['armor']} armor"
       when 'upgrade_severity' then "#{name} damage is #{m['to'].to_s.capitalize} against #{m['when'].to_s.split(':').last}"
       end
     end

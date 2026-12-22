@@ -335,6 +335,37 @@ Skill Uses:
         description: Making your aura read as something it is not.
         checks: [Passing as a higher or a lower Tier, Giving your aura another creature's look, Disguising the aura of an item]
 
+  evocation:
+    magical: true
+    uses:
+      wands:
+        description: Activating a wand, staff or rod.
+        checks: [Activating a wand, Using one made for another kind of caster]
+      scrolls:
+        description: Casting from a scroll.
+        checks: [Reading a scroll's Spell, Casting a Spell you could not otherwise cast]
+      potions:
+        description: Getting more from a potion.
+        checks: [Lengthening a potion's effect, Guiding its effect in place of its own Skill]
+      other_items:
+        description: Activating any other magic item.
+        checks: [Activating an item blindly, Meeting an item's requirement you lack]
+
+  handle_animal:
+    uses:
+      riding:
+        description: Controlling a mount you are on.
+        checks: [Staying in the saddle, Guiding a mount in a fight, A jump or a gallop, A fast mount or dismount]
+      commanding:
+        description: Getting a trained animal to act.
+        checks: [Calling for a trick it knows, Pushing it past what it was taught, Driving a team or a herd]
+      training:
+        description: Teaching and rearing animals.
+        checks: [Teaching a trick, Breaking a mount, Rearing a wild animal]
+      calming:
+        description: Dealing with an animal that is not yours.
+        checks: [Calming a wild or frightened animal, Reading an animal's mood, Approaching without provoking]
+
   intimidate:
     uses:
       demoralizing:
@@ -373,34 +404,3 @@ Skill Uses:
       gathering_information:
         description: Getting people to tell what they know.
         checks: [Getting someone to talk, Asking around for rumors, Finding a person or a contact, Learning the mood of a place]
-
-  handle_animal:
-    uses:
-      riding:
-        description: Controlling a mount you are on.
-        checks: [Staying in the saddle, Guiding a mount in a fight, A jump or a gallop, A fast mount or dismount]
-      commanding:
-        description: Getting a trained animal to act.
-        checks: [Calling for a trick it knows, Pushing it past what it was taught, Driving a team or a herd]
-      training:
-        description: Teaching and rearing animals.
-        checks: [Teaching a trick, Breaking a mount, Rearing a wild animal]
-      calming:
-        description: Dealing with an animal that is not yours.
-        checks: [Calming a wild or frightened animal, Reading an animal's mood, Approaching without provoking]
-
-  evocation:
-    magical: true
-    uses:
-      wands:
-        description: Activating a wand, staff or rod.
-        checks: [Activating a wand, Using one made for another kind of caster]
-      scrolls:
-        description: Casting from a scroll.
-        checks: [Reading a scroll's Spell, Casting a Spell you could not otherwise cast]
-      potions:
-        description: Getting more from a potion.
-        checks: [Lengthening a potion's effect, Guiding its effect in place of its own Skill]
-      other_items:
-        description: Activating any other magic item.
-        checks: [Activating an item blindly, Meeting an item's requirement you lack]

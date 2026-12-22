@@ -233,6 +233,7 @@ A divine healer and warrior-priest who channels a deity’s domains in battle.
 - **Improved Healing.** Your healing spells and rituals cause less magic toxicity.
 - **Domains.** Your deity, domains and spell series (Deity).
 - **Sacred Rites.** You can draw a ritual for any invocation spell of your tier or lower without a ritual book (Chapter 10).
+- **Casting Training.** A bonus on checks with your casting skill, growing every few levels.
 - **Channel Divinity.** Abilities from your deity and your favoured domains (Deity).
 - **Turn Undead.** Undead near you make a Wisdom save or become panicked.
 - **Casting feat.** A feat slot for a magical or ritual magic feat (Chapter 6).
@@ -268,6 +269,7 @@ A guardian of the wild who wields the full breadth of druidic magic.
 {{chart: class table | class: druid | levels: 1-5}}
 
 - **Druidic Spellcasting.** You cast druidic spells, drawn from your bond with nature.
+- **Casting Training.** A bonus on checks with your casting skill, growing every few levels.
 - **Wild Kinship.** You bond with an animal at class levels 1, 2, 4, 8 and 16. Each animal gives you a +1 racial bonus to one attribute and a +1 racial bonus to one skill, and, if it is native to your favored terrain, its own perks. From your next bond on, you can shift into its form for 4 mana, taking its racial adjustments in place of your own. Shifting takes several turns at first and gets faster with each later bond. Changing back takes a full turn and costs nothing.
 - **Favored Terrain.** Your first animal sets your favored terrain. An animal from any other terrain gives you no perks, and you can shift into it one bond later than usual.
 
@@ -362,6 +364,7 @@ A scholarly arcanist commanding the widest spellbook through relentless study.
 {{chart: class table | class: wizard | levels: 1-5}}
 
 - **Arcane Study.** You cast the spells you have memorized without a ritual circle. Your arcane study points grow with your Intelligence and your class level (Chapter 10).
+- **Casting Training.** A bonus on checks with your casting skill, growing every few levels.
 
 The Wizard has no archetypes yet.
 

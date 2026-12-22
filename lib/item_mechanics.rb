@@ -96,7 +96,7 @@ module ItemMechanics
       when 'damage_per_hit' then notes << "+#{m['amount']} damage per hit"
       when 'inflict' then notes << "inflicting #{m['effect'].to_s.tr('_', ' ').capitalize} equal to the damage"
       when 'apply_acid_counter' then notes << 'leaving an Acid Counter'
-      when 'bonus_successes_from' then notes << 'with extra Successes against metal armor equal to its Damage Reduction'
+      when 'bonus_successes_against' then notes << "with #{m['amount']} extra Successes against #{m['armor']} armor"
       when 'upgrade_severity' then notes << "#{m['to']} against #{m['when'].to_s.split(':').last}"
       end
     end
