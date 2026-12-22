@@ -419,3 +419,93 @@ change the docs"; raw skill keys (`lore_history`) are acceptable for now.
   implementer halves keep the old capitalized vocabulary.
 - Chapters 5–13 still name the old titles and order ("Dice Resolution",
   "the previous two chapters" in Conditions).
+
+## 20. Races and Classes split; the pending book refactored (2026-12-22)
+
+**Asked:** "I think we should replace chapter 4 with two chapters: first
+race then class and move the information in chapter 4 to the appropriate
+chapter", and to go through the chat history and refactor the pending
+Compendium (the "Compendium Rewrite" doc), making it concise and clear,
+without unnecessary or confusing language.
+
+**Done in the doc (rev 4048 → 5589):**
+
+- **Order.** 1 Introduction, 2 Dice, 3 Checks, 4 Races, 5 Classes,
+  6 Attributes and Skills, 7 Feats, 8 Equipment, 9 Combat, 10 Conditions,
+  11 Magic and Abilities, 12 Time and the Calendar. The Contents and every
+  chapter pointer follow it.
+- **Where Chapter 4 went**, its approved wording unchanged: Races → 4.
+  The classes, Deity (now under Cleric), Gaining a level, Multiclassing,
+  Tier, Hit points and Mana → 5. Attributes, Skills (now "Choosing
+  skills") and Skill ranks → 6. Starting equipment → 8. Spells (now
+  "Learning spells") → 11. The one feats sentence was dropped: Chapter 7
+  opens with it.
+- **Chapters 6–12 rewritten.** The book went from about 30,400 words to
+  about 19,000, markup not counted. One home per rule (the save build in
+  6, fight-only save rules in 9; penalties for missing proficiency and
+  magical gear in 8; named conditions and breaking free in 10;
+  channeling, concentration, zones, long casts, rituals and spell items
+  in 11). Lists the YAML holds are generated tables (skills, skill uses,
+  feats, weapons, armor, items, prices, schools, ranges, tier words,
+  mana, rituals, recovery rates, time spans), so the hand-copied ones are
+  gone. No app text, no exposition, no order that does not matter.
+- **Small wording fixes in the approved chapters:** "flat-footed" is now
+  "flatfooted", as in Chapter 9; the Bard's and Rogue's weapons read
+  "long sword" and "short sword", as the weapon table names them; the
+  Tier example opens with the elf's bought Intelligence, since Attributes
+  now come a chapter later.
+- **Checked** at the final rev. Every `{{…}}` of each chapter resolves in
+  the concept it will live in (412 references, 0 missing). Every chapter
+  pointer names the right chapter.
+- **Terms** in the rewritten text are teal again, by whole word. Headings
+  and table header cells are left plain, as in the approved Chapter 4.
+  Colour slips in the approved chapters are fixed too: 23 plurals coloured
+  only up to their stem, and the one table with teal header cells.
+- **Rulings from other threads** that postdate the drafts are now in the
+  book: an archetype never makes its casting skill aligned (Bloodrager,
+  Mystic Theurge); fire lowers bleeding and a fire weapon causes none;
+  weapons are sheathed or drawn.
+- **Literals replaced by references:** feet per square, the confused
+  table, fire against bleeding, the draw and sheathe actions, and each
+  damage type’s severity.
+- **Coverage review.** Five read-only reviewers compared the live player
+  text of every rules file with the rewritten chapters. Each finding was
+  checked against the live text or the code, and about fifty lost or
+  narrowed rules went back in. Among them: armor’s damage reduction also
+  comes off spell damage; ordinary armor adds no resilience; the armor
+  penalty reaches the dodge; secondary properties (with their generated
+  table); an attribute item raises the attribute; what an item’s name
+  shows; poison vials; a full round attack and a long cast need every
+  main action; retargeting a channeled spell; a firing channel is
+  limited by the combat pool; a spell that only counts successes is
+  still rolled; a long cast timed in minutes; a potion’s rank, target
+  and toxicity floor; a reaction talent that rolls nothing costs no
+  dice; the highest inflicter’s tier; mana when its maximum falls; the
+  feat table’s skill bonus and repeatable columns.
+- **Approved text changed** (each flagged in the reply): Jack of All
+  Trades gives “at least” its ranks, as `proficiencies_design.md` and
+  its tests say (the approved line read “skills you have no ranks in”);
+  Versatile Performance is used when its prowess is higher; a failed
+  Magical Performance gives the DM luck; Chapter 3’s Skill checks says
+  the DM sets difficulty with a circumstance bonus or penalty.
+
+**Done in the repo:** `creatures_design.md` (the live Chapter 4): the
+Bloodrager’s evocation and the Mystic Theurge’s arcana are no longer
+called aligned, as the class data and the ruling above have it. Nothing
+else in the live Compendium changed: it keeps “Chapter 4: Characters” and
+the old Chapters 5–13 until the new chapters are approved.
+
+**Left for the DM’s Guide:** the DM’s own luck pool, the unique items
+table, and “a creature with no class is proficient with everything”.
+
+**For the implementing thread.** Where the book follows the author’s
+rulings, the code and the old implementer text still differ: an inherent
+bonus counts on skill checks (`check_resolution_design.md` says opposed
+skill checks carry none); the Cleric’s series pool (the server offers
+only invocation series of no domain, plus the chosen domains’); a save’s
+fumble (the code reads the save’s own roll); the Druid’s mana and handle
+animal (entry 19).
+
+**Left open** (in the reply): the placement of Attributes after Races and
+Classes, the Druid data decision from entry 19, the Cleric’s series pool,
+and the rule questions on Chapters 6–12, restated with their context.

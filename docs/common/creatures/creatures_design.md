@@ -178,7 +178,7 @@ A furious frontline warrior who channels rage into raw damage and staying power.
 
 **Weretouched Barbarian.** Carries a beast’s blood. At level 3, **Lycanthropic Rage**: you gain two claws and a bite while raging, with a guidance bonus to their attacks. At level 5, **Lycanthropic Resistance**: your damage reduction rises, but silver weapons bypass your rage’s protection and hit you harder.
 
-**Bloodrager.** Rage awakens innate magic. Martial advances at the unaligned speed, evocation is aligned, and mana per level is {{creatures_advancement.yaml > Classes > bloodrager > mana_per_level}}. At level 3, **Bloodrager Spellcasting**: you know a number of tier 0 and tier 1 arcane spells that grows with your level, and cast them while raging, with evocation.
+**Bloodrager.** Rage awakens innate magic. Martial advances at the unaligned speed, and mana per level is {{creatures_advancement.yaml > Classes > bloodrager > mana_per_level}}. At level 3, **Bloodrager Spellcasting**: you know a number of tier 0 and tier 1 arcane spells that grows with your level, and cast them while raging, with evocation.
 
 ## Bard
 
@@ -242,7 +242,7 @@ A divine healer and warrior-priest who channels a deity’s domains in battle.
 ### Archetypes
 
 @player
-**Mystic Theurge.** Studies arcane magic beside the divine. Arcana and every lore skill are aligned, and you lose medium armor. At level 3, **Mystic Theurgy**: you also learn arcane spells by arcane study, with half a Wizard’s points, counting every Cleric level, and cast them with arcana.
+**Mystic Theurge.** Studies arcane magic beside the divine. Every lore skill is aligned, and you lose medium armor. At level 3, **Mystic Theurgy**: you also learn arcane spells by arcane study, with half a Wizard’s points, counting every Cleric level, and cast them with arcana.
 
 **Paladin.** A holy warrior. Martial advances at the aligned speed, athletics and intimidate are aligned, and you add heavy armor and martial weapons.
 
