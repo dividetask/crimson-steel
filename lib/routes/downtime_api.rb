@@ -26,6 +26,14 @@ helpers do
   end
 
   # Everything the out-of-combat view shows for +mine+.
+  # The drawn weapons to ask about as the phase left combat, or nil
+  # (encounter_design.md → Sheathed and drawn weapons).
+  def sheathe_prompt(creature_id)
+    return nil unless encounter_state.sheathe_asked?(creature_id)
+    drawn = equipped_weapons(creature_id).select { |w| w[:sheathed] == false }.map { |w| w[:display_name] }.uniq
+    drawn.empty? ? nil : drawn
+  end
+
   def downtime_view(mine, acc)
     { vitals: downtime_vitals(mine[:creature_id], acc),
       items: downtime_items(mine, acc),
@@ -37,7 +45,8 @@ helpers do
       end,
       casting: casting_lines(mine[:id]).map { |cl| { spell: cl[:spell], text: cl[:text], ready: !!cl[:ready] } },
       ritual_gold: (Equipment.instance.get_total_wealth("creature:#{acc.id}") rescue 0).to_i +
-                   (Equipment.instance.get_total_wealth('party') rescue 0).to_i }
+                   (Equipment.instance.get_total_wealth('party') rescue 0).to_i,
+      sheathe_prompt: sheathe_prompt(acc.id) }
   rescue StandardError => e
     warn "downtime_view: #{e.class}: #{e.message}"
     nil
@@ -321,6 +330,16 @@ post '/api/downtime/use_item' do
   api_error(422, 'could not use it') unless done
   es.spend_combat_pool(mine[:id], cost)
   api_json(ok: true, used: item[:name])
+end
+
+# The answer to *Sheathe your weapons?* as the phase left combat: sheathe them
+# all, or keep them drawn.
+post '/api/downtime/sheathe' do
+  _mine, acc = downtime_actor!
+  body = (JSON.parse(request.body.read) rescue {}) || {}
+  Equipment.instance.sheathe_all("creature:#{acc.id}") if body['sheathe'] == true
+  encounter_state.answer_sheathe!(acc.id)
+  api_json(ok: true)
 end
 
 # Draw a Ritual (abilities_design.md → Rituals): its gold is paid at the start

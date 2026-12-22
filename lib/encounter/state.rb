@@ -100,6 +100,9 @@ module Encounter
       @phase               = normalize_phase(raw['phase'])
       # The Scene the DM brought the party to (docs/project/scenes.md); nil for none.
       @current_scene_id    = raw['current_scene_id'] && Integer(raw['current_scene_id'])
+      # Creatures asked whether to sheathe their weapons as the phase left
+      # combat, until they answer (encounter_design.md → Sheathed and drawn weapons).
+      @sheathe_asked       = Array(raw['sheathe_asked']).map(&:to_s)
     end
 
     private :load_raw
@@ -133,7 +136,8 @@ module Encounter
         'granted_actions'      => @granted_actions.map { |g| stringify(g) },
         'dm_luck_points'       => @dm_luck_points,
         'phase'                => @phase.to_s,
-        'current_scene_id'     => @current_scene_id
+        'current_scene_id'     => @current_scene_id,
+        'sheathe_asked'        => @sheathe_asked.dup
       }
     end
 
@@ -299,10 +303,23 @@ module Encounter
     def set_phase(value)
       p = value.to_s.to_sym
       if PHASES.include?(p)
+        if @phase == :combat && p != :combat
+          @sheathe_asked = @combatants.map { |c| c[:creature_id].to_s }.uniq
+        elsif p == :combat
+          @sheathe_asked = []
+        end
         @phase = p
         persist!
       end
       @phase
+    end
+
+    # Whether this Creature is still to answer *Sheathe your weapons?*.
+    def sheathe_asked?(creature_id) = @sheathe_asked.include?(creature_id.to_s)
+
+    def answer_sheathe!(creature_id)
+      return unless @sheathe_asked.delete(creature_id.to_s)
+      persist!
     end
 
     def set_current_scene(id)

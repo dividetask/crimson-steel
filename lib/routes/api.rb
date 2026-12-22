@@ -251,6 +251,8 @@ helpers do
                dice: api_dice_choices(Encounter::Config.main_action_minimum..cap, pool, speed: speed), pool_cost: nil, mana_cost: 0 }
     end
 
+    out.concat(weapon_draw_options(combatant))
+
     # Draw in advance: a Free Action on the player's own turn, one option per
     # piece that is not in hand. Only one is held ready.
     draw_cost = Encounter::Config.draw_cost
@@ -1071,6 +1073,13 @@ post '/api/turn/requests' do
     out = es.five_foot_step(mine[:id])
     api_error(422, out[:error]) unless out[:ok]
     api_json(ok: true, stepped: true)
+  end
+  # Drawing or sheathing a weapon is done at once too; in combat it spends
+  # its action (encounter_design.md → Sheathed and drawn weapons).
+  if %w[draw_weapon sheathe].include?(opt[:kind])
+    api_error(422, 'nothing to draw') unless apply_weapon_draw(mine, opt)
+    es.spend_main_action(mine[:id]) if api_in_combat? && opt[:category] == 'main'
+    api_json(ok: true, kind: opt[:kind])
   end
   if opt[:kind] == 'draw'
     piece = draw_pieces(mine).find { |d| "draw:#{d[:key]}" == opt[:key] }

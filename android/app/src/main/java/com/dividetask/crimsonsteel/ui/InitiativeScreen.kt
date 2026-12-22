@@ -1532,6 +1532,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     private fun groupOf(o: TurnOption): String = when (o.kind) {
         "attack" -> if (o.ranged) "Ranged" else "Melee"
         "draw" -> "Ranged"
+        "draw_weapon" -> if (o.ranged) "Ranged" else "Melee"
+        "sheathe" -> "Melee"
         "maneuver" -> "Maneuver"
         "move", "five_foot_step" -> "Move"
         "end_turn" -> "End Turn"
@@ -1549,6 +1551,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         // A die roll waiting on this player comes first: the actions come back once it is rolled.
         if (d.busy) return
         val dt = d.downtime
+        dt?.sheathePrompt?.takeIf { it.isNotEmpty() }?.let { sheatheCard(col, it) }
         // On another creature's turn: Free actions and the Spells cast as a Reaction, nothing else.
         val offTurn = d.combatActive && !d.myTurn
         // A cast under way (Finish) and a held cast's channel are actions of their own, not versions to pick.
@@ -1609,6 +1612,27 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         if (consumableTiles.isEmpty() && outOfCombat.isEmpty() && others.isEmpty()) return
         col.addView(Ui.sectionHeader(ctx, "Items"))
         tilePicker(col, d, consumableTiles, consumablesAcross(), outOfCombat + others)
+    }
+
+    /** Asked as the phase leaves combat (encounter_design.md → Sheathed and drawn weapons). */
+    private fun sheatheCard(col: LinearLayout, drawn: List<String>) {
+        val card = Ui.card(ctx)
+        card.addView(Ui.text(ctx, "Sheathe your weapons?", 18f, Ui.TEXT, bold = true))
+        card.addView(Ui.text(ctx, drawn.joinToString(", "), 14f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 4)))
+        val row = Ui.horizontal(ctx)
+        fun answer(label: String, sheathe: Boolean) = Button(ctx).apply {
+            text = label
+            isEnabled = !busy
+            setOnClickListener {
+                busy = true
+                render()
+                Session.answerSheathe(sheathe) { r -> busy = false; afterChange(r) }
+            }
+        }
+        row.addView(answer("Sheathe", true), Ui.weighted().apply { marginEnd = Ui.dp(ctx, 8) })
+        row.addView(answer("Keep drawn", false), Ui.weighted())
+        card.addView(row, Ui.matchWidth(Ui.dp(ctx, 8)))
+        col.addView(card, Ui.matchWidth(Ui.dp(ctx, 8)))
     }
 
     /** A carried Item that is no action: what it is. */

@@ -399,6 +399,10 @@ object Session {
     fun dmGive(id: String, approve: Boolean, done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson("/api/dm/gives/$id/${if (approve) "approve" else "deny"}"); Unit }, done)
 
+    /** *Sheathe your weapons?* as the phase left combat: sheathe them all, or keep them drawn. */
+    fun answerSheathe(sheathe: Boolean, done: (Result<Unit>) -> Unit) =
+        withApi({ it.postJson(acting("/api/downtime/sheathe"), JSONObject().put("sheathe", sheathe)); Unit }, done)
+
     fun drawRitual(spell: String, done: (Result<Unit>) -> Unit) =
         withApi({ it.postJson(acting("/api/downtime/ritual"), JSONObject().put("spell", spell)); Unit }, done)
 

@@ -164,6 +164,10 @@ empty pile: *The pile is empty.*
 | ⑤ | Act for | [dm_tablet.md](dm_tablet.md) → Act for |
 | ⑥ | The acted-for creature's box | As the player's own box, without Skill checks and the carried Items; what it asks for is approved at once. With no creature picked: *Pick a creature to act for.* (16 sp Dim). |
 
+As the phase leaves combat, a card *Sheathe your weapons?* heads the action
+panel — the drawn weapons under it, then **Sheathe** and **Keep drawn** — until
+answered (`downtime.sheathe_prompt`, `POST /api/downtime/sheathe`).
+
 An Approval Request or a Pending Roll / Choice takes the place of ① to ⑥
 while it waits.
 

@@ -88,6 +88,9 @@
   draw_from = (out_of_combat || incapacitated || break_free_only || casting_now.any?) ? nil : encounter_state.combatant(acting[:combatant_id])
   draws = draw_from ? draw_pieces(draw_from).reject { |d| d[:drawn] } : []
   ready = draw_from && ready_draw_label(draw_from)
+  # Draw a sheathed weapon / Sheathe weapons (encounter_design.md → Sheathed
+  # and drawn weapons), in the category of the action each takes.
+  weapon_acts = (incapacitated || break_free_only || casting_now.any? || !(wc = encounter_state.combatant(acting[:combatant_id]))) ? [] : weapon_draw_options(wc)
 
   # Special Abilities grouped by their action category (skipped when
   # incapacitated, since none can be used).
@@ -239,7 +242,8 @@
         menu) and the confirm slot the Commit proxy lands in — so it reads in
         the same pattern as Target / Weapon / Defense. %>
     <% categories.each do |cat, heading, generics, specials_in_cat| %>
-      <% next if generics.empty? && specials_in_cat.empty? && !(cat == 'free' && draws.any?) %>
+      <% weapon_in_cat = weapon_acts.select { |w| w[:category].to_s == cat } %>
+      <% next if generics.empty? && specials_in_cat.empty? && !(cat == 'free' && draws.any?) && weapon_in_cat.empty? %>
       <div class="ta-cat-group">
         <div class="cb-tier-head ta-action-cat"><%= heading %></div>
         <div class="cb-line">
@@ -252,6 +256,13 @@
               <input type="hidden" name="piece" value="<%= Rack::Utils.escape_html(d[:key]) %>">
               <button type="submit" class="cr-mod-btn cb-opt"<%= ' disabled' if !pool || pool[:remaining] < draw_cost %>
                       title="Held ready until it is used; only one is held."<% if ready %> data-confirm="Draw <%= Rack::Utils.escape_html(d[:label]) %> and put the <%= Rack::Utils.escape_html(ready) %> away?"<% end %>>Draw <%= Rack::Utils.escape_html(d[:label]) %> (<%= draw_cost %> <%= draw_cost == 1 ? 'die' : 'dice' %>)</button>
+            </form>
+          <% end %>
+          <% weapon_in_cat.each do |w| %>
+            <form method="post" action="/encounter/draw_weapon" class="ta-draw-form">
+              <input type="hidden" name="combatant_id" value="<%= acting[:combatant_id] %>">
+              <input type="hidden" name="key" value="<%= Rack::Utils.escape_html(w[:key]) %>">
+              <button type="submit" class="cr-mod-btn cb-opt" title="<%= Rack::Utils.escape_html(w[:detail]) %>"><%= Rack::Utils.escape_html(w[:label]) %></button>
             </form>
           <% end %>
           <% specials_in_cat.each do |opt| %>

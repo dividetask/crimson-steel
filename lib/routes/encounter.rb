@@ -743,8 +743,12 @@ helpers do
   def equipped_weapons(creature_id)
     cat = Equipment.catalog
     inv = (Equipment.instance.inventory_in_effect(equipment_owner(creature_id)) rescue [])
+    # A carried weapon is sheathed until drawn; natural ones and Unarmed never are.
     rows = inv.select { |s| s.equipped && (it = cat.item_type(s.item_type)) && it[:category] == 'Weapon' }
-              .map { |s| weapon_row(Equipment::Details.weapon_details(s, cat), s.item_type) }
+              .map do |s|
+                row = weapon_row(Equipment::Details.weapon_details(s, cat), s.item_type)
+                row[:natural] ? row : row.merge(sheathed: !s.drawn, stack_ref: s.to_h)
+              end
     # Race / Class Natural Attacks (e.g. a beast's Bite) — granted weapons
     acc = Creatures.lookup(creature_id) rescue nil
     natural = (acc ? CreatureSheet.granted_natural_weapons(acc) : []).map do |name|
@@ -795,8 +799,38 @@ helpers do
   # What each of a Combatant's weapons draws, once per piece (two bows share
   # their Arrows), with whether it still has to be drawn.
   def draw_pieces(combatant)
-    equipped_weapons(combatant[:creature_id]).filter_map { |w| w[:draw] }.uniq { |d| d[:key] }
+    equipped_weapons(combatant[:creature_id]).reject { |w| w[:sheathed] }.filter_map { |w| w[:draw] }.uniq { |d| d[:key] }
       .map { |d| d.merge(drawn: encounter_state.drawn?(combatant[:id], d)) }
+  end
+
+  # Draw for each sheathed weapon, and Sheathe weapons while any is drawn
+  # (encounter_design.md → Sheathed and drawn weapons). Their actions are
+  # config (Draw Weapon Action, Sheathe Weapons Action).
+  def weapon_draw_options(combatant)
+    weapons = equipped_weapons(combatant[:creature_id]).reject { |w| w[:natural] || w[:consumable] || w[:item_type] == 'Unarmed' }
+    draw = Encounter::Config.draw_weapon_action
+    out = weapons.select { |w| w[:sheathed] }.uniq { |w| w[:item_type] }.map do |w|
+      { key: "draw_weapon:#{w[:item_type]}", label: "Draw #{w[:display_name]}", name: "Draw #{w[:display_name]}",
+        kind: 'draw_weapon', category: draw, tier: nil, ranged: !!w[:ranged],
+        icon: (item_icon_web_path(w[:item_type]) rescue nil),
+        detail: 'A sheathed weapon cannot attack.', dice: [], pool_cost: 0, mana_cost: 0 }
+    end
+    held = weapons.reject { |w| w[:sheathed] }
+    unless held.empty?
+      out << { key: 'sheathe', label: 'Sheathe weapons', name: 'Sheathe weapons', kind: 'sheathe',
+               category: Encounter::Config.sheathe_weapons_action, tier: nil,
+               detail: "Puts away #{held.map { |w| w[:display_name] }.uniq.join(', ')}.",
+               dice: [], pool_cost: 0, mana_cost: 0 }
+    end
+    out
+  end
+
+  # Draw the option's weapon, or sheathe them all. False when nothing changed.
+  def apply_weapon_draw(combatant, opt)
+    owner = equipment_owner(combatant[:creature_id])
+    return Equipment.instance.sheathe_all(owner).positive? if opt[:kind] == 'sheathe'
+    w = equipped_weapons(combatant[:creature_id]).find { |x| x[:sheathed] && "draw_weapon:#{x[:item_type]}" == opt[:key] }
+    !!w && !Equipment.instance.set_drawn(owner, w[:stack_ref], true).equal?(Equipment::ERROR)
   end
 
   # "Arrow" for the piece a Combatant holds ready, or nil.
@@ -807,7 +841,7 @@ helpers do
   end
 
   def equipped_melee_weapons(creature_id)
-    equipped_weapons(creature_id).reject { |w| w[:ranged] || w[:natural] }
+    equipped_weapons(creature_id).reject { |w| w[:ranged] || w[:natural] || w[:sheathed] }
   end
 
   def flatfooted_immune?(accessor)
@@ -1260,6 +1294,23 @@ post '/encounter/draw' do
   if combatant && combatant[:id] == encounter_state.acting_combatant_id
     piece = draw_pieces(combatant).find { |d| d[:key] == params[:piece].to_s }
     encounter_state.draw(combatant[:id], piece) if piece
+  end
+  redirect back || '/encounter'
+end
+
+# Draw a sheathed weapon, or sheathe them all, for the acting Combatant (or
+# any Combatant out of combat); in combat a Main Action one spends it
+# (encounter_design.md → Sheathed and drawn weapons).
+post '/encounter/draw_weapon' do
+  require_dm!
+  es = encounter_state
+  combatant = es.combatant(params[:combatant_id].to_i)
+  in_combat = es.combat_active? && es.phase == :combat
+  if combatant && (!in_combat || combatant[:id] == es.acting_combatant_id)
+    opt = weapon_draw_options(combatant).find { |o| o[:key] == params[:key].to_s }
+    if opt && apply_weapon_draw(combatant, opt) && in_combat && opt[:category] == 'main'
+      es.spend_main_action(combatant[:id])
+    end
   end
   redirect back || '/encounter'
 end

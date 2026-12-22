@@ -170,7 +170,8 @@ helpers do
   # and the Android app's turn options (lib/routes/api.rb).
   def attack_weapons(attacker, acc = (Creatures.lookup(attacker[:creature_id]) rescue nil))
     favor = weapon_blessing(attacker[:creature_id])
-    equipped_weapons(attacker[:creature_id]).map do |w|
+    # A sheathed weapon cannot attack: it is drawn first.
+    equipped_weapons(attacker[:creature_id]).reject { |w| w[:sheathed] }.map do |w|
       w = bless_weapon(w, favor) if favor && !w[:natural]
       ri = weapon_check_inputs(acc, w)
       w.merge(dice_cap: ri[:dice_cap].to_i, guidance: w[:enhancement].to_i, competency: ri[:competency_modifier])

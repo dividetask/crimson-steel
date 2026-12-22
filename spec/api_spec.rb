@@ -967,6 +967,84 @@ RSpec.describe 'Android app JSON API', type: :request do
     end
   end
 
+  # encounter_design.md → Sheathed and drawn weapons (author, 2026-12-21).
+  describe 'sheathed and drawn weapons' do
+    let(:owner) { "creature:#{pc[:id]}" }
+    before do
+      assign_device!
+      Encounter.state.reconcile_pcs(Creatures.player_controlled.map { |c| c[:id] })
+    end
+    after { Equipment.instance.sheathe_all(owner) }
+
+    def options = api_get('/api/initiative')['options']
+    def crossbow_stack = Equipment.instance.get_inventory(owner).find { |st| st.item_type == 'Hand crossbow' && st.equipped }
+
+    it 'starts a carried weapon sheathed: no attack with it, only Draw' do
+      expect(crossbow_stack.drawn).to be false
+      expect(options.map { |o| o['key'] }).not_to include('attack:Hand crossbow')
+      draw = options.find { |o| o['key'] == 'draw_weapon:Hand crossbow' }
+      expect(draw).to include('kind' => 'draw_weapon', 'category' => 'main')
+      # Unarmed is never sheathed.
+      expect(options.map { |o| o['key'] }).to include('attack:Unarmed')
+    end
+
+    it 'draws a weapon at once out of combat, then Sheathe weapons puts them all away' do
+      api_post('/api/turn/requests', key: 'draw_weapon:Hand crossbow')
+      expect(last_response.status).to eq(200), last_response.body
+      expect(crossbow_stack.drawn).to be true
+      expect(options.map { |o| o['key'] }).to include('attack:Hand crossbow', 'sheathe')
+      api_post('/api/turn/requests', key: 'sheathe')
+      expect(crossbow_stack.drawn).to be false
+    end
+
+    it 'spends a Main Action to draw in combat' do
+      mine = start_combat_on_my_turn!
+      before = Encounter.state.main_actions_remaining(mine[:id])
+      api_post('/api/turn/requests', key: 'draw_weapon:Hand crossbow')
+      expect(last_response.status).to eq(200)
+      expect(Encounter.state.main_actions_remaining(mine[:id])).to eq(before - 1)
+    end
+
+    it 'unequipping a weapon sheathes it' do
+      Equipment.instance.set_drawn(owner, crossbow_stack.to_h, true)
+      st = Equipment.instance.unequip_stack(owner, crossbow_stack.to_h)
+      expect(st.drawn).to be false
+      Equipment.instance.equip_stack(owner, st.to_h)
+    end
+
+    it 'asks whether to sheathe as the phase leaves combat, until answered' do
+      start_combat_on_my_turn!
+      api_post('/api/turn/requests', key: 'draw_weapon:Hand crossbow')
+      Encounter.state.set_phase(:social)
+      expect(api_get('/api/initiative')['downtime']['sheathe_prompt']).to eq(['Hand crossbow'])
+      api_post('/api/downtime/sheathe', sheathe: false)
+      expect(last_response.status).to eq(200)
+      expect(api_get('/api/initiative')['downtime']['sheathe_prompt']).to be_nil
+      expect(crossbow_stack.drawn).to be true
+    end
+
+    it 'lets the DM draw for the acting Combatant from the turn menu' do
+      mine = start_combat_on_my_turn!
+      dm_env = { 'REMOTE_ADDR' => '127.0.0.1' }
+      header 'Host', 'localhost'
+      get '/encounter', {}, dm_env
+      expect(last_response.body).to include('action="/encounter/draw_weapon"').and include('Draw Hand crossbow')
+      post '/encounter/draw_weapon', { combatant_id: mine[:id], key: 'draw_weapon:Hand crossbow' }, dm_env
+      expect(crossbow_stack.drawn).to be true
+      expect(Encounter.state.main_actions_remaining(mine[:id])).to eq(Encounter::Config.main_actions_per_turn - 1)
+    ensure
+      header 'Host', '192.168.1.10:4567'
+    end
+
+    it 'sheathes them all when the answer is Sheathe' do
+      start_combat_on_my_turn!
+      api_post('/api/turn/requests', key: 'draw_weapon:Hand crossbow')
+      Encounter.state.set_phase(:social)
+      api_post('/api/downtime/sheathe', sheathe: true)
+      expect(crossbow_stack.drawn).to be false
+    end
+  end
+
   # encounter_design.md → Draw. The first example Character carries a Hand crossbow.
   describe 'drawing ammunition' do
     let(:dm_env) { { 'REMOTE_ADDR' => '127.0.0.1' } }
@@ -976,7 +1054,14 @@ RSpec.describe 'Android app JSON API', type: :request do
                             item_type: 'Hand crossbow', display_name: 'Hand crossbow')
     end
 
-    before { assign_device! }
+    # A sheathed crossbow cannot attack: it is drawn first (Sheathed and drawn weapons).
+    before do
+      assign_device!
+      owner = "creature:#{pc[:id]}"
+      ref = Equipment.instance.get_inventory(owner).find { |st| st.item_type == 'Hand crossbow' && st.equipped }
+      Equipment.instance.set_drawn(owner, ref.to_h, true)
+    end
+    after { Equipment.instance.sheathe_all("creature:#{pc[:id]}") }
 
     def crossbow = api_get('/api/initiative')['options'].find { |o| o['key'] == 'attack:Hand crossbow' }
     def draw_option = api_get('/api/initiative')['options'].find { |o| o['kind'] == 'draw' }

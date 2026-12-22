@@ -773,6 +773,18 @@ Behavior: refuses a piece that is already in hand, and a Combatant whose Combat 
 
 Returns: the dice spent and the Combat Pool remaining, or an error.
 
+### Sheathed and drawn weapons
+
+A carried weapon is **sheathed** or **drawn**, each weapon on its own; a sheathed weapon is still equipped. Nothing changes it but the Creature: the start of a Combat does not.
+
+- **A sheathed weapon cannot attack** (nor parry): it is drawn first. Natural weapons and Unarmed are never sheathed.
+- **Draw** one weapon: the `Draw Weapon Action` ({{Draw Weapon Action}}). **Sheathe weapons** puts every drawn weapon away at once: the `Sheathe Weapons Action` ({{Sheathe Weapons Action}}). A Feat or Ability may change either for its Creature. Out of combat neither takes an action.
+- **Weapons start sheathed**, and unequipping one sheathes it.
+- **Ammunition is separate.** A drawn bow still draws its arrow (*Draw*); a sheathed bow cannot shoot.
+- **As the phase leaves combat** each Creature with a drawn weapon is asked *Sheathe your weapons?*: **Sheathe** puts them all away, **Keep drawn** leaves them. The question stays until answered, and a new Combat drops it.
+
+Stored on the inventory Stack (`drawn: true`). The asked Creatures are kept on the Encounter (`sheathe_asked`).
+
 ### Break Free
 
 A Creature that is held, frozen or pinned may spend a Main Action on an Athletics or Acrobatics check, whichever is better, to break free: `Break Free Successes` ({{Break Free Successes}}) Successes free it. The Effect Names it applies to are those the Conditions catalog marks `break_free`; the mark also says what breaking free leaves behind — held leaves nothing, pinned leaves held, frozen leaves hampered.

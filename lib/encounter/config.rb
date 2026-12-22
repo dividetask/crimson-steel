@@ -62,6 +62,8 @@ module Encounter
     # Draw (encounter_design.md → Draw): Combat Pool dice to draw a ranged
     # weapon's ammunition, or a thrown weapon that is not in hand.
     def draw_cost               = Integer(data['Draw Cost'] || 1)
+    def draw_weapon_action      = (data['Draw Weapon Action'] || 'main').to_s
+    def sheathe_weapons_action  = (data['Sheathe Weapons Action'] || 'main').to_s
 
     # Break Free (encounter_design.md → Break Free): Successes its Athletics
     # check needs.

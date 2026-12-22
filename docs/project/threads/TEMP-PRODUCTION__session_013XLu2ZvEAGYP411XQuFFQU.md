@@ -335,3 +335,25 @@ Asked:
   note says both. encounter_design.md → *Fire cauterizes*.
 
 **Left open:** sheathed and drawn weapons; questions asked.
+
+## 18. Sheathed and drawn weapons: the answers (2026-12-22)
+
+Answers: weapons start sheathed and stay equipped; sheathing costs what
+drawing does; drawing is a Main Action unless a later Feat or Ability says
+otherwise; natural weapons cannot be sheathed; hands are already limited by
+equipping; a bow must be drawn, and combat does not draw anything by itself;
+the prompt as combat ends goes to each player with a drawn weapon, stays until
+answered, and the DM tablet answers for creatures no player plays.
+
+**Done (v0.141 a):**
+- `drawn` on the inventory Stack; unequipping sheathes. `Draw Weapon Action`
+  and `Sheathe Weapons Action` (both `main`) in `encounter_config.yaml`.
+- A sheathed weapon offers no attack or parry; *Draw <weapon>* per sheathed
+  weapon and *Sheathe weapons* while any is drawn, on the tablet and on the
+  DM's turn menu (`POST /encounter/draw_weapon`). In combat each spends a Main
+  Action; out of combat none.
+- Leaving combat asks *Sheathe your weapons?* (`downtime.sheathe_prompt`,
+  `POST /api/downtime/sheathe`); a new Combat drops the question.
+- encounter_design.md → *Sheathed and drawn weapons*.
+
+Every carried weapon in the live data starts sheathed, monsters' included.

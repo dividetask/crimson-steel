@@ -1,7 +1,7 @@
 module Equipment
   class Stack
     attr_accessor :item_type, :quantity, :tier, :properties, :inscribed_spells,
-                  :stored_spell, :durability_damage, :name_override, :equipped,
+                  :stored_spell, :durability_damage, :name_override, :equipped, :drawn,
                   :value_in_gold, :gem_name, :guidance_bonus, :guidance_attribute,
                   :restock_target, :description
     attr_reader :daily_charges
@@ -11,7 +11,7 @@ module Equipment
                    name_override: nil, equipped: false, value_in_gold: nil,
                    gem_name: nil, guidance_bonus: nil, guidance_attribute: nil,
                    restock_target: nil, description: nil, daily_charges: nil,
-                   parry_used_day: nil)
+                   parry_used_day: nil, drawn: false)
       @item_type         = item_type.to_s
       @quantity          = quantity
       @tier              = Integer(tier)
@@ -21,6 +21,8 @@ module Equipment
       @durability_damage = Integer(durability_damage || 0)
       @name_override     = name_override
       @equipped          = !!equipped
+      # In hand rather than sheathed (encounter_design.md → Sheathed and drawn weapons).
+      @drawn             = !!drawn
       @value_in_gold     = value_in_gold
       @gem_name          = gem_name
       @guidance_bonus    = guidance_bonus.nil? ? nil : Integer(guidance_bonus)
@@ -53,6 +55,7 @@ module Equipment
         # On a Gem, `name:` is the gem name, not a display override.
         name_override:     h['name_override'] || (is_gem ? nil : h['name']),
         equipped:          h.fetch('equipped', false),
+        drawn:             h.fetch('drawn', false),
         value_in_gold:     h['value_in_gold'],
         gem_name:          h['gem_name'] || (is_gem ? h['name'] : nil),
         guidance_bonus:    h['guidance_bonus'],
@@ -119,7 +122,7 @@ module Equipment
         @item_type, @tier,
         @properties.map { |p| [p[:name], p[:subtype], p[:cost]] },
         @inscribed_spells.dup,
-        @stored_spell, @durability_damage, @name_override, @equipped,
+        @stored_spell, @durability_damage, @name_override, @equipped, @drawn,
         @value_in_gold, @gem_name, @guidance_bonus, @guidance_attribute
       ]
     end
@@ -150,7 +153,7 @@ module Equipment
         item_type: @item_type, quantity: @quantity, tier: @tier,
         properties: @properties.map(&:dup), inscribed_spells: @inscribed_spells.dup,
         stored_spell: @stored_spell, durability_damage: @durability_damage,
-        name_override: @name_override, equipped: @equipped,
+        name_override: @name_override, equipped: @equipped, drawn: @drawn,
         value_in_gold: @value_in_gold, gem_name: @gem_name,
         guidance_bonus: @guidance_bonus, guidance_attribute: @guidance_attribute,
         restock_target: @restock_target,
@@ -189,6 +192,7 @@ module Equipment
         h['name'] = @name_override
       end
       h['equipped']          = true               if @equipped
+      h['drawn']             = true               if @drawn
       h['value_in_gold']     = @value_in_gold     unless @value_in_gold.nil?
       h['guidance_bonus']    = @guidance_bonus    unless @guidance_bonus.nil?
       h['guidance_attribute'] = @guidance_attribute if @guidance_attribute

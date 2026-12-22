@@ -1389,6 +1389,8 @@ data class Downtime(
     val casting: List<String>,
     val ritualGold: Int,
     val ritualFamilies: List<SpellFamily> = emptyList(),
+    /** The drawn weapons to ask about as the phase left combat; empty once answered. */
+    val sheathePrompt: List<String> = emptyList(),
 ) {
     companion object {
         fun from(j: JSONObject?): Downtime? = j?.let {
@@ -1419,6 +1421,7 @@ data class Downtime(
                 },
                 casting = it.optJSONArray("casting").mapObjects { o -> o.optString("text") },
                 ritualGold = it.optInt("ritual_gold"),
+                sheathePrompt = it.optJSONArray("sheathe_prompt")?.let { a -> (0 until a.length()).map { i -> a.optString(i) } }.orEmpty(),
                 ritualFamilies = spellFamilies(it.optJSONArray("ritual_families")),
             )
         }
