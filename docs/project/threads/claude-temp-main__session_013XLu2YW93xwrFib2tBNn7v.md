@@ -570,3 +570,50 @@ damage, penalties included; the name Casting Training.
   Druid's domain and companion are in no class table.
 - Orbs have no price in the code.
 - The tick table is written out; generate it from `Turns Per Round`.
+
+## 22. Five answers; the filled-in Player's Manual (2026-12-22)
+
+**Asked.** Answers to the five open questions:
+
+1. An oversaturated dose deals 1 Charisma damage per point of toxicity:
+   yes.
+2. Every bonus on the attack roll, penalties included, counts in damage,
+   and spell damage works the same way: yes.
+3. Not "multiclassing": each class grants a number of skills of its own,
+   whether it is the only class or one of several.
+4. Grapple and Trip become combat maneuvers.
+5. Leaving bed rest early loses the days counted; travel starts a new
+   count at the travel pace.
+
+And a new file that shows the player's manual with the formulas filled in,
+generated from the Compendium Rewrite, which stays the one we edit.
+
+**Done, in the Compendium Rewrite (rev 5759).**
+
+- Chapter 7: each class trains its own skill picks. Chapter 6:
+  *Multiclassing* is now *Taking a new class*.
+- Chapter 10: Grapple (held; pinned when already held; lasts until broken,
+  let go or out of reach) and Trip (prone). Both are drafts written from
+  the athletics skill uses, for the author to confirm.
+- Chapter 11: leaving bed rest early restarts the count at slow recovery.
+- Chapter 12: default spell damage and lingering damage add all the
+  bonuses on the casting roll. The spell's tier is no longer a line of its
+  own: it is already the guidance bonus. Lingering damage follows from
+  answer 2 and was not asked for by name.
+- Raw names dropped from the text around formulas (con, int).
+
+**Done, in the repo.** `bin/players_manual.rb` (template
+`bin/players_manual.html`) builds the manual from the doc's exported pages
+and the live rule data. The page:
+https://claude.ai/artifact/WjfYhd9Pf6pN2EkFBq1AQy
+
+**For the thread that implements the book.**
+
+- Spell and lingering damage from all casting bonuses.
+- Bed rest left early loses its days.
+- Grapple and Trip as maneuvers; the Trip and Grab feats refer to them.
+- Skill picks per class.
+
+**Left open.** Data the filled-in manual shows as missing: the Weredruid's
+table, Gnomish and Halfling racial feats, and the skill that offers
+Saturation Resistance.
