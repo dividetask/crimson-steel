@@ -617,3 +617,25 @@ https://claude.ai/artifact/WjfYhd9Pf6pN2EkFBq1AQy
 **Left open.** Data the filled-in manual shows as missing: the Weredruid's
 table, Gnomish and Halfling racial feats, and the skill that offers
 Saturation Resistance.
+
+## 23. Grapple damage; unfinished parts are fine (2026-12-22)
+
+**Asked.** Answers to the four questions of entry 22:
+
+1. Grapple and Trip are right, with one addition: you can choose to deal
+   quarter Strength damage to a held or pinned creature. A held creature
+   you damage stays held instead of becoming pinned.
+2. The Weredruid's table does not matter. Some archetypes will be
+   unfinished: the basic concept is enough, the rest is filled in later.
+3. The gnome and halfling feat lists do not matter. Say that they get a
+   feat; the lists are filled in later.
+4. Saturation Resistance is unassigned, so it is not in this version of
+   the manual. Do not ask about unassigned entries again.
+
+**Done.** Compendium Rewrite (rev 5760): Grapple's damage choice; the
+Weredruid keeps its concept and loses the empty table; gnomes and halflings
+each get one racial feat, with no list. `bin/players_manual.rb` leaves out
+feats whose skill is `unassigned`. The filled-in manual is rebuilt.
+
+**For the thread that implements the book.** Grapple's damage choice;
+unassigned feats stay out of the live feat list.

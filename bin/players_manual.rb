@@ -125,6 +125,8 @@ class PlayersManual
     html = fill(directive)
     return '<p class="gap">[No data for this table yet.]</p>' if html.include?('doc-missing-key')
     html = html.gsub(/>([^<]+)</) { ">#{esc(readable(CGI.unescapeHTML(Regexp.last_match(1))))}<" }
+    # A feat no skill offers yet is not in this version of the manual.
+    html = html.gsub(/<tr>(?:(?!<\/tr>).)*<td[^>]*>unassigned<\/td>.*?<\/tr>/m, '')
     # A chart can be several tables, each under a heading of its own.
     html.gsub(/<table\b.*?<\/table>/m) { |t| scroll(t.gsub(/<table[^>]*>/, '<table>')) }
         .gsub(/<h\d[^>]*>(.*?)<\/h\d>/m) { "<h5>#{Regexp.last_match(1)}</h5>" }
