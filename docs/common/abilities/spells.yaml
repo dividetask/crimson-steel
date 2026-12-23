@@ -319,7 +319,7 @@ Recharge:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Faint, Minor, Basic, Moderate, Improved, Greater]
-  school: universal
+  school: pneumancy
   polarity: positive
   range: Touch
   target: "1"
@@ -750,6 +750,25 @@ Summon Mount:
   range: Close
   duration: "rank hours"
   description: "You summon a light horse or a pony (your choice) to serve you as a mount. The steed serves willingly and well. The mount comes with a bit and bridle and a riding saddle."
+
+Coalesce:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Petty, Lesser, Standard, Greater, Dire, Legendary]
+  school: convergence
+  subschool: calling
+  activation_time: 1d10 turns
+  range: Close
+  skills: [arcana, druidic]
+  description_end: "The creature's form is random, partly what its spirit wants to be and partly what is common for the area. It dissolves into residue when the spell ends and needs no concentration. A spirit of lower Tier than the spell may animate it: the creature keeps the spirit's Tier and is otherwise like the creature the lower Tier would summon, but it lasts for this spell's duration and keeps the hit points of the higher tier version. The creature is not under your control but instead the spirit that animates it."
+  variant_overrides:
+    - { duration: rank turns, description: "Condense ambient magic into a Tier 0 creature for a passing spirit to animate." }
+    - { duration: rank minutes, description: "Condense a creature of Tier 1 or lower." }
+    - { duration: rank minutes, description: "Condense a creature of Tier 2 or lower." }
+    - { duration: "rank*10 minutes", description: "Condense a creature of Tier 3 or lower. You may call a specific spirit you have met to animate it." }
+    - { duration: "rank*10 minutes", description: "Condense a creature of Tier 4 or lower. You may call a specific spirit you have met." }
+    - { duration: rank hours, description: "Condense a creature of Tier 5 or lower, and you can choose to call a specific spirit you have met. The summoning is permanent unless the summoned body is destroyed." }
+  description: "Condense ambient magic into a creature for a spirit to animate."
 
 Hearsay:
   type: spell
@@ -1308,8 +1327,26 @@ Blur:
 
 Murderous Command:
   type: spell
-  inherits_from: Command
-  description: "Give the target a single overriding command, which it carries out by attacking its nearest ally. Identical to Command in every other respect."
+  tier: [0, 1, 2, 3, 4, 5]
+  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  school: enchantment
+  subschool: compulsion
+  range: Close
+  target: "1"
+  save:
+    - attribute: wis
+      fail: compelled
+      success: "0"
+  duration: "1 turn"
+  skills: [arcana, perform_string, perform_oratory, invocation]
+  variant_overrides:
+    - { description: "A creature failing its save makes one attack against its nearest ally on its next turn, if one is in reach." }
+    - { description: "A creature failing its save spends its next turn attacking its nearest ally." }
+    - { target: "2", duration: "2 turns", description: "Creatures failing their save spend their next 2 turns attacking their nearest ally." }
+    - { area: { shape: circle, size: 6, anchor: target }, duration: "2 turns", description: "Creatures failing their save spend their next 2 turns attacking their nearest ally." }
+    - { target: all, duration: "3 turns", description: "Creatures failing their save spend their next 3 turns attacking their nearest ally." }
+    - { target: all, duration: "rank turns", description: "Creatures failing their save spend rank turns attacking their nearest ally." }
+  description: "A single overriding command: attack your nearest ally. Its narrow purpose needs no shared language."
 
 Death Knell:
   type: spell

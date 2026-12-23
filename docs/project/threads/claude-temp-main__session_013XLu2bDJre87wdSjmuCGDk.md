@@ -113,3 +113,33 @@ must not scroll the list back up.
 - v0.139 a failed to build (a duplicated block left in `Models.kt`, and
   `unlock` placed after `onTap` so trailing lambdas bound to it); fixed in
   v0.139 b.
+
+## 7. Spells by School and Subschool; Murderous Command, Recharge, Coalesce (2026-12-23)
+
+**Asked:** sort the offered spells by School and Subschool, each School in a
+thin box named in small type, each Subschool in a box of its own inside it;
+list the Schools and Subschools with their spell counts. Answers: Schools
+A–Z; no-Subschool spells first; a one-spell Subschool still gets its box;
+Tiers don't matter on the grid. Murderous Command is Enchantment
+(compulsion), with a version at every Tier. Universal is gone and Recharge
+was moved (the author didn't remember where). Add the missing Calling spell
+(Coalesce).
+
+**Done:**
+- Counts given (series / versions): Augury 13/48, Convergence 5/15, Calling
+  1/1, Enchantment 18/83, Pneumancy 12/57, Resonance 13/63, Illusion 7/33,
+  Transmutation 17/49, Universal 1/6 (Recharge), none 1 (Murderous Command).
+- Recharge → Pneumancy and the Universal School removed, as commit bfd559a on
+  `claude/gifted-fermi-mazp4k` (never merged here) had done.
+- New Subschool *compulsion* (Enchantment): "Forcing a creature to act
+  against its will." Murderous Command written out as its own six-version
+  series (Trivial … Superior), scaled like Command; versions drafted for the
+  author's review.
+- Coalesce moved from `spells_not_approved.yaml` into the catalog,
+  Convergence (calling); its old `nature` casting Skill (merged away) became
+  `druidic`.
+- The catalog sends `spell_schools`; the app boxes the spell tiles by School
+  and Subschool, A–Z.
+
+**Open:** Command itself has no Subschool (only Murderous Command was named);
+Coalesce has no icon.

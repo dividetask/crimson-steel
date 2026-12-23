@@ -204,26 +204,6 @@ Pyre:
     - { range: Long, duration: rank turns, area: { shape: circle, size: 2, anchor: target }, description: "Up to 3 pillars of flame, each a 10-foot radius within range, burn for rank turns, striking again at the start of each of your turns. You may move each 30 feet with a Main Action." }
     - { range: Long, duration: rank turns, area: { shape: circle, size: 6, anchor: target }, description: "A 30-foot-radius column of flame within range burns for rank turns, striking again at the start of each of your turns, and the ground there burns until the spell ends." }
 
-Coalesce:
-  type: spell
-  status: draft
-  tier: [0, 1, 2, 3, 4, 5]
-  prefix: [Petty, Lesser, Standard, Greater, Dire, Legendary]
-  school: convergence
-  subschool: calling
-  activation_time: 1d10 turns
-  range: Close
-  skills: [arcana, nature]
-  description_end: "The creature's form is random, partly what its spirit wants to be and partly what is common for the area. It dissolves into residue when the spell ends and needs no concentration. A spirit of lower Tier than the spell may animate it: the creature keeps the spirit's Tier and is otherwise like the creature the lower Tier would summon, but it lasts for this spell's duration and keeps the hit points of the higher tier version. The creature is not under your control but instead the spirit that animates it."
-  variant_overrides:
-    - { duration: rank turns, description: "Condense ambient magic into a Tier 0 creature for a passing spirit to animate." }
-    - { duration: rank minutes, description: "Condense a creature of Tier 1 or lower." }
-    - { duration: rank minutes, description: "Condense a creature of Tier 2 or lower." }
-    - { duration: "rank*10 minutes", description: "Condense a creature of Tier 3 or lower. You may call a specific spirit you have met to animate it." }
-    - { duration: "rank*10 minutes", description: "Condense a creature of Tier 4 or lower. You may call a specific spirit you have met." }
-    - { duration: rank hours, description: "Condense a creature of Tier 5 or lower, and you can choose to call a specific spirit you have met. The summoning is permanent unless the summoned body is destroyed." }
-  description: "Condense ambient magic into a creature for a spirit to animate."
-
 # ---------------------------------------------------------------------------
 # DETECT MAGIC (changed by claude/gallant-heisenberg-w7id8c)
 # ---------------------------------------------------------------------------

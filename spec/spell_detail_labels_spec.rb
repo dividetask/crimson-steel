@@ -44,4 +44,13 @@ RSpec.describe 'GET /spell-detail — school, advanced and damage', type: :reque
       { name: 'Resonance (illusion)', description: 'Subschool of Resonance. Light, sound and false appearances.' }
     ])
   end
+
+  it 'gives the spell screen each spell\'s School and Subschool' do
+    map = PlayerCreation.spell_schools
+    expect(map['Clatter']).to eq(school: 'Resonance', subschool: 'Illusion')
+    expect(map['Coalesce']).to eq(school: 'Convergence', subschool: 'Calling')
+    expect(map['Murderous Command']).to eq(school: 'Enchantment', subschool: 'Compulsion')
+    expect(map['Recharge']).to eq(school: 'Pneumancy')
+    expect(map.values.map { |v| v[:school] }.uniq).not_to include('Universal')
+  end
 end

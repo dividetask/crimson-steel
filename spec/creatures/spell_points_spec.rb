@@ -143,8 +143,10 @@ RSpec.describe 'Spell versions bought with points', type: :model do
     expect(points.check(selection('wizard'), ['Cold Dart'])).to include(spent: 1, missing: [], not_allowed: [])
   end
 
-  it 'names a spell that inherits from another by its own key' do
-    expect(points.versions('Murderous Command').map { |v| v[:name] }).to eq(['Murderous Command'])
+  it 'gives Murderous Command a version at every Tier' do
+    expect(points.versions('Murderous Command').map { |v| [v[:name], v[:tier]] }.first(2))
+      .to eq([['Trivial Murderous Command', 0], ['Lesser Murderous Command', 1]])
+    expect(points.versions('Murderous Command').length).to eq(6)
   end
 
 end

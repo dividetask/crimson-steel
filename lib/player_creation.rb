@@ -75,6 +75,7 @@ module PlayerCreation
       tier_levels: Array(Creatures::Advancement.breakpoints['player_character']),
       prowess: prowess_text,
       spell_icons: spell_icons,
+      spell_schools: spell_schools,
       skill_advice: config['Skill Choice Advice'] || {},
       perform_details: perform_details
     }
@@ -101,6 +102,17 @@ module PlayerCreation
       name = sp['name'].to_s
       names = [name] + (Creatures::SpellPoints.versions(name).map { |v| v[:name].to_s } rescue [])
       names.each { |n| (path = SpellIcons.web_path(n, name)) && out[n] = path }
+    end
+  end
+
+  # Each spell's School and Subschool, by its catalog name: the spell screen
+  # boxes its tiles by them (tablet_design/new_character.md → Spells).
+  def spell_schools
+    Abilities.list(type: 'spell').each_with_object({}) do |sp, out|
+      school = sp['school'].to_s
+      next if school.empty?
+
+      out[sp['name'].to_s] = { school: school.capitalize, subschool: sp['subschool'].to_s.capitalize.then { |x| x.empty? ? nil : x } }.compact
     end
   end
 

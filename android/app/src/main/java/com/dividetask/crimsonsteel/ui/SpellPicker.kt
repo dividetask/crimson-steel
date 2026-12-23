@@ -27,6 +27,8 @@ class SpellPicker(
     private val redraw: () -> Unit,
     /** Each spell's icon by name (catalog → spell_icons). */
     private val icons: () -> org.json.JSONObject? = { null },
+    /** Each spell's School and Subschool by its catalog name (catalog → spell_schools). */
+    private val schools: () -> org.json.JSONObject? = { null },
 ) {
     /** Fetched once per spell, from the Compendium's spell popup. */
     private val info = mutableMapOf<String, SpellInfo?>()
@@ -153,15 +155,25 @@ class SpellPicker(
      * spell of that group with its description; tapping one picks by the class's rule.
      */
     fun groups(head: List<View>, groups: List<Group>, atLevel: Int): View {
-        val focus = groups.find { it.key == groupFocus } ?: groups.firstOrNull { it.picked } ?: groups.firstOrNull()
+        val bySchool = bySchool(groups)
+        val ordered = bySchool.flatMap { (_, subs) -> subs.flatMap { it.second } }
+        val focus = ordered.find { it.key == groupFocus } ?: ordered.firstOrNull { it.picked } ?: ordered.firstOrNull()
         groupFocus = focus?.key
         if (spellsOf != groupFocus) { spellsOf = groupFocus; spellsY = 0 }
         val col = Ui.vertical(ctx, 12).apply { setPadding(paddingLeft, paddingTop, paddingRight, Ui.dp(ctx, 66)) }
         head.forEach { col.addView(it, Ui.matchWidth()) }
-        val tiles = groups.map { g ->
-            groupTile(g, g.key == groupFocus) { groupFocus = g.key; redraw() }
+        fun tiles(list: List<Group>) = grid(list.map { g -> groupTile(g, g.key == groupFocus) { groupFocus = g.key; redraw() } }, COLUMNS)
+        val boxes = Ui.vertical(ctx).apply { setPadding(Ui.dp(ctx, 6), Ui.dp(ctx, 6), Ui.dp(ctx, 6), Ui.dp(ctx, 6)) }
+        for ((school, subs) in bySchool) {
+            if (school == null) { subs.forEach { boxes.addView(tiles(it.second), Ui.matchWidth()) }; continue }
+            val schoolBox = schoolBox(school)
+            for ((sub, list) in subs) {
+                if (sub == null) schoolBox.addView(tiles(list), Ui.matchWidth())
+                else schoolBox.addView(schoolBox(sub).apply { addView(tiles(list), Ui.matchWidth()) }, Ui.matchWidth(Ui.dp(ctx, 4)))
+            }
+            boxes.addView(schoolBox, Ui.matchWidth(if (boxes.childCount == 0) 0 else Ui.dp(ctx, 8)))
         }
-        val box = InnerScroll(ctx) { groupY = it }.apply { addView(grid(tiles, COLUMNS)) }
+        val box = InnerScroll(ctx) { groupY = it }.apply { addView(boxes) }
         box.restore(groupY)
         col.addView(Ui.card(ctx).apply {
             setPadding(0, 0, 0, 0)
@@ -175,6 +187,29 @@ class SpellPicker(
         col.addView(below, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             .apply { topMargin = Ui.dp(ctx, 8) })
         return col
+    }
+
+    /**
+     * The groups by School A–Z, and in each the ones with no Subschool first, then
+     * each Subschool A–Z; A–Z by name within. A group with no School comes last, unboxed.
+     */
+    private fun bySchool(groups: List<Group>): List<Pair<String?, List<Pair<String?, List<Group>>>>> {
+        val map = schools()
+        fun of(g: Group) = map?.optJSONObject(g.key) ?: map?.optJSONObject(g.label)
+        return groups.groupBy { of(it)?.optString("school")?.takeIf { s -> s.isNotEmpty() } }
+            .toList().sortedWith(compareBy({ it.first == null }, { it.first }))
+            .map { (school, list) ->
+                school to list.groupBy { of(it)?.optString("subschool")?.takeIf { s -> s.isNotEmpty() } }
+                    .toList().sortedWith(compareBy({ it.first != null }, { it.first }))
+                    .map { (sub, gs) -> sub to gs.sortedBy { it.label.lowercase() } }
+            }
+    }
+
+    /** A thin frame with its name in small type, for a School or a Subschool. */
+    private fun schoolBox(name: String): LinearLayout = Ui.vertical(ctx).apply {
+        setPadding(Ui.dp(ctx, 4), Ui.dp(ctx, 2), Ui.dp(ctx, 4), Ui.dp(ctx, 4))
+        background = Ui.rounded(0, Ui.dpf(ctx, 8f), Ui.TEXT_FAINT, Ui.dp(ctx, 1))
+        addView(Ui.text(ctx, name, 11f, Ui.TEXT_FAINT).apply { setPadding(Ui.dp(ctx, 4), 0, 0, 0) }, Ui.matchWidth())
     }
 
     /** A group's tile: gold-framed once any of it is picked, shaded while in view. */
