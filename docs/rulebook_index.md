@@ -20,12 +20,11 @@ Each chapter is the `@player` half of one concept's design document.
 | 10 | Combat | `encounter` | Rounds and turns, initiative, the combat pool, actions, attacks, defenses, combat maneuvers, damage, luck points, falling. |
 | 11 | Conditions | `conditions` | Damage, healing, ability damage, magic toxicity, afflictions, the named conditions, rest, death. |
 | 12 | Magic and Abilities | `abilities` | Reading, learning and casting a spell, areas, channeling, rituals, spells from items, talents. |
-| 13 | Time and the Calendar | `timekeeping` | The round, the calendar, passing time. |
-| 14 | The Map | `atlas` | Maps and grids, tokens, zones, fog of war. |
-| 15 | The Chronicle | `chronicle` | The campaign record: chapters, notes, who sees what, the scene. |
+| 13 | The Map | `atlas` | Maps and grids, tokens, zones, fog of war. |
+| 14 | The Chronicle | `chronicle` | The campaign record: chapters, notes, who sees what, the scene. |
 | — | Spells, Classes, Glossary | catalogs | Reference lists the site builds from the catalogs. |
 
-One document may hold several chapters (`creatures_design.md` holds 4–6). Chapters 1–13 are the text of the Player's Manual rewrite the author approved: 1–3 on 2026-12-22, 4–13 on 2026-12-23. Its Chapter 14, Spirits, is a draft and not printed here; the Map and the Chronicle describe the app and keep their text of 2026-11-26.
+One document may hold several chapters (`creatures_design.md` holds 4–6). Chapters 1–12 are the text of the Player's Manual rewrite the author approved: 1–3 on 2026-12-22, 4–12 on 2026-12-23. Its Chapter 13, Spirits, is a draft and not printed here; the Map and the Chronicle describe the app and keep their text of 2026-11-26. The calendar is the DM's (`timekeeping`, on the Common Rules pages).
 
 ## Reference books
 
@@ -64,7 +63,7 @@ What the reference books cover, and where it lives here. **Written** means the b
 | Attack, defence, damage, saves | PHB 8 | 8 | ch. 10 | Written |
 | Actions in combat | PHB 8 | 8 | ch. 10 | Written |
 | Injury and death, healing | PHB 8 | 8 | ch. 10, ch. 11 | Written — no way to stabilise |
-| Movement, position and distance | PHB 8 | 8 | Speed (ch. 5), Move (ch. 10), ch. 14 | Partly — a Move has a cost and no distance |
+| Movement, position and distance | PHB 8 | 8 | Speed (ch. 5), Move (ch. 10), ch. 13 | Partly — a Move has a cost and no distance |
 | Cover, concealment, flanking | PHB 8 | 8 | Concealment and blindness, ch. 10 | Partly — no cover, no flanking |
 | Special attacks: grapple, trip, disarm, charge, mounted | PHB 8 | 8 | Combat Maneuvers, held and Break Free, ch. 10 | Partly — Bull Rush, Steal and Disarm designed, not built; no grapple, trip, charge or mounted rules |
 | Delay and ready | PHB 8 | 8 | — | Not designed |
@@ -87,7 +86,7 @@ What the reference books cover, and where it lives here. **Written** means the b
 | Environmental dangers | DMG 8 | 13 | Falling (ch. 10), acid (ch. 11) | Partly — no cold, heat, starvation, suffocation, drowning, darkness |
 | NPC classes, creating NPCs | DMG 4 | 14 | Creatures, DM's page | Written |
 | NPC attitudes, social encounters | DMG 4 | 4 | Opposed Skills (ch. 7) | Partly |
-| Campaigns and world-building | DMG 5 | GMG 6 | Calendar (ch. 13), record (ch. 15) | Not designed — campaign content, not common rules |
+| Campaigns and world-building | DMG 5 | GMG 6 | Calendar (DM's page), record (ch. 14) | Not designed — campaign content, not common rules |
 | Cohorts, familiars, mounts, animal companions | DMG 6 | 3 | Familiar Feat, text only (`feats.yaml`) | Not designed |
 | Magic items: use, slots, kinds, buying | DMG 7 | 15 | ch. 9 | Written — nothing on selling; the Loot Economy is designed and not built |
 | Creating magic items | DMG 7 | 15 | Rituals (ch. 12), Essence Shards (ch. 9) | Not designed |

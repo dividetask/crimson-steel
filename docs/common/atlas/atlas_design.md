@@ -1,4 +1,4 @@
-@chapter 14 The Map
+@chapter 13 The Map
 
 # Atlas — Design
 

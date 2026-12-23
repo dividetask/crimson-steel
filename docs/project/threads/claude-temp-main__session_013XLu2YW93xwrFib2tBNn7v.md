@@ -709,3 +709,27 @@ comes. It is written from Hearsay, Coalesce, the spirit feats and
 `roll_tables.yaml`. It is not live.
 
 **Left open.** The author's approval.
+
+## 26. Spirits corrected; no time chapter (2026-12-23)
+
+**Asked.**
+
+- Trees and fungus are not elemental: should they have a category?
+- The spirit always controls the summoned creature. "Unless the spell says
+  otherwise" is false; a feat that controls the spirit is another matter.
+- Only Spirit Trapper keeps a captured spirit. Bridled Spirit modifies
+  Spirit Trapper.
+- Remove *Passing time*, the first day of the year 4710 (the app's default
+  year, not a rule), and *Rounds* with its table. Time and the calendar
+  needs no chapter; the DM's manual can hold it.
+- Remove the definition of harmful and beneficial spells.
+
+**Done.** In the Compendium Rewrite (rev 5814) and, where it was live, in
+the Compendium. The kinds of spirit are now elemental (fire, water, wind),
+forest (trees, fungus), animal and humanoid; the roll tables are unchanged.
+The calendar's months, weekdays and leap year stay on the DM's Common Rules
+page, and the Dungeon Master's Guide lists "Time and the calendar". The live
+chapters are 1 to 12, then the Map (13) and the Chronicle (14). Spirits is
+Chapter 13 of the rewrite and still not live.
+
+**Left open.** The name "forest", and the questions of entries 24 and 25.

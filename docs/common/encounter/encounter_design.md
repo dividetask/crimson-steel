@@ -219,7 +219,7 @@ A fall deals {{Falling Damage Per 10 Feet}} physical damage for every full {{Fal
 ## For the DM — the phases of play
 
 @implementation
-Play is always in one of five **Phases**: Combat, Looting, Traveling, Social, or Downtime. The Phase only names what the table is doing — changing it does not start or end a fight, and a fight starting or ending does not change it. This chapter is the rules of Combat; looting is covered in **Equipment**, and time passing between fights in **Time and the Calendar** and **Conditions**.
+Play is always in one of five **Phases**: Combat, Looting, Traveling, Social, or Downtime. The Phase only names what the table is doing — changing it does not start or end a fight, and a fight starting or ending does not change it. This chapter is the rules of Combat; looting is covered in **Equipment**, and rest in **Conditions**.
 
 ## Common types
 

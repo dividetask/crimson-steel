@@ -1,4 +1,4 @@
-@chapter 15 The Chronicle
+@chapter 14 The Chronicle
 
 # Chronicle — Design
 
@@ -16,7 +16,7 @@ Chronicle delegates calendar arithmetic to the Timekeeping domain and creature d
 One Chronicle belongs to one **Campaign** — the playthrough your table is on. It keeps four things:
 
 - the **Campaign Name**;
-- the **current date and time**, kept as described in the **Time and the Calendar** chapter;
+- the **current date and time**;
 - the **Chapters** of the story so far;
 - the **Entries** — every note and every creature the table has recorded.
 

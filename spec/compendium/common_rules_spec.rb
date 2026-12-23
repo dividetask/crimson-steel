@@ -48,7 +48,7 @@ RSpec.describe 'Compendium Common Rules', type: :request do
         .to eq([[1, 'Introduction'], [2, 'Dice'], [3, 'Checks'],
                 [4, 'Attributes'], [5, 'Races'], [6, 'Classes'], [7, 'Skills'], [8, 'Feats'], [9, 'Equipment'],
                 [10, 'Combat'], [11, 'Conditions'], [12, 'Magic and Abilities'],
-                [13, 'Time and the Calendar'], [14, 'The Map'], [15, 'The Chronicle']])
+                [13, 'The Map'], [14, 'The Chronicle']])
       expect(CommonDocs.duplicate_chapters).to be_empty
     end
 
@@ -231,7 +231,7 @@ RSpec.describe 'Compendium Common Rules', type: :request do
     end
 
     it 'orders the Common Rules group by chapter, then the unnumbered concepts' do
-      expect(CommonDocs.in_nav_order.map(&:chapter)).to eq([1, 2, 3, 4, *7..15, nil]) # creatures holds 4-6; combat_maneuvers has no chapter
+      expect(CommonDocs.in_nav_order.map(&:chapter)).to eq([1, 2, 3, 4, *7..14, nil, nil]) # creatures holds 4-6; combat_maneuvers and timekeeping have no chapter
       body = visit('/compendium').body
       # equipment is chapter 9, conditions chapter 11.
       expect(body.index('?view=common:conditions'))

@@ -93,8 +93,6 @@ The casting skill used for a spell is defined by the ability granting it, or is 
 
 Some spells are not affected by their roll, and thus the roll is skipped. They still must pay the minimum dice cost for their action.
 
-A spell is **harmful** if it has an attack roll or deals damage, and **beneficial** otherwise, unless its entry says differently.
-
 ### Saves and spell attacks
 
 @player

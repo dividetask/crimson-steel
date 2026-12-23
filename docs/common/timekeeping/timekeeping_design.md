@@ -1,22 +1,10 @@
-@chapter 13 Time and the Calendar
-
 # Timekeeping — Design
 
 @implementation
 Owns calendar and clock calculations: translating timestamps into year/month/day/time-of-day, advancing time across Day and Round rollovers, and computing day-of-week. Pure calculation — Timekeeping holds no state. Callers pass a Timestamp in and receive derived values back.
 
-## Rounds
-
-@player
-The **round** is the game’s unit of time: {{Round Length}} seconds. Longer spans are fixed numbers of rounds.
-
-{{table: Frequency Rounds | label: Span | value: Rounds}}
-
-The month and the year in this table time effects. They do not follow the calendar.
-
 ## The calendar
 
-@player
 | Month | Name | Days |
 | --- | --- | --- |
 | 1 | {{Month Names > 0}} | {{Month Lengths > 0}} |
@@ -35,14 +23,6 @@ The month and the year in this table time effects. They do not follow the calend
 The days of the week, in order: {{Day of Week Names}}. The week runs on from one month and year into the next.
 
 A year whose number divides evenly by {{Leap Year Interval}} is a **leap year**: month {{Leap Month}} has one more day.
-
-The first day of the year {{Default Starting Year}} is the first day of the week.
-
-## Passing time
-
-@player
-- In combat, time moves on one round when the round’s last turn ends.
-- Outside combat, the DM moves time on by as long as the party spends, and a duration counted in turns loses one turn each round.
 
 ## Common types
 
