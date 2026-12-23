@@ -164,3 +164,16 @@ Puppeteer's Massacre, Fratricide.
 
 **Open:** the author to confirm the names, and that Advanced / Superior keep
 the Morale bonus and Superior keeps directing targets.
+
+## 9. Confusion compared; Murderous Command range; subschools for every School (2026-12-23)
+
+**Asked:** names and carried-over bonuses approved. Is there a spell like
+Confusion, and how does it compare? Then: Mutinous Command and up are Medium
+range; Puppeteer's Massacre and Fratricide hit every enemy in Medium range;
+Fratricide lasts rank turns. Every School should have at least 2, preferably
+4, Subschools, and every spell one; Enchantment has Charm, Compulsion and one
+for Confusion. Suggest options; some Subschools may wait for future spells.
+
+**Done:** compared Confusion to Murderous Command Tier by Tier. Murderous
+Command's Tiers 2–5 Medium range, Tiers 4–5 enemies only, Fratricide rank
+turns. Subschools proposed in chat, not yet applied.
