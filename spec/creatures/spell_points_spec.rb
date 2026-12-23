@@ -145,7 +145,7 @@ RSpec.describe 'Spell versions bought with points', type: :model do
 
   it 'gives Murderous Command a version at every Tier' do
     expect(points.versions('Murderous Command').map { |v| [v[:name], v[:tier]] }.first(2))
-      .to eq([['Trivial Murderous Command', 0], ['Lesser Murderous Command', 1]])
+      .to eq([['Spiteful Command', 0], ['Murderous Command', 1]])
     expect(points.versions('Murderous Command').length).to eq(6)
   end
 

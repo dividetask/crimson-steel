@@ -50,6 +50,7 @@ RSpec.describe 'GET /spell-detail — school, advanced and damage', type: :reque
     expect(map['Clatter']).to eq(school: 'Resonance', subschool: 'Illusion')
     expect(map['Coalesce']).to eq(school: 'Convergence', subschool: 'Calling')
     expect(map['Murderous Command']).to eq(school: 'Enchantment', subschool: 'Compulsion')
+    expect(map['Command']).to eq(school: 'Enchantment', subschool: 'Compulsion')
     expect(map['Recharge']).to eq(school: 'Pneumancy')
     expect(map.values.map { |v| v[:school] }.uniq).not_to include('Universal')
   end

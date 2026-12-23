@@ -359,6 +359,7 @@ Command:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: enchantment
+  subschool: compulsion
   range: Close
   target: "1"
   save:
@@ -1328,7 +1329,7 @@ Blur:
 Murderous Command:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
-  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
+  name: [Spiteful Command, Murderous Command, Mutinous Command, Bloodbath, Puppeteer's Massacre, Fratricide]
   school: enchantment
   subschool: compulsion
   range: Close
@@ -1341,12 +1342,12 @@ Murderous Command:
   skills: [arcana, perform_string, perform_oratory, invocation]
   variant_overrides:
     - { description: "A creature failing its save makes one attack against its nearest ally on its next turn, if one is in reach." }
-    - { description: "A creature failing its save spends its next turn attacking its nearest ally." }
-    - { target: "2", duration: "2 turns", description: "Creatures failing their save spend their next 2 turns attacking their nearest ally." }
-    - { area: { shape: circle, size: 6, anchor: target }, duration: "2 turns", description: "Creatures failing their save spend their next 2 turns attacking their nearest ally." }
-    - { target: all, duration: "3 turns", description: "Creatures failing their save spend their next 3 turns attacking their nearest ally." }
-    - { target: all, duration: "rank turns", description: "Creatures failing their save spend rank turns attacking their nearest ally." }
-  description: "A single overriding command: attack your nearest ally. Its narrow purpose needs no shared language."
+    - { description: "A creature failing its save spends its next turn moving to and attacking its nearest ally." }
+    - { area: { shape: square, size: 2, anchor: target }, description: "Each creature in a 10-foot square that fails its save spends its next turn moving to and attacking its nearest ally. On each later turn you may concentrate as a Full Round Action to extend the spell a turn: each creature still under it saves again, and one that succeeds is free of it." }
+    - { area: { shape: circle, size: 6, anchor: target }, description: "Each creature in a 30-foot radius that fails its save spends its next turn moving to and attacking its nearest ally, with a +3 Morale bonus on those attacks. On each later turn you may concentrate as a Full Round Action to extend the spell a turn: each creature still under it saves again, and one that succeeds is free of it." }
+    - { target: all, description: "Each creature within range that fails its save spends its next turn moving to and attacking a creature you choose among its allies, with a +4 Morale bonus on those attacks. On each later turn you may concentrate as a Main Action to extend the spell a turn and choose their targets again: each creature still under it saves again, and one that succeeds is free of it." }
+    - { target: all, duration: "rank/2 turns", description: "Each creature within range that fails its save spends rank/2 turns moving to and attacking a creature you choose among its allies, with a +5 Morale bonus on those attacks. It needs no concentration." }
+  description: "A single overriding command: attack your own allies. Its narrow purpose needs no shared language."
 
 Death Knell:
   type: spell

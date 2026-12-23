@@ -143,3 +143,24 @@ was moved (the author didn't remember where). Add the missing Calling spell
 
 **Open:** Command itself has no Subschool (only Murderous Command was named);
 Coalesce has no icon.
+
+## 8. Murderous Command reworked; Command is compulsion (2026-12-23)
+
+**Asked:** Command is Enchantment (compulsion) too. Murderous Command by
+Tier: Lesser moves to and attacks its nearest ally; Standard a 10-foot square,
+extended a turn by concentrating as a Full Round Action (another save each
+turn, only for those still under it); Improved a 30-foot radius with a Morale
+bonus equal to the Tier on their attacks; Advanced everyone in range,
+concentrating as a Main Action and directing their targets; Superior rank/2
+turns with no concentration. Better names than *Trivial … Superior Murderous
+Command*: e.g. Spiteful Command, Murderous Command, then names that say it
+is an area.
+
+**Done:** Command gets `subschool: compulsion`. Murderous Command rewritten
+as asked, Tier 0 kept (one attack if in reach); Advanced and Superior keep
+the Morale bonus (+4, +5) and Superior keeps directing targets. Names
+proposed: Spiteful Command, Murderous Command, Mutinous Command, Bloodbath,
+Puppeteer's Massacre, Fratricide.
+
+**Open:** the author to confirm the names, and that Advanced / Superior keep
+the Morale bonus and Superior keeps directing targets.
