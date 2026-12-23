@@ -24,9 +24,9 @@ RSpec.describe 'Archetypes' do
 
   it 'has to be taken by every Class that offers one, even a single option' do
     expect(Creatures::Config.archetype_required_count).to eq(1)
-    expect(Creatures::LevelUp.archetypes(rec(ash), 'bard')).to eq(required: true, keys: %w[scoundrel mountebank loremaster])
+    expect(Creatures::LevelUp.archetypes(rec(ash), 'bard')).to eq(required: true, keys: %w[scoundrel mountebank loremaster magician])
     expect(Creatures::LevelUp.archetypes(rec(thora), 'cleric'))
-      .to eq(required: true, keys: %w[mystic_theurge paladin prophet inquisitor gravewarden])
+      .to eq(required: true, keys: %w[mystic_theurge paladin evangelist])
     expect(Creatures::LevelUp.apply(rec(ash), 'bard')).to eq('Choose an Archetype for Bard.')
   end
 
@@ -52,7 +52,7 @@ RSpec.describe 'Archetypes' do
     adv = ->(k) { Creatures::Advancement.look_up_class(k) }
     expect(adv['paladin']).to include('martial_advancement' => 'aligned')
     expect(adv['scoundrel']).to include('martial_advancement' => 'aligned')
-    expect(adv['paladin']['abilities'].to_h.values.flatten).not_to include('mystic_theurgy')
+    expect(adv['paladin']['abilities'].to_h.values.flatten).not_to include('arcane_initiate')
   end
 
   it 'defines the abilities and the conditions they give' do

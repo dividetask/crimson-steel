@@ -112,14 +112,14 @@ module SheetLayout
     out
   end
 
-  # What an Attribute is, from the player's manual (creatures_design.md →
-  # Attributes): its row of the table, "| Strength | Raw physical power: … |".
+  # What an Attribute is, from the player's manual (creatures_design.md,
+  # Chapter "Attributes"): its row of the table, "| Strength | Raw physical power: … |".
   # nil when not found.
   def attribute_description(label)
     @attribute_descriptions ||= begin
       path  = CommonDocs.find('creatures')&.design_path
       lines = path ? File.readlines(path, chomp: true, encoding: 'UTF-8') : []
-      start = lines.index { |l| l =~ /\A##\s+Attributes\s*\z/ }
+      start = lines.index { |l| l =~ /\A@chapter \d+ Attributes\s*\z/ }
       rows  = start ? lines[(start + 1)..].take_while { |l| l !~ /\A##\s/ } : []
       names = ClassList::ATTR_NAMES.values.join('|')
       rows.each_with_object({}) do |l, h|

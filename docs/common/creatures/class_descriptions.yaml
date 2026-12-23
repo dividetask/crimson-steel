@@ -108,6 +108,8 @@ mountebank:
   summary: "A silver-tongued charmer who wins over anyone willing to talk."
 loremaster:
   summary: "A keeper of lore whose knowledge of a foe turns every ally's blade."
+magician:
+  summary: "A bard who studies arcane magic beside the songs."
 mystic_theurge:
   summary: "A cleric who studies arcane magic beside the divine, giving up medium armor for it."
   armor: "Light armor, shields"
@@ -118,9 +120,5 @@ paladin:
   weapons: "Simple weapons, martial weapons"
   armor_proficiencies: [Light, Medium, Heavy, Shield]
   weapon_proficiencies: [simple, martial]
-prophet:
-  summary: "Speaks for the gods and foretells good fortune for those around them."
-inquisitor:
-  summary: "Hunts out heresy and lies; no one keeps a story straight under the inquisitor's gaze."
-gravewarden:
-  summary: "Keeper of the dead and their rest."
+evangelist:
+  summary: "Speaks for the gods, foretelling good fortune and rousing allies with sermons."

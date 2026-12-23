@@ -59,7 +59,7 @@ RSpec.describe 'Player Character creation from the app', type: :request do
       expect(j['tier']).to eq(1)
       expect(j['inherent_bonus']).to eq(1)
       wizard = j['classes'].find { |c| c['key'] == 'wizard' }
-      expect(wizard['equipment']['armor'].map { |o| o['name'] }).to eq(['Robes'])
+      expect(wizard['equipment']['armor']).to eq([])
       bard = j['classes'].find { |c| c['key'] == 'bard' }
       expect(bard['equipment']['instrument'].map { |o| o['name'] }).to include('Lute')
       expect(bard['equipment']['melee'].map { |o| o['name'] }).not_to include('Great sword')
@@ -229,7 +229,7 @@ RSpec.describe 'Player Character creation from the app', type: :request do
     it 'shows a Class’s Archetypes with their summaries and own abilities' do
       berserker = barbarian[:archetypes].find { |a| a[:key] == 'berserker' }
       expect(berserker[:summary]).not_to be_empty
-      expect(berserker[:features].flat_map { |l| l[:abilities].map { |a| a[:key] } }).to eq(%w[reckless_attacks mindless_rage])
+      expect(berserker[:features].flat_map { |l| l[:abilities].map { |a| a[:key] } }).to eq(%w[reckless_attacks pending_abilities mindless_rage])
     end
 
     it 'gives each Set Skill subject its own rate for the Class' do

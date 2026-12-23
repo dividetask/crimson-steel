@@ -79,9 +79,8 @@ RSpec.describe 'Feat effects' do
       expect(Feats.speed(brenna, 40)).to eq(40)
     end
 
-    it 'dodges with the Dexterity save: the Dodge Feat gives proficiency, not martial ranks' do
+    it 'dodges with the Dexterity save' do
       expect(Feats.dodge_proficiency(brenna)).to eq('dex_save')
-      expect(Feats.dodge_proficiency(with(FX.brenna, feat('Dodge')))).to eq('dex_save')
       expect(Feats.dodge_proficiency(nil)).to eq('dex_save')
     end
   end
@@ -106,17 +105,6 @@ RSpec.describe 'Feat effects' do
   end
 
   describe 'initiative, temporary hit points, drawing' do
-    it 'raises one die for Improved Initiative, the one that leaves the best roll' do
-      wise = FX.brenna.merge(attributes: FX.brenna[:attributes].merge(wis: 14))
-      once  = with(wise, feat('Improved Initiative'))
-      twice = with(wise, feat('Improved Initiative'), feat('Improved Initiative', 'combat_feat'))
-      expect(Feats.raise_initiative(once, [9, 7, 3], 10)).to eq([10, 7, 3])
-      expect(Feats.raise_initiative(once, [10, 7, 3], 10)).to eq([10, 8, 3])
-      expect(Feats.raise_initiative(twice, [9, 7, 3], 10)).to eq([10, 7, 3])
-      expect(Feats.raise_initiative(twice, [10, 10], 10)).to eq([10, 10])
-      expect(Feats.raise_initiative(brenna, [9, 7, 3], 10)).to eq([9, 7, 3])
-    end
-
     it 'doubles how long temporary hit points last with Extended Health' do
       expect(Feats.temp_hp_duration_factor(brenna)).to eq(1)
       expect(Feats.temp_hp_duration_factor(with(FX.brenna, feat('Extended Health')))).to eq(2)
@@ -204,27 +192,6 @@ RSpec.describe 'Feat effects' do
       arrow = { key: 'ammo:Arrow', label: 'Arrow', thrown: false }
       expect(s.draw_cost_for(a[:id], arrow)).to eq(Encounter::Config.draw_cost)
       expect(s.draw_cost_for(b[:id], arrow)).to eq(0)
-    end
-
-    it 'rolls Improved Initiative\'s raise into the Initiative String' do
-      wise = FX.brenna.merge(id: 9104, attributes: FX.brenna[:attributes].merge(wis: 14), feats: [feat('Improved Initiative')])
-      s = state(wise)
-      c = s.add_combatant('9104')
-      n = Encounter::Initiative.dice_count_for(acc(wise))
-      s.reroll_initiative(roller: ->(count) { Array.new(count, 5) })
-      expect(s.combatants.find { |x| x[:id] == c[:id] }[:initiative_string]).to eq('6' + ('5' * (n - 1)))
-    end
-
-    it 'raises the Improved Initiative die after Luck has rerolled' do
-      wise = FX.brenna.merge(id: 9106, attributes: FX.brenna[:attributes].merge(wis: 14), feats: [feat('Improved Initiative')])
-      s = state(wise)
-      c = s.add_combatant('9106')
-      n = Encounter::Initiative.dice_count_for(acc(wise))
-      calls = 0
-      roller = ->(count) { calls += 1; Array.new(count, calls == 1 ? 5 : 9) }
-      s.reroll_initiative(luck_insight: { c[:id] => [1, 0] }, roller: roller)
-      expect(s.combatants.find { |x| x[:id] == c[:id] }[:initiative_string])
-        .to eq(DiceResolution.dice_result_string([10] + Array.new(n - 1, 5)))
     end
 
     it 'adds Shield Focus to the Resilience against a hit the Block did not stop, unless a Condition gives as much' do

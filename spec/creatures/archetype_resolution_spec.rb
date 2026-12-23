@@ -27,7 +27,7 @@ RSpec.describe 'Creatures::Advancement Archetype Resolution', type: :model do
     expect(cls['ability_progression']['1']).to eq(%w[trapfinding sneak_attack thieves_cant])
     expect(cls['ability_progression']['2']).to eq(%w[danger_sense])
     # ...and the archetype's own features are added at level 3 (chosen then).
-    expect(cls['ability_progression']['3']).to eq(%w[combat_trickery mage_hand_legerdemain])
+    expect(cls['ability_progression']['3']).to eq(%w[combat_trickery mage_hand_legerdemain pending_abilities])
   end
 
   it 'merge appends when parent and archetype share a level (Berserker keeps its own)' do
@@ -35,7 +35,7 @@ RSpec.describe 'Creatures::Advancement Archetype Resolution', type: :model do
     # merged progression carries both.
     prog = Creatures::Advancement.look_up_class('berserker')['ability_progression']
     expect(prog['1']).to eq(%w[rage fast_movement])
-    expect(prog['3']).to eq(%w[reckless_attacks])
+    expect(prog['3']).to eq(%w[reckless_attacks pending_abilities])
   end
 
   it 'unknown Class key returns nil' do

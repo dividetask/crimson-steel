@@ -250,7 +250,7 @@ RSpec.describe 'Spot Check', type: :request do
     it 'asks the Archetype the way a level up does, then buys a Mystic Theurge its arcane spells' do
       first = post_json('/api/spot_check', 'aspect' => 'archetype', 'answers' => [])['question']
       expect(first).to include('title' => 'Cleric Archetype', 'stage' => 'Choose Archetype', 'last' => false)
-      expect(first['options'].map { |o| o['value'] }).to eq(%w[mystic_theurge paladin prophet inquisitor gravewarden])
+      expect(first['options'].map { |o| o['value'] }).to eq(%w[mystic_theurge paladin evangelist])
       buy = post_json('/api/spot_check', 'aspect' => 'archetype', 'answers' => ['mystic_theurge'])['question']
       expect(buy).to include('kind' => 'buy', 'spells' => true, 'last' => true)
       expect(buy['title']).to include('Arcane Study Points')

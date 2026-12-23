@@ -39,9 +39,9 @@ RSpec.describe Feats do
       expect(described_class.offered('Magical Feats').map { |o| o[:name] }).to include('Familiar', 'Quicken Spell')
       expect(described_class.offered('Ritual Magic Feats').map { |o| o[:name] }).to eq(['Spend Thrift', 'Ritual Casting', 'Memorized Rituals'])
       expect(described_class.offered('Martial Feats').map { |o| o[:name] }).to include('Agile', 'Toughness')
-      expect(described_class.offered('Martial Feats').map { |o| o[:name] }).not_to include('Dodge', 'Shield Focus')
+      expect(described_class.offered('Martial Feats').map { |o| o[:name] }).not_to include('Greater Cleave', 'Shield Focus')
       expect(described_class.grant_offered(described_class.grant('combat_feat')).map { |o| o[:name] })
-        .to include('Dodge', 'Shield Focus', 'Agile')
+        .to include('Greater Cleave', 'Shield Focus', 'Agile')
       expect(described_class.offered('Bard Performance Feats'))
         .to include({ name: 'School Specialization', choice: 'enchantment' }, { name: 'School Specialization', choice: 'illusion' })
     end
@@ -218,7 +218,7 @@ RSpec.describe Feats do
       fighter = F.record(race: 'human', classes: { fighter: 12 })
       careful = with(fighter, feat('Methodical', 'martial_feat'))
       expect(refused(careful, 'martial_feat', 'Methodical')).to match(/has Methodical already/)
-      expect(refused(with(fighter), 'martial_feat', 'Dodge')).to match(/not on the/)
+      expect(refused(with(fighter), 'martial_feat', 'Greater Cleave')).to match(/not on the/)
       expect(refused(with(fighter), 'martial_feat', 'Skill Specialization')).to match(/not on the/)
     end
 
@@ -286,11 +286,11 @@ RSpec.describe Feats do
 
     it 'is inactive while the Feat it requires is' do
       fighter = F.record(race: 'human', classes: { fighter: 12 },
-                         attributes: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 })
-      a = with(fighter, feat('Deflect Arrow', 'martial_feat'))
-      expect(described_class.unmet(a, 'Deflect Arrow')).to eq('Dodge')
-      a = with(fighter, feat('Dodge', 'martial_feat'), feat('Deflect Arrow', 'martial_feat'))
-      expect(described_class.unmet(a, 'Deflect Arrow')).to be_nil
+                         attributes: { str: 14, dex: 10, con: 10, int: 10, wis: 10, cha: 10 })
+      a = with(fighter, feat('Greater Cleave', 'martial_feat'))
+      expect(described_class.unmet(a, 'Greater Cleave')).to eq('Cleave')
+      a = with(fighter, feat('Cleave', 'martial_feat'), feat('Greater Cleave', 'martial_feat'))
+      expect(described_class.unmet(a, 'Greater Cleave')).to be_nil
     end
   end
 
@@ -305,7 +305,7 @@ RSpec.describe Feats do
       held   = described_class.held(classy).first
       expect(held[:skill]).to eq('invocation')
       expect(described_class.applies_with?(held, 'arcana')).to be(false)
-      expect(described_class.bound_skill(feat('Dodge', 'combat_feat'))).to eq('martial')
+      expect(described_class.bound_skill(feat('Cleave', 'combat_feat'))).to eq('martial')
       expect(described_class.bound_skill(feat('Prodigy', 'bonus_feat'))).to be_nil
       expect(described_class.spell_skill(feat('Agile', 'martial_feat'))).to be_nil
     end

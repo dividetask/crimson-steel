@@ -77,9 +77,9 @@ Tests use the values in `feats_config.yaml`:
 
 **Inactive.** A wood elf holding Elven Study (Light) does not have `Light`; the Slot stays spent.
 
-**Inactive through another Feat.** A Creature holding Deflect Arrow without Dodge: its unmet Prerequisite is Dodge. Holding both: none.
+**Inactive through another Feat.** A Creature holding Greater Cleave without Cleave: its unmet Prerequisite is Cleave. Holding both: none.
 
-**Bound Skill.** Silent Spell held from `invocation_feat` is bound to `invocation`: it applies with `invocation` and not with `arcana`. Held by Korth from `casting_feat` it is bound to `invocation` as well. Dodge from `combat_feat` is bound to `martial`; Prodigy from `bonus_feat` to none.
+**Bound Skill.** Silent Spell held from `invocation_feat` is bound to `invocation`: it applies with `invocation` and not with `arcana`. Held by Korth from `casting_feat` it is bound to `invocation` as well. Cleave from `combat_feat` is bound to `martial`; Prodigy from `bonus_feat` to none.
 
 ## Effects
 
@@ -94,10 +94,6 @@ Brenna is a human Barbarian 4 with 6 ranks in `martial` and 2 in `dex_save`.
 **Trained Skill.** Holding Skilled (stealth): `stealth` is trained and has ranks; without it, 0 ranks.
 
 **Speed.** Vex holding Fleet of Foot: speed 35. A base speed of 40 stays 40.
-
-**Dodge.** Brenna: `dex_save`. Holding Dodge: `martial`, as 6 ranks exceed 2.
-
-**Initiative.** One Improved Initiative on dice `[9, 7, 3]`: `[10, 7, 3]`; on `[10, 7, 3]`: `[10, 8, 3]`. Two on `[9, 7, 3]`: `[10, 7, 3]` (both on one die, capped at 10). Two on `[10, 10]`: unchanged. With Initiative Luck 1 on `[5, 5]`, the Luck reroll comes first: a reroll of 9 gives `[9, 5]`, then the raise gives `[10, 5]`.
 
 **Blind Fight.** A Fighter with Wisdom 14 holding Blind Fight: its own `blind` reroll of every Success becomes a reroll of every Ace. Without the Feat, with Wisdom 10 (the Feat inactive), or for `full_concealment` on its target, the reroll is unchanged.
 

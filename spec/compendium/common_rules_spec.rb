@@ -46,13 +46,23 @@ RSpec.describe 'Compendium Common Rules', type: :request do
     it 'orders the player manual by @chapter and reports duplicates' do
       expect(CommonDocs.chapters.map { |c| [c.chapter, c.chapter_title] })
         .to eq([[1, 'Introduction'], [2, 'Dice'], [3, 'Checks'],
-                [4, 'Characters'], [5, 'Skills'], [6, 'Feats'], [7, 'Equipment'],
-                [8, 'Combat'], [9, 'Conditions'], [10, 'Magic and Abilities'],
-                [11, 'Time and the Calendar'], [12, 'The Map'], [13, 'The Chronicle']])
+                [4, 'Attributes'], [5, 'Races'], [6, 'Classes'], [7, 'Skills'], [8, 'Feats'], [9, 'Equipment'],
+                [10, 'Combat'], [11, 'Conditions'], [12, 'Magic and Abilities'],
+                [13, 'Time and the Calendar'], [14, 'The Map'], [15, 'The Chronicle']])
       expect(CommonDocs.duplicate_chapters).to be_empty
     end
 
+    it 'prints a document of several chapters as one page each, under its own title' do
+      entries = CommonDocs.chapters.select { |c| c.design_path.end_with?('creatures_design.md') }
+      expect(entries.map(&:key)).to eq(%w[creatures creatures-races creatures-classes])
+      pages = entries.map { |c| CommonDocs.render_design(c, audience: :player) }
+      expect(pages.map { |p| p[/<h1[^>]*>(.*?)<\/h1>/, 1] }).to eq(%w[Attributes Races Classes])
+      expect(pages[0]).not_to include('Halfling')
+      expect(CommonDocs.render_design(entries[0], audience: :dm)).to include('Chapter 5: Races', 'Chapter 6: Classes')
+    end
+
     it 'treats a concept with no @chapter as absent from the book' do
+
       # Every shipped concept is a chapter, so stand one up without the directive.
       real     = CommonDocs.concepts
       unlisted = CommonDocs::Concept.new(key: 'demo', title: 'Demo', chapter: nil, chapter_title: 'Demo')
@@ -221,9 +231,9 @@ RSpec.describe 'Compendium Common Rules', type: :request do
     end
 
     it 'orders the Common Rules group by chapter, then the unnumbered concepts' do
-      expect(CommonDocs.in_nav_order.map(&:chapter)).to eq((1..13).to_a + [nil]) # combat_maneuvers has no chapter
+      expect(CommonDocs.in_nav_order.map(&:chapter)).to eq([1, 2, 3, 4, *7..15, nil]) # creatures holds 4-6; combat_maneuvers has no chapter
       body = visit('/compendium').body
-      # equipment is chapter 7, conditions chapter 9.
+      # equipment is chapter 9, conditions chapter 11.
       expect(body.index('?view=common:conditions'))
         .to be > body.index('?view=common:equipment')
     end

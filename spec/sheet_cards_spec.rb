@@ -31,7 +31,9 @@ RSpec.describe SheetCards do
   end
 
   it 'reads the "?" text from the player manual and the Glossary' do
-    expect(described_class.manual(:hp)[:text]).to start_with("Hit points don't decrement")
+    expect(described_class::MANUAL.keys.map { |key| described_class.manual(key) }).to all(include(:heading, :text))
+    expect(described_class.manual(:hp)).to include(heading: 'Hit Points', text: start_with('Every point of damage has a severity'))
+    expect(described_class.manual(:mana)[:text]).to start_with('Your maximum mana is your base mana')
     expect(described_class.manual(:hp)[:text]).not_to include('**')
     expect(described_class.manual(:combat_pool)).to eq(heading: 'Combat Pool',
                                                        text: "A Combatant's maximum spendable dice on one of their turns.")

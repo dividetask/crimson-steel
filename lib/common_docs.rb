@@ -25,6 +25,8 @@ require_relative 'file_memo'
 #
 #   @chapter <n> [title]    the doc's place in the player's manual, and the
 #                           title it carries there. Absent = not in the book.
+#                           A doc may hold several chapters: each starts at
+#                           its own @chapter and runs to the next.
 #   @player                 following content is player-facing
 #   @implementation         following content is implementer/DM-only (@dm
 #                           is accepted as a synonym)
@@ -57,11 +59,12 @@ module CommonDocs
   HEADING_RE = /\A(\#{1,6})\s+(.*)\z/
   FENCE_RE   = /\A\s*(?:```|~~~)/
 
-  Block = Struct.new(:kind, :level, :mode, :text, keyword_init: true)
+  Block = Struct.new(:kind, :level, :mode, :text, :chapter, keyword_init: true)
 
   Concept = Struct.new(
     :key, :title, :dir, :chapter, :chapter_title,
     :design_path, :config_path, :tests_path, :glossary_path,
+    :parts, # [[number, title]] when the doc holds several chapters
     keyword_init: true
   ) do
     def design?   = design_path   && File.exist?(design_path)
@@ -69,6 +72,7 @@ module CommonDocs
     def tests?    = tests_path    && File.exist?(tests_path)
     def glossary? = glossary_path && File.exist?(glossary_path)
     def chapter?  = !chapter.nil?
+    def several?  = parts.to_a.size > 1
   end
 
   module_function
@@ -115,13 +119,16 @@ module CommonDocs
     dir    = File.join(ROOT, name)
     design = File.join(dir, "#{name}_design.md")
     meta   = File.exist?(design) ? front_matter(File.read(design, encoding: 'UTF-8')) : {}
+    title  = meta[:title] || humanize(name)
+    parts  = meta[:chapters].to_a.map { |number, own| [number, own || title] }
 
     Concept.new(
       key:           name,
-      title:         meta[:title] || humanize(name),
+      title:         title,
       dir:           dir,
-      chapter:       meta[:chapter],
-      chapter_title: meta[:chapter_title] || meta[:title] || humanize(name),
+      chapter:       parts.dig(0, 0),
+      chapter_title: parts.size == 1 ? parts.dig(0, 1) : title,
+      parts:         parts,
       design_path:   design,
       config_path:   File.join(dir, "#{name}_config.yaml"),
       tests_path:    File.join(dir, "#{name}_tests.md"),
@@ -129,14 +136,26 @@ module CommonDocs
     )
   end
 
+  # A concept by its key, or one chapter of a concept that holds several.
   def find(key)
-    concepts.find { |c| c.key == key }
+    concepts.find { |c| c.key == key } || chapters.find { |c| c.key == key }
   end
 
   # The player's manual, in reading order. Concepts with no @chapter are
-  # not in the book and do not appear.
+  # not in the book and do not appear. A concept with several gives one entry
+  # each: the first under the concept's own key, the rest under
+  # `<concept>-<title>` (`creatures-races`).
   def chapters
-    concepts.select(&:chapter?).sort_by { |c| [c.chapter, c.key] }
+    concepts.flat_map { |c| chapter_entries(c) }.sort_by { |c| [c.chapter, c.key] }
+  end
+
+  def chapter_entries(concept)
+    return [concept].select(&:chapter?) unless concept.several?
+
+    concept.parts.each_with_index.map do |(number, title), i|
+      key = i.zero? ? concept.key : "#{concept.key}-#{title.downcase.gsub(/[^a-z0-9]+/, '-')}"
+      concept.dup.tap { |c| c.key, c.chapter, c.chapter_title = key, number, title }
+    end
   end
 
   # Nav order for the concept list: numbered concepts first, in chapter
@@ -157,7 +176,7 @@ module CommonDocs
   # ---- parsing ---------------------------------------------------------
 
   # Pull the doc-level metadata without a full parse: the @chapter
-  # directive and the H1 (minus any trailing "— Design").
+  # directives and the first H1 (minus any trailing "— Design").
   def front_matter(md)
     meta = {}
     in_fence = false
@@ -167,8 +186,7 @@ module CommonDocs
       next if in_fence
 
       if (m = line.match(CHAPTER_RE))
-        meta[:chapter] = m[1].to_i
-        meta[:chapter_title] = m[2].strip unless m[2].strip.empty?
+        (meta[:chapters] ||= []) << [m[1].to_i, m[2].strip.empty? ? nil : m[2].strip]
       elsif !meta.key?(:title) && (m = line.match(HEADING_RE)) && m[1].length == 1
         meta[:title] = m[2].strip.sub(/\s*[—-]\s*Design\s*\z/, '')
       end
@@ -183,10 +201,11 @@ module CommonDocs
     mode     = DEFAULT_MODE
     in_fence = false
     buffer   = []
+    chapter  = nil
 
     flush = lambda do
       text = buffer.join
-      blocks << Block.new(kind: :content, mode: mode, text: text) unless text.strip.empty?
+      blocks << Block.new(kind: :content, mode: mode, text: text, chapter: chapter) unless text.strip.empty?
       buffer = []
     end
 
@@ -204,8 +223,10 @@ module CommonDocs
         next
       end
 
-      if line.match?(CHAPTER_RE)
-        next
+      if (m = line.match(CHAPTER_RE))
+        flush.call
+        chapter = m[1].to_i
+        mode = DEFAULT_MODE
       elsif line.match?(PLAYER_RE)
         flush.call
         mode = :player
@@ -214,7 +235,7 @@ module CommonDocs
         mode = :implementation
       elsif (m = line.match(HEADING_RE))
         flush.call
-        blocks << Block.new(kind: :heading, level: m[1].length, mode: nil, text: m[2].strip)
+        blocks << Block.new(kind: :heading, level: m[1].length, mode: nil, text: m[2].strip, chapter: chapter)
         # A heading closes any open marker: each section declares its own
         # tracks, so a missing marker can never leak across sections.
         mode = DEFAULT_MODE
@@ -349,8 +370,9 @@ module CommonDocs
   def chart(spec, values, concept)
     catalog = lookup('skills.yaml', values, concept)
     classes = lookup('creatures_advancement.yaml > Classes', values, concept)
+    uses    = lookup('skill_uses.yaml', values, concept)
     RuleCharts.render(spec, values, catalog.equal?(MISSING) ? {} : catalog,
-                      classes: classes.is_a?(Hash) ? classes : {}) ||
+                      classes: classes.is_a?(Hash) ? classes : {}, uses: uses.is_a?(Hash) ? uses : {}) ||
       missing("unknown chart: #{spec.split('|').first.strip}")
   end
 
@@ -434,10 +456,25 @@ module CommonDocs
   def build_design(concept, audience)
     md     = strip_directives(File.read(concept.design_path, encoding: 'UTF-8'))
     values = substitution_values(concept)
-    blocks = blocks_for(parse_blocks(md), audience)
+    blocks = parse_blocks(md)
+    # The DM's page is the whole document; a player's is one chapter of it.
+    blocks = blocks.select { |b| (b.chapter || concept.parts.dig(0, 0)) == concept.chapter } if audience == :player && concept.several?
+    blocks = with_part_titles(blocks, concept, audience) if concept.several?
+    blocks = blocks_for(blocks, audience)
     return '' if blocks.empty?
 
     blocks.map { |block| render_block(block, audience, values, concept) }.join
+  end
+
+  # The first chapter's title is the document's H1; each later one has only
+  # its @chapter line, so its title is added as a heading.
+  def with_part_titles(blocks, concept, audience)
+    concept.parts.drop(1).each do |number, title|
+      at = blocks.index { |b| b.chapter == number } or next
+      text = audience == :dm ? "Chapter #{number}: #{title}" : title
+      blocks = blocks.dup.insert(at, Block.new(kind: :heading, level: 1, mode: nil, text: text, chapter: number))
+    end
+    blocks
   end
 
   def render_block(block, audience, values, concept)

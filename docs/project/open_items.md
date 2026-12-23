@@ -17,7 +17,6 @@ The author's rulings on how Spells are written and resolved: [spell_rework_conte
 
 ## Archetypes
 
-- **Gravewarden** (Cleric) has its aligned Perception and no Abilities yet. Its first ideas were dropped: Turn Undead already exists, and Release the Soul (pending) keeps a corpse from rising.
 - **Identify Weakness** (Loremaster) needs the app to track which monsters a Lore check has identified; until then the DM applies it.
 
 ## Classes pending approval
@@ -52,7 +51,6 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 - **Feat bonuses are typed**: no Feat gives an untyped bonus, and a Feat's Competency bonus raises the roll's own instead of competing with it ([feats_design.md](../common/feats/feats_design.md) → *What a Feat is*). Nine Feats were reworded for it. The *Feat Competency* rule is coded for School Specialization (once Spell Focus) and Shield Focus. Sunder now deals durability damage, which Equipment stores but nothing applies to armor.
 - **Terms to translate** — the draft says "magical saturation", "spell level", spell colours and "competency/competence"; the docs use magic toxicity, Tier, and the Competency Bonus Type.
 - **Concentration Check wording** — Abilities now defines the Concentration Check ([abilities_design.md](../common/abilities/abilities_design.md)); Encounter still calls the damage one a Concentration Save and could cross-refer.
-- **Practiced Caster** — the draft says "a skill check"; assumed to mean the checks made with the Magical Skill that offers it, as other Magical Feats do.
 - **Suggested Feats once the first ones are tested** — a Feat that adds a Skill's next rank-threshold ability early.
 - **Dwarven Magic's earth descriptor**: the Feat takes a Tier 1 spell with the earth descriptor, but Spells carry no descriptors, so the pick offers every Tier 1 spell and the DM holds it to earth ones.
 
@@ -80,7 +78,6 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
   - A Tier 0 Roll shows a `0` Inherent entry; ruled, none shown.
   - `data/` and the loot assignment use `character:<id>`; ruled, `creature:<id>` (the code takes both).
   - An Attuned Caster's Class entry grants no Spells yet (`creatures_advancement.yaml`, held back).
-  - Dodge's catalog effect; `feats.yaml` now only describes it.
   - *Advance Turn* stops on a Creature that cannot act and waits for the DM; ruled, it is skipped unless it has a Save to roll or a Target Escape Save to try. No turn offers a Target Escape Save yet.
   - Set-Value Spend is deleted from the docs: `Encounter::State#set_value_spend`, `Encounter::Config.set_value_spend_ratio`, their examples in `spec/encounter/combat_state_spec.rb` and the config key are to go.
   - Ritual Casting: nothing checks the Feat before a Ritual, no Class gives a Feat outright, and `creatures_advancement.yaml` (held back) does not give it to the Wizard and the Arcane Trickster.
@@ -144,7 +141,7 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 
 - **No Strength or Dexterity save without Reactions** ([encounter_design.md](../common/encounter/encounter_design.md) → *Saving Throws*) is not enforced yet: the Cast builder, an area Spell's saves and the start-of-turn saves still roll them for a Combatant that cannot react. Until it is, the DM counts such a save as failed.
 - **A Saving Throw in the middle of a Long Cast** — undecided (TODO in the same section).
-- **Dodge without proficiency** — **not built.** Dodging any attack, a spell attack included, takes a −2 Circumstance penalty unless the Creature has the Dodge Feat, which gives the proficiency. A Dodge's Competency stays on the dodger's Roll and never crosses to the attacker; a Block's or a Parry's does (checked 2026-12-16: weapon attacks did this already; spell attacks let a Dodge's Competency cross, fixed in v0.274 a).
+- A Dodge's Competency stays on the dodger's Roll and never crosses to the attacker; a Block's or a Parry's does (checked 2026-12-16: weapon attacks did this already; spell attacks let a Dodge's Competency cross, fixed in v0.274 a).
 
 ## The Map — pending
 

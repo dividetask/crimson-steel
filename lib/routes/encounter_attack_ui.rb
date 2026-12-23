@@ -468,7 +468,7 @@ helpers do
       action_opts.concat(g[:body])
       action_quick << g[:header]
       # Power Attack: dice paid for and not rolled. They ride the Roll's Speed,
-      # so the attack costs what it would have (encounter_design.md → Power Attack).
+      # so the attack costs what it would have (feats_design.md → Effects).
       next unless power_per_die.positive? && !w[:ranged]
       ([min_dice, 2].max..cap).each do |n|
         power_map["#{w[:item_type]}|#{n}"] = (0...n).map do |k|

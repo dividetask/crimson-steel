@@ -37,7 +37,7 @@ A Skill gives one Slot per 5 ranks.
 | Healing | Ritual Magic Feats | Rituals cast with Healing |
 | Every Skill | Skill Feats: Skill Specialization, Methodical, Multidisciplinary | that Skill |
 
-The Ritual Magic Feats are Spend Thrift and Memorized Rituals. Combat Feats (Dodge and every Feat under *Martial Feats* below but the six above) come only from a Class's Combat Feat. Saturation Resistance is on no list yet.
+The Ritual Magic Feats are Spend Thrift and Memorized Rituals. Combat Feats (Extended Health and every Feat under *Martial Feats* below but the six above) come only from a Class's Combat Feat. Saturation Resistance is on no list yet.
 
 ### Classes
 
@@ -46,6 +46,11 @@ The Ritual Magic Feats are Spend Thrift and Memorized Rituals. Combat Feats (Dod
 | Barbarian | 2 | Combat Feat | Combat Feats and Martial Feats |
 | Bard | 2 | Performance Feat | Familiar, Social Spell, School Specialization (Enchantment), School Specialization (Illusion); works with every Perform |
 | Cleric | 2 | Casting Feat | Magical Feats, bound to Invocation |
+
+## Decisions (2026-12-23)
+
+- **Removed:** Dodge, Improved Initiative, Deflect Arrow, Practiced Caster,
+  Spell Perfection, Uncanny Concentration. **Added:** Greater Cleave.
 
 ## Decisions (2026-12-16)
 
@@ -57,16 +62,13 @@ The Ritual Magic Feats are Spend Thrift and Memorized Rituals. Combat Feats (Dod
 - **Envoy** grants Emergency Languages, Tier 1 of the Languages spell
   ([spells.yaml](../common/abilities/spells.yaml)).
 - **Elven Study** names Detect Overt Magic.
-- **Uncanny Concentration** lost "can only be taken once".
 - **Weapon Focus, Weapon Specialization, Weapon Training** are in play
   (2026-12-17). Weapon Focus and Fortune's Favor removed; Armor Training and
   Weapon Training renamed Armor and Weapon Proficiency; Weapon Specialization
   stacks to Tier on every check with the group (2026-12-19).
-- **Feat text rewritten** (2026-12-16): Dodge, Improved Initiative, Saturation
+- **Feat text rewritten** (2026-12-16): Saturation
   Resistance, Toughness, Grab, Feint, Riposte, Trip, Blind Fight, Familiar,
   Spirit Trapper, Bridled Spirit, Fey Magic, Arcane Training.
-- **Dodge** gives proficiency (no −2 Circumstance penalty to dodge); the
-  penalty is not built yet ([open_items.md](open_items.md)).
 - Still open: **Gnome and Halfling** have a Slot with nothing in it.
 - **Dwarves, Elves and Gnomes** have low light vision
   ([creatures_race.yaml](../common/creatures/creatures_race.yaml)).
@@ -92,19 +94,9 @@ Increase your Combat Pool by 2.
 
 Increase your armor proficiency by one step. If you do not have any armor proficiency this grants you light armor proficiency. If you have light armor proficiency you gain medium, and if you already have medium this grants you heavy armor proficiency.
 
-#### Dodge
-
-You gain proficiency with dodging attacks, no longer suffering the -2 Circumstance penalty when doing so. This does not change their modifiers like blocking or parrying does.
-
 #### Extended Health
 
-Temporary hit points you gain last twice as long.
-
-#### Improved Initiative
-
-**Prerequisites:** Wisdom 14+ · **Repeatable**
-
-You gain a +1 minor Providence bonus to all initiative checks. You may take this feat multiple times, each time improving your Providence bonus by another point. This benefit stacks with spells such as Anticipate Peril.
+The duration of Temporary hit points you gain is twice as long.
 
 #### Saturation Resistance
 
@@ -134,7 +126,7 @@ Gain proficiency with all martial weapons from a specific weapon group or weapon
 
 #### Charged Strike
 
-As a free action you can spend a point of mana as part of your attack to infuse your attack with additional energy. If the attack hits, it ignores 3 points of the target's magical damage reduction (including from being a higher tier).
+As a free action you can spend a point of mana as part of your attack to infuse your attack with additional energy. If the attack hits, it deals 3 additional damage.
 
 #### Grab
 
@@ -196,7 +188,7 @@ When a creature adjacent to you falls prone it provokes an attack of opportunity
 
 **Prerequisites:** Wisdom 14+
 
-While you are blind, creatures have only partial concealment against your attacks instead of full concealment.
+While you are blind or otherwise unable to see your target, the target only has partial concealment against your attack instead of full concealment.
 
 #### Cleave
 
@@ -204,9 +196,15 @@ While you are blind, creatures have only partial concealment against your attack
 
 After downing an opponent with a slashing or bludgeoning melee attack you can reuse half of the dice to make an additional attack against another target within reach. You cannot add dice to this attack.
 
+#### Greater Cleave
+
+**Prerequisites:** Cleave
+
+You may add additional dice to attacks made with cleave after downing an opponent. Additionally you may use cleave multiple times per attack as long as you continue to down an opponent with the attack.
+
 #### Duel Wielding
 
-When alternating attacks with two weapons, you only need to pay the speed cost of the slower weapon. If the speed cost of one weapon is zero then gain a +1 Competency (Focus) bonus to damage instead.
+When alternating attacks with two weapons, you only need to pay the speed cost of the slower weapon. If the speed cost of both weapons is zero then gain a +1 Competency (Focus) bonus to damage instead.
 
 #### Longshot
 
@@ -253,12 +251,6 @@ You can use your reaction to parry attacks made against your allies, but you tak
 You can spend two dice to jump in the way of an attack against an adjacent ally. This can be any type of attack including an area of effect. This does not count as a reaction, so you may attempt to block the attack as normal, but not parry or dodge it. If the attack hits then you take 2 more damage. Area of effect attacks will still hit your ally but do two points less damage to them.
 
 ### Passive Defense
-
-#### Deflect Arrow
-
-**Prerequisites:** Dodge
-
-You can deflect arrows or bolts with your hands as long as you have at least one hand free. You can use your reaction to make an unarmed attack roll to deflect an arrow or bolt aimed at you and gain a +1 Competency bonus when doing so. Any successes, or failures, reduces the successes of the ranged attack as normal. If you beat their attack roll by 4 then you can catch the arrow.
 
 #### Shield Focus
 
@@ -312,23 +304,9 @@ You can hide the aura of a spell as though the spell had the hidden descriptor. 
 
 You gain a single spell-like ability from the skill's spell list. You may only choose spells whose Tier is less than or equal to half your Competency bonus.
 
-#### Practiced Caster
-
-You can remove a single failure whenever you make a skill check.
-
 #### Spell Bluff
 
 You can attempt to disguise your spell casting as though you were casting a different spell. You can disguise the spell as any spell you can cast, even if you can only cast it as a ritual.
-
-#### Spell Perfection
-
-**Choice:** spell
-
-Choose a single spell when taking this feat. Whenever you cast that spell you can apply any Metamagic Feat you possess without requiring a concentration action. If the Metamagic Feat increases the casting cost, that additional cost is reduced by your Competency bonus (minimum 0).
-
-#### Uncanny Concentration
-
-You gain a +2 Competency (Focus) bonus to Concentration Checks.
 
 ### Metamagic
 

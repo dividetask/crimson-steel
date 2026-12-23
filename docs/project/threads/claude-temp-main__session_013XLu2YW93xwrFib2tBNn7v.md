@@ -639,3 +639,73 @@ feats whose skill is `unassigned`. The filled-in manual is rebuilt.
 
 **For the thread that implements the book.** Grapple's damage choice;
 unassigned feats stay out of the live feat list.
+
+## 24. Last review edits; the whole book goes live (2026-12-23)
+
+**Asked.** About 45 edits across Chapters 3 to 9, then: "Otherwise this
+looks good. Please move these changes to the Compendium." The larger ones:
+
+- Attributes: assigned, never bought. The base range drops by 5 (2 to 11)
+  and every race gives +5 to all attributes on top of what it gave. No
+  mechanical effect yet; it is for the polymorph rules.
+- Classes: Pending Abilities on every archetype and on Fighter, Druid and
+  Wizard. Prophet becomes Evangelist, with Inspire Allies. Paladin gains
+  Holy Aura and Lay on Hands. Scoundrel gains the Lesser trainings and a
+  feat at level 8. New Bard archetype, Magician. Gravewarden and
+  Inquisitor removed. Mystic Theurge, Evangelist and Magician gain 4 mana
+  per level. New numbers for Bardic Knowledge and Identify Weakness.
+- Skills: one compact skill list, with the uses under each skill; magical
+  skills described; a use for each spell school.
+- Feats: Dodge, Improved Initiative, Deflect Arrow, Practiced Caster,
+  Spell Perfection and Uncanny Concentration removed; Greater Cleave
+  added; Extended Health, Charged Strike, Blind Fight and Duel Wielding
+  changed; "Repeatable." follows the description.
+- Equipment: robes are not armor; Fortification gives 3 damage resilience
+  and takes 3 off sneak attack damage; bonuses shown as a range.
+- A defense is an opposing roll, never an opposed one.
+
+Also asked: should another document hold what was left out that matters to
+the app?
+
+**Done.** All edits are in the Compendium Rewrite, and Chapters 1 to 13 are
+live. `creatures_design.md` holds three chapters (Attributes, Races,
+Classes), so the live book numbers them 1 to 13, then the Map (14) and the
+Chronicle (15). Every implementer passage was kept. The "?" help on the
+character sheet reads the new sections. `docs/rulebook_index.md` is brought
+up to date.
+
+**Decided here, for the author to correct.**
+
+- Lay on Hands: tier 0 at level 4, then one tier every 4 levels; the fifth
+  version, tier 4, is at level 20.
+- "Intimidated" in Holy Aura is the shaken condition.
+- The level 8 Scoundrel feat may be a combat or a martial feat.
+- The Magician's and Mystic Theurge's casting ability is named Arcane
+  Initiate.
+
+**In effect in play at once.** Jack of All Trades no longer covers druidic;
+robes are ordinary gear; the removed feats cannot be picked; mana per level
+of the three archetypes.
+
+**For the thread that implements the book.**
+
+- Text only so far: Bardic Knowledge, Identify Weakness, the Lesser
+  trainings, Inspire Allies, Holy Aura, Lay on Hands, Winning Smile,
+  Greater Cleave, Charged Strike, Duel Wielding at zero speed,
+  Fortification's sneak attack reduction.
+- The attribute shift is in the text only (`- 5`, `+ 5` in
+  `creatures_design.md`). When the YAML moves, drop those offsets and lower
+  every stored base attribute by 5.
+- Unused since Improved Initiative went: `Feats.raise_initiative` and its
+  callers in `lib/encounter/`.
+
+## 25. A chapter for spirits (2026-12-23)
+
+**Asked.** "Oh and we need a chapter for spirits."
+
+**Done.** Drafted as Chapter 14 of the Compendium Rewrite: kinds of spirit,
+dealing with spirits, summoned creatures, and the tables for which spirit
+comes. It is written from Hearsay, Coalesce, the spirit feats and
+`roll_tables.yaml`. It is not live.
+
+**Left open.** The author's approval.

@@ -15,6 +15,7 @@ Non-Proficiency Penalty Value: -2
 # Skill catalog entries.
 Restricted Skills:
   - restricted_magic
+  - druidic
 
 # Name of the ability that, when present on a Creature, provides a
 # minimum Direct Prowess ranks of floor(granting class level / 2)

@@ -133,7 +133,7 @@ combination is buyable (no option is disabled).
 costs {{Scroll Price Fraction}}** of that (`Scroll Price Fraction`). **Tier 0**
 has no Tier Surcharge, so — Tier 0 counting as {{Tier Zero Value}} — a Tier-0
 Consumable costs **the Tier-1 price × {{Tier Zero Value}}** rather than
-nothing (`equipment_design.md` → *What things cost*). The card's shown price updates client-side from the
+nothing (`equipment_design.md` → *Prices*). The card's shown price updates client-side from the
 per-Spell/Tier/Form prices embedded on it.
 
 At checkout the client sends the chosen `item` (`Scroll of X` / `Potion of X`

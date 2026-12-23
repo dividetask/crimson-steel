@@ -7,7 +7,7 @@ Skills:
   # Strength
   athletics:
     attribute: str
-    description: Climbing, jumping, swimming, grappling, and the Combat Maneuvers. Each check to climb moves you a quarter of your speed. Raw force — forcing a door, lifting a gate — is a Strength check, not Athletics.
+    description: Climbing, jumping, swimming, grappling, and the combat maneuvers. Each check to climb moves you a quarter of your speed. Raw force — forcing a door, lifting a gate — is a Strength check, not athletics.
 
   # Dexterity
   acrobatics:
@@ -30,7 +30,7 @@ Skills:
     description: Estimating an object's worth and ease of resale, and sensing the magic bound into it.
   arcana:
     attribute: int
-    description: Casting arcane spells and performing arcane rituals.
+    description: Casting arcane spells, performing arcane rituals, and activating items containing arcane spells.
   craft_:
     attribute: int
     description: Producing goods of a particular trade.
@@ -68,29 +68,29 @@ Skills:
       religion: Knowledge of deities, holy sites, and religious rites.
   restricted_magic:
     attribute: int
-    description: The casting skill for restricted magical traditions.
+    description: Illegal and unethical spell casting, including performing such rituals. This is considered forbidden knowledge. Learning or teaching this to others may have legal consequences.
 
   # Wisdom
   druidic:
     attribute: wis
-    description: The casting skill for druidic spells, drawn from the bond with the wild.
+    description: Casting druid spells and attuning with nature. This is considered forbidden knowledge. Non-druids attempting to learn this, or teaching this to non-druids, may have severe consequences.
   healing:
     attribute: wis
     description: Treating and evaluating wounds or other ailments, as well as the knowledge of how to perform healing rituals.
   invocation:
     attribute: wis
-    description: "Channel your god's power through you, allowing Clerics to cast divine spells or pray for divine intervention."
+    description: "Channel your god's power through you, allowing clerics to cast divine spells or pray for divine intervention."
   perception:
     attribute: wis
     description: Noticing fine details with any of the senses, including hidden creatures.
   profession_:
     attribute: wis
-    description: Earning a living from a particular trade.
+    description: Earning a living from a particular trade. These skills do not overlap with craft, and there are no profession skills for professions dealing with crafting.
     defined:
       farmer: Raising crops and livestock, and reading the seasons and the weather.
-      fisher: Netting, angling and trapping fish, and mending boats and nets.
+      fisher: Netting, angling and trapping fish, and handling boats and nets.
       merchant: Buying, selling and haggling, and knowing where goods sell best.
-      innkeeper: Running an inn or tavern, brewing ale, and keeping a house in order.
+      innkeeper: Running an inn or tavern, and keeping a house in order.
       miner: Digging, shoring up tunnels, and finding and judging ore.
       sailor: "Crewing a ship: rigging, knots, steering and reading the sea."
       scribe: Fair copying, bookkeeping, and drafting letters and contracts.
@@ -109,7 +109,7 @@ Skills:
   # Charisma
   deception:
     attribute: cha
-    description: Lying convincingly, bluffing, and otherwise misleading on purpose. Opposed by the listener's Sense Motive.
+    description: Lying convincingly, bluffing, and otherwise misleading on purpose. Opposed by the listener's sense motive.
   disguise:
     attribute: cha
     description: Altering appearance to pose as someone else.
@@ -138,7 +138,7 @@ Skills:
       ventriloquism: { instrument: false, description: "Throwing your voice and mimicking other voices and sounds." }
   persuasion:
     attribute: cha
-    description: Earnest argument, negotiation, and inspiring trust. Opposed by the listener's Persuasion or Sense Motive, whichever is better.
+    description: Earnest argument, negotiation, and inspiring trust. Opposed by the listener's persuasion or sense motive, whichever is better.
 
 # What each Attribute's Saving Throw resists, by Attribute key.
 Saves:

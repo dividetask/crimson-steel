@@ -1,9 +1,6 @@
-@chapter 7 Equipment
+@chapter 9 Equipment
 
 # Equipment — Design
-
-@player
-What a character carries matters as much as what they can do. This chapter covers the things a Creature owns — coins and gems, weapons and armor, magical gear, and the potions, scrolls and wands that put a spell in anyone's hands. It shows how to read the equipment tables printed at the end of the chapter, what changes when you put an item on, and what an item costs. How weapon meets armor in a fight belongs to the **Combat** chapter; this one supplies the numbers Combat uses.
 
 @implementation
 Sole owner of inventory data — Items a Creature carries or wears, plus the Currency, Gem, Shop, Loot Table, Ground Pile, and Loot Archive state that surround inventory mutation. Other domains read or mutate items only through the public entry points listed below; the underlying YAML files are not touched directly.
@@ -15,253 +12,195 @@ Sibling domains:
 - **Creatures** owns Creature identity. Equipment owns the Slot rules, the one-Slot-one-Item rule at equip time among them, and stores every Inventory, a Creature's included, under its Owner ID.
 - **Abilities** owns the spell catalog. Equipment looks up spells stored in or inscribed into items at *Consume Item* time.
 
-## What you carry
+## Starting equipment
 
 @player
-Everything you own is an **Item**, and the list of them is your **Inventory**. Identical Items share one line with a **Quantity**; an Item that differs in any way — a higher Tier, a magical Property — gets its own line. An Item you carry is either **equipped** (worn or in hand, and doing its work) or packed away.
+Take one suit of armor, one shield, one melee weapon and one ranged weapon from the non-magical items your class is proficient with, or go without any of them (Proficiency). A ranged weapon that uses ammunition comes with {{character_creation.yaml > Starting Gear > ammunition}} of it. A Bard also takes one instrument: a lute, drums, a flute or a harp.
 
-An Inventory can belong to a **Creature**, to the **Party** (one shared stash of coin and unclaimed gear), to a **Ground Pile** (loot lying at a place), or to a **Shop**.
+Every new character also receives:
+
+| Item | Quantity |
+| --- | --- |
+| Backpack | 1 |
+| Pouch | 1 |
+| Bedroll | 1 |
+| Rations | {{character_creation.yaml > Starting Gear > everyone > 3 > quantity}} |
+| Gold | {{character_creation.yaml > Starting Gear > everyone > 4 > quantity}} |
+
+A Rogue also receives thieves’ tools; a Barbarian or a Fighter, a whetstone.
 
 ## Money
 
 @player
-Prices are in Gold. The `Currency` table gives the value in Gold of each coin — Gold, Silver and Copper — and coins change freely into one another at those values. A **Gem** carries its own value. Your **Total Wealth** is the Gold value of all your coins and gems.
+Prices are in gold.
 
-{{table: Currency | columns: symbol=Written, value_in_gold=Value in Gold | label: Coin}}
+{{table: Currency | columns: symbol=Written, value_in_gold=Value in gold | label: Coin}}
 
-When you pay:
-
-1. A price above your Total Wealth cannot be paid, and nothing is spent.
-2. Coins go first, least valuable first.
-3. If the coins run out, gems go next, cheapest first, each spent whole.
-4. Whatever a gem overpays comes back as change in Gold.
-
-A player character's own wealth is spent first, and the Party's purse covers the rest.
-
-Any line of your Inventory can carry a **Restock Target** — the Quantity you like to keep. When you can resupply, **restocking** buys every such line back up to its target in one purchase, all or nothing: if you cannot pay the whole **Restock Cost**, nothing is bought.
-
-## Wearing and wielding
-
-@player
-Worn Items occupy a **Slot**: {{Slots}}. Each Slot holds one Item, except the finger Slot, which holds {{Slot Capacity > finger}}. Armor fills the body Slot, weapons and shields are held rather than worn, and an Item that names no Slot — rations, a bedroll — is only carried. Ammunition, consumables, coins and gems are never equipped.
-
-What you hold has limits of its own. A Two Handed weapon is equipped alone, with no other weapon beside it. Without one you may have {{Max Held Weapons}} weapons equipped at most. You carry one shield. Natural weapons are part of you and are not counted. To equip an Item where one is already in the way, take the other off first.
-
-An equipped Item works for as long as it stays equipped: its Bonuses apply, the Abilities it grants are yours, and the spell in a Wand is yours to cast. The stacking rule from **Dice Resolution** applies — of two Bonuses of the same Type, only the larger counts.
-
-A **Tattoo** is permanent body art that grants Abilities. Tattoos have places of their own — {{Tattoo Slots}} — so a chest Tattoo competes only with another chest Tattoo, never with your armor. A Tattoo is always in effect and cannot be taken off.
+A gem is worth its own value in gold.
 
 ## Weapons
 
 @player
-Read an entry in the `Weapons` table like this:
+A weapon has four figures:
 
-- Its **category** — Ranged, One Handed or Two Handed — sets two figures from `Weapon Categories`: **base damage**, a formula built on your Strength, and **Speed**, the flat number of Combat Pool dice an attack costs on top of the dice you roll.
-- Its **tags** (light, heavy, thrown and so on, from `Weapon Tags`) may carry a base damage formula or Speed of their own, which replaces the category's. If several do, the first tag listed wins.
-- Its **Damage Type** — Slashing, Bludgeoning or Piercing, all of them physical — gives it a **Bleed** and a **Threshold** from `Damage Type Defaults`. With two Damage Types it takes the higher Bleed and the lower Threshold.
-- A figure on the weapon's own entry overrides all of these.
-- A weapon that names an ammunition type fires that `Ammunition`, sold by the bundle.
-- Its **proficiency** — simple or martial — is the name a Class uses for the weapons it trains (see *Armor and weapon proficiency*).
+- **Base damage** is a formula built on your Strength. Successes rolled on your check are added to this to calculate damage.
+- **Speed** is the number of combat pool dice an attack costs on top of the dice you throw. Heavy weapons have a high speed cost, while light weapons have none.
+- **Threshold** determines how much damage is needed to increase the severity of the wound. The damage is sorted into minor, moderate and major damage. A lower threshold makes more of the hit moderate and major.
+- **Bleed** is added to a hit’s damage to give the potency of the bleeding it causes (Chapter 11).
+
+Chapter 10 puts them to use. A weapon’s **category** gives its base damage and speed:
 
 {{table: Weapon Categories | columns: base_damage=Base damage, speed=Speed | label: Category}}
 
+A **tag** can replace them. If several tags do, the first listed wins.
+
 {{table: Weapon Tags | columns: damage_formula=Base damage, speed=Speed, description=What it is | label: Tag}}
 
-{{table: Damage Type Defaults | columns: bleed=Bleed, threshold=Threshold | label: Damage Type}}
+Its **damage type** gives its bleed and threshold. A weapon with two damage types takes the higher bleed and the lower threshold.
 
-The weapons. A dash under one of the last three columns means the weapon takes that figure from its category, tags and Damage Type:
+{{table: Damage Type Defaults | columns: bleed=Bleed, threshold=Threshold | label: Damage type}}
 
-{{table: Weapons | columns: category=Category, proficiency=Proficiency, damage_type=Damage Type, tags=Tags, ammo_type=Fires, affliction=Injects, base_price=Price in Gold, base_damage=Own base damage, speed=Own Speed, threshold=Own Threshold | label: Weapon}}
+A figure in a weapon’s own entry replaces the one from its category, tags or damage type.
 
-{{table: Ammunition | columns: bundle_size=In a bundle, base_price=Bundle price in Gold, used_by=Fired by | label: Ammunition}}
+{{table: Weapons | columns: category=Category, proficiency=Proficiency, damage_type=Damage type, tags=Tags, ammo_type=Fires, affliction=Injects, base_price=Price in gold, base_damage=Own base damage, speed=Own speed, threshold=Own threshold | label: Weapon}}
 
-**Threshold** decides how deep a wound goes: a hit fills the target's Minor damage up to the Threshold plus the target's Damage Resilience, then Moderate by the same amount, and the rest is Major — so a lower Threshold wounds worse. **Bleed** decides how freely it bleeds: a hit inflicts the bleeding Affliction (see **Conditions**) with a Potency of the weapon's Bleed plus the damage dealt.
+Ammunition is sold by the bundle:
 
-**Natural weapons** — bites, claws, slams — share the table. A Creature has them because of what it is; they are never carried, bought or sold. Some inject a poison: a hit also inflicts the Affliction named on the entry, with a Potency of the listed amount plus the damage dealt. Every Creature can also attack **Unarmed**.
+{{table: Ammunition | columns: bundle_size=In a bundle, base_price=Bundle price in gold, used_by=Fired by | label: Ammunition}}
 
-An attack is a Martial Roll (see **Skills** for your Dice Cap). You pay the weapon's Speed plus one Combat Pool die per die rolled, and a hit deals the weapon's base damage, plus your Martial Competency Modifier, plus the attack's Degree of Success, before armor has its say. A melee weapon in hand also lets you **Parry** at the same price.
-
-A weapon of the Ranged category attacks with something in hand: its ammunition, or, if it has the thrown tag, the weapon itself. Taking that piece in hand is a **Draw**, and costs the Draw Cost — {{Draw Cost}} — in Combat Pool dice. An attack made without the piece in hand draws it on the way, so the Draw Cost is added to the weapon's Speed; a piece drawn in advance, as a Free Action on your own turn, costs the same then and nothing more when you attack. A thrown weapon begins the fight in hand. Melee and natural weapons draw nothing. **Combat** has the whole exchange.
+**Natural weapons**, such as bites, claws and the unarmed attack every creature has, are part of the creature. One that injects a poison also inflicts the affliction it names, at a potency of the listed amount plus the damage dealt.
 
 ## Armor and shields
 
 @player
-The `Armor` table gives every piece a **category** — Clothing, Light, Medium, Heavy or Shield, with figures in `Armor Category Defaults` — and a **material**, with figures in `Materials`. Armor protects in two ways that are worth keeping apart:
+Armor protects in two ways:
 
-- **Damage Reduction** is subtracted from each hit before the wound is sorted into Minor, Moderate and Major. It comes from the category and does not change with the armor's Tier.
-- **Damage Resilience** is added to the attacker's Threshold, so more of a blow stays Minor. Yours is your own Tier (Tier 0 adds nothing), plus your armor's Tier multiplied by its category's **Resilience Increment**, plus any Bonuses to it. Mundane armor, being Tier 0, adds none.
+- **Damage reduction** is subtracted from each hit. Armor, spell effects and class abilities grant damage reduction.
+- **Damage resilience** is added to the attacker’s threshold, reducing the severity of wounds. Your damage resilience is equal to your tier plus any bonuses from magical armor, spell effects or class abilities like a barbarian’s rage.
 
-A **shield** gives neither. It lets you **Block**, a Defensive Action that answers melee, ranged and spell attacks alike (see **Combat**): no shield in hand, no Block.
+Magical armor gives its category’s resilience increment for each of its tiers.
 
-{{table: Armor Category Defaults | columns: damage_reduction=Damage Reduction, resilience_increment=Resilience Increment, thickness=Thickness | label: Category}}
+{{table: Armor Category Defaults | columns: damage_reduction=Damage reduction, resilience_increment=Resilience increment | label: Category}}
 
-{{table: Armor | columns: category=Category, material=Material, metal=Metal Armor, base_price=Price in Gold | label: Armor}}
+A **shield** lets you block (Chapter 10). The table below marks **metal armor**.
 
-A material gives the object a **Hardness** and **Hit Points** (the formula uses the category's Thickness); each Tier of a magical piece adds {{Hardness Per Tier}} to its Hardness. This book does not yet give rules for breaking gear. Armor marked as metal is **Metal Armor**, which matters to some Damage Types — Electricity above all (see **Combat**).
+{{table: Armor | columns: category=Category, material=Material, metal=Metal armor, base_price=Price in gold | label: Armor}}
 
-{{table: Materials | columns: hardness=Hardness, hit_points=Hit Points | label: Material}}
-
-## Armor and weapon proficiency
+## Proficiency
 
 @player
-Your Classes list the Armor and the weapons you are **proficient** with (see **Characters**). The lists of all your Classes count together.
+You are **proficient** with the armor and weapons your classes list (Chapter 6), plus any proficiency from race, feats, or class ability.
 
-- **Armor** is listed by category — Light, Medium, Heavy or Shield — and sometimes only that category's Armor that is not Metal Armor. Clothing needs no proficiency.
-- **Weapons** are listed by their proficiency — simple or martial, in the `Weapons` table — or one weapon by name. A natural weapon needs no proficiency.
-- **Your Race** can add weapons too: every Elf is proficient with the Longbow and the Rapier.
-- **Your deity** can add weapons too: a Cleric of Karthak is proficient with the Battleaxe.
-- A Creature with no Class, or whose Class lists nothing — a monster's Class, say — is proficient with everything.
-- **Feats** add to the lists: an armor Feat gives the next of Light, Medium and Heavy after the last category your Classes give you in full, and a weapon Feat gives one weapon or one **Weapon Group**:
+Without proficiency:
 
-{{table: Weapon Groups | columns: weapons=Weapons | label: Weapon Group}}
+- **Armor** gives a circumstance penalty on every check and save you make while wearing it, dodges included: {{Non-Proficient Armor Penalty > Light}} for light armor, {{Non-Proficient Armor Penalty > Medium}} for medium and {{Non-Proficient Armor Penalty > Heavy}} for heavy.
+- **A weapon** gives a {{Non-Proficient Weapon Penalty}} competency (general) penalty on its attacks and parries, and **a shield** the same penalty on its blocks.
 
-Without proficiency you can still use the gear, at a price:
+A feat can make you proficient with a whole **weapon group**:
 
-- **Armor** you are not proficient with puts a penalty on every Check and every Saving Throw you make — the Dodge included — for as long as you wear it: {{Non-Proficient Armor Penalty > Light}} for Light armor, {{Non-Proficient Armor Penalty > Medium}} for Medium, {{Non-Proficient Armor Penalty > Heavy}} for Heavy.
-- **A weapon** you are not proficient with puts the Non-Proficient Weapon Penalty, {{Non-Proficient Weapon Penalty}}, as a Competency (Training) penalty on the checks you make with it: its attacks and parries.
-- **A shield** is treated as a weapon: one you are not proficient with puts the Non-Proficient Weapon Penalty on the Blocks you make with it, and nothing else. An attack's Competency Modifier is added to its damage, so the damage falls too.
+{{table: Weapon Groups | columns: weapons=Weapons | label: Weapon group}}
 
-The Armor penalty is a Circumstance penalty: the armor is in your way, whatever your skill. The weapon penalty is a Competency (Training) penalty, like the penalty for an untrained Skill (see **Skills**), and does not add to it: only the worst Training penalty on a Roll counts. A Circumstance and a Training penalty are different types, so they stack.
+## Wearing and wielding
+
+@player
+A worn item fills a slot: {{Slots}}. Each slot except the bag holds one item, or {{Slot Capacity > finger}} for finger. Armor fills the body slot.
+
+An item does its work only while it is equipped.
 
 ## Magical gear
 
 @player
-Every Item has a **Tier**, the same measure of magical density the **Magical Tier** chapter applies to Creatures. Ordinary gear is Tier 0. On magical gear the Tier does four things:
+Each magical weapon or armor can have one magical property and one secondary property.
 
-- **On a weapon:** a Guidance Bonus equal to the Tier on attack Rolls made with it, the same amount added to its damage as bonus damage, and as many **extra dice** rolled with each attack, at the attack's Target Number. The extra dice are free: they cost no Combat Pool, they are not limited by your Dice Cap, and they never take the attack's Starting Value. Their Successes count toward the attack.
-- **On armor:** more Damage Resilience and Hardness, as above.
-- It unlocks **Properties** — each has a minimum Tier the Item must meet.
-- It raises the price (see *What things cost*).
+A magical weapon gives a guidance bonus equal to its tier on its attack rolls, the same amount as bonus damage, and as many **extra dice** on each attack. Extra dice are thrown at the attack’s TN, and their successes are added to the attack’s. They cost no combat pool and do not count against your dice cap.
 
-A weapon or a piece of armor carries **one** Property. A few special Properties are **Secondary Properties** and can sit beside it, never more than {{Max Secondary Properties}}; a further Property of either kind is refused.
-
-### Weapon Properties
+### Magic weapon properties
 
 @player
-`Weapon Properties` gives each Property's cost, minimum Tier, and what it can go on — melee weapons, ranged weapons, ammunition. A weapon's Property is its **enchantment**. A weapon holds one at most: a second is refused while the first is on it. A few enchantments are the exception and may sit beside it as a secondary enchantment (*Secondary Properties*); a weapon never holds a third.
+A weapon’s property is its **enchantment**, which gives the weapon’s magic a damage type:
 
-An enchantment adds no dice of its own. It **flavors** the extra dice the weapon's Tier already gives, and gives the weapon's magic a Damage Type:
+- The bonuses added to the attack’s damage become damage of that type (Chapter 10).
+- The extra dice add no physical damage. When the attack hits, each success on them deals 1 damage of that type, and each ace {{Critical Modifier}}, unless its damage type gives aces another value (Chapter 10).
+- That damage is a wound of its own, apart from the weapon’s physical damage (Chapter 10). Every reduction comes off the physical damage first, and only what is left of it comes off this damage.
 
-- All the attack's bonus damage — your Competency Modifier and the amount the Tier adds — becomes damage of the enchantment's Damage Type.
-- The extra dice still count their Successes toward the attack, but those Successes add no physical damage. Instead, when the attack hits, each extra die that rolled a Success deals 1 damage of the enchantment's type. An Ace deals what an Ace is worth: twice that, unless its Damage Type gives Aces another value (see **Combat**).
-- That typed damage is a wound of its own, sorted by Severity under its own Damage Type, apart from the weapon's physical damage.
+| Property | The weapon is called | Minimum tier | Cost in gold | Goes on | What it does |
+| --- | --- | --- | --- | --- | --- |
+| Elemental | Flaming, Corrosive, Shocking or Freezing | {{Weapon Properties > Elemental > min_tier}} | {{Weapon Properties > Elemental > cost}} | melee, ranged, ammunition | Fire, acid, electricity or cold damage, one element per weapon. |
+| Emotional | Wrathful | {{Weapon Properties > Emotional > min_tier}} | {{Weapon Properties > Emotional > cost}} | melee, ranged, ammunition | Emotional damage. |
+| Radiant | Radiant | {{Weapon Properties > Radiant > min_tier}} | {{Weapon Properties > Radiant > cost}} | melee, ranged, ammunition | Radiant damage. |
+| Subdual | Merciful | {{Weapon Properties > Subdual > min_tier}} | {{Weapon Properties > Subdual > cost}} | melee, ranged, ammunition | No damage: each point it would deal inflicts {{Weapon Properties > Subdual > flavor > amount}} shock instead. The weapon’s threshold is {{Weapon Properties > Subdual > weapon_modifiers > threshold_delta}} higher. |
+| Glory | Glorious | {{Weapon Properties > Glory > min_tier}} | {{Weapon Properties > Glory > cost}} | melee, ranged | Damage of the weapon’s own type. The extra dice are thrown only against a target of a higher tier than yours, and you throw {{Weapon Properties > Glory > flavor > multiplier}} times as many. |
+| Vicious | Vicious | {{Weapon Properties > Vicious > min_tier}} | {{Weapon Properties > Vicious > cost}} | melee | Demonic damage, all of it major. Every flop on any die of the attack deals {{Weapon Properties > Vicious > flavor > self_damage_per_one > amount}} minor damage to the wielder. |
 
-On a weapon with no enchantment the extra dice are plain: their Successes add physical damage like any other Success of the attack. An enchanted weapon of Tier 0 — a natural weapon that carries one — rolls no extra dice; the enchantment only converts its bonus damage.
-
-| Property | The Item is called | What it does |
-|---|---|---|
-| Elemental | Flaming, Corrosive, Shocking or Freezing | Fire, Acid, Electricity or Cold damage — one element per Item. |
-| Emotional | Wrathful | Emotional damage. |
-| Radiant | Radiant | Radiant damage. |
-| Subdual | Merciful | No damage: each point the enchantment would deal inflicts {{Weapon Properties > Subdual > flavor > amount}} Shock instead. The weapon's Threshold is {{Weapon Properties > Subdual > weapon_modifiers > threshold_delta}} higher. |
-| Glory | Glorious | Damage of the weapon's own type. The extra dice are rolled only against a target of a higher Tier than yours, and the damage they deal is multiplied by {{Weapon Properties > Glory > flavor > multiplier}}. |
-| Vicious | Vicious | Demonic damage, all of it Major. Every 1 rolled on any die of the attack deals {{Weapon Properties > Vicious > flavor > self_damage_per_one > amount}} Minor damage to the wielder. |
-
-{{table: Weapon Properties | columns: min_tier=Minimum Tier, cost=Cost in Gold, applies_to=Goes on, subtypes=Kinds | label: Property}}
-
-### Armor Properties
+### Magic armor properties
 
 @player
-`Armor Properties` reads the same way.
+| Property | The armor is called | Minimum tier | Cost in gold | Goes on | What it does |
+| --- | --- | --- | --- | --- | --- |
+| Fortification | Fortified | {{Armor Properties > Fortification > min_tier}} | {{Armor Properties > Fortification > cost}} | body armor | A +{{Armor Properties > Fortification > effects > 0 > amount}} guidance bonus to your damage resilience. Sneak attack damage against you is reduced by {{Armor Properties > Fortification > sneak_attack_reduction}}. |
+| Elemental Resistance | Fireproof, Acidproof, Grounded or Coldproof | {{Armor Properties > Elemental Resistance > min_tier}} | {{Armor Properties > Elemental Resistance > cost}} | body armor or shield | Takes {{Armor Properties > Elemental Resistance > damage_resistance > amount}} off every hit of its one element. |
 
-| Property | The Item is called | What it does |
-|---|---|---|
-| Fortification | Fortified | A Guidance Bonus to your Damage Resilience. Body armor only, never a shield. |
-| Elemental Resistance | Fireproof, Acidproof, Grounded or Coldproof | Takes a fixed amount off every hit of its one element before the wound is sorted by Severity. |
+### Secondary properties
 
-{{table: Armor Properties | columns: min_tier=Minimum Tier, cost=Cost in Gold, applies_to=Goes on, subtypes=Kinds, damage_resistance.amount=Taken off a hit | label: Property}}
+@player
+{{table: Secondary Properties | columns: min_tier=Minimum tier, cost=Cost in gold, description=What it does | label: Secondary property}}
 
 ### Attribute and save items
 
 @player
-The `Items` table lists worn Items that grant a flat **Guidance Bonus** while equipped: belts for Strength, Dexterity and Constitution, headbands for Intelligence, Wisdom and Charisma, and the Cloak of Resistance for saving throws. A Bonus to an Attribute raises the Attribute itself and everything worked out from it. Each entry pairs every Bonus on offer with the Tier of the Item that grants it.
+These worn items give a guidance bonus while equipped. A bigger bonus needs a higher-tier item. A bonus to an attribute raises your effective attribute (Chapter 4).
 
-{{table: Items | columns: slot=Slot, guidance_attribute=Raises, guidance_bonus=Bonuses on offer, tier=Tier of each | label: Item}}
+{{table: Items | columns: slot=Slot, guidance_attribute=Raises, guidance_bonus..=Bonus | label: Item}}
 
-### Reading an item's name
-
-@player
-A magical Item's name is its Tier prefix, written `{{Tier Prefix Format}}`, then the word for its Property and for any Secondary Property, then the Item — a Tier 1 long sword with the fire Elemental Property is its Tier prefix followed by *Flaming Long sword*. Items of these categories show no prefix: {{Tier Hidden For}}. An attribute or save Item shows its Bonus in place of its Tier.
-
-## Spell items and consumables
+## Spell items
 
 @player
-A spell can be put into an object, and anyone can use it — the Item supplies the spell. The **Item Forms** a spell may take:
+A spell can be put into an item, and anyone can then use it (Chapter 12). The spell list gives the forms each spell comes in.
 
-| Form | How you use it | Which spells | Mana | Magic toxicity | Used up? |
-|---|---|---|---|---|---|
-| **Scroll** | Read it to cast the spell once, as if you had cast it yourself. | Any | None | The spell's own, on its targets | Yes |
-| **Wand** | While it is equipped, its spell is one you can cast. | Any | Your own, at the spell's usual cost | The spell's own, on its targets | No |
-| **Potion** | Drink it; the spell takes effect on you. | Those that allow a Potion | None | The Potion's and the spell's, on the drinker | Yes |
-| **Oil** | Throw it at a target at range, or apply it to one beside you. | Those that allow an Oil | None | The Oil's and the spell's, on the target | Yes |
+{{table: Item Forms | label: Form | value: What it is}}
 
-Some spells also come as an **Orb**: {{Item Forms > orb}} This chapter gives the Orb no toxicity or price of its own yet.
+## Alchemical items
 
-The Spell list says which Forms each spell comes in; **Magic and Abilities** covers casting.
+@player
+An alchemical item needs no magic. It is thrown like a weapon and used up. A **poison vial** holds doses of one poison (Chapter 11).
 
-**Which Skill.** Nobody picks. An Item's spell is cast with whichever of the spell's Skills — the ones the spell names, or the universal one, {{Universal Spell Casting Skills}} — its user is best at: the highest Competency Modifier, an untrained Skill counting its Non-Proficiency Penalty; then the highest Prowess; and of equals, the one the spell lists first, the universal Skill last. Dice Cap is not weighed, so the Skill with the better Modifier is used even where it rolls fewer dice. That Skill decides the casting Check and the rank the spell is cast with. A spell you also have from one of your Classes is cast as that Class casts it.
-
-**Rank.** The spell is cast with its user's ranks in that Skill, as any spell is. A Potion's spell is never cast with fewer than the **Potion Minimum Rank**: `{{Potion Minimum Rank}}`, worked from the Potion's Tier, Tier 0 counting as 0.5 and the result rounded down. Whoever drinks it, the spell lasts and reaches at least that far. The minimum covers what the spell reads rank for — how long it lasts or is held, how many creatures and how much ground it reaches — and nothing else: the casting Check keeps the drinker's own Dice Cap and Competency Modifier. A Scroll has no minimum.
-
-**In a fight.** Drinking a Potion is always a Main Action. Reading a Scroll is never less than one, and takes its spell's casting time when that is longer (see **Combat**).
-
-A Scroll or a Wand is a cast like any other, so its spell's magic toxicity, if the spell has any, lands on its targets as usual (see **Magic and Abilities**). A Potion or an Oil adds **magic toxicity** of its own, read from `Consumable Saturation` by the Item's Tier:
-
-1. Take the **Base** and the **Minimum** for that Tier. From Tier 0 upward the Base is {{Consumable Saturation > Base}} and the Minimum is {{Consumable Saturation > Minimum}}.
-2. If the Creature affected is of a lower Tier than the Item, multiply both by the **Lower Tier Multiplier**, {{Consumable Saturation > Lower Tier Multiplier}}.
-3. Add the spell's own toxicity to the Base and the spell's own minimum to the Minimum, if its entry gives them. A healing Potion so imposes the Potion's toxicity and the healing spell's, added together.
-4. The toxicity is the Base, less any reduction one of the affected Creature's own Abilities gives, but never less than the Minimum. A reduction that belongs to a caster does not apply to a Potion.
-
-**Conditions** says what magic toxicity does. One consequence belongs here: once your magic toxicity is at or above your Toxicity Threshold, a helpful dose is blocked. It is used up, and neither healing nor Mana comes of it — though a Ward's Temporary Hit Points still take hold. A harmful dose is never blocked.
-
-Also on the shelf: **alchemical items** (Alchemist's fire and Acid jars, in the `Consumables` table), which need no magical knowledge to use; **Poison Vials**, each holding doses of one poison Affliction from **Conditions**, its Quantity being the doses left; and **Ritual books**, which hold the rituals inscribed in them (see **Magic and Abilities**).
-
-{{table: Consumables | columns: base_price=Price in Gold | label: Alchemical item}}
+{{table: Consumables | columns: base_price=Price in gold | label: Alchemical item}}
 
 ## Tattoos and unique items
 
 @player
-The `Tattoos` table lists each Tattoo by its place and what it grants; a Tattoo can fix the level at which a granted Ability works, so that it never grows with its bearer.
+A **tattoo** is permanent and always in effect. It takes a place of its own, apart from your worn items, and each place holds one tattoo: {{Tattoo Slots}}. An ability a tattoo grants at a set level never grows with you.
 
-{{table: Tattoos | columns: slot=Place, grants=Grants, guidance_attribute=Raises, base_price=Price in Gold | label: Tattoo}}
+{{table: Tattoos | columns: slot=Place, grants=Grants, guidance_attribute=Raises, base_price=Price in gold | label: Tattoo}}
 
-`Unique Items` are one of a kind: they have no price and are never for sale — the DM places them — and each grants an Ability, a spell or an effect of its own while worn.
+A **unique item** is one of a kind and is never for sale. While worn it grants an ability, a spell or an effect of its own.
 
-{{table: Unique Items | columns: description=What it does | label: Unique Item}}
-
-## What things cost
+## Prices
 
 @player
-An Item's **Unit Price** — the price of one — depends on what it is:
+| Item | Price |
+| --- | --- |
+| Weapon, armor or other gear | base price + tier surcharge + the cost of each property |
+| Attribute or save item | tier surcharge + bonus surcharge |
+| Ammunition, a bundle | base price + (tier surcharge + property cost) × bundle size ÷ {{Magical Ammunition Divisor}} |
+| Other consumable | base price + (tier surcharge + property cost) ÷ {{Consumable Surcharge Divisor}} |
 
-| Item | Unit Price |
-|---|---|
-| Weapon, armor or other gear | Base Price + Tier Surcharge + the cost of its Property and of each Secondary Property |
-| Attribute or save Item | Tier Surcharge + Bonus Surcharge (there is no Base Price) |
-| Ammunition, each | Base Price ÷ bundle size, plus (Tier Surcharge + Property costs) ÷ {{Magical Ammunition Divisor}} |
-| Any other consumable | Base Price + (Tier Surcharge + Property costs) ÷ {{Consumable Surcharge Divisor}} |
-| Coin or gem | Its value in Gold |
+- A potion, oil, orb, scroll or alchemical item costs {{Innately Usable Price Multiplier}} times the result.
+- A potion, oil or orb of a spell has no base price and takes the spell’s tier. A scroll costs {{Scroll Price Fraction}} of that potion’s price. A wand is gear: its base price plus the tier surcharge of its spell’s tier.
+- A tier 0 potion, oil, orb, scroll or wand takes the tier 1 surcharge times {{Tier Zero Value}}.
 
-- **Tier Surcharge:** the entry for the Item's Tier in `Default Tier Surcharge`. Tier 0 has none.
-- **Bonus Surcharge:** the entry for the size of the Guidance Bonus in `Default Bonus Surcharge`.
-- An Item anyone can use without magical knowledge — potion, oil, scroll, alchemical item — costs {{Innately Usable Price Multiplier}} times the result.
-- A **Potion** or an **Oil** of a spell costs the consumable price above for its Tier, and has no Base Price. A **Scroll** costs {{Scroll Price Fraction}} of that (`Scroll Price Fraction`). A **Wand** is gear, not a consumable: its Base Price plus the Tier Surcharge of its spell's Tier.
-- Tier 0 has no Tier Surcharge, so a Tier 0 Potion, Oil, Scroll or Wand takes the Tier 1 surcharge × {{Tier Zero Value}} in its place (Tier 0 counts as {{Tier Zero Value}}) rather than nothing.
-- A price is rounded down to the Gold.
-- The Unit Price is what an Item costs to buy. What a shop pays you for one is the DM's call.
+What a merchant pays you for an item is up to the DM.
 
-{{table: Default Tier Surcharge | label: Tier | value: Tier Surcharge in Gold}}
+{{table: Default Tier Surcharge | label: Tier | value: Tier surcharge in gold}}
 
-{{table: Default Bonus Surcharge | label: Bonus | value: Bonus Surcharge in Gold}}
+{{table: Default Bonus Surcharge | label: Bonus | value: Bonus surcharge in gold}}
 
-Ordinary gear, with the Slot it is worn in, if any:
+*Example.* A +1 Flaming Long sword costs 35 (long sword) + 250 (tier 1) + 500 (elemental) = 785 gold. A tier 2 potion costs 1,000 (tier 2) ÷ 10 × 2 = 200 gold, and a scroll of the same spell costs 100.
 
-{{table: Misc Items | columns: slot=Slot, base_price=Price in Gold | label: Item}}
-
-### Worked example — pricing a potion
+## Ordinary gear
 
 @player
-A Tier 2 Potion of Heal has no Base Price and no Properties. Take the Tier 2 entry of `Default Tier Surcharge` ({{Default Tier Surcharge > 2}}), divide it by {{Consumable Surcharge Divisor}} because it is a consumable, and multiply by {{Innately Usable Price Multiplier}} because anyone can drink it.
+{{table: Misc Items | columns: slot=Slot, base_price=Price in gold | label: Item}}
 
 ## For the DM — shops
 
@@ -479,7 +418,7 @@ Delayed cleanup lets "spend last copper, immediately gain one" stay on the same 
 
 Inputs: `owner_id`, Stack reference.
 
-Behavior: Flip the Stack's `equipped` flag. Because `equipped` is part of Stack Identity, this may split the Stack (equipped copy peels off as a new Stack of Quantity 1; the remainder keeps the original index). After the flip, call *Reconcile Loadout* for the Owner.
+Behavior: Flip the Stack's `equipped` flag. Because `equipped` is part of Stack Identity, this may split the Stack (equipped copy peels off as a new Stack of Quantity 1; the remainder keeps the original index). After the flip, call *Reconcile Loadout* for the Owner. Without a Two Handed weapon, at most {{Max Held Weapons}} weapons are equipped; natural weapons are not counted.
 
 Returns: the resulting equipped (or unequipped) Stack.
 
@@ -1205,11 +1144,6 @@ Shops.
 
 *Condense Essence* yield: DM-set. The Place of Power and its Confluence are
 campaign data, not Equipment rules.
-
-## What lives in the next chapter
-
-@player
-Gear is only numbers until someone swings it. **Combat** is next: Initiative and turns, the Combat Pool that pays for every attack and defense, and how the Threshold, Bleed, Damage Reduction and Damage Resilience from this chapter turn a hit into wounds.
 
 ## Cross-domain interactions
 

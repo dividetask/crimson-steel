@@ -1,214 +1,227 @@
-@chapter 5 Skills
+@chapter 7 Skills
 
 # Proficiencies — Design
-
-@player
-A **Skill** is something a Creature has trained to do — pick a lock, read a liar, shape a spell. Each character gains a number of skills based upon their Intelligence and Class, and each skill gains a number of **ranks** per level based upon how well that skill aligns with their Class. Fighters, for example, will not advance as quickly in book learning such as Arcana and Lore skills, and are better suited to physical skills such as Athletics. A Wizard has the opposite experience: Arcana and Lore advance at a rapid pace, while Athletics advances at a sluggish one.
 
 @implementation
 Owns the Skill catalog, the Prowess formula, and the ability-driven substitutions (Floor Ability, Substitution Ability) that may produce a higher Prowess than the queried key alone. Pure calculation — Proficiencies holds no state. Per-Creature ranks, attributes, and ability membership are read through a Creature accessor the caller supplies.
 
 Rank accumulation across class levels, Class skill lists, and the rule that every Class trains every Save are not Proficiencies concerns; those live in `../creatures/creatures_design.md` (see *Ranks Computation* under that domain's Operations).
 
-## Advancement Rate
+## Choosing skills
 
 @player
-Each Class ranks each skill on a scale of three levels: **aligned**, **unaligned** and **opposed**. The table shows how many ranks a skill has at each level of the Class.
+Each class you take trains a number of skills, its **skill picks**: {{Skill Pick Formula}}, from your effective Intelligence and the class’s bonus skills. You may train any skill; the class decides how fast each one advances. A skill the class requires counts against its skill picks; martial and the six saves do not.
 
-{{chart: advancement | levels: 1-5}}
+Craft, game, lore, perform and profession are set skills: you train one member at a time, such as craft (smithing) or perform (sing) (The skill list).
+
+On top of your skill picks, you may train {{character_creation.yaml > Optional Skill > count}} craft, game or profession skill for free.
+
+*Example.* A character has an effective Intelligence of 9. A quarter of 9 (always rounded down) is 2, and a Fighter has 2 bonus skills, so the character trains 4 skills, plus optionally one free craft, game or profession. If a magic item raises the character’s Intelligence enough to give more skills, they are gained only after a week with the bonus.
+
+## Skill ranks
+
+@player
+**Ranks** measure how much training you have in a specific skill or save. Your class levels give ranks at one of three speeds: **aligned**, **unaligned** and **opposed**. Aligned is for skills that suit your class, such as arcana for a Wizard, the Dexterity save for a Rogue, and martial for a Fighter. Opposed is for skills that do not suit your class, such as druidic for a Fighter or martial for a Wizard. Every other skill is unaligned. Each time you gain a level, your skills advance at the speed your class gives each one. Not every skill advances: only the skills you chose to train in that class, and martial and the six saves, which every class advances.
+
+| Speed | Ranks at a class level |
+| --- | --- |
+| aligned | {{Proficiency Advancement Rates > Aligned}} |
+| unaligned | {{Proficiency Advancement Rates > Unaligned}} |
+| opposed | {{Proficiency Advancement Rates > Opposed}} |
+
+With several classes, add the ranks each one gives.
+
+*Example.* A Fighter 3 / Rogue 2 trained athletics in both classes. Both advance it at the aligned speed: 5 ranks from three Fighter levels and 3 from two Rogue levels, 8 in all. The Dexterity save is opposed for the Fighter (2 ranks) and aligned for the Rogue (3 ranks): 5 ranks. Martial is aligned for the Fighter (5 ranks) and unaligned for the Rogue (2 ranks): 7 ranks.
 
 ## Prowess
 
 @player
-Each skill has an Attribute associated with it that improves your aptitude with that skill. **Prowess** is the term for your raw aptitude for a skill, and it is affected by both the Attribute associated with the skill and your ranks in it.
+**Prowess** is your ranks in a skill plus the **contribution** of its attribute: your effective attribute minus {{Attribute Baseline}}, divided by {{Attribute Contribution Divisor}} and rounded down.
 
-```
-Prowess = ranks + ((driving Attribute − {{Attribute Baseline}}) ÷ {{Attribute Contribution Divisor}}), rounded down
-```
+Every full {{Dice Count Range}} points of prowess give a +1 competency (prowess) bonus. The points left over, added to {{Minimum Dice Count}}, are your **dice cap**: the most dice you can throw with the skill.
 
-Low Attribute scores subtract from your total Prowess, while high scores add to it:
+| Prowess | Competency (prowess) | Dice cap |
+| --- | --- | --- |
+| −1 | −1 | {{Maximum Dice Count}} |
+| 0 | +0 | {{Minimum Dice Count}} |
+| 1 | +0 | {{Minimum Dice Count + 1}} |
+| {{Dice Count Range - 1}} | +0 | {{Maximum Dice Count}} |
+| {{Dice Count Range}} | +1 | {{Minimum Dice Count}} |
+| {{Dice Count Range + 1}} | +1 | {{Minimum Dice Count + 1}} |
 
-{{chart: attribute prowess | from: 1 | to: 20 | columns: 4}}
+*Example.* Dexterity 14 contributes +2, and Dexterity 7 contributes −2. With 4 ranks in stealth and Dexterity 14, your prowess is 6: a +1 competency (prowess) bonus and 7 dice.
 
 @implementation
 Prowess uses the Attribute's *Effective* value — after Race, Tier, anything worn, and any effect currently raising or lowering it. Nothing else goes into Prowess: a Bonus or Penalty on a Roll never changes it, so an item that raises an *Attribute* can give more dice, while a Bonus to the *Roll* only moves the Target Number.
 
-## From Prowess to dice
+## Untrained skills
 
 @player
-Prowess is spent in blocks of {{Dice Count Range}} — the **Dice Count Range**. Increases to Prowess increase the number of dice you may roll, up to a maximum of {{Maximum Dice Count}} dice. Increasing it past {{Maximum Dice Count}} dice resets the number of dice back to the minimum of {{Minimum Dice Count}}, but grants a +1 **Prowess bonus** to make up for the decrease. Every {{Dice Count Range}} points of Prowess therefore increase the Prowess bonus by 1.
+A skill you have no ranks in is **untrained**. Its prowess is the attribute’s contribution alone, and you take a {{Non-Proficiency Penalty Value}} competency (general) penalty.
 
-Your **Competency** with a skill is the sum of three Bonus Types, which stack with each other: **Prowess** (from your ranks and Attribute), **Training** (a bonus or penalty on the whole Skill) and **Focus** (one on part of it: a single Use, a weapon group, a spell school). What it covers decides which, not where it comes from: a Feat, a Class feature or a Spell can give either.
-
-```
-Prowess bonus = Prowess ÷ {{Dice Count Range}}, rounded down
-Dice Cap   = {{Minimum Dice Count}} + (Prowess mod {{Dice Count Range}})
-```
-
-{{chart: prowess dice}}
-
-## Acting untrained
+## Attribute checks
 
 @player
-A Skill you have no ranks in is **untrained**. You may still attempt it, but with a {{Non-Proficiency Penalty Value}} Competency (Training) penalty on top of any bonus or penalty from your Prowess. A weapon or shield you are not proficient with gives a Competency (Training) penalty too, and the two do not stack: only the worst counts.
-
-@implementation
-The penalty moves the Target Number only, never the dice, and Saving Throws never take it. Armor without proficiency (`../equipment/equipment_design.md`) is a Circumstance penalty on every Check and Saving Throw, the Dodge included, and adds to the untrained penalty. Of the untrained and weapon penalties (both Training) only the worst counts. All are added to the Prowess bonus in the Competency Modifier.
-
-## Attribute Checks
-
-@player
-When a task rests on an Attribute alone and no Skill covers it — forcing a stuck door on Strength — the DM calls for an **Attribute Check**. Your Prowess is what the Attribute adds, with no ranks, and gives your Dice Cap and Competency as for a Skill. An Attribute Check is never untrained, so it takes no {{Non-Proficiency Penalty Value}} penalty; and nothing that belongs to a Skill, its Feats among them, counts on it.
+An **attribute check** covers a task that no skill does, such as forcing a stuck door with a Strength check. Its prowess is the attribute’s contribution alone. It is not considered untrained.
 
 @implementation
 `Prowess = Attribute Contribution` of the Effective Attribute, translated like any Prowess (*From Prowess to dice*). No ranks, no Non-Proficiency Penalty, no Floor Ability, no substitution, no Skill Use. Modifiers on the Attribute's own checks count as on any Roll. An Attribute Check is not a Saving Throw: a save has ranks of its own.
 
-## Required Skills
+## Saving throws
 
 @player
-Some skills are vital to your Class, or to adventuring in general, and must be taken by every character. The seven skills every player character must take, regardless of Class, are the six Attribute saves and the **Martial** skill. Each Class sets how fast they advance, and these seven do not count against your skill total. Other required skills, such as Arcana for Wizards or Evocation for Sorcerers, do count against it.
-
-## Saving Throws
-
-@player
-Each Attribute has a saving throw aligned with it. Saving throws are skills that are used to resist certain spells, environmental effects, and some special attacks. Each Class has two aligned saving throws and the rest are opposed. Unlike other skills, saving throws are never considered untrained, even when they have zero ranks, and thus do not suffer the {{Non-Proficiency Penalty Value}} untrained penalty.
+A save’s prowess is your ranks in the save plus the contribution of its attribute. A save is never untrained, and you always throw its whole dice cap. It is not a skill: it has no skill uses and earns no feats.
 
 {{chart: saving throws}}
 
-## Magical Skills
+## The skill list
 
 @player
-Some skills are used for casting spells in combat, or for casting spells as a ritual. Each caster Class has a required skill that its spellcasting runs on. Every casting skill but Invocation, and Healing with them, also lets any Class cast spells using **ritual magic**, once you take that skill's **Ritual Casting** Feat. Ritual magic is slow and not practical in combat, but it does let characters heal outside of combat without a Cleric. It also needs costly resources that casting Classes do not need to worry about.
+{{chart: skill list | columns: 4}}
 
-**Evocation** allows you to activate magical items regardless of Class, and may improve the effects of potions. Most potions' duration is extended when the drinker has training in the magical skill associated with it, and Evocation can always be substituted for that skill. Some potions have additional effects based upon training in the skill. Healing potions, for example, will reduce bleeding more effectively when the drinker has ranks in the Healing skill, as they can concentrate and guide its healing effects. Characters with Evocation can substitute their skill in Evocation for Healing in that example.
+Each kind of task a skill covers is a **skill use**, and every skill check falls under one. A skill use matters only to a rule that names it, such as Skill Specialization (Chapter 8). A skill use of a craft, game, lore or perform skill is one thing within it, which you name: a kind of item, a game, a subject, or an instrument, song, story or act.
 
-## Skill List
+The set skills below name their members. With the DM’s approval you may train another, such as craft (glassblowing).
 
-@player
-{{chart: skills by attribute}}
-
-### Set Skills
+### Magical skills
 
 @player
-**Set Skills** are families rather than single Skills — crafts, games, lore, performances, professions — marked *(any)* in the tables above. You never train the family itself. You train one member of it (a particular craft, a particular instrument), and that member is a Skill in its own right, with the family's driving Attribute.
+The **magical skills** cast spells (Chapter 12).
+
+**Arcana.** {{skills.yaml > Skills > arcana > description}}
+
+**Druidic.** {{skills.yaml > Skills > druidic > description}}
+
+**Evocation.** {{skills.yaml > Skills > evocation > description}}
+
+**Healing.** Casting healing spells or using items with healing effects. The mundane uses of this skill are described below.
+
+**Invocation.** {{skills.yaml > Skills > invocation > description}}
+
+**Perform (any).** Each perform skill can be used by bards to cast spells or activate magical abilities. The mundane uses of this skill are described below.
+
+**Restricted magic.** {{skills.yaml > Skills > restricted_magic > description}}
+
+Each magical skill has these skill uses:
+
+{{chart: magical uses}}
+
+Evocation also has these:
+
+{{table: skill_uses.yaml > Skill Uses > evocation > uses | columns: description=Covers, checks=Common checks | label: Skill use}}
+
+Invocation also has these:
+
+{{table: skill_uses.yaml > Skill Uses > invocation > uses | columns: description=Covers, checks=Common checks | label: Skill use}}
+
+### Mundane skills
+
+@player
+**Acrobatics.** {{skills.yaml > Skills > acrobatics > description}}
+
+{{table: skill_uses.yaml > Skill Uses > acrobatics > uses | columns: description=Covers, checks=Common checks | label: Skill use}}
+
+**Appraisal.** {{skills.yaml > Skills > appraisal > description}}
+
+{{table: skill_uses.yaml > Skill Uses > appraisal > uses | columns: description=Covers, checks=Common checks | label: Skill use}}
+
+**Athletics.** {{skills.yaml > Skills > athletics > description}}
+
+{{table: skill_uses.yaml > Skill Uses > athletics > uses | columns: description=Covers, checks=Common checks | label: Skill use}}
+
+**Craft (any).** {{skills.yaml > Skills > craft_ > description}}
 
 {{table: skills.yaml > Skills > craft_ > defined | label: Craft | value: Covers}}
 
+**Deception.** {{skills.yaml > Skills > deception > description}}
+
+{{table: skill_uses.yaml > Skill Uses > deception > uses | columns: description=Covers, checks=Common checks | label: Skill use}}
+
+**Disguise.** {{skills.yaml > Skills > disguise > description}}
+
+{{table: skill_uses.yaml > Skill Uses > disguise > uses | columns: description=Covers, checks=Common checks | label: Skill use}}
+
+**Endurance.** {{skills.yaml > Skills > endurance > description}}
+
+{{table: skill_uses.yaml > Skill Uses > endurance > uses | columns: description=Covers, checks=Common checks | label: Skill use}}
+
+**Game (any).** {{skills.yaml > Skills > game_ > description}}
+
 {{table: skills.yaml > Skills > game_ > defined | label: Game | value: Covers}}
+
+**Handle animal.** {{skills.yaml > Skills > handle_animal > description}}
+
+{{table: skill_uses.yaml > Skill Uses > handle_animal > uses | columns: description=Covers, checks=Common checks | label: Skill use}}
+
+**Healing.** {{skills.yaml > Skills > healing > description}}
+
+{{table: skill_uses.yaml > Skill Uses > healing > uses | columns: description=Covers, checks=Common checks | label: Skill use}}
+
+**Intimidate.** {{skills.yaml > Skills > intimidate > description}}
+
+{{table: skill_uses.yaml > Skill Uses > intimidate > uses | columns: description=Covers, checks=Common checks | label: Skill use}}
+
+**Investigation.** {{skills.yaml > Skills > investigation > description}}
+
+{{table: skill_uses.yaml > Skill Uses > investigation > uses | columns: description=Covers, checks=Common checks | label: Skill use}}
+
+**Larceny.** {{skills.yaml > Skills > larceny > description}}
+
+{{table: skill_uses.yaml > Skill Uses > larceny > uses | columns: description=Covers, checks=Common checks | label: Skill use}}
+
+**Lore (any).** {{skills.yaml > Skills > lore_ > description}}
 
 {{table: skills.yaml > Skills > lore_ > defined | label: Lore | value: Covers}}
 
+Lore (arcana) also has these skill uses:
+
+{{table: skill_uses.yaml > Skill Uses > lore_ > defined > arcana > uses | columns: description=Covers, checks=Common checks | label: Skill use}}
+
+**Martial.** {{skills.yaml > Skills > martial > description}}
+
+**Perception.** {{skills.yaml > Skills > perception > description}}
+
+{{table: skill_uses.yaml > Skill Uses > perception > uses | columns: description=Covers, checks=Common checks | label: Skill use}}
+
+**Perform (any).** {{skills.yaml > Skills > perform_ > description}}
+
 {{table: skills.yaml > Skills > perform_ > defined | columns: description=Covers | label: Perform}}
 
+**Persuasion.** {{skills.yaml > Skills > persuasion > description}}
+
+{{table: skill_uses.yaml > Skill Uses > persuasion > uses | columns: description=Covers, checks=Common checks | label: Skill use}}
+
+**Profession (any).** {{skills.yaml > Skills > profession_ > description}}
+
 {{table: skills.yaml > Skills > profession_ > defined | label: Profession | value: Covers}}
+
+{{table: skill_uses.yaml > Skill Uses > profession_ > uses | columns: description=Covers, checks=Common checks | label: Skill use}}
+
+**Sense motive.** {{skills.yaml > Skills > sense_motive > description}}
+
+{{table: skill_uses.yaml > Skill Uses > sense_motive > uses | columns: description=Covers, checks=Common checks | label: Skill use}}
+
+**Stealth.** {{skills.yaml > Skills > stealth > description}}
+
+{{table: skill_uses.yaml > Skill Uses > stealth > uses | columns: description=Covers, checks=Common checks | label: Skill use}}
+
+**Survival.** {{skills.yaml > Skills > survival > description}}
+
+{{table: skill_uses.yaml > Skill Uses > survival > uses | columns: description=Covers, checks=Common checks | label: Skill use}}
+
+## Acting untrained
+
+@implementation
+The penalty moves the Target Number only, never the dice, and Saving Throws never take it. Armor without proficiency (`../equipment/equipment_design.md`) is a Circumstance penalty on every Check and Saving Throw, the Dodge included, and adds to the untrained penalty. Of the untrained and weapon penalties (both Training) only the worst counts. All are added to the Prowess bonus in the Competency Modifier.
+
+## Skill List
+
+### Set Skills
 
 @implementation
 A rule that names a family applies to every member of it. The members the catalog names and describes are a family's **Defined Skills**; a family takes any other member as well. A Class casts its own Spells with the one casting Skill the Class names; only a Spell that reaches a Creature another way — an item, a Race's spell-like ability — is cast with one of the Skills the Spell lists. Martial is rolled for weapon attacks, parries and blocks; it is never picked as a trained Skill — Classes give its ranks automatically.
 
 ## Skill Uses
-
-@player
-A Skill covers several kinds of task. Each kind is a **Use** of the Skill: Survival's are tracking, foraging, navigation and shelter. Every Check with a Skill falls under exactly one of its Uses. Your dice and Competency are the Skill's, whichever Use you roll: a Use matters only to a rule that names it, such as **Skill Specialization** (see the **Feats** chapter), which makes you better at one Use.
-
-Three kinds of Skill differ:
-
-- **Craft, Game, Lore and Perform** have no fixed list. A Use is one thing within the Skill, which you name: one kind of item a Craft makes, one game, one subject of a Lore, one instrument, song, story or act of a Perform.
-- **Magical Skills** have four Uses besides their own. Spellcasting is never narrowed as a whole, only by spell school, through School Specialization.
-- **Martial** is narrowed by weapon group, through Weapon Specialization.
-
-Lore (Arcana) has a Use of its own besides: it names a Spell as it is cast, whatever Skill casts it.
-
-**Endurance** is effort you choose to keep up: a march, a held breath, a night without sleep. What is done to you, such as poison, disease or pain, is answered by a Constitution save, never by Endurance.
-
-**Traps and secret doors.** Perception notices a plain one in passing, and tells you nothing of how it works; it never notices a difficult one. Investigation finds both, and works out how one works, but only when you search. Larceny disables a trap, understood or not.
-
-Each **Combat Maneuver** is a Use of its own: of Athletics, or of Larceny for a Steal. Raw force with no technique to it, such as forcing a door, is no Use of any Skill: it is a Strength Attribute Check (*Attribute Checks*).
-
-**Magical Skills**
-
-{{table: skill_uses.yaml > Magical Uses | columns: description=Covers, checks=Common checks | label: Use}}
-
-**Athletics**
-
-{{table: skill_uses.yaml > Skill Uses > athletics > uses | columns: description=Covers, checks=Common checks | label: Use}}
-
-**Acrobatics**
-
-{{table: skill_uses.yaml > Skill Uses > acrobatics > uses | columns: description=Covers, checks=Common checks | label: Use}}
-
-**Larceny**
-
-{{table: skill_uses.yaml > Skill Uses > larceny > uses | columns: description=Covers, checks=Common checks | label: Use}}
-
-**Stealth**
-
-{{table: skill_uses.yaml > Skill Uses > stealth > uses | columns: description=Covers, checks=Common checks | label: Use}}
-
-**Endurance**
-
-{{table: skill_uses.yaml > Skill Uses > endurance > uses | columns: description=Covers, checks=Common checks | label: Use}}
-
-**Appraisal**
-
-{{table: skill_uses.yaml > Skill Uses > appraisal > uses | columns: description=Covers, checks=Common checks | label: Use}}
-
-**Investigation**
-
-{{table: skill_uses.yaml > Skill Uses > investigation > uses | columns: description=Covers, checks=Common checks | label: Use}}
-
-**Lore (Arcana)**
-
-{{table: skill_uses.yaml > Skill Uses > lore_ > defined > arcana > uses | columns: description=Covers, checks=Common checks | label: Use}}
-
-**Healing**
-
-{{table: skill_uses.yaml > Skill Uses > healing > uses | columns: description=Covers, checks=Common checks | label: Use}}
-
-**Invocation**
-
-{{table: skill_uses.yaml > Skill Uses > invocation > uses | columns: description=Covers, checks=Common checks | label: Use}}
-
-**Perception**
-
-{{table: skill_uses.yaml > Skill Uses > perception > uses | columns: description=Covers, checks=Common checks | label: Use}}
-
-**Profession (any)**
-
-A trade that makes goods is a Craft, never a Profession: a blacksmith trains Craft (smithing). A Profession is a trade of service or labor, and plying it never makes an item a Craft makes.
-
-{{table: skill_uses.yaml > Skill Uses > profession_ > uses | columns: description=Covers, checks=Common checks | label: Use}}
-
-**Sense Motive**
-
-{{table: skill_uses.yaml > Skill Uses > sense_motive > uses | columns: description=Covers, checks=Common checks | label: Use}}
-
-**Survival**
-
-{{table: skill_uses.yaml > Skill Uses > survival > uses | columns: description=Covers, checks=Common checks | label: Use}}
-
-**Deception**
-
-{{table: skill_uses.yaml > Skill Uses > deception > uses | columns: description=Covers, checks=Common checks | label: Use}}
-
-**Disguise**
-
-{{table: skill_uses.yaml > Skill Uses > disguise > uses | columns: description=Covers, checks=Common checks | label: Use}}
-
-**Intimidate**
-
-{{table: skill_uses.yaml > Skill Uses > intimidate > uses | columns: description=Covers, checks=Common checks | label: Use}}
-
-**Persuasion**
-
-{{table: skill_uses.yaml > Skill Uses > persuasion > uses | columns: description=Covers, checks=Common checks | label: Use}}
-
-**Handle Animal**
-
-{{table: skill_uses.yaml > Skill Uses > handle_animal > uses | columns: description=Covers, checks=Common checks | label: Use}}
-
-**Evocation**
-
-{{table: skill_uses.yaml > Skill Uses > evocation > uses | columns: description=Covers, checks=Common checks | label: Use}}
 
 @implementation
 The catalog is `skill_uses.yaml` (*Common types → Skill Use catalog entry*). A Use is named by its Skill and its key (`survival` · `tracking`). A Set Skill's entry holds for each of its Skills: `profession_sailor` has `plying`.
@@ -220,64 +233,6 @@ The catalog is `skill_uses.yaml` (*Common types → Skill Use catalog entry*). A
 - **Defined Skills.** A Set Skill's `defined` gives one of its Defined Skills Uses besides the Set Skill's: `lore_arcana` has `identifying_spells` and any subject named.
 - **Passive Checks.** Investigation's `searching` is never rolled passively. A passive Perception Check notices a plain trap or secret door and no other.
 - **Not built.** No Roll names its Use yet, so nothing bound to a Use changes a Roll.
-
-## Abilities that change your ranks
-
-@player
-Two abilities bend the arithmetic above.
-
-**The Floor Ability** (`{{Floor Ability}}`). A Creature with it counts as having at least `floor(level ÷ {{Floor Ability Level Divisor}})` ranks in every Skill, where *level* is its level in the Class that granted the ability. If the Creature's real ranks are higher, the real ranks are used. The floor does not reach the **Restricted Skills** (`{{Restricted Skills}}`), and it never changes a Skill's driving Attribute.
-
-**The Substitution Ability** (`{{Substitution Ability}}`). A Creature with it may answer certain Checks with a different Skill altogether. The **Substitution Map** lists, for each *source* Skill, the Skills it can stand in for. On gaining the ability you choose one source from those you have trained, and only that source ever substitutes — never another, however many ranks you have in it. When a Check calls for one of the Skills your source stands in for, work out your Prowess both ways — the called-for Skill, and the source Skill with *its own* ranks and *its own* driving Attribute — and use the higher. On a tie, use the Skill that was called for.
-
-{{table: Substitution Map | label: Source Skill | value: Stands in for}}
-
-When you make the choice, each Skill you have trained in that Class that your source now covers may be kept, or given up for a Skill the Class has not trained. A Creature whose choice was never made uses the source it has the most ranks in.
-
-## Saves and Martial
-
-@player
-**Saving Throws** run on the same arithmetic. Each of the six Attributes has a save; its Prowess is your ranks in that save plus the contribution of that same Attribute, and Competency and Dice Cap follow as above. Every Class trains every save, at a rate the Class sets. Two things set a save apart from a Skill Check: it never takes the Non-Proficiency Penalty — though Armor you are not proficient with penalises a save like any other Roll — and you do not choose its dice: a save always rolls its full Dice Cap, and costs nothing to roll.
-
-**Martial** also runs on the same arithmetic, with Dexterity as its driving Attribute. Its ranks come from each Class's Martial rate rather than from a trained-Skill pick. Martial ranks do double duty: they set the dice and Competency of your attacks, parries and blocks, and they also feed your Combat Pool (see the **Combat** chapter).
-
-## Ranks that earn Feats
-
-@player
-Ranks earn **Feat Slots** as well as dice. Every {{Skill Ranks Per Feat}} ranks in any Skill, Martial included, earn one Slot; each Craft, Game, Lore, Perform and Profession Skill is counted on its own. A Feat taken from it belongs to that Skill and works only with it. The **Feats** chapter has the rest.
-
-## Making a Skill Check
-
-@player
-When the outcome of something you attempt is in doubt, the DM calls for a Check and names the Skill.
-
-1. **Find your numbers.** Look up the Skill's Dice Cap and Competency. They change only when your ranks or the Attribute change, so write them next to the Skill once and reuse them.
-2. **Gather modifiers.** Start with your Competency. Add any Bonus or Penalty in play — a condition you are suffering, an item's magical Guidance, a modifier the DM assigns for the circumstances. Modifiers of the same Type do not stack; see the **Dice Resolution** chapter.
-3. **Set the Target Number.** Start from {{Base Target Number}}, subtract the net modifier, and keep the result between {{Minimum Target Number}} and {{Maximum Target Number}}. Anything that would push past those limits becomes Starting Successes or Starting Failures instead.
-4. **Roll.** Throw up to your Dice Cap. Apply any Rerolls, then any Nudge, and count your Degree of Individual Success.
-5. **Read the result.** With nobody opposing you, {{Default Success Threshold}} or more is a Success, −{{Default Fumble Threshold}} or less is a Fumble, and anything in between is a Failure.
-
-Many effects do not stop at yes or no — they count your Successes, and each one buys a little more. The effect's own text says what a Success is worth.
-
-### How the DM sets difficulty
-
-@player
-There is no difficulty number to roll against. The bar never moves: a Check needs {{Default Success Threshold}} net Successes. To make a task easier or harder, the DM gives the Roll a **Circumstance** Bonus or Penalty, and that moves the Target Number. A Roll takes only its largest Circumstance Bonus and its largest Circumstance Penalty, so the DM sizes up the whole situation and assigns one of each at most.
-
-### Opposed Skill Checks
-
-@player
-When someone is actively working against you, both sides roll and the Check is resolved as in the **Check Resolution** chapter. The one attempting rolls first and must reach the Default Success Threshold of {{Default Success Threshold}}; the other's Roll is a **defense**, never a save. Both of you are primary rollers and keep your Starting Values: your Bonuses become their Penalties and theirs become yours, and their Degree of Individual Success is subtracted from yours. The DM names the Skill the other side answers with. Two pairings are fixed:
-
-- **Deception** is opposed by the listener's **Sense Motive**.
-- **Persuasion** is opposed by the listener's **Persuasion** or **Sense Motive**, whichever serves the listener better.
-
-A Skill Roll carries no Inherent Bonus, so a difference in Tier is *not* amplified in an opposed Skill Check the way it is in an attack. A higher Tier still tells, through the higher Attributes it brings.
-
-### Working together
-
-@player
-Allies who can genuinely contribute add their own Rolls to your side as Supporting Rolls, making it an **Assisted Check**. Each helper rolls their own Skill with their own numbers, but takes no Starting Successes or Starting Failures: only you, the one attempting, keep yours (see *Kinds of Check and the primary roller* in **Check Resolution**). Their Degree of Individual Success, good or bad, is added to the side's total. A helper rolling 1s can still cost you, but help is always the better bet.
 
 ## Common types
 

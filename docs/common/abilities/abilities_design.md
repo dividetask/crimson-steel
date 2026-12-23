@@ -1,9 +1,9 @@
-@chapter 10 Magic and Abilities
+@chapter 12 Magic and Abilities
 
 # Abilities — Design
 
 @player
-Everything a Creature can do beyond swinging a weapon or testing a Skill is an **Ability**: a wizard's Spells, a barbarian's rage, a rogue's sneak attack, the venom in a spider's bite. This chapter gives the rules they all share. The Spells themselves are on the Spell list, and each Class's Abilities are on the Class list.
+An **ability** is a spell or a talent. A **spell** has a tier and a school, costs mana and is cast with a casting skill. A **talent** is any other ability, such as a class feature or a racial trait.
 
 @implementation
 The Abilities module is a strict **reference**: it answers "what does this Ability do?" in a form other modules can consume. It rolls no dice, tracks no active effects, and consumes no resources.
@@ -14,297 +14,189 @@ Sibling domains:
 - **Dice Resolution** owns Roll mechanics; this module's deferred-damage Formulas are evaluated by callers after the relevant Roll.
 - **Creatures** aggregates `modifiers:` entries across earned Abilities into the Creature's effective bonus totals.
 
-## What an Ability is
+## Reading a spell
 
 @player
-An Ability is either a **Spell** — shaped magic with a Tier and a School, paid for in Mana and cast with a casting Skill — or a **Talent**, which is everything else: a Class feature, a racial gift, a monster's natural weapon.
-
-Abilities work in four ways. An **active** Ability takes an action, and usually Mana or dice. A **passive** one is always on — a standing Bonus to Speed, a Skill or damage reduction. A **triggered** one fires by itself during another action when its Trigger is met. A **Reaction** answers someone else's action, on their turn.
-
-A Creature's Abilities come from its **Race** (some wake only at a higher Tier), its **Class levels**, the **Spells it has chosen** through a Class's spellcasting, a Cleric's **deity and domains**, its **Feats** — a Feat that teaches a Spell gives it as a spell-like ability (see *Learning Spells*) — and its **items**: a Wand lends its Spell while equipped, and some rings and tattoos grant an Ability outright.
-
-## Reading a Spell
-
-@player
-Every Spell on the Spell list is described by the same entries.
-
 | Entry | What it tells you |
-|---|---|
-| **Tier** | The Spell's magical density ({{Tiers}}). It sets the Mana cost and adds to the casting check. Tier 0 counts as {{Tier Zero Value}} in formulas. |
-| **School** | Its discipline, sometimes with a **subschool** written after it in brackets — see the Schools below. |
-| **Casting Skills** | The Skills the Spell lists — Arcana if none is named. They decide which Classes can learn it, and which Skill casts it from an item or as a spell-like ability, where the universal casting Skill ({{Universal Spell Casting Skills}}) serves as well. A Class casts its own Spells with its own Skill, whatever is listed here (see *Casting a Spell*). |
-| **Activation time** | A Main Action unless stated; otherwise Bonus, Reaction, Free, a full turn, several turns, or minutes and more. A time may be random: dice of turns or minutes, rolled as the cast begins. |
-| **Range** | Self, Touch, Close, Medium, Long, a distance in feet, or a distance per Rank of the Spell's own. |
-| **Target** | Yourself, an object, a number of creatures, or **all**: every creature in range that the Spell's text covers — every ally, every foe. A *willing* Spell does nothing to a creature that refuses it. |
-| **Area** | A shape and a size on the map, for Spells that fill a space. |
-| **Duration** | Instant, a length of time, permanent, or "concentration". |
-| **Save** | The Attribute the target saves with, and the result of a failed, a successful and sometimes a fumbled save. |
-| **Attack roll** | The Spell is aimed like a weapon and answered with a defense — a Dodge or a Block — not a Saving Throw. |
-| **Damage Type** | Sets the Severity of its damage and any side effects (see **Combat**). |
+| --- | --- |
+| Tier | The spell tier, from 0 to 5. It sets the mana cost and adds to the casting roll. |
+| School | Its school of magic, sometimes with a subschool. |
+| Casting skills | The skills that can cast it; arcana if none is named. |
+| Casting time | The action it takes: a main action unless stated. |
+| Range | Self, touch, close, medium, long, or a distance in feet. |
+| Target | You, an object, a number of creatures, or every creature in range. |
+| Area | A shape and a size, for a spell that fills a space. |
+| Duration | Instant, a length of time, permanent, or as long as you channel it. |
+| Save | The attribute the target saves with, and what happens on a failed save, a successful one and sometimes a fumbled one. |
+| Attack roll | The spell is a spell attack, answered with a defense instead of a save. |
+| Damage type | The type of its damage (Chapter 10). |
 
-Some Spells add a **prerequisite** (a lower Spell you may need to know first), a **property** such as *language-dependent* (a target that cannot understand you is unaffected), a mark as **advanced** (only some Classes learn those), or the **item forms** the Spell may take.
+An **advanced** spell can be learned only from classes that allow it and never from feats. A **language-dependent** spell does nothing to a target that cannot understand you, and a **willing** spell does nothing to a creature that refuses it.
 
-Unless its entry says otherwise, every Spell has **verbal and somatic components**: a creature that cannot speak cannot cast it, and neither can one that cannot move its hands and arms freely.
+**Components.** Unless its entry says otherwise, a spell needs words and gestures: you cannot cast it if you cannot speak, or cannot move your hands freely.
 
-The Schools:
+### Schools
 
+@player
 {{table: Spell Schools | label: School | value: What it covers}}
-
-A subschool is a narrower discipline inside one School:
 
 {{table: Spell Subschools | columns: school=School, description=What it covers | label: Subschool}}
 
-The casting Skills:
-
-{{table: Casting Skills List | label: Casting Skill | value: Tradition}}
-
-### Rank and Variants
+### Casting skills
 
 @player
-Many entries scale with your **Rank**: your Proficiency Ranks in the Skill you cast with (see **Skills**). "Rank turns" is one turn per Rank, and "1 + Rank" targets grows as you train. Ranges scale too. **Touch** is your reach ({{Default Reach Feet}} feet unless something lengthens it), while **Close**, **Medium** and **Long** each add a set distance per Rank to a base. The **Range Formulas**, in feet:
+{{table: Casting Skills List | label: Casting skill | value: Tradition}}
+
+### Rank and range
+
+@player
+Your **rank** with a spell is your ranks in the skill you cast it with. Entries scale with it: “rank turns” is one turn for each rank. Touch is your reach, {{Default Reach Feet}} feet unless something lengthens it.
 
 {{table: Range Formulas | label: Range | value: Feet}}
 
-Most Spells are written as a **series**: the same Spell at each Tier it exists at — every Tier ({{Tiers}}) for a complete series — each version a real step up from the one below, with its own line on the Spell list. A version is named in one of two ways. It may have a name of its own: the Fire series runs {{spells.yaml > Fire > name}}. Or it takes the series name with a **tier word** in front of it or after it: Spiritual Weapon runs {{spells.yaml > Spiritual Weapon > prefix}}. The tier word tells you the Tier:
-
-{{table: tier_words.yaml > Tier Words | label: Tier | value: Tier words}}
-
-A few Spells come instead in **Aspects** — one Spell at one Tier in several flavours: Elemental Dart as {{spells.yaml > Elemental Dart > aspects}} (fire is a series of its own). Either way each version is a **Variant** with its own entry, and you learn and cast the version, not the series.
-
-## Learning Spells
+## Learning spells
 
 @player
-How you gain Spells depends on your Class, and the Class list has the numbers. A Class learns in one of these ways:
+Each spell has a **variant** for each tier. Some classes require you to learn the lower tier variants before learning the higher tier variants, while other classes do not. No caster learns a variant above their own tier.
 
-- **Spell Points** — a Spontaneous Caster, such as a Sorcerer or a Bard. A pool of points grows with Class Level, and each version costs points by its Tier. A version needs no lower version, so trading one up for a higher version of the same series costs only the difference. You buy when you gain a level, and forget nothing.
-- **Arcane Study** — a Prepared Caster, such as a Wizard or an Arcane Trickster. Points again, from Intelligence and Class Level, but you can learn a version only while you hold every lower version of its series, and forget one only while you hold no higher. A day of study forgets one version, learns one, or both.
-- **A count for each Spell Tier**, read from the Class's table — a Bloodrager.
-- **A plain count** of Spells.
-- **Domains** — a Cleric. You choose a deity, then your domains — any but those anathema to the deity — and then a number of Spell series from those on offer: the series cast with Invocation that belong to no domain, and the series of the domains you chose. You know each series you picked at every Tier up to your own. Nothing is granted without being picked.
-- **Everything** — a Druid. Every Spell that can be cast with the Class's Skill is yours, with nothing to pick.
+- **Spontaneous caster.** You buy variants with **spell points** when you gain a level, level 1 included, and you never forget them. Points you leave unspent wait for a later level. A variant needs no lower variant of its spell, and buying a higher variant of a spell you hold replaces it for the difference in cost.
+- **Prepared caster.** You buy variants with **arcane study points**, and may hold a variant only if you hold every lower variant of the same spell. A day of study forgets one variant, learns one, or both, as long as what you hold still fits your points and no variant is left without the lower variants it needs.
+- **Divine caster.** You pick a set number of spells and know every variant of each.
+- **Attuned caster.** You know every variant of every spell cast with your casting skill.
 
-With points or domains you never hold a version above your own Tier, and some Classes are held lower still until a set Class Level. A Class also limits which Spells it can learn — by the Skills a Spell lists, its School or its subschool — and only a Class that says so learns versions marked **advanced**.
+The points you have, and what a variant of each tier costs:
 
-A Feat, a Race or a Class can also hand you a single Spell outright, as a **spell-like ability**. It costs Mana as the Spell normally does unless its source says otherwise (a familiar's cost twice as much), and whether it uses up any of your points is its source's rule.
+| Class | Points | Tier 0 | Tier 1 | Tier 2 | Tier 3 | Tier 4 | Tier 5 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Bard | {{creatures_advancement.yaml > Classes > bard > spell_selection > budget}} | {{creatures_advancement.yaml > Classes > bard > spell_selection > costs > 0}} | {{creatures_advancement.yaml > Classes > bard > spell_selection > costs > 1}} | {{creatures_advancement.yaml > Classes > bard > spell_selection > costs > 2}} | {{creatures_advancement.yaml > Classes > bard > spell_selection > costs > 3}} | {{creatures_advancement.yaml > Classes > bard > spell_selection > costs > 4}} | {{creatures_advancement.yaml > Classes > bard > spell_selection > costs > 5}} |
+| Sorcerer | {{creatures_advancement.yaml > Classes > sorcerer > spell_selection > budget}} | {{creatures_advancement.yaml > Classes > sorcerer > spell_selection > costs > 0}} | {{creatures_advancement.yaml > Classes > sorcerer > spell_selection > costs > 1}} | {{creatures_advancement.yaml > Classes > sorcerer > spell_selection > costs > 2}} | {{creatures_advancement.yaml > Classes > sorcerer > spell_selection > costs > 3}} | {{creatures_advancement.yaml > Classes > sorcerer > spell_selection > costs > 4}} | {{creatures_advancement.yaml > Classes > sorcerer > spell_selection > costs > 5}} |
+| Wizard | {{creatures_advancement.yaml > Classes > wizard > spell_selection > budget}} | {{creatures_advancement.yaml > Classes > wizard > spell_selection > costs > 0}} | {{creatures_advancement.yaml > Classes > wizard > spell_selection > costs > 1}} | {{creatures_advancement.yaml > Classes > wizard > spell_selection > costs > 2}} | {{creatures_advancement.yaml > Classes > wizard > spell_selection > costs > 3}} | {{creatures_advancement.yaml > Classes > wizard > spell_selection > costs > 4}} | {{creatures_advancement.yaml > Classes > wizard > spell_selection > costs > 5}} |
 
-## Casting a Spell
+In the formulas, level is your class level and Intelligence is your effective Intelligence.
 
-@player
-You can cast a Spell at its activation time only when something gives it to you: a Class's spellcasting ability, a spell-like ability, or an item that holds it. Knowing of a Spell is not enough; without one of those you cast it only as a Ritual (see *Long Casts and Rituals*).
+*Example.* A level 1 Wizard with an effective Intelligence of 17 has 8 (17 / 2, rounded down) + 1 + 5 = 14 points. A level 1 Sorcerer has 1 + 5 = 6 points, and a level 1 Bard has 0 (1 / 2, rounded down) + 4 = 4 points.
 
-A cast is a Check (see **Check Resolution**). The target of your Spell is usually its primary roller: the Check is the target's save, and your casting Roll opposes it. A Spell with an attack roll is cast like a weapon attack, and then you are the primary roller.
+A **spell-like ability** is a single spell given by a race, a feat or a class feature. It costs the spell’s normal mana unless its source says otherwise.
 
-1. **Pay the Mana.** A Spell costs Mana by its Tier — the **Mana Cost Per Tier** table under this list. Without the Mana you cannot cast.
-2. **Find your casting Skill.** Where you have the Spell from decides it, not you (see *The casting Skill* below). It supplies your Dice Cap, Competency and Rank for this cast.
-3. **Commit dice.** Roll at least the Action Minimum for the Spell's activation — {{Main Action Minimum}} dice for a Main Action, {{Bonus Action Minimum}} for a Bonus Action, {{Reaction Action Minimum}} for a Reaction — and at most the Skill's Dice Cap. In a fight, every die committed is spent from your Combat Pool.
-4. **Find your Target Number.** Start at the Base TN of {{Base Target Number}} and apply the Skill's **Competency**, your **Inherent** Bonus, and a **Guidance** Bonus equal to the Spell's Tier (none at Tier 0).
-5. **The target answers** with a Saving Throw or a defense, as the Spell dictates.
-6. **Roll.** Against a save, the Check is the target's: its DoIS minus yours is the Degree of Success, and the target saves only when that reaches the Default Success Threshold of {{Default Success Threshold}}. Anything less and your Spell takes hold. A Spell with an attack roll is yours: it hits when your DoIS minus the target's reaches the same Threshold.
-
-{{table: Mana Cost Per Tier | label: Spell Tier | value: Mana}}
-
-The Mana and the dice are spent whether or not the Spell takes hold.
-
-Not every Spell is rolled. One with no save, no attack roll and no damage simply works, and costs exactly its Action Minimum in Combat Pool dice. One that only counts Successes with nobody resisting — a healing Spell staunching a wound, a Spell that draws on a table once for each Success — is rolled unopposed.
-
-**Metamagic.** Shaping a Spell with one or more Metamagic Feats (see **Feats**) takes an additional action spent concentrating before the cast, and a **Concentration Check** — a Check with the Skill you are casting with — that must reach a Success Threshold of the number of Metamagic Feats applied plus the Spell's Tier (Tier 0 counts as {{Tier Zero Value}}). Fail, and the Spell and its Mana are lost. A Feat that does away with the concentrating action says so in its entry.
-
-### The casting Skill
+## Casting a spell
 
 @player
-Nobody chooses the Skill a Spell is cast with, with one exception.
+A spell’s casting time is a main action unless otherwise specified in the spell description.
 
-- A Spell **your Class gave you** is cast with that Class's casting Skill, whatever Skills the Spell lists: a Wizard's is {{creatures_advancement.yaml > Classes > wizard > casting_skill}}, a Cleric's {{creatures_advancement.yaml > Classes > cleric > casting_skill}}, and the Class list names the rest. You cast with it even untrained, at Rank 0.
-- A Class whose casting Skill is a whole family of Skills — a **Bard**'s Perform — is the exception. A Spell that names particular Skills of the family is cast with one of those, trained or not; any other of the Class's Spells with any Skill of the family you have trained. Among those you pick at each cast, and with no pick it is the one you are best at.
-- **Any other Spell** — one from an item, a spell-like ability — is cast with the one you are best at of the Skills the Spell lists and the universal casting Skill ({{Universal Spell Casting Skills}}).
+The casting skill used for a spell is defined by the ability granting it, or is whichever skill is higher: evocation or any of the skills listed for the spell.
 
-Best is the highest bonus on the Roll, an equipped instrument's or other gear's included, and then the highest Prowess (see **Skills**).
+1. Pay the spell’s mana. It is spent whether or not the spell works.
+2. Choose your dice, from the fewest dice of the spell’s action up to your dice cap with the casting skill (Chapter 10).
+3. Roll with the casting skill, adding a guidance bonus equal to the spell’s tier (none at tier 0).
+
+{{table: Mana Cost Per Tier | label: Spell tier | value: Mana}}
+
+Some spells are not affected by their roll, and thus the roll is skipped. They still must pay the minimum dice cost for their action.
+
+A spell is **harmful** if it has an attack roll or deals damage, and **beneficial** otherwise, unless its entry says differently.
 
 ### Saves and spell attacks
 
 @player
-A Spell with a **save** is resisted by a Saving Throw in the Attribute it names — a Wisdom save, a Dexterity save. The target rolls its full Dice Cap for that save, and a Saving Throw costs neither Combat Pool nor a Reaction. A creature without Reactions (see **Combat**) — one in the middle of a Long Cast, for instance — rolls no Strength or Dexterity save: it fails it. Its other saves are rolled as always. Bonuses and Penalties cross between the two Rolls as in any opposed Check, Inherent included, so Ascendancy applies when your Tiers differ. The creature saving is the primary roller and rolls first; your casting check opposes it and keeps no Starting Successes or Starting Failures (see *Kinds of Check and the primary roller* in **Check Resolution**).
+**Save.** The target saves with the attribute the spell names, and your casting roll opposes it (Chapter 3). If the save succeeds, the target takes the spell’s *success* result, and otherwise its *fail* result. If the check fumbles and the spell lists a *fumble* result, the target takes that instead. Effects listed outside the save apply either way.
 
-- If the target's Successes less yours reach {{Default Success Threshold}}, it has **saved** and takes the *success* result: often nothing, sometimes a lesser effect, sometimes the full effect **halved**.
-- Otherwise the target has **failed** its save and takes the Spell's *fail* result.
-- A *fumble* result, where the Spell lists one, replaces the fail result when the save itself **fumbled**: its own Roll came up with {{Default Fumble Threshold}} or more net failures, whatever you rolled.
+Some spells let the target **shake them off**: on its turn it spends the action the spell names to save again, as an individual check, and a success ends the effect.
 
-Those are two questions with two answers. Whether the Spell takes hold is the save against your cast; whether the save fumbled is the save's Roll alone.
+**Attack roll.** The spell is a spell attack (Chapter 10). It can be dodged or blocked, but not parried. The strike of a Spiritual Weapon is a melee attack, and can be parried.
 
-A Spell with an **attack roll** is an attack, and the target's answer to it is a **defense**, not a save: it defends as against any ranged attack — a Dodge, or a Block if it carries a shield — paying Combat Pool as usual, or stands undefended. Its Successes come off yours, and a cast that still succeeds is a hit. A Spell cannot be parried, with one exception: the strike of a Spiritual Weapon is a melee attack, and can be parried like one.
-
-Effects an entry lists outside its save apply however the save goes. Some lasting Spells let the victim **shake them off**: on its own turn it spends the action the Spell names to save again, and success ends the effect. Unless the Spell gives you another casting Roll against it, that later save stands alone, like any unopposed Check: it succeeds on {{Default Success Threshold}} or more net Successes and fumbles on {{Default Fumble Threshold}} or more net failures.
+*Example.* Mira, a tier 1 Wizard, casts a tier 1 spell that calls for a Wisdom save. She pays {{Mana Cost Per Tier > 1}} mana and throws 8 dice with arcana, with competency +1, inherent +1 and guidance +1 for the spell’s tier. The guard throws his Wisdom save, 7 dice, with competency +1 and inherent +1. From a base TN of 8, the bonuses cross: Mira rolls at TN 7 and the guard at TN 9. Mira nets 2 successes and the guard 1. The check’s net successes are 1 − 2 = −1, so the guard fails his save.
 
 ### Spell damage
 
 @player
-A damaging Spell that states a formula uses it. One that states none deals the **default Spell damage**. Add together:
+A damaging spell uses the formula in its entry. Without one it deals **default spell damage**, the sum of:
 
-- a mod of the casting Attribute, the Attribute behind the Skill you cast with: its **Quarter Mod**, unless the Spell's entry gives the **Half Mod** or no mod at all;
-- the Spell's Tier (Tier 0 counts as {{Tier Zero Value}});
-- that Skill's Competency, which therefore counts for the Roll and for the damage — or, where the entry says so, the Skill's total bonus: its Competency and every other bonus on that Skill, such as an instrument's;
-- your Successes: for a save Spell, your casting Roll's DoIS; for an attack-roll Spell, the Degree of Success of the hit. Where the entry says only Aces count, each Ace adds 2 and your other Successes add nothing.
+- a quarter of the casting skill’s attribute, or half where the entry says so;
+- all your bonuses on the casting roll, penalties included;
+- your net successes: the casting roll’s own for a spell with a save, the check’s for a spell attack.
 
-Round the total down. A successful save against default damage halves it. What remains is reduced and sorted into Severities like any other damage (see **Combat**).
+Round the total down. A successful save halves default spell damage. What is left is reduced like any other damage (Chapter 10).
 
-To **halve** a result, halve each Severity's amount separately, rounding down. A point lost to rounding drops one Severity step — Major to Moderate, Moderate to Minor — and only a leftover Minor is lost; dropped points are not halved again. Halving 1 Major, 1 Moderate and 3 Minor leaves 1 Moderate and 2 Minor.
+**Halving.** Halve each severity separately, rounding down. A point lost to rounding drops one severity instead, and a minor point lost is gone.
 
-### The Elemental Ladder
+*Example.* Halving 1 major, 1 moderate and 3 minor damage leaves 1 moderate (dropped from major) and 2 minor (1 halved, 1 dropped from moderate).
 
-@player
-Every elemental attack Spell — one series for each Damage Type — climbs the same ladder. The ladder fixes each Tier's shape, range and damage; a series adds only its own element's effects. None of them needs concentration: cast once, the Spell runs its course. The damage is the default Spell damage above, and "damage bonus" in the table means the Spell's Tier plus your Competency.
-
-| Tier | Shape | Range | Attribute mod | After the cast |
-|---|---|---|---|---|
-| 0 | A ranged spell attack on one creature | Close | Quarter Mod | — |
-| 1 | A ranged spell attack on one creature | Close | Half Mod | — |
-| 2 | A burst on one creature and the squares around it | Medium | Half Mod | — |
-| 3 | A radius, placed where you choose | Long | Half Mod | The area lingers for Rank turns: each creature that starts its turn in it takes Quarter Mod + damage bonus, with no Roll and no save. |
-| 4 | A wider radius | Long | Half Mod | For Rank turns, at the start of each of your turns you roll again against every creature in the area, adding Half Mod + damage bonus. Only the first Roll allows a save. |
-| 5 | Every enemy in range | Long | Half Mod | For Rank turns, you attack each enemy in range again every Round. |
-
-How a target resists depends on the rung:
-
-- **Tiers 0 and 1** are answered with a **defense**, and the target's Successes come off yours.
-- **Tier 2**, the burst: the creature you aim at defends, but takes at least half damage whatever it rolls — half of what the cast would have dealt it undefended. Every other creature in a square touching its own, diagonals included, makes a Dexterity save for half.
-- **Tiers 3 to 5**: every creature caught makes a Dexterity save, to halve the damage and to avoid the Spell's conditions.
-
-The sizes are on the Spell list.
-
-### Worked example — a compulsion
+## Area spells
 
 @player
-Mira, a Wizard, casts a Tier 1 enchantment that compels its target on a failed Wisdom save. Her target is a guard.
-
-- She pays the Tier 1 Mana cost and casts with Arcana, her Class's casting Skill, in which she has a Dice Cap of {{Minimum Dice Count + 2}} and Competency +1. The Spell is a Main Action, so she must commit at least {{Main Action Minimum}} dice; she commits all {{Minimum Dice Count + 2}}, and they leave her Combat Pool.
-- Her Roll carries Competency +1, her Inherent +1 and Guidance +1 for the Spell's Tier.
-- The guard rolls his full Wisdom-save Dice Cap, {{Minimum Dice Count + 1}} dice, at no cost. He has Competency +1 and Inherent +1.
-- His two Bonuses cross to Mira as Penalties and cancel her own Competency and Inherent, leaving her Guidance: she rolls at TN {{Base Target Number - 1}}. Her three Bonuses cross to him, and his own two cancel all but the Guidance: he rolls at TN {{Base Target Number + 1}}. Their Inherents match, so there is no Ascendancy.
-- Mira scores a DoIS of {{Default Success Threshold + 2}} and the guard a DoIS of 1, for a Degree of Success of {{Default Success Threshold + 1}}. That reaches the Default Success Threshold: the guard fails his save and is compelled.
-
-## Area Spells
-
-@player
-A Spell with an **Area** fills a shape on the map — a line, cone, square or circle, its size counted in 5-foot squares. The Area sits on a point you choose, or is centred on a target or on you and moves with that creature. A Spell with an Area and no target affects every creature inside.
+An area’s size is counted in {{Feet Per Square}}-foot squares.
 
 {{table: Area Shapes | label: Shape | value: How its size is counted}}
 
-You make **one** casting Roll: one set of dice. Every creature caught makes its own save, a Saving Throw like any other, and your dice are read against each save in turn, so the same cast can take one creature and spare its neighbour. Your Bonuses cross onto every save. Each creature's cross onto your Roll for its own save alone, so your Target Number can differ from one creature to the next: the same dice may count more Successes against a weak creature than against a strong one.
+An area sits on a point you choose, or is centred on a creature and moves with it. A spell with an area and no target affects every creature inside.
 
-An Area with a Duration stays on the map as a **Zone** (see **The Map**). Creatures inside when it appears save at once; if the Spell also lists a save for *entering* the Area or for *ending a turn* in it, the DM calls for that save when it happens. Once the Duration is up, the Zone vanishes at the start of the caster's turn.
+**Zones.** An area with a duration stays as a **zone**. Creatures inside it when it appears save at once, and the spell may call for another save when a creature enters the zone or ends its turn there. Leaving the zone ends whatever held only inside it. The zone vanishes at the start of your turn once its duration is up.
 
-Some Areas also **linger**, which is a rule of its own: for as long as the Zone stands, each creature that starts its turn inside it — the caster included — takes damage with no Roll and no save. The amount is fixed when the Spell is cast: the Quarter Mod or Half Mod of the casting Attribute, as the entry says, plus the Spell's Tier and the casting Skill's Competency. Only a circle or a square lingers.
+**Lingering.** A zone that **lingers** damages each creature that starts its turn inside it, you included, with no roll and no save. The damage is fixed at the cast: a quarter or half of the casting skill’s attribute, as the entry says, plus all your bonuses on the casting roll, penalties included.
 
-## Channeling and Concentration
-
-@player
-A **Channeled** Spell lasts only while you feed it. On each of your turns you must spend a Main Action **channeling** it, or it ends as that turn ends. Its Duration is therefore the longest it can last, not a promise.
-
-A cast is never a channel. Casting the Spell does everything the Spell does, at once, and begins a channel of its own; the cast counts as that channel for the turn. Cast the same Spell twice and you hold two channels, each kept up or let go on its own. A channel costs no Mana. It costs Combat Pool dice — never fewer than {{Main Action Minimum}} — and does only what the Spell's entry gives as its channel effect:
-
-| The Spell channels by… | Each turn's channel… |
-|---|---|
-| **Firing** | …rolls its dice for the channel effect, which is not the Spell over again. Channeling Heal eases the bleeding of the creatures it healed — those and nobody else — and heals no more damage; a channel effect that is an attack attacks again, at a new target where the entry allows one. Your Combat Pool, not your Dice Cap, limits the dice. |
-| **Maintaining** | …is pure upkeep, at exactly {{Main Action Minimum}} dice. |
-| **Sustaining itself** | …is not needed to keep the Spell going: it runs for its whole Duration. A channel is how you use it — the strike of a Spiritual Weapon, with dice up to your casting Skill's Dice Cap. |
-
-### Direct Control
+## Channeling
 
 @player
-A conjured shield or weapon is under your **Direct Control**: it blocks or strikes only when you spend your own Combat Pool dice, apart from the free blocks or attacks its entry grants each Round. A free one costs no Combat Pool — a light one rolls {{Main Action Minimum}} dice, a heavy one your Dice Cap — and you may add dice of your own to it.
+A **channeled** spell lasts only while you channel it, and never past its duration. On each of your turns after the cast you must spend a main action channeling it, or it ends when that turn ends. A channel costs no mana and at least {{Main Action Minimum}} combat pool dice. Each cast of a spell is a channel of its own. Pointing a channeled spell at a new target, where its entry allows one, is a main action of its own costing {{Retarget Cost}} combat pool dice.
 
-No Spell or Ability keeps a store of dice of its own. A bard's performance fills the bard's own Luck (see *Luck*).
+| The spell channels by | Each turn’s channel |
+| --- | --- |
+| firing | Rolls dice for the spell’s channel effect, which is not the spell over again. Your combat pool, not your dice cap, limits the dice. |
+| maintaining | Costs exactly {{Main Action Minimum}} dice and does nothing more. |
+| sustaining itself | Is not needed: the spell lasts its whole duration. A channel is how you use it, such as striking with a Spiritual Weapon. |
 
-### Losing concentration
+**Direct control.** A conjured weapon or shield acts only when you spend your own combat pool dice on it, apart from the free attacks or blocks its entry gives each round. A free one rolls {{Main Action Minimum}} dice if it is light, and your dice cap if it is heavy, and you may add dice of your own to it.
+
+### Casting checks
 
 @player
-A Channeled Spell ends when a turn passes without a channel, when its Duration runs out, or when you drop it. Damage can also break it: whenever you take damage, make a **Concentration Check** for each Channeled Spell you hold — one that sustains itself included — and for a Long Cast you are in the middle of. It is a Check with the Skill the Spell was cast with, at a Circumstance Penalty equal to the Spell's Tier plus the damage taken. Fail, and the Spell ends, or the unfinished cast is lost. **Combat** calls this Check the Concentration save; despite that name it is a Skill Check, not a Saving Throw. A Bonus to Concentration Checks, such as a Feat's, counts here and for Metamagic alike.
+A **casting check** is a skill check with the skill the spell was cast with.
 
-If you **cannot act** — paralyzed, unconscious, Dying or Dead — you lose every Channeled Spell you hold at once, those that sustain themselves included, and every Long Cast you are in the middle of. You get none of them back when you can act again.
+- **Damage.** Whenever you take damage, make one for each channeled spell you hold and for a long cast you are in the middle of, at a circumstance penalty equal to the spell’s tier plus the damage taken. On a failure the spell ends, or the cast is lost.
+- **Metamagic.** Using metamagic feats on a spell (Chapter 8) takes an extra action before the cast, and a casting check that needs as many net successes as the number of feats plus the spell’s tier. On a failure the spell and its mana are lost.
 
-## Long Casts and Rituals
+If you cannot act, you lose every channeled spell and every long cast.
+
+## Long casts
 
 @player
-An activation of a **full turn** takes all {{Main Actions Per Turn}} of your turn's Main Actions, and the Spell is resolved on that turn. A Spell whose casting time is longer than the turn it is cast in — two turns or more, or a time in minutes — is a **Long Cast**, and is cast in three steps:
+A spell with a casting time longer than one turn is a **long cast**:
 
-1. **Begin** it with a Main Action. You pay the Mana and the casting time is settled: a random time is rolled now. Nothing else happens yet — no dice are committed, nothing is rolled, no target is chosen.
-2. **Maintain** it on each of your turns after that, which takes every Main Action of the turn.
-3. **Finish** it with a Main Action once its time is up; that turn needs no maintaining. Only now is the Spell resolved like any other: dice committed, the Check rolled, targets chosen, their saves made. The Mana is not paid again.
+1. Begin it with a main action and pay its mana.
+2. Maintain it on each of your turns after that, with all {{Main Actions Per Turn}} main actions of the turn and no combat pool dice. A turn with fewer main actions cannot maintain it.
+3. Finish it with a main action once its time is up. Only now do you choose dice, pick targets and roll.
 
-A time in **turns** counts your own: the turn you begin on, the turns between, and the turn you finish on, so a Spell of two turns is begun on one turn and finished on your next. Outside a fight there are no turns to count, and such a Spell is simply cast. A time in **minutes** runs on the clock, in a fight and out of one. While a fight lasts you maintain it turn by turn; outside one nothing is owed.
+A time in turns counts your own turns, the first and the last included. While casting you take no other action and have no reactions. The cast and its mana are lost if one of your turns ends with it neither maintained nor finished. Outside combat a time in turns is not counted and the spell is simply cast. A time in minutes takes that long, in combat or out of it.
 
-While you are casting you take no other action and you have no Reactions: no Defensive Action, and a Strength or Dexterity save is failed without a Roll. The cast is lost — no effect, and the Mana is gone — if a turn of yours after the first ends with it neither maintained nor finished, if you fail a Concentration Check for damage, if you cannot act, or if you choose to stop. A turn that leaves you fewer Main Actions than usual cannot maintain it.
+## Rituals
 
-A **Ritual** lets a Creature cast a Spell it does not have as an Ability, and is the only way to cast one that no Class spellcasting, spell-like ability or item gives you. Rituals are kept inscribed in a Ritual book. To draw the circle for one of its Spells you must carry the book, be of the Spell's Tier or higher, and hold the Feat **Ritual Casting** for a Skill that Spell is cast with, whatever your Classes. A Wizard and an Arcane Trickster hold it for Arcana from level 1; anyone else takes it as a Feat of that Skill. The Spells in the book are Rituals to draw, never Spells to cast outright.
+@player
+A **ritual** is a circle drawn for one cast of a spell you could not otherwise cast. To draw it you must carry a **ritual book** that holds the spell, be of the spell’s tier or higher, and have Ritual Casting for a skill that casts the spell (Chapter 8). A Wizard and an Arcane Trickster have it for arcana from level 1. A Cleric draws invocation rituals without a book, through Sacred Rites (Chapter 6).
 
-Invocation has no such Feat. Its Rituals are a Cleric's alone, by **Sacred Rites**, which needs no book: it covers every Spell that can be cast with Invocation, up to the Cleric's own Tier.
-
-Drawing the ritual circle costs gold and time set by the Spell's Tier — the **Ritual** table below, in gold and in minutes — and lets you cast that Spell once, at its normal activation time, Mana cost and any other cost. The casting consumes the circle. Even the quickest circle takes many Rounds to draw: a Ritual is never the work of a turn.
+Drawing the circle costs gold and minutes by spell tier. The cast then takes the spell’s normal time and mana, and uses up the circle.
 
 {{table: Ritual | index: Tier | label: Drawing the circle}}
 
-## Spells from Items
+## Spells from items
 
 @player
-A Spell packed into an item can be used by anyone, caster or not: the item supplies the Spell. You cast it with the Skill you are best at of those the Spell lists and the universal casting Skill ({{Universal Spell Casting Skills}}), as you do any Spell no Class gave you (see *The casting Skill*), and nobody picks. A Spell you also have from a Class is cast as that Class casts it.
+Chapter 9 gives the forms an item can take.
 
-{{table: Item Forms | label: Form | value: What it is}}
-
-- **Which Spells.** Any Spell can take these forms: {{Universal Item Forms}}. The other forms hold only the Spells whose entries list them.
-- **Mana.** A Wand's Spell is yours to cast while the Wand is equipped, at the Spell's usual Mana cost, and the Wand is never used up. Every other form costs no Mana and is used up.
-- **A Potion** takes effect on its drinker. Drinking it is always a Main Action, whatever its Spell's activation time, and never a Long Cast. Its Spell is cast at a Rank never below the Potion Minimum Rank — {{Potion Minimum Rank}}, worked from the Potion's Tier (Tier 0 counts as {{Tier Zero Value}}; round down) — so whoever drinks it, the Spell lasts and reaches at least that far. The casting Roll still uses the drinker's own Dice Cap and Competency. If the Spell is Channeled, the drinker holds the channel and channels it on themselves; a second Potion is a second channel.
-- **A Scroll** is never less than a Main Action to read, and takes its Spell's casting time when that is longer: a Long Cast from a Scroll is begun, maintained and finished like any other, and the Scroll is used up as the cast begins. A Scroll has no minimum Rank.
-- **The dice** of a Potion or a Scroll start at {{Main Action Minimum}}, whatever action its Spell is normally cast with: a Bonus Action or Reaction Spell becomes a Main Action on your own turn.
-
-The item's Tier decides which version of a series it holds. Prices are in the **Equipment** chapter.
-
-## Magic Toxicity
-
-@player
-Magic that pours energy into a body leaves **magic toxicity** behind (see **Magical Tier** and **Conditions**). Potions and Oils always add it, on top of whatever their Spell adds — more for a higher-Tier item, and more again when the item's Tier is above the drinker's. A Spell adds it when its entry says so, which chiefly means healing and restoring Mana; the toxicity goes to the creature that receives the magic. Scrolls and Wands add nothing of their own.
-
-What happens next depends on the magic. An **Oversaturated** creature, one whose magic toxicity has reached its Toxicity Threshold, gets no healing and no Mana from magic: a healing Spell, a Potion or an Oil restores nothing (a healing Spell does not slow its bleeding either) and adds no toxicity. Every other magical effect still lands on it, a Ward's Temporary Hit Points included. **Harmful** magic is never refused, but a creature that makes its Save against it takes none of its toxicity. Either way, every point that lands above the Threshold is dealt as Charisma Ability Damage. A Spell is harmful if it has an attack roll or deals damage, and beneficial otherwise, unless its entry says differently.
+- **Wand.** While it is equipped, its spell is yours to cast, at the spell’s normal mana cost.
+- **Potion, oil, orb and scroll.** They cost no mana and are used up. Drinking a potion, throwing an orb or reading a scroll is a main action of at least {{Main Action Minimum}} dice; an oil is applied to a creature or an object. A scroll takes its spell’s casting time if that is longer. A potion works on whoever drinks it, who holds the channel if its spell is channeled.
+- **Rank.** A potion’s spell is cast at a rank of at least {{Potion Minimum Rank}}, where *tier* is the potion’s tier. The minimum counts only for what the spell reads rank for, such as how long it lasts; the cast keeps your own dice cap and competency.
+- **Magic toxicity.** A potion or an oil adds magic toxicity to the creature it affects, on top of its spell’s: by the item’s tier from 0 up, {{Consumable Saturation > Base}}. The creature’s own reductions never bring it below {{Consumable Saturation > Minimum}}, plus the spell’s own minimum if it has one; a caster’s reductions do not apply. Both are multiplied by {{Consumable Saturation > Lower Tier Multiplier}} for a creature of a lower tier than the item. A scroll or a wand adds none of its own, but its spell’s toxicity always applies.
 
 ## Talents
 
 @player
-A Talent's entry reads like a Spell's — activation time, range, target, duration, sometimes a save — but it has no School, and it costs Mana only when its entry says so. Using an active Talent in a fight costs Combat Pool dice equal to the Action Minimum of its action ({{Main Action Minimum}} for a Main Action, {{Bonus Action Minimum}} for a Bonus Action, {{Free Action Minimum}} for a Free Action) plus its Mana. If it calls for a Roll, you choose dice as for a Spell and those dice are the cost instead.
+A talent’s entry reads like a spell’s, without a school, and it costs mana only if its entry says so. Using one costs the fewest dice of its action, or the dice you roll for it.
 
-Some Talents carry a **required condition** and work only while you are in that state — a barbarian's fiercest tricks only while raging.
+- A **passive** talent is always on.
+- A **triggered** talent takes no action. It takes effect during your own action when its trigger happens, such as when your attack hits.
+- A **reaction** talent is used during another creature’s main action (Chapter 10). One that rolls nothing costs no combat pool dice.
 
-### Triggers and Reactions
-
-@player
-A **triggered** Talent takes no action. It fires during your own action when its Trigger happens — you attack, your attack hits, you roll a 1, you make a kill — and adds what its entry says: extra dice, extra damage, a reroll, a condition on the target. Further requirements (the target must be Flatfooted, the attack must be a bite) are in its description, and the DM rules on whether they are met.
-
-A **Reaction** is used during another creature's Main Action, and a creature gets one Reaction per Main Action. A Reaction that rolls dice pays for them from the Combat Pool, at least {{Reaction Action Minimum}}; one that rolls nothing costs only its Mana.
-
-### Channel Divinity
-
-@player
-**Channel Divinity** is a Cleric's family of Talents, granted by deity and domains (see **Characters**). Each use costs Mana — the deity's own channel more than the rest — and any Roll it calls for uses Invocation. For a channel that fires on a table, roll the dice you spend for **Channel Successes**, then roll on the table: the Channel Successes scale the entry, and the DM applies it.
-
-Kesser's Gambit rolls on the Kesser Reversal Table:
-
-{{table: roll_tables.yaml > Kesser Reversal Table > entries | columns: name=Result, effect=What happens | label: Roll}}
-
-### Luck
-
-@player
-**Luck** rerolls dice, and its main source is a bard. **Magical Performance** — a Main Action, its Mana and a Perform check — puts one point of Luck in the bard's own pool for each Success, where it lasts until the start of the bard's next turn. **Bardic Inspiration** is the Reaction that spends it: on a single Roll by another creature, from one point up to the number of dice in that Roll, committed **before** the Roll is thrown. Each point rerolls one die in that creature's favour by the Reroll rules of **Dice Resolution** — 1s first, then other dice that failed, never a Success. A bard with **Unsettling Words** can spend the pool against a Roll instead: Aces are rerolled first, then other Successes. No die is rerolled twice.
-
-Only one creature can inspire a given Roll, and only one can unsettle it. When a Roll is both inspired and unsettled, the two cancel and the difference applies: three points of inspiration against one of unsettling leave two points of Luck.
-
-If the Perform check comes out below zero, the DM gains that many points of Luck instead, to spend the same way until the fight ends.
-
-## Bonus Types
-
-@player
-Every Bonus and Penalty an Ability grants has a **Bonus Type**, and the stacking rule of **Dice Resolution** applies: of each Type, only your largest Bonus and your largest Penalty count.
-
-{{table: Bonus Types List | label: Bonus Type | value: Comes from}}
-
-Most Spell buffs and magical gear grant Guidance, so the larger wins rather than both adding. Bonuses are not only to Target Numbers: Abilities also grant typed Bonuses to Speed, damage reduction, damage resilience, saves and Attributes, which stack by the same rule.
+Some talents work only while you are in a **required condition**, such as raging.
 
 ## For the DM — Adjudicating Magic
 
@@ -314,11 +206,6 @@ Most magic resolves by the numbers above; some is left to you.
 - **Effects in words.** Charms, compulsions, illusions, magical darkness and mist describe what they do rather than count it. You decide what a failed save means in the scene.
 - **Triggers and Areas.** You rule on whether a Trigger's conditions are met, on whether a move counts as entering an Area that stays on the map, and on which creatures a Spell aimed at *all* reaches.
 - **Tables.** When an Ability rolls on a table, the die picks the entry and you apply it.
-
-## What lives in the next chapter
-
-@player
-Spells last for turns, minutes, hours and days, and a Ritual's circle takes time to draw. The next chapter, **Time and the Calendar**, sets out how the game measures all of it, from the {{Round Length}}-second Round to the months of the year.
 
 ## Common types
 
@@ -712,11 +599,11 @@ A Concentration Check is made as a normal check, with one of two difficulty form
 - **Success threshold.** The check must reach a Success Threshold of the stated value. Metamagic uses this form.
 - **Penalty.** A Circumstance Penalty of the stated size is added to the check. Damage uses this form.
 
-Bonuses to Concentration Checks (the Uncanny Concentration Feat) apply to both forms. Passing keeps the casting or Concentration; failing loses it, with the consequence stated by the rule that asked.
+Passing keeps the casting or Concentration; failing loses it, with the consequence stated by the rule that asked.
 
 Instances:
 
-- **Metamagic.** Using one or more Metamagic Feats ([feats_design.md](../feats/feats_design.md)) on a Spell requires an additional action spent concentrating before it is cast. Success threshold = `number of Metamagic Feats applied + Spell Tier` (Tier 0 counts as {{Tier Zero Value}}). Failing loses the Spell and its mana cost. A Feat that removes the concentration action (Quicken Spell, Spell Perfection) says so in its own entry.
+- **Metamagic.** Using one or more Metamagic Feats ([feats_design.md](../feats/feats_design.md)) on a Spell requires an additional action spent concentrating before it is cast. Success threshold = `number of Metamagic Feats applied + Spell Tier` (Tier 0 counts as {{Tier Zero Value}}). Failing loses the Spell and its mana cost. A Feat that removes the concentration action (Quicken Spell) says so in its own entry.
 - **Damage.** Taking damage while holding a Concentration or Casting Entry. Penalty = `Spell Tier + damage dealt`. Owned by Encounter ([encounter_design.md](../encounter/encounter_design.md), *Concentration enforcement*), where it is called the Concentration Save.
 
 ### Who casts a Spell

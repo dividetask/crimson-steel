@@ -50,7 +50,7 @@ Directive lines are stripped from the rendered page but stay in the source file.
 
 | Directive | Meaning |
 |---|---|
-| `@chapter <n> [title]` | This concept is chapter `<n>` of the player's manual, carrying `title` as its chapter name. Absent means the concept is not in the book. |
+| `@chapter <n> [title]` | This concept is chapter `<n>` of the player's manual, carrying `title` as its chapter name. Absent means the concept is not in the book. A document may hold several chapters: each runs from its own `@chapter` line to the next, and the first one's title stands for the document's H1 (`creatures_design.md`: Attributes, Races, Classes). |
 | `@player` | The content that follows is player-facing. |
 | `@implementation` | The content that follows is implementer-only. `@dm` is accepted as a synonym. |
 | `@function <name>` | A developer declaration. |
@@ -158,19 +158,21 @@ Options follow the path, each introduced by `|`:
 
 | Option | Does |
 |---|---|
-| `columns: a, b=Heading, c.d` | Shows only these fields, in this order. `=` gives the column its heading; `.` reaches into a nested value, and through a list into each of its entries. |
+| `columns: a, b=Heading, c.d` | Shows only these fields, in this order. `=` gives the column its heading; `.` reaches into a nested value, and through a list into each of its entries. A field ending in `..` shows a list as its range: `guidance_bonus..=Bonus` prints *+1 to +9*. |
 | `rows: x, y` | Shows only these rows, in this order. A path is accepted in place of the list — `rows: character_creation.yaml > Playable Races` — so one part of the rules can decide what another prints. |
 | `label: Race` | Heading of the name column. |
 | `value: Mana` | Heading of the value column. |
 | `index: Tier` | Heading of the position column, and the prefix of numbered columns: `Tier 0`, `Tier 1`, … |
 | `inherit: parent` | Names the field that points at a row's parent. The row then starts from its parent's values: its own win, numbers inside a nested map add up, and lists join. |
+| `note: field=Text` | Adds the text to the end of the last column in every row where the field is true (`note: repeatable=Repeatable.`). |
 
 ```markdown
 {{table: creatures_race.yaml | rows: character_creation.yaml > Playable Races | inherit: parent | columns: size, speed, attribute_adjustments=Adjustments | label: Race}}
 ```
 
 Names written in `snake_case` are shown as titles (`hill_dwarf` reads *Hill
-Dwarf*; a family key such as `craft_` reads *Craft (any)*). Values are shown as
+Dwarf*; a family key such as `craft_` reads *Craft (any)*); a record's own
+`label` wins. Values are shown as
 they are stored. A path that names nothing, and a value with no table shape,
 render as the same loud marker an unknown key does.
 
@@ -189,7 +191,8 @@ formula and no number of its own.
 | `{{chart: advancement \| levels: 1-5}}` | Ranks at each Class Level for each Proficiency Category, from `Proficiency Advancement Rates`, with a last row giving each formula without `floor()`. |
 | `{{chart: attribute prowess \| from: 1 \| to: 20 \| columns: 4}}` | What each Attribute score adds to Prowess, in side-by-side column pairs, an empty column between pairs. |
 | `{{chart: prowess dice}}` | Prowess → Competency and Dice Cap, through one full Dice Count Range and into the next. Prowess 0's Competency is starred, with a note giving the `Non-Proficiency Penalty Value`. |
-| `{{chart: skills by attribute}}` | The Skill catalog, a heading and a table for each driving Attribute; a Skill with `required: true` shows "(required)" by its name. |
+| `{{chart: skill list \| columns: 4}}` | Every Skill with its driving Attribute, *Larceny (Dex)*, alphabetical down each column. |
+| `{{chart: magical uses}}` | The Uses every Magical Skill has, from `skill_uses.yaml > Magical Uses`, then one row for each Spell School and Subschool. |
 | `{{chart: saving throws}}` | Each Attribute's Saving Throw and what it resists, from `skills.yaml > Saves`. |
 | `{{chart: class table \| class: druid \| levels: 1-5}}` | A Class's level table, from its entry in `creatures_advancement.yaml`: its ranks in Martial and in its good and poor saves, its Spell Points where they depend on level alone, and what each level brings (its features, the Archetype choice at `Archetype Level`, a deity's Channel Divinity at `Deity Channel Divinity Level`). An Archetype's key prints its parent's table with its own changes. |
 

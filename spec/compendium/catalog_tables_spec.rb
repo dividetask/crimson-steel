@@ -49,6 +49,14 @@ RSpec.describe 'Compendium catalog paths and tables' do
       expect(sub('{{Flatfooted Bonus}}')).to eq(values['Flatfooted Bonus'].map { |k, v| "#{k}: #{v}" }.join(', '))
     end
 
+    it 'shows a field ending in .. as its range, and a note only where its field is true' do
+      expect(sub('{{table: Items | columns: guidance_bonus..=Bonus}}')).to match(/\+1 to \+\d/)
+      feats = sub('{{table: feats.yaml | rows: Extended Health, Skill Specialization | columns: description=Does | note: repeatable=Repeatable.}}')
+      health, skill = feats.scan(%r{<tr><th scope="row">.*?</tr>})
+      expect(skill).to end_with(' Repeatable.</td></tr>')
+      expect(health).not_to include('Repeatable')
+    end
+
     it 'renders a path that names nothing loudly' do
       expect(sub('{{Flatfooted Bonus > nope}}')).to include('doc-missing-key')
       expect(sub('{{no_such_catalog.yaml > Key}}')).to include('doc-missing-key')

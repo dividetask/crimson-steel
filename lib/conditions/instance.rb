@@ -587,7 +587,7 @@ module Conditions
     # Ability Damage moves Mana Max (`lost` = how far below its undamaged
     # value). Current Mana is kept, capped at the new Mana Max; Mana lost to
     # the cap does not come back when the damage heals
-    # (conditions_design.md → Mana).
+    # (conditions_design.md → Follow Mana Max).
     def follow_mana_max(mana_max:, lost:)
       return if lost == @state.mana_max_lost
       current = (mana_max + lost - @state.mana_max_lost - @state.mana_spent).clamp(0, [mana_max, 0].max)

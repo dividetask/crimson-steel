@@ -17,18 +17,20 @@
 
 # Held by every Skill with `magical: true`, besides its own Uses.
 Magical Uses:
+  # Each spell school is a use of its own besides: {{chart: magical uses}} adds
+  # them, and School Specialization narrows to one, never this use as a whole.
   spellcasting:
-    description: Casting a Spell with the Skill. Narrowed by spell school (School Specialization), never as a whole.
-    checks: [Casting a Spell, Overcoming a Spell's resistance, Hiding a Spell's aura]
+    description: Casting a spell with the skill.
+    checks: [Casting a spell, Overcoming a spell's resistance, Hiding a spell's aura]
   concentration:
-    description: Holding a Spell together under strain.
-    checks: [A Concentration Check when hurt while channeling, A Concentration Check for a Spell reshaped as it is cast]
+    description: Holding a spell together under strain.
+    checks: [A casting check when hurt while channeling, A casting check for a spell reshaped as it is cast]
   rituals:
-    description: Performing a Ritual with the Skill, alone or leading others.
-    checks: [Performing a Ritual, Leading a Ritual others join, Cutting a Ritual short safely]
+    description: Performing a ritual with the skill, alone or leading others.
+    checks: [Performing a ritual, Leading a ritual others join, Cutting a ritual short safely]
   reading_magic:
-    description: Recognizing magic the Skill could cast. Lore (Arcana) names any Spell as it is cast, whatever Skill casts it.
-    checks: [Naming a Spell this Skill casts as it is cast, Reading a scroll or spellbook, Telling what a Spell in place does]
+    description: Recognizing magic the skill could cast.
+    checks: [Naming a spell this skill casts as it is cast, Reading a scroll or spellbook, Telling what a spell in place does]
 
 Skill Uses:
   # Strength
@@ -50,16 +52,16 @@ Skill Uses:
       # Acrobatics (escaping).
       grappling:
         description: Seizing a creature and keeping hold of it, or getting loose by force.
-        checks: [A grapple, Pinning a held creature, Tying up a pinned creature, Defending against either, Breaking Free when Held, Frozen or Pinned]
+        checks: [A grapple, Pinning a held creature, Tying up a pinned creature, Defending against either, Breaking free when held, frozen or pinned]
       bull_rush:
         description: Driving a creature back.
-        checks: [A Bull Rush, Defending against one, Resisting a Knock Back]
+        checks: [A bull rush, Defending against one, Resisting a knock back]
       disarm:
         description: Knocking what a creature holds out of its hand, or keeping your own grip.
-        checks: [A Disarm, Defending against a Disarm, Defending against a Steal]
+        checks: [A disarm, Defending against a disarm, Defending against a steal]
       trip:
         description: Putting a creature on the ground.
-        checks: [A Trip, Defending against one]
+        checks: [A trip, Defending against one]
 
   # Dexterity
   acrobatics:
@@ -72,12 +74,12 @@ Skill Uses:
         checks: [Passing a foe without provoking, Moving through a foe's space, Rolling to your feet]
       escaping:
         description: Getting out of what holds you.
-        checks: [Slipping ropes or manacles, Wriggling out of a net or a web, Squeezing through a tight space, Breaking Free when Held, Frozen or Pinned]
+        checks: [Slipping ropes or manacles, Wriggling out of a net or a web, Squeezing through a tight space, Breaking free when held, frozen or pinned]
       falling:
         description: Landing well.
         checks: [Softening a fall, Landing on your feet, Catching a ledge on the way down]
       flying:
-        description: Maneuvering in the air.
+        description: Maneuvering in the air. Ranks in acrobatics do not give you the ability to fly.
         checks: [A sharp turn or a hover, Flying in high wind, Staying aloft when hit]
 
   larceny:
@@ -86,7 +88,7 @@ Skill Uses:
         description: Opening a lock without its key.
         checks: [Picking a lock, Opening manacles, Relocking so it does not show]
       traps:
-        description: Dealing with a trap once it is found. Disabling one takes no knowledge of how it works; working that out is Investigation's.
+        description: Dealing with a trap once it is found. Disabling one takes no knowledge of how it works; working that out is investigation's.
         checks: [Disabling a trap, Bypassing it without disabling, Resetting or setting a trap]
       sabotage:
         description: Rigging something to fail.
@@ -96,12 +98,13 @@ Skill Uses:
         checks: [Picking a pocket, Planting an object on someone, Palming or hiding a small object, Drawing a hidden weapon unseen]
       # A Combat Maneuver. The target defends with Athletics (disarm).
       steal:
+        label: Steal (combat maneuver)
         description: Taking what a creature holds out of its hand, in a fight.
-        checks: [A Steal]
+        checks: [Taking a potion from your opponent's belt]
 
   martial:
     narrowed_by: A weapon group (Weapon Specialization).
-    checks: [A weapon attack, A Parry, A Block]
+    checks: [A weapon attack, A parry, A block]
 
   stealth:
     uses:
@@ -189,7 +192,7 @@ Skill Uses:
         description: Finding an answer in records.
         checks: [Searching a library or an archive, Following a paper trail, Comparing accounts]
       interrogation:
-        description: Knowing what to ask and reading more from the answers. Getting someone to talk is Persuasion's or Intimidate's.
+        description: Knowing what to ask and reading more from the answers. Getting someone to talk is persuasion's or intimidate's.
         checks: [Asking the question that matters, Catching a contradiction, Piecing a story from several witnesses]
 
   lore_:
@@ -200,8 +203,17 @@ Skill Uses:
       arcana:
         uses:
           identifying_spells:
-            description: Naming magic at work, whatever Skill casts it.
-            checks: [Naming a Spell as it is cast, Naming a Spell from its effect]
+            description: Naming magic at work, whatever skill casts it.
+            checks: [Naming a spell as it is cast, Naming a spell from its effect]
+          identifying_magical_beasts:
+            description: Naming a magical beast and knowing what it can do.
+            checks: [Identifying a magical beast, "Recalling its powers, habits and weaknesses"]
+          identifying_magical_constructs:
+            description: Naming a construct and knowing how it works.
+            checks: [Identifying a construct, Telling what it was made to do, Recalling its weaknesses]
+          magical_traditions:
+            description: Knowing the schools, orders and customs of those who work magic.
+            checks: [Telling which tradition a caster follows, Recalling the history of an order, Knowing who to ask about a magic]
 
   # Wisdom
   druidic:
@@ -235,7 +247,7 @@ Skill Uses:
     magical: true
     uses:
       prayer:
-        description: Calling on your god outside a Spell.
+        description: Calling on your god outside a spell.
         checks: [Channel Divinity, Praying for divine intervention, Asking for a sign]
 
   perception:
@@ -254,7 +266,7 @@ Skill Uses:
         checks: [Feeling a hand in your pocket, Feeling tremors or a draft, Finding your way in the dark]
       auras:
         description: Sensing the aura of magic around a creature or a thing. Any creature of Tier 1 or higher can.
-        checks: [Reading a creature's Tier from its aura, Noticing a hidden or disguised aura, Noticing a hidden Spell's aura, Sensing the magic of a trap or an illusion]
+        checks: [Reading a creature's tier from its aura, Noticing a hidden or disguised aura, Noticing a hidden spell's aura, Sensing the magic of a trap or an illusion]
 
   profession_:
     uses:
@@ -343,10 +355,10 @@ Skill Uses:
         checks: [Activating a wand, Using one made for another kind of caster]
       scrolls:
         description: Casting from a scroll.
-        checks: [Reading a scroll's Spell, Casting a Spell you could not otherwise cast]
+        checks: [Reading a scroll's spell, Casting a spell you could not otherwise cast]
       potions:
         description: Getting more from a potion.
-        checks: [Lengthening a potion's effect, Guiding its effect in place of its own Skill]
+        checks: [Lengthening a potion's effect, Guiding its effect in place of its own skill]
       other_items:
         description: Activating any other magic item.
         checks: [Activating an item blindly, Meeting an item's requirement you lack]

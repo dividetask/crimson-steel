@@ -18,8 +18,11 @@ module CatalogTables
   # Options, all optional, as written in the directive:
   #   columns  "a, b=Header, c.d" — the fields to show, in order. `=` names
   #            the column; `.` reaches into a nested value (and, through a
-  #            list, into each of its entries).
+  #            list, into each of its entries); a trailing `..` shows a
+  #            list of numbers as its range, "+1 to +9".
   #   rows     the names to show, in order (an Array).
+  #   note     "field=Text": the text follows the last column of each row
+  #            whose field is true.
   #   label    heading of the name column.
   #   value    heading of the value column.
   #   index    heading of the position column, and the prefix of a numbered
@@ -36,7 +39,7 @@ module CatalogTables
     head, body =
       case shape(data, options)
       when :records
-        records(data.keys.map { |k| humanize(k) }, data.values, options['label'] || 'Name', options)
+        records(data.map { |k, v| (v.is_a?(Hash) && v['label']) || humanize(k) }, data.values, options['label'] || 'Name', options)
       when :record_list
         records(data.each_index.to_a, data, options['index'] || '#', options)
       when :matrix
@@ -73,9 +76,23 @@ module CatalogTables
     columns = columns_for(rows, options['columns'])
     head = [name_heading] + columns.map { |field, heading| heading || column_heading(field, options['index']) }
     body = names.zip(rows).map do |name, row|
-      [name] + columns.map { |field, _| cell(dig(row, field.to_s.split('.'))) }
+      cells = columns.map { |field, _| field_cell(row, field.to_s) }
+      cells[-1] = noted(cells[-1], row, options['note']) if options['note'] && cells.any?
+      [name] + cells
     end
     [head, body]
+  end
+
+  def field_cell(row, field)
+    return cell(dig(row, field.split('.'))) unless field.end_with?('..')
+
+    numbers = Array(dig(row, field.delete_suffix('..').split('.'))).grep(Numeric)
+    numbers.empty? ? BLANK : numbers.minmax.uniq.map { |n| format('%+d', n) }.join(' to ')
+  end
+
+  def noted(text, row, note)
+    field, words = note.split('=', 2).map(&:strip)
+    dig(row, field.split('.')) == true ? "#{text} #{words}" : text
   end
 
   def matrix(data, options)

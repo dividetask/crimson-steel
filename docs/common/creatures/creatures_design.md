@@ -1,11 +1,20 @@
-@chapter 4 Characters
+@chapter 4 Attributes
 
 # Creatures — Design
 
 @player
-Every creature in the game, your character, the innkeeper and the ogre in the cave alike, is built from the same parts: a race, six attributes, and the abilities its race and classes give it. This chapter walks you through creating your character. NPCs and monsters may have different options and advance in a different way.
+To make a character, assign your attributes then choose a race (Chapter 5), a class (Chapter 6), skills (Chapter 7), feats (Chapter 8), equipment (Chapter 9) and, for a caster, spells (Chapter 12).
 
-A new character has one level in one class and is tier 1.
+Six **attributes** describe your body and mind. Each also has a save named for it (Chapter 3).
+
+| Attribute | What it governs |
+| --- | --- |
+| Strength | Raw physical power: the damage of your weapon attacks, and your ability to perform combat maneuvers such as grappling and tripping. |
+| Dexterity | Agility and coordination: your martial ability, and your fine motor control such as picking locks or pockets. |
+| Constitution | Physical fortitude: your hit points, endurance, and ability to resist poisons and disease. |
+| Intelligence | Learning and reason: the number of skills you can train, your base mana, and noticing the flaws in an illusion. |
+| Wisdom | Awareness and intuition: your initiative and your combat pool (Chapter 10) as well as divine casting ability. |
+| Charisma | Force of personality: how much magic toxicity you can safely hold (Chapter 11), most social skills, and your ability to intuitively use magic items. |
 
 @implementation
 Owns the Creature record: identity, Race + Aspect, Classes + Levels + Trained Skills + per-Class Choices, Tier Override, Tier Attribute Advancements, Group, Tags. Computes Tier, Effective Attributes, Speed, ranks for any proficiency key, Granted Abilities, and aggregated `modifiers:` from those Abilities. Produces a Creature Accessor that other domains read through.
@@ -18,23 +27,45 @@ Sibling domains:
 - **Abilities** is the source of truth for what each Granted Ability does. Creatures hands ability names back to callers; mechanical detail is looked up through Abilities.
 - **Equipment** does not appear in this design — equipment is associated with a Creature through Creature ID at the Equipment level, not stored on the Creature record.
 
-## Races
+## Assigning attributes
 
 @player
-Your **race** is what you were born as. It gives you your **size**, your **speed** (how many feet you move with a move, Chapter 8), racial adjustments to your attributes, and inborn abilities. Dwarves, elves and gnomes each come in two kinds: you play a Hill Dwarf or a Mountain Dwarf, never simply a dwarf.
+All six attributes start at {{character_creation.yaml > Player Attribute Allocation > starting_value - 5}}. You have {{character_creation.yaml > Player Attribute Allocation > point_buy}} points to spend on them, and unspent points are lost. Each score has a total price; a score below the start has a negative price, so lowering one attribute pays for raising another. No score may be assigned below {{character_creation.yaml > Player Attribute Allocation > minimum - 5}} or above {{character_creation.yaml > Player Attribute Allocation > maximum - 5}}.
 
-### Human
+| Score | Total price |
+| --- | --- |
+| 2 | {{character_creation.yaml > Player Attribute Allocation > cost > 7}} |
+| 3 | {{character_creation.yaml > Player Attribute Allocation > cost > 8}} |
+| 4 | {{character_creation.yaml > Player Attribute Allocation > cost > 9}} |
+| 5 | {{character_creation.yaml > Player Attribute Allocation > cost > 10}} |
+| 6 | {{character_creation.yaml > Player Attribute Allocation > cost > 11}} |
+| 7 | {{character_creation.yaml > Player Attribute Allocation > cost > 12}} |
+| 8 | {{character_creation.yaml > Player Attribute Allocation > cost > 13}} |
+| 9 | {{character_creation.yaml > Player Attribute Allocation > cost > 14}} |
+| 10 | {{character_creation.yaml > Player Attribute Allocation > cost > 15}} |
+| 11 | {{character_creation.yaml > Player Attribute Allocation > cost > 16}} |
+
+*Example.* With 15 points, Strength 9 (9), Dexterity 7 (4), Constitution 7 (4), Intelligence 3 (−1), Wisdom 5 (1) and Charisma 2 (−2) spend exactly 15.
+
+The scores you assign are your **base attributes**. Wherever a rule names an attribute, it means your **effective attribute**: your base attribute plus any modifiers from race, tier, abilities or spell effects.
+
+@chapter 5 Races
+
+@player
+Your **race** is what you were born as. It gives you your **size**, your base **speed**, racial adjustments to your attributes, and inborn abilities. Dwarves, elves and gnomes each come in two subtypes: you play a Hill Dwarf or a Mountain Dwarf, never simply a dwarf.
+
+## Human
 
 @player
 *Humans are the most numerous people of the realm, found in every city, farmstead and caravan. Short-lived and restless, they make up for it with ambition, and are good at a little of everything.*
 
 - Medium, speed {{creatures_race.yaml > humanoid > speed}} ft.
-- +{{creatures_race.yaml > human > attribute_adjustments > all}} to every attribute.
+- +{{creatures_race.yaml > human > attribute_adjustments > all + 5}} to every attribute.
 - Bonus feat, one of:
   - any generic feat, another race’s racial feats included
   - {{feat_lists.yaml > Feat Lists > Human Bonus Feats > feats}}
 
-### Dwarves
+## Dwarves
 
 @player
 *Dwarves are a stout, long-lived people of the hills and mountains, slow on their feet and hard to poison.*
@@ -51,16 +82,16 @@ Your **race** is what you were born as. It gives you your **size**, your **speed
 *Hill dwarves live in the foothills among terraced farms and walled holdfasts. They are tough and patient, and trust old friends, old roads and their own judgement.*
 
 - Dwarven traits: see above.
-- +{{creatures_race.yaml > hill_dwarf > attribute_adjustments > con}} Constitution, +{{creatures_race.yaml > hill_dwarf > attribute_adjustments > wis}} Wisdom.
+- +5 to every attribute, but +{{creatures_race.yaml > hill_dwarf > attribute_adjustments > con + 5}} Constitution and +{{creatures_race.yaml > hill_dwarf > attribute_adjustments > wis + 5}} Wisdom.
 
 **Mountain Dwarf**
 
 *Mountain dwarves carve their halls deep under the peaks and are known for their smiths and soldiers. They are broad and strong, slow to make up their minds and slower to change them.*
 
 - Dwarven traits: see above.
-- +{{creatures_race.yaml > mountain_dwarf > attribute_adjustments > str}} Strength, +{{creatures_race.yaml > mountain_dwarf > attribute_adjustments > con}} Constitution.
+- +5 to every attribute, but +{{creatures_race.yaml > mountain_dwarf > attribute_adjustments > str + 5}} Strength and +{{creatures_race.yaml > mountain_dwarf > attribute_adjustments > con + 5}} Constitution.
 
-### Elves
+## Elves
 
 @player
 *Elves are a long-lived people of old cities and deep forests, and their minds are hard to bend with enchantment.*
@@ -78,23 +109,22 @@ Your **race** is what you were born as. It gives you your **size**, your **speed
 *High elves keep the old cities and libraries of their people. Graceful and sharp-minded, many spend a century or more studying a single art.*
 
 - Elven traits: see above.
-- +{{creatures_race.yaml > high_elf > attribute_adjustments > dex}} Dexterity, +{{creatures_race.yaml > high_elf > attribute_adjustments > int}} Intelligence.
+- +5 to every attribute, but +{{creatures_race.yaml > high_elf > attribute_adjustments > dex + 5}} Dexterity and +{{creatures_race.yaml > high_elf > attribute_adjustments > int + 5}} Intelligence.
 
 **Wood Elf**
 
 *Wood elves live under the forest canopy, moving quickly and quietly through country no road reaches. They trust instinct over scholarship.*
 
 - Elven traits: see above, but speed {{creatures_race.yaml > wood_elf > speed}} ft.
-- +{{creatures_race.yaml > wood_elf > attribute_adjustments > dex}} Dexterity, +{{creatures_race.yaml > wood_elf > attribute_adjustments > wis}} Wisdom.
+- +5 to every attribute, but +{{creatures_race.yaml > wood_elf > attribute_adjustments > dex + 5}} Dexterity and +{{creatures_race.yaml > wood_elf > attribute_adjustments > wis + 5}} Wisdom.
 
-### Gnomes
+## Gnomes
 
 @player
 *Gnomes are small, curious folk, at home in hidden woods and in burrows full of workshops.*
 
 - Small, speed {{creatures_race.yaml > gnome > speed}} ft.
-- Gnomish feat, one of:
-  - {{feat_lists.yaml > Feat Lists > Gnomish Feats > feats}}
+- One gnomish feat.
 - Low-light vision: {{modifier_abilities.yaml > low_light_vision > description}}
 - Choose one gnomish subrace: forest or rock.
 
@@ -103,35 +133,34 @@ Your **race** is what you were born as. It gives you your **size**, your **speed
 *Forest gnomes live hidden in deep woods, friends to small animals and fond of illusion and trickery. They are curious about everything and wary of strangers.*
 
 - Gnomish traits: see above.
-- +{{creatures_race.yaml > forest_gnome > attribute_adjustments > dex}} Dexterity, +{{creatures_race.yaml > forest_gnome > attribute_adjustments > int}} Intelligence.
+- +5 to every attribute, but +{{creatures_race.yaml > forest_gnome > attribute_adjustments > dex + 5}} Dexterity and +{{creatures_race.yaml > forest_gnome > attribute_adjustments > int + 5}} Intelligence.
 
 **Rock Gnome**
 
 *Rock gnomes are tinkerers and inventors who live in burrows full of workshops. They love clever devices, puzzles, and anyone who will listen to them explain one.*
 
 - Gnomish traits: see above.
-- +{{creatures_race.yaml > rock_gnome > attribute_adjustments > con}} Constitution, +{{creatures_race.yaml > rock_gnome > attribute_adjustments > int}} Intelligence.
+- +5 to every attribute, but +{{creatures_race.yaml > rock_gnome > attribute_adjustments > con + 5}} Constitution and +{{creatures_race.yaml > rock_gnome > attribute_adjustments > int + 5}} Intelligence.
 
-### Halfling
+## Halfling
 
 @player
 *Halflings are cheerful folk who live in tight-knit villages and travel with caravans. They are quick on their feet, easy to like, and braver than their size suggests.*
 
 - Medium, speed {{creatures_race.yaml > halfling > speed}} ft.
-- +{{creatures_race.yaml > halfling > attribute_adjustments > dex}} Dexterity, +{{creatures_race.yaml > halfling > attribute_adjustments > cha}} Charisma.
-- Halfling feat, one of:
-  - {{feat_lists.yaml > Feat Lists > Halfling Feats > feats}}
+- +5 to every attribute, but +{{creatures_race.yaml > halfling > attribute_adjustments > dex + 5}} Dexterity and +{{creatures_race.yaml > halfling > attribute_adjustments > cha + 5}} Charisma.
+- One halfling feat.
 
-### Satyr
+## Satyr
 
 @player
 *Satyrs are fey revellers with the legs of goats, drawn to music, wine and wild places. They rarely take anything too seriously.*
 
 - Medium, speed {{creatures_race.yaml > satyr > speed}} ft.
-- +{{creatures_race.yaml > satyr > attribute_adjustments > dex}} Dexterity, +{{creatures_race.yaml > satyr > attribute_adjustments > cha}} Charisma.
+- +5 to every attribute, but +{{creatures_race.yaml > satyr > attribute_adjustments > dex + 5}} Dexterity and +{{creatures_race.yaml > satyr > attribute_adjustments > cha + 5}} Charisma.
 - Enchantment resistance: {{modifier_abilities.yaml > enchantment_resistance > description}}
 
-## Classes
+@chapter 6 Classes
 
 @player
 Your **class** is your training. Each level you gain goes into a class, and the levels you hold in it are your **class level** in that class. Your class levels together are your **total class level**, which sets your tier.
@@ -140,15 +169,13 @@ Each class gives you:
 
 - **Saves.** Two **good saves** advance at the aligned speed; the other four advance at the opposed speed.
 - **Martial.** Your martial ranks advance at the class’s speed for martial.
-- **Skills.** Its bonus skills, which add to your skill picks (Skills), the skills it advances at the aligned and the opposed speed, and any skill it requires you to train. The speeds are explained under Skill ranks.
+- **Skills.** Its bonus skills, which add to your skill picks (Chapter 7), the skills it advances at the aligned and the opposed speed, and any skill it requires you to train. Chapter 7 explains the speeds.
 - **Mana per level.** Mana added for each level you hold in the class (Mana).
-- **Armor and weapons** you use without penalty (Chapter 7).
-- **Spells**, for a casting class: its casting skill, and how it learns spells (Chapter 10).
+- **Armor and weapons** you use without penalty (Chapter 9).
+- **Spells**, for a casting class: its casting skill, and how it learns spells (Chapter 12).
 - **Class features**, gained at the levels its table shows.
 
-The class tables show the ranks you have at each class level in martial, in your good saves and in your poor saves. The Classes reference gives every class feature in full.
-
-**Archetypes.** An **archetype** is a specialised form of a class, its **parent class**. When you reach class level {{Archetype Level}} in a class that has archetypes, you must choose one of them. All your levels in the class become levels in the archetype, and you take further levels there. An archetype keeps everything its parent class gives, adds its own features, and changes what it says it changes. You cannot hold a class and one of its archetypes, nor two archetypes of the same class.
+**Archetypes.** At level {{Archetype Level}} you must choose an archetype for your class. Each archetype grants a different path for your character, offering options typically only available through multiclassing. You continue to gain the benefits of your base class, and skill advancement rates remain the same as your base class unless otherwise specified.
 
 ## Barbarian
 
@@ -169,16 +196,46 @@ A furious frontline warrior who channels rage into raw damage and staying power.
 - **Fast Movement.** A +{{modifier_abilities.yaml > fast_movement > modifiers > 0 > add}} morale bonus to your speed.
 - **Uncanny Dodge.** You can rage even when surprised, and you can always dodge, even when unaware or out of dice.
 - **Primal Tenacity.** As a reaction, spend mana to raise your damage reduction against one attack.
-- **Combat feat.** A feat slot for a combat or martial feat (Chapter 6).
+- **Combat feat.** A feat slot for a combat or martial feat (Chapter 8).
 
 ### Archetypes
 
+#### Berserker
+
 @player
-**Berserker.** Gives up caution for fury. At level 3, **Reckless Attacks**: when you spend all your remaining combat pool on an attack, you add dice equal to your class level. At level 4, **Mindless Rage**: you cannot be charmed or frightened while raging, and such effects pause while you rage.
+Gives up caution for fury.
 
-**Weretouched Barbarian.** Carries a beast’s blood. At level 3, **Lycanthropic Rage**: you gain two claws and a bite while raging, with a guidance bonus to their attacks. At level 5, **Lycanthropic Resistance**: your damage reduction rises, but silver weapons bypass your rage’s protection and hit you harder.
+{{chart: class table | class: berserker | levels: 3-5}}
 
-**Bloodrager.** Rage awakens innate magic. Martial advances at the unaligned speed, and mana per level is {{creatures_advancement.yaml > Classes > bloodrager > mana_per_level}}. At level 3, **Bloodrager Spellcasting**: you know a number of tier 0 and tier 1 arcane spells that grows with your level, and cast them while raging, with evocation.
+- **Reckless Attacks.** When you spend all your remaining combat pool on an attack, you add dice equal to your class level.
+- **Mindless Rage.** You cannot be charmed or frightened while raging, and such effects pause while you rage.
+- **Pending Abilities.** {{modifier_abilities.yaml > pending_abilities > description}}
+
+#### Weretouched Barbarian
+
+@player
+Carries a beast’s blood.
+
+{{chart: class table | class: weretouched_barbarian | levels: 3-5}}
+
+- **Lycanthropic Rage.** You gain two claws and a bite while raging, with a guidance bonus to their attacks.
+- **Lycanthropic Resistance.** Your damage reduction rises, but silver weapons bypass your rage’s protection and hit you harder.
+- **Pending Abilities.** {{modifier_abilities.yaml > pending_abilities > description}}
+
+#### Bloodrager
+
+@player
+Rage awakens innate magic.
+
+- **Martial:** unaligned.
+- **Skills:** evocation is unaligned.
+- **Mana per level:** {{creatures_advancement.yaml > Classes > bloodrager > mana_per_level}}.
+- **Spells:** arcane spells of tier 0 and 1, cast with evocation.
+
+{{chart: class table | class: bloodrager | levels: 3-5}}
+
+- **Bloodrager Spellcasting.** You know a number of tier 0 and tier 1 arcane spells that grows with your level, and cast them while raging.
+- **Pending Abilities.** {{modifier_abilities.yaml > pending_abilities > description}}
 
 ## Bard
 
@@ -190,29 +247,72 @@ A versatile performer whose songs inspire allies and whose magic sways the crowd
 - **Skills:** {{creatures_advancement.yaml > Classes > bard > bonus_skills}} bonus skills. You must train one perform skill. Unaligned: {{creatures_advancement.yaml > Classes > bard > unaligned_proficiencies}}. Opposed: {{creatures_advancement.yaml > Classes > bard > opposed_proficiencies}}. Every other skill is aligned.
 - **Mana per level:** {{creatures_advancement.yaml > Classes > bard > mana_per_level}}.
 - **Armor:** light.
-- **Weapons:** simple, hand crossbow, longsword, rapier, shortsword.
-- **Spells:** you buy spells that use a perform skill with spell points, and cast them with a perform skill you have trained. You learn no advanced spells, and no spell above tier {{creatures_advancement.yaml > Classes > bard > spell_selection > tier_limit > max_tier}} before Bard level {{creatures_advancement.yaml > Classes > bard > spell_selection > tier_limit > below_level}}.
+- **Weapons:** simple, hand crossbow, long sword, rapier, short sword.
+- **Spells:** you are a spontaneous caster of spells that use a perform skill, cast with a perform skill you have trained. You learn no advanced spells, and no spell above tier {{creatures_advancement.yaml > Classes > bard > spell_selection > tier_limit > max_tier}} before Bard level {{creatures_advancement.yaml > Classes > bard > spell_selection > tier_limit > below_level}}.
 
 {{chart: class table | class: bard | levels: 1-5}}
 
-- **Magical Performance.** Make a perform check to fill a pool of luck, a point for each success, until the start of your next turn. Only perform skills you trained as a Bard can be used, and no other class can advance them.
+- **Magical Performance.** Make a perform check to fill a pool of luck, a point for each success, until the start of your next turn. If the check’s net successes are below 0, the DM gains that many points of luck instead, to spend until the fight ends. Only perform skills you trained as a Bard can be used, and no other class can advance them.
 - **Bardic Spellcasting.** You cast your spells while keeping up a magical performance. Casting outside a performance takes twice as long.
 - **Bardic Inspiration.** As a reaction, spend luck from your performance to reroll another creature’s failed dice.
-- **Jack of All Trades.** In any skill you have no ranks in, except restricted magic, you act as if you had ranks equal to your class level ÷ {{Floor Ability Level Divisor}}.
+- **Jack of All Trades.** In every skill except restricted magic and druidic, you take no untrained penalty, and your prowess counts as if you had at least your class level ÷ {{Floor Ability Level Divisor}} ranks.
 - **Better Lucky Than Good.** Even while unaware, spend mana to make an attack or spell against you roll half its dice.
 - **Performance feat.** A feat slot for Familiar, Social Spell, or School Specialization in enchantment or illusion.
 - **Silver Tongue.** A +{{modifier_abilities.yaml > silver_tongue > modifiers > 0 > add}} competency (general) bonus on persuasion and deception, also when a performance stands in for them.
 - **Unsettling Words.** As a reaction, spend luck from your performance to make another creature reroll its successes.
-- **Versatile Performance.** Choose one perform skill. It can stand in for the two skills it covers: act for disguise and stealth; brass for intimidate and athletics; comedy for deception and larceny; dance for acrobatics and evocation; oratory for persuasion and sense motive; percussion for survival and intimidate; sing for deception and sense motive; string for persuasion and perception; ventriloquism for deception and stealth; woodwind for persuasion and handle animal. You may retrain a skill it covers for another.
+- **Versatile Performance.** Choose one perform skill. It stands in for either of the two skills it covers whenever its own prowess is higher: act for disguise and stealth; brass for intimidate and athletics; comedy for deception and larceny; dance for acrobatics and evocation; oratory for persuasion and sense motive; percussion for survival and intimidate; sing for deception and sense motive; string for persuasion and perception; ventriloquism for deception and stealth; woodwind for persuasion and handle animal. You may retrain a skill it covers for another.
 
 ### Archetypes
 
+#### Scoundrel
+
 @player
-**Scoundrel.** A bard who fights as well as performs. Martial advances at the aligned speed, and you add medium armor and martial weapons.
+A bard who fights as well as performs.
 
-**Mountebank.** A silver-tongued charmer. At level 3, **Winning Smile**: outside combat, a creature willing to talk with you makes a Wisdom save or acts one step friendlier toward you for a while. It is not magic.
+- **Martial:** aligned.
+- **Armor:** adds medium.
+- **Weapons:** adds martial.
 
-**Loremaster.** A keeper of lore. At level 3, **Bardic Knowledge**: bonuses on lore checks; and **Identify Weakness**: when you identify a monster with lore, every ally gains a bonus on attacks against it for the rest of the combat.
+{{chart: class table | class: scoundrel | levels: 3-8}}
+
+- **Lesser Weapon Training.** You gain Weapon Training as a Fighter of half your level. These levels stack with any Fighter levels you have for determining the benefits of the ability.
+- **Lesser Armor Training.** You gain Armor Training as a Fighter of half your level. These levels stack with any Fighter levels you have for determining the benefits of the ability.
+- **Pending Abilities.** {{modifier_abilities.yaml > pending_abilities > description}}
+- **Combat feat.** At class level 8, a feat slot for a combat or martial feat (Chapter 8).
+
+#### Mountebank
+
+@player
+A silver-tongued charmer.
+
+{{chart: class table | class: mountebank | levels: 3-5}}
+
+- **Winning Smile.** Outside combat you can force a creature willing to talk with you to make a Wisdom save. Failing the save, it acts one step friendlier toward you for a while. This is not a magical effect, and thus creatures making their save are unaware of the effect.
+- **Pending Abilities.** {{modifier_abilities.yaml > pending_abilities > description}}
+
+#### Loremaster
+
+@player
+A keeper of lore.
+
+{{chart: class table | class: loremaster | levels: 3-5}}
+
+- **Bardic Knowledge.** You gain a +1 competency (general) bonus on all lore checks. At level 5, and every 5 levels afterwards, this increases by 1.
+- **Identify Weakness.** When you identify a monster with lore, every ally gains a +1 competency (focus) bonus on attacks against it for the rest of the combat. At level 5, and every 5 levels afterwards, this increases by 1.
+- **Pending Abilities.** {{modifier_abilities.yaml > pending_abilities > description}}
+
+#### Magician
+
+@player
+A bard who studies arcane magic beside the songs.
+
+- **Mana per level:** {{creatures_advancement.yaml > Classes > magician > mana_per_level}}.
+- **Spells:** you are also a prepared caster of arcane spells, advanced ones included, cast with arcana.
+
+{{chart: class table | class: magician | levels: 3-5}}
+
+- **Arcane Initiate.** You learn arcane spells with half a Wizard’s arcane study points, counting every Bard level.
+- **Pending Abilities.** {{modifier_abilities.yaml > pending_abilities > description}}
 
 ## Cleric
 
@@ -225,33 +325,81 @@ A divine healer and warrior-priest who channels a deity’s domains in battle.
 - **Mana per level:** {{creatures_advancement.yaml > Classes > cleric > mana_per_level}}.
 - **Armor:** light, medium, shields.
 - **Weapons:** simple, and any weapon your deity grants.
-- **Spells:** you choose a deity and domains, and pick spell series from them (Deity). You cast with invocation.
+- **Spells:** you are a divine caster. You choose a deity and domains, pick your spells (Deity), and cast with invocation.
 
 {{chart: class table | class: cleric | levels: 1-5}}
 
 - **See Injury.** You see injuries, afflictions, magic toxicity and the life energy of creatures near you, the undead’s included. The range grows with your level.
 - **Improved Healing.** Your healing spells and rituals cause less magic toxicity.
-- **Domains.** Your deity, domains and spell series (Deity).
-- **Sacred Rites.** You can draw a ritual for any invocation spell of your tier or lower without a ritual book (Chapter 10).
-- **Casting Training.** A bonus on checks with your casting skill, growing every few levels.
+- **Domains.** Your deity, domains and spells (Deity).
+- **Sacred Rites.** You can draw a ritual for any invocation spell of your tier or lower without a ritual book (Chapter 12).
+- **Casting Training.** A competency (general) bonus on checks with invocation: {{modifier_abilities.yaml > casting_training > modifiers > 0 > add}}, where level is your class level.
 - **Channel Divinity.** Abilities from your deity and your favoured domains (Deity).
 - **Turn Undead.** Undead near you make a Wisdom save or become panicked.
-- **Casting feat.** A feat slot for a magical or ritual magic feat (Chapter 6).
+- **Casting feat.** A feat slot for a magical or ritual magic feat (Chapter 8).
 - **Your deity’s channel divinity**, at Cleric level {{Deity Channel Divinity Level}}, if your deity has one.
 - **Destroy Undead.** Lower-tier undead that fail their save against your Turn Undead are destroyed.
 
-### Archetypes
+### Deity
 
 @player
-**Mystic Theurge.** Studies arcane magic beside the divine. Every lore skill is aligned, and you lose medium armor. At level 3, **Mystic Theurgy**: you also learn arcane spells by arcane study, with half a Wizard’s points, counting every Cleric level, and cast them with arcana.
+A Cleric serves a **deity**. Each deity favours some **domains** and holds others **anathema**. At your first Cleric level, choose a deity and {{creatures_advancement.yaml > Classes > cleric > spell_selection > domains}} domains that are not anathema to it.
 
-**Paladin.** A holy warrior. Martial advances at the aligned speed, athletics and intimidate are aligned, and you add heavy armor and martial weapons.
+- You pick {{creatures_advancement.yaml > Classes > cleric > spell_selection > series_picks}} spells. Each must list invocation as a skill, or be listed for one of your domains. You know every variant of each, up to your own tier (Chapter 12).
+- A chosen domain your deity favours gives you its **channel divinity**.
+- At Cleric level {{Deity Channel Divinity Level}}, you also gain your deity’s own channel divinity.
 
-**Prophet.** Speaks for the gods. Perform (oratory) is aligned. At level 3, **Foretold**: each day you gain a pool of luck equal to your class level, and as a reaction spend a point to reroll a failed die on another creature’s roll.
+| Deity | Favoured domains | Anathema | Deity-granted abilities |
+| --- | --- | --- | --- |
+| Karthak, the Conqueror | Strength, Glory, Chaos, War, Fire | Humility, Harmony, Despair, Knowledge, Cunning | Proficiency with the battleaxe; Karthak’s Resolve |
+| Kesser, the Cad | Hope, Chaos, Secrets, Greed | Wisdom, Order, Hearth, Truth, Knowledge | Kesser’s Gambit |
 
-**Inquisitor.** Hunts out heresy and lies. Intimidate, investigation and perception are aligned. At level 3, **Unflinching Gaze**: a creature that meets your gaze makes a Wisdom save or becomes guileless while you concentrate.
+### Archetypes
 
-**Gravewarden.** Keeper of the dead and their rest. Perception is aligned. Its features are still to come.
+#### Mystic Theurge
+
+@player
+Studies arcane magic beside the divine.
+
+- **Skills:** every lore skill is aligned; arcana is unaligned.
+- **Mana per level:** {{creatures_advancement.yaml > Classes > mystic_theurge > mana_per_level}}.
+- **Armor:** loses medium.
+- **Spells:** you are also a prepared caster of arcane spells, advanced ones included, cast with arcana.
+
+{{chart: class table | class: mystic_theurge | levels: 3-5}}
+
+- **Arcane Initiate.** You learn arcane spells with half a Wizard’s arcane study points, counting every Cleric level.
+- **Pending Abilities.** {{modifier_abilities.yaml > pending_abilities > description}}
+
+#### Paladin
+
+@player
+A holy warrior.
+
+- **Martial:** aligned.
+- **Skills:** athletics and intimidate are aligned.
+- **Armor:** adds heavy.
+- **Weapons:** adds martial.
+
+{{chart: class table | class: paladin | levels: 3-5}}
+
+- **Holy Aura.** All undead within 30 feet of you must make a Wisdom save or become shaken. A fumble causes them to be frightened instead. As a free action you can choose to suppress this aura.
+- **Pending Abilities.** {{modifier_abilities.yaml > pending_abilities > description}}
+- **Lay on Hands.** At class level 4 you gain the tier 0 variant of Heal. If the Healing domain is anathema to your deity, you gain the tier 0 variant of Harm instead. You may cast spells granted by this ability on yourself as a bonus action. Every four levels this grants the next higher variant of the spell, up to the fifth, tier 4, at level 20.
+
+#### Evangelist
+
+@player
+Speaks for the gods.
+
+- **Skills:** perform (oratory) is aligned.
+- **Mana per level:** {{creatures_advancement.yaml > Classes > evangelist > mana_per_level}}.
+
+{{chart: class table | class: evangelist | levels: 3-5}}
+
+- **Foretold.** Each day you gain a pool of luck equal to your class level. As a reaction, spend a point to reroll a failed die on another creature’s roll.
+- **Pending Abilities.** {{modifier_abilities.yaml > pending_abilities > description}}
+- **Inspire Allies.** At class level 4, make a perform (oratory) check as a main action, spending 1 mana. Each net success, up to a quarter of your class level, grants a +1 morale bonus to each ally that can hear your sermon. This lasts for one round per net success rolled.
 
 ## Druid
 
@@ -264,23 +412,52 @@ A guardian of the wild who wields the full breadth of druidic magic.
 - **Mana per level:** {{creatures_advancement.yaml > Classes > druid > mana_per_level}}.
 - **Armor:** light, non-metal medium armor, wooden shields.
 - **Weapons:** simple.
-- **Spells:** you know every druidic spell, and cast with druidic.
+- **Spells:** you are an attuned caster of druidic spells, cast with druidic.
 
 {{chart: class table | class: druid | levels: 1-5}}
 
 - **Druidic Spellcasting.** You cast druidic spells, drawn from your bond with nature.
-- **Casting Training.** A bonus on checks with your casting skill, growing every few levels.
+- **Casting Training.** A competency (general) bonus on checks with druidic: {{modifier_abilities.yaml > casting_training > modifiers > 0 > add}}, where level is your class level.
 - **Wild Kinship.** You bond with an animal at class levels 1, 2, 4, 8 and 16. Each animal gives you a +1 racial bonus to one attribute and a +1 racial bonus to one skill, and, if it is native to your favored terrain, its own perks. From your next bond on, you can shift into its form for 4 mana, taking its racial adjustments in place of your own. Shifting takes several turns at first and gets faster with each later bond. Changing back takes a full turn and costs nothing.
 - **Favored Terrain.** Your first animal sets your favored terrain. An animal from any other terrain gives you no perks, and you can shift into it one bond later than usual.
+- **Pending Abilities.** {{modifier_abilities.yaml > pending_abilities > description}}
 
 ### Archetypes
 
+#### Ranger
+
 @player
-**Ranger.** A druid of the hunt. Martial advances at the aligned speed, and endurance is aligned.
+A druid of the hunt.
 
-**Domain Druid.** A druid who serves one of the gods’ domains. You pick one Cleric domain: Light, Darkness, Life, Death, Chaos, Healing, Plague, Nature, Tempest, Travel, Strength, Harmony, Protection, Vengeance, Truth, Trickery, Madness or Ruin. Your mana per level is {{creatures_advancement.yaml > Classes > domain_druid > mana_per_level}}, and at class level 4 you gain an animal companion.
+- **Martial:** aligned.
+- **Skills:** endurance is aligned.
 
-**Weredruid.** A druid who takes the beast’s shape. Martial advances at the aligned speed. At class level 4 you gain Hybrid Form: you can shift into a hybrid of humanoid and animal of any animal form you can already take.
+{{chart: class table | class: ranger | levels: 3-5}}
+
+- **Pending Abilities.** {{modifier_abilities.yaml > pending_abilities > description}}
+
+#### Domain Druid
+
+@player
+A druid who serves one of the gods’ domains.
+
+- **Mana per level:** {{creatures_advancement.yaml > Classes > domain_druid > mana_per_level}}.
+
+{{chart: class table | class: domain_druid | levels: 3-5}}
+
+- **Domain.** At class level 3 you pick one Cleric domain: Light, Darkness, Life, Death, Chaos, Healing, Plague, Nature, Tempest, Travel, Strength, Harmony, Protection, Vengeance, Truth, Trickery, Madness or Ruin.
+- **Pending Abilities.** {{modifier_abilities.yaml > pending_abilities > description}}
+- **Animal Companion.** At class level 4 you gain an animal companion.
+
+#### Weredruid
+
+@player
+A druid who takes the beast’s shape.
+
+- **Martial:** aligned.
+
+- **Pending Abilities.** {{modifier_abilities.yaml > pending_abilities > description}}
+- **Hybrid Form.** At class level 4 you can shift into a hybrid of humanoid and animal of any animal form you can already take.
 
 ## Fighter
 
@@ -299,6 +476,7 @@ A disciplined master of arms who excels with any weapon and armor.
 
 - **Weapon Training.** An attack bonus with one weapon category of your choice, growing every few levels.
 - **Armor Training.** A bonus to damage reduction and damage resilience while you wear armor, growing every few levels.
+- **Pending Abilities.** {{modifier_abilities.yaml > pending_abilities > description}}
 
 The Fighter has no archetypes yet.
 
@@ -312,22 +490,43 @@ A skilled infiltrator who strikes from the shadows and slips every trap.
 - **Skills:** {{creatures_advancement.yaml > Classes > rogue > bonus_skills}} bonus skills. You must train perception. Unaligned: {{creatures_advancement.yaml > Classes > rogue > unaligned_proficiencies}}. Opposed: {{creatures_advancement.yaml > Classes > rogue > opposed_proficiencies}}. Every other skill is aligned.
 - **Mana per level:** {{creatures_advancement.yaml > Classes > rogue > mana_per_level}}.
 - **Armor:** light.
-- **Weapons:** simple, hand crossbow, longsword, rapier, shortsword.
+- **Weapons:** simple, hand crossbow, long sword, rapier, short sword.
 - **Spells:** none.
 
 {{chart: class table | class: rogue | levels: 1-5}}
 
 - **Trapfinding.** You sense the magical auras of traps and illusions, and gain a bonus on perception against them that grows with your level.
-- **Sneak Attack.** Bonus damage with weapon attacks against flat-footed creatures nearby, growing with your level. By needing one more net success to hit, you can also make the target bleed or slow it.
+- **Sneak Attack.** Bonus damage with weapon attacks against flatfooted creatures nearby, growing with your level. By needing one more net success to hit, you can also make the target bleed or slow it.
 - **Thieves’ Cant.** You can hide messages in ordinary talk and read the signs thieves leave.
 - **Danger Sense.** As a reaction when you take damage, even while unaware, spend mana for a luck bonus to your damage resilience.
 
 ### Archetypes
 
-@player
-**Arcane Trickster.** Studies illusion and enchantment. Arcana is unaligned instead of opposed, and mana per level is {{creatures_advancement.yaml > Classes > arcane_trickster > mana_per_level}}. At level 3, **Combat Trickery**: you learn arcane spells of the enchantment school and the illusion subschool, and a few others, by arcane study, and cast them with arcana; and **Mage Hand Legerdemain**: your mage hand can be invisible, reach into an unwilling creature’s space, and use your Dexterity and ranks.
+#### Arcane Trickster
 
-**Poisoner.** Brews poisons and lands them where they hurt most. At level 3, **Precise Poisoner**: a sneak attack with a poisoned attack can make the poison stronger; and **Poison Crafter**: you can brew simple poisons for your own use.
+@player
+Studies illusion and enchantment.
+
+- **Skills:** arcana is unaligned.
+- **Mana per level:** {{creatures_advancement.yaml > Classes > arcane_trickster > mana_per_level}}.
+- **Spells:** you are a prepared caster of arcane spells of the enchantment school and the illusion subschool, and a few others, cast with arcana. You learn no spell above tier {{creatures_advancement.yaml > Classes > arcane_trickster > spell_selection > tier_limit > max_tier}} before class level {{creatures_advancement.yaml > Classes > arcane_trickster > spell_selection > tier_limit > below_level}}.
+
+{{chart: class table | class: arcane_trickster | levels: 3-5}}
+
+- **Combat Trickery.** You learn your spells with arcane study points: {{creatures_advancement.yaml > Classes > arcane_trickster > spell_selection > budget}}.
+- **Mage Hand Legerdemain.** Your mage hand can be invisible, reach into an unwilling creature’s space, and use your Dexterity and ranks.
+- **Pending Abilities.** {{modifier_abilities.yaml > pending_abilities > description}}
+
+#### Poisoner
+
+@player
+Brews poisons and lands them where they hurt most.
+
+{{chart: class table | class: poisoner | levels: 3-5}}
+
+- **Precise Poisoner.** A sneak attack with a poisoned attack can make the poison stronger.
+- **Poison Crafter.** You can brew simple poisons for your own use.
+- **Pending Abilities.** {{modifier_abilities.yaml > pending_abilities > description}}
 
 ## Sorcerer
 
@@ -340,7 +539,7 @@ An innate arcane caster whose power flows from bloodline, not books.
 - **Mana per level:** {{creatures_advancement.yaml > Classes > sorcerer > mana_per_level}}.
 - **Armor:** none.
 - **Weapons:** simple.
-- **Spells:** you buy arcane spells, advanced ones included, with spell points, and cast them with evocation.
+- **Spells:** you are a spontaneous caster of arcane spells, advanced ones included, cast with evocation.
 
 {{chart: class table | class: sorcerer | levels: 1-5}}
 
@@ -359,153 +558,42 @@ A scholarly arcanist commanding the widest spellbook through relentless study.
 - **Mana per level:** {{creatures_advancement.yaml > Classes > wizard > mana_per_level}}.
 - **Armor:** none.
 - **Weapons:** simple.
-- **Spells:** you learn arcane spells, advanced ones included, by arcane study, and cast them with arcana.
+- **Spells:** you are a prepared caster of arcane spells, advanced ones included, cast with arcana.
 
 {{chart: class table | class: wizard | levels: 1-5}}
 
-- **Arcane Study.** You cast the spells you have memorized without a ritual circle. Your arcane study points grow with your Intelligence and your class level (Chapter 10).
-- **Casting Training.** A bonus on checks with your casting skill, growing every few levels.
+- **Arcane Study.** You cast the spells you have memorized without a ritual circle. Your arcane study points grow with your Intelligence and your class level (Chapter 12).
+- **Casting Training.** A competency (general) bonus on checks with arcana: {{modifier_abilities.yaml > casting_training > modifiers > 0 > add}}, where level is your class level.
+- **Pending Abilities.** {{modifier_abilities.yaml > pending_abilities > description}}
 
 The Wizard has no archetypes yet.
-
-## Attributes
-
-@player
-Six **attributes** describe your body and mind. Each also has a save named for it, such as the Dexterity save (Chapter 3).
-
-| Attribute | What it governs |
-| --- | --- |
-| Strength | Raw physical power: the damage of your weapon attacks, and athletics. |
-| Dexterity | Agility and coordination: martial, which sets your attacks, parries and blocks; acrobatics, larceny and stealth. |
-| Constitution | Physical fortitude: your hit points, and endurance. |
-| Intelligence | Learning and reason: your skill picks, your base mana, and noticing the flaws in an illusion; arcana, lore, craft and other learned skills. |
-| Wisdom | Awareness and intuition: your initiative and your combat pool (Chapter 8); perception, sense motive, healing, survival, invocation and druidic. |
-| Charisma | Force of personality: how much magic toxicity you can safely hold (Chapter 9); persuasion, deception, intimidate, perform and evocation. |
-
-Chapter 5 gives the attribute behind every skill.
-
-### Buying attributes
-
-@player
-All six attributes start at {{character_creation.yaml > Player Attribute Allocation > starting_value}}. You have {{character_creation.yaml > Player Attribute Allocation > point_buy}} points to spend on them, and you must spend every one. Each score has a total price; a score below the start has a negative price, so lowering one attribute pays for raising another. No score may be bought below {{character_creation.yaml > Player Attribute Allocation > minimum}} or above {{character_creation.yaml > Player Attribute Allocation > maximum}}.
-
-| Score | Total price |
-| --- | --- |
-| 7 | {{character_creation.yaml > Player Attribute Allocation > cost > 7}} |
-| 8 | {{character_creation.yaml > Player Attribute Allocation > cost > 8}} |
-| 9 | {{character_creation.yaml > Player Attribute Allocation > cost > 9}} |
-| 10 | {{character_creation.yaml > Player Attribute Allocation > cost > 10}} |
-| 11 | {{character_creation.yaml > Player Attribute Allocation > cost > 11}} |
-| 12 | {{character_creation.yaml > Player Attribute Allocation > cost > 12}} |
-| 13 | {{character_creation.yaml > Player Attribute Allocation > cost > 13}} |
-| 14 | {{character_creation.yaml > Player Attribute Allocation > cost > 14}} |
-| 15 | {{character_creation.yaml > Player Attribute Allocation > cost > 15}} |
-| 16 | {{character_creation.yaml > Player Attribute Allocation > cost > 16}} |
-
-*Example.* With 15 points, Strength 14 (9), Dexterity 12 (4), Constitution 12 (4), Intelligence 8 (−1), Wisdom 10 (1) and Charisma 7 (−2) spend exactly 15.
-
-### Effective attributes
-
-@player
-The scores you buy are your **base attributes**. Wherever a rule names an attribute, it means your **effective attribute**: your base attribute plus any modifiers from race, tier, abilities or spell effects.
-
-*Example.* A High Elf buys Intelligence 14. The race adds 2 and tier 1 adds 1: effective Intelligence 17.
-
-## Skills
-
-@player
-Your **skill picks** are the number of skills you train: {{Skill Pick Formula}}, where *int* is your effective Intelligence and *bonus_skills* is your class’s bonus skills. You may train any skill; your class decides how fast each one advances. A skill your class requires counts against your skill picks.
-
-Craft, game, lore, perform and profession are set skills: you train one member at a time, such as craft (smithing) or perform (sing) (Chapter 5).
-
-On top of your skill picks, you may train {{character_creation.yaml > Optional Skill > count}} craft, game or profession skill for free.
-
-*Example.* A character has an effective Intelligence of 9. A quarter of 9 (always rounded down) is 2, and a Fighter has 2 bonus skills, so the character trains 4 skills, plus optionally one free craft, game or profession. If a magic item raises the character’s Intelligence enough to give more skills, they are gained only after a week with the bonus.
-
-## Feats
-
-@player
-Each character gains a number of feats: from your race, from your class, and one more for every {{Skill Ranks Per Feat}} ranks in a skill (Chapter 6).
-
-## Deity
-
-@player
-A Cleric serves a **deity**. Each deity favours some **domains** and holds others **anathema**. At your first Cleric level, choose a deity and {{creatures_advancement.yaml > Classes > cleric > spell_selection > domains}} domains that are not anathema to it.
-
-- You pick {{creatures_advancement.yaml > Classes > cleric > spell_selection > series_picks}} spell series. You must choose spells that list invocation as their skill or spells listed in one of the domains you picked. You know each series at every spell tier up to your own tier (Chapter 10).
-- A chosen domain your deity favours gives you its **channel divinity**.
-- At Cleric level {{Deity Channel Divinity Level}}, you also gain your deity’s own channel divinity.
-
-| Deity | Favoured domains | Anathema | Deity-granted abilities |
-| --- | --- | --- | --- |
-| Karthak, the Conqueror | Strength, Glory, Chaos, War, Fire | Humility, Harmony, Despair, Knowledge, Cunning | Proficiency with the battleaxe; Karthak’s Resolve |
-| Kesser | Hope, Chaos, Secrets, Greed | Wisdom, Order, Hearth, Truth, Knowledge | Kesser’s Gambit |
-
-## Spells
-
-@player
-A casting class learns its spells in one of four ways. A spell comes in versions, one for each spell tier it exists at (Chapter 10). The Bard, Sorcerer and Wizard buy one version at a time with points, and a version costs more the higher its spell tier.
-
-| Class | Points | Tier 0 | Tier 1 | Tier 2 | Tier 3 | Tier 4 | Tier 5 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Bard | {{creatures_advancement.yaml > Classes > bard > spell_selection > budget}} | {{creatures_advancement.yaml > Classes > bard > spell_selection > costs > 0}} | {{creatures_advancement.yaml > Classes > bard > spell_selection > costs > 1}} | {{creatures_advancement.yaml > Classes > bard > spell_selection > costs > 2}} | {{creatures_advancement.yaml > Classes > bard > spell_selection > costs > 3}} | {{creatures_advancement.yaml > Classes > bard > spell_selection > costs > 4}} | {{creatures_advancement.yaml > Classes > bard > spell_selection > costs > 5}} |
-| Sorcerer | {{creatures_advancement.yaml > Classes > sorcerer > spell_selection > budget}} | {{creatures_advancement.yaml > Classes > sorcerer > spell_selection > costs > 0}} | {{creatures_advancement.yaml > Classes > sorcerer > spell_selection > costs > 1}} | {{creatures_advancement.yaml > Classes > sorcerer > spell_selection > costs > 2}} | {{creatures_advancement.yaml > Classes > sorcerer > spell_selection > costs > 3}} | {{creatures_advancement.yaml > Classes > sorcerer > spell_selection > costs > 4}} | {{creatures_advancement.yaml > Classes > sorcerer > spell_selection > costs > 5}} |
-| Wizard | {{creatures_advancement.yaml > Classes > wizard > spell_selection > budget}} | {{creatures_advancement.yaml > Classes > wizard > spell_selection > costs > 0}} | {{creatures_advancement.yaml > Classes > wizard > spell_selection > costs > 1}} | {{creatures_advancement.yaml > Classes > wizard > spell_selection > costs > 2}} | {{creatures_advancement.yaml > Classes > wizard > spell_selection > costs > 3}} | {{creatures_advancement.yaml > Classes > wizard > spell_selection > costs > 4}} | {{creatures_advancement.yaml > Classes > wizard > spell_selection > costs > 5}} |
-
-In the formulas, *level* is your class level and *int* is your effective Intelligence. Divisions round down.
-
-- **Spell points (Bard, Sorcerer).** You buy versions only when you gain a level, level 1 included, and you never forget them. Points you leave unspent wait for a later level. A version needs no lower version of its spell, and buying a higher version of a spell you hold replaces it for the difference in cost. A Bard buys perform spells, and below class level {{creatures_advancement.yaml > Classes > bard > spell_selection > tier_limit > below_level}} no version above spell tier {{creatures_advancement.yaml > Classes > bard > spell_selection > tier_limit > max_tier}}. A Sorcerer buys arcana spells, advanced spells included.
-- **Arcane study (Wizard).** You buy your first versions at level 1. You may hold a version only if you hold every lower version of the same spell. After that you change them by study: a day of study forgets one version, learns one, or both, as long as what you hold still fits your points and no version is left without the lower versions it needs. A Wizard learns spells of any school cast with arcana, advanced spells included.
-- **Spell series (Cleric).** You pick spell series rather than versions (Deity).
-- **Everything (Druid).** You know every druidic spell, with nothing to pick.
-
-No class learns a version above your own tier.
-
-*Example.* A level 1 Wizard with an effective Intelligence of 17 has 8 (17 / 2, rounded down) + 1 + 5 = 14 points. A level 1 Sorcerer has 1 + 5 = 6 points, and a level 1 Bard has 0 (1 / 2, rounded down) + 4 = 4 points.
-
-## Equipment
-
-@player
-Take one suit of armor, one shield, one melee weapon and one ranged weapon from the non-magical items your class is proficient with, or go without any of them (Chapter 7). A ranged weapon that uses ammunition comes with {{character_creation.yaml > Starting Gear > ammunition}} of it. A Bard also takes one instrument: a lute, drums, a flute or a harp.
-
-Every new character also receives:
-
-| Item | Quantity |
-| --- | --- |
-| Backpack | 1 |
-| Pouch | 1 |
-| Bedroll | 1 |
-| Rations | {{character_creation.yaml > Starting Gear > everyone > 3 > quantity}} |
-| Gold | {{character_creation.yaml > Starting Gear > everyone > 4 > quantity}} |
-
-A Rogue also receives thieves’ tools; a Barbarian or a Fighter, a whetstone.
 
 ## Gaining a level
 
 @player
 The DM decides when you gain a level. Usually this comes at a milestone, such as defeating an especially powerful enemy (at least for your current level) or overcoming another important challenge. When you gain a level, your skills advance according to your class, and you may gain feats or class features. Some levels raise your tier, which raises your inherent bonus and may let you pick attributes to raise further (Tier).
 
-Each time one of your skills reaches another {{Skill Ranks Per Feat}} ranks, you gain a feat of your choice for that skill (Chapter 6).
+Each time one of your skills reaches another {{Skill Ranks Per Feat}} ranks, you gain a feat of your choice for that skill (Chapter 8).
 
-A level goes into a class you hold or a new one (Multiclassing). It may also bring:
+A level goes into a class you hold or a new one (Taking a new class). It may also bring:
 
-- **An archetype**, when the class reaches class level {{Archetype Level}} (Classes).
-- **New skills**, when a higher Intelligence raises your skill picks: each class you hold trains one new skill for each point. Only your own Intelligence counts here: your base attribute, race, tier and chosen bonuses, and a magic item you have worn for at least a week. Spells and other passing effects never count.
-- **Spells**, as your class allows at its new level (Chapter 10).
+- **An archetype**, when the class reaches class level {{Archetype Level}}.
+- **New skills**, when a higher Intelligence raises your skill picks: each class you hold trains a new skill for each point. This new skill is not gained immediately and takes a week to take effect, requiring the increase to remain for the duration. Decreases to Intelligence take a week for a skill to be lost.
+- **Spells**, as your class allows at its new level (Chapter 12).
 
 Your total class level can reach {{Maximum Level}}.
 
-### Multiclassing
+### Taking a new class
 
 @player
-A level can go into a new class, which starts at class level 1. It cannot be an archetype, nor the parent class of an archetype you hold. The new class trains {{Multiclass Skill Pick Formula}} skills, worked out like your skill picks. They may be skills another of your classes trains, since each class adds its own ranks.
+A level can go into a new class, which starts at class level 1. You cannot pick a class you have already. The skills from the class can be the same as the previous class or different skills. Each skill advanced from multiple classes combines the ranks from both.
 
-Each class keeps its own level, trained skills and spells. Ranks and mana add up across your classes. A class feature that grows with level reads the level of the class that gave it.
+Each class keeps its own level, trained skills and spells, and the mana they give adds up. A class feature that grows with level reads the level of the class that gave it.
 
 ## Tier
 
 @player
-Player characters advance their tier at specific levels (Chapter 1). Each NPC may advance at a different rate.
+Player characters advance their tier at specific levels (Chapter 1). Most NPCs advance at a slower rate, but powerful (or rich) NPCs might advance faster.
 
 Each tier increases the **inherent bonus** added to each of your attributes, and the inherent bonus added to each of your checks. Some tiers let you increase the inherent bonus for specific attributes, raising them beyond the others: these are your **chosen bonuses**. Each time this is offered, you can choose the same attributes as before or different ones. Each pick adds {{Per-Tier Inherent Chosen Bonus Amount}}. If you pick the same attribute twice at one tier, the second pick adds only {{Per-Tier Inherent Chosen Bonus Amount}} ÷ {{Repeated Chosen Bonus Divisor}}.
 
@@ -518,12 +606,12 @@ Each tier increases the **inherent bonus** added to each of your attributes, and
 | 4 | +{{Tier Minimum Inherent Bonus > 4}} | {{Tier Inherent Chosen Bonus Count > 4}} |
 | 5 | +{{Tier Minimum Inherent Bonus > 5}} | {{Tier Inherent Chosen Bonus Count > 5}} |
 
-*Example.* The High Elf above has Intelligence 17 at tier 1 (14 base + 2 racial + 1 inherent). At tier 2 the inherent bonus on every attribute is at least +2, one more than at tier 1. The elf puts one chosen bonus on Intelligence and the other on Wisdom, each +2, so both now have an inherent bonus of +4. Intelligence is 14 base + 2 racial + 4 inherent = 20. Had the elf put both chosen bonuses on Intelligence, the second would add only +1, for an inherent bonus of +5 and Intelligence 21.
+*Example.* A High Elf who assigned 9 to Intelligence has Intelligence 17 at tier 1 (9 base + 7 racial + 1 inherent). At tier 2 the inherent bonus on every attribute is at least +2, one more than at tier 1. The elf puts one chosen bonus on Intelligence and the other on Wisdom, each +2, so both now have an inherent bonus of +4. Intelligence is 9 base + 7 racial + 4 inherent = 20. Had the elf put both chosen bonuses on Intelligence, the second would add only +1, for an inherent bonus of +5 and Intelligence 21.
 
 ### Hit points
 
 @player
-Your **maximum hit points** depend on your effective Constitution (*con*) and your tier alone, never on your level.
+Your **maximum hit points** depend on your effective Constitution and your tier alone, never on your level.
 
 | Tier | Maximum hit points |
 | --- | --- |
@@ -534,12 +622,12 @@ Your **maximum hit points** depend on your effective Constitution (*con*) and yo
 | 4 | {{creatures_advancement.yaml > HP Formula > 4}} |
 | 5 | {{creatures_advancement.yaml > HP Formula > 5}} |
 
-*Example.* A Mountain Dwarf bought Constitution 12. At tier 1 it is 12 + 2 + 1 = 15, for 15 hit points. At tier 2 the inherent bonus becomes +2: Constitution 16, and 32 hit points.
+*Example.* A tier 2 character with an effective Constitution of 12 has 12 × 2 = 24 maximum hit points.
 
 ### Mana
 
 @player
-Your **maximum mana** is your **base mana**, from your effective Intelligence (*int*) and your tier, plus each class’s mana per level times your level in that class.
+Your **maximum mana** is your **base mana**, from your effective Intelligence and your tier, plus each class’s mana per level times your level in that class.
 
 | Tier | Base mana |
 | --- | --- |
@@ -550,22 +638,7 @@ Your **maximum mana** is your **base mana**, from your effective Intelligence (*
 | 4 | {{creatures_advancement.yaml > Mana Base Formula > 4}} |
 | 5 | {{creatures_advancement.yaml > Mana Base Formula > 5}} |
 
-*Example.* A tier 1 Wizard with effective Intelligence 17 has 8 base mana, plus 4 for one Wizard level: 12 mana.
-
-## Skill ranks
-
-@player
-**Ranks** measure how much training you have in a specific skill or save. Your class levels give ranks at one of three speeds: **aligned**, **unaligned** and **opposed**. Aligned is for skills that suit your class, such as arcana for a Wizard, the Dexterity save for a Rogue, and martial for a Fighter. Opposed is for skills that do not suit your class, such as druidic for a Fighter or martial for a Wizard. Every other skill is unaligned. Each time you gain a level, your skills advance at the speed your class gives each one. Not every skill advances: only the skills you chose to train in that class, and martial and the six saves, which every class advances.
-
-| Speed | Ranks at a class level |
-| --- | --- |
-| aligned | {{Proficiency Advancement Rates > Aligned}} |
-| unaligned | {{Proficiency Advancement Rates > Unaligned}} |
-| opposed | {{Proficiency Advancement Rates > Opposed}} |
-
-With several classes, add the ranks each one gives.
-
-*Example.* A Fighter 3 / Rogue 2 trained athletics in both classes. Both advance it at the aligned speed: 5 ranks from three Fighter levels and 3 from two Rogue levels, 8 in all. The Dexterity save is opposed for the Fighter (2 ranks) and aligned for the Rogue (3 ranks): 5 ranks. Martial is aligned for the Fighter (5 ranks) and unaligned for the Rogue (2 ranks): 7 ranks.
+*Example.* A tier 1 Wizard with effective Intelligence 17 has 8 base mana, plus 4 for their Wizard level, giving them a maximum of 12 mana. At level 3 this will increase to 20 mana.
 
 ## Taking an Archetype
 

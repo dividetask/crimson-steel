@@ -130,13 +130,13 @@ Classes:
   berserker:
     parent_class: barbarian
     ability_progression:
-      "3": [reckless_attacks]
+      "3": [reckless_attacks, pending_abilities]
       "4": [mindless_rage]
 
   weretouched_barbarian:
     parent_class: barbarian
     ability_progression:
-      "3": [lycanthropic_rage]
+      "3": [lycanthropic_rage, pending_abilities]
       "5": [lycanthropic_resistance]
 
   bloodrager:
@@ -145,7 +145,7 @@ Classes:
     mana_per_level: 2
     casting_skill: evocation
     ability_progression:
-      "3": [bloodrager_spellcasting]
+      "3": [bloodrager_spellcasting, pending_abilities]
     unaligned_proficiencies:
       - evocation
     spell_selection:
@@ -191,16 +191,35 @@ Classes:
   scoundrel:
     parent_class: bard
     martial_advancement: aligned
+    ability_progression:
+      "3": [lesser_weapon_training, lesser_armor_training, pending_abilities]
+      "8": [combat_feat]
 
   mountebank:
     parent_class: bard
     ability_progression:
-      "3": [winning_smile]
+      "3": [winning_smile, pending_abilities]
 
   loremaster:
     parent_class: bard
     ability_progression:
-      "3": [bardic_knowledge, identify_weakness]
+      "3": [bardic_knowledge, identify_weakness, pending_abilities]
+
+  magician:
+    parent_class: bard
+    mana_per_level: 4
+    ability_progression:
+      "3": [arcane_initiate, pending_abilities]
+    # As the Mystic Theurge's, with every Bard level counting.
+    arcane_selection:
+      mode: prepared
+      starts_at_level: 1
+      budget: "(int / 2 + level * level + 5) / 2"
+      costs: [1, 2, 4, 8, 16, 32]
+      skill: arcana
+      schools: [any]
+      advanced: true
+      casting_skill: arcana
 
   cleric:
     martial_advancement: unaligned
@@ -237,8 +256,9 @@ Classes:
 
   mystic_theurge:
     parent_class: cleric
+    mana_per_level: 4
     ability_progression:
-      "3": [mystic_theurgy]
+      "3": [arcane_initiate, pending_abilities]
     aligned_proficiencies:
       - lore_
     unaligned_proficiencies:
@@ -259,31 +279,21 @@ Classes:
   paladin:
     parent_class: cleric
     martial_advancement: aligned
+    ability_progression:
+      "3": [holy_aura, pending_abilities]
+      "4": [lay_on_hands]
     aligned_proficiencies:
       - athletics
       - intimidate
 
-  prophet:
+  evangelist:
     parent_class: cleric
+    mana_per_level: 4
     ability_progression:
-      "3": [foretold]
+      "3": [foretold, pending_abilities]
+      "4": [inspire_allies]
     aligned_proficiencies:
       - perform_oratory
-
-  inquisitor:
-    parent_class: cleric
-    ability_progression:
-      "3": [unflinching_gaze]
-    aligned_proficiencies:
-      - intimidate
-      - investigation
-      - perception
-
-  # Abilities to come (docs/project/open_items.md).
-  gravewarden:
-    parent_class: cleric
-    aligned_proficiencies:
-      - perception
 
   druid:
     martial_advancement: unaligned
@@ -294,7 +304,7 @@ Classes:
       aligned: [int, wis]
       opposed: [str, dex, con, cha]
     ability_progression:
-      "1": [druidic_spellcasting, casting_training]
+      "1": [druidic_spellcasting, casting_training, pending_abilities]
     spell_selection:
       mode: attuned
       filter: druidic
@@ -314,7 +324,7 @@ Classes:
       aligned: [str, con]
       opposed: [dex, int, wis, cha]
     ability_progression:
-      "1": [weapon_training, armor_training]
+      "1": [weapon_training, armor_training, pending_abilities]
     aligned_proficiencies:
       - acrobatics
       - athletics
@@ -393,7 +403,7 @@ Classes:
     mana_per_level: 2
     casting_skill: arcana
     ability_progression:
-      "3": [combat_trickery, mage_hand_legerdemain]
+      "3": [combat_trickery, mage_hand_legerdemain, pending_abilities]
     unaligned_proficiencies:
       - arcana
     spell_selection:
@@ -410,11 +420,13 @@ Classes:
   poisoner:
     parent_class: rogue
     ability_progression:
-      "3": [precise_poisoner, poison_crafter]
+      "3": [precise_poisoner, poison_crafter, pending_abilities]
 
   ranger:
     parent_class: druid
     martial_advancement: aligned
+    ability_progression:
+      "3": [pending_abilities]
     aligned_proficiencies: [endurance]
 
   # Only the mana is here so far: its Cleric domain and animal companion
@@ -422,6 +434,8 @@ Classes:
   domain_druid:
     parent_class: druid
     mana_per_level: 4
+    ability_progression:
+      "3": [pending_abilities]
 
   wizard:
     martial_advancement: opposed
@@ -432,7 +446,7 @@ Classes:
       aligned: [int, wis]
       opposed: [str, dex, con, cha]
     ability_progression:
-      "1": [arcane_study, casting_training]
+      "1": [arcane_study, casting_training, pending_abilities]
     spell_selection:
       mode: prepared
       starts_at_level: 1

@@ -67,13 +67,9 @@ RSpec.describe 'Compendium API', type: :request do
   end
 
   it 'sends Mermaid diagrams as their text' do
-    as_player
-    blocks = api('/api/compendium?view=conditions')['page']['blocks']
-    code = []
-    walk = ->(x) { x.is_a?(Array) ? x.each(&walk) : (x.is_a?(Hash) && (x['t'] == 'code' ? code << x : x.each_value(&walk))) }
-    walk.call(blocks)
-    expect(code.map { |c| c['lang'] }).to include('mermaid')
-    expect(code.find { |c| c['lang'] == 'mermaid' }['text']).to start_with('flowchart')
+    html = DocMarkdown.render("Before.\n\n```mermaid\nflowchart TD\n  A --> B\n```\n")
+    code = DocBlocks.from_html(html).find { |b| b[:t] == 'code' }
+    expect(code).to include(lang: 'mermaid', text: start_with('flowchart'))
   end
 
   it 'lists the spells, schools and skills the Spell page filters by' do

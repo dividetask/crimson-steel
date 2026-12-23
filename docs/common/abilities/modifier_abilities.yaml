@@ -65,6 +65,14 @@ armor_training:
       descriptors: [wearing_armor]
       add: "1 + level / 4"
 
+# The Fighter's two, at half the class level and added to any Fighter
+# levels (creatures_design.md → Bard). Not applied by the engine yet.
+lesser_weapon_training:
+  description: "You gain Weapon Training as a fighter of half your level. These levels stack with any fighter levels you have for determining the benefits of the ability."
+
+lesser_armor_training:
+  description: "You gain Armor Training as a fighter of half your level. These levels stack with any fighter levels you have for determining the benefits of the ability."
+
 natural_armor:
   description: "Grants a variable bonus to damage reduction. The exact amount is set by the granting Class or Race."
   modifiers:
@@ -223,7 +231,7 @@ ghoul_stench:
 # --- Skill substitution / training rules (modifiers-pending) ------------
 
 jack_of_all_trades:
-  description: "You are considered trained with all skills and can act as though you have a number of ranks equal to half your level on skill checks without ranks except for restricted skills."
+  description: "In every skill except restricted magic and druidic, you take no untrained penalty, and your prowess counts as if you had at least half your class level in ranks."
 
 versatile_performance:
   description: "Choose one type of Perform skill and gain the ability to make performance checks with that skill in place of the performance's associated skills. If you are already trained in the associated skills you may retrain for free. The types of Perform and their associated skills are: Act (Disguise, Stealth), Brass (Intimidate, Athletics), Comedy (Deception, Larceny), Dance (Acrobatics, Evocation), Oratory (Persuasion, Sense Motive), Percussion (Nature, Intimidate), Sing (Deception, Sense Motive), String (Persuasion, Perception), Ventriloquism (Deception, Stealth), and Woodwind (Persuasion, Nature)."
@@ -231,3 +239,7 @@ versatile_performance:
 armor_proficiency_light:
   description: "Gain proficiency with light armor."
 
+# --- Classes still being written -----------------------------------------
+
+pending_abilities:
+  description: "This class is not yet complete and additional abilities will be added."

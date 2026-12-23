@@ -1,9 +1,6 @@
-@chapter 9 Conditions
+@chapter 11 Conditions
 
 # Conditions
-
-@player
-Everything in the previous two chapters was about resolving a single moment — a Roll, a Check. This chapter is about everything that *persists* across those moments: the hit points the Creature has lost, the poison still in their veins, the Bardic Inspiration still ringing in their ears, the magical exhaustion piling up. Together this is called the Creature's **Conditions State**, and it's the storehouse of state every other domain reads from and writes to.
 
 @implementation
 Owns per-Creature mutable state that isn't part of the Creature's base definition: HP damage counters, Ability Damage, Temporary Hit Points, Mana Spent, Magic Toxicity, Shock, the Acid Counter, Active Afflictions, and Active Effects. Conditions is deliberately ignorant of who or what produces those effects — sources are identified by opaque Source IDs and Tier values, never by spell or item identity.
@@ -15,112 +12,50 @@ Sibling domains:
 - **Creatures** owns Mana Max, attribute scores, max HP, and the Charisma / Tier values that feed the Toxicity Threshold. Conditions exposes inputs; the caller folds them into derived values.
 - **Abilities** declares Effect Names. Conditions is the validation seam — unknown Effect Names raise at apply time.
 
-## A snapshot of a Creature's state
+## Damage
 
 @player
+Every point of damage has a **severity**: **minor**, **moderate** or **major**. The more severe it is, the slower it heals. Your hit points are your maximum (Chapter 6) less all the damage you carry.
 
-At any moment, a Creature carries the following pieces of state. Most start at zero or empty.
+Physical damage is split by severity. One share is the weapon’s threshold plus the target’s damage resilience (Chapter 9). The first share is minor damage, the next share is moderate, and the rest is major. A spell or ability that deals physical damage names its own threshold.
 
-| Field | What it tracks |
-|---|---|
-| **HP Damage** | Wounds taken, bucketed by Severity (Minor / Moderate / Major). |
-| **Ability Damage** | Damage dealt to individual attribute scores, also by Severity. |
-| **Temporary Hit Points** | A single magical pool that absorbs incoming damage before HP. |
-| **Mana Spent** | How much Mana the Creature has burned since last at full. |
-| **Magic Toxicity** | Accumulated exposure to magical effects. |
-| **Shock** | Battlefield disorientation that eats into the Combat Pool. |
-| **Acid Counter** | Lingering acid still eating through armor and skin. |
-| **Active Afflictions** | Ongoing poisons, diseases, curses, bleeds. |
-| **Active Effects** | Modifiers currently applied — Bonuses, Penalties, named flags from spells or gear. |
+*Example.* A hit deals you 6 physical damage. The weapon’s threshold is 3 and your damage resilience is 1, so a share is 4: you take 4 minor and 2 moderate damage.
 
-Each of these has its own rules for how it accumulates, how it resolves, and how it goes away. The rest of the chapter walks them in roughly the order you'll encounter them at the table.
+**Temporary hit points** take damage before you do, the most severe damage first. You hold one grant at a time, and a new grant replaces it only if it is larger. They end with the effect that granted them.
 
-## Hit Points and Damage Severity
+## Healing
 
 @player
+A heal names an amount for each severity. Apply the most severe first. What an amount cannot use flows down to the next severity, never up, and what is left after minor damage is lost.
 
-Hit points don't decrement from a single pool. Damage is bucketed by **Severity**:
+*Example.* A spell heals 1 major, 1 moderate and 1 minor damage, and you carry 3 moderate damage. The major point flows down, so you heal 2 moderate damage. The minor point is lost.
 
-- **Minor Damage** — bruises and shallow cuts. Heals fastest.
-- **Moderate Damage** — lacerations and bone fractures. Heals slower.
-- **Major Damage** — internal injuries and broken bones. Heals slowest.
+**Regeneration.** A creature that regenerates heals its tier + {{Regeneration Minor Per Turn Bonus}} minor damage at the start of each of its turns, 1 moderate damage every {{Regeneration Moderate Interval Turns}} turns and 1 major damage every hour. It heals nothing while it carries an unhealed acid or fire wound.
 
-The Combat domain decides which Severity each incoming hit lands at — the rules for that live in Combat, not here. Conditions' job is to apply the damage once it arrives and route it through any defenses in the way.
-
-### Temporary Hit Points soak first, worst-first
+## Ability damage
 
 @player
+**Ability damage** harms an attribute instead of your hit points. It has the same severities as other damage and heals the same way. Each point lowers the attribute by 1 until it heals.
 
-A Creature can have **at most one Temporary HP grant** active at a time — a single magical store from a spell, a potion, a Bardic Inspiration, whatever. When damage comes in, Temporary HP is consumed *before* any real damage lands.
+- Within one severity, a heal mends the attribute that was damaged first.
+- When your maximum mana falls below the mana you have, you lose the difference, and it does not return when the damage heals.
 
-The grant drains worst-first: Major damage tries to be absorbed before Moderate, Moderate before Minor. The Temporary HP pool is a single running counter — once it's spent, it's gone, and any remaining incoming damage goes to the actual HP counters.
+An attribute reaching zero from damage or spell effects leaves you prone and paralyzed if it is Strength or Dexterity, dead if it is Constitution, or unconscious otherwise. Any attribute receiving more than {{Death Multiplier}} times its undamaged score in damage instantly kills a creature.
 
-> **Single-grant replacement.** A new Temporary HP grant only replaces the existing one if it has a *strictly larger* amount. A 5-point grant doesn't override an existing 7-point grant. A 5-point grant offered against an existing 5-point grant is also rejected — there's no point in swapping equal pools. An amount of zero or less clears the grant unconditionally.
-
-### Healing cascades down, worst-first
-
-@player
-
-A heal also targets each Severity. If the heal directed at a Severity exceeds the damage at that Severity, the leftover **cascades down** to the next-worse Severity. Excess past Minor is wasted (it doesn't loop back upward).
-
-```mermaid
-flowchart LR
-  IN[Heal pools: Major, Moderate, Minor]
-  IN --> H1[Apply to Major]
-  H1 -->|leftover| H2[Apply to Moderate]
-  H2 -->|leftover| H3[Apply to Minor]
-  H3 -->|leftover| W[Wasted]
-```
-
-Worst-first matches the idea that you'd rather close a sucking chest wound than a paper cut, even if the spell could do either. A heal of `{minor: 1, moderate: 1, major: 1}` against a Creature with 0 Major / 3 Moderate / 0 Minor will heal **2 Moderate**, not 1 Moderate and 1 wasted Minor.
-
-## Ability Damage
+## Magic toxicity
 
 @player
+**Magic toxicity** is the residue magic leaves in a body. Healing spells, recharge spells and the Harm spell inflict toxicity, as do potions and oils.
 
-Ability Damage works the same way as HP Damage but applied per attribute instead of to a shared HP pool. A drained-of-Strength fighter and a sleep-poisoned scholar both carry Ability Damage, but in different attributes.
+Your **toxicity threshold** is your Charisma × your tier, rounded down, and never less than {{Toxicity Threshold > Minimum}}.
 
-Three extra rules:
+- At or over your threshold you are **oversaturated**: magic that heals you or restores your mana has no beneficial effect, and instead adds its toxicity and inflicts Charisma damage.
+- It inflicts 1 {{Toxicity Damage Severity}} Charisma damage for each point of toxicity it adds, which lowers your threshold.
+- Effects bringing you past your threshold work as normal and inflict no damage, provided you were not oversaturated when they were cast.
 
-- **Severity still applies.** A `+2 Major Strength` and a `+1 Moderate Strength` aren't the same counter — they live in different buckets and heal at different rates.
-- **It lowers the attribute.** Each point of Ability Damage, whatever its Severity, takes a point off the attribute's score, and so off everything read from it: Checks, Saves, Hit Points, Mana Max, the Toxicity Threshold. When it heals, the score comes back. Being at zero and dying from it are still measured against the undamaged score (*Death Threshold* below).
-- **Within a Severity, healing pops FIFO.** If you took Major Strength damage and then Major Dexterity damage, a Major-targeted Ability heal recovers your Strength first. The rule preserves the order in which attributes were *first* affected at that Severity, which lines up with the intuition "you've been carrying this damage longer, it has had time to start closing."
-
-## Mana
-
-@player
-
-A Creature's Mana is a single integer: `mana_spent`. Their **Mana Max** is owned by the Creatures domain and passed in whenever Conditions needs it. **Current Mana** is just `mana_max − mana_spent`.
-
-There are three knobs:
-
-- **Apply Mana Cost** increases `mana_spent`, capped at `mana_max`. You cannot spend more than you have.
-- **Restore Mana** decreases `mana_spent`, floored at zero.
-- **Set Mana Spent** clamps the value to `[0, mana_max]`.
-
-When Ability Damage lowers Mana Max, the Creature keeps the Mana it has, cut down to the new Mana Max if that is lower. Mana cut off this way does not come back when the damage heals: it is regained like spent Mana. Hit Points work the other way round, because what is stored is the damage taken: a lowered max HP lowers the remaining Hit Points by as much, and healing the Constitution damage gives them back.
-
-Mana doesn't have Severities. It doesn't cascade. It's just a number that goes up when you cast and down when you rest.
-
-## Magic Toxicity
-
-@player
-
-**Magic Toxicity** is the residue some magic leaves in a body. It comes from:
-
-- **Healing spells**, and the few other spells that say so, on the creature they target — never the caster. A spell that casts a buff adds none.
-- **Potions and Oils**, on whoever drinks or wears one; a healing potion adds more.
-
-A Scroll or a Wand adds none of its own. A healing spell cast from one adds what the spell adds.
-
-Each Creature has a **Toxicity Threshold**: Charisma × Tier, rounded down (Tier 0 counts as {{Tier Zero Value}}). It is never below {{Toxicity Threshold > Minimum}}.
-
-- **At the threshold or over it**, the Creature is **Oversaturated**: magical healing, potions and oils no longer restore anything to it. Other magic still works on it.
-- **Every point that lands past the threshold** is {{Toxicity Damage Severity}} Charisma damage.
-- **At {{Death Multiplier}} × the threshold**, the Creature dies.
+*Example.* With Charisma 12 at tier 2, your threshold is 24. At 22 magic toxicity you drink a healing potion that adds 4. It heals you in full, and your magic toxicity rises to 26: you are now oversaturated. A second potion heals nothing, raises your magic toxicity to 30 and inflicts 4 Charisma damage: your Charisma is now 8 and your threshold 16.
 
 @implementation
-
 Every call to apply Toxicity is tagged with a kind:
 
 - **`positive`** — a beneficial source the Creature accepts: magical healing, a potion.
@@ -141,142 +76,143 @@ Every call to apply Toxicity is tagged with a kind:
 ## Afflictions
 
 @player
+An **affliction** is an ongoing harm such as bleeding, a poison, a disease or a curse. Each has a **potency**, its strength. An affliction you already carry adds the new potency to its own.
 
-An **Affliction** is an ongoing negative condition with a name (`bleeding`, `ghoul_fever`, `krithrak_spider_venom`) — what other systems would call a "status effect" or "disease." Each Affliction Rule lives in `conditions_afflictions.yaml` and declares its save attribute, category (poison, disease, curse, bleed, other), how often it resolves, and what happens when it resolves.
+An affliction resolves once every round or once every day, as its entry says. In combat, one that is due resolves at the start of your first turn of the round. If time is skipped, it resolves once for each interval that passed. When it resolves:
 
-A Creature carries Afflictions in a list. Each entry tracks three values:
+1. **Save.** Make the save it names, at a competency (focus) penalty of 1 for every {{Potency Divisor}} potency. The creature that inflicted it counts for ascendancy (Chapter 3); of several, the one of the highest tier.
+2. **Harm.** Its **magnitude** is {{Base Affliction Magnitude}}, plus 1 for every {{Potency Divisor}} potency, less 1 for each net success above 0 on the save. You take that many points of the damage it names. An affliction that causes a condition causes it if any magnitude is left.
+3. **Potency.** The potency falls by your tier, and by {{Default Potency Per Success}} more for each net success. Each net success below 0 raises it by {{Default Potency Per Failure}}. At potency 0 the affliction ends.
 
-- **Potency** — the Affliction's current strength. ≥ 1 while the entry exists; if it ever falls to 0 the entry is deleted.
-- **Inflicter Tier** — the highest Tier among the sources that inflicted this Affliction since it last cleared. Useful when an effect scales by the inflicter's Tier.
-- **Next Resolution Round** — the absolute round number at which this Affliction is next due to resolve.
+*Example.* You are tier 1 and bleeding at potency 11. The save takes a −1 penalty and the magnitude is 2. You roll 1 net success, so you take 1 minor damage. The potency falls by 1 for your tier and by 1 more for the success: it is now 9.
 
-When a new source inflicts an Affliction the Creature is already carrying, Potency adds together and Inflicter Tier rises to the max. When the Potency-zero entry is later re-inflicted, it's added to the *end* of the list, not its previous position.
+| Affliction | Kind | Save | Resolves | Harm |
+| --- | --- | --- | --- | --- |
+| bleeding | bleed | Constitution | every round | Minor damage. Each net success takes your tier off its potency, and a failed save does not raise it. |
+| common venom | poison | Constitution | every round | Minor damage. |
+| spider venom, Krithrak spider venom | poison | Constitution | every round | Minor Dexterity damage. |
+| sleep venom | poison | Constitution | every round | Minor Charisma damage. |
+| ghoul paralysis | curse | Wisdom | every round | Paralyzed for {{conditions_afflictions.yaml > Afflictions > ghoul_paralysis > effect > duration_rounds}} round. |
+| sleeping sickness | disease | Constitution | every day | Moderate Charisma damage. Net successes do not lower its potency. |
+| ghoul fever | disease | Constitution | every day | Moderate Constitution damage. |
 
-### Resolving an Affliction
-
-@player
-
-Once an Affliction comes due, the resolution runs in a fixed order:
-
-```mermaid
-flowchart LR
-  P[Add Potency Save Penalty<br/>to save modifiers]
-  P --> S[Roll the save<br/>via Dice Resolution]
-  S --> M[Compute Magnitude<br/>and Net Magnitude]
-  M --> E[Dispatch effect<br/>at Net Magnitude]
-  E --> V[Evolve Potency:<br/>decay, per-success,<br/>per-failure]
-  V --> R{Potency > 0?}
-  R -->|yes| Sch[Reschedule Next<br/>Resolution Round]
-  R -->|no| Del[Delete Affliction]
-```
-
-**The Potency Save Penalty** is a Competency (Focus) penalty — it applies only to saves against that one Affliction — equal to `floor(potency / Potency Divisor)` — the worse your Affliction has gotten, the harder it is to save against it. It's auto-merged into the save Roll's modifier list; the caller doesn't add it.
-
-**Magnitude** is `{{Base Affliction Magnitude}} + floor(potency / Potency Divisor)` — the base ensures a fresh Potency-1 Affliction still produces magnitude {{Base Affliction Magnitude}}. **Net Magnitude** is `max(0, magnitude − successes)` — every Success on the save shaves a point off how much damage you take. A fully-saved resolution lands at Net Magnitude 0 and applies nothing.
-
-**Effect dispatch** depends on the Affliction Rule:
-
-- `hit_point_damage` — applies Net Magnitude points of HP damage at the named Severity.
-- `ability_damage` — same, but to a named attribute as Ability Damage.
-- `named_effect` — applies a named Active Effect (see below) for some duration. Magnitude is binary: any Net Magnitude above zero applies the effect; zero does not.
-
-**Potency evolution** uses three Affliction Rule values:
-
-> `potency_delta = −floor(potency_decay) − floor(successes × potency_per_success) + floor(failures × potency_per_failure)`
-
-So Affliction Rules tune how the Potency moves over time: some shrink slowly under their own decay; some shrink fast on successful saves; some grow on failures.
-
-### Worked example — Bleeding ticks down
+## Shock, acid and burning
 
 @player
+**Shock.** At the start of your turn, after your combat pool refills, each point of shock you carry takes one die out of it and is gone. Shock the pool cannot cover waits for your next turn.
 
-`bleeding` is defined as `category: "bleed", potency_per_success: "tier", potency_per_failure: 0`, with a `hit_point_damage` effect at `minor` Severity. The literal `"tier"` substitutes the Creature's Tier at resolution time.
+**Acid.** Acid damage is also added to your **acid counter**. At the start of each of your turns, divide the counter by {{Acid Counter Decay Divisor}}, rounding down, and take the result as minor damage. The counter ends at 0, or when the acid is washed off.
 
-A Tier 2 Creature carries Bleeding at Potency 3 and resolves it. The save Roll (with a `-floor(3 / Potency Divisor)` Focus Penalty already merged) produces DoIS = +1, so successes = 1, failures = 0. Magnitude = `{{Base Affliction Magnitude}} + floor(3 / Potency Divisor)`. Net Magnitude = magnitude − 1. The Creature takes that many Minor HP. Then Potency evolves: `−floor(potency_decay) − floor(1 × 2) + floor(0 × 0) = −potency_decay − 2`. Bleeding sets no `potency_decay`, so it takes the Default Potency Decay, `"{{Default Potency Decay}}"` — 2 for this Creature. Potency drops by 4, from 3 to 0 (clamped), and Bleeding is removed.
+*Example.* An acid hit deals you 7 damage, so your acid counter is 7. On your next turn it falls to 3 and you take 3 minor damage. The turn after, it falls to 1 and you take 1. Then it ends.
 
-## Active Effects
+**Burning.** Burning N deals N fire damage at the start of each of your turns. Of several fires, only the fiercest burns. Burning ends when you spend a main action and make a Dexterity save, or submerge yourself in water.
 
-@player
-
-An **Active Effect** is a modifier currently in effect on a Creature — a `+2 Skill Bonus from Bardic Inspiration`, a `-1 Penalty from being Prone`, a "Paralyzed" flag, anything that adjusts the Creature's behavior without permanently changing it.
-
-Every Active Effect carries a **Source ID** — an opaque string from whoever applied it. Effects are stored under a single rule: **replace by Source ID**. Apply the same Source ID twice, the second call overwrites the first in place. This is the seam equipment changes ride on — when you swap a sword, the Equipment domain re-applies the new sword's Effects with the same Source IDs, and the old ones get replaced.
-
-The "biggest Bonus and largest Penalty per Bonus Type win" rule from the Dice chapter is **not** enforced at storage time. Active Effects are stored permissively — you can have two `+2 Skill` Effects from different Source IDs sitting on the list at once. The stacking rule kicks in at *lookup* time: when something asks Conditions "what Skill modifiers apply to this Creature?", Conditions scans the list, groups by Bonus Type, and returns at most one positive and one negative entry per Type.
-
-This split keeps "Apply Effect" cheap and lets callers freely compose modifiers without having to first check whether they'd be shadowed. Removing the largest one doesn't quietly promote the next — the lookup just picks up whichever is largest now.
-
-## Shock
+## Conditions
 
 @player
+A **condition** is a named state. It lasts as long as its cause says.
 
-**Shock** is a counter of battlefield disorientation. It's not damage. It doesn't heal on its own. It sits there until consumed.
-
-Combat consumes Shock at the start of a Creature's turn to **reduce the Combat Pool**: the Creature's pool of dice for the round shrinks by however much Shock was consumed. The "Consume Shock" call takes a cap (the size of the pool itself, typically), and consumes `min(shock, cap)` — excess Shock survives into the next round.
-
-That excess is the rule that says "if a fighter was extremely shaken, they'll lose dice for *multiple* rounds, not just one." Shock doesn't decay between rounds — only Combat draining it does.
-
-## Acid Counter
+### Senses
 
 @player
+| Condition | Effect |
+| --- | --- |
+| blind | You cannot see: every creature has full concealment against you, and sight-based perception fails. |
+| dazzled | {{conditions_effect_names.yaml > Effect Names > dazzled > mechanics > 0 > amount}} circumstance on attack rolls and Wisdom-based skill checks. |
+| deafened | {{conditions_effect_names.yaml > Effect Names > deafened > mechanics > 0 > amount}} luck on initiative; {{conditions_effect_names.yaml > Effect Names > deafened > mechanics > 1 > amount}} circumstance on casting checks for spells that need words. |
+| silenced | You cannot speak, or cast spells that need words. |
+| partial concealment | Every ace on an attack or sight-based check against you, or made through the concealment, is rerolled. |
+| full concealment | Every success on an attack or sight-based check against you, or made through the concealment, is rerolled. |
 
-A simple non-negative integer with hardcoded behavior. Acid damage lands like any other, and the amount dealt is *added* to the counter as well. Then, at the start of the affected Creature's turn:
-
-1. The counter is **divided by {{Acid Counter Decay Divisor}}** (rounded down).
-2. The new value is dealt as **Minor HP damage** to the Creature. This damage is not added to the counter.
-3. If the counter is now zero, the field is cleared.
-
-With the divisor at 2, a counter at 7 drops to 3, deals 3 Minor, and the Creature carries 3 into the next turn. The division comes first, so the acid left on a Creature bites for a share of what the hit dealt, then a share of that, until nothing is left.
-
-## Natural Recovery
+### Fear and the mind
 
 @player
+| Condition | Effect |
+| --- | --- |
+| shaken | {{conditions_effect_names.yaml > Effect Names > shaken > mechanics > 0 > amount}} morale on every check. |
+| frightened | {{conditions_effect_names.yaml > Effect Names > frightened > mechanics > 0 > amount}} morale on every check. You must flee from the source. |
+| panicked | {{conditions_effect_names.yaml > Effect Names > panicked > mechanics > 0 > amount}} morale on every check. You must flee from the source and drop what you hold. |
+| flustered | {{conditions_effect_names.yaml > Effect Names > flustered > mechanics > 0 > amount}} circumstance on every check. |
+| guileless | {{conditions_effect_names.yaml > Effect Names > guileless > mechanics > 0 > amount}} circumstance on every check, and your bonuses to deception do not count. A lie prepared beforehand and told unchanged is rolled as if you were not guileless. |
+| confused | {{conditions_effect_names.yaml > Effect Names > confused > mechanics > 0 > text}} |
+| charmed | You treat the caster as a trusted ally. |
+| dominated | You obey the caster’s commands. |
+| won over | You act one step friendlier toward the creature that won you over. |
+| lulled | You take no aggressive action. It ends when a hostile action is aimed at you or an ally. |
+| challenged | You may attack only your challenger, who deals you extra damage. It ends if the challenger is out of range. |
+| frenzied | +{{conditions_effect_names.yaml > Effect Names > frenzied > mechanics > 0 > amount}} morale on damage; {{conditions_effect_names.yaml > Effect Names > frenzied > mechanics > 1 > amount}} competency (focus) on attacks and checks. |
 
-Time heals. **Natural Recovery** is the bulk operation that rolls every per-tick rule forward by `recovery_ticks` worth of elapsed time. In the tabletop game one Recovery Tick is one day, but the project can override the unit in config.
+### Body and action
 
-There are two **Recovery Modes**:
+@player
+| Condition | Effect |
+| --- | --- |
+| distracted | One main action a turn instead of {{Main Actions Per Turn}}, and no reactions. |
+| stunned | No main actions, and an empty combat pool. |
+| paralyzed | You cannot move or act. |
+| unconscious | You cannot act and are unaware. Your Strength, Dexterity, Intelligence, Wisdom and combat pool are {{conditions_effect_names.yaml > Effect Names > unconscious > mechanics > 3 > value}}. |
+| prone | Melee attacks against you gain +{{conditions_effect_names.yaml > Effect Names > prone > mechanics > 1 > amount}} circumstance; ranged attacks against you take {{conditions_effect_names.yaml > Effect Names > prone > mechanics > 0 > amount}}. |
+| hampered | Your speed is multiplied by {{conditions_effect_names.yaml > Effect Names > hampered > mechanics > 0 > factor}}, and you cannot run. |
+| held | You cannot move. {{conditions_effect_names.yaml > Effect Names > held > mechanics > 1 > amount}} circumstance on Strength and Dexterity checks; attacks against you gain +{{conditions_effect_names.yaml > Effect Names > held > mechanics > 2 > amount}} circumstance. |
+| pinned | You can do nothing but break free. |
+| frozen | You can do nothing but break free. |
 
-- **Slow** — recovery while travelling or otherwise active.
-- **Fast** — bed rest, attended care from a healer.
+**Breaking free.** A held, pinned or frozen creature may spend a main action on an athletics or acrobatics check, whichever is better for it, without held’s own penalty. It needs {{Break Free Successes}} net successes. Breaking free of held ends it. Breaking free of pinned leaves you {{conditions_effect_names.yaml > Effect Names > pinned > break_free > leaves}}, and of frozen {{conditions_effect_names.yaml > Effect Names > frozen > break_free > leaves}}, for as long as the condition had left to run.
 
-Every Severity, Tier, and Mode pair has its own healing rate in `conditions_config.yaml`, expressed as `[amount, tick_length]` — meaning "this much per this many Ticks." A `tick_length` longer than the elapsed Recovery Ticks heals zero — partial progress is *not* retained between calls. Fast Mode rates are typically twice Slow Mode by default.
+### Fatigue
 
-What gets healed by Natural Recovery:
+@player
+**Fatigue** has three stages. Gaining fatigue moves you up one stage, or to the stage named if that is higher. Gaining fatigue while exhausted knocks you unconscious.
 
-- **HP Damage** — per Severity, per Tier, per Mode.
-- **Ability Damage** — same.
-- **Mana** — `floor(mana_max / Mana Per Recovery Tick Divisor)` points per Tick.
-- **Magic Toxicity** — `floor(charisma / Magic Toxicity Per Recovery Tick Divisor)` points per Tick.
-- **Temporary HP** — clears entirely, regardless of `ends_on_round`. Time is the natural enemy of Temporary HP.
+| Stage | Effect |
+| --- | --- |
+| winded | Strength, combat pool and speed × {{conditions_effect_names.yaml > Effect Names > winded > mechanics > 0 > factor}}. |
+| tired | Strength, combat pool and speed × {{conditions_effect_names.yaml > Effect Names > tired > mechanics > 0 > factor}}. |
+| exhausted | Strength, combat pool and speed × {{conditions_effect_names.yaml > Effect Names > exhausted > mechanics > 0 > factor}}. |
+
+When a condition multiplies a value, round the loss down, not the result.
+
+*Example.* Winded, with Strength 15 and a factor of 0.75, you lose 3.75 Strength, rounded down to 3: your Strength is 12.
+
+## Rest and recovery
+
+@player
+Without magic you heal by **natural recovery**: **slow recovery** while you travel or stay active, **fast recovery** with bed rest and a healer’s care. Each day of recovery:
+
+- heals damage and ability damage at the rates below;
+- restores mana equal to your maximum mana ÷ {{Natural Recovery > Mana Per Recovery Tick Divisor}}, rounded down;
+- clears magic toxicity equal to your Charisma ÷ {{Natural Recovery > Magic Toxicity Per Recovery Tick Divisor}}, rounded down.
+
+Each rate is a number of points, then the number of days they take.
+
+Minor damage:
+
+{{table: Natural Recovery > Heal Rate > minor | columns: slow=Slow recovery, fast=Fast recovery | index: Tier}}
+
+Moderate damage:
+
+{{table: Natural Recovery > Heal Rate > moderate | columns: slow=Slow recovery, fast=Fast recovery | index: Tier}}
+
+Major damage:
+
+{{table: Natural Recovery > Heal Rate > major | columns: slow=Slow recovery, fast=Fast recovery | index: Tier}}
+
+A rate heals its points only when its days have run out. If you leave bed rest early, the days you have rested are lost: the count starts over at the slow recovery rate. Rest ends shock and acid, but not afflictions.
 
 ## Death
 
 @player
+When the damage you carry reaches your maximum hit points you are **dying**: you are unconscious, and your afflictions still resolve. You wake when healing brings your damage below your maximum.
 
-A Creature is **Dead** when any one of three **Death Tracks** crosses its threshold:
+You are **dead** when any one of these reaches its limit:
 
-| Track | Cap |
-|---|---|
-| HP | `floor(Death Multiplier × max_hit_points)` |
-| Ability | `floor(Death Multiplier × attribute_score)` for any single attribute |
-| Toxicity | `floor(Death Multiplier × Toxicity Threshold)` |
+| Track | You die when |
+| --- | --- |
+| Hit points | The damage you carry reaches {{Death Multiplier}} × your maximum hit points. |
+| An attribute | The ability damage to one attribute is more than {{Death Multiplier}} × its undamaged score, or your Constitution reaches zero. |
+| Magic toxicity | Your magic toxicity reaches {{Death Multiplier}} × your toxicity threshold. |
 
-The HP track is the sum of all Severities of HP damage. The Ability track is per attribute — exceeding the cap on Strength alone is enough; the other attributes don't have to be hurt at all. The Toxicity track is straight `magic_toxicity`.
-
-Well short of death, an attribute is **at zero** once the Ability Damage to it has reached its score. Until the damage mends:
-
-- A mental attribute (Intelligence, Wisdom or Charisma) at zero leaves the Creature **unconscious**.
-- A physical attribute (Strength, Dexterity or Constitution) at zero leaves it **prone** and **paralyzed**.
-
-Either way it cannot act. Undead have no Constitution: they use Charisma in its place, so only Charisma can drop them. Magic Toxicity is the usual road to a Charisma at zero — every point past the Toxicity Threshold is a point of Charisma lost. Every Creature has a Charisma of at least 1.
-
-`Death Multiplier` is a number in config — fractional values let a project tune lethality without altering any Creature-side maximum. The default `Death Multiplier` of {{Death Multiplier}} means a Creature can soak {{Death Multiplier}} × their Max HP before dying; a `Death Multiplier` of 1.5 would make them die at +50%.
-
-## What lives in the next chapter
-
-@player
-
-The chapters so far are the engine. The rest of the book covers the people and the world that engine runs: **Characters** (the attribute scores, Tiers, and Mana Max that Conditions reads), **Skills**, **Equipment**, **Combat** (Damage Severity decisions, Initiative, turn structure), **Magic and Abilities** (what an effect *means*, Mana costs, Toxicity Sources), **Time and the Calendar**, **The Map** (Maps, Tokens, Zone Effects), and **The Chronicle**. Each one composes against the same Roll → Check → Condition vocabulary you've now seen end to end.
+*Example.* With 20 maximum hit points, you are dying at 20 damage and dead at 40.
 
 ## Common types
 

@@ -7,7 +7,7 @@ Every roll in the game works the same way: throw a handful of d10s, count the di
 
 A roll has these parts:
 
-- **Dice count:** how many d10s you throw, from {{Minimum Dice Count}} to {{Maximum Dice Count}}. It comes from your prowess with the skill you are using (Chapter 5), and from how much attention your character can spare for the check: in combat you may choose to throw fewer dice to save your combat pool (Chapter 8).
+- **Dice count:** how many d10s you throw, from {{Minimum Dice Count}} to {{Maximum Dice Count}}. It comes from your prowess with the skill you are using (Chapter 7). You may throw fewer, in combat or out of it; in combat, that saves your combat pool (Chapter 10).
 - **Target number (TN):** the minimum number a die must reach to count. It starts at {{Base Target Number}}.
 - **Bonuses and penalties:** they lower or raise the TN before you throw.
 - **Starting successes and starting flops:** especially high bonuses or penalties can add dice to your check that are not thrown but set to a success or a flop.
@@ -135,7 +135,6 @@ The structure consumed by every public entry point. Constructed by the caller fr
 ### Per-die contribution to DoIS
 
 @implementation
-
 | Die value | Contribution |
 |---|---|
 | Die Size | `critical_modifier` |

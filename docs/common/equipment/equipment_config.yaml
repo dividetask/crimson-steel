@@ -607,10 +607,6 @@ Ammunition:
 # Per-Category defaults. Shields carry null Damage Reduction and
 # null Resilience Increment — Combat reads these specifically.
 Armor Category Defaults:
-  Clothing:
-    damage_reduction: 0
-    resilience_increment: 1
-    thickness: 1
   Light:
     damage_reduction: 1
     resilience_increment: 1
@@ -696,10 +692,6 @@ Armor:
     material: Metal
     metal: true
     base_price: 30
-  Robes:
-    category: Clothing
-    material: Cloth
-    base_price: 1
 
 # Magical Armor Properties. `applies_to` keys: `all_armor` (any
 # armor including shields) or `all_body` (any armor except shields).
@@ -714,7 +706,9 @@ Armor Properties:
     effects:
       - target_key: damage_resilience
         bonus_type: Guidance
-        amount: 1
+        amount: 3
+    # Taken off a Sneak Attack's bonus damage. Not read by the engine yet.
+    sneak_attack_reduction: 3
   Elemental Resistance:
     min_tier: 2
     cost: 2000
@@ -943,6 +937,10 @@ Misc Items:
     category: Item
     slot: belt
     base_price: 2
+  Robes:
+    category: Item
+    slot: body
+    base_price: 1
   Bracer:
     category: Item
     slot: wrists

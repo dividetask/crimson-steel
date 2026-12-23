@@ -32,7 +32,7 @@ module Proficiencies
       uses = (e['uses'] || {}).to_a
       uses += (data['Magical Uses'] || {}).to_a if e['magical']
       uses.reject { |k, _| NOT_A_PICK.include?(k) }.map do |k, v|
-        { value: k, label: k.split('_').map(&:capitalize).join(' '), description: v['description'].to_s }
+        { value: k, label: v['label'] || k.split('_').map(&:capitalize).join(' '), description: v['description'].to_s }
       end
     end
 

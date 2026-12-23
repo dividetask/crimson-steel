@@ -52,18 +52,20 @@ RSpec.describe RuleCharts do
     expect(html).to include("impose a #{values['Non-Proficiency Penalty Value']} Circumstance penalty")
   end
 
-  it 'lists every Skill under its driving Attribute' do
-    html = CommonDocs.chart('skills by attribute', values, concept)
-    YAML.safe_load_file(File.join(concept.dir, 'skills.yaml'))['Skills'].each_value do |s|
-      expect(html).to include(CatalogTables.escape(s['description']))
-    end
-    expect(html.index('<h3>Strength</h3>')).to be < html.index('<h3>Charisma</h3>')
+  it 'lists every Skill once with its Attribute, read down each column' do
+    skills = YAML.safe_load_file(File.join(concept.dir, 'skills.yaml'))['Skills']
+    cells  = rows('skill list | columns: 4')
+    expect(cells.map(&:length)).to all(eq(4))
+    named = cells.transpose.flatten.reject(&:empty?)
+    expect(named).to eq(named.sort)
+    expect(named.length).to eq(skills.length)
+    expect(named).to include('Larceny (Dex)', 'Lore (Int)')
   end
 
-  it 'marks Martial as required in the Skill List' do
-    html = CommonDocs.chart('skills by attribute', values, concept)
-    expect(html).to include('<strong>Martial</strong> (required)')
-    expect(html.scan('(required)').length).to eq(1)
+  it 'gives a Magical Skill a Use for each spell school and subschool' do
+    named = rows('magical uses').map(&:first)
+    expect(named).to include('Spellcasting', 'Concentration', 'Enchantment', 'Resonance', 'Resonance (illusion)')
+    expect(named).not_to include('Universal')
   end
 
   it "lists every Attribute's Saving Throw from skills.yaml" do
@@ -108,7 +110,7 @@ RSpec.describe RuleCharts do
       features = ->(key) { rows("class table | class: #{key} | levels: 1-5").map(&:last) }
       expect(features.call('bard')[1]).to eq('Jack of All Trades, Better Lucky Than Good, Performance Feat')
       expect(features.call('bard')[values['Archetype Level'] - 1]).to end_with(', Archetype')
-      expect(features.call('fighter')).to eq(['Weapon Training, Armor Training'] + [CatalogTables::BLANK] * 4)
+      expect(features.call('fighter')).to eq(['Weapon Training, Armor Training, Pending Abilities'] + [CatalogTables::BLANK] * 4)
       expect(features.call('cleric')[values['Deity Channel Divinity Level'] - 1]).to eq("Deity's Channel Divinity")
     end
 

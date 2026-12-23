@@ -257,19 +257,19 @@ Winning Smile:
     - attribute: wis
       fail: won_over
       success: "0"
-  description: "Out of combat, a creature willing to talk with you makes a Wisdom save or acts one step friendlier toward you for 10 minutes. This is not magic: a creature that succeeds does not turn hostile for the attempt."
+  description: "Outside combat you can force a creature willing to talk with you to make a Wisdom save. Failing the save, it acts one step friendlier toward you for 10 minutes. This is not a magical effect, and thus creatures making their save are unaware of the effect."
 
 Bardic Knowledge:
   type: talent
-  description: "You gain a Circumstance bonus equal to your Tier on Lore checks, and a +1 Luck bonus on each Lore check."
+  description: "You gain a +1 Competency (Training) bonus on all lore checks. At level 5, and every 5 levels afterwards, this increases by 1."
 
 Identify Weakness:
   type: talent
-  description: "When you succeed on a Lore check to identify a monster, every ally gains a Circumstance bonus equal to your Tier on attacks against it for the rest of the combat."
+  description: "When you identify a monster with lore, every ally gains a +1 Competency (Focus) bonus on attacks against it for the rest of the combat. At level 5, and every 5 levels afterwards, this increases by 1."
 
-Mystic Theurgy:
+Arcane Initiate:
   type: talent
-  description: "You learn arcane spells as a Prepared Caster does, with half a Wizard's Arcane Study Points, and cast them with Arcana. You keep every Cleric spell and ability."
+  description: "You learn arcane spells as a Prepared Caster does, with half a Wizard's Arcane Study Points, and cast them with Arcana. You keep every spell and ability of your base class."
 
 Foretold:
   type: talent
@@ -278,18 +278,24 @@ Foretold:
   target: "1"
   description: "Each day you foretell a pool of luck equal to your class level. As a reaction, spend one point on a roll by another creature: it rerolls one die in that creature's favour — a 1 first, then another die that failed, never a success. Only one point can be spent on a roll. Dice can never be rerolled more than once. The pool refills once per day."
 
-Unflinching Gaze:
+Inspire Allies:
   type: talent
   activation_time: main
-  range: Close
-  target: "1"
-  mana_cost: 4
-  duration: concentration
+  mana_cost: 1
+  description: "Make a perform (oratory) check as a main action, spending 1 mana. Each net success, up to a quarter of your class level, grants a +1 morale bonus to each ally that can hear your sermon. This lasts for one round per net success rolled."
+
+Holy Aura:
+  type: talent
   save:
     - attribute: wis
-      fail: guileless
+      fail: shaken
+      fumble: frightened
       success: "0"
-  description: "A creature that meets your gaze makes a Wisdom save or becomes guileless while you concentrate."
+  description: "All undead within 30 feet of you must make a Wisdom save or become shaken. Fumbling the save causes them to be frightened instead. As a free action you can choose to suppress this aura."
+
+Lay on Hands:
+  type: talent
+  description: "You gain the tier 0 variant of Heal. If the Healing domain is anathema to your deity, you gain the tier 0 variant of Harm instead. You may cast spells granted by this ability on yourself as a bonus action. Every four levels this grants the next higher tier variant of the spell, up to the fifth variant, tier 4, at level 20."
 
 Better Lucky Than Good:
   type: talent

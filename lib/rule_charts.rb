@@ -10,7 +10,8 @@ require_relative 'creatures/advancement'
 #   {{chart: attribute prowess | from: 1 | to: 20 | columns: 4}}
 #                                                  what an Attribute score adds to Prowess
 #   {{chart: prowess dice}}                        Prowess → Competency and Dice Cap
-#   {{chart: skills by attribute}}                 the Skill catalog, a table per driving Attribute
+#   {{chart: skill list | columns: 4}}             every Skill with its Attribute, several to a row
+#   {{chart: magical uses}}                        the Uses of a Magical Skill, then one per spell school
 #   {{chart: saving throws}}                       each Attribute's Saving Throw and what it resists
 #   {{chart: class table | class: druid | levels: 1-5}}
 #                                                  a Class's ranks and features, level by level
@@ -23,21 +24,23 @@ module RuleCharts
   module_function
 
   # nil when the chart is unknown or its data is missing.
-  # `catalog` is skills.yaml; `classes` is creatures_advancement.yaml → Classes.
-  def render(spec, values, catalog, classes: {})
+  # `catalog` is skills.yaml; `classes` is creatures_advancement.yaml → Classes;
+  # `uses` is skill_uses.yaml.
+  def render(spec, values, catalog, classes: {}, uses: {})
     name, *rest = spec.split('|').map(&:strip)
     options = rest.to_h { |option| option.split(':', 2).map { |part| part.to_s.strip } }
     case name
     when 'advancement' then advancement(values, options)
     when 'attribute prowess' then attribute_prowess(values, options)
     when 'prowess dice' then prowess_dice(values)
-    when 'skills by attribute' then skills_by_attribute(values, catalog['Skills'])
+    when 'skill list' then skill_list(catalog['Skills'], options)
+    when 'magical uses' then magical_uses(values, uses['Magical Uses'])
     when 'saving throws' then saving_throws(values, catalog['Saves'])
     when 'class table' then class_table(values, classes, options)
     end
   end
 
-  # What each level of a Class gives (creatures_design.md → Classes): its
+  # What each level of a Class gives (creatures_design.md, Chapter "Classes"): its
   # ranks in Martial and in its good and poor saves, the Spell Points of a
   # Class whose points depend on level alone, and its features.
   def class_table(values, classes, options)
@@ -199,25 +202,31 @@ module RuleCharts
     %(<table class="catalog-table skill-list"><thead><tr><th>Attribute</th><th>Resists</th></tr></thead><tbody>#{rows.join}</tbody></table>)
   end
 
-  # Every Skill, under a heading for its driving Attribute, in the
-  # Attributes' own order. A Skill every character must take (required:
-  # true) says so beside its name.
-  def skills_by_attribute(values, skills)
+  # Every Skill as "Larceny (Dex)", read down each column.
+  def skill_list(skills, options)
     return nil unless skills.is_a?(Hash) && skills.any?
 
-    order = Array(values['Attributes']).map(&:to_s)
-    order += skills.values.map { |s| s['attribute'].to_s }.uniq - order
-    order.filter_map do |attr|
-      rows = skills.select { |_, s| s.is_a?(Hash) && s['attribute'].to_s == attr }
-      next if rows.empty?
+    cells = skills.map { |key, s| "#{CatalogTables.humanize(key.to_s.delete_suffix('_'))} (#{s['attribute'].to_s.capitalize})" }.sort
+    columns = [(options['columns'] || 4).to_i, 1].max
+    height  = (cells.length / columns.to_f).ceil
+    rows = (0...height).map { |r| '<tr>' + (0...columns).map { |c| "<td>#{escape(cells[c * height + r])}</td>" }.join + '</tr>' }
+    %(<table class="catalog-table"><tbody>#{rows.join}</tbody></table>)
+  end
 
-      body = rows.map do |key, s|
-        required = s['required'] ? ' (required)' : ''
-        %(<tr><th scope="row"><strong>#{escape(CatalogTables.humanize(key))}</strong>#{required}</th><td>#{escape(s['description'])}</td></tr>)
-      end
-      %(<h3>#{escape(ATTRIBUTE_NAMES.fetch(attr, attr.upcase))}</h3>) +
-        %(<table class="catalog-table skill-list"><tbody>#{body.join}</tbody></table>)
-    end.join
+  # The Uses every Magical Skill has. Each spell school, and each subschool,
+  # is a Use too (feats_design.md → School Specialization).
+  def magical_uses(values, uses)
+    schools = values['Spell Schools']
+    return nil unless uses.is_a?(Hash) && uses.any? && schools.is_a?(Hash)
+
+    rows = uses.map { |key, u| [CatalogTables.humanize(key), u['description'], Array(u['checks']).join(', ')] }
+    subs = values['Spell Subschools'].to_h
+    named = schools.except('universal').flat_map do |school, text|
+      own = subs.select { |_, s| s['school'].to_s == school }
+      [[school, text]] + own.map { |name, s| ["#{school} (#{name})", s['description']] }
+    end
+    rows += named.map { |name, text| [name.capitalize, text, "Every spellcasting check for a spell of #{name}"] }
+    table([['Skill use', 'Covers', 'Common checks']], rows)
   end
 
   def signed(n) = n.positive? ? "+#{n}" : n.to_s

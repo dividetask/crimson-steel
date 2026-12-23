@@ -13,12 +13,12 @@ module SheetCards
   module_function
 
   # Where each card's "?" reads from: a section of a concept's player manual
-  # (its paragraph `index`, :last for the last, :all for the whole) or a
-  # Glossary term.
+  # (its paragraph `index`, :last for the last, :all for the whole), shown under
+  # `title` when it is given, or a Glossary term.
   MANUAL = {
-    hp:                { concept: 'conditions', heading: 'Hit Points and Damage Severity' },
-    mana:              { concept: 'conditions', heading: 'Mana', index: :last },
-    toxicity:          { concept: 'conditions', heading: 'Magic Toxicity', index: :all },
+    hp:                { concept: 'conditions', heading: 'Damage', title: 'Hit Points' },
+    mana:              { concept: 'creatures', heading: 'Mana' },
+    toxicity:          { concept: 'conditions', heading: 'Magic toxicity', index: :all, title: 'Magic Toxicity' },
     damage_reduction:  { glossary: 'encounter', term: 'Damage Reduction' },
     damage_resilience: { glossary: 'encounter', term: 'Damage Resilience' },
     combat_pool:       { glossary: 'encounter', term: 'Combat Pool' }
@@ -144,7 +144,7 @@ module SheetCards
   def manual(key)
     spec = MANUAL[key] or return nil
     text = spec[:glossary] ? glossary_entry(spec[:glossary], spec[:term]) : player_paragraph(spec)
-    text && { heading: spec[:term] || spec[:heading], text: text }
+    text && { heading: spec[:title] || spec[:term] || spec[:heading], text: text }
   rescue StandardError
     nil
   end

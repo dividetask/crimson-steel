@@ -12,7 +12,7 @@ require_relative '../app'
 class PlayersManual
   # The concept whose files a chapter's {{…}} are looked up in.
   CONCEPTS = %w[magical_tier dice_resolution check_resolution creatures creatures creatures
-                proficiencies feats equipment encounter conditions abilities timekeeping].freeze
+                proficiencies feats equipment encounter conditions abilities timekeeping abilities].freeze
   NAMES = { 'str' => 'Strength', 'dex' => 'Dexterity', 'con' => 'Constitution',
             'int' => 'Intelligence', 'wis' => 'Wisdom', 'cha' => 'Charisma' }.freeze
   SKILL_SETS = 'craft|game|lore|perform|profession'.freeze

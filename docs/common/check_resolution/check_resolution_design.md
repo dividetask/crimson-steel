@@ -35,14 +35,14 @@ The check’s net successes are 3 + 1 − 1 − 3 = 0: a failure.
 ## Bonuses cross over
 
 @player
-The primary roll’s bonuses count as penalties on every opposing roll, and every opposing roll’s bonuses count as penalties on the primary roll. Penalties cross the same way, as bonuses. Only bonuses and penalties cross, and only between the primary roll and opposing rolls: rerolls, nudges, starting successes and starting flops stay on their own roll, and so does everything on an assisting roll.
+The primary roll’s bonuses count as penalties on every opposing roll, and every opposing roll’s bonuses count as penalties on the primary roll. Penalties cross the same way, as bonuses. Only bonuses and penalties cross, and only between the primary roll and opposing rolls. Rerolls, nudges, starting successes and starting flops stay on their own roll, and so does everything on an assisting roll.
 
 *Example.* You attack from high ground with a +2 circumstance bonus; your target dodges under a spell that gives it a +1 guidance bonus. Your roll has a TN of {{Base Target Number - 1}}: your circumstance bonus lowers it by 2, and their guidance bonus raises it by 1. Your target’s roll has a TN of {{Base Target Number + 1}}: your circumstance bonus raises it by 2, and its guidance bonus lowers it by 1 (Chapter 2).
 
 ## Ascendancy
 
 @player
-Every creature has an inherent bonus from its tier (Chapter 4), and it counts on every check the creature makes, skill checks included. When creatures of different tiers roll against each other, ascendancy widens the gap.
+Every creature has an inherent bonus from its tier (Chapter 6), and it counts on every check the creature makes, skill checks included. Wounds and other afflictions grant an inherent penalty on saves against them based upon the inflicting creature’s tier. When creatures of different tiers roll against each other, ascendancy widens the gap.
 
 The primary roll compares its inherent bonus with the strongest inherent bonus among the opposing rolls; each opposing roll compares its own with the primary roller’s. If yours is higher, you gain an ascendancy bonus of {{Ascendancy Per Point}} for each point of difference; if theirs is higher, you take an ascendancy penalty of the same size. A tier 0 creature’s inherent bonus counts as {{Tier Zero Value}} here, and the result is rounded down. Ascendancy does not cross over.
 
@@ -62,21 +62,21 @@ Now Carol (inherent +3) casts a spell to deflect the attack, adding a second opp
 ## Skill checks
 
 @player
-A **skill check** is made with a skill: climbing a wall, picking a lock, spotting an ambush. Allies who can lend a hand add assisting rolls; creatures working against you add opposing rolls, as the guard holding the door does.
+A **skill check** is made with a skill: climbing a wall, picking a lock, spotting an ambush. Allies who can lend a hand add assisting rolls; creatures working against you add opposing rolls, as the guard holding the door does. The DM makes a task easier or harder with a circumstance bonus or penalty; the net successes a check needs never change.
 
 ## Opposed checks
 
 @player
-In an **opposed check** two creatures are each acting, and each tries to get the better of the other: a lie against the listener’s sense motive, two rivals racing for the same rope. Each has its own primary roll, with its starting successes and starting flops, and either side can have assisting rolls. Subtract one side’s net successes from the other’s. If one side comes out {{Default Success Threshold}} or more ahead, it succeeds. Anything closer is a tie, and nothing happens.
+In an **opposed check** two creatures are each acting, and each tries to get the better of the other: a lie against the listener’s sense motive, sneaking or a disguise against a guard’s perception, two rivals racing for the same rope. Each has its own primary roll, with its starting successes and starting flops, and either side can have assisting rolls. Subtract one side’s net successes from the other’s. If one side comes out {{Default Success Threshold}} or more ahead, it succeeds. Anything closer is a tie, and nothing happens.
 
-A creature that only resists is not a primary roller. In a combat maneuver, for instance, the attacker is the primary roller and the target’s roll opposes it (Chapter 8).
+A creature that only resists is not a primary roller. In a combat maneuver, for instance, the attacker is the primary roller and the target’s roll opposes it (Chapter 10).
 
 Critical successes and fumbles still happen in an opposed check. Skill and attribute checks give them no set effect, so the DM decides what they bring.
 
 ## Saving throws
 
 @player
-A **saving throw**, or **save**, resists something done to you: a spell, a poison, a shove. Most saves are named for an attribute: a Dexterity save, a Strength save. Some spells and maneuvers let a skill stand in, such as a sense motive save against a spell or an athletics save against a bull rush. The creature saving is the primary roller and saves when the check succeeds, except against a combat maneuver, where the attacker stays the primary roller and the save is an opposing roll (Chapter 8).
+A **saving throw**, or **save**, resists something done to you: a spell, a poison, a trap. Most saves are named for an attribute: a Dexterity save, a Strength save. Some spells let a skill stand in, such as a sense motive save against a spell or a lore check against an illusion. The creature saving is the primary roller and saves when the check succeeds. Resisting a combat maneuver is not a save (Chapter 10).
 
 When a creature or a trap causes the save, its roll opposes yours. Nothing rolls against a save from bleeding, a poison already in your blood or a lingering spell, but the inherent bonus of the creature that caused it still counts against you as a penalty.
 
@@ -87,7 +87,7 @@ A spell that catches several creatures gives each of them a separate save. The c
 @player
 An **attack roll** is a weapon attack, or a spell with an attack roll. The attacker is the primary roller.
 
-Targets, and allies with certain spells or abilities, can answer with a **defense**, an opposing roll. Dodging, blocking and parrying are allowed if the target is aware of the attack and has combat dice to spare.
+Targets, and allies with certain spells or abilities, can answer with a **defense**, a roll that hinders the attack. The attacker is still the only primary roller. Dodging, blocking and parrying are allowed if the target is aware of the attack and has combat dice to spare.
 
 ## Common types
 
