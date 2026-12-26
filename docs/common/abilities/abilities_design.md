@@ -42,6 +42,8 @@ An **advanced** spell can be learned only from classes that allow it and never f
 
 {{table: Spell Subschools | columns: school=School, description=What it covers | label: Subschool}}
 
+Every version of a spell shares its School and Subschool.
+
 ### Casting skills
 
 @player

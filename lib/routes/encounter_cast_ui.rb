@@ -243,7 +243,7 @@ helpers do
   end
 
   # What channeling a held Spell does: :aim (a cone aimed again), :attack (a
-  # fire channel that attacks again: Elemental Dart), :check (a fire channel
+  # fire channel that attacks again: Acid Dart), :check (a fire channel
   # whose effect scales with a casting check: Heal's bleeding), or :upkeep
   # (nothing rolled; the Spell goes on).
   def channel_kind(variant, raw, area)

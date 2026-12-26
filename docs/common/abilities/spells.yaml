@@ -9,13 +9,10 @@
 #   items: []
 #   requires_willing: false (true when target: self)
 
-Elemental Dart:
+Acid Dart:
   type: spell
   tier: 0
-  # Fire is its own series (Fire Dart up to Inferno).
-  aspects: [acid, electricity, cold]
-  name: [Acid Dart, Electricity Dart, Cold Dart]
-  damage_type: [acid, electricity, cold]
+  damage_type: acid
   school: resonance
   range: Close
   target: "1"
@@ -26,8 +23,42 @@ Elemental Dart:
     apply_on_cast: true
     retarget: true
     attack_roll: true
-    description: "Throw {aspect} dart at any valid target within range."
-  description: "A ranged dart of {aspect}. Resolves as a ranged attack. While channeled, the caster may throw additional darts."
+    description: "Throw an acid dart at any valid target within range."
+  description: "A ranged dart of acid. Resolves as a ranged attack. While channeled, the caster may throw additional darts."
+
+Electricity Dart:
+  type: spell
+  tier: 0
+  damage_type: electricity
+  school: resonance
+  range: Close
+  target: "1"
+  attack_roll: true
+  duration: rank turns
+  channel:
+    mode: fire
+    apply_on_cast: true
+    retarget: true
+    attack_roll: true
+    description: "Throw an electricity dart at any valid target within range."
+  description: "A ranged dart of electricity. Resolves as a ranged attack. While channeled, the caster may throw additional darts."
+
+Cold Dart:
+  type: spell
+  tier: 0
+  damage_type: cold
+  school: resonance
+  range: Close
+  target: "1"
+  attack_roll: true
+  duration: rank turns
+  channel:
+    mode: fire
+    apply_on_cast: true
+    retarget: true
+    attack_roll: true
+    description: "Throw a cold dart at any valid target within range."
+  description: "A ranged dart of cold. Resolves as a ranged attack. While channeled, the caster may throw additional darts."
 
 Heal:
   type: spell
@@ -215,6 +246,7 @@ Detect Magic:
     - Identify Magic
     - Read Magic
   school: augury
+  subschool: clairvoyance
   activation_time: 10 turns
   range: 60
   target: self
@@ -284,7 +316,8 @@ Magic Vestments:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Fleeting, Temporary, null, Extended, Enduring, Everlasting]
-  school: resonance
+  school: transmutation
+  subschool: imbuing
   skills: [arcana, invocation]
   range: Close
   target: "2"
@@ -684,6 +717,7 @@ Entangle:
   type: spell
   tier: 1
   school: transmutation
+  subschool: ensnaring
   range: Long
   area:
     shape: circle
@@ -713,6 +747,7 @@ Mage Hand:
   tier: [0, 1, 2, 3, 4, 5]
   name: [Mage Hand, Deft Hand, Telekinetic Hand, Telekinesis, Greater Telekinesis, Supreme Telekinesis]
   school: transmutation
+  subschool: telekinesis
   range: Close
   target: object
   duration: rank turns
@@ -883,6 +918,7 @@ Grasp:
   tier: [0, 1, 2]
   prefix: [Trivial, Lesser, Standard]
   school: transmutation
+  subschool: enhancement
   activation_time: reaction
   range: Close
   target: "1"
@@ -975,6 +1011,7 @@ Web:
   type: spell
   tier: 2
   school: transmutation
+  subschool: ensnaring
   range: Long
   area:
     shape: circle
@@ -1046,6 +1083,7 @@ Sift:
   type: spell
   tier: 0
   school: augury
+  subschool: clairvoyance
   range: Close
   area: { shape: square, size: 2 }
   duration: rank turns
@@ -1089,6 +1127,7 @@ Wisp:
   type: spell
   tier: 0
   school: transmutation
+  subschool: elemental
   range: Close
   area: { shape: square, size: 1, anchor: point }
   duration: rank turns
@@ -1128,6 +1167,7 @@ Darkvision:
   type: spell
   tier: 2
   school: transmutation
+  subschool: enhancement
   range: Touch
   target: "1"
   requires_willing: true
@@ -1151,6 +1191,7 @@ Repair:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: transmutation
+  subschool: imbuing
   activation_time: 5 minutes
   range: Touch
   target: "object up to rank*1 lb"
@@ -1227,6 +1268,7 @@ Obscuring Mist:
   type: spell
   tier: 1
   school: transmutation
+  subschool: elemental
   range: Medium
   area:
     shape: circle
@@ -1240,6 +1282,7 @@ Expeditious Retreat:
   type: spell
   tier: 1
   school: transmutation
+  subschool: enhancement
   range: Self
   target: self
   duration: "rank minutes"
@@ -1254,6 +1297,7 @@ Expeditious Excavation:
   type: spell
   tier: 1
   school: transmutation
+  subschool: elemental
   range: Close
   target: "1"
   area: { shape: square, size: 1 }
@@ -1323,6 +1367,7 @@ Magic Weapon:
   type: spell
   tier: 2
   school: transmutation
+  subschool: imbuing
   range: Touch
   target: object
   duration: "rank minutes"
@@ -1490,6 +1535,7 @@ Detect Traps:
   tier: [0, 1, 2]
   name: [Detect Traps, Detect Hidden, Pierce the Veil]
   school: augury
+  subschool: clairvoyance
   range: Self
   target: self
   effects:
@@ -1513,6 +1559,7 @@ Trailsense:
   tier: [0, 1, 2]
   prefix: [Faint, Keen, Greater]
   school: augury
+  subschool: clairvoyance
   range: Self
   target: self
   duration: rank minutes
@@ -1668,6 +1715,7 @@ Might:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Minor, Lesser, Proper, Greater, Mass, Supreme]
   school: transmutation
+  subschool: enhancement
   domains: [Strength]
   range: Touch
   target: "1"
@@ -1787,6 +1835,7 @@ Grace:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Minor, Lesser, Proper, Greater, Mass, Supreme]
   school: transmutation
+  subschool: enhancement
   range: Touch
   target: "1"
   duration: rank minutes
@@ -1804,6 +1853,7 @@ Vigor:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Minor, Lesser, Proper, Greater, Mass, Supreme]
   school: transmutation
+  subschool: enhancement
   range: Touch
   target: "1"
   duration: rank minutes
@@ -1901,8 +1951,8 @@ Charm:
 Disguise:
   # From wizardly-ride; added to the Arcane Trickster pool for review.
   type: spell
-  tier: [0, 1, 2, 3, 4, 5]
-  name: [Faint Disguise, Lesser Disguise, Disguise, Mass Disguise, True Disguise, Perfect Disguise]
+  tier: [0, 1, 2, 3]
+  name: [Faint Disguise, Lesser Disguise, Disguise, Mass Disguise]
   school: resonance
   subschool: illusion
   range: Self
@@ -1919,17 +1969,26 @@ Disguise:
     - range: Touch
       target: "rank/2"
       description: "Alter the appearance of up to rank/2 touched creatures, as Disguise, and their temperature as well, so that they feel warmer or colder, such as the chill of the undead. You may spend a Main Action on any later turn to change any target's disguise. A creature that suspects the illusion sees through it with an Intelligence check."
-    - school: transmutation
-      subschool: null
-      duration: rank days
+  description: "Alter your appearance with an illusion."
+
+Reshape:
+  # Disguise's former Tiers 4-5: a real change of body, so Transmutation.
+  type: spell
+  tier: [4, 5]
+  name: [True Disguise, Perfect Disguise]
+  school: transmutation
+  subschool: enhancement
+  range: Self
+  target: self
+  skills: [arcana, perform_woodwind, perform_act]
+  variant_overrides:
+    - duration: rank days
       description: "Your body physically changes to a new appearance and voice, within one size category of your own."
-    - school: transmutation
-      subschool: null
-      range: Touch
+    - range: Touch
       target: "rank/2"
       duration: permanent
       description: "The bodies of up to rank/2 touched willing creatures physically change to new appearances and voices, within two size categories of their own, until you dismiss the spell."
-  description: "Alter your appearance with an illusion."
+  description: "Physically change a body's appearance and voice."
 
 Confusion:
   # From wizardly-ride; added to the Arcane Trickster pool for review.
@@ -1979,6 +2038,7 @@ Latchwork:
   tier: [0, 1, 2, 3, 4, 5]
   name: [Latchwork, Latch, Picklock, Lockwork, Open House, Master Key]
   school: transmutation
+  subschool: telekinesis
   range: Close
   target: object
   duration: instant
@@ -2061,6 +2121,7 @@ Diagnose:
   tier: [0, 1, 2]
   prefix: [Trivial, Lesser, Standard]
   school: augury
+  subschool: clairvoyance
   range: Touch
   target: "1"
   duration: rank minutes

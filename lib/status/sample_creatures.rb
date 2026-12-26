@@ -404,7 +404,7 @@ module Status
           { name: 'Danger Sense',         description: 'No description yet.' },
           { name: 'Combat Trickery',      description: 'No description yet.' },
           { name: 'Mage Hand Legerdemain', description: 'No description yet.' },
-          { name: 'Elemental Dart',       description: 'No description yet.' }
+          { name: 'Cold Dart',            description: 'No description yet.' }
         ],
         spells: [
           { tier: 0, names: ['Light', 'Message', 'Fire Dart', 'Silent Portal'] },

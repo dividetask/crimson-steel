@@ -49,7 +49,7 @@ RSpec.describe SpellList do
 
   describe '.school_description' do
     it 'returns the description text for a School' do
-      expect(described_class.school_description('resonance')).to match(/Creation magic/)
+      expect(described_class.school_description('resonance')).to match(/light, sound and energy/)
       expect(described_class.school_description('pneumancy')).to match(/Soul magic/)
     end
 

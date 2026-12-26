@@ -200,3 +200,25 @@ Blindspot, Dimensional Space and Message moved; Message's Tier 0 rewritten.
 **Open:** Detection vs Clairvoyance; Resonance and Transmutation subschools;
 Grease and Slick are near-duplicates; Elemental Dart's deletion waits on the
 NPCs in `data/` that know Acid / Cold Dart.
+
+## 11. Subschools, second pass; Elemental Dart split (2026-12-26)
+
+**Asked:** merge Detection into Clairvoyance. No spell changes School by Tier.
+Resonance is real light and sound (an illusion's light is real), created,
+altered or removed: no Light or Sound subschool; Evocation might be Creation.
+Grease doesn't fit Ensnaring; Magic Vestments goes with Magic Weapon;
+Transmutation otherwise approved. Merge Grease and Slick, deciding whether
+they make grease or change friction. Split Elemental Dart (Acid and Cold Dart
+stay) and check those spells don't already exist. Show the Schools (each with
+a description), their Subschools and spells.
+
+**Done:** Clairvoyance holds the Detection spells. The catalog refuses a
+version that changes School or Subschool (abilities_design.md → Schools);
+Disguise's Tiers 4–5, which became Transmutation, are now their own spell,
+Reshape (True Disguise, Perfect Disguise). Transmutation subschools added;
+Magic Vestments → Transmutation (imbuing). Elemental Dart split into Acid,
+Electricity and Cold Dart (Tier 0 each; no other acid, cold or electricity
+spell existed). School descriptions rewritten.
+
+**Open:** Resonance subschools; Grease/Slick merge (a series can't have both
+Tiers and object/area aspects) and its fiction; Reshape's subschool.

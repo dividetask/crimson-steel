@@ -40,7 +40,7 @@ RSpec.describe 'GET /spell-detail — school, advanced and damage', type: :reque
 
   it 'writes the Subschool under its School, as the spell line does' do
     expect(SpellDetail.schools(Abilities.lookup('Clatter'))).to eq([
-      { name: 'Resonance', description: 'Creation magic. Illusions, warding, and evocation.' },
+      { name: 'Resonance', description: 'Creating, altering or removing light, sound and energy.' },
       { name: 'Resonance (illusion)', description: 'Subschool of Resonance. Light, sound and false appearances.' }
     ])
   end

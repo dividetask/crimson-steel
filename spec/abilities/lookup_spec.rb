@@ -30,11 +30,14 @@ RSpec.describe 'Abilities.lookup' do
   end
 
   it 'uses the per-Variant name list and substitutes {aspect} on an Aspect-axis Spell' do
-    dart = Abilities.lookup('Elemental Dart', axis_index: 0)
-    expect(dart['name']).to eq('Acid Dart')
-    expect(dart['damage_type']).to eq('acid')
-    expect(dart['description']).to start_with('A ranged dart of acid.')
-    expect(dart['channel']['description']).to eq('Throw acid dart at any valid target within range.')
+    r = build_ability_resolver('Elemental Dart' => {
+      'type' => 'spell', 'tier' => 0, 'aspects' => %w[acid cold], 'name' => ['Acid Dart', 'Cold Dart'],
+      'damage_type' => %w[acid cold], 'description' => 'A ranged dart of {aspect}.'
+    })
+    dart = r.resolve('Elemental Dart', axis_index: 1)
+    expect(dart['name']).to eq('Cold Dart')
+    expect(dart['damage_type']).to eq('cold')
+    expect(dart['description']).to eq('A ranged dart of cold.')
   end
 
   it 'appends universal casting skills and item forms to a Spell' do
@@ -103,8 +106,8 @@ RSpec.describe 'Abilities.resolve_range' do
   end
 
   it 'evaluates a named range formula against rank' do
-    expect(Abilities.resolve_range('Elemental Dart', axis_index: 1, rank: 0)).to eq(5)
-    expect(Abilities.resolve_range('Elemental Dart', axis_index: 1, rank: 3)).to eq(20)
+    expect(Abilities.resolve_range('Electricity Dart', axis_index: 0, rank: 0)).to eq(5)
+    expect(Abilities.resolve_range('Electricity Dart', axis_index: 0, rank: 3)).to eq(20)
   end
 
   it 'evaluates an inline per-rank range formula declared on the Spell' do

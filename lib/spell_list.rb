@@ -4,8 +4,8 @@ require 'spell_icons'
 # Rows for the Compendium's Spell List page (docs/common/ui/abilities_spell_list_stub.md).
 # Every Spell is expanded into its individual Variants — a Tier-axis Spell
 # yields one row per Tier (Heal → Heal Petty Wounds, Heal Lesser Wounds, …); an
-# aspect-axis Spell one row per aspect (Elemental Dart → Fire / Acid /
-# Electricity / Cold Dart). Rows are sorted by Tier (lowest first), then name.
+# aspect-axis Spell one row per differently named aspect.
+# Rows are sorted by Tier (lowest first), then name.
 # Casting Skills exclude the Universal Spell Casting Skills (Evocation).
 module SpellList
   module_function

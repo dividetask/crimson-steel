@@ -102,12 +102,12 @@ Properties:
 
 # Spell Schools (Spells only; Talents have no school).
 Spell Schools:
-  pneumancy: "Soul magic. Healing, necromancy, and spirit binding."
-  resonance: "Creation magic. Illusions, warding, and evocation."
-  enchantment: "Mind-affecting magic."
-  augury: "Fate reading, detection, foresight, and communing."
-  convergence: "Dimensional pulling — summoning and translocation, temporary by nature."
-  transmutation: "Physical transformation magic."
+  augury: "Knowing what the senses cannot reach: far, hidden or past things, other minds, spirits and gods, and what is to come."
+  convergence: "Pulling things across distance and between planes: summoning, conjuring and moving, temporary by nature."
+  enchantment: "Mind-affecting magic: winning, forcing, misleading and stirring minds."
+  pneumancy: "Soul magic: healing, blessing, cursing and smiting through the spirit."
+  resonance: "Creating, altering or removing light, sound and energy."
+  transmutation: "Changing what a body, object or element can do."
 
 # Spell Subschools: a narrower discipline inside a School, written
 # "resonance (illusion)". Each names the School it belongs to.
@@ -118,7 +118,7 @@ Spell Subschools:
   charm: { school: enchantment, description: "Winning a creature's goodwill or easing its hostility." }
   delusion: { school: enchantment, description: "Making a mind believe, notice or do the wrong thing." }
   emotion: { school: enchantment, description: "Stirring feelings, from dread and scorn to wit and courage." }
-  clairvoyance: { school: augury, description: "Seeing what is far away or hidden." }
+  clairvoyance: { school: augury, description: "Seeing what is far away, hidden or past." }
   communing: { school: augury, description: "Asking and dealing with spirits and gods." }
   telepathy: { school: augury, description: "Mind-to-mind contact: thoughts, speech and shared minds." }
   foresight: { school: augury, description: "Reading fate and what is to come." }
@@ -129,6 +129,11 @@ Spell Subschools:
   necromancy: { school: pneumancy, description: "Harming, cursing and ending life through the soul." }
   blessing: { school: pneumancy, description: "Strengthening creatures and objects with spirit." }
   smiting: { school: pneumancy, description: "Divine wrath turned on a foe." }
+  enhancement: { school: transmutation, description: "Strengthening a creature's body and senses." }
+  imbuing: { school: transmutation, description: "Strengthening or mending objects." }
+  telekinesis: { school: transmutation, description: "Moving and working things at a distance." }
+  elemental: { school: transmutation, description: "Reshaping earth, water and air." }
+  ensnaring: { school: transmutation, description: "Holding creatures in place." }
 
 # Physical forms a Spell may be packaged into.
 Item Forms:

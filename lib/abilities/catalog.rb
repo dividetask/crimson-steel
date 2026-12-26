@@ -186,6 +186,10 @@ module Abilities
       end
       return unless school
       err(name, "unknown school #{school.inspect}") unless @config.spell_schools.key?(school)
+      # One School and Subschool for every version of a spell (abilities_design.md → Schools).
+      if Array(a['variant_overrides']).any? { |o| o.is_a?(Hash) && (o.key?('school') || o.key?('subschool')) }
+        err(name, 'a version may not change school or subschool')
+      end
       sub = a['subschool']
       return unless sub
       defn = @config.spell_subschools[sub]
