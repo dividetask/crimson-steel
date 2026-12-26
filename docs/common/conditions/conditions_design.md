@@ -359,7 +359,7 @@ Returns: a Severity Map of the amount actually healed at each Severity (post-cap
 
 Input: `mana_max` (with Ability Damage), `lost` (how far that is below the undamaged Mana Max).
 
-Behavior: When `lost` differs from `mana_max_lost`: `current = clamp(mana_max + lost − mana_max_lost − mana_spent, 0, mana_max)`; `mana_spent = mana_max − current`; `mana_max_lost = lost`. Current Mana is kept, capped at the new Mana Max. The caller runs it whenever it reads Mana Max.
+Behavior: When `lost` differs from `mana_max_lost`, or `mana_spent` is above `mana_max` (Mana Max was lowered some other way): `current = clamp(mana_max + lost − mana_max_lost − mana_spent, 0, mana_max)`; `mana_spent = mana_max − current`; `mana_max_lost = lost`. Current Mana is kept, capped at the new Mana Max. The caller runs it whenever it reads Mana Max.
 
 ### Apply Ability Damage (`APPLY_ABILITY_DAMAGE`)
 

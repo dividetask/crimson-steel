@@ -390,6 +390,25 @@ RSpec.describe 'Android app JSON API', type: :request do
       expect(last_response.status).to eq(404)
     end
 
+    it 'draws a ritual: gold and Mana paid once, and its cast begun' do
+      Encounter.state = Encounter::State.new({}, data_path: File.join(tmp, 'encounter.json'),
+                                                 creature_lookup: ->(id) { Creatures.lookup(id) })
+      assign_device!
+      owner = "creature:#{pc[:id]}"
+      Equipment.instance.add_item(owner, Equipment::Stack.normalize(item: 'Gold', quantity: 100))
+      allow(CreatureSheet).to receive(:rituals).and_return([{ tier: 0, names: ['Light'] }])
+      Conditions.store.instance_for(pc[:id].to_s).set_mana_spent(amount: 0, mana_max: 100)
+      before = api_get('/api/initiative')['downtime']
+      gold = Equipment.instance.get_total_wealth(owner)
+      api_post('/api/downtime/ritual', spell: 'Light')
+      expect(last_response.status).to eq(200), last_response.body[0, 300]
+      after = api_get('/api/initiative')['downtime']
+      ritual = before['rituals'].first
+      expect(gold - Equipment.instance.get_total_wealth(owner)).to eq(ritual['gold'])
+      expect(before['vitals']['mana'] - after['vitals']['mana']).to eq(ritual['mana'])
+      expect(after['casting'].size).to eq(before['casting'].size + 1)
+    end
+
     it 'lets the DM tablet pass time, which gives the Combat Pools back (T-08)' do
       tablet = 'abcdef0123456789'
       DeviceRegistry.instance.create(tablet)

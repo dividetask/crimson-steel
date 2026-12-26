@@ -234,7 +234,11 @@ helpers do
     return [end_turn] unless can_act && acc
 
     weapons = attack_weapons(combatant, acc)
-    weapons.each do |w|
+    # A held first claw leaves only the second, at the same target
+    # (encounter_design.md → Rend → Hold), as in the Attack builder.
+    rend = es.rend_held(combatant[:id])
+    attacks = rend ? weapons.select { |w| w[:item_type] == Encounter::State::RENDING_WEAPON } : weapons
+    attacks.each do |w|
       # Ammunition (or a thrown weapon) not in hand is drawn with the attack:
       # the Draw Cost on top of the Speed (encounter_design.md → Draw).
       draw  = es.draw_cost_for(combatant[:id], w[:draw])
@@ -249,6 +253,7 @@ helpers do
                skill: api_skill_view('Martial', cap, w[:competency]), speed: speed,
                detail: "Speed #{base}#{" + #{draw} to draw" if draw.positive?} + 1 per die#{held}",
                dice: api_dice_choices(Encounter::Config.main_action_minimum..cap, pool, speed: speed), pool_cost: nil, mana_cost: 0 }
+      out.last[:not_targets] = es.combatants.map { |c| c[:id] } - [rend[:target_id].to_i] if rend
     end
 
     out.concat(weapon_draw_options(combatant))

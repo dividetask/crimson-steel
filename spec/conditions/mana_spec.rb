@@ -23,6 +23,15 @@ RSpec.describe 'Mana operations' do
     expect(inst.state.mana_spent).to eq(0)
   end
 
+  it 'caps Mana spent when Mana Max is lowered by something other than Ability Damage' do
+    inst = build_instance(state: build_state(mana_spent: 30))
+    inst.follow_mana_max(mana_max: 22, lost: 0)
+    expect(inst.state.mana_spent).to eq(22)
+    inst.restore_mana(5)
+    inst.follow_mana_max(mana_max: 22, lost: 0)
+    expect(inst.state.mana_spent).to eq(17)
+  end
+
   it 'clamps Set Mana Spent into [0, mana_max]' do
     inst = build_instance(state: build_state(mana_spent: 5))
     inst.set_mana_spent(amount: 100, mana_max: 12)

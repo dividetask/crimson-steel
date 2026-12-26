@@ -371,6 +371,7 @@ post '/api/downtime/ritual' do
          end
   api_error(409, "not enough gold (#{r[:gold]} gp)") unless paid
   es.spend_reaction_mana(mine[:id], r[:mana])
+  Conditions.store.persist!
   ends = round + (r[:minutes] * es.send(:rounds_per_day)) / Encounter::State::MINUTES_PER_DAY
   es.begin_long_cast(mine[:id], spell_name: r[:spell], source: "ritual:#{acc.id}", spell_tier: r[:tier],
                                 cast_skill: ritual_cast_skill(acc, r[:spell]), ends_on_round: ends,
