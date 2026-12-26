@@ -177,3 +177,26 @@ for Confusion. Suggest options; some Subschools may wait for future spells.
 **Done:** compared Confusion to Murderous Command Tier by Tier. Murderous
 Command's Tiers 2–5 Medium range, Tiers 4–5 enemies only, Fratricide rank
 turns. Subschools proposed in chat, not yet applied.
+
+## 10. Subschools, first pass (2026-12-26)
+
+**Asked:** subschool review. Augury: Clairvoyance (keep), Communing (spirits
+and gods), Telepathy, Foresight (empty for now); whether Detection merges into
+Clairvoyance is open. Convergence: Calling, Conjuration, Translocation, and
+Planar instead of Banishment, with Dimensional Space moving there. Enchantment
+(Charm, Compulsion, Delusion, Emotion) and Pneumancy (Healing, Necromancy,
+Blessing, Smiting) approved. Blindspot → Enchantment (delusion); Blind →
+Pneumancy (necromancy); Message becomes Telepathy at every Tier, its Tier 0
+one target who must whisper the message and reply. No Light or Sound
+subschool; Evocation might become Creation; Resonance and Transmutation
+subschools to be redone. Delete Elemental Dart: from now on a spell's group
+holds only its Tier versions. Whether a spell may change School by Tier is
+undecided.
+
+**Done:** the approved subschools added and assigned (Augury except the
+Detection / Clairvoyance spells, Convergence, Enchantment, Pneumancy); Blind,
+Blindspot, Dimensional Space and Message moved; Message's Tier 0 rewritten.
+
+**Open:** Detection vs Clairvoyance; Resonance and Transmutation subschools;
+Grease and Slick are near-duplicates; Elemental Dart's deletion waits on the
+NPCs in `data/` that know Acid / Cold Dart.
