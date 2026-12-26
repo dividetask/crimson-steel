@@ -98,7 +98,7 @@ Some spells are not affected by their roll, and thus the roll is skipped. They s
 ### Saves and spell attacks
 
 @player
-**Save.** The target saves with the attribute the spell names, and your casting roll opposes it (Chapter 3). If the save succeeds, the target takes the spell’s *success* result, and otherwise its *fail* result. If the check fumbles and the spell lists a *fumble* result, the target takes that instead. Effects listed outside the save apply either way.
+**Save.** The target saves with the attribute the spell names, and your casting roll hinders it (Chapter 3). If the save succeeds, the target takes the spell’s *success* result, and otherwise its *fail* result. If the check fumbles and the spell lists a *fumble* result, the target takes that instead. Effects listed outside the save apply either way.
 
 Some spells let the target **shake them off**: on its turn it spends the action the spell names to save again, as an individual check, and a success ends the effect.
 

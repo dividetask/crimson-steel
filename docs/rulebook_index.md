@@ -10,7 +10,7 @@ Each chapter is the `@player` half of one concept's design document.
 |---|---|---|---|
 | 1 | Introduction | `magical_tier` | What the game is, what a table needs, how play runs, and tier. |
 | 2 | Dice | `dice_resolution` | One roll: the dice count, the target number, bonus types, starting successes and flops, net successes, the outcome, rerolls and nudges. |
-| 3 | Checks | `check_resolution` | Several rolls at once: the primary roller, assisting and opposing rolls, crossing bonuses, ascendancy, skill checks, opposed checks, saves and attack rolls. |
+| 3 | Checks | `check_resolution` | Several rolls at once: the primary roller, assisting and hindering rolls, crossing bonuses, ascendancy, skill checks, opposed checks, saves and attack rolls. |
 | 4 | Attributes | `creatures` | The six attributes and how they are assigned. |
 | 5 | Races | `creatures` | Each playable race. |
 | 6 | Classes | `creatures` | Each class with its archetypes, deities, gaining a level, tier, hit points and mana. |
@@ -20,11 +20,12 @@ Each chapter is the `@player` half of one concept's design document.
 | 10 | Combat | `encounter` | Rounds and turns, initiative, the combat pool, actions, attacks, defenses, combat maneuvers, damage, luck points, falling. |
 | 11 | Conditions | `conditions` | Damage, healing, ability damage, magic toxicity, afflictions, the named conditions, rest, death. |
 | 12 | Magic and Abilities | `abilities` | Reading, learning and casting a spell, areas, channeling, rituals, spells from items, talents. |
-| 13 | The Map | `atlas` | Maps and grids, tokens, zones, fog of war. |
-| 14 | The Chronicle | `chronicle` | The campaign record: chapters, notes, who sees what, the scene. |
+| 13 | Spirits | `spirits` | Kinds of spirit, dealing with them, summoned creatures, which spirit comes. |
+| 14 | The Map | `atlas` | Maps and grids, tokens, zones, fog of war. |
+| 15 | The Chronicle | `chronicle` | The campaign record: chapters, notes, who sees what, the scene. |
 | — | Spells, Classes, Glossary | catalogs | Reference lists the site builds from the catalogs. |
 
-One document may hold several chapters (`creatures_design.md` holds 4–6). Chapters 1–12 are the text of the Player's Manual rewrite the author approved: 1–3 on 2026-12-22, 4–12 on 2026-12-23. Its Chapter 13, Spirits, is a draft and not printed here; the Map and the Chronicle describe the app and keep their text of 2026-11-26. The calendar is the DM's (`timekeeping`, on the Common Rules pages).
+One document may hold several chapters (`creatures_design.md` holds 4–6). Chapters 1–13 are the text of the Player's Manual rewrite the author approved: 1–3 on 2026-12-22, 4–12 on 2026-12-23, 13 on 2026-12-26. The Map and the Chronicle describe the app and keep their text of 2026-11-26. The calendar is the DM's (`timekeeping`, on the Common Rules pages).
 
 ## Reference books
 
@@ -63,7 +64,7 @@ What the reference books cover, and where it lives here. **Written** means the b
 | Attack, defence, damage, saves | PHB 8 | 8 | ch. 10 | Written |
 | Actions in combat | PHB 8 | 8 | ch. 10 | Written |
 | Injury and death, healing | PHB 8 | 8 | ch. 10, ch. 11 | Written — no way to stabilise |
-| Movement, position and distance | PHB 8 | 8 | Speed (ch. 5), Move (ch. 10), ch. 13 | Partly — a Move has a cost and no distance |
+| Movement, position and distance | PHB 8 | 8 | Speed (ch. 5), Move (ch. 10), ch. 14 | Partly — a Move has a cost and no distance |
 | Cover, concealment, flanking | PHB 8 | 8 | Concealment and blindness, ch. 10 | Partly — no cover, no flanking |
 | Special attacks: grapple, trip, disarm, charge, mounted | PHB 8 | 8 | Combat Maneuvers, held and Break Free, ch. 10 | Partly — Bull Rush, Steal and Disarm designed, not built; no grapple, trip, charge or mounted rules |
 | Delay and ready | PHB 8 | 8 | — | Not designed |
@@ -86,7 +87,7 @@ What the reference books cover, and where it lives here. **Written** means the b
 | Environmental dangers | DMG 8 | 13 | Falling (ch. 10), acid (ch. 11) | Partly — no cold, heat, starvation, suffocation, drowning, darkness |
 | NPC classes, creating NPCs | DMG 4 | 14 | Creatures, DM's page | Written |
 | NPC attitudes, social encounters | DMG 4 | 4 | Opposed Skills (ch. 7) | Partly |
-| Campaigns and world-building | DMG 5 | GMG 6 | Calendar (DM's page), record (ch. 14) | Not designed — campaign content, not common rules |
+| Campaigns and world-building | DMG 5 | GMG 6 | Calendar (DM's page), record (ch. 15) | Not designed — campaign content, not common rules |
 | Cohorts, familiars, mounts, animal companions | DMG 6 | 3 | Familiar Feat, text only (`feats.yaml`) | Not designed |
 | Magic items: use, slots, kinds, buying | DMG 7 | 15 | ch. 9 | Written — nothing on selling; the Loot Economy is designed and not built |
 | Creating magic items | DMG 7 | 15 | Rituals (ch. 12), Essence Shards (ch. 9) | Not designed |
@@ -102,7 +103,7 @@ Places where the documents, the config and the engine say different things, and 
 
 Rulings given on 2026-11-26; what is still to do was re-checked on 2026-12-15. The book follows them.
 
-- **Every Check needs a Degree of Success of the Default Success Threshold** — attacks, spell attacks and saves included — counted after subtracting the opposing Rolls. Done 2026-12-15 (item 1).
+- **Every Check needs a Degree of Success of the Default Success Threshold** — attacks, spell attacks and saves included — counted after subtracting the Hindering Rolls. Done 2026-12-15 (item 1).
 - **The DM's sections are not printed to players.** Overruled on 2026-12-21: what the DM needs still sits in sections headed "For the DM — …", and those are marked `@implementation`, so only the DM's pages show them.
 - **Every die is a d10**, and a percentage is rolled on two of them. *Still to do:* not done. [loot_tables.yaml](common/equipment/loot_tables.yaml) (30 expressions) and [random_encounter_tables.yaml](common/creatures/random_encounter_tables.yaml) (23) still write their quantities in d2, d3, d4, d6, d8 and d16, and `Equipment::DiceExpression` and `Creatures::DiceExpression` roll whatever die is written.
 - **Catalog data is printed live**, with `{{table: …}}` — see [common/file_conventions.md](common/file_conventions.md) → *Paths and tables*.

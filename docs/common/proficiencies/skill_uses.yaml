@@ -99,7 +99,7 @@ Skill Uses:
       # A Combat Maneuver. The target defends with Athletics (disarm).
       steal:
         label: Steal (combat maneuver)
-        description: Taking what a creature holds out of its hand, in a fight.
+        description: Taking what a creature holds, or has within easy reach, in a fight.
         checks: [Taking a potion from your opponent's belt]
 
   martial:

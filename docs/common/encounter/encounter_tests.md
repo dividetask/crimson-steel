@@ -172,16 +172,16 @@ Cases:
 
 ## Resolve Attack payload
 
-`Encounter::State#resolve_attack_payload` consumes the JSON the JS turn flow emits to `/encounter/resolve_attack` (shape in `../ui/turn_action_stub.md` under *Confirm payload*). The handler spends Combat Pool for every participant, sums Supporting DoIS minus Opposing DoIS (per *Check Resolution*), and applies damage when the net DoS reaches the Default Success Threshold (the attack hits). With that threshold at 2, a net DoS of 1 is a miss: no damage, bleed or poison, `hit: false`.
+`Encounter::State#resolve_attack_payload` consumes the JSON the JS turn flow emits to `/encounter/resolve_attack` (shape in `../ui/turn_action_stub.md` under *Confirm payload*). The handler spends Combat Pool for every participant, sums Supporting DoIS minus Hindering DoIS (per *Check Resolution*), and applies damage when the net DoS reaches the Default Success Threshold (the attack hits). With that threshold at 2, a net DoS of 1 is a miss: no damage, bleed or poison, `hit: false`.
 
 **Spend reaches every participant.** Payload picks attacker dice = 4 with weapon Speed 2, defender dice = 3 with defense Speed 1, two ally reactions of 2 dice each (Reaction Speed 1). The Combat Pool cost of a Roll is the flat Speed surcharge plus one per die rolled — `Speed + dice`, not `Speed × dice`. After resolve:
 - Attacker's `combat_pool_spent` increments by `2 + 4 = 6`.
 - Defender's `combat_pool_spent` increments by `1 + 3 = 4`.
 - Each ally's `combat_pool_spent` increments by `1 + 2 = 3`.
 
-**Defense `choice: "none"` skips the defender's Combat Pool.** Payload defense = `{"choice": "none"}`. The defender's `combat_pool_spent` is unchanged; no Opposing Roll is summed.
+**Defense `choice: "none"` skips the defender's Combat Pool.** Payload defense = `{"choice": "none"}`. The defender's `combat_pool_spent` is unchanged; no Hindering Roll is summed.
 
-**Net DoS sums Supporting minus Opposing.** Rolls: attacker `successes: 5`, ally reaction `successes: 1`, defender defense `successes: 3`. Net DoS = `5 + 1 − 3 = 3`. Damage applied = `weapon.damage_bonus + net_dos`.
+**Net DoS sums Supporting minus Hindering.** Rolls: attacker `successes: 5`, ally reaction `successes: 1`, defender defense `successes: 3`. Net DoS = `5 + 1 − 3 = 3`. Damage applied = `weapon.damage_bonus + net_dos`.
 
 **Negative net DoS deals no damage.** Attacker `successes: 2`, defender `successes: 4`. Net DoS = `−2`. No damage is dispatched. The endpoint still records the spends and returns `damage: 0`.
 

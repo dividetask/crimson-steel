@@ -36,7 +36,7 @@ Steps are walked in this order; each step whose parameter list is null/empty is 
 - **Action** — an Action step with a single locked entry (`min_dice == max_dice`) is *omitted* entirely because there is nothing for the DM to choose; the caller treats the action as decided.
 - **Defense**
 - **Supporting Actions**
-- **Opposing Actions**
+- **Hindering Actions**
 - **Rerolls** — one labelled magnitude-button group per source (positive sources show `+1..+pool`, negative sources show `-1..-pool`). A single `None` button covers the whole step.
 - **Mass Rerolls** — single `+*` or `-*` button per source; `None` covers the step.
 - **Nudges** — same shape as Rerolls.

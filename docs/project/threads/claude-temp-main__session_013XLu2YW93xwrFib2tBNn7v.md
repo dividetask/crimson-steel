@@ -733,3 +733,37 @@ chapters are 1 to 12, then the Map (13) and the Chronicle (14). Spirits is
 Chapter 13 of the rewrite and still not live.
 
 **Left open.** The name "forest", and the questions of entries 24 and 25.
+
+## 27. Spirits live, hindering rolls, the Developer's Guide (2026-12-26)
+
+**Asked.** Answers to the open questions:
+
+1. The Spirits chapter goes live, and "forest" is the kind's name.
+2. Lay on Hands is tier 0 to 4 only, never 5.
+3. Shaken is right.
+4. Steal takes items in hand and easily accessible ones.
+5. "Hindering roll" replaces "opposing roll".
+6. No guide to using the app. A document for the coders instead: clear and
+   concise, with technical terms and what is specific to the app.
+
+**Done.**
+
+- Compendium: Spirits is Chapter 13 (`docs/common/spirits/`), the Map 14,
+  the Chronicle 15.
+- "Hindering roll" in the Compendium Rewrite, the live chapters, the
+  glossaries, the test documents and the UI stubs. The code still calls that
+  side `opposing`; the glossary says so.
+- Steal's text in Chapter 10, `skill_uses.yaml` and the combat maneuvers
+  documents.
+- Lay on Hands and Shaken already read that way.
+- The filled-in Player's Manual was regenerated.
+- The Developer's Guide, a Claude document:
+  https://claude.ai/artifact/5fr1oETqfDjxJLjYiCydKZ. It holds where values
+  live, the order things are computed in, what the server and the app each
+  do, and every rule with no code yet.
+
+**For the thread that implements the book.** Start from *Rules not built
+yet* in the Developer's Guide. Its first table lists where the code
+contradicts the manual.
+
+**Left open.** Whether the Developer's Guide moves into the repo.
