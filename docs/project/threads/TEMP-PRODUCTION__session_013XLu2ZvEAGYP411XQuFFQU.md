@@ -357,3 +357,28 @@ answered, and the DM tablet answers for creatures no player plays.
 - encounter_design.md → *Sheathed and drawn weapons*.
 
 Every carried weapon in the live data starts sheathed, monsters' included.
+
+## 19. Icons, group check cards, All PCs, Act for, an opposed check (2026-12-26)
+
+Asked:
+- Steal, Disarm, Bull Rush and Unarmed have no picture: list every icon needed.
+- A check the DM makes replaces the group check buttons with its result. A
+  public check replaces each player's buttons with their Roll, or with who is
+  rolling; results and the "who is rolling" card can be dismissed, a Roll
+  cannot. Both cover the buttons until dismissed.
+- An *All PCs* button for the second row.
+- Remove *Act for*: the DM acts for a Character from the top menu.
+- Fey Tollmaster: Stumpy's Deception against the Nametaker read as a success
+  before the Nametaker rolled.
+- No group checks on the DM tablet in the combat phase.
+
+**Done (v0.154 a):**
+- Icons: the list is in the reply (nothing to build until art exists).
+- The DM's check made takes the panel's place until dismissed. A player
+  outside a public check sees *Waiting for … to roll* with Dismiss
+  (`watching`, `waiting_for`); any check card hides the skills, actions and
+  loot until gone.
+- Opposed checks: no per-roll Success / Failure, on the player's tablet or the
+  DM's; the player sees who is still to roll, then the result against each.
+- Second row *All PCs*. *Act for* removed.
+- No group check panel, and no new check, in the combat phase.

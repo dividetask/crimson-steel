@@ -304,14 +304,18 @@ Rolled:
 | ① | Title line | The check at the left — *Deception check*, or *Deception check against Kael* (*against Kael and Bran*) — and *TN 7, Bonus +1* in the centre. A Lore check: *Lore check*, no TN or bonus. A check against a hidden creature: no *against*. | 18 sp Text bold; the TN 17 sp Dim bold, centred | `title`, `params` |
 | ② | The dice | In the player's colour; blank until rolled | Dice, twelve to a row, from the left | `dice_count` |
 | ③ | Roll | *Roll* | Big button, gold-filled, 18 sp | `POST /api/group_checks/:id/roll` |
-| ④ | Outcome | *Success*, *Failure* | 18 sp bold; green for Success, else red | `outcome` |
-| ⑤ | Against each NPC | *Succeeded against \<npc\>* / *Failed against \<npc\>* | Body | `against` |
+| ④ | Outcome | *Success*, *Failure*; none in an opposed check, which only the other side's roll decides | 18 sp bold; green for Success, else red | `outcome` |
+| ⑤ | Against each NPC | *Succeeded against \<npc\>* / *Failed against \<npc\>*, once both have rolled; before that *Waiting for Stumpy and Lysander to roll* (Dim) | Body | `against`, `waiting_for` |
 | ⑥ | Replay | *Replay*, once rolled | Pill | Throws the same dice again |
 | ⑦ | Dismiss | *Dismiss*, once rolled | Pill, beside Replay | `POST /api/group_checks/:id/dismiss`: off this tablet only |
 
-Each check still to roll is shown, else the newest one rolled. Until it is
-rolled the player's box shows only the vitals and the check. A Phase change
-ends every check.
+A player not in a public check sees, while someone still has to roll it, the
+check's name and *Waiting for Stumpy to roll*, with **Dismiss** (`watching`,
+`waiting_for`). A player cannot dismiss their own Roll, only its result.
+
+While any of these cards shows, the player's box holds only the vitals and the
+cards: the skills, actions and loot come back once they are dismissed
+(author, 2026-12-26). A Phase change ends every check.
 
 ## Not built yet
 

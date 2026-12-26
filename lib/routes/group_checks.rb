@@ -170,11 +170,13 @@ helpers do
     { id: gc['id'], label: gc['label'], public: gc['public'],
       # Player Characters still to roll on their tablets: the DM's Roll button.
       waiting: gc['public'] ? group_check_unrolled_pcs(gc).size : 0,
+      opposed: !!gc['opposed'],
       rolls: gc['rolls'].map do |r|
         { name: r['hidden'] ? "#{r['name']} (hidden)" : r['name'], side: r['pc'] ? 'players' : 'npcs', row: r['row'],
           skill: r['skill'], dice_count: r['dice_count'], tn: r['tn'],
           starting_value: r['starting_value'], bonus: r['bonus'], dice: r['dice'], dois: r['dois'],
-          outcome: group_check_outcome(r['dois'], r['fumble_threshold']) }
+          # Opposed: the matches say who won; a roll alone neither succeeds nor fails.
+          outcome: (gc['opposed'] ? nil : group_check_outcome(r['dois'], r['fumble_threshold'])) }
       end,
       matches: group_check_matches(gc).map { |m| m.slice(:player, :npc, :net, :player_wins) } }
   end
@@ -200,12 +202,29 @@ helpers do
   # others may still be rolling theirs (author, 2026-12-16).
   def group_checks_for_player(creature_id)
     views = group_check_player_views(creature_id)
-    views.each_with_index.reject { |v, i| v[:dice] && i < views.size - 1 }.map(&:first)
+    views.each_with_index.reject { |v, i| (v[:dice] || v[:watching]) && i < views.size - 1 }.map(&:first)
+  end
+
+  # The Player Characters other than +creature_id+ still to roll +gc+.
+  def group_check_waiting_for(gc, creature_id)
+    group_check_unrolled_pcs(gc).reject { |x| x['creature_id'] == creature_id.to_s }.map { |x| x['name'] }
+  end
+
+  # A public check this player is not in, while someone still has to roll:
+  # who, so their tablet says so (author, 2026-12-26). They may dismiss it.
+  def group_check_watch_view(gc, creature_id)
+    waiting = group_check_waiting_for(gc, creature_id)
+    return nil if waiting.empty?
+    first = gc['rolls'].find { |x| x['row'] == 'first' } || gc['rolls'].first
+    title = gc['lore'] ? 'Lore check' : "#{first && first['skill']} check"
+    { id: gc['id'], title: title, lore: gc['lore'], watching: true, waiting_for: waiting,
+      dice_count: 0, tn: 0, starting_value: 0, params: nil, dice: nil, outcome: nil, against: [] }
   end
 
   def group_check_player_views(creature_id)
     GROUP_CHECKS.select { |gc| gc['public'] && !Array(gc['dismissed']).include?(creature_id.to_s) }.filter_map do |gc|
-      r = gc['rolls'].find { |x| x['pc'] && x['creature_id'] == creature_id.to_s } or next
+      r = gc['rolls'].find { |x| x['pc'] && x['creature_id'] == creature_id.to_s }
+      next group_check_watch_view(gc, creature_id) unless r
       lore = gc['lore']
       against = group_check_matches(gc).filter_map do |m|
         next unless m[:first].equal?(r) || m[:second].equal?(r)
@@ -214,11 +233,14 @@ helpers do
         won = m[:first].equal?(r) ? m[:player_wins] : !m[:player_wins]
         "#{won ? 'Succeeded' : 'Failed'} against #{other['name']}"
       end
+      # An opposed roll succeeds or fails only against the other side's: no
+      # outcome of its own, and who is still to roll until they have (author, 2026-12-26).
       { id: gc['id'], title: group_check_title(gc, r), lore: lore,
         dice_count: r['dice_count'], tn: r['tn'], starting_value: (lore ? 0 : r['starting_value']),
         params: (lore ? nil : group_check_tn_line(r)),
-        dice: r['dice'], outcome: group_check_outcome(r['dois'], r['fumble_threshold']),
-        against: against }
+        dice: r['dice'], outcome: (gc['opposed'] ? nil : group_check_outcome(r['dois'], r['fumble_threshold'])),
+        against: against, watching: false,
+        waiting_for: (r['dice'] ? group_check_waiting_for(gc, creature_id) : []) }
     end
   end
 end
@@ -230,7 +252,7 @@ end
 # npcs: [combatant ids] for the rows, and player_skill / npc_skill.
 post '/api/dm/group_check' do
   api_dm!
-  api_error(409, 'in combat') if api_in_combat?
+  api_error(409, 'in combat') if api_in_combat? || encounter_state.phase == :combat
   b = (JSON.parse(request.body.read) rescue {}) || {}
   pub = !!b['public']
   circ = b['circumstance'].to_i

@@ -1092,7 +1092,7 @@ data class DmView(val requests: List<DmRequest>, val actions: List<DmAction>,
                             GroupMatch(m.optString("player"), m.optString("npc"), m.optIntOrNull("net"),
                                 if (m.isNull("player_wins")) null else m.optBoolean("player_wins"))
                         },
-                        g.optInt("waiting"))
+                        g.optInt("waiting"), g.optBoolean("opposed"))
                 },
                 rolls = HistoryEntry.list(d.optJSONArray("rolls")),
                 backTurn = d.optJSONObject("back_turn")?.optString("name"),
@@ -1304,7 +1304,8 @@ data class Initiative(
                 groupChecks = j.optJSONArray("group_checks").mapObjects { g ->
                     GroupCheckPrompt(g.optString("id"), g.optString("title"), g.optBoolean("lore"), g.optInt("dice_count"),
                         g.optInt("tn"), g.optInt("starting_value"), g.optStringOrNull("params"), g.optJSONArray("dice")?.ints(),
-                        g.optStringOrNull("outcome"), g.optJSONArray("against").stringList())
+                        g.optStringOrNull("outcome"), g.optJSONArray("against").stringList(),
+                        g.optBoolean("watching"), g.optJSONArray("waiting_for").stringList())
                 },
                 busy = j.optBoolean("busy"),
                 creaturesBefore = me?.optIntOrNull("creatures_before"),
@@ -1499,7 +1500,9 @@ data class GroupCreature(val combatantId: Int, val name: String, val pc: Boolean
 
 /** [waiting]: the Player Characters still to roll a public check on their tablets. */
 data class DmGroupCheck(val id: String, val label: String, val isPublic: Boolean, val rolls: List<GroupRoll>, val matches: List<GroupMatch>,
-                        val waiting: Int = 0)
+                        val waiting: Int = 0,
+                        /** Two rows: a roll alone neither succeeds nor fails, the matches say who won. */
+                        val opposed: Boolean = false)
 
 data class GroupRoll(
     val name: String, val side: String, val skill: String, val diceCount: Int, val tn: Int, val startingValue: Int,
@@ -1512,4 +1515,8 @@ data class GroupMatch(val player: String, val npc: String, val net: Int?, val pl
 data class GroupCheckPrompt(
     val id: String, val title: String, val lore: Boolean, val diceCount: Int, val tn: Int, val startingValue: Int,
     val params: String?, val dice: List<Int>?, val outcome: String?, val against: List<String>,
+    /** A check this player is not in: only who is still rolling it. */
+    val watching: Boolean = false,
+    /** The Player Characters still to roll. */
+    val waitingFor: List<String> = emptyList(),
 )
