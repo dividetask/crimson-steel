@@ -148,6 +148,8 @@ unarmored_movement:
 
 **Status:** still in the live catalog, copied here. Ranger is a live Druid archetype, and two example creatures use Druid or Ranger, so taking it out waits on a decision.
 
+**Decided on 2026-12-21, not built:** 2 Mana per level, 4 for the Domain Druid; the Druid knows every `nature` spell, as live does; Wild Kinship and Favored Terrain are described in the book and not built; the Archetypes are Ranger, Domain Druid and Weredruid; Handle Animal is aligned. **In the catalog so far:** `domain_druid`, with its Mana only, added on 2026-12-22 so that chapter 4 can print it. The Druid's own Mana per level is still 4.
+
 ### Differences
 
 | | Live | gracious-feynman |

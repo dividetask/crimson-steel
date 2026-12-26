@@ -361,3 +361,375 @@ Druid. "Starting above level 1" removed from the Contents.
 map onto the concept design files, whether to renumber the live chapters,
 and what to do with the references the server cannot resolve yet (eight
 `{{class table: …}}`, `domain_druid`), which fail the Compendium specs.
+
+## 19. Chapters 1–4 moved to the live Compendium (2026-12-22)
+
+**Asked:** to move the approved Chapters 1–4 into the live Compendium. The
+answers to my four questions: each chapter goes in as the player half of its
+concept's design file (Introduction in `magical_tier`, Dice in
+`dice_resolution`, Checks in `check_resolution`, Characters in `creatures`),
+the old player text is deleted and the implementer text left as it is;
+every live chapter is renumbered to the new order now, chapters 5–13
+keeping their old text; "You can do some coding if it is necessary to
+change the docs"; raw skill keys (`lore_history`) are acceptable for now.
+
+**Done:**
+
+- **The four design files.** New player chapters from the doc at rev 4040.
+  Every implementer block is kept, in its old order (checked block by
+  block: dice 19, checks 12, creatures 60). The old player prose and
+  diagrams of those files are gone.
+- **Order.** 1 Introduction, 2 Dice, 3 Checks, 4 Characters, 5 Skills,
+  6 Feats, 7 Equipment, 8 Combat, 9 Conditions, 10–13 unchanged.
+- **Code.** `{{chart: class table | class: <key> | levels: a-b}}`
+  (`lib/rule_charts.rb`, `lib/common_docs.rb`): a Class's ranks per level
+  from `Proficiency Advancement Rates`, spell points for a spontaneous
+  caster, and its features from `ability_progression`, with "Archetype" at
+  `Archetype Level` and "Deity's Channel Divinity" for a divine caster.
+  `SheetLayout.attribute_description`, which the app's sheet shows, reads
+  the Attributes table of chapter 4; the lines it read in `magical_tier`
+  are gone.
+- **Data.** `domain_druid` in `creatures_advancement.yaml` (parent
+  `druid`, 4 mana, nothing else) and its summary in
+  `class_descriptions.yaml`, so the chapter's reference resolves. It is now
+  offered as a Druid archetype at level 3.
+- **Docs.** `rulebook_index.md` (chapter table, the chapter numbers in
+  Coverage and the notes, the review notes on the three replaced chapters
+  dropped), `menu_layout.md`, `file_conventions.md` (the chart),
+  `pending_approval.md` (the Druid decisions), and the pointers to sections
+  the new chapters renamed.
+- **Specs.** The chapter order and wording; new ones for the class table
+  and the attribute descriptions. Full suite: 3049 examples, 0 failures.
+- **The doc.** The eight class table lines now read
+  `{{chart: class table | class: <key> | levels: 1-5}}`, as the server
+  takes them.
+
+**Left for the implementing thread or a later chapter:**
+
+- The Druid prints the data: 4 mana per level and no handle animal among
+  its aligned skills, against the decided 2 and aligned. Asked whether to
+  change the data now.
+- Wild Kinship and Favored Terrain are in the Druid's text and not in its
+  table, which lists the data's features. The Weredruid is in the book and
+  not in the data.
+- The table's feature names come from the data keys ("Domain", "Thieves
+  Cant"), where the text says "Domains", "Thieves' Cant".
+- Formulas print raw (`floor(int / 4) + bonus_skills`), as do skill keys.
+- The live page has no colour for game terms; the Glossary and the
+  implementer halves keep the old capitalized vocabulary.
+- Chapters 5–13 still name the old titles and order ("Dice Resolution",
+  "the previous two chapters" in Conditions).
+
+## 20. Races and Classes split; the pending book refactored (2026-12-22)
+
+**Asked:** "I think we should replace chapter 4 with two chapters: first
+race then class and move the information in chapter 4 to the appropriate
+chapter", and to go through the chat history and refactor the pending
+Compendium (the "Compendium Rewrite" doc), making it concise and clear,
+without unnecessary or confusing language.
+
+**Done in the doc (rev 4048 → 5589):**
+
+- **Order.** 1 Introduction, 2 Dice, 3 Checks, 4 Races, 5 Classes,
+  6 Attributes and Skills, 7 Feats, 8 Equipment, 9 Combat, 10 Conditions,
+  11 Magic and Abilities, 12 Time and the Calendar. The Contents and every
+  chapter pointer follow it.
+- **Where Chapter 4 went**, its approved wording unchanged: Races → 4.
+  The classes, Deity (now under Cleric), Gaining a level, Multiclassing,
+  Tier, Hit points and Mana → 5. Attributes, Skills (now "Choosing
+  skills") and Skill ranks → 6. Starting equipment → 8. Spells (now
+  "Learning spells") → 11. The one feats sentence was dropped: Chapter 7
+  opens with it.
+- **Chapters 6–12 rewritten.** The book went from about 30,400 words to
+  about 19,000, markup not counted. One home per rule (the save build in
+  6, fight-only save rules in 9; penalties for missing proficiency and
+  magical gear in 8; named conditions and breaking free in 10;
+  channeling, concentration, zones, long casts, rituals and spell items
+  in 11). Lists the YAML holds are generated tables (skills, skill uses,
+  feats, weapons, armor, items, prices, schools, ranges, tier words,
+  mana, rituals, recovery rates, time spans), so the hand-copied ones are
+  gone. No app text, no exposition, no order that does not matter.
+- **Small wording fixes in the approved chapters:** "flat-footed" is now
+  "flatfooted", as in Chapter 9; the Bard's and Rogue's weapons read
+  "long sword" and "short sword", as the weapon table names them; the
+  Tier example opens with the elf's bought Intelligence, since Attributes
+  now come a chapter later.
+- **Checked** at the final rev. Every `{{…}}` of each chapter resolves in
+  the concept it will live in (412 references, 0 missing). Every chapter
+  pointer names the right chapter.
+- **Terms** in the rewritten text are teal again, by whole word. Headings
+  and table header cells are left plain, as in the approved Chapter 4.
+  Colour slips in the approved chapters are fixed too: 23 plurals coloured
+  only up to their stem, and the one table with teal header cells.
+- **Rulings from other threads** that postdate the drafts are now in the
+  book: an archetype never makes its casting skill aligned (Bloodrager,
+  Mystic Theurge); fire lowers bleeding and a fire weapon causes none;
+  weapons are sheathed or drawn.
+- **Literals replaced by references:** feet per square, the confused
+  table, fire against bleeding, the draw and sheathe actions, and each
+  damage type’s severity.
+- **Coverage review.** Five read-only reviewers compared the live player
+  text of every rules file with the rewritten chapters. Each finding was
+  checked against the live text or the code, and about fifty lost or
+  narrowed rules went back in. Among them: armor’s damage reduction also
+  comes off spell damage; ordinary armor adds no resilience; the armor
+  penalty reaches the dodge; secondary properties (with their generated
+  table); an attribute item raises the attribute; what an item’s name
+  shows; poison vials; a full round attack and a long cast need every
+  main action; retargeting a channeled spell; a firing channel is
+  limited by the combat pool; a spell that only counts successes is
+  still rolled; a long cast timed in minutes; a potion’s rank, target
+  and toxicity floor; a reaction talent that rolls nothing costs no
+  dice; the highest inflicter’s tier; mana when its maximum falls; the
+  feat table’s skill bonus and repeatable columns.
+- **Approved text changed** (each flagged in the reply): Jack of All
+  Trades gives “at least” its ranks, as `proficiencies_design.md` and
+  its tests say (the approved line read “skills you have no ranks in”);
+  Versatile Performance is used when its prowess is higher; a failed
+  Magical Performance gives the DM luck; Chapter 3’s Skill checks says
+  the DM sets difficulty with a circumstance bonus or penalty.
+
+**Done in the repo:** `creatures_design.md` (the live Chapter 4): the
+Bloodrager’s evocation and the Mystic Theurge’s arcana are no longer
+called aligned, as the class data and the ruling above have it. Nothing
+else in the live Compendium changed: it keeps “Chapter 4: Characters” and
+the old Chapters 5–13 until the new chapters are approved.
+
+**Left for the DM’s Guide:** the DM’s own luck pool, the unique items
+table, and “a creature with no class is proficient with everything”.
+
+**For the implementing thread.** Where the book follows the author’s
+rulings, the code and the old implementer text still differ: an inherent
+bonus counts on skill checks (`check_resolution_design.md` says opposed
+skill checks carry none); the Cleric’s series pool (the server offers
+only invocation series of no domain, plus the chosen domains’); a save’s
+fumble (the code reads the save’s own roll); the Druid’s mana and handle
+animal (entry 19).
+
+**Left open** (in the reply): the placement of Attributes after Races and
+Classes, the Druid data decision from entry 19, the Cleric’s series pool,
+and the rule questions on Chapters 6–12, restated with their context.
+
+## 21. Review of the whole Compendium Rewrite (2026-12-22)
+
+**Asked.** The author reviewed all chapters at once: answers to the 29 open
+questions, and replacement text for most chapters.
+
+**Done in the doc** ("Compendium Rewrite", rev 5753):
+
+- **Order.** Attributes is Chapter 4, before Races; every later chapter
+  moved up by one, pointers included.
+- **Introduction, Checks.** The author's text on the DM, death, the worlds
+  and seeing tier. The front-matter note about the book's making is gone.
+- **Classes.** The author's archetype, new-skill, multiclass and NPC text.
+  Every archetype is laid out like a class: what it changes, its table,
+  its features. Jack of All Trades gives no ranks and no feats, only the
+  prowess's dice and TN, and no untrained penalty. Casting Training is
+  new for the Cleric, Druid and Wizard.
+- **Skills, Feats.** Skill uses are grouped by attribute, then by name.
+  "Which skill?", "Temporary feats" and "Kinds of feat" are gone; a line
+  above the feat list says what its Offered by column means.
+- **Equipment.** The author's text on weapon and armor figures. Orbs and
+  oils are priced as potions. Glory throws twice the extra dice.
+- **Combat.** A table of ticks by tier replaces the formula. All bonuses
+  on the attack roll add to damage. Zero damage is a miss. Drawing and
+  sheathing are one action. Electricity adds 2 successes against metal
+  armor. Resisting a combat maneuver costs dice.
+- **Conditions.** The author's text on toxicity, oversaturation and an
+  attribute at zero. Recovery days count down while travelling. Dying is
+  unconscious. Rest ends shock and acid.
+- **Magic.** "Series", "version" and "aspect" are gone: a spell has a
+  variant for each tier. Learning is defined by spontaneous, prepared,
+  divine and attuned caster. "The casting skill" is one sentence. A
+  "concentration check" is a casting check; "activation time" is casting
+  time. A spell's own toxicity always applies.
+
+**Done in the repo:** Cleric and Druid mana per level 4 → 2 (Domain Druid
+keeps 4); handle animal aligned for the Druid; Casting Training as a
+class feature, by its description only; class skill lists, Charisma
+skills and skill uses in alphabetical order; electricity's config and
+its two text renderers; the deception and persuasion descriptions say
+what opposes them.
+
+**Read by me, to confirm** (asked in the reply): the Charisma damage of an
+oversaturated dose is 1 point per point of toxicity; every bonus counts in
+damage, penalties included; the name Casting Training.
+
+**For the implementing thread:**
+
+- Casting Training's bonus is not applied by any code.
+- The Cleric's spells: any invocation spell, plus the chosen domains'.
+- A save's fumble comes from the check's net successes.
+- Jack of All Trades must not count as ranks for feats or a cast's rank.
+- Spell aspects become separate spells.
+- Glory's doubled dice; electricity's 2 successes; damage from all
+  bonuses; drawing and sheathing several weapons at once.
+- Toxicity and oversaturation; an attribute at zero; dying = unconscious;
+  afflictions once a round; shock and acid end with rest.
+- The Weredruid is in no YAML, so its table has no data. The Domain
+  Druid's domain and companion are in no class table.
+- Orbs have no price in the code.
+- The tick table is written out; generate it from `Turns Per Round`.
+
+## 22. Five answers; the filled-in Player's Manual (2026-12-22)
+
+**Asked.** Answers to the five open questions:
+
+1. An oversaturated dose deals 1 Charisma damage per point of toxicity:
+   yes.
+2. Every bonus on the attack roll, penalties included, counts in damage,
+   and spell damage works the same way: yes.
+3. Not "multiclassing": each class grants a number of skills of its own,
+   whether it is the only class or one of several.
+4. Grapple and Trip become combat maneuvers.
+5. Leaving bed rest early loses the days counted; travel starts a new
+   count at the travel pace.
+
+And a new file that shows the player's manual with the formulas filled in,
+generated from the Compendium Rewrite, which stays the one we edit.
+
+**Done, in the Compendium Rewrite (rev 5759).**
+
+- Chapter 7: each class trains its own skill picks. Chapter 6:
+  *Multiclassing* is now *Taking a new class*.
+- Chapter 10: Grapple (held; pinned when already held; lasts until broken,
+  let go or out of reach) and Trip (prone). Both are drafts written from
+  the athletics skill uses, for the author to confirm.
+- Chapter 11: leaving bed rest early restarts the count at slow recovery.
+- Chapter 12: default spell damage and lingering damage add all the
+  bonuses on the casting roll. The spell's tier is no longer a line of its
+  own: it is already the guidance bonus. Lingering damage follows from
+  answer 2 and was not asked for by name.
+- Raw names dropped from the text around formulas (con, int).
+
+**Done, in the repo.** `bin/players_manual.rb` (template
+`bin/players_manual.html`) builds the manual from the doc's exported pages
+and the live rule data. The page:
+https://claude.ai/artifact/WjfYhd9Pf6pN2EkFBq1AQy
+
+**For the thread that implements the book.**
+
+- Spell and lingering damage from all casting bonuses.
+- Bed rest left early loses its days.
+- Grapple and Trip as maneuvers; the Trip and Grab feats refer to them.
+- Skill picks per class.
+
+**Left open.** Data the filled-in manual shows as missing: the Weredruid's
+table, Gnomish and Halfling racial feats, and the skill that offers
+Saturation Resistance.
+
+## 23. Grapple damage; unfinished parts are fine (2026-12-22)
+
+**Asked.** Answers to the four questions of entry 22:
+
+1. Grapple and Trip are right, with one addition: you can choose to deal
+   quarter Strength damage to a held or pinned creature. A held creature
+   you damage stays held instead of becoming pinned.
+2. The Weredruid's table does not matter. Some archetypes will be
+   unfinished: the basic concept is enough, the rest is filled in later.
+3. The gnome and halfling feat lists do not matter. Say that they get a
+   feat; the lists are filled in later.
+4. Saturation Resistance is unassigned, so it is not in this version of
+   the manual. Do not ask about unassigned entries again.
+
+**Done.** Compendium Rewrite (rev 5760): Grapple's damage choice; the
+Weredruid keeps its concept and loses the empty table; gnomes and halflings
+each get one racial feat, with no list. `bin/players_manual.rb` leaves out
+feats whose skill is `unassigned`. The filled-in manual is rebuilt.
+
+**For the thread that implements the book.** Grapple's damage choice;
+unassigned feats stay out of the live feat list.
+
+## 24. Last review edits; the whole book goes live (2026-12-23)
+
+**Asked.** About 45 edits across Chapters 3 to 9, then: "Otherwise this
+looks good. Please move these changes to the Compendium." The larger ones:
+
+- Attributes: assigned, never bought. The base range drops by 5 (2 to 11)
+  and every race gives +5 to all attributes on top of what it gave. No
+  mechanical effect yet; it is for the polymorph rules.
+- Classes: Pending Abilities on every archetype and on Fighter, Druid and
+  Wizard. Prophet becomes Evangelist, with Inspire Allies. Paladin gains
+  Holy Aura and Lay on Hands. Scoundrel gains the Lesser trainings and a
+  feat at level 8. New Bard archetype, Magician. Gravewarden and
+  Inquisitor removed. Mystic Theurge, Evangelist and Magician gain 4 mana
+  per level. New numbers for Bardic Knowledge and Identify Weakness.
+- Skills: one compact skill list, with the uses under each skill; magical
+  skills described; a use for each spell school.
+- Feats: Dodge, Improved Initiative, Deflect Arrow, Practiced Caster,
+  Spell Perfection and Uncanny Concentration removed; Greater Cleave
+  added; Extended Health, Charged Strike, Blind Fight and Duel Wielding
+  changed; "Repeatable." follows the description.
+- Equipment: robes are not armor; Fortification gives 3 damage resilience
+  and takes 3 off sneak attack damage; bonuses shown as a range.
+- A defense is an opposing roll, never an opposed one.
+
+Also asked: should another document hold what was left out that matters to
+the app?
+
+**Done.** All edits are in the Compendium Rewrite, and Chapters 1 to 13 are
+live. `creatures_design.md` holds three chapters (Attributes, Races,
+Classes), so the live book numbers them 1 to 13, then the Map (14) and the
+Chronicle (15). Every implementer passage was kept. The "?" help on the
+character sheet reads the new sections. `docs/rulebook_index.md` is brought
+up to date.
+
+**Decided here, for the author to correct.**
+
+- Lay on Hands: tier 0 at level 4, then one tier every 4 levels; the fifth
+  version, tier 4, is at level 20.
+- "Intimidated" in Holy Aura is the shaken condition.
+- The level 8 Scoundrel feat may be a combat or a martial feat.
+- The Magician's and Mystic Theurge's casting ability is named Arcane
+  Initiate.
+
+**In effect in play at once.** Jack of All Trades no longer covers druidic;
+robes are ordinary gear; the removed feats cannot be picked; mana per level
+of the three archetypes.
+
+**For the thread that implements the book.**
+
+- Text only so far: Bardic Knowledge, Identify Weakness, the Lesser
+  trainings, Inspire Allies, Holy Aura, Lay on Hands, Winning Smile,
+  Greater Cleave, Charged Strike, Duel Wielding at zero speed,
+  Fortification's sneak attack reduction.
+- The attribute shift is in the text only (`- 5`, `+ 5` in
+  `creatures_design.md`). When the YAML moves, drop those offsets and lower
+  every stored base attribute by 5.
+- Unused since Improved Initiative went: `Feats.raise_initiative` and its
+  callers in `lib/encounter/`.
+
+## 25. A chapter for spirits (2026-12-23)
+
+**Asked.** "Oh and we need a chapter for spirits."
+
+**Done.** Drafted as Chapter 14 of the Compendium Rewrite: kinds of spirit,
+dealing with spirits, summoned creatures, and the tables for which spirit
+comes. It is written from Hearsay, Coalesce, the spirit feats and
+`roll_tables.yaml`. It is not live.
+
+**Left open.** The author's approval.
+
+## 26. Spirits corrected; no time chapter (2026-12-23)
+
+**Asked.**
+
+- Trees and fungus are not elemental: should they have a category?
+- The spirit always controls the summoned creature. "Unless the spell says
+  otherwise" is false; a feat that controls the spirit is another matter.
+- Only Spirit Trapper keeps a captured spirit. Bridled Spirit modifies
+  Spirit Trapper.
+- Remove *Passing time*, the first day of the year 4710 (the app's default
+  year, not a rule), and *Rounds* with its table. Time and the calendar
+  needs no chapter; the DM's manual can hold it.
+- Remove the definition of harmful and beneficial spells.
+
+**Done.** In the Compendium Rewrite (rev 5814) and, where it was live, in
+the Compendium. The kinds of spirit are now elemental (fire, water, wind),
+forest (trees, fungus), animal and humanoid; the roll tables are unchanged.
+The calendar's months, weekdays and leap year stay on the DM's Common Rules
+page, and the Dungeon Master's Guide lists "Time and the calendar". The live
+chapters are 1 to 12, then the Map (13) and the Chronicle (14). Spirits is
+Chapter 13 of the rewrite and still not live.
+
+**Left open.** The name "forest", and the questions of entries 24 and 25.

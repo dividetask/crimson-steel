@@ -113,3 +113,90 @@ must not scroll the list back up.
 - v0.139 a failed to build (a duplicated block left in `Models.kt`, and
   `unlock` placed after `onTap` so trailing lambdas bound to it); fixed in
   v0.139 b.
+
+## 7. Spells by School and Subschool; Murderous Command, Recharge, Coalesce (2026-12-23)
+
+**Asked:** sort the offered spells by School and Subschool, each School in a
+thin box named in small type, each Subschool in a box of its own inside it;
+list the Schools and Subschools with their spell counts. Answers: Schools
+A–Z; no-Subschool spells first; a one-spell Subschool still gets its box;
+Tiers don't matter on the grid. Murderous Command is Enchantment
+(compulsion), with a version at every Tier. Universal is gone and Recharge
+was moved (the author didn't remember where). Add the missing Calling spell
+(Coalesce).
+
+**Done:**
+- Counts given (series / versions): Augury 13/48, Convergence 5/15, Calling
+  1/1, Enchantment 18/83, Pneumancy 12/57, Resonance 13/63, Illusion 7/33,
+  Transmutation 17/49, Universal 1/6 (Recharge), none 1 (Murderous Command).
+- Recharge → Pneumancy and the Universal School removed, as commit bfd559a on
+  `claude/gifted-fermi-mazp4k` (never merged here) had done.
+- New Subschool *compulsion* (Enchantment): "Forcing a creature to act
+  against its will." Murderous Command written out as its own six-version
+  series (Trivial … Superior), scaled like Command; versions drafted for the
+  author's review.
+- Coalesce moved from `spells_not_approved.yaml` into the catalog,
+  Convergence (calling); its old `nature` casting Skill (merged away) became
+  `druidic`.
+- The catalog sends `spell_schools`; the app boxes the spell tiles by School
+  and Subschool, A–Z.
+
+**Open:** Command itself has no Subschool (only Murderous Command was named);
+Coalesce has no icon.
+
+## 8. Murderous Command reworked; Command is compulsion (2026-12-23)
+
+**Asked:** Command is Enchantment (compulsion) too. Murderous Command by
+Tier: Lesser moves to and attacks its nearest ally; Standard a 10-foot square,
+extended a turn by concentrating as a Full Round Action (another save each
+turn, only for those still under it); Improved a 30-foot radius with a Morale
+bonus equal to the Tier on their attacks; Advanced everyone in range,
+concentrating as a Main Action and directing their targets; Superior rank/2
+turns with no concentration. Better names than *Trivial … Superior Murderous
+Command*: e.g. Spiteful Command, Murderous Command, then names that say it
+is an area.
+
+**Done:** Command gets `subschool: compulsion`. Murderous Command rewritten
+as asked, Tier 0 kept (one attack if in reach); Advanced and Superior keep
+the Morale bonus (+4, +5) and Superior keeps directing targets. Names
+proposed: Spiteful Command, Murderous Command, Mutinous Command, Bloodbath,
+Puppeteer's Massacre, Fratricide.
+
+**Open:** the author to confirm the names, and that Advanced / Superior keep
+the Morale bonus and Superior keeps directing targets.
+
+## 9. Confusion compared; Murderous Command range; subschools for every School (2026-12-23)
+
+**Asked:** names and carried-over bonuses approved. Is there a spell like
+Confusion, and how does it compare? Then: Mutinous Command and up are Medium
+range; Puppeteer's Massacre and Fratricide hit every enemy in Medium range;
+Fratricide lasts rank turns. Every School should have at least 2, preferably
+4, Subschools, and every spell one; Enchantment has Charm, Compulsion and one
+for Confusion. Suggest options; some Subschools may wait for future spells.
+
+**Done:** compared Confusion to Murderous Command Tier by Tier. Murderous
+Command's Tiers 2–5 Medium range, Tiers 4–5 enemies only, Fratricide rank
+turns. Subschools proposed in chat, not yet applied.
+
+## 10. Subschools, first pass (2026-12-26)
+
+**Asked:** subschool review. Augury: Clairvoyance (keep), Communing (spirits
+and gods), Telepathy, Foresight (empty for now); whether Detection merges into
+Clairvoyance is open. Convergence: Calling, Conjuration, Translocation, and
+Planar instead of Banishment, with Dimensional Space moving there. Enchantment
+(Charm, Compulsion, Delusion, Emotion) and Pneumancy (Healing, Necromancy,
+Blessing, Smiting) approved. Blindspot → Enchantment (delusion); Blind →
+Pneumancy (necromancy); Message becomes Telepathy at every Tier, its Tier 0
+one target who must whisper the message and reply. No Light or Sound
+subschool; Evocation might become Creation; Resonance and Transmutation
+subschools to be redone. Delete Elemental Dart: from now on a spell's group
+holds only its Tier versions. Whether a spell may change School by Tier is
+undecided.
+
+**Done:** the approved subschools added and assigned (Augury except the
+Detection / Clairvoyance spells, Convergence, Enchantment, Pneumancy); Blind,
+Blindspot, Dimensional Space and Message moved; Message's Tier 0 rewritten.
+
+**Open:** Detection vs Clairvoyance; Resonance and Transmutation subschools;
+Grease and Slick are near-duplicates; Elemental Dart's deletion waits on the
+NPCs in `data/` that know Acid / Cold Dart.

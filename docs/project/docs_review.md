@@ -1,6 +1,6 @@
 # Docs Review, 2026-12-19
 
-What a read of every document found when the docs were brought from `claude/temp-main` to `main`. Nothing here is decided; each line is for the author to rule on, fix or drop. Line numbers are as of that date. "The code" is `claude/temp-main` (`ce97cca3`), which `main` does not have yet. The docs were last brought up to `claude/temp-main` on 2026-12-22 (`4dff6d12`).
+What a read of every document found when the docs were brought from `claude/temp-main` to `main`. Nothing here is decided; each line is for the author to rule on, fix or drop. Line numbers are as of that date. "The code" is `claude/temp-main` (`ce97cca3`), which `main` does not have yet. The docs were last brought up to `claude/temp-main` on 2026-12-26 (`443035e0`).
 
 What the same pass fixed is not listed: typos, dead paths, old names (a die's *Critical* is an *Ace*; *phone* is *tablet*), literals that have a config key, and the "(author, date)" stamps, which the thread logs make unnecessary.
 
@@ -48,6 +48,8 @@ With all 53 files but Hearsay and the new roll tables in place, `main` has 80 ne
 - `app_layout.md` and `app_sheet.md` are gone on both: [docs/tablet_design/](../tablet_design/README.md) replaces them.
 - The notes removed on 2026-12-19 (*Removed*, below) and the four bestiary Tier files (merged into one here) are still on `claude/temp-main`; they were not brought back.
 - Steal follows the newer ruling (2026-12-21, given on `claude/temp-main`): no penalty, the item falls, and a Critical lets a free hand catch it. It replaces the −2 penalty ruled here on 2026-12-20.
+
+**Pulled again on 2026-12-26** (`claude/temp-main` at `443035e0`): the approved Player's Manual chapters, the Class, Feat and Skill Use changes that came with them, and the thread logs. The list above still holds. The docs and the YAML brought over now also name things only the held-back files have: the Magician, the Evangelist (once Prophet), `domain_druid` and the new Subschools.
 
 ### Files that could be merged
 

@@ -66,8 +66,6 @@ Feat is its text: the DM and the player apply it.
 | Prodigy | The two Attributes, everywhere they are read. |
 | Skilled | The Skill is trained: it gains ranks and is listed with the Skills. |
 | Fleet of Foot | Speed 35. |
-| Dodge | The Dodge row of the sheet and the Dodge a target is offered roll with martial ranks when those are the higher. |
-| Improved Initiative | Applied when Initiative is rolled. A typed-in Initiative is left as typed. |
 | Saturation Resistance | The toxicity of a potion or oil, where it is shown and when it is drunk. |
 | Extended Health | Temporary hit points from a Spell last twice as long on the holder. |
 | Rapid Shot | Drawing ammunition costs no Combat Pool dice. |
@@ -88,8 +86,8 @@ and "one exotic weapon" are not defined yet.
 **Its text only**, with what each waits on:
 
 - **An option on the attack** — Focused Shot, Charged Strike,
-  Feint, Knock Back, Trip, Sunder, Grab, Cleave, Riposte, Trap Weapon,
-  Defensive Fighting, Parry Allies, Shield Ally, Deflect Arrow, Duel Wielding,
+  Feint, Knock Back, Trip, Sunder, Grab, Cleave, Greater Cleave, Riposte, Trap Weapon,
+  Defensive Fighting, Parry Allies, Shield Ally, Duel Wielding,
   Multiattack: each needs its own step in the attack, on the page and in the
   app.
 - **Attacks of opportunity, reach, 5-foot steps and range** — Follow Up
@@ -97,10 +95,9 @@ and "one exotic weapon" are not defined yet.
   Quarters Archery, Longshot, Precise Throw: a Move has no distance and
   nothing provokes.
 - **Metamagic and the Concentration Check** — Delayed, Enlarge, Elemental,
-  Extend, Selective, Social, Silent, Still and Quicken Spell, Spell
-  Perfection, Uncanny Concentration, Hidden Spell, Spell Bluff: casting has no
+  Extend, Selective, Social, Silent, Still and Quicken Spell,
+  Hidden Spell, Spell Bluff: casting has no
   components, no concentration action and no Concentration Check.
-- **Practiced Caster** — removing a failure from a skill check.
 - **Familiars and spirits** — Familiar, Spirit Trapper, Bridled Spirit.
 - **Envoy** teaches Comprehend Languages, which is not in the spell catalog.
 - **Dwarven Magic** offers every Tier 1 Spell: Spells carry no earth

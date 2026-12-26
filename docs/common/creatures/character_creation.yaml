@@ -104,11 +104,10 @@ Recommended Skills:
   scoundrel: [athletics, intimidate]
   mountebank: [disguise]
   loremaster: [investigation]
+  magician: [arcana]
   mystic_theurge: [arcana, lore_]
   paladin: [athletics, intimidate, endurance]
-  prophet: [perform_oratory]
-  inquisitor: [intimidate, investigation]
-  gravewarden: [perception]
+  evangelist: [perform_oratory]
   arcane_trickster: [arcana]
   poisoner: [craft_alchemy]
   ranger: [endurance]
@@ -144,6 +143,8 @@ Starting Gear:
   by_class:
     rogue:
       - { item: "Thieves' tools" }
+    wizard:
+      - { item: Robes }
     fighter:
       - { item: Whetstone }
     barbarian:
