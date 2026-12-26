@@ -222,3 +222,25 @@ spell existed). School descriptions rewritten.
 
 **Open:** Resonance subschools; Grease/Slick merge (a series can't have both
 Tiers and object/area aspects) and its fiction; Reshape's subschool.
+
+## 12. Subschools, third pass; Tiers 4–5 to pending (2026-12-26)
+
+**Asked:** move every Tier 4 and 5 version into pending until the lower
+Tiers are beta tested. Communing: "Communicating and negotiating with spirits
+and deities"; Calling: "Conjuring empty living vessels for spirits to
+inhabit". Augury approved. Conjuration needs work (matter and force differ;
+Spiritual Weapon maybe not Convergence). Create Pit opens a portal to a new
+dimensional space: Planar; why are Create Pit and Create Spiked Pit separate?
+Remove Charm, its spells into Delusion. Recharge → Transmutation (imbuing).
+Pneumancy gets a Soul subschool, with Harm, maybe replacing Necromancy.
+Resonance: add Dampening; Light is Illusion; Elemental for fire, acid, cold
+and electricity; Obscuring Mist (water vapor) into Resonance. Transmutation:
+merge Telekinesis and Elemental, both about moving things.
+
+**Done:** all of the above but Tiers 4–5. Soul replaces Necromancy (Harm,
+Death Knell, Blind). Wisp went with Obscuring Mist into Resonance (elemental).
+Light in Illusion puts it in the Arcane Trickster's pool.
+
+**Open:** where pending lives and what happens to what uses Tiers 4–5;
+Conjuration; the pits; Rending Chord, Spark Shower, Ward, Grease/Slick,
+Reshape.

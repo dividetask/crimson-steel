@@ -18,7 +18,8 @@ RSpec.describe 'GET /spell-detail — school, advanced and damage', type: :reque
 
   it 'writes a subschool after its school' do
     expect(detail('Faint Illusion')).to include('Resonance (illusion)')
-    expect(detail('Fire Dart')).to include('>Resonance<')
+    expect(detail('Fire Dart')).to include('Resonance (elemental)')
+    expect(detail('Spark Shower')).to include('>Resonance<')
   end
 
   it 'marks an advanced spell or version' do
@@ -41,7 +42,7 @@ RSpec.describe 'GET /spell-detail — school, advanced and damage', type: :reque
   it 'writes the Subschool under its School, as the spell line does' do
     expect(SpellDetail.schools(Abilities.lookup('Clatter'))).to eq([
       { name: 'Resonance', description: 'Creating, altering or removing light, sound and energy.' },
-      { name: 'Resonance (illusion)', description: 'Subschool of Resonance. Light, sound and false appearances.' }
+      { name: 'Resonance (illusion)', description: 'Subschool of Resonance. Shaping light and sound into sights and noises.' }
     ])
   end
 
@@ -51,7 +52,7 @@ RSpec.describe 'GET /spell-detail — school, advanced and damage', type: :reque
     expect(map['Coalesce']).to eq(school: 'Convergence', subschool: 'Calling')
     expect(map['Murderous Command']).to eq(school: 'Enchantment', subschool: 'Compulsion')
     expect(map['Command']).to eq(school: 'Enchantment', subschool: 'Compulsion')
-    expect(map['Recharge']).to eq(school: 'Pneumancy', subschool: 'Blessing')
+    expect(map['Recharge']).to eq(school: 'Transmutation', subschool: 'Imbuing')
     expect(map['Blindspot']).to eq(school: 'Enchantment', subschool: 'Delusion')
     expect(map.values.map { |v| v[:school] }.uniq).not_to include('Universal')
   end

@@ -14,6 +14,7 @@ Acid Dart:
   tier: 0
   damage_type: acid
   school: resonance
+  subschool: elemental
   range: Close
   target: "1"
   attack_roll: true
@@ -31,6 +32,7 @@ Electricity Dart:
   tier: 0
   damage_type: electricity
   school: resonance
+  subschool: elemental
   range: Close
   target: "1"
   attack_roll: true
@@ -48,6 +50,7 @@ Cold Dart:
   tier: 0
   damage_type: cold
   school: resonance
+  subschool: elemental
   range: Close
   target: "1"
   attack_roll: true
@@ -266,6 +269,7 @@ Light:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [null, Bright, Greater, Brilliant, Radiant, Searing]
   school: resonance
+  subschool: illusion
   items: [orb]
   range: Close
   target: "1"
@@ -356,8 +360,8 @@ Recharge:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Faint, Minor, Basic, Moderate, Improved, Greater]
-  school: pneumancy
-  subschool: blessing
+  school: transmutation
+  subschool: imbuing
   polarity: positive
   range: Touch
   target: "1"
@@ -511,6 +515,7 @@ Silence:
   tier: [0, 1, 2, 3, 4, 5]
   name: [Trivial Gag, Gag, Silence, Improved Silence, Suppress Magic, Nullify Magic]
   school: resonance
+  subschool: dampening
   items: [orb]
   domains: [War]
   range: Medium
@@ -616,6 +621,7 @@ Muffle:
   tier: [0, 1, 2, 3, 4]
   name: [Silent Portal, Hushed Steps, Silent Entry, Muffled Room, Assassin's Hush]
   school: resonance
+  subschool: dampening
   range: Close
   target: object
   duration: rank turns
@@ -841,7 +847,7 @@ Lull:
   tier: [0, 1, 2]
   prefix: [Trivial, Lesser, Standard]
   school: enchantment
-  subschool: charm
+  subschool: delusion
   range: Close
   target: "1"
   properties: [language_dependent]
@@ -896,7 +902,7 @@ Glamour:
   tier: [0, 1, 2]
   prefix: [Faint, Lesser, Standard]
   school: enchantment
-  subschool: charm
+  subschool: delusion
   activation_time: reaction
   range: [Close, Close, Long]
   target: ["1", null, rank]
@@ -1036,7 +1042,7 @@ Create Pit:
   type: spell
   tier: 2
   school: convergence
-  subschool: conjuration
+  subschool: planar
   range: Close
   area:
     shape: square
@@ -1059,7 +1065,7 @@ Create Spiked Pit:
   type: spell
   tier: 2
   school: convergence
-  subschool: conjuration
+  subschool: planar
   range: Close
   area:
     shape: square
@@ -1126,7 +1132,7 @@ Slick:
 Wisp:
   type: spell
   tier: 0
-  school: transmutation
+  school: resonance
   subschool: elemental
   range: Close
   area: { shape: square, size: 1, anchor: point }
@@ -1238,7 +1244,7 @@ Blind:
   type: spell
   tier: 2
   school: pneumancy
-  subschool: necromancy
+  subschool: soul
   range: Medium
   target: "1"
   save:
@@ -1267,7 +1273,7 @@ Protection from Poison:
 Obscuring Mist:
   type: spell
   tier: 1
-  school: transmutation
+  school: resonance
   subschool: elemental
   range: Medium
   area:
@@ -1297,7 +1303,7 @@ Expeditious Excavation:
   type: spell
   tier: 1
   school: transmutation
-  subschool: elemental
+  subschool: telekinesis
   range: Close
   target: "1"
   area: { shape: square, size: 1 }
@@ -1340,6 +1346,7 @@ Darkness:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [null, Deep, Greater, Pitch, Dread, Utter]
   school: resonance
+  subschool: dampening
   items: [orb]
   range: Close
   target: "1"
@@ -1425,7 +1432,7 @@ Death Knell:
   type: spell
   tier: 1
   school: pneumancy
-  subschool: necromancy
+  subschool: soul
   range: Touch
   target: "1"
   skills: [restricted_magic]
@@ -1602,7 +1609,7 @@ Harm:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: pneumancy
-  subschool: necromancy
+  subschool: soul
   polarity: forced
   range: Touch
   target: "1"
@@ -1734,6 +1741,7 @@ Fire:
   tier: [0, 1, 2, 3, 4, 5]
   name: [Fire Dart, Fire Bolt, Fire Burst, Fireball, Firestorm, Inferno]
   school: resonance
+  subschool: elemental
   damage_type: fire
   skills: [arcana, druidic]
   save: [{ attribute: dex, fail: full, success: halved }]
@@ -1926,7 +1934,7 @@ Charm:
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
   school: enchantment
-  subschool: charm
+  subschool: delusion
   range: Close
   target: "1"
   save:
