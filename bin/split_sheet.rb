@@ -63,7 +63,7 @@ EXTS = %w[.jpg .jpeg .png .gif .bmp .tif .tiff .webp .avif].freeze
 # `split_sheet.rb *` doesn't try to slice the script or an old output folder.
 
 args = ARGV.flat_map { |a| a =~ /[*?\[]/ ? Dir.glob(a).sort : [a] }
-abort "error: no input images given (try --help)" if args.empty?
+abort "error: no input images given (try --help)\nExample ruby split_sheet.rb --min-gap 10 -o icons images.jpg" if args.empty?
 
 sheets = args.reject do |f|
   if File.directory?(f)        then warn "skip #{f}: directory"            ; true
