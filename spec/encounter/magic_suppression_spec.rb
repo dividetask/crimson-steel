@@ -168,7 +168,7 @@ RSpec.describe 'Suppressed magic', type: :request do
 
     it 'Improved Silence and up are cast at a point or on an object; the DM moves the object\'s Area' do
       keys = spell_opts.map { |o| o['value'] }
-      expect(keys).to include('Improved Silence@point', 'Improved Silence@object', 'Nullify Magic@object')
+      expect(keys).to include('Improved Silence@point', 'Improved Silence@object')
       expect(keys).not_to include('Silence@object', 'Gag@point')
       post '/encounter/resolve_cast', JSON.generate(commit: true, spell_name: 'Improved Silence@object',
                                                     spell: { name: 'Improved Silence@object' },

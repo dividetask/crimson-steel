@@ -244,3 +244,24 @@ Light in Illusion puts it in the Arcane Trickster's pool.
 **Open:** where pending lives and what happens to what uses Tiers 4–5;
 Conjuration; the pits; Rending Chord, Spark Shower, Ward, Grease/Slick,
 Reshape.
+
+## 13. Tiers 4–5 set aside; Force, Warding; pits merged (2026-12-26)
+
+**Asked:** Telekinesis: "Move physical objects without direct contact or
+physical force". Tier 4–5 versions go to the pending file; the feats name the
+spell's series, worded to keep working when Tiers 4–5 return (they come back
+once the lower Tiers are tested). Force subschool yes; merge the pits; Rending
+Chord is Illusion (it creates sound); Warding yes (Ward); Grease is friction.
+
+**Done:** every Tier 4–5 version moved to
+`docs/project/spell_review/spells_pending_tiers.yaml` (49 spells, each as it
+stood; Reshape left whole), checked that every remaining version resolves
+exactly as before. Arcane Touch and Tinker's Touch now step through "the next
+version" of Detect Magic / Repair. Spec examples that needed a Tier 4–5
+version were removed and are listed in the pending file to restore. Force
+(Convergence): Spiritual Weapon, Spiritual Shield; Conjuration is matter only.
+Create Pit is one series: Create Pit (Tier 1), Create Spiked Pit (Tier 2).
+Rending Chord → Illusion; Ward → Warding. Loadouts naming Elemental Dart now
+name Acid, Cold or Electricity Dart.
+
+**Open:** Grease/Slick's subschool and merge; Spark Shower's subschool.

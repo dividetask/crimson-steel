@@ -318,7 +318,7 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 **No AP before `starts_at_level`.** An Arcane Trickster 2 has 0 AP whatever its Intelligence.
 
-**Each named aspect of a spell is its own version.** `Elemental Dart` offers `Acid Dart`, `Electricity Dart` and `Cold Dart`, each Tier 0 and none needing another: a Wizard holding only `Cold Dart` has spent 1 AP with nothing missing.
+**Each named aspect of a spell is its own version.** Given a Tier 0 spell whose aspects are named `Acid Dart` and `Cold Dart`, each is a version and neither needs the other: a Wizard holding only `Cold Dart` has spent 1 AP with nothing missing.
 
 **Advanced spells need a Class that learns them.** `Hold Person` is advanced: an Arcane Trickster's pick of it is reported as not allowed, and a Wizard may study it.
 

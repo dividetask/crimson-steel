@@ -76,7 +76,6 @@ RSpec.describe 'Spiritual free attacks and blocks', type: :request do
     helper = Sinatra::Application.new!
     expect(helper.send(:spell_free_spec, 'Standard Spiritual Weapon', :attack)).to eq('per_turn' => 1, 'kind' => 'light')
     expect(helper.send(:spell_free_spec, 'Lesser Spiritual Weapon', :attack)).to be_nil
-    expect(helper.send(:spell_free_spec, 'Superior Spiritual Shield', :block)).to eq('per_round' => 'all', 'kind' => 'heavy')
   end
 
   it 'uses the free attack first: its 4 dice cost nothing, the rest come from the pool' do

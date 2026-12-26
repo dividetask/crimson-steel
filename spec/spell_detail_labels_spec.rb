@@ -24,7 +24,6 @@ RSpec.describe 'GET /spell-detail — school, advanced and damage', type: :reque
 
   it 'marks an advanced spell or version' do
     expect(detail('Hold Person')).to include('>Advanced<')
-    expect(detail('Greater Telekinesis')).to include('>Advanced<')
     expect(detail('Mage Hand')).not_to include('>Advanced<')
   end
 

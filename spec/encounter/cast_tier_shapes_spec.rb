@@ -16,7 +16,7 @@ RSpec.describe 'A cast uses its own Tier\'s Variant', type: :request do
   let(:tmp) { Dir.mktmpdir('tier-shape') }
   after { FileUtils.remove_entry(tmp) if File.exist?(tmp) }
 
-  KNOWN = ['Fire Dart', 'Fireball', 'Judgment', 'Grease', 'Silent Entry', 'Fear'].freeze
+  KNOWN = ['Fire Dart', 'Fireball', 'Grease', 'Silent Entry', 'Fear'].freeze
 
   def creature(id)
     id = id.to_s
@@ -70,11 +70,6 @@ RSpec.describe 'A cast uses its own Tier\'s Variant', type: :request do
       expect(targets('Fireball').map { |o| o['value'] }).to eq(['place'])
       expect(targets('Fireball').first['place']).to eq('shape' => 'circle', 'size' => 4, 'save' => true)
       expect(labels(step('defense')['options_map']['place|Fireball'])).to eq(['Resolve in the area'])
-    end
-
-    it 'lets Judgment (Tier 5, every enemy in range) pick any number of creatures, each rolling the save' do
-      expect(step('target')['multi_map']['Judgment']).to eq(99)
-      expect(labels(defenses('Judgment'))).to eq(['Dexterity save'])
     end
 
     it 'counts a Spell\'s targets by its Tier (Fear at Tier 0 has one)' do

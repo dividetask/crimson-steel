@@ -114,6 +114,7 @@ Spell Schools:
 Spell Subschools:
   illusion: { school: resonance, description: "Shaping light and sound into sights and noises." }
   dampening: { school: resonance, description: "Removing light and sound." }
+  warding: { school: resonance, description: "Shielding creatures and things from harm." }
   elemental: { school: resonance, description: "Creating fire, acid, cold, electricity and vapor." }
   calling: { school: convergence, description: "Conjuring empty living vessels for spirits to inhabit." }
   compulsion: { school: enchantment, description: "Forcing a creature to act against its will." }
@@ -123,8 +124,9 @@ Spell Subschools:
   communing: { school: augury, description: "Communicating and negotiating with spirits and deities." }
   telepathy: { school: augury, description: "Mind-to-mind contact: thoughts, speech and shared minds." }
   foresight: { school: augury, description: "Reading fate and what is to come." }
-  conjuration: { school: convergence, description: "Pulling matter or force into being for a time." }
+  conjuration: { school: convergence, description: "Pulling matter into being for a time." }
   translocation: { school: convergence, description: "Moving creatures and things from one place to another." }
+  force: { school: convergence, description: "Conjuring force shaped into weapons, shields and other tools." }
   planar: { school: convergence, description: "Reaching other planes and spaces outside the world." }
   healing: { school: pneumancy, description: "Mending the body and purging what afflicts it." }
   soul: { school: pneumancy, description: "Wounding, cursing and ending life through the soul." }
@@ -132,7 +134,7 @@ Spell Subschools:
   smiting: { school: pneumancy, description: "Divine wrath turned on a foe." }
   enhancement: { school: transmutation, description: "Strengthening a creature's body and senses." }
   imbuing: { school: transmutation, description: "Strengthening or mending objects." }
-  telekinesis: { school: transmutation, description: "Moving objects, earth and other things without touching them." }
+  telekinesis: { school: transmutation, description: "Move physical objects without direct contact or physical force." }
   ensnaring: { school: transmutation, description: "Holding creatures in place." }
 
 # Physical forms a Spell may be packaged into.
