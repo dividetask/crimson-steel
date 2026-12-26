@@ -382,3 +382,24 @@ Asked:
   DM's; the player sees who is still to roll, then the result against each.
 - Second row *All PCs*. *Act for* removed.
 - No group check panel, and no new check, in the combat phase.
+
+## 20. NPC tabs; the author's icons (2026-12-26)
+
+Asked: give the NPCs their own tab on the DM tablet's Character bar, like the
+Player Characters (in place of *Act for*). The author added 20 icons in
+`pending_icons/` for use.
+
+**Done (v0.157 b):**
+- The Character bar lists every NPC in the encounter after the Player
+  Characters (Amber; *(hidden)* when hidden); picking one makes the tablet
+  that NPC's own, in and out of combat. With more than six chips the bar
+  scrolls sideways. frame.md → Character bar.
+- Icons placed and mapped: Bull Rush, Steal, Disarm, Draw weapon, Sheathe
+  weapons, Move, Five-Foot Step, Coalesce, Inspire Allies
+  (`spell_icons.yaml`); Unarmed, Hand axe, Bite (all three), Claw, Gore, Tail
+  Slap, Slam (`item_icons.yaml`).
+
+**Left open:** four icons not identified (16 hammer on shield, 17 clasped
+hands, 19 crossed swords, 20 sword and dagger) stay in `pending_icons/`;
+asked the author. Still without an icon: Club, Essence shard, Key chain, the
+three Tattoos, Reshape, Draw (ammunition).

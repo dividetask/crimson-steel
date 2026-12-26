@@ -75,14 +75,27 @@ helpers do
     current_device['dm'] == true
   end
 
-  # The Player Character the DM tablet is viewing as (X-Crimson-As), or nil:
+  # The NPCs in the encounter, once each, for the DM tablet's Character bar
+  # (author, 2026-12-26): { id, name, npc: true }, a hidden one named so.
+  def dm_tab_npcs
+    pcs = Creatures.player_controlled.map { |c| c[:id].to_i }
+    encounter_state.combatants.reject { |c| pcs.include?(c[:creature_id].to_i) }.uniq { |c| c[:creature_id].to_s }.map do |c|
+      { id: c[:creature_id].to_i, name: c[:hidden] ? "#{tracker_name(c)} (hidden)" : tracker_name(c), npc: true }
+    end
+  rescue StandardError
+    []
+  end
+
+  # The creature the DM tablet is viewing as (X-Crimson-As) — a Player
+  # Character or an NPC in the encounter — or nil:
   # it then behaves exactly as that Character's own tablet
   # (docs/project/device_assignment.md → DM devices → Character bar).
   def dm_viewing_as
     return @dm_viewing_as if defined?(@dm_viewing_as)
     picked = request.env['HTTP_X_CRIMSON_AS'].to_i
     @dm_viewing_as = if dm_tablet? && picked.positive? &&
-                        Creatures.player_controlled.any? { |c| c[:id].to_i == picked }
+                        (Creatures.player_controlled.any? { |c| c[:id].to_i == picked } ||
+                         dm_tab_npcs.any? { |n| n[:id] == picked })
                        picked
                      end
   rescue StandardError

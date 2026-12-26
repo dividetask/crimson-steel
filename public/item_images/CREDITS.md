@@ -20,3 +20,6 @@ in an embedded comment.
 `battleaxe.svg`, `key.svg` and `holy_symbol.svg` are recoloured directly
 from the game-icons.net originals by Lorc (CC BY 3.0):
 https://github.com/game-icons/icons
+
+The PNG icons (unarmed, hand axe, bite, claw, gore, tail slap, slam) are
+AI-generated, supplied by the project owner.

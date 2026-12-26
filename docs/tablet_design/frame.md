@@ -78,7 +78,7 @@ which have the title bar alone.
 | ⑥ | Sheet | *Sheet* | as ⑤ | — | [sheet.md](sheet.md) | Always |
 | ⑦ | Notes | *Notes* | as ⑤ | — | [notes.md](notes.md) | Always |
 | ⑧ | Compendium | *Compendium* | as ⑤ | — | [compendium_tab.md](compendium_tab.md) | Always |
-| ⑨ | Character bar | DM tablet: *DM*, then every Player Character. Shared tablet: *Shared*, then each Character it plays. | On a Surface row, 8 dp padding. One chip each, sharing the width equally. On: 14 sp Gold bold on Surface high with a 1 dp Gold edge, 8 dp corners. Off: 14 sp Dim, no background. | `dm_tablet` and `characters`, or `shared`, in `GET /api/hello` | Picks who the tablet behaves as (below) | DM tablet and Shared tablet only |
+| ⑨ | Character bar | DM tablet: *DM*, then every Player Character, then each NPC in the encounter (*\<name\> (hidden)* for a hidden one; author, 2026-12-26). Shared tablet: *Shared*, then each Character it plays. | On a Surface row, 8 dp padding. One chip each, sharing the width equally; with more than six, each as wide as its name and the row scrolls sideways. An NPC's name is Amber when off. On: 14 sp Gold bold on Surface high with a 1 dp Gold edge, 8 dp corners. Off: 14 sp Dim, no background. | `dm_tablet` and `characters`, or `shared`, in `GET /api/hello` | Picks who the tablet behaves as (below) | DM tablet and Shared tablet only |
 | ⑩ | Phase | *Phase* | Pill | — | The Phase list ([dm_tablet.md](dm_tablet.md) → Phase) | DM tablet only |
 | ⑪ | Audio bar | *♫  \<sound\>*, then *▶  Play* / *❚❚  Pause* / *▶  Resume* / *Loading…*, then *■  Stop* (*✕* while the sound is only offered); a progress bar under them while it plays | Floats 8 dp above the bottom edge: Surface high, 12 dp corners, 1 dp Gold edge; the name 14 sp Text bold | the sound the DM plays ([action_sounds.md](../project/action_sounds.md)) | Play, pause, stop | While there is a sound, on every screen |
 
@@ -104,6 +104,7 @@ stay as they are.
 | Tablet | **DM** / **Shared** on | A Character on |
 |---|---|---|
 | DM tablet | The DM's view. | That player's view. Never levels up or rebuilds the Character. **Phase** goes back to **DM** first. |
+| DM tablet, an NPC on | — | The NPC as a player's tablet would show it, in and out of combat: what it asks for waits on the DM's approval like a player's. **Phase** goes back to **DM** first. |
 | Shared tablet | Follows the turn: the acting Character, else the one a step waits on, else the last one shown. When it moves to another by itself, the name ① blinks three times and is Gold for 2.4 seconds. | That Character, until **Shared** is tapped. |
 
 A Character that leaves the list puts the bar back on **DM** / **Shared**.

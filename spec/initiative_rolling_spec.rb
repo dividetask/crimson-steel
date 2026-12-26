@@ -223,12 +223,14 @@ RSpec.describe 'Rolling Initiative at Start Combat', type: :request do
     end
   end
 
+  def tracker_name_of(c) = c[:name].to_s.empty? ? Creatures.lookup(c[:creature_id]).name : c[:name]
+
   # android_app.md → Character bar: the DM tablet views as any Player Character.
   it 'lets the DM tablet view as a Player Character, as that Character\'s own tablet' do
     _, h = get_json('/api/hello', dmtab)
     expect(h['dm']).to be(true)
     expect(h['dm_tablet']).to be(true)
-    expect(h['characters'].map { |c| c['id'] }).to eq(pcs.map { |c| c[:id].to_i })
+    expect(h['characters'].reject { |c| c['npc'] }.map { |c| c['id'] }).to eq(pcs.map { |c| c[:id].to_i })
     as = dmtab.merge('HTTP_X_CRIMSON_AS' => pcs.first[:id].to_s)
     _, v = get_json('/api/hello', as)
     expect(v['dm']).to be(false)
@@ -241,6 +243,22 @@ RSpec.describe 'Rolling Initiative at Start Combat', type: :request do
     # Anyone else's X-Crimson-As changes nothing.
     expect(get_json('/api/hello', phone.merge('HTTP_X_CRIMSON_AS' => pcs.last[:id].to_s))[1]['character']['id'])
       .to eq(pcs.first[:id].to_i)
+  end
+
+  # frame.md → Character bar: the NPCs in the encounter have tabs too (author, 2026-12-26).
+  it 'lets the DM tablet view as an NPC in the encounter, and no other' do
+    npc = es.combatants.find { |c| c[:creature_id].to_s == '2003' }
+    _, h = get_json('/api/hello', dmtab)
+    expect(h['characters'].find { |c| c['npc'] && c['id'] == 2003 }).to include('name' => tracker_name_of(npc))
+    as = dmtab.merge('HTTP_X_CRIMSON_AS' => '2003')
+    _, v = get_json('/api/hello', as)
+    expect(v['dm']).to be(false)
+    expect(v['character']['id']).to eq(2003)
+    _, init = get_json('/api/initiative', as)
+    expect(init['dm']).to be_nil
+    expect(init['options']).not_to be_empty
+    # A creature not in the encounter cannot be picked.
+    expect(get_json('/api/hello', dmtab.merge('HTTP_X_CRIMSON_AS' => '999999'))[1]['dm']).to be(true)
   end
 
   # android_app.md → Combat → turn order; Social Encounter → Downtime bar.
