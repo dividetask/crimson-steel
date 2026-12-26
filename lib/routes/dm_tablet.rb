@@ -255,7 +255,8 @@ helpers do
     {
       ok: true, dm: { requests: dm_requests_view, actions: dm_actions_view,
                       # Out of combat: the group checks panel (group_checks.rb).
-                      group_panel: (api_in_combat? ? nil : group_check_panel),
+                      # Never in the combat phase, Start Combat or not (author, 2026-12-26).
+                      group_panel: (es.phase == :combat ? nil : group_check_panel),
                       group_checks: GROUP_CHECKS.map { |gc| group_check_dm_view(gc) },
                       rolls: dm_new_rolls_view,
                       # The turn Back a Turn would return to (lib/routes/dm_adjust.rb).

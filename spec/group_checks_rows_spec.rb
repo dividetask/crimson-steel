@@ -72,6 +72,33 @@ RSpec.describe 'Group checks with two rows', type: :request do
     expect(check!(first_mode: 'all', skill: 'perception')['rolls'].size).to eq(pc_ids.size + 2)
   end
 
+  # author, 2026-12-26: Stumpy's Deception read as a success before the Nametaker had rolled.
+  it 'gives an opposed roll no outcome of its own, and says who is still to roll' do
+    other = (pc_ids - ['3']).first
+    check!(public: true, first_mode: 'pick', first: [cid(3), cid(other)], second: [cid(2001)], pair: stealth_perception)
+    post "/api/group_checks/#{mine['id']}/roll", '{}', phone
+    expect(last_response.status).to eq(200)
+    expect(mine).to include('outcome' => nil, 'against' => [])
+    expect(mine['waiting_for']).to eq([Creatures.lookup(other).name])
+  end
+
+  it 'tells a player outside a public check who is rolling, until they have, and lets them dismiss it' do
+    other = (pc_ids - ['3']).first
+    gc = check!(public: true, first_mode: 'pick', first: [cid(other)], skill: 'perception')
+    expect(mine).to include('watching' => true, 'title' => 'Perception check', 'waiting_for' => [Creatures.lookup(other).name])
+    post "/api/group_checks/#{gc['id']}/dismiss", '{}', phone
+    expect(last_response.status).to eq(200)
+    expect(mine).to be_nil
+  end
+
+  it 'offers no group checks in the combat phase, even before Start Combat' do
+    es.set_phase(:combat)
+    get '/api/initiative', {}, tab
+    expect(JSON.parse(last_response.body).dig('dm', 'group_panel')).to be_nil
+    post '/api/dm/group_check', { first_mode: 'pcs', skill: 'perception' }.to_json, tab
+    expect(last_response.status).to eq(409)
+  end
+
   it 'gives the first row the Circumstance and the second its inverse' do
     natural = check!(first_mode: 'pick', first: [cid(3)], second: [cid(2001)], pair: stealth_perception)
     shifted = check!(first_mode: 'pick', first: [cid(3)], second: [cid(2001)], pair: stealth_perception, circumstance: 2)

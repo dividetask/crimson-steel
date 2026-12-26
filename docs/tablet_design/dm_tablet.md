@@ -14,7 +14,7 @@ below. What it may do: [device_assignment.md](../project/device_assignment.md)
 | Combat, the order | Every creature's HP, Mana, Combat Pool and Conditions; *\<name\>'s Turn*, never *Your Turn* | [combat.md](combat.md) → DM tablet |
 | Active Box | Approval Request; the saves with **Roll** / **Start Turn** / **Automate Turn** | [cards.md](cards.md) |
 | Social Encounter, top of the second box | DM tools (**Adjust a creature** only) | [DM tools](#dm-tools) |
-| Social Encounter, under it | Group checks, the newest group check, Pass time, Act for | [social_encounter.md](social_encounter.md) → DM tablet, and below |
+| Social Encounter, under it | Group checks (or the check made), Pass time | [social_encounter.md](social_encounter.md) → DM tablet, and below |
 | Sheet tab | **Current turn** / **Other sheets** | [sheet.md](sheet.md) → DM tablet |
 | Settings | **Devices** | [settings.md](settings.md) |
 
@@ -128,7 +128,7 @@ Which fields a creature gets: [device_assignment.md](../project/device_assignmen
 
 ## Group checks
 
-Out of combat, under the DM tools.
+Out of combat, under the DM tools; never in the combat phase, before Start Combat included (author, 2026-12-26).
 
 ```
 GROUP CHECKS①
@@ -137,7 +137,7 @@ GROUP CHECKS①
 │ < All > <* All PCs *> < All NPCs >③        │
 │ < Olga > < Lysander > < Banshee > < Fox (hidden) >│
 │ ────────────────────────────────────────── │
-│ <* None *> < Olga > < Lysander > < Banshee >④│
+│ <* None *> < All PCs > < Olga > < Lysander >④│
 │ < Fox (hidden) >                           │
 │ Circumstance          ( − )  +1  ( + )⑤    │
 │ [ Perception ][Sense Motive][Investigation]⑥│
@@ -150,7 +150,7 @@ GROUP CHECKS①
 | ① | Header | *GROUP CHECKS* | Section | — |
 | ② | Silent / Public | Silent is picked at first | Chips, three across | Picks one |
 | ③ | First row | *All*, *All PCs* (on at first), *All NPCs*, then each Player Character and each NPC in the encounter (*\<name\> (hidden)* for a hidden one) | Chips, three across | *All* / *All PCs* / *All NPCs* picks that group alone; a creature picks / unpicks it, and while any is picked the three are off. Unpicking the last goes back to *All PCs*. |
-| ④ | Second row | A 2 dp Surface-high line, then *None* (on while none is picked) and the same creatures | Chips, three across | Picks / unpicks one; *None* unpicks them all. A creature in both rows rolls in the first. |
+| ④ | Second row | A 2 dp Surface-high line, then *None* (on while none is picked), *All PCs* (on while exactly the Player Characters are picked) and the same creatures | Chips, three across | Picks / unpicks one; *None* unpicks them all; *All PCs* picks the Player Characters alone. A creature in both rows rolls in the first. |
 | ⑤ | Circumstance | *Circumstance* (15 sp Dim), **−**, the value signed (16 sp bold, 48 dp wide), **+** | Pills | One step down / up |
 | ⑥ | Skills | Second row *None*: *Perception*, *Sense Motive*, *Investigation*, *Appraisal*, *Lore*. Anyone in the second row: the pairs, *Deception / Sense Motive* … *Stealth / Perception*, *Perception / Stealth*, *Any / Any* (the first row's Skill first). | Big buttons, 14 sp, three across | Sends the check at once |
 
@@ -161,9 +161,9 @@ choices stay as they were for the next check. The rules:
 
 ### Afterwards
 
-The newest group check, in a card under the panel, until the next replaces it,
-the DM taps **Dismiss** (a pill at the bottom; it ends the check for everyone),
-or the Phase changes. The dice are small, twelve to a row.
+The check made takes the panel's place, under *GROUP CHECKS*, until the DM
+taps **Dismiss** (a pill at the bottom; it ends the check for everyone) or the
+Phase changes; the panel then comes back for the next. The dice are small, twelve to a row.
 
 ```
 ╭────────────────────────────────────────────╮
@@ -179,7 +179,7 @@ or the Phase changes. The dice are small, twelve to a row.
 | # | Element | Text | Style |
 |---|---|---|---|
 | ① | Title | The check, with *  (silent)* when silent | 17 sp Text bold |
-| ② | A roll | *\<name\>  \<Skill\>  \<n\> Dice TN \<tn\>* at the left (Amber for an NPC); *\<outcome\> (\<DoIS\>)* or *Waiting* at the right (green Success, red otherwise, Faint while waiting); then its dice, still: the DM's colour for an NPC, the default colour for a player | 14 sp; right bold |
+| ② | A roll | *\<name\>  \<Skill\>  \<n\> Dice TN \<tn\>* at the left (Amber for an NPC); *\<outcome\> (\<DoIS\>)* or *Waiting* at the right (green Success, red otherwise, Faint while waiting) — in an opposed check *\<n\> DoIS* (Text), as a roll alone neither succeeds nor fails; then its dice, still: the DM's colour for an NPC, the default colour for a player | 14 sp; right bold |
 | ③ | A match | *\<first\> beats \<second\> (+n)*, *\<second\> beats \<first\> (+n)*, or *\<first\> vs \<second\>: waiting*, for each first-row creature against each second-row one | 15 sp Gold bold |
 | ④ | Roll for players | *Roll for \<n\> players* (*Roll for the player* for one), while a public check has players still to roll | Big button | Rolls for them on the server; the NPCs then roll |
 
@@ -199,17 +199,9 @@ recovers, and the clock moves to \<h AM/PM\> tomorrow.* — **Rest** / **Cancel*
 
 ## Act for
 
-```
-ACT FOR
-<* Olga *>  < Lysander >  < Kael >
-< Bran >    < Fox (hidden) >
-```
-
-| Element | Text / looks | Tap |
-|---|---|---|
-| Header | *ACT FOR* (Section) | — |
-| Chips | One per creature in the encounter, Player Characters first, *\<name\> (hidden)* for a hidden one; three across; the one acted for is on | Acts for it; a second tap stops |
-| Under them | The creature's box as its player sees it, without Skill checks and the carried Items. What it asks for is approved at once. With nobody picked: *Pick a creature to act for.* (16 sp Dim). | |
+Removed (author, 2026-12-26): the DM acts for a Player Character by picking it
+in the Character bar at the top ([frame.md](frame.md)), where the tablet then
+behaves as that Character's own.
 
 ## App changes needed
 

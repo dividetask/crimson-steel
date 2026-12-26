@@ -30,7 +30,7 @@ needed*, lists it: that list is the work still to do in `android/`.
 | [compendium_tab.md](compendium_tab.md) | The Compendium tab. |
 | [history.md](history.md) | History, opened from the title bar. |
 | [settings.md](settings.md) | Settings, opened from the gear. |
-| [dm_tablet.md](dm_tablet.md) | What only the DM tablet has: Phase, DM tools, Adjust a creature, Group checks, Pass time, Act for, Devices. |
+| [dm_tablet.md](dm_tablet.md) | What only the DM tablet has: Phase, DM tools, Adjust a creature, Group checks, Pass time, Devices. |
 | [new_character.md](new_character.md) | New Character and Rebuild Character, step by step. |
 | [level_up.md](level_up.md) | Level up. |
 

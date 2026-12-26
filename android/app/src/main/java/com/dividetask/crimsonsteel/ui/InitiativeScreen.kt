@@ -343,28 +343,29 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     private fun outOfCombat(col: LinearLayout, d: Initiative) {
         if (dmMode) {
             d.dm?.let { dmTools(col, d, it) }
-            d.dm?.groupPanel?.let { groupPanel(col, it) }
-            // The newest check only, until the next replaces it.
-            d.dm?.groupChecks?.lastOrNull()?.let { col.addView(dmGroupCheckCard(it), Ui.matchWidth(Ui.dp(ctx, 6))) }
+            // None in the combat phase; a check made covers the panel until dismissed (author, 2026-12-26).
+            if (d.phase != "combat") {
+                val made = d.dm?.groupChecks?.lastOrNull()
+                if (made != null) {
+                    col.addView(Ui.sectionHeader(ctx, "Group checks"))
+                    col.addView(dmGroupCheckCard(made), Ui.matchWidth(Ui.dp(ctx, 6)))
+                } else d.dm?.groupPanel?.let { groupPanel(col, it) }
+            }
             timeControls(col)
-            actorPicker(col, d)
         }
-        // Every check still to roll, else the newest one rolled.
-        val asked = d.groupChecks.filter { it.dice == null }.ifEmpty { listOfNotNull(d.groupChecks.lastOrNull()) }
-        // A check the DM asked for and not yet rolled: the vitals, the check, and nothing else (author, 2026-12-16).
-        val mustRoll = asked.any { it.dice == null }
+        // A public check covers the buttons: its Roll, who is still rolling it, or its result,
+        // until rolled and dismissed (author, 2026-12-26).
+        val asked = d.groupChecks
         val dt = d.downtime
         dt?.let { vitalsCard(col, d, it.vitals) }
         if (asked.isNotEmpty()) {
             col.addView(Ui.sectionHeader(ctx, "Checks from the DM"))
             for (g in asked) col.addView(groupCheckCard(g), Ui.matchWidth(Ui.dp(ctx, 6)))
+            return
         }
-        if (mustRoll) return
         d.loot?.let { lootSection(col, d, it) }
         if (dt == null) {
             if (!dmMode) col.addView(Ui.text(ctx, "Not in the encounter.", 16f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 6)))
-            else if (Session.dmActorId == null && d.dmActors.isNotEmpty())
-                col.addView(Ui.text(ctx, "Pick a creature to act for.", 16f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 6)))
             return
         }
         if (!dmMode && d.skillCategories.isNotEmpty()) skillCategorySection(col, d.skillCategories, d.characterName, oneRow = true)
@@ -608,27 +609,19 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         }
     }
 
-    /** The DM tablet: whom it acts for out of combat — a player's Character or an NPC. */
-    private fun actorPicker(col: LinearLayout, d: Initiative) {
-        if (d.dmActors.isEmpty()) return
-        if (Session.dmActorId != null && d.dmActors.none { it.first == Session.dmActorId }) Session.dmActorId = null
-        col.addView(Ui.sectionHeader(ctx, "Act for"))
-        col.addView(Ui.grid(ctx, 3, d.dmActors.map { a ->
-            val on = a.first == Session.dmActorId
-            choiceChip(a.second, on, true) {
-                Session.dmActorId = if (on) null else a.first
-                clearSelection(); openGroup = null; openTile = null
-                refresh(force = true)
-            }
-        }), Ui.matchWidth())
-    }
-
     // --- Group checks (lib/routes/group_checks.rb) ------------------------------------
 
     /** A player's part of the DM's public check: Roll, then the dice and the outcome. */
     private fun groupCheckCard(g: com.dividetask.crimsonsteel.data.GroupCheckPrompt): View {
         val card = Ui.card(ctx)
         val body = Ui.vertical(ctx)
+        if (g.watching) {
+            body.addView(Ui.text(ctx, g.title, 18f, Ui.TEXT, bold = true))
+            body.addView(Ui.text(ctx, "${waitingLine(g.waitingFor)} to roll", 16f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 4)))
+            body.addView(pill("Dismiss") { send { Session.dismissGroupCheck(g.id, it) } }, Ui.wrap().apply { topMargin = Ui.dp(ctx, 8) })
+            card.addView(body)
+            return card
+        }
         // The name at the left, "TN 7, Bonus +1" in the centre (a Lore check has none).
         val head = Ui.horizontal(ctx).apply { gravity = Gravity.CENTER_VERTICAL }
         head.addView(Ui.text(ctx, g.title, 18f, Ui.TEXT, bold = true), Ui.weighted())
@@ -648,6 +641,8 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             g.outcome?.let { body.addView(Ui.text(ctx, it, 18f, if (it == "Success") Ui.DIE_SUCCESS else Ui.DIE_FAIL, bold = true),
                 Ui.matchWidth(Ui.dp(ctx, 6))) }
             for (a in g.against) body.addView(Ui.text(ctx, a, 15f, Ui.TEXT), Ui.matchWidth(Ui.dp(ctx, 2)))
+            if (g.waitingFor.isNotEmpty())
+                body.addView(Ui.text(ctx, "${waitingLine(g.waitingFor)} to roll", 15f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 4)))
         }
         if (dice != null) {
             val foot = Ui.horizontal(ctx)
@@ -657,6 +652,13 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         }
         card.addView(body)
         return card
+    }
+
+    /** "Waiting for Stumpy", "Waiting for Stumpy and Lysander". */
+    private fun waitingLine(names: List<String>) = "Waiting for " + when (names.size) {
+        0 -> "the others"
+        1 -> names[0]
+        else -> names.dropLast(1).joinToString(", ") + " and " + names.last()
     }
 
     /**
@@ -691,7 +693,9 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 })
             })
         divider()
-        chipRows(listOf("None" to (gcSecond.isEmpty() to { gcSecond.clear(); render() })) +
+        val pcIds = p.creatures.filter { it.pc }.map { it.combatantId }.toSet()
+        chipRows(listOf("None" to (gcSecond.isEmpty() to { gcSecond.clear(); render() }),
+            "All PCs" to ((pcIds.isNotEmpty() && gcSecond == pcIds) to { gcSecond.clear(); gcSecond.addAll(pcIds); render() })) +
             p.creatures.map { c -> c.name to ((c.combatantId in gcSecond) to { if (!gcSecond.remove(c.combatantId)) gcSecond.add(c.combatantId); render() }) })
         // Circumstance: − value +
         val circ = Ui.horizontal(ctx).apply { gravity = Gravity.CENTER_VERTICAL }
@@ -745,8 +749,13 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             val row = Ui.horizontal(ctx).apply { gravity = Gravity.CENTER_VERTICAL }
             row.addView(Ui.text(ctx, "${r.name}  ${r.skill}  ${r.diceCount} Dice TN ${r.tn}", 14f,
                 if (r.side == "npcs") Ui.AMBER else Ui.TEXT), Ui.weighted())
-            row.addView(Ui.text(ctx, r.outcome?.let { "$it (${r.dois})" } ?: "Waiting", 14f,
-                when (r.outcome) { null -> Ui.TEXT_FAINT; "Success" -> Ui.DIE_SUCCESS; else -> Ui.DIE_FAIL }, bold = true))
+            val result = when {
+                r.dois == null -> "Waiting"
+                g.opposed -> "${r.dois} DoIS"
+                else -> r.outcome?.let { "$it (${r.dois})" } ?: "${r.dois} DoIS"
+            }
+            row.addView(Ui.text(ctx, result, 14f,
+                when { r.dois == null -> Ui.TEXT_FAINT; g.opposed -> Ui.TEXT; r.outcome == "Success" -> Ui.DIE_SUCCESS; else -> Ui.DIE_FAIL }, bold = true))
             body.addView(row, Ui.matchWidth(Ui.dp(ctx, 4)))
             r.dice?.let { dice ->
                 val dv = DiceView(ctx).apply { perRow = 12; alignStart = true; colorByResult = true; startingValue = r.startingValue

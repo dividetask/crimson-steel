@@ -140,18 +140,12 @@ empty pile: *The pile is empty.*
 │ { ADJUST A CREATURE }①                         │
 │ GROUP CHECKS②                                  │
 │ ╭────────────────────────────────────────────╮ │
-│ │ (group checks panel: dm_tablet.md)         │ │
-│ ╰────────────────────────────────────────────╯ │
-│ ╭────────────────────────────────────────────╮ │
-│ │ (the newest group check)③                  │ │
+│ │ (group checks panel: dm_tablet.md), or     │ │
+│ │ (the check made, until dismissed)③         │ │
 │ ╰────────────────────────────────────────────╯ │
 │ PASS TIME④                                     │
 │ [ 1 Round ][ 1 Minute ][ 10 Minutes ]          │
 │ [ 1 Hour  ][ 8 Hours  ][ Rest night ]          │
-│ ACT FOR⑤                                       │
-│ <*Olga*>  < Lysander >  < Kael >               │
-│ < Bran >  < Fox (hidden) >                     │
-│ (the box of the creature acted for)⑥           │
 └────────────────────────────────────────────────┘
 ```
 
@@ -159,16 +153,14 @@ empty pile: *The pile is empty.*
 |---|---|---|
 | ① | DM tools | [dm_tablet.md](dm_tablet.md) → DM tools |
 | ② | Group checks | [dm_tablet.md](dm_tablet.md) → Group checks |
-| ③ | The newest group check | [dm_tablet.md](dm_tablet.md) → Group checks → Afterwards |
+| ③ | The check made, in place of ② until dismissed | [dm_tablet.md](dm_tablet.md) → Group checks → Afterwards |
 | ④ | Pass time | [dm_tablet.md](dm_tablet.md) → Pass time |
-| ⑤ | Act for | [dm_tablet.md](dm_tablet.md) → Act for |
-| ⑥ | The acted-for creature's box | As the player's own box, without Skill checks and the carried Items; what it asks for is approved at once. With no creature picked: *Pick a creature to act for.* (16 sp Dim). |
 
 As the phase leaves combat, a card *Sheathe your weapons?* heads the action
 panel — the drawn weapons under it, then **Sheathe** and **Keep drawn** — until
 answered (`downtime.sheathe_prompt`, `POST /api/downtime/sheathe`).
 
-An Approval Request or a Pending Roll / Choice takes the place of ① to ⑥
+An Approval Request or a Pending Roll / Choice takes the place of ① to ④
 while it waits.
 
 ## App changes needed
