@@ -4,25 +4,29 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 ## Abilities
 
-**Ability Type**: A Ability's broad category — Spell or Talent.
+**Ability Type**: An Ability's broad category — Spell or Talent.
 
 **Passive Ability**: An Ability that does not require activation.
 
-**Active Ability**: An Ability that does requires a creature to take an action to activate.
+**Active Ability**: An Ability that requires a creature to take an action to activate.
 
 **Stateful Ability**: An Ability whose behavior includes per-Creature mutable state — a counter, timer, or pool.
 
 ## Variants
 
-**Ability Rank**: The Proficiency Ranks investing in the Skill used by the specified Ability. (See Proficiencies)
+**Spell-Like Ability**: A Spell gained through a Feat, Race or Class rather than learned from the Creature's own spell list. It costs mana as the Spell normally does unless its source says otherwise.
+
+**Ability Rank**: The Proficiency Ranks the Creature acts with in the Skill used by the specified Ability: its own, or the ranks an ability such as Jack of All Trades lets it act with when those are higher. (See Proficiencies)
 
 **Ability Skill**: The skill used with and associated with an Ability. Some Abilities may allow a Creature to choose from multiple Skills when using the Ability.
 
 **Spell School**: The magical discipline a Spell belongs to.
 
-**Variant Axis**: The dimension along which a Ability has multiple Variants.
+**Spell Subschool**: A narrower discipline inside a Spell School, written after it: resonance (illusion), convergence (calling).
 
-**Variant**: One form of a Ability along its Variant Axis.
+**Variant Axis**: The dimension along which an Ability has multiple Variants.
+
+**Variant**: One form of an Ability along its Variant Axis.
 
 **Aspect**: A label on the Aspect axis (for example Fire or Acid).
 
@@ -46,15 +50,17 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 **Ability Range**: The distance over which the Ability reaches its target.
 
-**Ability Range Category**: A short description of an Abilities range that can be used to calculate the maximum distance a Creature can target with the specified Ability. *(configurable)*
+**Ability Range Category**: A short description of an Ability's range that can be used to calculate the maximum distance a Creature can target with the specified Ability. *(configurable)*
 
 **Reach**: Distance in feet a Creature can touch without moving.
 
 ## Area
 
-**Area**: The area-of-effect of an Ability. Carries shape, size , and an Area Anchor.
+**Area**: The area-of-effect of an Ability. Carries shape, size, and an Area Anchor.
 
 **Area Anchor**: Where an Area is centered.
+
+**Light Level**: How lit a place is, on the scale Magical Darkness, Darkness, Dim, Normal, Bright, Fully Illuminated. A *step* is one place on that scale. Fully Illuminated light comes from everywhere inside the effect, so it casts no shadows.
 
 ## Channeling
 
@@ -80,9 +86,17 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 **Unconditional Effect**: An Effect that applies regardless of the results of a save or attack roll.
 
-**Polarity**: A Spell's Toxicity Source Kind — `positive` (a beneficial Spell, subject to the Toxicity Block) or `forced` (a harmful or involuntary Spell, whose Magic Toxicity always applies). Reported to Equipment at item-consumption time and used to sign the Spell's restorative vs. damaging Effects. See the Conditions glossary for Toxicity Source Kind.
+**Polarity**: A Spell's Toxicity Source Kind — `positive` (a beneficial Spell, subject to the Toxicity Block) or `forced` (a harmful or involuntary Spell, whose Magic Toxicity is never blocked, though a Creature that saves against the Spell takes none of it). Reported to Equipment at item-consumption time and used to sign the Spell's restorative vs. damaging Effects. See the Conditions glossary for Toxicity Source Kind.
 
-(Damage Type: see combat glossary.)
+(Damage Type: see [encounter_glossary.md](../encounter/encounter_glossary.md).)
+
+## Roll Tables
+
+**Roll Table**: A named table of results an Ability rolls a die on. A row may send on to further tables.
+
+**Roll Table Draw**: One roll of each Roll Table a Spell names, and of the tables their rows send to. A Spell makes one per Success of its casting check.
+
+**Roll Table Draw Name**: What one Roll Table Draw is called when the players are told how many were made — a spirit, for *Town Spirits*. *(configurable)*
 
 ## Triggers
 

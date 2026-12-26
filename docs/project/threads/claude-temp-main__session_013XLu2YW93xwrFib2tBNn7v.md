@@ -1,0 +1,363 @@
+# Thread log
+
+- **Branch:** `claude/temp-main`
+- **Session:** `session_013XLu2YW93xwrFib2tBNn7v`
+
+## 1. Review the Compendium chapter by chapter (2026-12-20)
+
+**Asked:** review the Compendium chapter by chapter; it should read like a
+tabletop game Player's Manual.
+
+**Done:** rendered each chapter's player text; reviewed the book's order and
+Chapter 1 (Magical Tier). No edits yet.
+
+**Open:** the author decides the book's order, what leaves the player's manual
+(the "For the DM" sections, the app-feature chapters), and how Chapter 1 is
+rewritten.
+
+## 2. Draft the rewrite in a document: Contents and Chapter 1 (2026-12-20)
+
+**Asked:** make a "compendium rewrite" document to rewrite the Compendium in,
+to be moved into the Compendium when done; start with the Table of Contents
+and the first chapter, pasted in chat for review.
+
+**Done:** made the Claude Doc *Compendium Rewrite*
+(https://claude.ai/artifact/LKEaG8xEZpNAB7cJgVsZ82) with:
+- **Contents:** 11 chapters (Introduction, Dice, Checks, Characters, Skills,
+  Feats, Equipment, Combat with Maneuvers folded in, Conditions, Magic and
+  Abilities, Time), then Spells, Classes and Glossary, then an appendix
+  "Using the App" (Map, Chronicle). The "For the DM" sections are left out.
+- **Chapter 1: Introduction:** what the game is, what you need, how play works,
+  Tier (auras via Perception and Stealth, a Tier/level/turns table), how to
+  read the book. Magic Toxicity and Attributes leave Chapter 1 (to Conditions
+  and Characters).
+
+**Open:** the author's review of both; where Map/Chronicle and the DM sections
+go; whether Scrolls add Magic Toxicity (Ch 4 says yes, Ch 11 says no).
+
+## 3. A Dungeon Master's Guide document; Chapter 1 edits (2026-12-20)
+
+**Asked:** make a second document, the Dungeon Master's Guide, for the DM-only
+material (overlap with the Player's Manual is expected); keep working on the
+Player's Manual first. The author won't review the Contents: update it when a
+chapter's content calls for it. Chapter 1 edits: is "Character" capitalized;
+the DM "decides how the rules apply" (cut "when a moment is unusual"); new
+text on followers and familiars, no win or loss but character death and party
+wipes, cooperative storytelling and the DM's role; d10s optional, playable
+with paper sheets; "How play works" steps reworded (combat turn order, the
+tablet works out success); Tier 0 explained as an average of 0.5.
+
+**Done:**
+- Claude Doc *Dungeon Master's Guide*
+  (https://claude.ai/artifact/Swvb35p4hKaYuPbPeUbKUn), with a Contents of the
+  DM material the Compendium already holds (running the game, Creatures,
+  running a fight, adjudicating magic, treasure and trade).
+- Chapter 1 edited as asked, lightly reworded for grammar. "character" is
+  lower case (an ordinary word, not a Glossary term); "Creature" stays
+  capitalized (a Glossary term). The DM's Roll approval line and the separate
+  combat paragraph are gone (step 2 now covers Rounds and Initiative).
+
+**Open:** the author confirms the capitalization rule.
+
+## 4. Terms in colour, not capitals (2026-12-20)
+
+**Asked:** don't capitalize game terms; colour them to mark them as terms.
+Show Chapter 1 with the changes.
+
+**Done:** Chapter 1 in *Compendium Rewrite* rewritten with lower-case terms,
+each coloured teal (dungeon master, party wipe, roll, d10s, rounds, creature,
+initiative, check, tier, aura, perception, stealth, attributes, hit points,
+mana, magic toxicity). "How to read this book" now says a word in this colour
+is a game term. Sentences that used "round" or "roll" as ordinary words were
+reworded ("at one table", "throw the dice", "drop the fraction").
+
+**Open:** the Compendium has no term colour yet; moving the text in needs a
+way to mark a term in the markdown and a style for it on the page and the app.
+
+## 5. Chapter 1: worlds, aura disguise, what tier gives (2026-12-20)
+
+**Asked:** "The worlds of the game are saturated with magic" (Crimson Steel is
+the game, not the world); an aura is hidden with stealth and disguised as
+another tier with disguise; tier also gives less damage from lower-tier
+attackers and more effective attacks and spells against lower-tier creatures;
+"Other creatures advance at different rates."
+
+**Done:** all four in Chapter 1 of *Compendium Rewrite*, terms coloured.
+
+**Open:** disguise has no aura use in `skill_uses.yaml` yet (only stealth
+lists one); add it when Skills (Chapter 5) is rewritten.
+
+## 6. Chapter 2: Dice (2026-12-20)
+
+**Asked:** "worlds" (plural) is intended; write the next chapter.
+
+**Done:** Chapter 2 (Dice) in *Compendium Rewrite*, from
+`dice_resolution_design.md` and the Bonus Types table of
+`abilities_design.md`: a roll's parts and order (a numbered list instead of
+the Mermaid chart), reading a die (with the tablet's die colours), bonuses
+and penalties with the bonus-type table (moved here from Magic), the TN
+limits and starting value, counting the DoIS, success/failure/fumble, rerolls
+(luck) and nudges (providence). Terms lower case and teal. Criticals move to
+Chapter 3 (they need a check's degree of success); Contents updated.
+
+**Open:** a die's "success"/"failure" and a roll's success/failure share
+words; the author decides whether to rename one.
+
+## 7. Chapter 2 edits (2026-12-21)
+
+**Asked:** Chapter 2 edits: the intro says it covers one creature rolling
+(not several together or against each other); the dice count also comes from
+how much attention the character can spare; the TN is the minimum a die must
+reach, starting at the base; the outcome list names critical success,
+success, failure and fumble (criticals back in Chapter 2); drop the
+"each step sees only" paragraph, the tablet die-colour paragraph and the
+neutral/success fluff; an ace is +2 by default but sometimes more. The
+documents must not write config numbers (6, 10): they reference the YAML as
+`{{Config Key}}`. "There is no training bonus; it's circumstance (training)".
+From now on, apply the changes, restate open questions and share the draft
+without asking whether to go on.
+
+**Done:** Chapter 2 rewritten in *Compendium Rewrite* with every config
+number as a `{{Config Key}}` (Chapter 1's tier table too); terms recoloured;
+Contents updated ("The outcome", Criticals removed from Chapter 3).
+
+**Open:** the rule files call it competency (training), so the draft says
+that, not circumstance (training): the author decides. The worked examples
+still need literal numbers ("six dice", "TN 6"). Whether "attention your
+character can spare" points to a chapter (combat pool).
+
+## 8. Chapter 2 parts, net successes; merge practical-clarke (2026-12-21)
+
+**Asked:** drop the "A roll, start to finish" heading; the parts list gains
+starting successes and starting failures (dice not thrown, set to a success
+or a failure), rerolls (once per die, the second roll stands; can let you
+reroll a failure or force an ace or success to be rerolled) and nudges (move
+a single die by a set amount). Remove where competency (training) and
+(focus) come from: training covers every check of a type, focus part of one
+(e.g. sight-based perception). The total is the roll's net successes; the
+author thinks the DoIS term may go. Answers: it is competency (training);
+the example's literal numbers are fine; "attention to spare" is the combat
+pool (throwing fewer dice); not "botch"; pull the other branch's changes;
+Scrolls add no toxicity; finish the Player's Manual before the DM's Guide.
+
+**Done:** Chapter 2 edited and recoloured in *Compendium Rewrite* (starting
+successes/failures replace the starting value; net successes replace DoIS in
+the chapter; Contents updated). Merged `claude/practical-clarke-cb6hte`:
+Steal keeps this branch's rule (falls to the ground, caught on a Critical),
+its player text now in the Combat chapter; `conditions_explainer.md` stays
+deleted; open items and skill uses keep both sides. Compendium and feat specs
+updated for the renumbered chapters and the Ritual Casting Feat. Scrolls
+already add no toxicity in the docs.
+
+**Open:** a major nudge shifts every die, but the parts list says a single
+die. The die result "failure" still shares its name with a failed roll.
+
+## 9. Chapter 2 wording, flops (2026-12-21)
+
+**Asked:** "in combat you may choose to throw fewer dice"; new bonus-type
+descriptions (training: every aspect of a skill; focus: a specific part,
+such as sight-based perception; circumstance: fog, uneven terrain, being
+distracted; inherent: tier lets body or mind do supernatural feats;
+ascendancy: an unfair advantage against lower-tier creatures; racial:
+longer legs, tougher skin, natural fortitude); drop the guidance sentence;
+a critical success or fumble may carry extra effects from spells or
+abilities, and the DM may add a boon or a disaster; ignoring failures is
+uncommon and only when a spell or ability says so; major good luck rerolls
+all non-successes and "minor good luck" rerolls all failures (names to be
+checked); a nudge can also come from wandering spirits; a die's 1 is a
+**flop**; a major nudge shifts every die and is exceedingly rare.
+
+**Done:** all of it in Chapter 2 of *Compendium Rewrite*, recoloured. A die's
+failure is now a flop everywhere in the chapter (a roll still fails).
+
+**Open:** the docs name neither "major" nor "minor" good luck: the engine has
+a max good-luck reroll (every non-success) and a separate reroll of 1s,
+written for now as "a rarer effect rerolls every flop". Whether "starting
+failures" become "starting flops".
+
+## 10. Major and minor luck, starting flops (2026-12-21)
+
+**Asked:** rerolls are always luck: the reroll of every flop is **minor
+luck**, beside **major luck** (every non-success). Starting failures are
+**starting flops**. Asked whether die successes should be renamed too.
+
+**Done:** Chapter 2 of *Compendium Rewrite* says major luck, minor luck and
+starting flops.
+
+**Open:** whether a die's success gets its own name (answered in chat with a
+recommendation; the author decides). The engine keeps the reroll of 1s apart
+from luck (`floor_reroll`) and can reroll only some of them.
+
+## 11. Keep successes; Chapter 3, Checks (2026-12-21)
+
+**Asked:** keep "success" as a die's name, and go on to the next chapter.
+
+**Done:** Chapter 3 (Checks) written in *Compendium Rewrite*, terms
+coloured: sides and the primary roller, kinds of check, bonuses crossing
+sides, ascendancy, degree of success, who goes first. Contents updated.
+
+**Open:** whether "degree of success" / "degree of failure" keep their
+names; that opposed skill checks get no ascendancy; the "who goes first"
+order; the save-fumble exception. The engine's reroll of 1s is not luck and
+can be partial; the code and docs still say DoIS.
+
+## 12. Chapter 3 restructured (2026-12-21)
+
+**Asked:** a check is made of one or more rolls; cut the "most checks" lines,
+the "Sides and the primary roller" heading and the opposing-side line. The
+primary roller is the creature making the check, and success is judged from
+their side; drop "comes first" and the lead opposing roll. Every other roll
+is an assisting or opposing roll: its own TN, never starting successes or
+flops, its net successes added to (or taken from) the primary roll's;
+opposing rolls also put their bonuses and penalties, inverted, on the primary
+roll. Kinds of check as one section per roll, not a table; attack rolls can
+be individual. Remove "degree of success" as a term.
+
+**Done:** Chapter 3 of *Compendium Rewrite* rewritten that way: the result,
+bonuses from opposing rolls, ascendancy, skill checks, saving throws, attack
+rolls, who goes first. Terms recoloured; Contents updated.
+
+**Open:** whether the primary roll's bonuses still invert onto opposing rolls
+(the engine does both ways, and ascendancy reads it); opposing rolls in
+opposed skill checks losing starting successes (the engine keeps them);
+whether "Who goes first" stays; what replaces "degree of failure" where damage
+grows with it.
+
+## 13. Chapter 3 answers; Chapters 4–11 drafted (2026-12-21)
+
+**Asked:** (1) bonuses cross both ways: the primary roll affects every other
+roll and every other roll affects it. (2) Opposed checks have two primary
+rolls, both with starting successes and flops; one succeeds on a net of two
+successes, otherwise a tie with no result; critical successes and fumbles still
+happen and are largely the DM's call. (3) There is no "who goes first"; dice
+are often all rolled at once. (4) No degree of success or failure, only net
+successes. (5) A fumble comes from the check's net successes, not the count of
+1s, so a creature can roll well and still fumble. Then: generate every
+remaining chapter for one review.
+
+**Done:** Chapter 3 rewritten to match (sections: the result, bonuses cross
+over, ascendancy, skill checks, opposed checks, saving throws, attack rolls);
+the save-fumble exception and "Who goes first" removed. Chapters 4–11
+(characters, skills, feats, equipment, combat, conditions, magic and
+abilities, time and the calendar) drafted from the design docs and added to
+*Compendium Rewrite*, terms coloured, Contents updated. DM-only material was
+noted for the *Dungeon Master's Guide*.
+
+**Open:** each chapter's questions, sent in chat for the author's review:
+among them the dodge exception to crossing bonuses, maneuvers as opposed
+checks, the save-fumble code (`save_fumbled?`) disagreeing with Chapter 3,
+scroll toxicity, weapon "speed" vs movement speed, the toxicity spiral, and
+feat texts still using retired terms.
+
+## 14. Chapters 1–4 review (2026-12-21)
+
+**Asked:** the author chose to edit the Claude Doc directly rather than a repo
+file. Chapter 1: their own "What you need", "How the game works" and "Seeing
+tier" text; drop "How to read this book". Chapter 2: competency (training) →
+competency (general); the counting example showed flop twice; rerolls come
+before nudges, once per die, keeping the reroll. Chapter 3: assisting rolls
+keep their bonuses and penalties; "a check with only one creature rolling is
+an individual check"; the new fumble sentence; no rolling door; the
+crossing example with final TNs; inherent bonuses count on every check, and
+ascendancy never on an individual check; the ascendancy example with Carol
+casting a deflecting spell and every TN shown; a maneuver has one primary
+roll, unlike a bluff's two; skills can stand in for saves (a bull rush allows
+an athletics save); the save paragraph reworded; attack rolls reworded.
+Chapter 4: rebuild it in the tablet's order (race, class, attributes,
+skills), one section per class with an advancement table and its archetypes,
+the author's text for gaining a level, tier and skill ranks, no fluff, hit
+points apart from speed, organized like Pathfinder and D&D.
+
+**Done:** all of it in *Compendium Rewrite*. The term-colour and fraction
+notes moved to the Contents intro. The ascendancy example uses literal TNs
+(base TN 8, ascendancy 2), since the config substitution can't combine two
+keys. Chapter 4 rewritten from scratch; its step list was dropped as asked.
+
+**Open:** the code lets an assisting roll's bonuses cross to the lead
+opposing roll and applies ascendancy to an affliction save (an individual
+check); Chapter 8 still writes maneuvers as opposed checks; Chapter 4's data
+questions (Fighter perception, arcana, the tier example, hand-written table
+numbers, tables to level 20, the Druid's one archetype, deities shown).
+
+## 15. Answers on Chapters 3–4 (2026-12-21)
+
+**Asked:** documents only for now; another thread implements the changes
+afterwards. Ascendancy applies to every check where there is an inherent
+penalty. Combat maneuvers have the attacker as the primary roller, unlike
+opposed checks, which have two. The tier example should label its bonuses:
+at tier 2 every attribute's inherent bonus is at least +2 (one more than at
+tier 1), and +4 or +5 on chosen attributes; don't say every attribute rises
+by 1. The server generates the class tables; they stop at level 5. The Druid
+has more archetypes from a recent push. List only the two selectable gods.
+
+**Done:** Chapter 3: ascendancy now applies wherever another creature's
+inherent bonus counts against you, including a save against its poison or
+affliction when nothing rolls; a creature that only resists is not a primary
+roller; against a combat maneuver the save is an opposing roll. Chapter 8's
+combat maneuvers rewritten the same way (the target's athletics is a
+reaction from its combat pool). Chapter 4: the tier example relabelled; the
+eight class tables replaced by `{{class table: <class> | levels: 1-5}}`;
+Domain Druid and Weredruid (from `docs/project/pending_approval.md`) added
+beside Ranger.
+
+**For the implementing thread:** the `{{class table: …}}` directive (Level,
+martial ranks, good and poor save ranks, features, spell points); an
+assisting roll's bonuses must not cross to the lead opposing roll; the
+Fighter's (and Barbarian's) perception should not be aligned.
+
+**Open:** whether the rest of the pending Druid (saves, mana, Wild Kinship,
+Ranger as its own class) replaces the live one in Chapter 4.
+
+## 16. Druid: the pending design, in part (2026-12-21)
+
+**Asked:** first, to give both values in the Druid comparison, not only the
+pending ones. Then: 2 mana per level, 4 for the Domain Druid; the Druid knows
+every druidic spell; it gains the new features as descriptions only, not
+implemented; it keeps all the archetypes (Ranger, Domain Druid, Weredruid).
+
+**Done:** the live and pending Druid compared value by value in chat (good
+saves were already Intelligence and Wisdom in both). In Chapter 4: Wild
+Kinship and Favored Terrain described under the Druid's features; handle
+animal added to its aligned skills; the Domain Druid's mana now a
+`{{… domain_druid > mana_per_level}}` reference.
+
+**For the implementing thread:** `druid > mana_per_level` becomes 2 and
+`domain_druid` (4 mana, one Cleric domain, animal companion at class level
+4) and `weredruid` (aligned martial, Hybrid Form at class level 4) are
+added; Ranger stays a Druid archetype; handle animal becomes aligned for
+the Druid. Wild Kinship, Favored Terrain, the companion and Hybrid Form are
+described only and need no code yet.
+
+## 17. Handle animal confirmed (2026-12-21)
+
+**Asked:** handle animal is aligned for the Druid. **Done:** nothing to
+change; Chapter 4 already lists it. The implementing thread adds it to the
+Druid's `aligned_proficiencies`.
+
+## 18. Chapter 4 edits; Chapters 1–4 approved (2026-12-21)
+
+**Asked:** after a last round of Chapter 4 edits, Chapters 1–4 are approved;
+move them to the live Compendium. The edits: each race as its own section
+(an italic description, then bullets: size and speed, attribute
+adjustments, its feat list, each racial ability with its description, its
+subraces); class skills referenced from the YAML, as they change; base and
+effective attributes reworded, no minimum attribute score; a simpler skills
+example (a magic item's extra skills come after a week); feats come from
+race, class and every 5 skill ranks; the Cleric's series must be invocation
+or domain spells; drop "Only Karthak and Kesser…", Kesser's nickname, the
+full domain list and the channel divinity list; "Also grants" renamed;
+replace "If your class picks spells at level 1…" and "Starting above level
+1" with the rules and formulas for picking spells.
+
+**Done in the doc:** all of the above. Races now read Human, Dwarves (Hill,
+Mountain), Elves (High, Wood), Gnomes (Forest, Rock), Halfling, Satyr; feat
+lists and racial ability text are `{{feat_lists.yaml …}}` and
+`{{modifier_abilities.yaml … > description}}` references. Spells has a
+table of each point-buying class's points formula and cost per spell tier,
+and the rules for spell points, arcane study, the Cleric's series and the
+Druid. "Starting above level 1" removed from the Contents.
+
+**Not done yet:** the move to the live Compendium. Asked how the chapters
+map onto the concept design files, whether to renumber the live chapters,
+and what to do with the references the server cannot resolve yet (eight
+`{{class table: …}}`, `domain_druid`), which fail the Compendium specs.

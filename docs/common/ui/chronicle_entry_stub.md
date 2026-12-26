@@ -10,13 +10,13 @@ A compact card with three regions, stacked top to bottom. The card has a fixed b
 
 **Header strip** — contains:
 - The title (left).
-- A compact row of status tags (right). Each tag is a small inline label; only relevant tags render — for example a Shared Entry shows a `Public` tag, an Active Entry shows an `Active` tag. A Private Entry shows a `Private` tag; an Inactive Entry shows no Activity tag. Status tags are DM-only and never render for player viewers.
+- A compact row of status tags (right). Each tag is a small inline label; only relevant tags render — for example a Shared Entry shows a `Public` tag, an Active Entry shows an `Active` tag. A Private Entry shows a `Private` tag; an Inactive Entry shows no Activity tag.
 
 **Content region** — two side-by-side panels when the Entry has an image, one full-width panel when it doesn't:
 - *Image panel* (left, when an image is set) — a fixed-size square that resizes and crops the Entry's `image` to fill the panel (the image is centered and cropped to fit; aspect ratio is preserved without letterboxing).
 - *Body panel* (right, or full-width when no image) — the Entry's descriptions, rendered without per-block headings. The panel has a fixed height; text that exceeds the available space is clipped by the panel's overflow.
 
-**Footer** — collapsed by default. Holds an Edit affordance that opens an inline panel containing every authoring control (see *Edit panel* below). The footer renders for the Game Master, and for player viewers only when the Entry is editable by that viewer (the player controls the Entry's `owner_id`). The footer is absent entirely when there is nothing the viewer can change.
+**Footer** — collapsed by default. Holds an Edit affordance that opens an inline panel containing every authoring control (see *Edit panel* below).
 
 The card has no roll buttons. Editing happens entirely inside the Edit panel; the header is read-only.
 
@@ -24,37 +24,27 @@ The card has no roll buttons. Editing happens entirely inside the Edit panel; th
 
 Required:
 - An Entry — the record from Chronicle.
-- Viewer role — `dm` or `player`. Determines which fields and labels are visible.
 
-Optional:
-- For player viewers: viewing Creature ID. Used to evaluate visibility against the Entry's `hidden_from` and `owner_id`, and to decide whether the player may edit the Entry.
+The card is the Game Master's: it shows every field and every control. What a player may read of an Entry is Chronicle's *Visibility resolution*, wherever the consuming project shows it to them.
 
 ## Status tags
 
-Status tags render only when Viewer Role is `dm`. They are small label chips inside the header strip, shown in this order:
+Status tags are small label chips inside the header strip, shown in this order:
 
 - **Visibility tag** — `Public` when the Entry's `shared` flag is true, `Private` when false. This tag reflects only the `shared` flag; the actual visibility for any specific player also depends on `hidden_from` and `owner_id`.
 - **Activity tag** — `Active` when the Entry's `active` flag is true. When the Entry is inactive, no Activity tag is rendered.
-
-When Viewer Role is `player`, no status tags render and the entire status-tag row is omitted.
+- **Session tag** — `Session: <date>` for each Session that holds the Entry or has it as its Session Summary (Chronicle's *Sessions for an Entry*), the date written as in the Session Summary title.
 
 ## Edit affordance
 
 The Edit affordance appears in the footer as a clickable label reading `Edit` preceded by a right-pointing triangle (`▶`). The triangle rotates downward when the panel is expanded, following the standard disclosure pattern. Clicking the label expands the Edit panel in place; clicking again collapses it.
-
-When the viewer cannot edit the Entry, the Edit affordance is omitted entirely (no triangle, no label, no panel).
-
-Edit access rules:
-- The Game Master may edit every Entry.
-- A player viewer may edit an Entry when its `owner_id` equals the viewing Creature ID.
-- All other viewers see no Edit affordance.
 
 ## Edit panel
 
 When the Edit affordance is expanded, the following controls render inside an inset panel:
 
 - **Field editors** — title, chapter selector (only for the Game Master), public description, GM-only description. For Creature References, a Tier override input (blank = use the Creature's own Tier).
-- **Visibility toggles** — a `Shared with players` checkbox bound to the `shared` flag, and an `Active in current scene` checkbox bound to the `active` flag. Both are DM-only; player-owned-note editors do not see them (the parent context controls those flags on the player's behalf).
+- **Visibility toggles** — a `Shared with players` checkbox bound to the `shared` flag, and an `Active in current scene` checkbox bound to the `active` flag. A player's own note, written on a tablet, has these set for it by the project.
 - **Hidden-from checklist** (DM-only) — a compact list of player-controlled Creatures, one checkbox per Creature. A checked entry indicates the Creature is *not* in `hidden_from`; unchecking adds the Creature, rechecking removes it. The checklist edits the Entry's `hidden_from` field only; the `shared` flag is toggled separately via the Shared checkbox above.
 - **Image controls** — an Upload affordance that replaces the current image (multipart file input), and a Clear affordance that nulls the `image` field when an image is currently set. For Creature References, a second pair of Upload/Clear controls manages the `creature_token` field. Both are DM-only.
 - **Delete** — a destructive action at the bottom of the panel, separated visually from the rest. Confirms before removing the Entry. DM-only.
@@ -75,10 +65,7 @@ Clicking the image opens a full-screen lightbox that supports mouse-wheel zoom, 
 
 ## Body panel
 
-The body panel renders the Entry's descriptions inline without per-block headings. The visible content depends on the viewer:
-
-- DM viewer: sees both `public_description` and `dm_description` when both are non-empty. When only one is non-empty, only that one is shown.
-- Player viewer: sees only `public_description`.
+The body panel renders the Entry's descriptions inline without per-block headings: both `public_description` and `dm_description` when both are non-empty; when only one is non-empty, only that one.
 
 When both descriptions are visible, the GM-only description is distinguished by a tinted background (a soft amber band with an accent stripe down its leading edge) instead of a textual label. The Public description has no special background. Players never see the GM-only background because they never see the GM-only content.
 

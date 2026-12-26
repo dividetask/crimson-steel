@@ -13,8 +13,8 @@ Every Check is two ordered lists of Rolls:
 
 The first Roll on each side has a special name:
 
-- The **Initiating Roll** is the first Supporting Roll. It's the Roll made by the creature actually attempting the action.
-- The **Defending Roll** is the first Opposing Roll, when one exists. It's the Roll made by whoever is the primary target. The Opposing side may have Rolls without any Defender (a hazardous environment contributing resistance, for example); in that case the Defender slot is left blank.
+- The **Primary Roll** is the first Supporting Roll. It is made by the Check's primary roller, the creature the Check is about: the attacker in an attack, the creature saving in a save.
+- The **lead Opposing Roll** is the first Opposing Roll, when one exists. It is the Roll that answers the Primary Roll: the target's defense against an attack, the caster's casting Roll against a save. The Opposing side may have Rolls without a lead (a hazardous environment contributing resistance, for example); in that case the lead Opposer slot is left blank.
 
 Any number of additional Rolls can pile in on either side — an ally throwing in moral support, a second guard joining the patrol — and they aggregate using the rules below.
 
@@ -31,11 +31,11 @@ When both sides have Rolls, something distinctive happens: **Bonuses and Penalti
 ```mermaid
 flowchart LR
   subgraph Sup["Supporting side"]
-    I[Initiating Roll]
+    I[Primary Roll]
     S2["Other Supporting Rolls<br/>(allies)"]
   end
   subgraph Opp["Opposing side"]
-    D[Defending Roll]
+    D[lead Opposing Roll]
     O2["Other Opposing Rolls<br/>(other foes)"]
   end
   D -. inverts to .-> I
@@ -50,35 +50,35 @@ The rules are uniform once you internalize the two lead roles:
 
 | Roll | Receives inverted entries from |
 |---|---|
-| **Initiating Roll** | every Opposing Roll |
-| **Defending Roll** | every Supporting Roll |
-| Other Supporting Rolls | the Defending Roll only |
-| Other Opposing Rolls | the Initiating Roll only |
+| **Primary Roll** | every Opposing Roll |
+| **lead Opposing Roll** | every Supporting Roll |
+| Other Supporting Rolls | the lead Opposing Roll only |
+| Other Opposing Rolls | the Primary Roll only |
 
-Only Bonus/Penalty entries propagate. A defender's Reroll modifier doesn't affect an attacker's dice, and the Initiator's Starting Value doesn't subtract from the Defender's. The cross-side effect is purely about TN shifting.
+Only Bonus/Penalty entries propagate. A defender's Reroll modifier doesn't affect an attacker's dice, and the Primary Roll's Starting Value doesn't subtract from the lead Opposer's. The cross-side effect is purely about TN shifting.
 
-### Worked example — Bonus on Initiator becomes Penalty on Defender
+### Worked example — a Bonus on the Primary Roll becomes a Penalty on the lead Opposer
 
-The Initiator has a +2 Skill Bonus. The Defender has a +1 Equipment Bonus. There are no other Rolls.
-
-| Roll | Before propagation | After propagation |
-|---|---|---|
-| Initiator | `[(Skill, +2)]` | `[(Skill, +2), (Equipment, -1)]` |
-| Defender | `[(Equipment, +1)]` | `[(Equipment, +1), (Skill, -2)]` |
-
-Each Roll then computes its own TN via the usual per-Type stacking and TN clamping from the Dice Resolution chapter. The Initiator now faces an *easier* TN (its +2 Skill stacks with a small inverted Penalty from the Defender's Equipment), and the Defender faces a *harder* TN (the +1 Equipment is partly canceled by the inverted Skill Penalty).
-
-### Worked example — an ally piles on against the Defender
-
-Two Supporting Rolls (the Initiator with `[(Skill, +5)]` and an unarmed ally with `[]`) face a Defender with `[(Armor, +2)]`.
+The Primary Roll has a +2 Skill Bonus. The lead Opposer has a +1 Equipment Bonus. There are no other Rolls.
 
 | Roll | Before propagation | After propagation |
 |---|---|---|
-| Initiator | `[(Skill, +5)]` | `[(Skill, +5), (Armor, -2)]` |
+| Primary | `[(Skill, +2)]` | `[(Skill, +2), (Equipment, -1)]` |
+| Lead Opposer | `[(Equipment, +1)]` | `[(Equipment, +1), (Skill, -2)]` |
+
+Each Roll then computes its own TN via the usual per-Type stacking and TN clamping from the Dice Resolution chapter. The Primary Roll now faces an *easier* TN (its +2 Skill stacks with a small inverted Penalty from the lead Opposer's Equipment), and the lead Opposer faces a *harder* TN (the +1 Equipment is partly canceled by the inverted Skill Penalty).
+
+### Worked example — an ally piles on against the lead Opposer
+
+Two Supporting Rolls (the Primary Roll with `[(Skill, +5)]` and an unarmed ally with `[]`) face a lead Opposer with `[(Armor, +2)]`.
+
+| Roll | Before propagation | After propagation |
+|---|---|---|
+| Primary | `[(Skill, +5)]` | `[(Skill, +5), (Armor, -2)]` |
 | Ally | `[]` | `[(Armor, -2)]` |
-| Defender | `[(Armor, +2)]` | `[(Armor, +2), (Skill, -5)]` |
+| Lead Opposer | `[(Armor, +2)]` | `[(Armor, +2), (Skill, -5)]` |
 
-The ally's empty list contributes nothing back to the Defender — there's nothing to invert. But the Defender's Armor still propagates to *both* Supporting Rolls (the Defender is the lead Opposer, so it broadcasts to all Supporters). The ally's whole contribution on this Check is to throw an extra DoIS attempt at the Defender, paying the inverted Armor cost in exchange for whatever dice they roll.
+The ally's empty list contributes nothing back to the lead Opposer — there's nothing to invert. But the lead Opposer's Armor still propagates to *both* Supporting Rolls (the lead Opposer is the lead Opposer, so it broadcasts to all Supporters). The ally's whole contribution on this Check is to throw an extra DoIS attempt at the lead Opposer, paying the inverted Armor cost in exchange for whatever dice they roll.
 
 ## Ascendancy — when raw power tips the scales
 
@@ -94,7 +94,7 @@ The **gate**: a Roll derives Ascendancy only when it carries an Inherent **Penal
 
 ### Worked example — Adam, Ben, Carol, and Dawn
 
-Adam makes the Initiating Roll and Ben supports him; Dawn makes the Defending Roll and Carol opposes alongside her.
+Adam makes the Primary Roll and Ben supports him; Dawn makes the lead Opposing Roll and Carol opposes alongside her.
 
 **Everyone equal.** All four carry `Inherent +2`. After propagation each Roll holds `+2` and a crossed `−2` — balanced. **No one gets an Ascendancy.**
 
@@ -108,16 +108,18 @@ After every Roll resolves on its own, sum them across the two sides:
 
 **Degree of Success = (sum of Supporting DoIS) − (sum of Opposing DoIS)**
 
+The Degree of Success is the primary roller's: an attack's says how well the attacker hit, a save's how well the creature saved.
+
 When this number is negative, its absolute value is the **Degree of Failure** — used by anything (damage, follow-on effects) that scales with how badly you missed.
 
 ### Worked example — three Supporting Rolls, two Opposing
 
 | Side | Roll | DoIS |
 |---|---|---|
-| Supporting | Initiator | +3 |
+| Supporting | Primary | +3 |
 | Supporting | Ally A | +1 |
 | Supporting | Ally B | −1 |
-| Opposing | Defender | +2 |
+| Opposing | Lead Opposer | +2 |
 | Opposing | Hazard | +1 |
 
 Degree of Success = (3 + 1 + (−1)) − (2 + 1) = 3 − 3 = **0**.
@@ -143,6 +145,8 @@ flowchart LR
 ```
 
 Unlike a single Roll, a Check **can always Fumble**. The per-Roll rule that says "a Roll with `failure_modifier = 0` can't Fumble" doesn't propagate to the Check level — even if every Supporting Roll individually ignores its 1s, the Check as a whole can still Fumble if its Degree of Success drops far enough below zero.
+
+One Check is the exception: a Saving Throw that an opposing Roll answers. Losing to a strong cast is not a fumble. Such a save fumbles only when its own Roll comes up with {{Default Fumble Threshold}} or more net failures, whatever was rolled against it.
 
 ## Ordering-only Checks
 

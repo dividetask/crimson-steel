@@ -5,14 +5,25 @@
 #              detail page carries no prose, matching the design doc).
 #   armor    — Armor Proficiency line for the detail page.
 #   weapons  — Weapon Proficiency line for the detail page.
+#   armor_proficiencies  — what the Class may wear without penalty
+#                          (equipment_design.md → Armor and Weapon
+#                          Proficiency), and what the New Character
+#                          Equipment screen offers: Armor categories
+#                          (Light, Medium, Heavy, Shield), each optionally
+#                          `{category: X, metal: false}` for non-metal only.
+#   weapon_proficiencies — weapon proficiencies (`simple`, `martial`, from each
+#                          weapon's `proficiency` in equipment_config.yaml)
+#                          and named weapons.
 #
 # Everything else on the detail page — Saving Throws, the Skills count, Class
 # Skills, All Skills, the level progression table, and the Class Features —
 # is derived live from creatures_advancement.yaml, the Skill catalog, and the
 # Abilities catalog.
 #
-# Only base playable Classes appear (archetypes such as Ranger and Arcane
-# Trickster, and npc_class Classes, are never listed, so they need no entry).
+# Only base playable Classes appear in the Classes list (npc_class Classes
+# never do). An archetype's entry holds its `summary`, shown on the New
+# Character Class step beside its parent, and any field it changes (armor,
+# weapons); everything else it inherits.
 # The Armor/Weapon lines for Barbarian, Bard, Cleric, and Rogue are taken
 # from the Classes design document; the rest follow the same conventions.
 
@@ -20,43 +31,94 @@ barbarian:
   summary: "A furious frontline warrior who channels rage into raw damage and staying power."
   armor: "Light armor, medium armor, shields"
   weapons: "Simple weapons, martial weapons"
+  armor_proficiencies: [Light, Medium, Shield]
+  weapon_proficiencies: [simple, martial]
 
 bard:
   summary: "A versatile performer whose songs inspire allies and whose magic sways the crowd."
   armor: "Light armor"
   weapons: "Simple weapons, hand crossbows, longswords, rapiers, shortswords"
+  armor_proficiencies: [Light]
+  weapon_proficiencies: [simple, Hand crossbow, Long sword, Rapier, Short sword]
 
 cleric:
   summary: "A divine healer and warrior-priest who channels a deity's domains in battle."
   armor: "Light armor, medium armor, shields"
   weapons: "All simple weapons and the favored weapon of their deity"
+  armor_proficiencies: [Light, Medium, Shield]
+  weapon_proficiencies: [simple]
 
 druid:
-  summary: "A guardian of the wild who wields the full breadth of Nature magic."
+  summary: "A guardian of the wild who wields the full breadth of druidic magic."
   armor: "Light armor, medium armor (nonmetal), wooden shields"
   weapons: "Simple weapons"
+  armor_proficiencies: [Light, {category: Medium, metal: false}, {category: Shield, metal: false}]
+  weapon_proficiencies: [simple]
 
 fighter:
   summary: "A disciplined master of arms who excels with any weapon and armor."
   armor: "All armor, shields"
   weapons: "Simple weapons, martial weapons"
+  armor_proficiencies: [Light, Medium, Heavy, Shield]
+  weapon_proficiencies: [simple, martial]
 
 rogue:
   summary: "A skilled infiltrator who strikes from the shadows and slips every trap."
   armor: "Light armor"
   weapons: "Simple weapons, hand crossbows, longswords, rapiers, shortswords"
-
-monk:
-  summary: "A martial artist who channels ki into stunning, unarmed precision."
-  armor: "None"
-  weapons: "Simple weapons, unarmed strikes"
+  armor_proficiencies: [Light]
+  weapon_proficiencies: [simple, Hand crossbow, Long sword, Rapier, Short sword]
 
 wizard:
   summary: "A scholarly arcanist commanding the widest spellbook through relentless study."
   armor: "None"
   weapons: "Simple weapons"
+  armor_proficiencies: []
+  weapon_proficiencies: [simple]
 
 sorcerer:
   summary: "An innate arcane caster whose power flows from bloodline, not books."
   armor: "None"
   weapons: "Simple weapons"
+  armor_proficiencies: []
+  weapon_proficiencies: [simple]
+
+# Archetypes: a summary, and what they change.
+berserker:
+  summary: "Gives up caution for fury: reckless attacks and a rage that shrugs off the mind's weaknesses."
+weretouched_barbarian:
+  summary: "Carries a beast's blood: a lycanthropic rage and the hide to match."
+bloodrager:
+  summary: "Rage awakens innate magic: casts arcane spells with Evocation."
+arcane_trickster:
+  summary: "A rogue who studies illusion and enchantment and plies magic for sleight of hand."
+poisoner:
+  summary: "Brews poisons and lands them where a sneak attack does the most harm."
+ranger:
+  summary: "A druid of the hunt: the druid's magic, with a fighter's martial training."
+scoundrel:
+  summary: "A bard who fights as well as performs: martial training, medium armor and martial weapons."
+  armor: "Light armor, medium armor"
+  weapons: "Simple weapons, martial weapons"
+  armor_proficiencies: [Light, Medium]
+  weapon_proficiencies: [simple, martial, Hand crossbow, Long sword, Rapier, Short sword]
+mountebank:
+  summary: "A silver-tongued charmer who wins over anyone willing to talk."
+loremaster:
+  summary: "A keeper of lore whose knowledge of a foe turns every ally's blade."
+mystic_theurge:
+  summary: "A cleric who studies arcane magic beside the divine, giving up medium armor for it."
+  armor: "Light armor, shields"
+  armor_proficiencies: [Light, Shield]
+paladin:
+  summary: "A holy warrior: martial training, heavy armor and martial weapons."
+  armor: "Light armor, medium armor, heavy armor, shields"
+  weapons: "Simple weapons, martial weapons"
+  armor_proficiencies: [Light, Medium, Heavy, Shield]
+  weapon_proficiencies: [simple, martial]
+prophet:
+  summary: "Speaks for the gods and foretells good fortune for those around them."
+inquisitor:
+  summary: "Hunts out heresy and lies; no one keeps a story straight under the inquisitor's gaze."
+gravewarden:
+  summary: "Keeper of the dead and their rest."

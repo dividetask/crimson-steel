@@ -14,6 +14,10 @@ UI specs are an optional layer. Some implementations of a domain (e.g., a C# ser
 
 These apply to all UI specs regardless of kind.
 
+### Viewer role
+
+Every spec describes the DM's page: players have no pages on the website. A spec takes no viewer role. What a player may know of a thing is a rule of its concept, and it reaches players through the consuming project's player surface (here the Android app), which a spec names only to say what is left out for it.
+
 ### Dice highlighting
 
 In any spec that displays dice values, individual dice are highlighted by category:
@@ -21,15 +25,17 @@ In any spec that displays dice values, individual dice are highlighted by catego
 | Category | Color |
 |---|---|
 | Failure (value = 1) | red |
-| Critical Success (value = Die Size) | blue |
-| Success (value ≥ TN, not Critical) | green |
+| Ace (value = Die Size) | blue |
+| Success (value ≥ TN, not an Ace) | green |
 | Neutral Result | unhighlighted |
 
 The categories are defined by the dice resolution domain. The colors are a UI convention.
 
 ### Modifier presentation
 
-Bonuses display with a `+` prefix; Penalties display with a `-` prefix. The numeric magnitude follows. The label (the domain-supplied name of the source — e.g., "Bardic Inspiration") follows the magnitude, separated by a space.
+Bonuses display with a `+` prefix; Penalties display with a `-` prefix. The numeric magnitude follows. The label (the domain-supplied name of the source — e.g., "Flatfooted") follows the magnitude, separated by a space.
+
+The one exception is a line that works out a Target Number (`dice_resolution_roll_tooltip.md` → *Computation line*). It is a sum, and a Bonus lowers the Target Number, so there a Bonus displays with `-` and a Penalty with `+`.
 
 ### Per-step traces
 
@@ -55,7 +61,7 @@ A stub that uses localStorage names its key in its own spec; this section catalo
 
 ### Tier Colors
 
-Creatures have a Tier from 0 through 5. UI specs that color content based on Tier use this mapping:
+Creatures have a Tier, one of {{Tiers}}. UI specs that color content based on Tier use this mapping:
 
 | Tier | Color |
 |---|---|
@@ -78,7 +84,7 @@ A stub may render as either a standalone widget or as a row inside a parent stub
 
 ### Manual override fields
 
-When a stub displays a final result derived from dice (e.g., DoIS, Critical Count), it offers manual override input fields alongside the displayed result. The override is the user's authority — useful for unusual rulings, GM adjustments, or corrections.
+When a stub displays a final result derived from dice (e.g., DoIS, Ace Count), it offers manual override input fields alongside the displayed result. The override is the user's authority — useful for unusual rulings, GM adjustments, or corrections.
 
 ### Cross-stub composition
 

@@ -11,7 +11,7 @@ in each recipient's Inventory (via Equipment's *Add Item*).
 sees a **Give** button. Give adds the same line to the cart but marks it as
 a free gift: at checkout a gifted line is handed to its recipient without
 spending any gold, even when the recipient is a Player Character. The gift
-flag is honored only on a DM (loopback) request — a player's line is always
+flag is honored only on a DM request — a player's line is always
 charged normally.
 
 See `ui_conventions.md` for shared rules.
@@ -32,8 +32,7 @@ the party's purse while provisioning.
 
 ## Viewer
 
-DM + Player. The Recipient dropdowns list every Creature for the DM;
-**enemies are hidden when a player views the page**.
+DM only, as its page is. The Recipient dropdowns list every Creature.
 
 ## Sections
 
@@ -130,10 +129,11 @@ per **Buy** (or **Give**), for the section's **Recipient** dropdown (no
 quantity box). Because the Spell list is already filtered to the Form, every
 combination is buyable (no option is disabled).
 
-**Pricing.** A Potion or Oil costs the full Consumable price; a **Scroll is
-half** that. **Tier 0** has no Tier Surcharge, so — per the project's "Tier 0
-is treated as 0.5" rule — a Tier-0 Consumable costs **half the Tier-1 price**
-rather than nothing. The card's shown price updates client-side from the
+**Pricing.** A Potion or Oil costs the full Consumable price; a **Scroll
+costs {{Scroll Price Fraction}}** of that (`Scroll Price Fraction`). **Tier 0**
+has no Tier Surcharge, so — Tier 0 counting as {{Tier Zero Value}} — a Tier-0
+Consumable costs **the Tier-1 price × {{Tier Zero Value}}** rather than
+nothing (`equipment_design.md` → *What things cost*). The card's shown price updates client-side from the
 per-Spell/Tier/Form prices embedded on it.
 
 At checkout the client sends the chosen `item` (`Scroll of X` / `Potion of X`

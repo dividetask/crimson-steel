@@ -24,6 +24,9 @@ icons:
   Greataxe: greataxe.svg
   Great axe: greataxe.svg
   Ring: ring.svg
+  Ring of Shooting Stars: ring.svg
+  # Named stacks (a stack's own name) are looked up before their Item Type.
+  "Orin (Key)": key.svg
   Wand: wand.svg
   Hat: hat.svg
   Amulet: amulet.svg
