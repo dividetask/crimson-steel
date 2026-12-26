@@ -74,6 +74,17 @@ RSpec.describe 'The DM tablet', type: :request do
     ActionFlows.instance.active.first
   end
 
+  it 'offers only the second Claw, at the same target, while a first one is held (Rend)' do
+    claw = { item_type: 'Claw', display_name: 'Claw', speed: 0, dice_cap: 5, natural: true }
+    allow_any_instance_of(Sinatra::Application).to receive(:attack_weapons)
+      .and_return([claw, claw.merge(item_type: 'Unarmed', display_name: 'Unarmed')])
+    attacks = -> { get_json('/api/initiative', tab)[1]['options'].select { |o| o['kind'] == 'attack' } }
+    expect(attacks.call.map { |o| o['name'] }).to eq(%w[Claw Unarmed])
+    es.hold_rend!(wolf[:id], target_id: lira[:id], damage: 3)
+    expect(attacks.call.map { |o| o['name'] }).to eq(%w[Claw])
+    expect(attacks.call.first['not_targets']).to match_array(es.combatants.map { |c| c[:id] } - [lira[:id]])
+  end
+
   it "plays the acting NPC: its options, every creature's full status, the bar following the acting creature" do
     status, init = get_json('/api/initiative', tab)
     expect(status).to eq(200)

@@ -3176,6 +3176,21 @@ module Encounter
       notes
     end
 
+    # Debit a Combatant's Mana for a Reaction Ability it used during another
+    # Combatant's action (Better Lucky Than Good / Danger Sense / Primal
+    # Tenacity), or a Ritual as it is drawn. Returns the Mana actually
+    # spent (clamped to what remains).
+    def spend_reaction_mana(combatant_id, amount)
+      return 0 unless amount.to_i.positive?
+      c = combatant_for(combatant_id) or return 0
+      creature = lookup!(c[:creature_id])
+      mana_max = (creature.respond_to?(:max_mana) ? creature.max_mana : nil)
+      return 0 unless mana_max
+      conditions_for(c[:creature_id]).apply_mana_cost(amount: amount.to_i, mana_max: mana_max)
+    rescue StandardError
+      0
+    end
+
     # ---------- Internal ----------
 
     private
@@ -3927,20 +3942,6 @@ module Encounter
     def conditions_for(creature_id)
       cf = @conditions_for || ->(id) { Conditions.store.instance_for(id) }
       cf.call(creature_id)
-    end
-
-    # Debit a Combatant's Mana for a Reaction Ability it used during another
-    # Combatant's action (Better Lucky Than Good / Danger Sense / Primal
-    # Tenacity). Returns the Mana actually spent (clamped to what remains).
-    def spend_reaction_mana(combatant_id, amount)
-      return 0 unless amount.to_i.positive?
-      c = combatant_for(combatant_id) or return 0
-      creature = lookup!(c[:creature_id])
-      mana_max = (creature.respond_to?(:max_mana) ? creature.max_mana : nil)
-      return 0 unless mana_max
-      conditions_for(c[:creature_id]).apply_mana_cost(amount: amount.to_i, mana_max: mana_max)
-    rescue StandardError
-      0
     end
 
     # ---- Special Action helpers (see #special_options / #use_special_payload) ----
