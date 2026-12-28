@@ -767,3 +767,32 @@ yet* in the Developer's Guide. Its first table lists where the code
 contradicts the manual.
 
 **Left open.** Whether the Developer's Guide moves into the repo.
+
+## 28. Initiative ties, Constitution at zero, healing while oversaturated (2026-12-28)
+
+**Asked.**
+
+- On an initiative tie the one with more dice acts first. Does the code do
+  the opposite? Check that the rule is clear and fix the code if needed.
+- Fix the code so Constitution at zero is death.
+- Correct the code so healing while oversaturated is allowed and works as
+  written.
+
+**Done.**
+
+- Initiative: the code did the opposite, in the turn order and in the DM's
+  fudge. Both now use `Initiative.sort_string`. The rule in Chapter 10 says
+  "more dice" plainly, with an example.
+- Constitution: `Attributes At Zero` lists `con: [dead]`, read by *Dead?*.
+  Undead have no Constitution score and are not affected.
+- Oversaturated: at or over the threshold a healing or mana-restoring spell
+  or potion goes through, restores nothing, adds its toxicity and deals 1
+  Charisma damage a point. Going past the threshold deals none. Other magic,
+  such as Ward, works. A channel goes by what its target was at the cast.
+- The five rows these settle are out of the Developer's Guide, which gained
+  two gaps found on the way: Restoration and Surgery heal nothing, and Harm
+  does not double its damage on an oversaturated creature.
+
+**Left open.** Any toxicity on an oversaturated creature deals the Charisma
+damage, a Ward potion's or Harm's included; the manual says it of healing
+magic only. Whether the Developer's Guide moves into the repo.

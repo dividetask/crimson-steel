@@ -120,6 +120,8 @@ Cases:
 
 **Advance Turn applies Per-Turn Cleanup to the outgoing Combatant.** The outgoing Combatant's `luck_points` is left as it is (*Luck Points*, below). The Combat Pool is **not** refilled by cleanup — `combat_pool_spent` is left untouched (the pool refills at the start of a turn, not the end).
 
+**With every die level, more dice act first.** Combatants with `initiative_string` `"86"`, `"865"` and `"87"`: the order is `"87"`, `"865"`, `"86"`, whatever their Combat IDs. *Fudged Initiative* builds its order the same way.
+
 **Initiative ties break by Combat ID.** Acting Combatants at the current Time Tick include two Combatants with `initiative_string = "97"`, IDs 5 and 12. The sorted order is `[5, 12]` — ascending Combat ID breaks the tie. Advance Turn from `acting_combatant_id = 5` moves to `acting_combatant_id = 12`.
 
 **Advance Time Tick wrapping the Round notifies Chronicle.** Active Combat with `time_ticks_per_round = 4`, `tick = 4`. Advance Time Tick sets `tick = 1`, calls Chronicle's *Advance current Timestamp* with `rounds = 1`, increments `elapsed_time_ticks` by 1.

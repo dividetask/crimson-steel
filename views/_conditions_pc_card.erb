@@ -30,7 +30,7 @@
 
   threshold = inst.toxicity_threshold(creature[:charisma], creature[:tier])
   tox = creature[:state].magic_toxicity
-  tox_blocked = tox > threshold
+  tox_blocked = tox >= threshold
   tox_pct = threshold.positive? ? [(tox.to_f / threshold * 100).round, 100].min : 0
 
   hp_total_for_bar = [creature[:max_hp], 1].max

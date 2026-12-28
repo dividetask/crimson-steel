@@ -26,14 +26,13 @@ module Equipment
 
       resolved = @abilities.resolve_spell(spell, tier: stack.tier)
       effects = resolved[:effects] || resolved['effects'] || []
-      polarity = (resolved[:polarity] || resolved['polarity'] || :positive).to_sym
 
       gated = saturation_gated?(toxicity_threshold)
       outcomes = effects.flat_map { |e| route_effect(e.transform_keys(&:to_s), spell, target_creature_id, gated) }.compact
 
       spell_tox = [(resolved[:saturation] || resolved['saturation']).to_i,
                    (resolved[:minimum_saturation] || resolved['minimum_saturation']).to_i]
-      toxicity_cost = impose_toxicity(stack, defn, polarity, target_tier, saturation_reducer, spell_tox)
+      toxicity_cost = impose_toxicity(stack, defn, target_tier, saturation_reducer, spell_tox)
 
       remove_item(owner_id, idx, quantity: 1) if category == 'Consumable'
       cleanup(owner_id)
@@ -114,7 +113,7 @@ module Equipment
     # carries both); the drinker's reducer comes off the sum, never below the
     # two minimums. A Scroll or Wand imposes none here: it is cast, and the
     # cast lands its Spell's toxicity (Encounter::State).
-    def impose_toxicity(stack, defn, polarity, target_tier, reducer, spell_tox = [0, 0])
+    def impose_toxicity(stack, defn, target_tier, reducer, spell_tox = [0, 0])
       form = item_form(stack.item_type, defn)
       return 0 unless TOXIC_FORMS.include?(form)
 
@@ -122,8 +121,7 @@ module Equipment
       full = item_form_toxicity(**args) + spell_tox[0]
       floor = item_form_toxicity(**args, saturation_reducer: 10**6) + [spell_tox[1], spell_tox[0]].min
       cost = [full - reducer.to_i, floor].max
-      kind = polarity == :forced ? :forced : :positive
-      @conditions&.apply_magic_toxicity(amount: cost, kind: kind)
+      @conditions&.apply_magic_toxicity(amount: cost)
       cost
     end
 

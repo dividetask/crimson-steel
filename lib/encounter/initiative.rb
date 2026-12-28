@@ -37,6 +37,13 @@ module Encounter
       str.to_s.chars.filter_map { |ch| (i = chars.index(ch)) && i + 1 }
     end
 
+    # A key that sorts ascending in turn order: the higher die first, then, with
+    # every die level, the longer row. Each byte is inverted; the closing "\xFF"
+    # is above every inverted die, so a row that runs out sorts after.
+    def sort_string(str)
+      str.to_s.bytes.map { |b| 255 - b }.push(255).pack('C*')
+    end
+
     # Dice count = floor(Initiative Attribute / Initiative Divisor).
     def dice_count_for(creature)
       attr = creature.attribute_value(Config.initiative_attribute)

@@ -498,9 +498,10 @@ helpers do
     end
     tox = res['toxicity'] || {}
     notes = [{ label: res['spell'] || 'Spell',
-               value: "#{res['cast_skill']}#{" · Toxicity #{tox['requested'].to_i}#{' (blocked)' if tox['accepted'] == false}" if tox['requested']}" }]
+               value: "#{res['cast_skill']}#{" · Toxicity #{tox['requested'].to_i}#{", #{tox['charisma_damage']} Charisma damage" if tox['charisma_damage'].to_i.positive?}" if tox['requested'].to_i.positive?}" }]
     targets.each do |t|
       fx = Array(t['applied']).reject { |a| %w[heal damage].include?(a['kind']) }.filter_map { |a| server_effect_text(a) }.join(', ')
+      fx = 'nothing restored: too much magic toxicity' if t['oversaturated'] && fx.empty?
       notes << { label: f.name_of(t['id']), value: "#{t['outcome']}#{', critical' if t['critical']}#{" — #{fx}" unless fx.empty?}" }
     end
     notes << { label: 'Casting check', value: 'Critical' } if res['critical']

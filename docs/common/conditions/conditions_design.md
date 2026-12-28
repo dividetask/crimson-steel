@@ -56,22 +56,11 @@ Your **toxicity threshold** is your Charisma × your tier, rounded down, and nev
 *Example.* With Charisma 12 at tier 2, your threshold is 24. At 22 magic toxicity you drink a healing potion that adds 4. It heals you in full, and your magic toxicity rises to 26: you are now oversaturated. A second potion heals nothing, raises your magic toxicity to 30 and inflicts 4 Charisma damage: your Charisma is now 8 and your threshold 16.
 
 @implementation
-Every call to apply Toxicity is tagged with a kind:
+**Oversaturated.** `magic_toxicity ≥ threshold`, read before a cast's own toxicity lands. *Apply Magic Toxicity* never refuses: the caller asks *Oversaturated?* first and withholds the healing and the restored mana. Magic that does neither lands as usual.
 
-- **`positive`** — a beneficial source the Creature accepts: magical healing, a potion.
-- **`forced`** — anything else, such as a harmful spell that says it inflicts Magic Toxicity. The caller does not make the call for a Creature that saved against the spell: a save against harmful magic takes none of its toxicity.
+**Toxicity Damage.** All of an increase on an Oversaturated Creature is dealt to it as Charisma Ability Damage at the `Toxicity Damage Severity`, whatever added it. An increase that takes it to or past the threshold deals none.
 
-**Toxicity Block.** A `positive` call against a Creature whose Magic Toxicity is **at or above** the threshold is rejected outright: Magic Toxicity does not increase, the effect does not happen, and the caller decides what to do about it.
-
-**Toxicity Damage.** An accepted call turns the part of the increase above the threshold into Charisma Ability Damage at the `Toxicity Damage Severity`:
-
-> `damage = max(0, magic_toxicity_after − threshold) − max(0, magic_toxicity_before − threshold)`
-
-- Started below the threshold, stayed below → zero damage.
-- Started below, ended above → damage equal to the overshoot.
-- Started above → damage equal to the full increase.
-
-`forced` calls are never blocked but still incur Toxicity Damage; `positive` calls that are not blocked incur it too. The block rule and the damage rule are independent.
+A Creature that saved against a Spell takes none of its toxicity: the caller does not make the call.
 
 ## Afflictions
 
@@ -324,15 +313,6 @@ The Dice-Resolution-bound data Conditions needs to roll a save on the caller's b
 | `modifiers` | list of `(type_name, signed_value)` | Bonuses and Penalties to fold into the Roll. Conditions appends the Potency Save Penalty before invoking Dice Resolution. |
 | any other Roll fields | as defined in `dice_resolution_design.md` | Passed through to the Roll struct as-is. |
 
-### Toxicity Source Kind
-
-A caller-supplied enum on every `Apply Magic Toxicity` call:
-
-- `positive` — the Magic-Toxicity-imposing effect is beneficial (magical healing, a potion, an oil). Subject to Toxicity Block.
-- `forced` — any other source (harmful magic, environmental exposure). Never blocked; a Creature that saved against the magic is not passed at all.
-
-Toxicity Damage is computed identically regardless of Source Kind; only Toxicity Block discriminates on kind.
-
 ## Public entry points
 
 Function names below are conceptual labels for cross-domain reference; implementations choose the actual symbols. Where another domain's documentation already cites a name (e.g. `APPLY_HIT_POINT_DAMAGE` in `encounter_design.md`), the parenthetical here matches that name for traceability.
@@ -397,11 +377,17 @@ The caller's typical pattern is `pool = max_pool − CONSUME_SHOCK(max_pool)`. E
 
 ### Apply Magic Toxicity (`APPLY_MAGIC_TOXICITY`)
 
-Inputs: `amount` (non-negative integer), `kind` (Toxicity Source Kind), `charisma` (integer attribute value), `tier` (integer). The charisma and tier values are read by the caller from the Creatures domain and passed in.
+Inputs: `amount` (non-negative integer), `charisma` (integer attribute value), `tier` (integer). The charisma and tier values are read by the caller from the Creatures domain and passed in.
 
-Behavior: Run the *Magic Toxicity Update* pipeline — see Operations. The pipeline computes the Toxicity Threshold, applies Toxicity Block when kind is `positive`, increments `magic_toxicity` when not blocked, and dispatches *Apply Ability Damage* against Charisma for any Toxicity Damage produced by the increase crossing or already-exceeding the threshold.
+Behavior: Run the *Magic Toxicity Update* pipeline — see Operations. The pipeline adds `amount` to `magic_toxicity` and, when the Creature was already Oversaturated, dispatches *Apply Ability Damage* against Charisma.
 
-Returns: `{accepted: bool, charisma_damage: integer}`. `accepted = false` indicates Toxicity Block rejected the call — the caller must also abort the positive effect that triggered the call. `charisma_damage` is the Charisma Ability Damage just inflicted (zero in most cases).
+Returns: the Charisma Ability Damage inflicted, zero in most cases. *Toxicity Damage* gives the same number without applying anything, for a preview.
+
+### Oversaturated?
+
+Inputs: `charisma`, `tier`, as above.
+
+Returns: whether `magic_toxicity` is at or above the Toxicity Threshold.
 
 ### Inflict Affliction (`INFLICT_AFFLICTION`)
 
@@ -574,7 +560,7 @@ Callers wanting to set Mana in terms of current value (e.g. "set Mana to 7") com
 
 Inputs: `amount` (integer).
 
-Behavior: The Game Master sets `magic_toxicity` by hand, to `max(amount, 0)`. Nothing of the *Magic Toxicity Update* follows: no Toxicity Block, no Toxicity Damage.
+Behavior: The Game Master sets `magic_toxicity` by hand, to `max(amount, 0)`. Nothing of the *Magic Toxicity Update* follows: no Toxicity Damage.
 
 Returns: the new `magic_toxicity`.
 
@@ -777,18 +763,9 @@ Expiry is handled by *Clear Expired Effects*; when a Temporary HP grant expires 
 `Apply Magic Toxicity` computes:
 
 1. **Toxicity Threshold.** `threshold = Toxicity Threshold formula(charisma, tier)` (see *Toxicity Threshold* below).
-2. **Toxicity Block.** If `kind == positive` and `magic_toxicity >= threshold`, the call is rejected. `magic_toxicity` is unchanged; no Charisma damage is dealt; returns `{accepted: false, charisma_damage: 0}`.
-3. **Apply the increase.** Otherwise, `pre = magic_toxicity`; `magic_toxicity += amount`.
-4. **Toxicity Damage.** `charisma_damage = max(0, magic_toxicity − threshold) − max(0, pre − threshold)`. When positive, dispatch *Apply Ability Damage* on `cha` at the configured Toxicity Damage Severity (default Major).
-5. **Return** `{accepted: true, charisma_damage}`.
-
-The damage formula deals only the portion of the increase that lands above the threshold — the bookkeeping cleanly handles all three crossing patterns:
-
-- Started below threshold, stayed below → zero damage.
-- Started below, ended above → damage equal to the overshoot past threshold.
-- Started above → damage equal to the full increase (the entire amount lands above the threshold).
-
-Toxicity Block is the only kind-discriminating step. Toxicity Damage is computed identically for `positive` (the rare non-blocked positive case where the pre-call state was strictly at or below threshold) and `forced` calls.
+2. **Toxicity Damage.** `charisma_damage = amount` when `magic_toxicity ≥ threshold`, otherwise 0.
+3. **Apply the increase.** `magic_toxicity += amount`. When `charisma_damage` is positive, dispatch *Apply Ability Damage* on `cha` at the configured Toxicity Damage Severity (default Major).
+4. **Return** `charisma_damage`.
 
 ### Toxicity Threshold
 
@@ -874,6 +851,7 @@ A Creature is Dead when **any** of these is reached:
 - `sum(hp_damage.values()) ≥ floor(Death Multiplier × max_hit_points)`.
 - For any single attribute, `sum(ability_damage[severity][attribute] for severity in Severities) ≥ floor(Death Multiplier × attribute_score)`.
 - `magic_toxicity ≥ floor(Death Multiplier × toxicity_threshold)`.
+- An attribute whose `Attributes At Zero` entry lists `dead` (Constitution) is at zero.
 
 A cap of zero is no cap: an attribute score or a Toxicity Threshold the caller passes as zero (unknown) kills nobody.
 
@@ -881,7 +859,7 @@ A cap of zero is no cap: an attribute score or a Toxicity Threshold the caller p
 
 ### Attributes at zero
 
-An attribute is at zero once `sum(ability_damage[severity][attribute] for severity in Severities) ≥ attribute_score`, for a score above zero. *Attributes At Zero* takes the attribute scores and returns those attributes; *Zero Effects* returns, for each, the Named Effects that the `Attributes At Zero` config lists for it: `unconscious` for a mental attribute, `prone` and `paralyzed` for a physical one.
+An attribute is at zero once `sum(ability_damage[severity][attribute] for severity in Severities) ≥ attribute_score`, for a score above zero. *Attributes At Zero* takes the attribute scores and returns those attributes; *Zero Effects* returns, for each, the Named Effects that the `Attributes At Zero` config lists for it: `unconscious` for a mental attribute, `prone` and `paralyzed` for Strength and Dexterity. Constitution lists `dead`, which is no Named Effect: *Dead?* reads it.
 
 The caller passes only the attributes the Creature has a score in: an Undead's Constitution is Charisma (`../creatures/creatures_design.md` → *Attribute substitution*), so its `con` is left out and checked neither here nor on the Ability death track.
 
@@ -908,7 +886,7 @@ True when *Creature Can Act?* is false, or when the Creature carries an Effect f
 - Heal Cascades on HP Damage and Ability Damage, with FIFO ordering of attributes.
 - Single-grant Temporary HP replacement rule.
 - Shock consumption with overflow persistence.
-- Magic Toxicity Update: Toxicity Threshold, Toxicity Block, Toxicity Damage dispatch.
+- Magic Toxicity Update: Toxicity Threshold, Oversaturated?, Toxicity Damage dispatch.
 - Affliction inflict / resolve: Potency Save Penalty injection, Magnitude formula, Tier substitution, Potency evolution, removal at zero, Inflicter Tier accumulation, per-Affliction Next Resolution Round scheduling, due-affliction enumeration and bulk resolution.
 - Active Effect storage with replace-by-Source-ID; stacking computed at lookup via *Get Modifiers*.
 - Bulk removal by Source ID prefix.
@@ -935,4 +913,3 @@ True when *Creature Can Act?* is false, or when the Creature carries an Effect f
 ### Unassigned (no current owner)
 
 - **Acid Counter wiring from damage application.** Conditions owns the Acid Counter, but Combat is the natural place to call *Apply Acid Damage* when acid damage lands. The wiring point is documented in `encounter_design.md` but the Damage Type Mechanic catalog entry is the contract.
-- **Toxicity Source Kind classification at the spell / item layer.** Conditions takes a `positive` / `forced` flag from the caller; assigning that flag to each Magic-Toxicity-imposing source is the responsibility of whichever upstream domain (Abilities, Equipment, Combat) constructs the call. The classification rule is not pinned to a domain today.

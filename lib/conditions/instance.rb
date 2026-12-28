@@ -153,25 +153,26 @@ module Conditions
     end
 
     # ===== Apply Magic Toxicity =====
-    def apply_magic_toxicity(amount:, kind:, charisma:, tier:)
-      kind = kind.to_sym
-      threshold = toxicity_threshold(charisma, tier)
-
-      if kind == :positive && @state.magic_toxicity > threshold
-        return { accepted: false, charisma_damage: 0 }
-      end
-
-      pre = @state.magic_toxicity
+    # Never refused. A Creature already Oversaturated takes 1 Charisma damage
+    # for each point; one it takes past its threshold takes none
+    # (conditions_design.md → Magic toxicity).
+    def apply_magic_toxicity(amount:, charisma:, tier:)
+      damage = toxicity_damage(amount: amount, charisma: charisma, tier: tier)
       @state.magic_toxicity += amount
-
-      charisma_damage =
-        [0, @state.magic_toxicity - threshold].max - [0, pre - threshold].max
-
-      if charisma_damage > 0
-        apply_ability_damage(@catalog.toxicity_threshold_attribute, @catalog.toxicity_damage_severity => charisma_damage)
+      if damage.positive?
+        apply_ability_damage(@catalog.toxicity_threshold_attribute, @catalog.toxicity_damage_severity => damage)
       end
+      damage
+    end
 
-      { accepted: true, charisma_damage: charisma_damage }
+    # The Charisma damage +amount+ more Magic Toxicity would deal.
+    def toxicity_damage(amount:, charisma:, tier:)
+      oversaturated?(charisma: charisma, tier: tier) ? amount : 0
+    end
+
+    # At or over the Toxicity Threshold: magic restores nothing to the Creature.
+    def oversaturated?(charisma:, tier:)
+      @state.magic_toxicity >= toxicity_threshold(charisma, tier)
     end
 
     def toxicity_threshold(charisma, tier)
@@ -824,6 +825,7 @@ module Conditions
         cap = (mult * score).floor
         return true if cap.positive? && ability_damage_to(attr) >= cap
       end
+      return true if zero_effect_names(attribute_scores).include?('dead')
 
       # No Threshold (zero) is no Toxicity track: nobody dies of no toxicity.
       cap = (mult * toxicity_threshold).floor

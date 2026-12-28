@@ -10,10 +10,10 @@ RSpec.describe 'The outcome line of a cast' do
   let(:helpers) { Sinatra::Application.new! }
   let(:flow) { Flow.new('Stumpy', 'Heal', 'cast', 2) }
 
-  it 'names the targets a positive Spell failed on for their toxicity' do
-    result = { spell: 'Heal', targets: [{ id: 2, toxicity_blocked: true }, { id: 3 }] }
+  it 'names the Oversaturated targets a healing Spell did nothing for' do
+    result = { spell: 'Heal', targets: [{ id: 2, oversaturated: true }, { id: 3 }] }
     expect(helpers.send(:cast_outcome, flow, result))
-      .to eq('Stumpy cast Heal on Olga. It failed on Olga: too much magic toxicity.')
+      .to eq('Stumpy cast Heal on Olga. It restored nothing to Olga: too much magic toxicity.')
   end
 
   it 'says nothing more when the Spell landed' do

@@ -24,8 +24,7 @@ Potency Divisor: 10
 
 # ---- Toxicity Threshold ----
 #
-# Determines the Threshold gating positive Magic-Toxicity-imposing
-# effects, and the value used in the Toxicity Damage formula.
+# The Magic Toxicity from which a Creature is Oversaturated.
 #
 # Threshold = max(Minimum, floor(attribute_value × tier_multiplier)), where
 #   attribute_value = the named Creature attribute
@@ -38,15 +37,15 @@ Toxicity Threshold:
   Tier Scaled: true
   Minimum: 1
 
-# Severity of the Charisma Ability Damage inflicted when Magic
-# Toxicity is pushed further past the Toxicity Threshold. The
-# damage amount itself is the increase that lands above the
-# threshold — see "Magic Toxicity Update" in the design.
+# Severity of the Charisma Ability Damage an Oversaturated Creature
+# takes, 1 for each point of Magic Toxicity added to it — see "Magic
+# Toxicity Update" in the design.
 Toxicity Damage Severity: major
 
 # ---- Death Threshold ----
 #
-# A Creature is Dead when any of these is reached:
+# A Creature is Dead when an attribute listed `dead` under Attributes At
+# Zero (below) is at zero, or any of these is reached:
 #   HP        ≥ floor(Death Multiplier × max_hit_points)
 #   Attribute ≥ floor(Death Multiplier × attribute_score)  (any single attribute)
 #   Toxicity  ≥ floor(Death Multiplier × Toxicity Threshold)
@@ -70,12 +69,12 @@ Regeneration Moderate Interval Turns: 5
 #
 # An attribute is at zero once the Ability Damage to it reaches its
 # score. While it is, the Creature has the Named Effects listed for that
-# attribute (conditions_effect_names.yaml). Nothing is stored: they lift
-# as the attribute mends.
+# attribute (conditions_effect_names.yaml), or is `dead`. Nothing is
+# stored: they lift as the attribute mends.
 Attributes At Zero:
   str: [prone, paralyzed]
   dex: [prone, paralyzed]
-  con: [prone, paralyzed]
+  con: [dead]
   int: [unconscious]
   wis: [unconscious]
   cha: [unconscious]

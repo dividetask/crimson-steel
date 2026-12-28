@@ -1609,7 +1609,6 @@ module Encounter
       tox_floor = over.key?(:toxicity) ? toxicity : spell[:toxicity_minimum].to_i
       cha       = (caster_creature&.attribute_value(:cha) rescue 0).to_i
       tier      = (caster_creature&.tier rescue 0)
-      polarity  = (spell[:polarity] || 'positive').to_s
 
       attack_roll  = spell[:attack_roll] ? true : false
       casting_stat = if spell[:default_damage] || attack_roll
@@ -1746,11 +1745,9 @@ module Encounter
         pool_spends.each { |s| spend_combat_pool(s[:id], s[:amount].to_i) }
         apply_luck_spends(p[:luck])
         mana_spent = mana_cost.positive? ? caster_inst.apply_mana_cost(amount: mana_cost, mana_max: mana_max) : 0
-        tox = cast_toxicity(resolved, toxicity, tox_floor, polarity, commit: true)
-        applied = resolved.map do |t|
-          next apply_cast_target(t, spell) unless tox[:blocked].include?(t[:id])
-          cast_target_result(t, []).merge(toxicity_blocked: true)
-        end
+        saturated = oversaturated_targets(resolved, held)
+        tox = cast_toxicity(resolved, toxicity, tox_floor, commit: true)
+        applied = withhold_healing(resolved, saturated, spell).map { |t| apply_cast_target(t, spell) }
         apply_bleed_reduction!(applied, spell[:bleed_reduction].to_i, commit: true)
         finish_long_cast(caster[:id], spell[:name]) if p[:finishing]
         unless tables.empty?
@@ -1761,7 +1758,7 @@ module Encounter
                     channel_again(held)
                   elsif p[:sustain]
                     register_cast_sustain(caster[:id], spell, p[:sustain], channel_dice: caster[:dice].to_i,
-                                          id: cast_id, targets: targets.map { |t| t[:id] })
+                                          id: cast_id, targets: targets.map { |t| t[:id] }, oversaturated: saturated)
                   end
         entry_id = held ? held[:id] : cast_id
         record_cast_saves(caster[:id], entry_id, resolved, targets, caster) if spell[:aimed] && entry_id
@@ -1769,11 +1766,10 @@ module Encounter
       else
         available  = [mana_max - (caster_inst.state.mana_spent rescue 0), 0].max
         mana_spent = mana_cost.positive? ? [mana_cost, available].min : 0
-        tox = cast_toxicity(resolved, toxicity, tox_floor, polarity, commit: false)
+        saturated = oversaturated_targets(resolved, held)
+        tox = cast_toxicity(resolved, toxicity, tox_floor, commit: false)
         resolved = apply_cast_damage_reactions(resolved, p[:damage_reactions], commit: false)
-        previews = resolved.map do |t|
-          tox[:blocked].include?(t[:id]) ? cast_target_result(t, []).merge(toxicity_blocked: true) : preview_cast_target(t)
-        end
+        previews = withhold_healing(resolved, saturated, spell).map { |t| preview_cast_target(t) }
         apply_bleed_reduction!(previews, spell[:bleed_reduction].to_i, commit: false)
         sus      = p[:sustain] && deep_symbolize(p[:sustain])
         sustain  = sus ? { kind: sus[:kind].to_s, spell_name: spell[:name], time: sus[:time] }.compact : nil
@@ -2770,7 +2766,7 @@ module Encounter
 
     def begin_concentration(combatant_id, spell_name:, source:, spell_tier:, cast_skill:,
                             mode:, reservoir_reset:, initial_reservoir: 0, expires_on_round: nil,
-                            id: nil, targets: nil, zones: nil)
+                            id: nil, targets: nil, zones: nil, oversaturated: nil)
       c = find!(combatant_id)
       entry = {
         id: id || take_cast_id,
@@ -2781,6 +2777,7 @@ module Encounter
       }
       entry[:targets] = Array(targets).map(&:to_i).uniq unless targets.nil?
       entry[:zones]   = Array(zones).map(&:to_s) unless zones.nil?
+      entry[:oversaturated] = oversaturated.map(&:to_i) if oversaturated&.any?
       c[:concentration] << entry
       persist!
       entry.dup
@@ -3294,55 +3291,54 @@ module Encounter
       { ok: false, error: msg, committed: false, pool_spends: [], targets: [], sustain: nil }
     end
 
+    # The targets magic restores nothing to (conditions_design.md → Magic
+    # toxicity), read before the cast's own toxicity lands. A channel goes by
+    # what they were when its Spell was cast.
+    def oversaturated_targets(targets, held)
+      return Array(held[:oversaturated]).map(&:to_i) if held
+      targets.filter_map do |t|
+        inst, creature = target_conditions(t[:id]), combatant_creature(t[:id])
+        next unless inst && creature
+        t[:id] if inst.oversaturated?(**toxicity_scores(inst, creature))
+      end
+    end
+
+    # A Spell that heals or restores mana does an Oversaturated target no good
+    # at all; its damage, and any other Spell, lands as usual.
+    def withhold_healing(targets, saturated, spell)
+      targets.map do |t|
+        heals = spell[:bleed_reduction].to_i.positive? || Array(t[:effects]).any? { |e| %w[heal mana].include?(e[:kind].to_s) }
+        next t unless heals && saturated.include?(t[:id])
+        t.merge(oversaturated: true, effects: Array(t[:effects]).select { |e| e[:kind].to_s == 'damage' })
+      end
+    end
+
     # The cast's Magic Toxicity lands on each target, never the caster
     # (conditions_design.md → Magic Toxicity), less the target's own reducer
-    # (Saturation Resistance) but not below `floor`. Returns the totals, each
-    # target's own (`targets`), and the ids a positive Spell was refused on
-    # (`blocked`): those take none of its Effects. A target that made its Save
-    # takes none of the toxicity.
-    def cast_toxicity(targets, amount, floor, polarity, commit:)
+    # (Saturation Resistance) but not below `floor`. Returns the totals and
+    # each target's own (`targets`). A target that made its Save takes none.
+    def cast_toxicity(targets, amount, floor, commit:)
       landing = targets.reject { |t| t[:outcome].to_s.start_with?('saved') }
-      rows = amount.to_i.positive? ? landing.map { |t| target_toxicity(t[:id], amount.to_i, floor.to_i, polarity, commit) } : []
+      rows = amount.to_i.positive? ? landing.map { |t| target_toxicity(t[:id], amount.to_i, floor.to_i, commit) } : []
       { requested: rows.sum { |r| r[:requested].to_i },
-        accepted: rows.all? { |r| r[:accepted] },
         charisma_damage: rows.sum { |r| r[:charisma_damage].to_i },
-        targets: rows,
-        blocked: rows.reject { |r| r[:accepted] }.map { |r| r[:id] } }
+        targets: rows }
     end
 
-    def target_toxicity(id, amount, floor, polarity, commit)
-      comb = combatant_for(id)
-      creature = comb && (lookup!(comb[:creature_id]) rescue nil)
+    def target_toxicity(id, amount, floor, commit)
+      creature = combatant_creature(id)
       inst = target_conditions(id)
-      return { id: id, requested: amount, accepted: true, charisma_damage: 0 } unless inst
-      reducer = defined?(Feats) && creature ? (Feats.toxicity_reduction(creature) rescue 0).to_i : 0
+      return { id: id, requested: amount, charisma_damage: 0 } unless inst
+      reducer = creature ? Feats.toxicity_reduction(creature).to_i : 0
       amount = [amount - reducer, [floor, amount].min].max if reducer.positive?
-      cha  = (creature&.attribute_value(inst.catalog.toxicity_threshold_attribute) rescue 0).to_i
-      tier = (creature&.tier rescue 0)
-      out = commit ? apply_cast_toxicity(inst, amount, polarity, cha, tier) : preview_cast_toxicity(inst, amount, polarity, cha, tier)
-      out.merge(id: id)
+      scores = toxicity_scores(inst, creature)
+      damage = commit ? inst.apply_magic_toxicity(amount: amount, **scores) : inst.toxicity_damage(amount: amount, **scores)
+      { id: id, requested: amount, charisma_damage: damage }
     end
 
-    # Impose the cast's Magic Toxicity through Conditions, which gates a
-    # positive contribution when the caster is already over threshold.
-    def apply_cast_toxicity(inst, amount, polarity, charisma, tier)
-      return { requested: 0, accepted: true, charisma_damage: 0 } if amount.to_i.zero?
-      out = inst.apply_magic_toxicity(amount: amount, kind: polarity.to_sym, charisma: charisma, tier: tier)
-      { requested: amount, accepted: out[:accepted], charisma_damage: out[:charisma_damage] }
-    rescue StandardError
-      { requested: amount, accepted: false, charisma_damage: 0 }
-    end
-
-    # Predict the toxicity gate for a preview without mutating: a positive
-    # contribution is blocked when current toxicity already exceeds threshold.
-    def preview_cast_toxicity(inst, amount, polarity, charisma, tier)
-      return { requested: 0, accepted: true, charisma_damage: 0 } if amount.to_i.zero?
-      threshold = (inst.toxicity_threshold(charisma, tier) rescue 0)
-      current   = (inst.state.magic_toxicity rescue 0)
-      blocked   = polarity.to_s == 'positive' && current > threshold
-      { requested: amount, accepted: !blocked, charisma_damage: 0 }
-    rescue StandardError
-      { requested: amount, accepted: false, charisma_damage: 0 }
+    def toxicity_scores(inst, creature)
+      { charisma: (creature&.attribute_value(inst.catalog.toxicity_threshold_attribute) rescue 0).to_i,
+        tier: (creature&.tier rescue 0) || 0 }
     end
 
     # A Save-based target: net the caster's Successes against the target's Save
@@ -3458,6 +3454,7 @@ module Encounter
     def cast_target_result(t, applied)
       out = { id: t[:id], outcome: t[:outcome], applied: applied }
       out[:critical] = true if t[:critical]
+      out[:oversaturated] = true if t[:oversaturated]
       out
     end
 
@@ -3469,7 +3466,7 @@ module Encounter
     def apply_bleed_reduction!(targets, amount, commit:)
       return if amount.to_i <= 0
       targets.each do |t|
-        next if t[:toxicity_blocked]
+        next if t[:oversaturated]
         if commit
           inst = target_conditions(t[:id])
           removed = inst ? inst.reduce_affliction_potency('bleeding', amount) : 0
@@ -3661,7 +3658,7 @@ module Encounter
     # Register the sustain bookkeeping a Channeled / multi-turn cast needs.
     # +id+ / +targets+: the Concentration Entry's own id and the Combatants
     # the cast acted on (begin_concentration).
-    def register_cast_sustain(caster_id, spell, sustain, channel_dice: 0, id: nil, targets: nil)
+    def register_cast_sustain(caster_id, spell, sustain, channel_dice: 0, id: nil, targets: nil, oversaturated: nil)
       s = deep_symbolize(sustain)
       common = { spell_name: spell[:name].to_s, source: cast_source_id(spell),
                  spell_tier: (spell[:tier] || 0).to_i,
@@ -3679,7 +3676,7 @@ module Encounter
         entry = begin_concentration(caster_id, **common, mode: (s[:mode] || 'maintain').to_s,
                                     reservoir_reset: (s[:reservoir_reset] || 'per_turn').to_s,
                                     initial_reservoir: initial, expires_on_round: exp,
-                                    id: id, targets: targets, zones: [])
+                                    id: id, targets: targets, zones: [], oversaturated: oversaturated)
         # Spiritual Weapon shows a condition on the caster that fades when the
         # weapon's time runs out.
         if exp && spell[:name].to_s.match?(/Spiritual Weapon\z/)
@@ -4251,14 +4248,7 @@ module Encounter
     # Initiative String) last, Combat ID breaking ties.
     def turn_sort_key(combatant)
       init = combatant[:initiative_string].to_s
-      [init.empty? ? 1 : 0, invert_string(init), combatant[:id]]
-    end
-
-    # Invert a Dice Result String so ascending sort yields descending
-    # initiative (higher strings act first). Maps each byte to its
-    # complement so lexical ascending = initiative descending.
-    def invert_string(str)
-      str.bytes.map { |b| (255 - b).chr }.join
+      [init.empty? ? 1 : 0, Initiative.sort_string(init), combatant[:id]]
     end
 
     def normalize_combatant(c)

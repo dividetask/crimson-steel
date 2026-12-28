@@ -936,7 +936,7 @@ For Potions and Oils, given the item's Tier `T`, the target Creature's Tier `tar
 
 The `saturation_reducer` argument is the drinker's own (Saturation Resistance): it lowers the cost without going under the floor. A caster's reductions (Improved Healing) do not apply to a Potion.
 
-Equipment calls Conditions' *Apply Magic Toxicity* with the computed `saturation_cost` and `Toxicity Source Kind = positive` for cure / buff effects and `Toxicity Source Kind = forced` for damage effects. The classification follows the spell's polarity, read from the Abilities catalog.
+Equipment calls Conditions' *Apply Magic Toxicity* with the computed `saturation_cost`.
 
 ### Loot Roll Row resolution
 

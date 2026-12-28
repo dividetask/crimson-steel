@@ -13,7 +13,7 @@ Unless a test specifies otherwise, all tests use the values in `conditions_confi
 - Base Affliction Magnitude: 1
 - Acid Counter Decay Divisor: 2
 - Regeneration Minor Per Turn Bonus: 1, Regeneration Moderate Interval Turns: 5
-- Attributes At Zero: `str`, `dex`, `con` → `prone`, `paralyzed`; `int`, `wis`, `cha` → `unconscious`
+- Attributes At Zero: `str`, `dex` → `prone`, `paralyzed`; `con` → `dead`; `int`, `wis`, `cha` → `unconscious`
 - Frequency Rounds: `{round: 1, minute: 10, hour: 600, day: 14400, month: 432000, year: 5256000}`
 - Recovery Tick: 14400 rounds (one Day); Mana Per Recovery Tick Divisor: 4; Magic Toxicity Per Recovery Tick Divisor: 4
 - Tier Zero Value: 0.5 (`creatures_config.yaml`)
@@ -99,15 +99,17 @@ Tests that depend on save Rolls state the resolved Roll's `dois` (Degree of Indi
 
 ## Apply Magic Toxicity
 
-**A positive effect below threshold applies.** Given `magic_toxicity = 4`, `charisma = 5`, `tier = 2`: Toxicity Threshold = `floor(5 × 2) = 10`. *Apply Magic Toxicity* with `amount = 3, kind = positive`: returns `{accepted: true, charisma_damage: 0}`. `magic_toxicity` becomes 7. No Charisma damage (started and ended below threshold).
+With `charisma = 5`, `tier = 2` the Toxicity Threshold is `floor(5 × 2) = 10`.
 
-**A positive effect that crosses the threshold deals damage for the overshoot.** Given `magic_toxicity = 8`, `charisma = 5`, `tier = 2` → threshold 10. *Apply Magic Toxicity* with `amount = 5, kind = positive`: not blocked (pre = 8 ≤ 10). New `magic_toxicity = 13`. Charisma damage = `max(0, 13−10) − max(0, 8−10) = 3 − 0 = 3`. Returns `{accepted: true, charisma_damage: 3}`. 3 points of Major Charisma Ability Damage are dispatched via *Apply Ability Damage*.
+**Below the threshold nothing is dealt.** `magic_toxicity = 4`, `amount = 3`: returns 0 and `magic_toxicity` becomes 7.
 
-**Toxicity Block rejects a positive effect when current is at or above threshold.** Given `magic_toxicity = 11`, `charisma = 5`, `tier = 2` → threshold 10. *Apply Magic Toxicity* with `amount = 4, kind = positive`: returns `{accepted: false, charisma_damage: 0}`. `magic_toxicity` stays at 11. The caller is expected to abort the positive effect that triggered the call.
+**Crossing the threshold deals nothing.** `magic_toxicity = 8`, `amount = 5`: returns 0 and `magic_toxicity` becomes 13. `magic_toxicity = 9`, `amount = 1`: returns 0, and the Creature, at 10, is now Oversaturated.
 
-**A positive effect with current exactly at threshold is blocked.** Given `magic_toxicity = 10`, threshold 10, `amount = 1, kind = positive`: returns `{accepted: false, charisma_damage: 0}` and `magic_toxicity` stays 10. With `magic_toxicity = 9` it goes through: new `magic_toxicity = 10`, no Charisma damage.
+**At or over the threshold every point is dealt.** `magic_toxicity = 10`, `amount = 1`: returns 1, `magic_toxicity` becomes 11 and 1 Major Charisma Ability Damage is dispatched. `magic_toxicity = 11`, `amount = 4`: returns 4.
 
-**Forced toxicity is never blocked.** Given `magic_toxicity = 25`, threshold 10, `amount = 4, kind = forced`. New `magic_toxicity = 29`. Charisma damage = `max(0, 29−10) − max(0, 25−10) = 19 − 15 = 4` (the entire increase lands above threshold). Returns `{accepted: true, charisma_damage: 4}`.
+**An Oversaturated Creature is not healed.** A Spell with a heal and a Temporary HP Effect and 3 Magic Toxicity on a Creature over its threshold: no Effect lands, its toxicity rises by 3 and it takes 3 Charisma damage; the preview says the same and changes nothing. A Spell with Temporary HP alone lands.
+
+**A channel goes by the cast.** A healing Spell takes its target to its threshold: its channel still heals on later turns. Cast on a target already there, it heals neither then nor when channeled.
 
 **Toxicity Threshold with Tier Scaled false uses the attribute alone.** Config override `Toxicity Threshold.Tier Scaled: false`. Given `charisma = 9, tier = 3`: threshold = `floor(9 × 1) = 9`, not `27`.
 
@@ -115,7 +117,7 @@ Tests that depend on save Rolls state the resolved Roll's `dois` (Degree of Indi
 
 **The Threshold is never less than its Minimum.** Given `charisma = 1, tier = 0`: `floor(1 × 0.5) = 0`, so the threshold is the Minimum, 1. Config override `Toxicity Threshold.Minimum: 0`: the threshold is 0.
 
-**Magic Toxicity counter never goes negative.** Given `magic_toxicity = 2`, *Apply Magic Toxicity* with `amount = 0`: returns `{accepted: true, charisma_damage: 0}` and the counter stays at 2 (the call is structurally a no-op).
+**Magic Toxicity counter never goes negative.** Given `magic_toxicity = 2`, *Apply Magic Toxicity* with `amount = 0`: returns 0 and the counter stays at 2 (the call is structurally a no-op).
 
 ---
 
@@ -402,13 +404,15 @@ All with 600 Rounds in an hour.
 
 **Any mental attribute at zero leaves a Creature unconscious.** Given `attribute_score("int") = 4` and 4 Ability Damage to `int`: *Zero Effects*: `int → [unconscious]`, and the Creature cannot act. The same for `wis`.
 
-**A physical attribute at zero leaves a Creature prone and paralyzed.** Given `attribute_score("str") = 4` and 4 Ability Damage to `str`. *Attributes At Zero*: `[str]`. *Zero Effects*: `str → [prone, paralyzed]`. The Creature cannot act. The same for `dex` and `con`. Config override `Attributes At Zero: { str: [prone] }`: `str → [prone]`, and it can act (prone carries no `cannot_act`).
+**Strength or Dexterity at zero leaves a Creature prone and paralyzed.** Given `attribute_score("str") = 4` and 4 Ability Damage to `str`. *Attributes At Zero*: `[str]`. *Zero Effects*: `str → [prone, paralyzed]`. The Creature cannot act. The same for `dex`. Config override `Attributes At Zero: { str: [prone] }`: `str → [prone]`, and it can act (prone carries no `cannot_act`).
+
+**Constitution at zero kills.** Given `attribute_score("con") = 4` and 4 Ability Damage to `con`: *Dead?* is `true` and the Creature cannot act. With a score of 5: `false`. With no `con` passed (an Undead): `false`.
 
 **Modifiers Against.** A Creature carrying `prone`: for `melee`, `[Circumstance, +2, prone]`; for `ranged`, `[Circumstance, -2, prone]`. Carrying `held`: `[Circumstance, +2, held]` for both. Carrying `frozen`, `pinned`, `paralyzed` or `unconscious` alone: nothing, for either kind (they are Helpless instead). A baseline Creature: nothing.
 
 **Modifiers Against, attribute at zero.** Given `attribute_score("str") = 4` and 4 Ability Damage to `str`, and no Effect applied: for `melee`, `[Circumstance, +2, prone]`; for `ranged`, `[Circumstance, -2, prone]`.
 
-**Helpless?** A baseline Creature: false. Carrying `paralyzed` or `unconscious`: true. Carrying `prone`, `held` or `stunned`: false. Dying: true. A physical attribute at zero: true.
+**Helpless?** A baseline Creature: false. Carrying `paralyzed` or `unconscious`: true. Carrying `prone`, `held` or `stunned`: false. Dying: true. Strength or Dexterity at zero: true.
 
 **Toxicity past the Threshold costs Charisma until the Creature drops.** Given `charisma = 2, tier = 2` (threshold 4) and `magic_toxicity = 4`. *Apply Magic Toxicity* with `amount = 2, kind = forced`: 2 Charisma damage, so Charisma is at zero and the Creature cannot act; `magic_toxicity = 6` is short of the Toxicity cap `floor(2 × 4) = 8`, so it is not Dead. With `amount = 1`: 1 Charisma damage, and it can still act.
 

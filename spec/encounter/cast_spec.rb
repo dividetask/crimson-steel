@@ -280,7 +280,7 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
     expect(cond.state.temporary_hit_points[:amount]).to eq(5)
   end
 
-  it 'lands Magic Toxicity on the target, gating a positive contribution over threshold' do
+  it 'lands Magic Toxicity on the target, and heals nothing of an Oversaturated one' do
     cond = build_instance
     s = state(cond, creature(cha: 10, tier: 0)) # threshold = floor(10 × 0.5) = 5
     caster = s.add_combatant('1')
@@ -288,18 +288,49 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
       caster: { id: caster[:id], dice: 1, speed: 0, successes: 0 },
       spell:  { name: 'Burst', tier: 1, mana_cost: 0, toxicity: 3 }, targets: [{ id: caster[:id] }]
     )
-    expect(accepted[:toxicity][:accepted]).to be true
     expect(cond.state.magic_toxicity).to eq(3)
 
     cond.state.magic_toxicity = 9 # now over the threshold of 5
-    blocked = s.resolve_cast_payload(
-      caster: { id: caster[:id], dice: 1, speed: 0, successes: 0 },
-      spell:  { name: 'Burst', tier: 1, mana_cost: 0, toxicity: 3, bleed_reduction: 2 },
-      targets: [{ id: caster[:id], effects: [{ kind: 'heal', severity_map: { minor: 1 } }] }]
-    )
-    expect(blocked[:toxicity][:accepted]).to be false
-    expect(blocked[:targets].first).to include(toxicity_blocked: true, applied: [])
-    expect(cond.state.magic_toxicity).to eq(9) # unchanged
+      cond.state.hp_damage[:minor] = 2
+      heal = {
+        caster: { id: caster[:id], dice: 1, speed: 0, successes: 0 },
+        spell:  { name: 'Burst', tier: 1, mana_cost: 0, toxicity: 3, bleed_reduction: 2 },
+        targets: [{ id: caster[:id], effects: [{ kind: 'heal', severity_map: { minor: 1 } }, { kind: 'temp_hp', amount: 5 }] }]
+      }
+      [false, true].each do |commit|
+        out = s.resolve_cast_payload(heal.merge(commit: commit))
+        expect(out[:toxicity]).to include(requested: 3, charisma_damage: 3)
+        expect(out[:targets].first).to include(oversaturated: true, applied: [])
+        expect(cond.state.magic_toxicity).to eq(commit ? 12 : 9)
+      end
+      expect(cond.state.hp_damage[:minor]).to eq(2)
+      expect(cond.state.ability_damage[:major][:cha]).to eq(3)
+
+      # Magic that heals nothing still works on it.
+      ward = s.resolve_cast_payload(heal.merge(
+        spell: { name: 'Ward', tier: 1, mana_cost: 0 }, targets: [{ id: caster[:id], effects: [{ kind: 'temp_hp', amount: 5 }] }]
+      ))
+      expect(ward[:targets].first).not_to include(:oversaturated)
+      expect(cond.state.temporary_hit_points[:amount]).to eq(5)
+    end
+
+    it 'channels a healing Spell by what its target was when it was cast' do
+      cond = build_instance
+      s = state(cond, creature(cha: 10, tier: 0)) # threshold 5
+      id = s.add_combatant('1')[:id]
+      cast = lambda do |**more|
+        s.resolve_cast_payload(caster: { id: id, dice: 1, speed: 0, successes: 0 },
+                               targets: [{ id: id, effects: [{ kind: 'heal', severity_map: { minor: 1 } }] }], **more)
+      end
+      heal = { name: 'Heal', tier: 1, mana_cost: 0, toxicity: 4 }
+      held = { kind: 'concentration', mode: 'fire' }
+      [[4, false], [5, true]].each do |toxicity, refused|
+        cond.state.magic_toxicity = toxicity
+        entry = cast.call(spell: heal, sustain: held)[:sustain][:id]
+        cond.state.hp_damage[:minor] = 3
+        again = cast.call(spell: heal.merge(toxicity: 0), channel_id: entry)[:targets].first
+        expect([!!again[:oversaturated], cond.state.hp_damage[:minor]]).to eq([refused, refused ? 3 : 2])
+      end
   end
 
   it 'puts no Magic Toxicity on a caster that is not a target' do
@@ -315,7 +346,7 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
       caster: { id: caster[:id], dice: 1, speed: 0, successes: 0 },
       spell:  { name: 'Burst', tier: 1, mana_cost: 0, toxicity: 4 }, targets: [{ id: tgt[:id] }]
     )
-    expect(out[:toxicity][:targets]).to eq([{ id: tgt[:id], requested: 4, accepted: true, charisma_damage: 0 }])
+    expect(out[:toxicity][:targets]).to eq([{ id: tgt[:id], requested: 4, charisma_damage: 0 }])
     expect(target_cond.state.magic_toxicity).to eq(4)
     expect(caster_cond.state.magic_toxicity).to eq(0)
   end

@@ -24,13 +24,23 @@ RSpec.describe 'Attributes at zero' do
     end
   end
 
-  it 'leaves a Creature prone and paralyzed at any physical attribute at zero' do
-    %i[str dex con].each do |attr|
+  it 'leaves a Creature prone and paralyzed with its Strength or Dexterity at zero' do
+    %i[str dex].each do |attr|
       inst = build_instance(state: build_state(ability_damage: { moderate: { attr => 4 } }))
       expect(inst.zero_effects(attr => 4)).to eq([{ attribute: attr, effects: %w[prone paralyzed] }])
       expect(inst.zero_effect_names(attr => 4, cha: 9)).to eq(%w[prone paralyzed])
       expect(can_act?(inst, attr => 4)).to be(false)
     end
+  end
+
+  it 'kills a Creature with its Constitution at zero' do
+    inst = build_instance(state: build_state(ability_damage: { minor: { con: 1 }, moderate: { con: 3 } }))
+    dead = ->(scores) { inst.dead?(max_hit_points: 20, attribute_scores: scores, toxicity_threshold: 100) }
+    expect(inst.zero_effects(con: 4)).to eq([{ attribute: :con, effects: ['dead'] }])
+    expect(dead.call(con: 4)).to be(true)
+    expect(can_act?(inst, con: 4)).to be(false)
+    expect(dead.call(con: 5)).to be(false)
+    expect(dead.call({})).to be(false) # no score in it: an Undead
   end
 
   it 'brings only the Effects Attributes At Zero names' do
@@ -44,13 +54,12 @@ RSpec.describe 'Attributes at zero' do
   it 'is reached by toxicity past the Threshold, short of death' do
     inst = build_instance(state: build_state(magic_toxicity: 4))
     expect(inst.toxicity_threshold(2, 2)).to eq(4)
-    out = inst.apply_magic_toxicity(amount: 2, kind: :forced, charisma: 2, tier: 2)
-    expect(out).to eq(accepted: true, charisma_damage: 2)
+    expect(inst.apply_magic_toxicity(amount: 2, charisma: 2, tier: 2)).to eq(2)
     expect(inst.can_act?(max_hit_points: 20, attribute_scores: { cha: 2 }, toxicity_threshold: 4)).to be(false)
     expect(inst.dead?(max_hit_points: 20, attribute_scores: { cha: 2 }, toxicity_threshold: 4)).to be(false)
 
     less = build_instance(state: build_state(magic_toxicity: 4))
-    less.apply_magic_toxicity(amount: 1, kind: :forced, charisma: 2, tier: 2)
+    less.apply_magic_toxicity(amount: 1, charisma: 2, tier: 2)
     expect(less.can_act?(max_hit_points: 20, attribute_scores: { cha: 2 }, toxicity_threshold: 4)).to be(true)
   end
 

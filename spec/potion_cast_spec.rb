@@ -233,6 +233,20 @@ RSpec.describe 'A Potion or a Scroll, cast by whoever uses it', type: :request d
       expect(bleeding).to eq(6) # (Tier 0 as 0.5, + 1) × 2 Successes, rounded down: 3 less
     end
 
+    # conditions_design.md → Magic toxicity.
+    it 'does an Oversaturated drinker no good, and costs it Charisma' do
+      conditions.set_magic_toxicity(500)
+      before = conditions.state.hp_damage.dup
+      out = use('Potion of Heal', 0, successes: 2)
+      expect(out['targets'].first).to include('oversaturated' => true, 'applied' => [])
+      expect(conditions.state.hp_damage).to eq(before)
+      expect(bleeding).to eq(9)
+      added = conditions.state.magic_toxicity - 500
+      expect(added).to be_positive
+      expect(out['toxicity']).to include('requested' => added, 'charisma_damage' => added)
+      expect(conditions.ability_damage_to(:cha)).to eq(added)
+    end
+
     it 'is channeled from the drinker\'s own phone, with nobody to pick' do
       use('Potion of Heal', 0)
       next_turn

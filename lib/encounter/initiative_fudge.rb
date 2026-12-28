@@ -47,10 +47,8 @@ module Encounter
 
     # Sort key matching Encounter::State#turn_sort_key: ascending acts first.
     def key(dice, id)
-      [invert(DiceResolution.dice_result_string(dice)), id]
+      [Initiative.sort_string(DiceResolution.dice_result_string(dice)), id]
     end
-
-    def invert(str) = str.bytes.map { |b| (255 - b).chr }.join
 
     # The dice closest to +dice+ (fewest changed) whose key is strictly between
     # +lo+ and +hi+ (nil: open). nil when no set of that many dice fits.

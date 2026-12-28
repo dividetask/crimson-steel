@@ -69,7 +69,6 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
   - Healing Word: no second approval of the damage after a cast, and none skipped when everyone declines.
   - An area Spell crosses every save's bonuses onto one casting Target Number; ruled, a Target Number for each save.
   - Break Free rolls Athletics only, with Held's penalty on it; ruled, the better of Athletics and Acrobatics, without Held's penalty. `conditions_effect_names.yaml` (held back) still says "An Athletics check".
-  - The Toxicity Block is strict (`>`), and blocks any beneficial Spell; ruled, at the Threshold, and only healing, Potions and Oils.
   - A Class Feat Grant has its own Slot and list; ruled, a Slot of the Skill, the list added to that Skill's.
   - The Skill-bonus Prerequisite counts Training and Focus; ruled, Prowess alone.
   - Versatile Performance has the Bard pick its whole Skill list anew; ruled, keep or replace each Skill the Perform covers.
@@ -215,7 +214,6 @@ Found while the rulebook chapters were brought up to date (2026-12-15). Each cha
 
 **Equipment and items**
 
-- **Refusing a potion.** At or above the Toxicity Threshold ([equipment_design.md](../common/equipment/equipment_design.md) → *Consume Item*); strictly above it ([conditions_design.md](../common/conditions/conditions_design.md) → *Toxicity Block*).
 - **Oil and Orb.** `Item Forms` in `abilities_config.yaml` has an Orb that is thrown and an Oil applied over a minute; equipment_design.md → *Item Forms* has four forms and a thrown Oil, and no Orb rules. Whether an Orb adds magic toxicity is stated nowhere.
 - **A Wand's magic toxicity.** "Imposes no magic toxicity" (equipment_design.md → *Item Forms*); its Spell's own toxicity lands (the same document → *Item-Form Toxicity*).
 - **Slots.** One Item per Slot (equipment_design.md); two rings, any number of bags, and a ranged weapon counted among the two weapons (`lib/equipment/equip_rules.rb`, [app_actions.md](app_actions.md) → *Equip rules*, from troubleshooting T-07, which marks them as assumptions). The equip rules themselves are in no common design document.

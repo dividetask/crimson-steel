@@ -40,7 +40,7 @@ Defines the Conditions-specific vocabulary used by `conditions_design.md` and `c
 
 ## Magic Toxicity
 
-**Toxicity Source**: How a Magic-Toxicity-imposing effect is classified — positive (magical healing, voluntary attunement, buffs) or otherwise (harmful magic, environmental exposure). Toxicity Block applies only to positive sources; Toxicity Damage applies to any source.
+**Toxicity Damage**: The Charisma damage an Oversaturated Creature takes, 1 for each point of Magic Toxicity added to it.
 
 ## Death
 

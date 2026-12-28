@@ -37,8 +37,8 @@
 # auto-merged into the save. Inflicter Tier and Creature Tier are NOT
 # auto-injected — callers fold those into their own modifier dict.
 #
-# Toxicity Damage (the Charisma Ability Damage inflicted when Magic
-# Toxicity rises further past the Toxicity Threshold) is NOT an
+# Toxicity Damage (the Charisma Ability Damage an Oversaturated
+# Creature takes as its Magic Toxicity rises) is NOT an
 # Affliction. It is applied directly by APPLY_MAGIC_TOXICITY.
 
 Afflictions:
