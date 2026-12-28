@@ -48,3 +48,11 @@ piece that would carry it.
 piece is to do the same. Nothing was pushed to either branch. Piece 6 puts the
 campaign's `data/` in `main`, so merging `main` into either branch afterwards
 could change the campaign data there; that merge is the author's.
+
+## 3. Production data is the author's; test Scenes stay (2026-12-28)
+
+**Decided:** the author fixes production's data when merging to production, so
+piece 6 need not raise it again. The test Scenes are not removed: testing goes
+on.
+
+**Done:** nothing to change yet; both apply to piece 6.
