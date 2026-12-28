@@ -367,7 +367,11 @@ class SpellPicker(
             gravity = Gravity.CENTER
         }, Ui.matchWidth(Ui.dp(ctx, 4)))
         val count = g.spells?.count { it.on } ?: 0
-        if (count > 0) tile.addView(Ui.text(ctx, "$count picked", 11f * k, Ui.TEXT_FAINT).apply { gravity = Gravity.CENTER }, Ui.matchWidth())
+        // Kept, unseen, at 0 so every tile is as tall as a picked one.
+        tile.addView(Ui.text(ctx, "$count picked", 11f * k, Ui.TEXT_FAINT).apply {
+            gravity = Gravity.CENTER
+            if (count == 0) visibility = View.INVISIBLE
+        }, Ui.matchWidth())
         Ui.makeTappable(tile, ctx) { if (big) closePopup(); groupFocus = g.key; redraw() }
         return tile
     }

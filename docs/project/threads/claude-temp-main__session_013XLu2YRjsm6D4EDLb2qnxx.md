@@ -79,3 +79,13 @@ never one.
 - Spell screen and School pop-up: a Subschool box that doesn't fit takes the
   rest of the row when 2+ cells are free (its groups wrap inside it), else
   starts the next row; the last box of each row stretches to fill it.
+
+The v0.164 APK landed (from `46d2e7f`).
+
+## 7. Uniform tile height (2026-12-28)
+
+**Asked:** a picked spell group's tile is taller, to fit "1 picked"; make
+the tiles one height.
+
+**Done:** every group tile keeps the "n picked" line, hidden at 0, so picked
+and unpicked tiles are the same height.
