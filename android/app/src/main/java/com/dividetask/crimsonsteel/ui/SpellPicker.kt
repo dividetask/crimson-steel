@@ -187,11 +187,11 @@ class SpellPicker(
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply { topMargin = Ui.dp(ctx, 8) })
         val list = Ui.vertical(ctx)
         focus?.let { spellCards(it, atLevel).forEachIndexed { i, c -> list.addView(c, Ui.matchWidth(if (i == 0) 0 else Ui.dp(ctx, 8))) } }
-        // As tall as the spells need, so the groups above take the rest.
-        val below = InnerScroll(ctx) { spellsY = it }.apply { addView(list) }.capTo(SPELLS_MAX)
+        // One height whatever the group in view holds, so the groups above never jump.
+        val below = InnerScroll(ctx) { spellsY = it }.apply { addView(list) }
         below.restore(spellsY)
-        col.addView(below, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            .apply { topMargin = Ui.dp(ctx, 8) })
+        col.addView(below, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+            (ctx.resources.displayMetrics.heightPixels * SPELLS_MAX).toInt()).apply { topMargin = Ui.dp(ctx, 8) })
         fillPopup()
         return col
     }
@@ -517,7 +517,7 @@ class SpellPicker(
         const val RITUAL_NOTE = "You can already cast this spell using a ritual. " +
             "Choosing this spell will allow you to cast it without spending gold"
         const val COLUMNS = 5
-        /** The spells of the group in view: at most this share of the screen, leaving the rest to the groups. */
+        /** The spells of the group in view: always this share of the screen, leaving the rest to the groups. */
         const val SPELLS_MAX = 0.4f
         /** The School pop-up: its columns, and how much larger its type and icons are. */
         const val POPUP_COLUMNS = 3

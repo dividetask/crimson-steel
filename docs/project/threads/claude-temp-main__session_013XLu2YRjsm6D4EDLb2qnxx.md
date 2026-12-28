@@ -108,3 +108,17 @@ entire row below.
 **Done:** a Subschool box that doesn't fit, with 2+ cells left on the row,
 is an L-shaped box (`WrapBox`): name and description in the free cells, its
 groups across the full row below. A tap in the notch reaches the boxes there.
+
+The v0.166 APK landed (from `c95f292`).
+
+## 10. Fixed description area; Sift's Tiers (2026-12-28)
+
+**Asked:** the spell description area keeps one height whatever the number
+of spells. Why does Sift have only a Tier 0 version? It should have one per
+Tier.
+
+**Done:** the description area is always 40% of the screen tall (scrolls
+when longer). Sift: the catalog has it as a single Tier 0 spell
+(`spells.yaml`); arcane_trickster_spells_review.md left "single spell or a
+series?" open, and spells_review_notes.md proposes merging it with Detect
+Traps into Search. Asked the author what each Tier changes before writing it.
