@@ -38,7 +38,8 @@ RSpec.describe 'Spell versions bought with points', type: :model do
     it 'allows arcana enchantment and illusion spells plus the roguish extras' do
       allowed = points.allowed_series(sel)
       expect(allowed).to include('Phantasm', 'Hideous Laughter', 'Illusion', 'Illusion of Calm', 'Blur', 'Mage Hand', 'Message')
-      expect(allowed).not_to include('Fire', 'Web', 'Heal', 'Light')
+      expect(allowed).to include('Light')
+      expect(allowed).not_to include('Fire', 'Web', 'Heal')
     end
 
     it 'spends AP per version and reports missing lower versions' do
@@ -112,8 +113,8 @@ RSpec.describe 'Spell versions bought with points', type: :model do
 
     it 'lets a Sorcerer learn advanced spells and a Bard none' do
       expect(sheet_line(:sorcerer, ['Hold Person'], level: 4)).to include(spent: 4, not_allowed: [])
-      expect(points.buyable_versions(sorcerer, 'Mage Hand', level: 30, tier: 5).map { |v| v[:name] })
-        .to include('Greater Telekinesis')
+      expect(points.buyable_versions(sorcerer, 'Hold Person', level: 30, tier: 3).map { |v| v[:name] })
+        .to include('Hold Person')
       expect(points.allowed_series(bard)).not_to include('Hold Person')
     end
 
@@ -145,7 +146,7 @@ RSpec.describe 'Spell versions bought with points', type: :model do
   it 'gives Murderous Command a version at every Tier' do
     expect(points.versions('Murderous Command').map { |v| [v[:name], v[:tier]] }.first(2))
       .to eq([['Spiteful Command', 0], ['Murderous Command', 1]])
-    expect(points.versions('Murderous Command').length).to eq(6)
+    expect(points.versions('Murderous Command').length).to eq(4)
   end
 
 end

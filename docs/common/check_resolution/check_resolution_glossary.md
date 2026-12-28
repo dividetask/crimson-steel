@@ -4,15 +4,15 @@ Defines the vocabulary used by `check_resolution_design.md` and `check_resolutio
 
 ## Checks
 
-**Check**: Two ordered lists of Rolls (Supporting and Opposing) resolved together into a single Check Outcome (or, for a Spread Check, one Outcome per save).
+**Check**: Two ordered lists of Rolls (Supporting and Hindering) resolved together into a single Check Outcome (or, for a Spread Check, one Outcome per save).
 
 **Supporting Roll**: A Roll on the primary roller's side, the side trying to make the action or the save succeed. The list is required and non-empty.
 
-**Opposing Roll**: A Roll on the side trying to make it fail. The list may be empty.
+**Hindering Roll**: A Roll on the side trying to make it fail. The list may be empty. The code calls this side `opposing`. It is not an Opposed Skill Check, where both sides have a primary roller.
 
 **Primary Roll**: The first Supporting Roll, made by the Check's primary roller: the attacker in an attack, the creature saving in a save.
 
-**Lead Opposing Roll**: The first Opposing Roll, when one exists: the Roll that answers the Primary Roll (a defense against an attack, a casting check against a save). A null first entry means the Check has Opposing Rolls but no lead.
+**Lead Hindering Roll**: The first Hindering Roll, when one exists: the Roll that answers the Primary Roll (a defense against an attack, a casting check against a save). A null first entry means the Check has Hindering Rolls but no lead.
 
 **Cross-side propagation**: The operation that inverts each side's Bonuses/Penalties (Bonus ↔ Penalty, names kept) onto specific Rolls of the other side before any dice are rolled.
 
@@ -20,11 +20,11 @@ Defines the vocabulary used by `check_resolution_design.md` and `check_resolutio
 
 **`no_propagate`**: An optional per-Roll list of Bonus Type names whose entries stay on the Roll's own side and never cross to the opponent (e.g. a Dodge's Competency).
 
-**Degree of Success**: Sum of Supporting DoIS minus sum of Opposing DoIS: the primary roller's result. Its negative magnitude is the **Degree of Failure**.
+**Degree of Success**: Sum of Supporting DoIS minus sum of Hindering DoIS: the primary roller's result. Its negative magnitude is the **Degree of Failure**.
 
-**Check Outcome**: `success`, `failure`, or `fumble`, classified from the Degree of Success against the dice resolution thresholds. A Check can always Fumble, except a Saving Throw with an Opposing Roll, which fumbles by its own Roll alone.
+**Check Outcome**: `success`, `failure`, or `fumble`, classified from the Degree of Success against the dice resolution thresholds. A Check can always Fumble, except a Saving Throw with a hindering Roll, which fumbles by its own Roll alone.
 
-**Spread Check**: An area-effect Check (`spread: true`): the caught creatures' saves are the Supporting Rolls and the casting Roll opposes them. Each save is prepared against the casting Roll by itself, so the one set of casting dice is counted at a Target Number of its own for each save, and each save nets against it independently — one Outcome per caught creature.
+**Spread Check**: An area-effect Check (`spread: true`): the caught creatures' saves are the Supporting Rolls and the casting Roll hinders them. Each save is prepared against the casting Roll by itself, so the one set of casting dice is counted at a Target Number of its own for each save, and each save nets against it independently — one Outcome per caught creature.
 
 ## Kinds of Check
 
@@ -36,7 +36,7 @@ Defines the vocabulary used by `check_resolution_design.md` and `check_resolutio
 
 **Assisted Check**: One creature attempts and allies add Supporting Rolls; the creature attempting is the primary roller.
 
-**Saving Throw (Check kind)**: A save, alone or against an opposing Roll (a casting check, a trap), always named for an Attribute; the creature saving is the primary roller, and saves when its Successes less the opposing Roll's reach the Default Success Threshold.
+**Saving Throw (Check kind)**: A save, alone or against a hindering Roll (a casting check, a trap), always named for an Attribute; the creature saving is the primary roller, and saves when its Successes less the hindering Roll's reach the Default Success Threshold.
 
 **Attack Roll (Check kind)**: An attack against a target's defense; the attacker is the primary roller.
 

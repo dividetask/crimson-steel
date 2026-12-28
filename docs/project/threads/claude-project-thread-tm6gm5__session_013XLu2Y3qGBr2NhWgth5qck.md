@@ -14,3 +14,11 @@
 - With a first Claw held for Rend, the tablet still offered every attack; only the second Claw, at the same target, is accepted.
 
 **Left open:** nothing was tried on a real tablet (app, hotspot, sound), nor were map drawing, tokens and fog. Asked of the author: correcting Stumpy's Mana and removing Test Scene in `data/`. `device-logs/` was not emptied for this new branch: the pull request would delete `claude/temp-main`'s own.
+
+## 2. Stumpy's Mana and Test Scene explained (2026-12-28)
+
+**Asked:** do not touch `PRODUCTION` or `TEMP-PRODUCTION`. What is wrong with Stumpy's Mana, and is it the new rules? What is Test Scene, and why remove it? Do not ask questions without giving their context.
+
+**Answered:** Cleric Mana went from 4 to 2 a level (`213aeebd`), so Stumpy's Mana Max went from 30 to 22 while his data still says 30 spent. The Mana fix above covers it: no data change needed. Test Scene is a scene note added in `a8d0ebd2`, whose message says to remove it after testing; it is the current scene. It is left alone. Neither branch was touched.
+
+**Also done:** `claude/temp-main` merged in (v0.156 a).

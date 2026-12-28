@@ -112,27 +112,29 @@ Spell Schools:
 # Spell Subschools: a narrower discipline inside a School, written
 # "resonance (illusion)". Each names the School it belongs to.
 Spell Subschools:
-  illusion: { school: resonance, description: "Light, sound and false appearances." }
-  calling: { school: convergence, description: "Summoning a creature to fight, serve or carry for a time." }
+  illusion: { school: resonance, description: "Shaping light and sound into sights and noises." }
+  dampening: { school: resonance, description: "Removing light and sound." }
+  warding: { school: resonance, description: "Shielding creatures and things from harm." }
+  elemental: { school: resonance, description: "Creating fire, acid, cold, electricity and vapor." }
+  calling: { school: convergence, description: "Conjuring empty living vessels for spirits to inhabit." }
   compulsion: { school: enchantment, description: "Forcing a creature to act against its will." }
-  charm: { school: enchantment, description: "Winning a creature's goodwill or easing its hostility." }
   delusion: { school: enchantment, description: "Making a mind believe, notice or do the wrong thing." }
   emotion: { school: enchantment, description: "Stirring feelings, from dread and scorn to wit and courage." }
   clairvoyance: { school: augury, description: "Seeing what is far away, hidden or past." }
-  communing: { school: augury, description: "Asking and dealing with spirits and gods." }
+  communing: { school: augury, description: "Communicating and negotiating with spirits and deities." }
   telepathy: { school: augury, description: "Mind-to-mind contact: thoughts, speech and shared minds." }
   foresight: { school: augury, description: "Reading fate and what is to come." }
-  conjuration: { school: convergence, description: "Pulling matter or force into being for a time." }
+  conjuration: { school: convergence, description: "Pulling matter into being for a time." }
   translocation: { school: convergence, description: "Moving creatures and things from one place to another." }
+  force: { school: convergence, description: "Conjuring force shaped into weapons, shields and other tools." }
   planar: { school: convergence, description: "Reaching other planes and spaces outside the world." }
   healing: { school: pneumancy, description: "Mending the body and purging what afflicts it." }
-  necromancy: { school: pneumancy, description: "Harming, cursing and ending life through the soul." }
+  soul: { school: pneumancy, description: "Wounding, cursing and ending life through the soul." }
   blessing: { school: pneumancy, description: "Strengthening creatures and objects with spirit." }
   smiting: { school: pneumancy, description: "Divine wrath turned on a foe." }
   enhancement: { school: transmutation, description: "Strengthening a creature's body and senses." }
   imbuing: { school: transmutation, description: "Strengthening or mending objects." }
-  telekinesis: { school: transmutation, description: "Moving and working things at a distance." }
-  elemental: { school: transmutation, description: "Reshaping earth, water and air." }
+  telekinesis: { school: transmutation, description: "Move physical objects without direct contact or physical force." }
   ensnaring: { school: transmutation, description: "Holding creatures in place." }
 
 # Physical forms a Spell may be packaged into.

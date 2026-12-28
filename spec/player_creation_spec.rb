@@ -110,7 +110,7 @@ RSpec.describe 'Player Character creation from the app', type: :request do
       get '/api/creation/spell_versions', { 'name' => 'Healing Word' }, phone
       v = JSON.parse(last_response.body)['versions']
       expect(v.map { |x| x['name'] }).to eq(['Trivial Healing Word', 'Lesser Healing Word', 'Standard Healing Word',
-                                            'Improved Healing Word', 'Advanced Healing Word', 'Superior Healing Word'])
+                                            'Improved Healing Word'])
       get '/api/creation/spell_versions', { 'name' => 'Lesser Healing Word' }, phone
       expect(JSON.parse(last_response.body)['versions'].map { |x| x['name'] }).to eq(v.map { |x| x['name'] })
     end

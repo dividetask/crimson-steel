@@ -17,7 +17,7 @@
 # --- Wizards -----------------------------------------------------------
 
 apprentice_wizard_spell_loadout:
-  always: [Elemental Dart]
+  always: [Acid Dart]
   from:
     - { series: Light }
     - { series: Resistance, weight: 2 }
@@ -29,7 +29,7 @@ apprentice_wizard_spell_loadout:
     - { series: Wisp }
 
 utility_wizard_spell_loadout:
-  always: [Elemental Dart]
+  always: [Cold Dart]
   from:
     - { series: Detect Magic, weight: 2 }
     - { series: Light }
@@ -63,7 +63,7 @@ illusionist_wizard_spell_loadout:
     - { series: Muffle }
 
 battle_wizard_spell_loadout:
-  always: [Fire, Elemental Dart]
+  always: [Fire, Electricity Dart]
   from:
     - { series: Magic Vestments, weight: 2 }
     - { series: Magic Weapon, weight: 2 }
@@ -71,7 +71,6 @@ battle_wizard_spell_loadout:
     - { series: Hold Person, weight: 2 }
     - { series: Might }
     - { series: Fear }
-    - { series: Create Spiked Pit }
     - { series: Create Pit }
     - { series: Grease }
     - { series: Blur }
@@ -99,12 +98,12 @@ archmage_spell_loadout:
     - { series: Blur }
     - { series: Darkvision }
     - { series: Benign Transposition }
-    - { series: Create Spiked Pit }
+    - { series: Create Pit }
 
 # --- Sorcerers ---------------------------------------------------------
 
 wild_sorcerer_spell_loadout:
-  always: [Elemental Dart]
+  always: [Acid Dart]
   from:
     - { series: Spark Shower, weight: 2 }
     - { series: Fire, weight: 2 }
@@ -116,7 +115,7 @@ wild_sorcerer_spell_loadout:
     - { series: Mage Hand }
 
 storm_sorcerer_spell_loadout:
-  always: [Elemental Dart, Spark Shower]
+  always: [Cold Dart, Spark Shower]
   from:
     - { series: Expeditious Retreat, weight: 2 }
     - { series: Obscuring Mist, weight: 2 }
@@ -141,10 +140,10 @@ enchanter_sorcerer_spell_loadout:
     - { series: Disguise }
     - { series: Murderous Command }
     - { series: Blind }
-    - { series: Elemental Dart }
+    - { series: Electricity Dart }
 
 pyromancer_sorcerer_spell_loadout:
-  always: [Fire, Elemental Dart]
+  always: [Fire, Acid Dart]
   from:
     - { series: Spark Shower, weight: 2 }
     - { series: Light }

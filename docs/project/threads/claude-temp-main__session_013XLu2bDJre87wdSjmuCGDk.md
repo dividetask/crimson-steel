@@ -222,3 +222,46 @@ spell existed). School descriptions rewritten.
 
 **Open:** Resonance subschools; Grease/Slick merge (a series can't have both
 Tiers and object/area aspects) and its fiction; Reshape's subschool.
+
+## 12. Subschools, third pass; Tiers 4–5 to pending (2026-12-26)
+
+**Asked:** move every Tier 4 and 5 version into pending until the lower
+Tiers are beta tested. Communing: "Communicating and negotiating with spirits
+and deities"; Calling: "Conjuring empty living vessels for spirits to
+inhabit". Augury approved. Conjuration needs work (matter and force differ;
+Spiritual Weapon maybe not Convergence). Create Pit opens a portal to a new
+dimensional space: Planar; why are Create Pit and Create Spiked Pit separate?
+Remove Charm, its spells into Delusion. Recharge → Transmutation (imbuing).
+Pneumancy gets a Soul subschool, with Harm, maybe replacing Necromancy.
+Resonance: add Dampening; Light is Illusion; Elemental for fire, acid, cold
+and electricity; Obscuring Mist (water vapor) into Resonance. Transmutation:
+merge Telekinesis and Elemental, both about moving things.
+
+**Done:** all of the above but Tiers 4–5. Soul replaces Necromancy (Harm,
+Death Knell, Blind). Wisp went with Obscuring Mist into Resonance (elemental).
+Light in Illusion puts it in the Arcane Trickster's pool.
+
+**Open:** where pending lives and what happens to what uses Tiers 4–5;
+Conjuration; the pits; Rending Chord, Spark Shower, Ward, Grease/Slick,
+Reshape.
+
+## 13. Tiers 4–5 set aside; Force, Warding; pits merged (2026-12-26)
+
+**Asked:** Telekinesis: "Move physical objects without direct contact or
+physical force". Tier 4–5 versions go to the pending file; the feats name the
+spell's series, worded to keep working when Tiers 4–5 return (they come back
+once the lower Tiers are tested). Force subschool yes; merge the pits; Rending
+Chord is Illusion (it creates sound); Warding yes (Ward); Grease is friction.
+
+**Done:** every Tier 4–5 version moved to
+`docs/project/spell_review/spells_pending_tiers.yaml` (49 spells, each as it
+stood; Reshape left whole), checked that every remaining version resolves
+exactly as before. Arcane Touch and Tinker's Touch now step through "the next
+version" of Detect Magic / Repair. Spec examples that needed a Tier 4–5
+version were removed and are listed in the pending file to restore. Force
+(Convergence): Spiritual Weapon, Spiritual Shield; Conjuration is matter only.
+Create Pit is one series: Create Pit (Tier 1), Create Spiked Pit (Tier 2).
+Rending Chord → Illusion; Ward → Warding. Loadouts naming Elemental Dart now
+name Acid, Cold or Electricity Dart.
+
+**Open:** Grease/Slick's subschool and merge; Spark Shower's subschool.

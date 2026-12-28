@@ -22,7 +22,8 @@ private fun JSONObject.optStringOrNull(key: String): String? =
 private fun JSONArray?.stringList(): List<String> =
     if (this == null) emptyList() else (0 until length()).map { optString(it) }
 
-data class CharacterRef(val id: Int, val name: String)
+/** [npc]: an NPC in the encounter, on the DM tablet's Character bar. */
+data class CharacterRef(val id: Int, val name: String, val npc: Boolean = false)
 
 /** What a tablet that plays nobody may pick (docs/project/device_assignment.md → Picking on the tablet). */
 data class DeviceChoice(val key: String, val label: String,
@@ -86,7 +87,7 @@ data class Hello(val campaign: String, val device: String, val character: Charac
             character = j.optJSONObject("character")?.let { CharacterRef(it.optInt("id"), it.optString("name")) },
             dm = j.optBoolean("dm", false),
             dmTablet = j.optBoolean("dm_tablet", false),
-            characters = j.optJSONArray("characters")?.let { a -> a.mapObjects { CharacterRef(it.optInt("id"), it.optString("name")) } },
+            characters = j.optJSONArray("characters")?.let { a -> a.mapObjects { CharacterRef(it.optInt("id"), it.optString("name"), it.optBoolean("npc")) } },
             newCharacter = j.optBoolean("new_character", false),
             levelsOwed = j.optInt("levels_owed", 0),
             rebuild = j.optBoolean("rebuild", false),

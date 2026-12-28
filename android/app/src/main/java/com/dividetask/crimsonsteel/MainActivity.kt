@@ -867,10 +867,13 @@ class MainActivity : Activity() {
             setPadding(Ui.dp(context, 8), Ui.dp(context, 6), Ui.dp(context, 8), Ui.dp(context, 6))
         }
         val picked = com.dividetask.crimsonsteel.net.Api.sharedAs
-        val choices = listOf<Pair<Int?, String>>(null to if (dmTablet) "DM" else "Shared") + options.map { it.id to it.name }
-        for ((id, label) in choices) {
+        val choices = listOf<Triple<Int?, String, Boolean>>(Triple(null, if (dmTablet) "DM" else "Shared", false)) +
+            options.map { Triple(it.id, it.name, it.npc) }
+        // More than fit: each chip its own width, and the bar scrolls sideways.
+        val scrolls = choices.size > 6
+        for ((id, label, npc) in choices) {
             val on = id == picked
-            val chip = Ui.text(this, label, 14f, if (on) Ui.GOLD else Ui.TEXT_DIM, bold = on).apply {
+            val chip = Ui.text(this, label, 14f, if (on) Ui.GOLD else if (npc) Ui.AMBER else Ui.TEXT_DIM, bold = on).apply {
                 gravity = Gravity.CENTER
                 setPadding(Ui.dp(context, 12), Ui.dp(context, 8), Ui.dp(context, 12), Ui.dp(context, 8))
                 background = if (on) Ui.rounded(Ui.SURFACE_HI, Ui.dpf(context, 8f), Ui.GOLD, Ui.dp(context, 1)) else null
@@ -881,9 +884,16 @@ class MainActivity : Activity() {
                 playingId = null
                 checkAssignment()
             }
-            row.addView(chip, Ui.weighted())
+            if (scrolls) row.addView(chip, Ui.wrap()) else row.addView(chip, Ui.weighted())
         }
-        return row
+        if (!scrolls) return row
+        return android.widget.HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            setBackgroundColor(Ui.SURFACE)
+            row.layoutParams = android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
+            addView(row)
+        }
     }
 
     /** The name at the top flashes when a Shared tablet moves to another Character by itself. */

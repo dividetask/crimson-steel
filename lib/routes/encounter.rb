@@ -812,12 +812,13 @@ helpers do
     out = weapons.select { |w| w[:sheathed] }.uniq { |w| w[:item_type] }.map do |w|
       { key: "draw_weapon:#{w[:item_type]}", label: "Draw #{w[:display_name]}", name: "Draw #{w[:display_name]}",
         kind: 'draw_weapon', category: draw, tier: nil, ranged: !!w[:ranged],
-        icon: (item_icon_web_path(w[:item_type]) rescue nil),
+        icon: SpellIcons.web_path('Draw weapon') || (item_icon_web_path(w[:item_type]) rescue nil),
         detail: 'A sheathed weapon cannot attack.', dice: [], pool_cost: 0, mana_cost: 0 }
     end
     held = weapons.reject { |w| w[:sheathed] }
     unless held.empty?
       out << { key: 'sheathe', label: 'Sheathe weapons', name: 'Sheathe weapons', kind: 'sheathe',
+               icon: SpellIcons.web_path('Sheathe weapons'),
                category: Encounter::Config.sheathe_weapons_action, tier: nil,
                detail: "Puts away #{held.map { |w| w[:display_name] }.uniq.join(', ')}.",
                dice: [], pool_cost: 0, mana_cost: 0 }

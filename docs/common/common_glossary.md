@@ -54,13 +54,13 @@ Cross-domain vocabulary used by more than one domain. Definitions in this file t
 
 **Supporting Roll**: A Roll on the side attempting the Check. Contributes positively to the Degree of Success.
 
-**Opposing Roll**: A Roll on the side resisting the Check. Contributes negatively to the Degree of Success.
+**Hindering Roll**: A Roll on the side resisting the Check. Contributes negatively to the Degree of Success.
 
 **Primary Roll**: The Supporting Roll made by the Check's primary roller: the attacker in an attack, the creature saving in a save. Always the first entry on the Supporting side.
 
-**Lead Opposing Roll**: The Opposing Roll that answers the Primary Roll, when one exists: a defense against an attack, a casting check against a save. Always the first entry on the Opposing side.
+**Lead Hindering Roll**: The Hindering Roll that answers the Primary Roll, when one exists: a defense against an attack, a casting check against a save. Always the first entry on the Hindering side.
 
-**Degree of Success**: Net result of a Check. Sum of Supporting Rolls' DoIS minus sum of Opposing Rolls' DoIS.
+**Degree of Success**: Net result of a Check. Sum of Supporting Rolls' DoIS minus sum of Hindering Rolls' DoIS.
 
 **Degree of Failure**: Used when Degree of Success is negative; equals its absolute value.
 

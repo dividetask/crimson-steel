@@ -80,11 +80,6 @@ RSpec.describe 'A lingering Area', type: :request do
       expect(linger_of(Conditions.store.list_zone_effects.first)).to include('spell' => 'Sacred Pyre', 'damage_type' => 'radiant')
     end
 
-    it 'keeps nothing for a Tier 4 Area: what follows that cast is the Game Master\'s' do
-      cast('Firestorm')
-      expect(linger_of(Conditions.store.list_zone_effects.first)).to be_nil
-    end
-
     it 'gives a second cast a Zone of its own' do
       cast('Fireball')
       cast('Fireball', at: { x: 20, y: 20 })

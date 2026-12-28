@@ -64,6 +64,7 @@ helpers do
                  'steal' => 'Make it drop an item. On a Critical, catch it in a free hand.',
                  'disarm' => 'Knock an item out of its hand.' }[kind]
       opt = { key: "maneuver:#{kind}", label: name, name: name, kind: 'maneuver', category: 'main', target: 'creature',
+              icon: SpellIcons.web_path(name),
               skill: api_skill_view(CreatureSheet.pretty_skill_name(skill), roll[:dice_count], comp), speed: 0,
               detail: detail, dice: maneuver_dice(roll[:dice_count].to_i, pool, Encounter::Config.main_action_minimum),
               pool_cost: nil, mana_cost: 0, not_targets: [combatant[:id]] }

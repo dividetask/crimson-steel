@@ -275,13 +275,13 @@ helpers do
 
     move = Encounter::Config.move_cost
     move_opt = { key: 'move', label: 'Move', name: 'Move', kind: 'move', category: 'main',
-                 icon: (item_icon_web_path('Boots') rescue nil),
+                 icon: SpellIcons.web_path('Move') || (item_icon_web_path('Boots') rescue nil),
                  detail: "Costs #{move} Combat Pool dice", dice: [], pool_cost: move, mana_cost: 0 }
     move_opt[:disabled_reason] = 'you cannot move' unless es.can_move?(combatant[:id])
     move_opt[:disabled_reason] ||= 'you took a Five-Foot Step this turn' if combatant[:stepped]
     out << move_opt
     step_opt = { key: 'five_foot_step', label: 'Five-Foot Step', name: 'Five-Foot Step', kind: 'five_foot_step', category: 'free',
-                 icon: (item_icon_web_path('Boots') rescue nil),
+                 icon: SpellIcons.web_path('Five-Foot Step') || (item_icon_web_path('Boots') rescue nil),
                  detail: "#{Atlas::Config.feet_per_square} ft. No Move this turn.", dice: [], pool_cost: 0, mana_cost: 0 }
     (why = es.five_foot_step_refusal(combatant[:id])) && step_opt[:disabled_reason] = why
     out << step_opt
@@ -798,7 +798,8 @@ get '/api/hello' do
            dm: dm_device?,
            # The DM tablet, even while viewing as a Character: its Character bar lists every Player Character.
            dm_tablet: dm_tablet?,
-           characters: (dm_tablet? ? Creatures.player_controlled.map { |c| { id: c[:id].to_i, name: c[:name] } } : nil),
+           # Then the NPCs in the encounter, which it plays as their own tablet would (author, 2026-12-26).
+           characters: (dm_tablet? ? Creatures.player_controlled.map { |c| { id: c[:id].to_i, name: c[:name] } } + dm_tab_npcs : nil),
            tab_title: phase_tab_title(encounter_state.phase),
            # A Shared tablet: the Characters it plays, for its picker (Current is the default).
            shared: (shared_device? ? Creatures.player_controlled.select { |c| shared_character_ids.include?(c[:id].to_i) }

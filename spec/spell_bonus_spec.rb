@@ -78,7 +78,7 @@ RSpec.describe 'A bonus a Spell lays as it is cast', type: :request do
       end
 
       it 'names in its text the bonus it lays, at every Tier' do
-        (0..5).each do |axis|
+        (0..3).each do |axis|
           version = Abilities.lookup(spell, axis_index: axis)
           amount = version['modifiers'].first['add']
           expect(version['modifiers']).to eq([{ 'target' => attr.to_s, 'type' => 'Guidance', 'add' => amount }])
