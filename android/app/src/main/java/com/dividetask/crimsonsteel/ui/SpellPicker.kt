@@ -200,8 +200,8 @@ class SpellPicker(
      * A School's row: its groups with no Subschool, then its Subschools' boxes
      * packed side by side, each as wide as its groups and at least [MIN_BOX]
      * cells. One that doesn't fit, with [MIN_BOX] or more cells left on the row,
-     * wraps: its name and text in those cells, its groups across the whole row
-     * below (an L-shaped box). With fewer left it starts the next row, and the
+     * wraps: its name, text and first groups in those cells, the rest across
+     * the whole row below (an L-shaped box). With fewer left it starts the next row, and the
      * last box of a row stretches to fill it. With no School, the groups unboxed.
      */
     private fun schoolRow(school: String?, subs: List<Pair<String?, List<Group>>>, big: Boolean): View {
@@ -214,14 +214,14 @@ class SpellPicker(
         loose.forEach { flow.addView(groupTile(it, big), SpanFlow.Params(1)) }
         boxed.forEachIndexed { i, (sub, list) ->
             val (span, wrap) = spans[i]
-            val tiles = SpanFlow(ctx, if (wrap) cols else span, gap).apply { list.forEach { addView(groupTile(it, big), SpanFlow.Params(1)) } }
+            fun tiles(n: Int, gs: List<Group>) = SpanFlow(ctx, n, gap).apply { gs.forEach { addView(groupTile(it, big), SpanFlow.Params(1)) } }
             val box: View = if (wrap) {
-                WrapBox(ctx, boxTitle(Ui.vertical(ctx), sub!!, false, big), tiles, gap).apply {
+                WrapBox(ctx, boxTitle(Ui.vertical(ctx), sub!!, false, big), tiles(span, list.take(span)), tiles(cols, list.drop(span)), gap).apply {
                     if (!big && school != null) { isClickable = true; setOnClickListener { openPopup(school, sub) } }
                 }
             } else {
                 schoolBox(sub!!, false, big).apply {
-                    addView(tiles, Ui.matchWidth(Ui.dp(ctx, 2)))
+                    addView(tiles(span, list), Ui.matchWidth(Ui.dp(ctx, 2)))
                     if (!big && school != null) Ui.makeTappable(this, ctx) { openPopup(school, sub) }
                 }
             }
@@ -380,11 +380,13 @@ class SpellPicker(
     }
 
     /**
-     * A Subschool box that wraps: [title] in the top right, beside the row's
-     * earlier boxes (the notch, [notch]), and [body] across the whole width below,
-     * framed as one L-shaped outline. Taps in the notch go to the boxes there.
+     * A Subschool box that wraps: [title] and the [top] groups in the row's last
+     * cells, beside its earlier boxes (the notch, [notch]), and the [bottom]
+     * groups across the whole width below, framed as one L-shaped outline.
+     * Taps in the notch go to the boxes there.
      */
-    private class WrapBox(ctx: Context, private val title: View, private val body: View, private val gap: Int) : ViewGroup(ctx) {
+    private class WrapBox(ctx: Context, private val title: View, private val top: View, private val bottom: View,
+                          private val gap: Int) : ViewGroup(ctx) {
         private var indent = 0
         private var notchH = 0
         private var bodyTop = 0
@@ -400,7 +402,8 @@ class SpellPicker(
         init {
             setWillNotDraw(false)
             addView(title)
-            addView(body)
+            addView(top)
+            addView(bottom)
         }
 
         fun notch(indentPx: Int, heightPx: Int) { indent = indentPx; notchH = heightPx }
@@ -408,17 +411,21 @@ class SpellPicker(
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             val w = View.MeasureSpec.getSize(widthMeasureSpec)
             val free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-            title.measure(View.MeasureSpec.makeMeasureSpec(w - indent - pad * 2, View.MeasureSpec.EXACTLY), free)
-            body.measure(View.MeasureSpec.makeMeasureSpec(w - pad * 2, View.MeasureSpec.EXACTLY), free)
-            val topH = maxOf(notchH, title.measuredHeight + pad * 2)
+            val side = View.MeasureSpec.makeMeasureSpec(w - indent - pad * 2, View.MeasureSpec.EXACTLY)
+            title.measure(side, free)
+            top.measure(side, free)
+            bottom.measure(View.MeasureSpec.makeMeasureSpec(w - pad * 2, View.MeasureSpec.EXACTLY), free)
+            val topH = maxOf(notchH, title.measuredHeight + top.measuredHeight + pad * 2)
             bodyTop = if (indent > 0) topH + gap else topH
-            setMeasuredDimension(w, bodyTop + body.measuredHeight + pad * 2)
+            setMeasuredDimension(w, bodyTop + bottom.measuredHeight + pad * 2)
         }
 
         override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
             title.layout(indent + pad, pad, indent + pad + title.measuredWidth, pad + title.measuredHeight)
-            val y = bodyTop + pad
-            body.layout(pad, y, pad + body.measuredWidth, y + body.measuredHeight)
+            val ty = pad + title.measuredHeight
+            top.layout(indent + pad, ty, indent + pad + top.measuredWidth, ty + top.measuredHeight)
+            val by = bodyTop + pad
+            bottom.layout(pad, by, pad + bottom.measuredWidth, by + bottom.measuredHeight)
         }
 
         override fun onDraw(canvas: android.graphics.Canvas) {

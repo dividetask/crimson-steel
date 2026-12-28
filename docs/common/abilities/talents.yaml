@@ -321,7 +321,7 @@ Magical Performance:
 
 Bardic Spellcasting:
   type: talent
-  description: "You become a spontaneous caster of spells that can be cast as a main action while maintaining a magical performance. Spells need not be prepared each day. Casting outside a performance takes twice as long. You start with 4 Spell Points and gain additional Spell Points equal to half your class level squared. You are limited to learning simple spells that use a Perform skill, and to Tier 1 spells until level 6."
+  description: "You become a spontaneous caster of spells that can be cast as a main action while maintaining a magical performance. Spells need not be prepared each day. Casting outside a performance takes twice as long. You start with 4 Spell Points and gain additional Spell Points equal to half your class level squared. You are limited to learning simple spells that use a Perform skill, and Sift, and to Tier 1 spells until level 6."
 
 Arcane Study:
   type: talent

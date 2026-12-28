@@ -328,7 +328,7 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 **A Sorcerer has `level² + 5` Spell Points, a Bard `floor(level² / 2) + 4`.** Levels 1 to 6 give a Sorcerer 6, 9, 14, 21, 30, 41 and a Bard 4, 6, 8, 12, 16, 22.
 
-**A version costs the same as in Arcane Study and needs no lower version.** A Sorcerer 4 holding `[Fire Burst, Standard Charm, Hideous Laughter, Giggles, Lesser Illusion, Lesser Disguise, Detect Stationary Magic, Message, Light, Mage Hand, Sift]` has spent `4 + 4 + 2 + 1 + 2 + 2 + 2 + 1 + 1 + 1 + 1 = 21` of 21 points with nothing missing.
+**A version costs the same as in Arcane Study and needs no lower version.** A Sorcerer 4 holding `[Fire Burst, Standard Charm, Hideous Laughter, Giggles, Lesser Illusion, Lesser Disguise, Detect Stationary Magic, Message, Light, Mage Hand, Wisp]` has spent `4 + 4 + 2 + 1 + 2 + 2 + 2 + 1 + 1 + 1 + 1 = 21` of 21 points with nothing missing.
 
 **Swapping a version for a higher one costs the difference.** A Bard holding `[Petty Mockery, Trivial Charm, Light, Detect Overt Magic]` has spent 4 points; with `Lesser Charm` in place of `Trivial Charm` it has spent 5. Holding both `Petty Mockery` and `Biting Words` costs `1 + 2 = 3`.
 

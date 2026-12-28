@@ -122,3 +122,34 @@ when longer). Sift: the catalog has it as a single Tier 0 spell
 (`spells.yaml`); arcane_trickster_spells_review.md left "single spell or a
 series?" open, and spells_review_notes.md proposes merging it with Detect
 Traps into Search. Asked the author what each Tier changes before writing it.
+
+The v0.167 APK landed (from `81a77b0`, with this thread's `255ab8b`).
+
+## 11. Sift's earlier series (2026-12-28)
+
+**Asked:** "merge with Detect Traps" was not what was meant: Sift had been
+written at Tiers 0–5, the highest searching a whole building and looting from
+a distance. Find the earlier thread.
+
+**Done:** found in spell_priority_next_session.md §13 (merge proposal: Sift,
+Quick, Careful, Thorough, Exhaustive, Flawless Search), never added to the
+catalog. Added as written, Tiers 1–5 cast with Perception, it took Sift away
+from Wizards, Sorcerers and Bards; asked whether to cast it with Arcana or
+Perform, or with Perception. Not committed until answered.
+
+## 12. Sift a Perception spell; wrapping boxes hold spells (2026-12-28)
+
+**Asked:** Sift is a Perception spell, Tier 0 too; Arcane Tricksters and
+Bards can pick it. And what is the point of a wrapping Subschool taking the
+last two cells of a row without spells in them?
+
+**Done:**
+- Sift (`spells.yaml`): Tiers 0–5 as in §13, every Tier cast with
+  Perception; Tier 0 keeps its 10-foot square, rank turns and channel. Bards
+  get it as an extra spell (`extra_spells: [Sift]`, and the Bardic
+  Spellcasting text); Arcane Tricksters already had it. Wizards and Sorcerers
+  no longer learn it: the example Wizard and Sorcerer (Lira, Vessa) hold Wisp
+  in its place, with the specs and creatures_tests.md to match. No character
+  in `data/` held it.
+- A wrapping Subschool box puts its name, description and first groups in the
+  free cells, and the rest of its groups across the row below.

@@ -85,7 +85,7 @@ RSpec.describe 'Spell versions bought with points', type: :model do
 
     it 'buys a version without its lower versions' do
       vessa = ['Fire Burst', 'Standard Charm', 'Hideous Laughter', 'Giggles', 'Lesser Illusion', 'Lesser Disguise',
-               'Detect Stationary Magic', 'Message', 'Light', 'Mage Hand', 'Sift']
+               'Detect Stationary Magic', 'Message', 'Light', 'Mage Hand', 'Wisp']
       expect(sheet_line(:sorcerer, vessa, level: 4))
         .to include(mode: 'spontaneous', budget: 21, spent: 21, missing: [], not_allowed: [], over_tier: [])
     end

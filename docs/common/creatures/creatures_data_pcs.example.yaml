@@ -109,7 +109,7 @@ characters:
               - lesser_disguise
               - light
               - giggles
-              - sift
+              - wisp
           skills:
             - arcana
             - perception
@@ -220,7 +220,7 @@ characters:
               - message
               - light
               - mage_hand
-              - sift
+              - wisp
           skills:
             - evocation
             - deception

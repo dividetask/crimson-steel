@@ -99,8 +99,9 @@ RSpec.describe CharacterCreation, type: :model do
       expect(sel[:budget_by_int].values.uniq).to eq([4])
       names = sel[:series].map { |s| s[:series] }
       expect(names).to include('Mockery', 'Charm')
-      # Every offered spell must be castable with a perform_ skill.
-      every_perform = names.all? do |name|
+      # Every offered spell is castable with a perform_ skill, or one of the Bard's extra spells (Sift).
+      expect(names).to include('Sift')
+      every_perform = (names - ['Sift']).all? do |name|
         skills = Array(Abilities.catalog.ability(name)['skills'])
         skills = ['arcana'] if skills.empty?
         skills.any? { |s| s.start_with?('perform') }
