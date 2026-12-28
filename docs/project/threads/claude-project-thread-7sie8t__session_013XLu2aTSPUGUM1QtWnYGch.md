@@ -39,3 +39,12 @@ pages broken until 3 is in, and the two are to be merged back to back.
 **Open:** the author's review of piece 1. `claude/temp-main` deletes the 12
 JavaScript tests under `test/`; whether that was meant is to be asked with the
 piece that would carry it.
+
+## 2. `PRODUCTION` and `TEMP-PRODUCTION` are off limits (2026-12-28)
+
+**Asked:** "Do not touch PRODUCTION or TEMP-PRODUCTION".
+
+**Done:** checked. Piece 1's pull request changes `main` alone, and every later
+piece is to do the same. Nothing was pushed to either branch. Piece 6 puts the
+campaign's `data/` in `main`, so merging `main` into either branch afterwards
+could change the campaign data there; that merge is the author's.
