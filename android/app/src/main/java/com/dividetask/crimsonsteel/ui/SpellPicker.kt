@@ -265,7 +265,7 @@ class SpellPicker(
     private fun openPopup(school: String, sub: String?) {
         val (dialog, root) = Popup.shell(ctx)
         popup = dialog; popupRoot = root; popupOf = school to sub; popupY = 0
-        popupScroll = InnerScroll(ctx) { popupY = it }.apply { addView(root) }.capTo(0.9f)
+        popupScroll = InnerScroll(ctx) { popupY = it }.apply { addView(root) }.capTo(POPUP_SHARE)
         dialog.setCanceledOnTouchOutside(true)
         dialog.setOnDismissListener { popup = null; popupRoot = null; popupScroll = null; popupOf = null }
         val inside = lastSchools.find { it.first == school }?.second.orEmpty()
@@ -275,7 +275,8 @@ class SpellPicker(
             redraw()
         }
         fillPopup()
-        Popup.present(ctx, dialog, popupScroll!!, POPUP_WIDTH_DP)
+        val m = ctx.resources.displayMetrics
+        Popup.present(ctx, dialog, popupScroll!!, (m.widthPixels * POPUP_SHARE / m.density).toInt())
     }
 
     /** The open pop-up, drawn again from the last [groups]: picks and loaded spells show in it at once. */
@@ -405,9 +406,9 @@ class SpellPicker(
         const val COLUMNS = 5
         /** The spells of the group in view: at most this share of the screen, leaving the rest to the groups. */
         const val SPELLS_MAX = 0.4f
-        /** The School pop-up: its columns, its widest, and how much larger its type and icons are. */
+        /** The School pop-up: its columns, its share of the screen each way (20% clear at every edge, author 2026-12-28), and how much larger its type and icons are. */
         const val POPUP_COLUMNS = 3
-        const val POPUP_WIDTH_DP = 900
+        const val POPUP_SHARE = 0.6f
         const val BIG = 1.4f
     }
 }

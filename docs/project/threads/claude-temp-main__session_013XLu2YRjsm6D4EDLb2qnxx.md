@@ -36,3 +36,19 @@ Dex save and Tier 0 (Slick) not?
 - The Save: Slick has no target, so its own `save` is null; only its square
   asks a Dex save, and the Save line showed the target's Save only. It now
   also lists the Area's Saves, so Slick shows DEX.
+
+## 3. Schools still sharing a row (2026-12-28)
+
+**Asked:** Augury and Convergence still share a row.
+
+**Done:** nothing changed: v0.162 (from `c920d63`, which has the change) had
+only just built; the tablet was on the older APK. Asked which version it shows.
+
+## 4. Pop-up size (2026-12-28)
+
+**Asked:** the pop-ups should never be this big: at least 20% clear between
+the pop-up and each edge of the screen.
+
+**Done:** the School pop-up is at most 60% of the screen wide and 60% tall,
+and scrolls inside. Other pop-ups of the app are unchanged; asked whether
+they should follow.
