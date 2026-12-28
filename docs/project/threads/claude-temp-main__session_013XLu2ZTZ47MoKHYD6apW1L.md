@@ -60,3 +60,9 @@ The author reviewed the first 20 spells:
 - **Charm:** durations taken out of the descriptions; Improved Charm now enthralls (new `enthralled` condition) instead of dominating, since domination is Compulsion.
 - **Clatter** removed (loadout, icon, the set-aside Tier 4–5 entry; a spec now uses Dazzle).
 - Open: dart ladders for every element (Tiers 0–5) and further Call of Kali Ma versions: drafts asked for.
+
+## 2026-12-28 — Distract, Latchwork, attribute spells
+
+- **Distract** rewritten as Distract, Quick Distraction, Persistent Distraction and Deadly Distraction: T0 the target is flatfooted against the next attack (no Perception penalty); T1 the same as a bonus action; T2 flatfooted for rank turns, with a Full Round Action to save again; T3 as T2, and sneak attack damage against it is doubled while it is flatfooted.
+- **Latchwork** is a bonus action at every Tier.
+- **Wit, Insight and Presence** are now Transmutation (Enhancement), like Might, Grace and Vigor (they were Enchantment, Emotion).

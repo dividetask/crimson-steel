@@ -1751,8 +1751,8 @@ Wit:
   type: spell
   tier: [0, 1, 2, 3]
   prefix: [Minor, Lesser, Proper, Greater]
-  school: enchantment
-  subschool: emotion
+  school: transmutation
+  subschool: enhancement
   range: Touch
   target: "1"
   duration: rank minutes
@@ -1767,8 +1767,8 @@ Insight:
   type: spell
   tier: [0, 1, 2, 3]
   prefix: [Minor, Lesser, Proper, Greater]
-  school: enchantment
-  subschool: emotion
+  school: transmutation
+  subschool: enhancement
   range: Touch
   target: "1"
   duration: rank minutes
@@ -1783,8 +1783,8 @@ Presence:
   type: spell
   tier: [0, 1, 2, 3]
   prefix: [Minor, Lesser, Proper, Greater]
-  school: enchantment
-  subschool: emotion
+  school: transmutation
+  subschool: enhancement
   range: Touch
   target: "1"
   duration: rank minutes
@@ -1886,6 +1886,7 @@ Latchwork:
   # Drafted for review (Arcane Trickster extra spell).
   type: spell
   tier: [0, 1, 2, 3]
+  activation_time: bonus
   name: [Latchwork, Latch, Picklock, Lockwork]
   school: transmutation
   subschool: telekinesis
@@ -1900,10 +1901,9 @@ Latchwork:
   description: "Open and close things you can see; at higher Tiers, locks."
 
 Distract:
-  # Drafted for review (Arcane Trickster).
   type: spell
   tier: [0, 1, 2, 3]
-  name: [Distract, Misdirect, Blindside, Lose Track]
+  name: [Distract, Quick Distraction, Persistent Distraction, Deadly Distraction]
   school: enchantment
   subschool: delusion
   range: Close
@@ -1914,10 +1914,10 @@ Distract:
       success: "0"
   duration: "rank turns"
   variant_overrides:
-    - { description: "One creature makes a save or looks away: a -1 Circumstance penalty to its Perception checks." }
-    - { duration: "1 turn", description: "One creature makes a save or is flatfooted against the next attack made against it before its next turn." }
-    - { range: Medium, target: rank, duration: "1 turn", description: "Up to rank creatures each make a save or take a -2 Circumstance penalty to Perception and are flatfooted against your next attack." }
-    - { range: Medium, duration: "rank minutes", description: "One creature makes a save or loses track of you: it stops searching for or pursuing you until it next sees you." }
+    - { duration: "1 turn", description: "One creature makes a save or is flatfooted against the next attack made against it." }
+    - { activation_time: bonus, duration: "1 turn", description: "One creature makes a save or is flatfooted against the next attack made against it." }
+    - { description: "One creature makes a save or is flatfooted. It can spend a Full Round Action to attempt another save against the spell." }
+    - { description: "One creature makes a save or is flatfooted, and sneak attack damage against it is doubled while it is flatfooted. It can spend a Full Round Action to attempt another save against the spell." }
   description: "Draw a creature's attention away from what matters."
 
 Dazzle:
