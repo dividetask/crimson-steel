@@ -118,7 +118,7 @@ Spell Subschools:
   elemental: { school: resonance, description: "Creating fire, acid, cold, electricity and vapor." }
   calling: { school: convergence, description: "Conjuring empty living vessels for spirits to inhabit." }
   compulsion: { school: enchantment, description: "Forcing a creature to act against its will." }
-  delusion: { school: enchantment, description: "Making a mind believe or notice the wrong thing." }
+  delusion: { school: enchantment, description: "Altering perception, awareness, or mental acuity." }
   emotion: { school: enchantment, description: "Stirring feelings, from dread and scorn to wit and courage." }
   clairvoyance: { school: augury, description: "Seeing what is far away, hidden or past." }
   communing: { school: augury, description: "Communicating and negotiating with spirits and deities." }

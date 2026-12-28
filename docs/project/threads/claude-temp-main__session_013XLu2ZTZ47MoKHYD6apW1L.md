@@ -40,3 +40,9 @@ The author approved the drafted group descriptions, with these changes: Blind "P
 ## 2026-12-28 — Delusion subschool
 
 Delusion does not make a target act; that is Compulsion. Its description is now "Making a mind believe or notice the wrong thing."
+
+## 2026-12-28 — Harm skills; Delusion again; spell review list
+
+- Harm is not a Bard spell: its skills are now `invocation` and `restricted_magic` only (was healing, druidic, perform_, invocation).
+- Delusion subschool now reads "Altering perception, awareness, or mental acuity."
+- Asked for every spell, ordered by spell group, with its name and description, 20 at a time in chat for review.

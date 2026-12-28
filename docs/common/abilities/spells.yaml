@@ -1494,7 +1494,7 @@ Harm:
   range: Touch
   target: "1"
   duration: instant
-  skills: [healing, druidic, perform_, invocation]
+  skills: [invocation, restricted_magic]
   save:
     - attribute: cha
       fail: full
