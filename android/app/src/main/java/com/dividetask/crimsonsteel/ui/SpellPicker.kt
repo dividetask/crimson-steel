@@ -29,6 +29,8 @@ class SpellPicker(
     private val icons: () -> org.json.JSONObject? = { null },
     /** Each spell's School and Subschool by its catalog name (catalog → spell_schools). */
     private val schools: () -> org.json.JSONObject? = { null },
+    /** What each School and Subschool covers, by name (catalog → spell_school_text). */
+    private val schoolTexts: () -> org.json.JSONObject? = { null },
 ) {
     /** Fetched once per spell, from the Compendium's spell popup. */
     private val info = mutableMapOf<String, SpellInfo?>()
@@ -210,13 +212,19 @@ class SpellPicker(
             }
     }
 
-    /** A framed box named in small bold type: gold for a School, lighter for a Subschool. */
+    /**
+     * A framed box named in small bold type, gold for a School and lighter for a
+     * Subschool, with what it covers under the name.
+     */
     private fun schoolBox(name: String, school: Boolean): LinearLayout = Ui.vertical(ctx).apply {
         setPadding(Ui.dp(ctx, 4), Ui.dp(ctx, 2), Ui.dp(ctx, 4), Ui.dp(ctx, 4))
         background = if (school) Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 8f), Ui.GOLD, Ui.dp(ctx, 2))
                      else Ui.rounded(0, Ui.dpf(ctx, 8f), Ui.TEXT_DIM, Ui.dp(ctx, 1))
         addView(Ui.text(ctx, name, if (school) 13f else 12f, if (school) Ui.GOLD else CreationScreen.HIGHLIGHT, bold = true)
             .apply { setPadding(Ui.dp(ctx, 4), 0, 0, 0) }, Ui.matchWidth())
+        schoolTexts()?.optString(name)?.takeIf { it.isNotBlank() }?.let { text ->
+            addView(Ui.text(ctx, text, 11f, Ui.TEXT_DIM).apply { setPadding(Ui.dp(ctx, 4), 0, Ui.dp(ctx, 2), 0) }, Ui.matchWidth())
+        }
     }
 
     /** Lays its children left to right in [columns] equal cells, wrapping to a new row; each spans its [Params.span]. */
@@ -282,26 +290,11 @@ class SpellPicker(
         val known = versions[fetchName]
         if (g.spells == null) {
             known ?: return listOf(Ui.text(ctx, "Loading…", 14f, Ui.TEXT_FAINT))
-            return listOfNotNull(schoolCard(known)) +
-                known.map { v -> spellCard(v.name, v.tierMin, "", v, g.on, g.enabled && g.unlock == null, atLevel, g.onTap, g.unlock) }
+            return known.map { v -> spellCard(v.name, v.tierMin, "", v, g.on, g.enabled && g.unlock == null, atLevel, g.onTap, g.unlock) }
         }
-        return listOfNotNull(known?.let { schoolCard(it) }) + g.spells.sortedBy { it.tier ?: 0 }.map { s ->
+        return g.spells.sortedBy { it.tier ?: 0 }.map { s ->
             spellCard(s.name, s.tier, s.detail, known?.find { it.name == s.name }, s.on, s.enabled, atLevel, s.onTap, s.unlock)
         }
-    }
-
-    /** The group's School and Subschool, each with what it is. */
-    private fun schoolCard(known: List<SpellInfo>): View? {
-        val schools = known.firstOrNull()?.schools?.takeIf { it.isNotEmpty() } ?: return null
-        val col = Ui.vertical(ctx).apply { setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 4), Ui.dp(ctx, 12), Ui.dp(ctx, 2)) }
-        for ((name, text) in schools) {
-            val line = SpannableStringBuilder("$name:")
-            line.setSpan(ForegroundColorSpan(CreationScreen.HIGHLIGHT), 0, line.length, 0)
-            line.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, line.length, 0)
-            if (text.isNotBlank()) line.append("  $text")
-            col.addView(Ui.text(ctx, line, 14f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 2)))
-        }
-        return col
     }
 
     private fun spellCard(name: String, tier: Int?, detail: String, i: SpellInfo?, on: Boolean, enabled: Boolean,
@@ -335,8 +328,8 @@ class SpellPicker(
         val LONG_CAST = Regex("(?i)minute|hour")
         const val RITUAL_NOTE = "You can already cast this spell using a ritual. " +
             "Choosing this spell will allow you to cast it without spending gold"
-        const val COLUMNS = 4
+        const val COLUMNS = 5
         /** The spells of the group in view: at most this share of the screen, leaving the rest to the groups. */
-        const val SPELLS_MAX = 0.25f
+        const val SPELLS_MAX = 0.4f
     }
 }

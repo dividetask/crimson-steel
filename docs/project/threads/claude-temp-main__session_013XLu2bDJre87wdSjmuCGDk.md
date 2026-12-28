@@ -297,3 +297,14 @@ for the old "situational") or at a point (`alt_target`). A creature-aimed
 `alt_target` cast now leaves an Area only when it is centered on the creature
 (Silence), so a coated creature carries no greased square. Casting skills are
 Arcana or any Perform (Slick's; Grease had Percussion and Comedy).
+
+## 16. Spell screen: five across, School text in the boxes (2026-12-28)
+
+**Asked:** still a mess: the descriptions bigger and the spell list smaller,
+halfway between before and now; the School and Subschool descriptions out of
+the description area and into the spell listing; five spells a row.
+
+**Done:** the versions below take at most 40% of the screen (was 55%, then
+25%); the grid is five across; each School and Subschool box shows what it
+covers under its name (catalog → `spell_school_text`), and the versions no
+longer start with the School lines.

@@ -76,6 +76,7 @@ module PlayerCreation
       prowess: prowess_text,
       spell_icons: spell_icons,
       spell_schools: spell_schools,
+      spell_school_text: spell_school_text,
       skill_advice: config['Skill Choice Advice'] || {},
       perform_details: perform_details
     }
@@ -114,6 +115,14 @@ module PlayerCreation
 
       out[sp['name'].to_s] = { school: school.capitalize, subschool: sp['subschool'].to_s.capitalize.then { |x| x.empty? ? nil : x } }.compact
     end
+  end
+
+  # What each School and Subschool covers, by the name the spell screen boxes
+  # it under ("Resonance", "Illusion").
+  def spell_school_text
+    cfg = Abilities::Config.load
+    cfg.spell_schools.merge(cfg.spell_subschools.transform_values { |d| d['description'] })
+       .to_h { |k, d| [k.to_s.capitalize, d.to_s] }
   end
 
   # How a Skill's Prowess is worked out, in words, read from the formulas:

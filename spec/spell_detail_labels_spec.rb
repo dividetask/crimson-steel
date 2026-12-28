@@ -45,6 +45,12 @@ RSpec.describe 'GET /spell-detail — school, advanced and damage', type: :reque
     ])
   end
 
+  it 'gives the spell screen what each School and Subschool covers, by its boxed name' do
+    text = PlayerCreation.spell_school_text
+    expect(text['Resonance']).to eq('Creating, altering or removing light, sound and energy.')
+    expect(text['Illusion']).to eq('Shaping light and sound into sights and noises.')
+  end
+
   it 'gives the spell screen each spell\'s School and Subschool' do
     map = PlayerCreation.spell_schools
     expect(map['Clatter']).to eq(school: 'Resonance', subschool: 'Illusion')
