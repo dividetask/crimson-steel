@@ -49,8 +49,8 @@ An attribute reaching zero from damage or spell effects leaves you prone and par
 
 Your **toxicity threshold** is your Charisma × your tier, rounded down, and never less than {{Toxicity Threshold > Minimum}}.
 
-- At or over your threshold you are **oversaturated**: magic that heals you or restores your mana has no beneficial effect, and instead adds its toxicity and inflicts Charisma damage.
-- It inflicts 1 {{Toxicity Damage Severity}} Charisma damage for each point of toxicity it adds, which lowers your threshold.
+- At or over your threshold you are **oversaturated**: magic that heals you or restores your mana has no beneficial effect, but still adds its toxicity.
+- While you are oversaturated, magic toxicity inflicts 1 {{Toxicity Damage Severity}} Charisma damage for each point you gain, whatever its source, which lowers your threshold.
 - Effects bringing you past your threshold work as normal and inflict no damage, provided you were not oversaturated when they were cast.
 
 *Example.* With Charisma 12 at tier 2, your threshold is 24. At 22 magic toxicity you drink a healing potion that adds 4. It heals you in full, and your magic toxicity rises to 26: you are now oversaturated. A second potion heals nothing, raises your magic toxicity to 30 and inflicts 4 Charisma damage: your Charisma is now 8 and your threshold 16.

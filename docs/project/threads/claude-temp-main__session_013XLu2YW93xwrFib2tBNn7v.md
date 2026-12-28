@@ -796,3 +796,21 @@ contradicts the manual.
 **Left open.** Any toxicity on an oversaturated creature deals the Charisma
 damage, a Ward potion's or Harm's included; the manual says it of healing
 magic only. Whether the Developer's Guide moves into the repo.
+
+## 29. Any toxicity costs an oversaturated creature Charisma; the Developer's Guide in the repo (2026-12-28)
+
+**Asked.** Answers to entry 28's two questions:
+
+1. Gaining toxicity while oversaturated has the same effect whether it came
+   from healing magic, a potion or the Harm spell.
+2. Yes, put the Developer's Guide in the repo.
+
+**Done.**
+
+- Chapter 11 says it: each point gained while oversaturated, whatever its
+  source, inflicts 1 Charisma damage. The code already did; a test now
+  covers a harmful and a protective spell.
+- `docs/project/developers_guide.md`, linked from `CLAUDE.md`. The repo copy
+  is the one to keep current.
+
+**Left open.** Nothing.

@@ -12,7 +12,7 @@ Crimson Steel DM Tools runs a tabletop campaign over the local network. It has t
 | Where | What |
 |---|---|
 | `docs/common/` | General, project-agnostic rules: dice and check resolution, combat, glossary terms, shared UI conventions. One folder per concept, each following the file contract in [docs/common/file_conventions.md](docs/common/file_conventions.md) — read it before adding or editing anything there. |
-| `docs/project/` | Crimson Steel–specific rules: the app's screens, menu layout, page access, server behavior, and anything that customizes the common rules for this project. Start at [docs/project/android_app.md](docs/project/android_app.md) for the app and [docs/project/menu_layout.md](docs/project/menu_layout.md) for the website. |
+| `docs/project/` | Crimson Steel–specific rules: the app's screens, menu layout, page access, server behavior, and anything that customizes the common rules for this project. Start at [docs/project/android_app.md](docs/project/android_app.md) for the app and [docs/project/menu_layout.md](docs/project/menu_layout.md) for the website. [docs/project/developers_guide.md](docs/project/developers_guide.md) maps the code and lists the rules not built yet. |
 | `docs/common/<concept>/*.yaml` | Rule data the server reads: `<concept>_config.yaml` holds tunable values, the other YAML files are catalogs (spells, feats, loot tables). `*.example.yaml` and `*.example.json` are example campaign data. |
 | `data/` | The live campaign's data (`.json`, `.yaml`). It is the author's: never change it unless asked. |
 

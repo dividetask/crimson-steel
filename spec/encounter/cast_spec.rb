@@ -314,7 +314,23 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
       expect(cond.state.temporary_hit_points[:amount]).to eq(5)
     end
 
-    it 'channels a healing Spell by what its target was when it was cast' do
+    it 'costs an Oversaturated target Charisma for the toxicity of a harmful or a protective Spell too' do
+    harm = { kind: 'damage', severity_map: { minor: 1 } }
+    ward = { kind: 'temp_hp', amount: 5 }
+    [[harm, 'forced'], [ward, 'positive']].each do |effect, polarity|
+      cond = build_instance(state: build_state(magic_toxicity: 5))
+      s = state(cond, creature(cha: 10, tier: 0)) # threshold 5
+      id = s.add_combatant('1')[:id]
+      out = s.resolve_cast_payload(caster: { id: id, dice: 1, speed: 0, successes: 0 },
+                                   spell: { name: 'X', tier: 1, mana_cost: 0, toxicity: 3, polarity: polarity },
+                                   targets: [{ id: id, effects: [effect] }])
+      expect(out[:toxicity]).to include(charisma_damage: 3)
+      expect(out[:targets].first).not_to include(:oversaturated)
+      expect(cond.state.ability_damage[:major][:cha]).to eq(3)
+    end
+  end
+
+  it 'channels a healing Spell by what its target was when it was cast' do
       cond = build_instance
       s = state(cond, creature(cha: 10, tier: 0)) # threshold 5
       id = s.add_combatant('1')[:id]
