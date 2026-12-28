@@ -96,3 +96,15 @@ and unpicked tiles are the same height.
 
 **Done:** `MIN_BOX` = 2 in the row packing; a box never takes a lone free
 cell, so with one left it starts the next row (the box before stretches).
+
+The v0.165 APK landed (from `4cd6e75`).
+
+## 9. Wrapping Subschool boxes (2026-12-28)
+
+**Asked (correction of entry 6):** Delusion beside Compulsion shouldn't stay
+a square squeezed into the two free cells: it wraps around, taking up the
+entire row below.
+
+**Done:** a Subschool box that doesn't fit, with 2+ cells left on the row,
+is an L-shaped box (`WrapBox`): name and description in the free cells, its
+groups across the full row below. A tap in the notch reaches the boxes there.

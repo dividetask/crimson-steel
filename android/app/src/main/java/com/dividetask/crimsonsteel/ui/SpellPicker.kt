@@ -198,10 +198,11 @@ class SpellPicker(
 
     /**
      * A School's row: its groups with no Subschool, then its Subschools' boxes
-     * packed side by side. A box is as wide as its groups, at least [MIN_BOX] cells; one that doesn't fit
-     * takes the rest of the row when two or more cells are left (its groups
-     * wrap inside it), else starts a new row; the last box of a row stretches to
-     * fill it, its text using the room. With no School, the groups unboxed.
+     * packed side by side, each as wide as its groups and at least [MIN_BOX]
+     * cells. One that doesn't fit, with [MIN_BOX] or more cells left on the row,
+     * wraps: its name and text in those cells, its groups across the whole row
+     * below (an L-shaped box). With fewer left it starts the next row, and the
+     * last box of a row stretches to fill it. With no School, the groups unboxed.
      */
     private fun schoolRow(school: String?, subs: List<Pair<String?, List<Group>>>, big: Boolean): View {
         val cols = if (big) POPUP_COLUMNS else COLUMNS
@@ -212,11 +213,19 @@ class SpellPicker(
         val flow = SpanFlow(ctx, cols, gap)
         loose.forEach { flow.addView(groupTile(it, big), SpanFlow.Params(1)) }
         boxed.forEachIndexed { i, (sub, list) ->
-            val span = spans[i]
-            val inner = SpanFlow(ctx, span, gap).apply { list.forEach { addView(groupTile(it, big), SpanFlow.Params(1)) } }
-            val box = schoolBox(sub!!, false, big).apply { addView(inner, Ui.matchWidth(Ui.dp(ctx, 2))) }
-            if (!big && school != null) Ui.makeTappable(box, ctx) { openPopup(school, sub) }
-            flow.addView(box, SpanFlow.Params(span))
+            val (span, wrap) = spans[i]
+            val tiles = SpanFlow(ctx, if (wrap) cols else span, gap).apply { list.forEach { addView(groupTile(it, big), SpanFlow.Params(1)) } }
+            val box: View = if (wrap) {
+                WrapBox(ctx, boxTitle(Ui.vertical(ctx), sub!!, false, big), tiles, gap).apply {
+                    if (!big && school != null) { isClickable = true; setOnClickListener { openPopup(school, sub) } }
+                }
+            } else {
+                schoolBox(sub!!, false, big).apply {
+                    addView(tiles, Ui.matchWidth(Ui.dp(ctx, 2)))
+                    if (!big && school != null) Ui.makeTappable(this, ctx) { openPopup(school, sub) }
+                }
+            }
+            flow.addView(box, SpanFlow.Params(span, wrap))
         }
         if (school == null) return flow
         return schoolBox(school, true, big).apply {
@@ -225,23 +234,28 @@ class SpellPicker(
         }
     }
 
-    /** Each Subschool box's width in cells, of [sizes] groups each, after [loose] lone tiles, in rows of [cols] (see [schoolRow]). */
-    private fun boxSpans(loose: Int, sizes: List<Int>, cols: Int): List<Int> {
-        val spans = MutableList(sizes.size) { 0 }
+    /**
+     * Each Subschool box's width in cells and whether it wraps, of [sizes]
+     * groups each, after [loose] lone tiles, in rows of [cols] (see [schoolRow]).
+     */
+    private fun boxSpans(loose: Int, sizes: List<Int>, cols: Int): List<Pair<Int, Boolean>> {
+        val spans = MutableList(sizes.size) { 1 to false }
         var col = loose % cols
         var last = -1
+        fun stretch() { if (last >= 0) spans[last] = (spans[last].first + cols - col) to false }
         sizes.forEachIndexed { i, n ->
             val want = n.coerceIn(MIN_BOX, cols)
-            if (want > cols - col && cols - col < 2) {
-                if (last >= 0) spans[last] += cols - col
-                col = 0; last = -1
+            val free = cols - col
+            if (want > free) {
+                if (free >= MIN_BOX) { spans[i] = free to true; col = 0; last = -1; return@forEachIndexed }
+                stretch(); col = 0; last = -1
             }
-            spans[i] = minOf(want, cols - col)
-            col += spans[i]
+            spans[i] = want to false
+            col += want
             last = i
             if (col == cols) { col = 0; last = -1 }
         }
-        if (last >= 0) spans[last] += cols - col
+        stretch()
         return spans
     }
 
@@ -265,11 +279,15 @@ class SpellPicker(
      * A framed box named in bold type, gold for a School and lighter for a
      * Subschool, with what it covers under the name.
      */
-    private fun schoolBox(name: String, school: Boolean, big: Boolean): LinearLayout = Ui.vertical(ctx).apply {
-        val k = if (big) BIG else 1f
+    private fun schoolBox(name: String, school: Boolean, big: Boolean): LinearLayout = boxTitle(Ui.vertical(ctx).apply {
         setPadding(Ui.dp(ctx, 4), Ui.dp(ctx, 2), Ui.dp(ctx, 4), Ui.dp(ctx, 4))
         background = if (school) Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 8f), Ui.GOLD, Ui.dp(ctx, 2))
                      else Ui.rounded(0, Ui.dpf(ctx, 8f), Ui.TEXT_DIM, Ui.dp(ctx, 1))
+    }, name, school, big)
+
+    /** Adds a School's or Subschool's name, and what it covers, to [into]. */
+    private fun boxTitle(into: LinearLayout, name: String, school: Boolean, big: Boolean): LinearLayout = into.apply {
+        val k = if (big) BIG else 1f
         addView(Ui.text(ctx, name, (if (school) 13f else 12f) * k, if (school) Ui.GOLD else CreationScreen.HIGHLIGHT, bold = true)
             .apply { setPadding(Ui.dp(ctx, 4), 0, 0, 0) }, Ui.matchWidth())
         schoolTexts()?.optString(name)?.takeIf { it.isNotBlank() }?.let { text ->
@@ -315,7 +333,8 @@ class SpellPicker(
 
     /** Lays its children left to right in [columns] equal cells, wrapping to a new row; each spans its [Params.span]. */
     private class SpanFlow(ctx: Context, private val columns: Int, private val gap: Int) : ViewGroup(ctx) {
-        class Params(val span: Int) : ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        /** [wrap]: a [WrapBox] that starts in the row's last [span] cells and takes the whole rows below. */
+        class Params(val span: Int, val wrap: Boolean = false) : ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
 
         private val spots = mutableListOf<Pair<Int, Int>>()
 
@@ -328,7 +347,18 @@ class SpellPicker(
             var rowH = 0
             for (i in 0 until childCount) {
                 val c = getChildAt(i)
-                val span = ((c.layoutParams as? Params)?.span ?: 1).coerceIn(1, columns)
+                val p = c.layoutParams as? Params
+                if (p?.wrap == true && c is WrapBox) {
+                    if (col == 0) rowH = 0
+                    c.notch((col * (cell + gap)).toInt(), rowH)
+                    c.measure(View.MeasureSpec.makeMeasureSpec(width - paddingLeft - paddingRight, View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+                    spots.add(paddingLeft to y)
+                    rowH = c.measuredHeight
+                    col = columns
+                    continue
+                }
+                val span = (p?.span ?: 1).coerceIn(1, columns)
                 if (col + span > columns) { col = 0; y += rowH + gap; rowH = 0 }
                 val w = (cell * span + gap * (span - 1)).toInt()
                 c.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
@@ -346,6 +376,68 @@ class SpellPicker(
                 val (x, y) = spots.getOrNull(i) ?: continue
                 c.layout(x, y, x + c.measuredWidth, y + c.measuredHeight)
             }
+        }
+    }
+
+    /**
+     * A Subschool box that wraps: [title] in the top right, beside the row's
+     * earlier boxes (the notch, [notch]), and [body] across the whole width below,
+     * framed as one L-shaped outline. Taps in the notch go to the boxes there.
+     */
+    private class WrapBox(ctx: Context, private val title: View, private val body: View, private val gap: Int) : ViewGroup(ctx) {
+        private var indent = 0
+        private var notchH = 0
+        private var bodyTop = 0
+        private val pad = Ui.dp(ctx, 4)
+        private val stroke = Ui.dp(ctx, 1)
+        private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            style = android.graphics.Paint.Style.STROKE
+            strokeWidth = stroke.toFloat()
+            color = Ui.TEXT_DIM
+            pathEffect = android.graphics.CornerPathEffect(Ui.dpf(ctx, 8f))
+        }
+
+        init {
+            setWillNotDraw(false)
+            addView(title)
+            addView(body)
+        }
+
+        fun notch(indentPx: Int, heightPx: Int) { indent = indentPx; notchH = heightPx }
+
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val w = View.MeasureSpec.getSize(widthMeasureSpec)
+            val free = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+            title.measure(View.MeasureSpec.makeMeasureSpec(w - indent - pad * 2, View.MeasureSpec.EXACTLY), free)
+            body.measure(View.MeasureSpec.makeMeasureSpec(w - pad * 2, View.MeasureSpec.EXACTLY), free)
+            val topH = maxOf(notchH, title.measuredHeight + pad * 2)
+            bodyTop = if (indent > 0) topH + gap else topH
+            setMeasuredDimension(w, bodyTop + body.measuredHeight + pad * 2)
+        }
+
+        override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+            title.layout(indent + pad, pad, indent + pad + title.measuredWidth, pad + title.measuredHeight)
+            val y = bodyTop + pad
+            body.layout(pad, y, pad + body.measuredWidth, y + body.measuredHeight)
+        }
+
+        override fun onDraw(canvas: android.graphics.Canvas) {
+            val h = stroke / 2f
+            val path = android.graphics.Path().apply {
+                moveTo(indent + h, h)
+                lineTo(width - h, h)
+                lineTo(width - h, height - h)
+                lineTo(h, height - h)
+                lineTo(h, bodyTop.toFloat())
+                lineTo(indent + h, bodyTop.toFloat())
+                close()
+            }
+            canvas.drawPath(path, paint)
+        }
+
+        override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+            if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN && ev.x < indent && ev.y < bodyTop) return false
+            return super.dispatchTouchEvent(ev)
         }
     }
 
