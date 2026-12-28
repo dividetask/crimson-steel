@@ -161,3 +161,15 @@ The v0.168 APK landed (from `c35a2cd`, with this thread's `3eb64b4`).
 **Asked:** make the spell screen six columns.
 
 **Done:** `COLUMNS` 6 (was 5); the School pop-up stays three across.
+
+The v0.169 APK landed (from `c7d70cf`, with this thread's `0735ddb`).
+
+## 14. Stumpy's Prayer ritual note (2026-12-28)
+
+**Asked:** Stumpy, choosing his spells, doesn't see the warning that he can
+already cast Prayer as a ritual.
+
+**Done:** `ritual_skills` gave only Ritual Casting's Skills and a Wizard's or
+Arcane Trickster's Arcana; a Cleric draws Invocation Rituals through Sacred
+Rites, not the Feat. It now adds Invocation with Sacred Rites. Spec:
+`spec/ritual_skills_spec.rb`. Server only: the APK reads the list as it is.
