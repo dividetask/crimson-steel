@@ -153,3 +153,11 @@ last two cells of a row without spells in them?
   in `data/` held it.
 - A wrapping Subschool box puts its name, description and first groups in the
   free cells, and the rest of its groups across the row below.
+
+The v0.168 APK landed (from `c35a2cd`, with this thread's `3eb64b4`).
+
+## 13. Six columns (2026-12-28)
+
+**Asked:** make the spell screen six columns.
+
+**Done:** `COLUMNS` 6 (was 5); the School pop-up stays three across.

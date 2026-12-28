@@ -523,7 +523,7 @@ class SpellPicker(
         val LONG_CAST = Regex("(?i)minute|hour")
         const val RITUAL_NOTE = "You can already cast this spell using a ritual. " +
             "Choosing this spell will allow you to cast it without spending gold"
-        const val COLUMNS = 5
+        const val COLUMNS = 6
         /** The spells of the group in view: always this share of the screen, leaving the rest to the groups. */
         const val SPELLS_MAX = 0.4f
         /** The School pop-up: its columns, and how much larger its type and icons are. */
