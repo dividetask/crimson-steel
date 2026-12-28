@@ -198,7 +198,7 @@ class SpellPicker(
 
     /**
      * A School's row: its groups with no Subschool, then its Subschools' boxes
-     * packed side by side. A box is as wide as its groups; one that doesn't fit
+     * packed side by side. A box is as wide as its groups, at least [MIN_BOX] cells; one that doesn't fit
      * takes the rest of the row when two or more cells are left (its groups
      * wrap inside it), else starts a new row; the last box of a row stretches to
      * fill it, its text using the room. With no School, the groups unboxed.
@@ -231,7 +231,7 @@ class SpellPicker(
         var col = loose % cols
         var last = -1
         sizes.forEachIndexed { i, n ->
-            val want = n.coerceIn(1, cols)
+            val want = n.coerceIn(MIN_BOX, cols)
             if (want > cols - col && cols - col < 2) {
                 if (last >= 0) spans[last] += cols - col
                 col = 0; last = -1
@@ -429,6 +429,8 @@ class SpellPicker(
         const val SPELLS_MAX = 0.4f
         /** The School pop-up: its columns, and how much larger its type and icons are. */
         const val POPUP_COLUMNS = 3
+        /** A Subschool box is never narrower than this, even with one group (author, 2026-12-28). */
+        const val MIN_BOX = 2
         const val BIG = 1.4f
     }
 }

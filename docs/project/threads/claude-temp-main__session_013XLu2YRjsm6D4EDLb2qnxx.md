@@ -89,3 +89,10 @@ the tiles one height.
 
 **Done:** every group tile keeps the "n picked" line, hidden at 0, so picked
 and unpicked tiles are the same height.
+
+## 8. Subschool boxes at least two cells (2026-12-28)
+
+**Asked:** every Subschool box takes at least two cells, even with one spell.
+
+**Done:** `MIN_BOX` = 2 in the row packing; a box never takes a lone free
+cell, so with one left it starts the next row (the box before stretches).
