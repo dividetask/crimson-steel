@@ -9,7 +9,7 @@ module SpellDetail
   # `spell` is a resolved Variant Hash (Abilities.lookup).
   def view(spell)
     tiers = Array(spell['tier']).compact
-    saves = Array(spell['save']).filter_map do |s|
+    saves = (Array(spell['save']) + area_saves(spell)).filter_map do |s|
       next unless s.is_a?(Hash) && s['attribute']
       s['attribute'].to_s.upcase
     end
@@ -64,6 +64,12 @@ module SpellDetail
     # Written as the spell's own school line has it, so it doesn't read as a School of its own.
     out << { name: "#{school.capitalize} (#{sub})",
              description: "Subschool of #{school.capitalize}. #{config.spell_subschools.dig(sub, 'description')}".strip }
+  end
+
+  # The Saves its Area asks of whoever enters it or ends a turn in it (Slick
+  # has no target and saves only these).
+  def area_saves(spell)
+    (spell['area'].is_a?(Hash) ? [spell['area']] : Array(spell['area'])).grep(Hash).flat_map { |a| a.select { |k, _| k.to_s.start_with?('on_') }.values.flat_map { |v| Array(v) } }
   end
 
   def titleize(key) = key.to_s.tr('_', ' ').split.map(&:capitalize).join(' ')

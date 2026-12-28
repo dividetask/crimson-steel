@@ -13,7 +13,7 @@ A single panel with these blocks, stacked top to bottom:
    - School badge — the Spell's `school`, with its `subschool` in parentheses ("Resonance (illusion)").
    - Tier(s) — a single Tier for single-Tier Spells; a list or range for Tier-axis Variants.
    - **Advanced** badge — for a Spell or Variant marked `advanced: true`.
-2. **Stats table** — Range, Duration, Activation Time, Save. Each value comes from the resolved Catalog Ability. A Spell that deals the default Spell damage adds a **Damage** row naming its casting-attribute mod (`damage_mod`), which no description states.
+2. **Stats table** — Range, Duration, Activation Time, Save. Each value comes from the resolved Catalog Ability. Save lists the target's Save and the Saves its Area asks of whoever enters it or ends a turn in it (Slick has only these). A Spell that deals the default Spell damage adds a **Damage** row naming its casting-attribute mod (`damage_mod`), which no description states.
 3. **Casting Skills** — the resolved `skills` list, comma-joined. (Includes Universal Spell Casting Skills appended at lookup time.)
 4. **Description** — see *Description* below.
 5. **Effects by Tier** — table form of the resolved Effect Hash across Tiers, shown only for Tier-axis Variants whose Effect Hash carries Variant values.

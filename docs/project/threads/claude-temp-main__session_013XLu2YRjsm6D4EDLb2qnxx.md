@@ -10,3 +10,29 @@ clearer, prettier, easier to use. First, report when the next APK commit is
 pushed; the tasks follow then.
 
 **Done:** watched `claude/temp-main` for the build of `54b0b3a`.
+
+The v0.161 APK landed (from `233641f`).
+
+## 2. Spell screen rows, School pop-up, ritual note, Slick (2026-12-28)
+
+**Asked:** on the spell screen each School gets its own row; Subschools of
+one School may share it. A tap on a School or Subschool opens it larger in a
+pop-up (bigger type: the School, the Subschool and the spells). Drop the "can
+already cast as a ritual" note unless the character has the Ritual Casting
+Feat. Slick covers a 5-foot square, not 10. Why does Tier 1 (Grease) show a
+Dex save and Tier 0 (Slick) not?
+
+**Done:**
+- Spell screen (New Character, level up, Spot Check): each School a full-width
+  row; its Subschool boxes packed side by side in it. A tap on a School or
+  Subschool box opens it in a pop-up, 1.4× type and icons, three groups across,
+  with the spells of the group in view, pickable there.
+- Ritual note only when the character holds Ritual Casting for a Skill the
+  spell lists. The sheet sends `ritual_skills`: Ritual Casting Feats' Skills,
+  plus Arcana for a Wizard or an Arcane Trickster (abilities_design.md →
+  Rituals says they hold it from level 1).
+- Slick: a 5-foot square (`area.size 1` in its Variant Override). Grease stays
+  10 feet.
+- The Save: Slick has no target, so its own `save` is null; only its square
+  asks a Dex save, and the Save line showed the target's Save only. It now
+  also lists the Area's Saves, so Slick shows DEX.

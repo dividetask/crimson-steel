@@ -1022,7 +1022,8 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     private val spells by lazy {
         SpellPicker(ctx, tierLevels = { cat.optJSONArray("tier_levels") }, className = { classObj()?.optString("label") },
             redraw = { render() }, icons = { cat.optJSONObject("spell_icons") }, schools = { cat.optJSONObject("spell_schools") },
-            schoolTexts = { cat.optJSONObject("spell_school_text") })
+            schoolTexts = { cat.optJSONObject("spell_school_text") },
+            ritualSkills = { ritualSkills(preview?.optJSONObject("sheet")) })
     }
 
     /** The Spells step: the spell groups, then the spells of the group in view (SpellPicker.groups). */

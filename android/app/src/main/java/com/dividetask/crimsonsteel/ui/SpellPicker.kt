@@ -1,16 +1,22 @@
 package com.dividetask.crimsonsteel.ui
 
+import android.app.Dialog
 import android.content.Context
 import android.text.SpannableStringBuilder
 import android.text.style.ForegroundColorSpan
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.dividetask.crimsonsteel.data.SpellInfo
 import com.dividetask.crimsonsteel.net.Session
 import org.json.JSONArray
+
+/** The Skills a sheet holds Ritual Casting for (sheet → ritual_skills). */
+fun ritualSkills(sheet: org.json.JSONObject?): List<String> =
+    sheet?.optJSONArray("ritual_skills")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()
 
 /**
  * The spell screen, for New Character, level up and the Spot Check
@@ -31,6 +37,8 @@ class SpellPicker(
     private val schools: () -> org.json.JSONObject? = { null },
     /** What each School and Subschool covers, by name (catalog → spell_school_text). */
     private val schoolTexts: () -> org.json.JSONObject? = { null },
+    /** The Skills the character holds Ritual Casting for, by label (sheet → ritual_skills). */
+    private val ritualSkills: () -> List<String> = { emptyList() },
 ) {
     /** Fetched once per spell, from the Compendium's spell popup. */
     private val info = mutableMapOf<String, SpellInfo?>()
@@ -150,14 +158,20 @@ class SpellPicker(
     private var groupY = 0
     private var spellsY = 0
     private var spellsOf: String? = null
+    /** What the last [groups] drew, for the School pop-up to redraw from. */
+    private var lastSchools: List<Pair<String?, List<Pair<String?, List<Group>>>>> = emptyList()
+    private var lastLevel = 0
 
     /**
-     * docs/project/player_creation.md → Spells: [head], then the groups as tiles
-     * in a box that scrolls (a tap only changes the group in view), then every
+     * docs/project/player_creation.md → Spells: [head], then each School on a
+     * row of its own in a box that scrolls (a tap on a group only changes the
+     * group in view; on a School or Subschool, opens it larger), then every
      * spell of that group with its description; tapping one picks by the class's rule.
      */
     fun groups(head: List<View>, groups: List<Group>, atLevel: Int): View {
         val bySchool = bySchool(groups)
+        lastSchools = bySchool
+        lastLevel = atLevel
         val ordered = bySchool.flatMap { (_, subs) -> subs.flatMap { it.second } }
         val focus = ordered.find { it.key == groupFocus } ?: ordered.firstOrNull { it.picked } ?: ordered.firstOrNull()
         groupFocus = focus?.key
@@ -165,22 +179,9 @@ class SpellPicker(
         val col = Ui.vertical(ctx, 12).apply { setPadding(paddingLeft, paddingTop, paddingRight, Ui.dp(ctx, 66)) }
         head.forEach { col.addView(it, Ui.matchWidth()) }
         val gap = Ui.dp(ctx, 6)
-        fun tile(g: Group): Pair<View, Int> = groupTile(g, g.key == groupFocus) { groupFocus = g.key; redraw() } to 1
-        // A box spans as many cells as it holds, up to a row, so the next one packs in beside it.
-        fun box(name: String, school: Boolean, items: List<Pair<View, Int>>): Pair<View, Int> {
-            val span = items.sumOf { it.second }.coerceIn(1, COLUMNS)
-            val flow = SpanFlow(ctx, span, gap).apply { items.forEach { (v, n) -> addView(v, SpanFlow.Params(minOf(n, span))) } }
-            return schoolBox(name, school).apply { addView(flow, Ui.matchWidth(Ui.dp(ctx, 2))) } to span
-        }
-        val boxes = SpanFlow(ctx, COLUMNS, gap).apply { setPadding(gap, gap, gap, gap) }
-        for ((school, subs) in bySchool) {
-            val items = subs.flatMap { (sub, list) ->
-                if (sub == null) list.map { tile(it) } else listOf(box(sub, false, list.map { tile(it) }))
-            }
-            if (school == null) items.forEach { (v, n) -> boxes.addView(v, SpanFlow.Params(n)) }
-            else box(school, true, items).let { (v, n) -> boxes.addView(v, SpanFlow.Params(n)) }
-        }
-        val box = InnerScroll(ctx) { groupY = it }.apply { addView(boxes) }
+        val rows = Ui.vertical(ctx).apply { setPadding(gap, gap, gap, gap) }
+        bySchool.forEachIndexed { i, (school, subs) -> rows.addView(schoolRow(school, subs, big = false), Ui.matchWidth(if (i == 0) 0 else gap)) }
+        val box = InnerScroll(ctx) { groupY = it }.apply { addView(rows) }
         box.restore(groupY)
         col.addView(Ui.card(ctx).apply {
             setPadding(0, 0, 0, 0)
@@ -193,7 +194,31 @@ class SpellPicker(
         below.restore(spellsY)
         col.addView(below, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             .apply { topMargin = Ui.dp(ctx, 8) })
+        fillPopup()
         return col
+    }
+
+    /**
+     * A School's row: its groups with no Subschool, then its Subschools' boxes
+     * packed side by side, each as wide as its groups. With no School, the groups unboxed.
+     */
+    private fun schoolRow(school: String?, subs: List<Pair<String?, List<Group>>>, big: Boolean): View {
+        val cols = if (big) POPUP_COLUMNS else COLUMNS
+        val gap = Ui.dp(ctx, if (big) 10 else 6)
+        val flow = SpanFlow(ctx, cols, gap)
+        for ((sub, list) in subs) {
+            if (sub == null) { list.forEach { flow.addView(groupTile(it, big), SpanFlow.Params(1)) }; continue }
+            val span = list.size.coerceIn(1, cols)
+            val inner = SpanFlow(ctx, span, gap).apply { list.forEach { addView(groupTile(it, big), SpanFlow.Params(1)) } }
+            val box = schoolBox(sub, false, big).apply { addView(inner, Ui.matchWidth(Ui.dp(ctx, 2))) }
+            if (!big && school != null) Ui.makeTappable(box, ctx) { openPopup(school, sub) }
+            flow.addView(box, SpanFlow.Params(span))
+        }
+        if (school == null) return flow
+        return schoolBox(school, true, big).apply {
+            addView(flow, Ui.matchWidth(Ui.dp(ctx, 2)))
+            if (!big) Ui.makeTappable(this, ctx) { openPopup(school, null) }
+        }
     }
 
     /**
@@ -213,18 +238,60 @@ class SpellPicker(
     }
 
     /**
-     * A framed box named in small bold type, gold for a School and lighter for a
+     * A framed box named in bold type, gold for a School and lighter for a
      * Subschool, with what it covers under the name.
      */
-    private fun schoolBox(name: String, school: Boolean): LinearLayout = Ui.vertical(ctx).apply {
+    private fun schoolBox(name: String, school: Boolean, big: Boolean): LinearLayout = Ui.vertical(ctx).apply {
+        val k = if (big) BIG else 1f
         setPadding(Ui.dp(ctx, 4), Ui.dp(ctx, 2), Ui.dp(ctx, 4), Ui.dp(ctx, 4))
         background = if (school) Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 8f), Ui.GOLD, Ui.dp(ctx, 2))
                      else Ui.rounded(0, Ui.dpf(ctx, 8f), Ui.TEXT_DIM, Ui.dp(ctx, 1))
-        addView(Ui.text(ctx, name, if (school) 13f else 12f, if (school) Ui.GOLD else CreationScreen.HIGHLIGHT, bold = true)
+        addView(Ui.text(ctx, name, (if (school) 13f else 12f) * k, if (school) Ui.GOLD else CreationScreen.HIGHLIGHT, bold = true)
             .apply { setPadding(Ui.dp(ctx, 4), 0, 0, 0) }, Ui.matchWidth())
         schoolTexts()?.optString(name)?.takeIf { it.isNotBlank() }?.let { text ->
-            addView(Ui.text(ctx, text, 11f, Ui.TEXT_DIM).apply { setPadding(Ui.dp(ctx, 4), 0, Ui.dp(ctx, 2), 0) }, Ui.matchWidth())
+            addView(Ui.text(ctx, text, 11f * k, Ui.TEXT_DIM).apply { setPadding(Ui.dp(ctx, 4), 0, Ui.dp(ctx, 2), 0) }, Ui.matchWidth())
         }
+    }
+
+    // --- The School pop-up: one School, or one of its Subschools, larger --------
+
+    private var popup: Dialog? = null
+    private var popupRoot: LinearLayout? = null
+    private var popupScroll: InnerScroll? = null
+    /** The School and the Subschool (null: the whole School) open in the pop-up. */
+    private var popupOf: Pair<String, String?>? = null
+    private var popupY = 0
+
+    private fun openPopup(school: String, sub: String?) {
+        val (dialog, root) = Popup.shell(ctx)
+        popup = dialog; popupRoot = root; popupOf = school to sub; popupY = 0
+        popupScroll = InnerScroll(ctx) { popupY = it }.apply { addView(root) }.capTo(0.9f)
+        dialog.setCanceledOnTouchOutside(true)
+        dialog.setOnDismissListener { popup = null; popupRoot = null; popupScroll = null; popupOf = null }
+        val inside = lastSchools.find { it.first == school }?.second.orEmpty()
+            .filter { sub == null || it.first == sub }.flatMap { it.second }
+        if (inside.none { it.key == groupFocus }) {
+            (inside.firstOrNull { it.picked } ?: inside.firstOrNull())?.let { groupFocus = it.key }
+            redraw()
+        }
+        fillPopup()
+        Popup.present(ctx, dialog, popupScroll!!, POPUP_WIDTH_DP)
+    }
+
+    /** The open pop-up, drawn again from the last [groups]: picks and loaded spells show in it at once. */
+    private fun fillPopup() {
+        val root = popupRoot ?: return
+        val (school, sub) = popupOf ?: return
+        val subs = lastSchools.find { it.first == school }?.second ?: run { popup?.dismiss(); return }
+        val shown = if (sub == null) subs else subs.filter { it.first == sub }
+        root.removeAllViews()
+        root.addView(schoolRow(school, shown, big = true), Ui.matchWidth())
+        shown.flatMap { it.second }.find { it.key == groupFocus }?.let { g ->
+            spellCards(g, lastLevel, big = true).forEach { root.addView(it, Ui.matchWidth(Ui.dp(ctx, 10))) }
+        }
+        root.addView(Button(ctx).apply { text = "Close"; setOnClickListener { popup?.dismiss() } },
+            Ui.wrap(Ui.dp(ctx, 12)).apply { gravity = Gravity.END })
+        popupScroll?.restore(popupY)
     }
 
     /** Lays its children left to right in [columns] equal cells, wrapping to a new row; each spans its [Params.span]. */
@@ -263,8 +330,10 @@ class SpellPicker(
         }
     }
 
-    /** A group's tile: gold-framed once any of it is picked, shaded while in view. */
-    private fun groupTile(g: Group, focused: Boolean, onTap: () -> Unit): View {
+    /** A group's tile: gold-framed once any of it is picked, shaded while in view; a tap puts it in view. */
+    private fun groupTile(g: Group, big: Boolean): View {
+        val k = if (big) BIG else 1f
+        val focused = g.key == groupFocus
         val tile = Ui.vertical(ctx).apply {
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(Ui.dp(ctx, 4), Ui.dp(ctx, 6), Ui.dp(ctx, 4), Ui.dp(ctx, 6))
@@ -272,33 +341,35 @@ class SpellPicker(
                 if (g.picked) Ui.GOLD else if (focused) Ui.TEXT_FAINT else null, Ui.dp(ctx, if (g.picked) 2 else 1))
             if (g.unlock != null && !g.picked) alpha = 0.5f
         }
+        val iconPx = Ui.dp(ctx, (56 * k).toInt())
         val icon = icons()?.let { i -> i.optString(g.label).ifEmpty { g.spells?.firstOrNull()?.let { i.optString(it.name) }.orEmpty() } }
-        icon?.takeIf { it.isNotEmpty() }?.let { tile.addView(remoteImage(ctx, it), LinearLayout.LayoutParams(Ui.dp(ctx, 56), Ui.dp(ctx, 56))) }
-        tile.addView(Ui.text(ctx, g.label, 14f, g.tier?.let { Ui.tierColor(it) } ?: Ui.TEXT, bold = g.picked).apply {
+        icon?.takeIf { it.isNotEmpty() }?.let { tile.addView(remoteImage(ctx, it), LinearLayout.LayoutParams(iconPx, iconPx)) }
+        tile.addView(Ui.text(ctx, g.label, 14f * k, g.tier?.let { Ui.tierColor(it) } ?: Ui.TEXT, bold = g.picked).apply {
             gravity = Gravity.CENTER
         }, Ui.matchWidth(Ui.dp(ctx, 4)))
         val count = g.spells?.count { it.on } ?: 0
-        if (count > 0) tile.addView(Ui.text(ctx, "$count picked", 11f, Ui.TEXT_FAINT).apply { gravity = Gravity.CENTER }, Ui.matchWidth())
-        Ui.makeTappable(tile, ctx, onTap)
+        if (count > 0) tile.addView(Ui.text(ctx, "$count picked", 11f * k, Ui.TEXT_FAINT).apply { gravity = Gravity.CENTER }, Ui.matchWidth())
+        Ui.makeTappable(tile, ctx) { groupFocus = g.key; redraw() }
         return tile
     }
 
     /** Every spell of [g], lowest Tier first, each with its description. */
-    private fun spellCards(g: Group, atLevel: Int): List<View> {
+    private fun spellCards(g: Group, atLevel: Int, big: Boolean = false): List<View> {
         val fetchName = g.spells?.firstOrNull()?.name ?: g.label
         fetch(fetchName, allVersions = true)
         val known = versions[fetchName]
         if (g.spells == null) {
             known ?: return listOf(Ui.text(ctx, "Loading…", 14f, Ui.TEXT_FAINT))
-            return known.map { v -> spellCard(v.name, v.tierMin, "", v, g.on, g.enabled && g.unlock == null, atLevel, g.onTap, g.unlock) }
+            return known.map { v -> spellCard(v.name, v.tierMin, "", v, g.on, g.enabled && g.unlock == null, atLevel, g.onTap, g.unlock, big) }
         }
         return g.spells.sortedBy { it.tier ?: 0 }.map { s ->
-            spellCard(s.name, s.tier, s.detail, known?.find { it.name == s.name }, s.on, s.enabled, atLevel, s.onTap, s.unlock)
+            spellCard(s.name, s.tier, s.detail, known?.find { it.name == s.name }, s.on, s.enabled, atLevel, s.onTap, s.unlock, big)
         }
     }
 
     private fun spellCard(name: String, tier: Int?, detail: String, i: SpellInfo?, on: Boolean, enabled: Boolean,
-                          atLevel: Int, onTap: () -> Unit, unlock: Int? = null): View {
+                          atLevel: Int, onTap: () -> Unit, unlock: Int? = null, big: Boolean = false): View {
+        val k = if (big) BIG else 1f
         val card = Ui.vertical(ctx).apply {
             setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 10), Ui.dp(ctx, 12), Ui.dp(ctx, 10))
             background = if (on) Ui.rounded(Ui.SURFACE_HI, Ui.dpf(ctx, 8f), Ui.GOLD, Ui.dp(ctx, 2))
@@ -312,24 +383,31 @@ class SpellPicker(
             line.append("  $note")
             line.setSpan(ForegroundColorSpan(Ui.TEXT_FAINT), start, line.length, 0)
         }
-        card.addView(Ui.text(ctx, line, 15f, Ui.TEXT, bold = true), Ui.matchWidth())
-        para(card, detail, 13f, Ui.TEXT_FAINT, 2)
+        card.addView(Ui.text(ctx, line, 15f * k, Ui.TEXT, bold = true), Ui.matchWidth())
+        para(card, detail, 13f * k, Ui.TEXT_FAINT, 2)
         if (i != null) {
-            para(card, facts(i, full = false), 13f, CreationScreen.HIGHLIGHT, 2)
-            if (LONG_CAST.containsMatchIn(i.activation)) para(card, RITUAL_NOTE, 14f, Ui.RED, 6, bold = true)
-            i.description?.let { para(card, it, 14f, Ui.TEXT_DIM, 4) }
+            para(card, facts(i, full = false), 13f * k, CreationScreen.HIGHLIGHT, 2)
+            if (LONG_CAST.containsMatchIn(i.activation) && canRitual(i)) para(card, RITUAL_NOTE, 14f * k, Ui.RED, 6, bold = true)
+            i.description?.let { para(card, it, 14f * k, Ui.TEXT_DIM, 4) }
         }
         if (enabled || on) Ui.makeTappable(card, ctx, onTap)
         return card
     }
 
+    /** Whether the character holds Ritual Casting for a Skill [i] lists ("Perform" covers "Perform (Sing)"). */
+    private fun canRitual(i: SpellInfo): Boolean = ritualSkills().any { r -> i.skills.any { s -> r == s || r.startsWith("$s (") } }
+
     companion object {
-        /** A casting time of a minute or longer: it can already be cast as a Ritual. */
+        /** A casting time of a minute or longer: with Ritual Casting, it can already be cast as a Ritual. */
         val LONG_CAST = Regex("(?i)minute|hour")
         const val RITUAL_NOTE = "You can already cast this spell using a ritual. " +
             "Choosing this spell will allow you to cast it without spending gold"
         const val COLUMNS = 5
         /** The spells of the group in view: at most this share of the screen, leaving the rest to the groups. */
         const val SPELLS_MAX = 0.4f
+        /** The School pop-up: its columns, its widest, and how much larger its type and icons are. */
+        const val POPUP_COLUMNS = 3
+        const val POPUP_WIDTH_DP = 900
+        const val BIG = 1.4f
     }
 }

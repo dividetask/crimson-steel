@@ -126,6 +126,16 @@ helpers do
     nil
   end
 
+  # The Skills the Creature holds Ritual Casting for, by label; a Wizard and an
+  # Arcane Trickster hold it for Arcana (abilities_design.md → Rituals).
+  def api_ritual_skills(acc)
+    skills = Feats.held(acc).select { |f| f[:name].to_s == 'Ritual Casting' }.filter_map { |f| f[:skill] }
+    skills << 'arcana' if (acc.record[:classes] || {}).keys.map(&:to_s).intersect?(%w[wizard arcane_trickster])
+    skills.map(&:to_s).uniq.map { |s| Feats.skill_label(s) }
+  rescue StandardError
+    []
+  end
+
   def api_sheet(acc)
     d = CreatureSheet.build(acc)
     h = d[:header]
@@ -170,6 +180,7 @@ helpers do
       speed: d[:speed], initiative_dice: d.dig(:initiative, :dice_count), perception: d[:perception],
       attributes: attributes, skills: skills,
       abilities: Array(d[:abilities]).map { |a| { name: a[:name], description: a[:description].to_s, pending: !!a[:pending] } },
+      ritual_skills: api_ritual_skills(acc),
       spells: Array(d[:spells]).map { |g| { tier: g[:tier], names: Array(g[:names]), details: Array(g[:names]).map { |n| api_spell_card(n) } } },
       active_effects: Array(d[:active_effects]),
       afflictions: Array(d[:afflictions]),

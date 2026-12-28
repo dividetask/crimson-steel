@@ -80,7 +80,8 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
     private val spellPicker = SpellPicker(ctx, tierLevels = { catalog?.optJSONArray("tier_levels") },
         className = { question()?.classKey?.let { classEntry(it)?.optString("label") } }, redraw = { redraw() },
         icons = { catalog?.optJSONObject("spell_icons") }, schools = { catalog?.optJSONObject("spell_schools") },
-        schoolTexts = { catalog?.optJSONObject("spell_school_text") })
+        schoolTexts = { catalog?.optJSONObject("spell_school_text") },
+        ritualSkills = { ritualSkills(step?.sheet) })
     /** A "deity" question's picks: a deity, then its domains (the Spot Check). */
     private var deity: String? = null
     private val domains = mutableListOf<String>()
