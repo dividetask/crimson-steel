@@ -1,0 +1,241 @@
+# Spell Loadouts — Catalog
+#
+# Named spell pools an enemy template references with `spell_loadout:`.
+# Rolled once at spawn into the caster Class Entry's `choices`, under that
+# Class's `spell_selection` (creatures_advancement.yaml). Rules in
+# creatures_design.md → Roll Spell Loadout.
+#
+#   always: [entry, ...]   bought first, in order
+#   from:   [entry, ...]   weighted draws until nothing left in the pool
+#                          can be bought
+#
+# An entry is a spell series (`Fire`, or `{ series: Fire, weight: 2 }`): the
+# highest version the spawn can learn and pay for. `{ spell: Fireball }`
+# names one version: that version, or the highest one under it. `weight`
+# defaults to 1.
+
+# --- Wizards -----------------------------------------------------------
+
+apprentice_wizard_spell_loadout:
+  always: [Elemental Dart]
+  from:
+    - { series: Light }
+    - { series: Resistance, weight: 2 }
+    - { series: Mage Hand }
+    - { series: Message }
+    - { series: Muffle }
+    - { series: Detect Magic }
+    - { series: Sift }
+    - { series: Wisp }
+
+utility_wizard_spell_loadout:
+  always: [Elemental Dart]
+  from:
+    - { series: Detect Magic, weight: 2 }
+    - { series: Light }
+    - { series: Dimensional Space }
+    - { series: Message }
+    - { series: Scry }
+    - { series: Locate }
+    - { series: Magic Vestments }
+    - { series: Detect Traps }
+    - { series: Latchwork }
+    - { series: Mage Hand }
+    - { series: Benign Transposition }
+    - { series: Expeditious Retreat }
+    - { series: Grease }
+    - { series: Summon Mount }
+
+illusionist_wizard_spell_loadout:
+  always: [Illusion]
+  from:
+    - { series: Disguise, weight: 2 }
+    - { series: Phantasm, weight: 2 }
+    - { series: Blur, weight: 2 }
+    - { series: Blindspot }
+    - { series: Dazzle }
+    - { series: Clatter }
+    - { series: Darkness }
+    - { series: Blind }
+    - { series: Obscuring Mist }
+    - { series: Hideous Laughter }
+    - { series: Illusion of Calm }
+    - { series: Muffle }
+
+battle_wizard_spell_loadout:
+  always: [Fire, Elemental Dart]
+  from:
+    - { series: Magic Vestments, weight: 2 }
+    - { series: Magic Weapon, weight: 2 }
+    - { series: Web, weight: 2 }
+    - { series: Hold Person, weight: 2 }
+    - { series: Might }
+    - { series: Fear }
+    - { series: Create Spiked Pit }
+    - { series: Create Pit }
+    - { series: Grease }
+    - { series: Blur }
+    - { series: Expeditious Retreat }
+    - { series: Spark Shower }
+    - { series: Darkness }
+
+archmage_spell_loadout:
+  always: [Fire]
+  from:
+    - { series: Magic Vestments, weight: 2 }
+    - { series: Dimensional Space, weight: 2 }
+    - { series: Scry, weight: 2 }
+    - { series: Hold Person, weight: 2 }
+    - { series: Command }
+    - { series: Charm }
+    - { series: Confusion }
+    - { series: Fear }
+    - { series: Illusion }
+    - { series: Message }
+    - { series: Detect Magic }
+    - { series: Mage Hand }
+    - { series: Web }
+    - { series: Magic Weapon }
+    - { series: Blur }
+    - { series: Darkvision }
+    - { series: Benign Transposition }
+    - { series: Create Spiked Pit }
+
+# --- Sorcerers ---------------------------------------------------------
+
+wild_sorcerer_spell_loadout:
+  always: [Elemental Dart]
+  from:
+    - { series: Spark Shower, weight: 2 }
+    - { series: Fire, weight: 2 }
+    - { series: Light }
+    - { series: Darkness }
+    - { series: Charm }
+    - { series: Confusion }
+    - { series: Murderous Command }
+    - { series: Mage Hand }
+
+storm_sorcerer_spell_loadout:
+  always: [Elemental Dart, Spark Shower]
+  from:
+    - { series: Expeditious Retreat, weight: 2 }
+    - { series: Obscuring Mist, weight: 2 }
+    - { series: Dazzle }
+    - { series: Light }
+    - { series: Benign Transposition }
+    - { series: Grease }
+    - { series: Hideous Laughter }
+    - { series: Command }
+
+enchanter_sorcerer_spell_loadout:
+  always: [Charm, Command]
+  from:
+    - { series: Hold Person, weight: 3 }
+    - { series: Hideous Laughter, weight: 2 }
+    - { series: Illusion of Calm, weight: 2 }
+    - { series: Confusion }
+    - { series: Fear }
+    - { series: Daze }
+    - { series: Lull }
+    - { series: Phantasm }
+    - { series: Disguise }
+    - { series: Murderous Command }
+    - { series: Blind }
+    - { series: Elemental Dart }
+
+pyromancer_sorcerer_spell_loadout:
+  always: [Fire, Elemental Dart]
+  from:
+    - { series: Spark Shower, weight: 2 }
+    - { series: Light }
+    - { series: Darkness }
+    - { series: Magic Vestments }
+    - { series: Magic Weapon }
+    - { series: Blur }
+    - { series: Obscuring Mist }
+    - { series: Expeditious Retreat }
+    - { series: Benign Transposition }
+    - { series: Might }
+    - { series: Fear }
+    - { series: Web }
+    - { series: Hold Person }
+    - { series: Mage Hand }
+
+# --- Bards -------------------------------------------------------------
+
+minstrel_bard_spell_loadout:
+  always: [Mockery]
+  from:
+    - { series: Charm, weight: 2 }
+    - { series: Jingle }
+    - { series: Glamour }
+    - { series: Light }
+    - { series: Illusion }
+    - { series: Healing Word }
+    - { series: Hearsay }
+    - { series: Sift }
+
+court_bard_spell_loadout:
+  always: [Mockery, Charm]
+  from:
+    - { series: Command, weight: 2 }
+    - { series: Healing Word, weight: 2 }
+    - { series: Timely Inspiration, weight: 2 }
+    - { series: Phantasm }
+    - { series: Disguise }
+    - { series: Glamour }
+    - { series: Silence }
+    - { series: Rending Chord }
+    - { series: Hearsay }
+    - { series: Grasp }
+    - { series: Grease }
+    - { series: Blur }
+
+# --- Clerics -----------------------------------------------------------
+# A Cleric loadout may also name the `deity` (one of the list at random;
+# any deity when absent) and the `domains` it prefers. A deity and domains
+# the spawn already has (a class_table row's) are kept. Its picks are whole
+# series, from the series any Cleric may pick plus its domains'; the
+# Class's count of picks is always filled.
+
+cultist_cleric_spell_loadout:
+  deity: [Mortheth]
+  domains: [Death, Greed]
+  always: [Harm]
+  from:
+    - { series: Fear, weight: 2 }
+    - { series: Beguiling Gift }
+    - { series: Command }
+    - { series: Sacred Flame }
+
+shaman_cleric_spell_loadout:
+  domains: [Healing, War]
+  always: [Heal]
+  from:
+    - { series: Spiritual Shield, weight: 2 }
+    - { series: Healing Word, weight: 2 }
+    - { series: Sacred Flame }
+    - { series: Restoration }
+    - { series: Ward }
+
+war_priest_spell_loadout:
+  deity: [Karthak]
+  domains: [War, Strength]
+  always: [Divine Favor, Spiritual Weapon]
+  from:
+    - { series: Spiritual Shield, weight: 2 }
+    - { series: Might, weight: 2 }
+    - { series: Magic Vestments }
+    - { series: Sacred Flame }
+    - { series: Ward }
+
+dread_priest_spell_loadout:
+  deity: [Mortheth]
+  domains: [Death, Greed]
+  always: [Harm, Fear]
+  from:
+    - { series: Beguiling Gift, weight: 2 }
+    - { series: Command, weight: 2 }
+    - { series: Spiritual Shield }
+    - { series: Sacred Flame }
+    - { series: Ward }

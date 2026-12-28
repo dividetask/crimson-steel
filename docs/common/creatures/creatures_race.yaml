@@ -3,7 +3,7 @@
 # Each entry is a Race Entry. A Creature's `race:` field names one entry;
 # the catalog walks the entry's `parent:` chain (leaf → root) to resolve
 # the effective Race. Field rules during chain walk:
-#   first-in-chain wins: size, speed
+#   first-in-chain wins: size, speed, attribute_substitution
 #   accumulate: attribute_adjustments
 #   concatenate-with-dedup (child wins on duplicate name): abilities
 #
@@ -11,6 +11,12 @@
 # becomes the rolling default `min_level` for following ability
 # entries until the next context entry. Context entries are
 # flattened at config-load time.
+#
+# An ability that is a Feat Grant (`../feats/feat_lists.yaml`: `bonus_feat`,
+# `bonus_racial_feat_<race>`) gives the Race its starting Feat Slot.
+#
+# `attribute_substitution` maps an attribute the Race has no score in to
+# the attribute used everywhere in its place.
 
 # --- Roots -------------------------------------------------------------
 
@@ -21,6 +27,7 @@ humanoid:
 undead:
   size: medium
   speed: 30
+  attribute_substitution: { con: cha }
   abilities:
     - name: undead_traits
       min_level: 0
@@ -29,13 +36,19 @@ human:
   parent: humanoid
   attribute_adjustments:
     all: 1
-  abilities: []
+  abilities:
+    - name: bonus_feat
+      min_level: 0
 
 dwarf:
   parent: humanoid
   speed: 20
   abilities:
     - name: poison_resistance
+      min_level: 0
+    - name: bonus_racial_feat_dwarf
+      min_level: 0
+    - name: low_light_vision
       min_level: 0
 
 hill_dwarf:
@@ -54,8 +67,13 @@ mountain_dwarf:
 
 elf:
   parent: humanoid
+  weapon_proficiencies: [Longbow, Rapier]
   abilities:
     - name: enchantment_resistance
+      min_level: 0
+    - name: bonus_racial_feat_elf
+      min_level: 0
+    - name: low_light_vision
       min_level: 0
 
 high_elf:
@@ -63,7 +81,6 @@ high_elf:
   attribute_adjustments:
     dex: 2
     int: 2
-  abilities: []
 
 wood_elf:
   parent: elf
@@ -84,7 +101,11 @@ gnome:
   parent: humanoid
   size: small
   speed: 25
-  abilities: []
+  abilities:
+    - name: bonus_racial_feat_gnome
+      min_level: 0
+    - name: low_light_vision
+      min_level: 0
 
 forest_gnome:
   parent: gnome
@@ -123,7 +144,9 @@ halfling:
   attribute_adjustments:
     cha: 2
     dex: 2
-  abilities: []
+  abilities:
+    - name: bonus_racial_feat_halfling
+      min_level: 0
 
 satyr:
   parent: humanoid
@@ -314,6 +337,87 @@ dire_wolf:
     - name: pack_tactics
       min_level: 0
     - name: trip_bite
+      min_level: 0
+
+tiger:
+  parent: large_beast
+  speed: 40
+  attribute_adjustments: { dex: 2 }
+  abilities:
+    - name: low_light_vision
+      min_level: 0
+    - name: pounce
+      min_level: 0
+    - name: Claw
+      min_level: 0
+    - name: Jaw Bite
+      min_level: 0
+    - name: Rend
+      min_level: 0
+
+bear:
+  parent: large_beast
+  speed: 40
+  attribute_adjustments: { str: 2 }
+  abilities:
+    - name: keen_smell
+      min_level: 0
+    - name: Claw
+      min_level: 0
+    - name: Jaw Bite
+      min_level: 0
+
+boar:
+  parent: medium_beast
+  attribute_adjustments: { str: 2, con: 2 }
+  abilities:
+    - name: natural_armor_2
+      min_level: 0
+    - name: keen_smell
+      min_level: 0
+    - name: ferocity
+      min_level: 0
+    - name: Gore
+      min_level: 0
+
+ox:
+  parent: large_beast
+  abilities:
+    - name: Gore
+      min_level: 0
+
+wolverine:
+  parent: small_beast
+  attribute_adjustments: { str: 4, con: 4 }
+  abilities:
+    - name: keen_smell
+      min_level: 0
+    - name: ferocity
+      min_level: 0
+    - name: Claw
+      min_level: 0
+    - name: Jaw Bite
+      min_level: 0
+
+fox:
+  parent: small_beast
+  speed: 40
+  attribute_adjustments: { int: 4 }
+  abilities:
+    - name: low_light_vision
+      min_level: 0
+    - name: keen_smell
+      min_level: 0
+    - name: Jaw Bite
+      min_level: 0
+
+banshee:
+  parent: undead
+  attribute_adjustments: { dex: 2, cha: 4 }
+  abilities:
+    - name: moan
+      min_level: 0
+    - name: Claw
       min_level: 0
 
 giant:
