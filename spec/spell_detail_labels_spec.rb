@@ -39,7 +39,7 @@ RSpec.describe 'GET /spell-detail — school, advanced and damage', type: :reque
   end
 
   it 'writes the Subschool under its School, as the spell line does' do
-    expect(SpellDetail.schools(Abilities.lookup('Clatter'))).to eq([
+    expect(SpellDetail.schools(Abilities.lookup('Dazzle'))).to eq([
       { name: 'Resonance', description: 'Creating, altering or removing light, sound and energy.' },
       { name: 'Resonance (illusion)', description: 'Subschool of Resonance. Shaping light and sound into sights and noises.' }
     ])
@@ -53,7 +53,7 @@ RSpec.describe 'GET /spell-detail — school, advanced and damage', type: :reque
 
   it 'gives the spell screen each spell\'s School and Subschool' do
     map = PlayerCreation.spell_schools
-    expect(map['Clatter']).to eq(school: 'Resonance', subschool: 'Illusion')
+    expect(map['Dazzle']).to eq(school: 'Resonance', subschool: 'Illusion')
     expect(map['Coalesce']).to eq(school: 'Convergence', subschool: 'Calling')
     expect(map['Murderous Command']).to eq(school: 'Enchantment', subschool: 'Compulsion')
     expect(map['Command']).to eq(school: 'Enchantment', subschool: 'Compulsion')

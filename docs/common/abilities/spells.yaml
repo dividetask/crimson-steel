@@ -1055,8 +1055,10 @@ Darkvision:
   description: "See in non-magical darkness as though there were bright light but devoid of color. Bright lights within the range of this spell can blind anyone using this spell."
 
 Benign Transposition:
+  # Tier names drafted for review.
   type: spell
-  tier: 1
+  tier: [0, 1, 2, 3]
+  name: [Short Transposition, Benign Transposition, Forced Transposition, Grand Transposition]
   school: convergence
   subschool: translocation
   range: Medium
@@ -1064,7 +1066,10 @@ Benign Transposition:
   requires_willing: true
   duration: instant
   variant_overrides:
-    - { description: "Two target creatures, of which you can be one, instantly swap positions. Both subjects must be within range. Objects carried by the creatures (up to the creatures' maximum loads) go with them, but other creatures do not, even if they are carried. The movement is instantaneous and does not provoke attacks of opportunity." }
+    - { range: 15, target: "1", description: "Teleport one target creature to a space within range that you can see." }
+    - { description: "Two willing target creatures, of which you can be one, instantly swap positions. Objects carried by the creatures (up to the creatures' maximum loads) go with them, but other creatures do not, even if they are carried. The movement does not provoke attacks of opportunity." }
+    - { requires_willing: false, save: [{ attribute: wis, fail: "0", success: "0" }], description: "Two target creatures, of which you can be one, instantly swap positions; an unwilling creature makes a save to resist. Objects carried by the creatures (up to the creatures' maximum loads) go with them, but other creatures do not, even if they are carried. The movement does not provoke attacks of opportunity." }
+    - { requires_willing: false, target: rank, save: [{ attribute: wis, fail: "0", success: "0" }], description: "Rearrange up to rank creatures within range. Once you know which unwilling creatures failed their saves (a willing creature may choose not to roll), choose which creature ends up in which creature's square." }
   description: "Instantly swap the position of creatures."
 
 Repair:
@@ -1112,8 +1117,10 @@ Healing Word:
     - { description: "Prevent 4 damage per success after damage is rolled." }
   description: "Prevent damage dealt from an attack."
 Blind:
+  # Tier names drafted for review.
   type: spell
-  tier: 2
+  tier: [0, 1, 2, 3]
+  name: [Fleeting Blindness, Clouded Sight, Blind, Mass Blind]
   school: pneumancy
   subschool: soul
   range: Medium
@@ -1124,7 +1131,10 @@ Blind:
       success: "0"
   duration: permanent
   variant_overrides:
+    - { duration: 1 turn, description: "A single target within range must make a save or gain the blinded condition." }
+    - { duration: rank minutes, save: [{ attribute: wis, fail: partially_blind, success: "0" }], description: "A single target within range must make a save or be partially blinded: every creature has partial concealment against it." }
     - { description: "A single target within range must make a save or gain the blinded condition. The effect is permanent until removed by other means." }
+    - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in a 10-foot square within range must make a save or gain the blinded condition. The effect is permanent until removed by other means." }
   description: "Permanently blind a creature."
 
 Protection from Poison:
@@ -1197,10 +1207,9 @@ Expeditious Excavation:
   description: "You can excavate and move earth digging tunnels or pits."
 
 Blindspot:
-  # Drafted for review (Arcane Trickster); Tier 2 is the original spell.
   type: spell
   tier: [0, 1, 2, 3]
-  name: [Fade, Unnoticed, Blindspot, Shared Blindspot]
+  name: [Fade, Unnoticed, Blindspot, Greater Blindspot]
   school: enchantment
   subschool: delusion
   range: Touch
@@ -1214,10 +1223,10 @@ Blindspot:
       success: "0"
   duration: "rank minutes"
   variant_overrides:
-    - { range: Self, target: self, save: null, duration: "rank turns", description: "You blend into shadow and clutter: a +1 Circumstance bonus to Stealth checks to hide." }
-    - { range: Self, target: self, duration: "rank turns", description: "While you move no faster than half speed and act against no one, each creature that tries to notice you makes a save; on a failure it overlooks you. Attacking or casting a spell at a creature ends the spell." }
-    - { description: "The touched creature becomes invisible, gaining the unseen condition. Any creature attempting to perceive the target makes a save; on a failure the target remains unseen by that observer, on a success that observer sees through the invisibility." }
-    - { target: "rank/2", description: "Up to rank/2 touched willing creatures become invisible, as Blindspot." }
+    - { range: Medium, target: self, duration: "rank turns", description: "While you move no faster than half speed and do not do anything to draw attention to yourself, Tier 0 creatures within range must make a save to notice you. Directly attacking a creature, casting a spell or coming within 1 foot of another creature immediately ends the spell." }
+    - { range: Medium, target: self, description: "While you move no faster than half speed and do not do anything to draw attention to yourself, creatures of a lower Tier within range must make a save to notice you. Directly attacking a creature, casting a spell or coming within 1 foot of another creature immediately ends the spell." }
+    - { description: "While the touched creature does not do anything to draw attention to itself, all creatures within Long range must make a save to notice it. Directly attacking a creature, casting a spell with obvious spell effects or touching another creature immediately ends the spell." }
+    - { description: "While the touched creature does not do anything to draw attention to itself, all creatures within Long range are unable to notice it and feel compelled to forget its presence. Directly attacking a creature, casting a spell with obvious spell effects or touching another creature immediately grants them a save to ignore the spell's effects. Each round an affected creature can make a single save, but only in response to an action drawing attention to the target creature." }
   description: "Effective invisibility causing creatures to not notice you."
 
 Darkness:
@@ -1265,8 +1274,10 @@ Magic Weapon:
   description: "Make a weapon more accurate and more damaging."
 
 Blur:
+  # Tier names drafted for review.
   type: spell
-  tier: 2
+  tier: [0, 1, 2, 3]
+  name: [Faint Blur, Blur, Shared Blur, Mirror Blur]
   school: resonance
   subschool: illusion
   skills: [arcana, perform_sing, perform_dance]
@@ -1277,7 +1288,10 @@ Blur:
   effects:
     - "partial_concealment"
   variant_overrides:
-    - { description: "The touched creature's outline blurs and wavers. For the duration it has partial concealment." }
+    - { duration: "rank turns", description: "The touched creature's outline blurs and wavers, giving it partial concealment." }
+    - { description: "The touched creature's outline blurs and wavers, giving it partial concealment." }
+    - { range: 30, target: all, description: "The outline of every ally within range blurs and wavers, giving each partial concealment." }
+    - { range: 30, target: all, effects: null, description: "Four blurred copies of every ally within range appear in squares adjacent to it. A creature targeting one of them must roll a 9 or 10 on a d10 to pick the real creature." }
   description: "Blur a creature's outline so it is harder to hit."
 
 # --- Death domain ---
@@ -1358,10 +1372,10 @@ Beguiling Gift:
   duration: 1 turn
   skills: [arcana, perform_]
   variant_overrides:
-    - { description: "Offer one creature an object. On a failed save it is distracted by it until the end of its next turn." }
-    - { description: "Offer one creature an object. On a failed save it is compelled to take the object and use it. Lasts 1 round." }
-    - { target: "2", description: "Offer up to 2 creatures an object each. On a failed save each is compelled to take it and use it. Lasts 1 round." }
-    - { target: "2", duration: "rank minutes", description: "Offer up to 2 creatures an object each. On a failed save each is compelled to take it and use it for rank minutes." }
+    - { description: "Offer an object to target creature. On a failed save it takes the object and examines it for the spell's duration." }
+    - { description: "Offer an object to target creature. On a failed save it is compelled to use the object if it is able to." }
+    - { target: all, duration: "rank*10 minutes", description: "Offer objects to all targets in range, such as potions, food or items. On a failed save they are forced to use the objects for the duration." }
+    - { range: Medium, target: all, duration: "rank days", description: "Offer objects to all targets in range, such as potions, food or items. On a failed save they are forced to use the objects for the duration." }
   description: "Compel creatures to take and use an object you offer."
 
 Spark Shower:
@@ -1801,10 +1815,10 @@ Charm:
   hostile_penalty: { type: Circumstance, amount: -2 }
   # Advanced and Superior charms are curse effects (conditions_afflictions.yaml).
   variant_overrides:
-    - { save: [{ attribute: wis, fail: guidance_effect, success: "0" }], duration: "rank minutes", description: "One creature within range makes a save or takes a -2 penalty when resisting your Charisma skill checks (Persuasion, Deception, Intimidate) for rank minutes. When it ends, the creature realizes it was charmed." }
-    - { duration: "rank hours", description: "One creature within range makes a save or is charmed for rank hours: it treats you as a trusted friend. When it ends, the creature realizes it was charmed." }
-    - { save: [{ attribute: wis, fail: compelled, success: "0" }], duration: "rank hours", description: "One creature within range makes a save or is charmed for rank hours, and follows one reasonable course of action you suggest. When it ends, the creature realizes it was charmed." }
-    - { save: [{ attribute: wis, fail: dominated, success: "0" }], duration: "rank days", description: "One creature within range makes a save or is dominated for rank days: it obeys your commands. It makes a new save each day. Alternatively, every creature in a 30-foot radius within range suffers Standard Charm instead. When it ends, the creature realizes it was charmed." }
+    - { save: [{ attribute: wis, fail: guidance_effect, success: "0" }], duration: "rank minutes", description: "One creature within range makes a save or takes a -2 penalty when resisting your Charisma skill checks (Persuasion, Deception, Intimidate). When it ends, the creature realizes it was charmed." }
+    - { duration: "rank hours", description: "One creature within range makes a save or is charmed: it treats you as a trusted friend. When it ends, the creature realizes it was charmed." }
+    - { save: [{ attribute: wis, fail: compelled, success: "0" }], duration: "rank hours", description: "One creature within range makes a save or is charmed, and follows one reasonable course of action you suggest. When it ends, the creature realizes it was charmed." }
+    - { save: [{ attribute: wis, fail: enthralled, success: "0" }], duration: "rank days", description: "One creature within range makes a save or is enthralled with you: it wants to do whatever you request. It makes a new save each day. Alternatively, every creature in a 30-foot radius within range suffers Standard Charm instead. When it ends, the creature realizes it was charmed." }
   description: "Beguile a creature."
 
 Disguise:
@@ -1926,23 +1940,6 @@ Dazzle:
     - { save: [{ attribute: dex, fail: blind, success: dazzled }], duration: "1 turn", description: "One creature makes a save or is blinded until the end of its next turn; on a success it is dazzled." }
     - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: target }, save: [{ attribute: dex, fail: blind, success: dazzled }], duration: "1 turn", description: "Every creature in a 20-foot radius makes a save or is blinded until the end of its next turn; on a success it is dazzled." }
   description: "A flash of light that spoils a creature's sight."
-
-Clatter:
-  # Drafted for review (Arcane Trickster). Unlike Illusion, it lures attention.
-  type: spell
-  tier: [0, 1, 2, 3]
-  name: [Clatter, Diversion, Ruckus, False Alarm]
-  school: resonance
-  subschool: illusion
-  range: Medium
-  target: null
-  duration: "1 turn"
-  variant_overrides:
-    - { description: "A brief real noise at a point within range: a dropped pot, a footstep, a shout. Until your next turn you gain a +1 Circumstance bonus to Stealth checks against creatures that heard it." }
-    - { description: "A brief real noise at a point within range: a dropped pot, a footstep, a shout. Until your next turn you gain a +2 Circumstance bonus to Stealth checks against creatures that heard it, and creatures within 30 feet of the noise may go to investigate it." }
-    - { duration: "rank turns", description: "Noises move along a path you choose within range. Creatures that hear them make a save or follow them; you gain a +2 Circumstance bonus to Stealth checks against any that do." }
-    - { range: Long, duration: "rank minutes", description: "The sounds of a fight, a fire or an alarm at a point within range. Every creature that hears it makes a save or goes to it." }
-  description: "A noise that pulls attention where you want it."
 
 Diagnose:
   type: spell

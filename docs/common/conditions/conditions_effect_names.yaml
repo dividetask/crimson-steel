@@ -90,6 +90,16 @@ Effect Names:
         applies_to: [attack_checks]
         notes: "Full concealment against whatever it attacks, attack rolls made with spells included. Blind Fight makes it partial concealment. Sight-based Perception fails outright: the DM's call."
 
+  partially_blind:
+    description: "The target's sight is clouded: every creature has partial concealment against it."
+    mechanics:
+      - kind: display
+        text: "All creatures have partial concealment against the target."
+      - kind: reroll
+        scope: criticals
+        applies_to: [attack_checks]
+        notes: "Partial concealment against whatever it attacks, attack rolls made with spells included."
+
   dazzled:
     description: "The target suffers a minor penalty to attack rolls and Wisdom-based skill checks."
     ladder: { more_severe: blind }
@@ -314,6 +324,12 @@ Effect Names:
     description: "The target perceives the illusion as real."
     mechanics:
       - kind: display
+
+  enthralled:
+    description: "Completely enthralled with the caster: it wants to do whatever the caster requests."
+    mechanics:
+      - kind: display
+        text: "Wants to do whatever its enthraller requests. Resolved by the DM."
 
   dominated:
     description: "Dominated by a caster's Charm: it obeys the caster's commands."

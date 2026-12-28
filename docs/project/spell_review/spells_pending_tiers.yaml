@@ -1282,25 +1282,6 @@ Dazzle:
     - { range: Long, target: all, save: [{ attribute: dex, fail: blind, success: dazzled }], duration: "rank minutes", description: "Every enemy within range makes a save or is blinded; on a success it is dazzled." }
   description: "A flash of light that spoils a creature's sight."
 
-Clatter:
-  # Drafted for review (Arcane Trickster). Unlike Illusion, it lures attention.
-  type: spell
-  tier: [0, 1, 2, 3, 4, 5]
-  name: [Clatter, Diversion, Ruckus, False Alarm, Commotion, Pandemonium]
-  school: resonance
-  subschool: illusion
-  range: Medium
-  target: null
-  duration: "1 turn"
-  variant_overrides:
-    - { description: "A brief real noise at a point within range: a dropped pot, a footstep, a shout. Until your next turn you gain a +1 Circumstance bonus to Stealth checks against creatures that heard it." }
-    - { description: "A brief real noise at a point within range: a dropped pot, a footstep, a shout. Until your next turn you gain a +2 Circumstance bonus to Stealth checks against creatures that heard it, and creatures within 30 feet of the noise may go to investigate it." }
-    - { duration: "rank turns", description: "Noises move along a path you choose within range. Creatures that hear them make a save or follow them; you gain a +2 Circumstance bonus to Stealth checks against any that do." }
-    - { range: Long, duration: "rank minutes", description: "The sounds of a fight, a fire or an alarm at a point within range. Every creature that hears it makes a save or goes to it." }
-    - { range: Long, duration: "rank minutes", description: "The sounds of a fight, a fire or an alarm at up to rank points within range, and you choose which creatures hear each. Every creature that hears one makes a save or goes to it." }
-    - { range: Long, duration: "rank hours", description: "The sounds of a fight, a fire or an alarm at up to rank points within range, and you choose which creatures hear each and move them as you choose. Every creature that hears one makes a save or goes to it. Creatures that go to them take a -4 Circumstance penalty to Perception checks to notice you." }
-  description: "A noise that pulls attention where you want it."
-
 Prayer:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]

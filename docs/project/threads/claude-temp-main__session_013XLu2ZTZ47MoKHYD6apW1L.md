@@ -46,3 +46,17 @@ Delusion does not make a target act; that is Compulsion. Its description is now 
 - Harm is not a Bard spell: its skills are now `invocation` and `restricted_magic` only (was healing, druidic, perform_, invocation).
 - Delusion subschool now reads "Altering perception, awareness, or mental acuity."
 - Asked for every spell, ordered by spell group, with its name and description, 20 at a time in chat for review.
+
+## 2026-12-28 — Review of spells 1–20
+
+The author reviewed the first 20 spells:
+
+- **Rule:** a spell description never says how long the spell lasts; that is `duration`. Recorded in abilities_design.md (the `description` field), along with the short group description rule.
+- **Beguiling Gift:** T0 the target takes the object and examines it; T1 it is compelled to use the object if it can; T2 Close, rank×10 minutes, and T3 Medium, rank days, offer objects to all targets in range, who are forced to use them.
+- **Benign Transposition** is now Tiers 0–3: T0 teleports one target 15 feet within sight; T1 swaps two willing creatures; T2 unwilling ones save; T3 rearranges up to rank creatures, and the caster picks who lands in which square. Tier names drafted.
+- **Blind** is now Tiers 0–3: T0 lasts 1 turn; T1 partially blinds (new `partially_blind` condition: partial concealment against it); T2 is the old permanent Blind; T3 is a 10-foot square. Tier names drafted.
+- **Blindspot:** Fade, Unnoticed, Blindspot and Greater Blindspot in the author's wording (pronouns fixed to "it" where the target is another creature).
+- **Blur** is now Tiers 0–3: rank turns; rank minutes (the old Blur); allies within 30 feet; four blurred copies (a d10 roll of 9–10 picks the real creature). Tier names drafted.
+- **Charm:** durations taken out of the descriptions; Improved Charm now enthralls (new `enthralled` condition) instead of dominating, since domination is Compulsion.
+- **Clatter** removed (loadout, icon, the set-aside Tier 4–5 entry; a spec now uses Dazzle).
+- Open: dart ladders for every element (Tiers 0–5) and further Call of Kali Ma versions: drafts asked for.

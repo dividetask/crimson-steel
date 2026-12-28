@@ -54,7 +54,6 @@ illusionist_wizard_spell_loadout:
     - { series: Blur, weight: 2 }
     - { series: Blindspot }
     - { series: Dazzle }
-    - { series: Clatter }
     - { series: Darkness }
     - { series: Blind }
     - { series: Obscuring Mist }
