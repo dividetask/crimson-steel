@@ -32,3 +32,7 @@ Asked for the group description of every spell group, then gave new one-sentence
 ## 2026-12-28 — Enchantment school; drafts for the remaining groups
 
 Asked: make the Enchantment school's description "Influencing the minds of others" (done in `abilities_config.yaml`), and draft one-sentence group descriptions for the remaining long or missing ones. The drafts were posted in chat for review, not applied.
+
+## 2026-12-28 — Remaining group descriptions applied
+
+The author approved the drafted group descriptions, with these changes: Blind "Permanently blind a creature", Death Knell "Slay a helpless creature and absorb its life force", Call of Kali Ma "Crush a target's heart", Harm "Wound a creature", Surgery "Perform surgery on a creature to heal debilitating injuries", Charm "Beguile a creature", Prayer "Call upon your deity to heal a creature". All 23 applied. Groups whose description was their only rules text kept it in `variant_overrides` (Restoration's empty overrides replaced). Checked: every Tier's resolved text is unchanged.

@@ -140,6 +140,7 @@ Jingle:
       area: { shape: circle, size: 6, anchor: target }
       duration: rank hours
       description: "A tune sticks in the head of every foe in a 30-foot radius within range: each that fails a Wisdom save takes a -3 Circumstance penalty to every reaction, Perception check, Intelligence save and concentration check."
+  description: "A tune that sticks in a creature's head and dulls its reactions."
 
 Rending Chord:
   type: spell
@@ -167,6 +168,7 @@ Rending Chord:
       target: "2"
       channel: { mode: fire, apply_on_cast: true, retarget: true, description: "Repeat the spell against any two foes within range." }
       description: "Concentrate on striking chords at two foes within range; you may change targets each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +6, and the target's armor takes half of the damage dealt as Durability Damage."
+  description: "Cutting sound that tears at a foe and its armor."
 
 Ward:
   type: spell
@@ -333,6 +335,7 @@ Sacred Flame:
     - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: half, duration: instant, description: "Fires a bolt of radiant energy. The target makes a combat save." }
     - { range: Medium, target: "1", area: { shape: square, size: 3, anchor: target }, attack_roll: true, damage_mod: half, duration: instant, description: "Radiant energy bursts on a creature. It makes a combat save and takes at least half damage; every other creature within 5 feet makes a save for half." }
     - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, description: "Holy fire detonates, engulfing the area in radiant energy. The area continues to burn for rank turns." }
+  description: "Radiant energy, from a single dart to a burning pyre."
 
 Command:
   type: spell
@@ -688,7 +691,9 @@ Summon Mount:
   activation_time: full turn
   range: Close
   duration: "rank hours"
-  description: "You summon a light horse or a pony (your choice) to serve you as a mount. The steed serves willingly and well. The mount comes with a bit and bridle and a riding saddle."
+  variant_overrides:
+    - { description: "You summon a light horse or a pony (your choice) to serve you as a mount. The steed serves willingly and well. The mount comes with a bit and bridle and a riding saddle." }
+  description: "Summon a horse or pony to serve as your mount."
 
 Coalesce:
   type: spell
@@ -882,6 +887,7 @@ Omen:
     - description: "The answer can be longer."
   description_prefix: "Ask about a course of action."
   description_end: "The answer comes from the perspective of your deity, or a deity of your choice. Casting this too often may draw the deity's ire."
+  description: "Ask your deity whether a course of action is wise."
 
 Timely Inspiration:
   type: spell
@@ -1030,7 +1036,9 @@ Wisp:
   area: { shape: square, size: 1, anchor: point }
   duration: rank turns
   skills: [arcana]
-  description: "A 5-foot puff of mist within range fills the square. Line of sight into or through the square suffers partial concealment."
+  variant_overrides:
+    - { description: "A 5-foot puff of mist within range fills the square. Line of sight into or through the square suffers partial concealment." }
+  description: "A puff of mist that partly hides what is behind it."
 
 Darkvision:
   type: spell
@@ -1115,7 +1123,9 @@ Blind:
       fail: blind
       success: "0"
   duration: permanent
-  description: "A single target within range must make a save or gain the blinded condition. The effect is permanent until removed by other means."
+  variant_overrides:
+    - { description: "A single target within range must make a save or gain the blinded condition. The effect is permanent until removed by other means." }
+  description: "Permanently blind a creature."
 
 Protection from Poison:
   type: spell
@@ -1250,7 +1260,9 @@ Magic Weapon:
       add: caster_tier
   effect_hash:
     caster_tier: caster_tier    # the casting Creature's Tier; plumbed into the Active Effect metadata so the modifiers resolve against the caster, not the wielder
-  description: "Imbues the touched weapon with a Guidance enhancement bonus equal to the caster's Tier. Like an enhanced weapon, the bonus applies to both attack rolls and damage rolls made with the weapon. Lasts 1 minute per rank."
+  variant_overrides:
+    - { description: "Imbues the touched weapon with a Guidance enhancement bonus equal to the caster's Tier. Like an enhanced weapon, the bonus applies to both attack rolls and damage rolls made with the weapon. Lasts 1 minute per rank." }
+  description: "Make a weapon more accurate and more damaging."
 
 Blur:
   type: spell
@@ -1264,7 +1276,9 @@ Blur:
   duration: "rank minutes"
   effects:
     - "partial_concealment"
-  description: "The touched creature's outline blurs and wavers. For the duration it has partial concealment."
+  variant_overrides:
+    - { description: "The touched creature's outline blurs and wavers. For the duration it has partial concealment." }
+  description: "Blur a creature's outline so it is harder to hit."
 
 # --- Death domain ---
 
@@ -1302,7 +1316,9 @@ Death Knell:
       fail: "max_hit_points*2 major damage"
       success: "0"
   duration: instant
-  description: "Restricted necromancy. Touch a helpless creature; it must make a save or be instantly slain, taking major damage equal to twice its maximum hit points. When the spell takes its toll, the caster is restored to full health, healing 99 minor, 99 moderate, and 99 major damage."
+  variant_overrides:
+    - { description: "Restricted necromancy. Touch a helpless creature; it must make a save or be instantly slain, taking major damage equal to twice its maximum hit points. When the spell takes its toll, the caster is restored to full health, healing 99 minor, 99 moderate, and 99 major damage." }
+  description: "Slay a helpless creature and absorb its life force."
 
 Call of Kali Ma:
   type: spell
@@ -1323,7 +1339,9 @@ Call of Kali Ma:
   channel:
     mode: maintain
   duration: concentration
-  description: "Channel the wrath of Kali Ma into a single target, which is paralyzed for as long as the caster concentrates. At the end of each round the target may attempt a save to end the spell; while it persists the target takes major damage equal to the caster's net successes (after accounting for the save)."
+  variant_overrides:
+    - { description: "Channel the wrath of Kali Ma into a single target, which is paralyzed for as long as the caster concentrates. At the end of each round the target may attempt a save to end the spell; while it persists the target takes major damage equal to the caster's net successes (after accounting for the save)." }
+  description: "Crush a target's heart."
 
 # --- Greed domain ---
 
@@ -1344,7 +1362,7 @@ Beguiling Gift:
     - { description: "Offer one creature an object. On a failed save it is compelled to take the object and use it. Lasts 1 round." }
     - { target: "2", description: "Offer up to 2 creatures an object each. On a failed save each is compelled to take it and use it. Lasts 1 round." }
     - { target: "2", duration: "rank minutes", description: "Offer up to 2 creatures an object each. On a failed save each is compelled to take it and use it for rank minutes." }
-  description: "Offer up to 2 creatures an object each. On a failed save each is compelled to take it and use it. Lasts 1 round."
+  description: "Compel creatures to take and use an object you offer."
 
 Spark Shower:
   type: spell
@@ -1366,6 +1384,7 @@ Spark Shower:
       description: "A shower of searing motes bursts over the target, dealing radiant damage that scales with the attribute used to cast the spell plus one per success, and blinding it. A save halves the damage and negates the blindness, while a fumble extends it to 1 minute."
     - range: Medium
       description: "Streaking motes rain down, each strike dealing radiant damage that scales with the attribute used to cast the spell plus one per success, and blinding the target. A save halves the damage and negates the blindness, while a fumble extends it to 1 minute."
+  description: "Searing motes that burn and blind."
 
 Scry:
   type: spell
@@ -1396,6 +1415,7 @@ Scry:
           fail: "0"
           success: "0"
       description: "See a remote location as though the light level was Fully Illuminated. May target a creature or a location within range. A targeted creature gets a save to negate the spell unless the caster has a piece of the target's body (hair, blood, etc.). Caster knows if target made a successful save. All senses can see through the scry as though the creature was in the target location as do any other detection spells."
+  description: "See a distant place or creature."
 
 Detect Traps:
   type: spell
@@ -1420,6 +1440,7 @@ Detect Traps:
       modifiers:
         - { target: perception, type: Guidance, descriptors: [traps, secret_doors], add: 5 }
       description: "Temporarily gain the rogue's trapfinding skill and a +5 Guidance bonus to Perception to notice traps and secret doors. Can be dismissed to attempt to dispel an illusion spell of this tier or lower."
+  description: "Notice traps, then secret doors, then illusions."
 
 Trailsense:
   type: spell
@@ -1441,6 +1462,7 @@ Trailsense:
       description: "Detects the frequency of travel in the target area over a number of days equal to rank. You cannot see which creatures passed through but you can see their vague outline, aura rank, travel direction, and any large objects (such as wagons) that accompanied them. In addition you can detect, within a few hours, when they were in this area last."
     - activation_time: "2 turns"
       description: "Detects the frequency of travel in the target area over a number of days equal to rank. You cannot see creatures of your rank or higher that passed through but you can see their vague outline, aura rank, travel direction, and any large objects (such as wagons) that accompanied them. In addition you can detect, within a few hours, when they were in this area last. Creatures of a lower rank can be seen clearly and you can glimpse faint emotions they had while passing through."
+  description: "Read who and what has passed through an area."
 Spiritual Shield:
   type: spell
   tier: [0, 1, 2, 3]
@@ -1483,7 +1505,12 @@ Harm:
     moderate_damage: [0, 2, 4, 8]
     major_damage: [0, 0, 0, 0]
     saturation: "tier*5"
-  description: "Deals up to {minor_damage} minor damage, {moderate_damage} moderate damage and {major_damage} major damage to the touched creature and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage."
+  variant_overrides:
+    - { description: "Deals up to {minor_damage} minor damage, {moderate_damage} moderate damage and {major_damage} major damage to the touched creature and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
+    - { description: "Deals up to {minor_damage} minor damage, {moderate_damage} moderate damage and {major_damage} major damage to the touched creature and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
+    - { description: "Deals up to {minor_damage} minor damage, {moderate_damage} moderate damage and {major_damage} major damage to the touched creature and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
+    - { description: "Deals up to {minor_damage} minor damage, {moderate_damage} moderate damage and {major_damage} major damage to the touched creature and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
+  description: "Wound a creature."
 
 Surgery:
   type: spell
@@ -1509,7 +1536,7 @@ Surgery:
     - description: "Target helpless or willing creature immediately loses all temporary hitpoints and takes 4 moderate damage per point of major damage it has, and 4 moderate ability damage per point of major ability damage it has, whether or not the spell succeeds. Any attempt to prevent this damage causes the spell to fail. At the end of casting a spell check is rolled; a success cures 1 point of major damage or major ability damage. This spell causes 10 points of magic toxicity per major point cured, with a minimum of 5 points of magic toxicity per point cured."
     - description: "Target helpless or willing creature immediately loses all temporary hitpoints and takes 3 moderate damage per point of major damage it has, and 3 moderate ability damage per point of major ability damage it has, whether or not the spell succeeds. Any attempt to prevent this damage causes the spell to fail. At the end of casting a spell check is rolled; each success cures 1 point of major damage or major ability damage. This spell causes 10 points of magic toxicity per major point cured, with a minimum of 5 points of magic toxicity per point cured."
     - description: "Target helpless or willing creature immediately loses all temporary hitpoints and takes 2 moderate damage per point of major damage it has, and 2 moderate ability damage per point of major ability damage it has, whether or not the spell succeeds. Any attempt to prevent this damage causes the spell to fail. At the end of casting a spell check is rolled; each success cures 1 point of major damage or major ability damage. This spell causes 10 points of magic toxicity per major point cured, with a minimum of 5 points of magic toxicity per point cured."
-  description: "Target helpless or willing creature immediately loses all temporary hitpoints and takes 3 moderate damage per point of major damage it has, and 3 moderate ability damage per point of major ability damage it has, whether or not the spell succeeds. Any attempt to prevent this damage causes the spell to fail. At the end of casting a spell check is rolled; each success cures 1 point of major damage or major ability damage. This spell causes 10 points of magic toxicity per major point cured, with a minimum of 5 points of magic toxicity per point cured."
+  description: "Perform surgery on a creature to heal debilitating injuries."
 
 Restoration:
   type: spell
@@ -1530,11 +1557,11 @@ Restoration:
     minimum_saturation: "tier*4"
     saturation: "tier*10"
   variant_overrides:
-    - null
-    - null
-    - null
-    - null
-  description: "Restores up to {minor_ability_damage} minor and {moderate_ability_damage} moderate ability damage to the touched ally. It does not restore major ability damage below Superior."
+    - { description: "Restores up to {minor_ability_damage} minor and {moderate_ability_damage} moderate ability damage to the touched ally. It does not restore major ability damage below Superior." }
+    - { description: "Restores up to {minor_ability_damage} minor and {moderate_ability_damage} moderate ability damage to the touched ally. It does not restore major ability damage below Superior." }
+    - { description: "Restores up to {minor_ability_damage} minor and {moderate_ability_damage} moderate ability damage to the touched ally. It does not restore major ability damage below Superior." }
+    - { description: "Restores up to {minor_ability_damage} minor and {moderate_ability_damage} moderate ability damage to the touched ally. It does not restore major ability damage below Superior." }
+  description: "Restore ability damage."
 
 Cleanse:
   type: spell
@@ -1597,6 +1624,7 @@ Fire:
     - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: half, duration: instant, description: "Fires a bolt of flame. The target makes a combat save; a hit sets it burning." }
     - { range: Medium, target: "1", area: { shape: square, size: 3, anchor: target }, attack_roll: true, damage_mod: half, duration: instant, description: "Flame bursts on a creature. It makes a combat save and takes at least half damage; every other creature within 5 feet makes a save for half. Each creature hit is set burning." }
     - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, description: "A bead of flame detonates, engulfing the area in fire. The area continues to burn for rank turns." }
+  description: "Flame, from a single dart to a fireball."
 
 Illusion:
   type: spell
@@ -1777,7 +1805,7 @@ Charm:
     - { duration: "rank hours", description: "One creature within range makes a save or is charmed for rank hours: it treats you as a trusted friend. When it ends, the creature realizes it was charmed." }
     - { save: [{ attribute: wis, fail: compelled, success: "0" }], duration: "rank hours", description: "One creature within range makes a save or is charmed for rank hours, and follows one reasonable course of action you suggest. When it ends, the creature realizes it was charmed." }
     - { save: [{ attribute: wis, fail: dominated, success: "0" }], duration: "rank days", description: "One creature within range makes a save or is dominated for rank days: it obeys your commands. It makes a new save each day. Alternatively, every creature in a 30-foot radius within range suffers Standard Charm instead. When it ends, the creature realizes it was charmed." }
-  description: "Bend a creature to your will: from a nudge in your favor up to lasting domination. Cast in combat or on a hostile creature, the casting check takes a -2 Circumstance penalty."
+  description: "Beguile a creature."
 
 Disguise:
   # From wizardly-ride; added to the Arcane Trickster pool for review.
@@ -1838,7 +1866,7 @@ Fear:
     - { description: "One creature within range makes a save or is frightened; on a fumble it is panicked, on a success merely shaken." }
     - { target: "2", description: "Up to 2 creatures within range make a save or are frightened; on a fumble panicked, on a success shaken." }
     - { range: Medium, target: "4", description: "Up to 4 creatures within range make a save or are frightened; on a fumble panicked, on a success shaken." }
-  description: "Up to 2 creatures within range make a save or are frightened; on a fumble panicked, on a success shaken."
+  description: "Frighten creatures."
 
 Latchwork:
   # Drafted for review (Arcane Trickster extra spell).
@@ -1953,4 +1981,4 @@ Prayer:
     - description: "Pray for 5 minutes to call on your god: a creature you touch receives the effects of any one Tier 1 spell that lists Healing as a casting skill, whether or not you know it."
     - description: "Pray for 5 minutes to call on your god: a creature you touch receives the effects of any one Tier 2 spell that lists Healing as a casting skill, whether or not you know it."
     - description: "Pray for 5 minutes to call on your god: a creature you touch receives the effects of any one Tier 3 spell that lists Healing as a casting skill, whether or not you know it."
-  description: "Divine intervention: the effects of any one Healing spell of the same Tier."
+  description: "Call upon your deity to heal a creature."
