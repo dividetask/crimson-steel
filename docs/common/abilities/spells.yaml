@@ -18,14 +18,8 @@ Acid Dart:
   range: Close
   target: "1"
   attack_roll: true
-  duration: rank turns
-  channel:
-    mode: fire
-    apply_on_cast: true
-    retarget: true
-    attack_roll: true
-    description: "Throw an acid dart at any valid target within range."
-  description: "A ranged dart of acid. Resolves as a ranged attack. While channeled, the caster may throw additional darts."
+  duration: instant
+  description: "A ranged dart of acid."
 
 Electricity Dart:
   type: spell
@@ -36,14 +30,8 @@ Electricity Dart:
   range: Close
   target: "1"
   attack_roll: true
-  duration: rank turns
-  channel:
-    mode: fire
-    apply_on_cast: true
-    retarget: true
-    attack_roll: true
-    description: "Throw an electricity dart at any valid target within range."
-  description: "A ranged dart of electricity. Resolves as a ranged attack. While channeled, the caster may throw additional darts."
+  duration: instant
+  description: "A ranged dart of electricity."
 
 Cold Dart:
   type: spell
@@ -54,14 +42,8 @@ Cold Dart:
   range: Close
   target: "1"
   attack_roll: true
-  duration: rank turns
-  channel:
-    mode: fire
-    apply_on_cast: true
-    retarget: true
-    attack_roll: true
-    description: "Throw a cold dart at any valid target within range."
-  description: "A ranged dart of cold. Resolves as a ranged attack. While channeled, the caster may throw additional darts."
+  duration: instant
+  description: "A ranged dart of cold."
 
 Heal:
   type: spell
@@ -100,7 +82,7 @@ Heal:
       # Out of combat, channeled against an Affliction: Potency drops by
       # floor(successes x Tier x this) (Tier 0 counts as Tier Zero Value).
       affliction_potency_per_tier: 2
-  description: "Heals damage."
+  description: "Heals damage and reduces bleeding."
 
 Mockery:
   type: spell
@@ -230,7 +212,7 @@ Detect Magic:
     - { range: 30, description: "Reveals every stationary magical aura within range that is not hidden." }
     - { description: "A spell's aura lingers where it was cast for a number of days equal to its caster's rank. You may attempt to identify the caster's magical signature of any aura you see, whether from a lingering aura, an active spell or a magical object. This requires a spell check. Certain feats possessed by the caster may impose penalties on this check." }
     - { description: "Detects magical auras within range including moving auras. Hidden auras require a caster check to detect. Lingering auras last a week per rank of the caster." }
-  description: "Detects magical auras. The information revealed grows with the spell's tier."
+  description: "Detects magical auras."
 
 Light:
   type: spell
@@ -252,7 +234,7 @@ Light:
     - description: "A point within range raises the light level by 2 steps in a {radius}-foot radius. It ends Tier 0 magical darkness it touches."
     - description: "A point within range raises the light level by 3 steps in a {radius}-foot radius. It ends magical darkness of a lower Tier that it touches."
     - description: "A point within range raises the light level by 3 steps in a {radius}-foot radius, ending magical darkness of a lower Tier that it touches. You ignore its light level. Every creature in it but you takes 2 radiant damage at the start of each of its turns; undead and demons take double."
-  description: "A touched point raises the light level by 1 step in a {radius}-foot radius."
+  description: "Illuminate an area with magical light."
 
 Resistance:
   type: spell
@@ -328,7 +310,12 @@ Recharge:
     mana: [2, 4, 8, 16]
     minimum_saturation: tier*4
     saturation: tier*10
-  description: "Restores {mana} points of mana to the touched target. May be used to charge magic items, or as an attack against creatures already saturated with magic — those targets make a save."
+  variant_overrides:
+    - { description: "Restores {mana} points of mana to the touched target. May be used to charge magic items, or as an attack against creatures already saturated with magic — those targets make a save." }
+    - { description: "Restores {mana} points of mana to the touched target. May be used to charge magic items, or as an attack against creatures already saturated with magic — those targets make a save." }
+    - { description: "Restores {mana} points of mana to the touched target. May be used to charge magic items, or as an attack against creatures already saturated with magic — those targets make a save." }
+    - { description: "Restores {mana} points of mana to the touched target. May be used to charge magic items, or as an attack against creatures already saturated with magic — those targets make a save." }
+  description: "Restores mana to target creature or charge magical items."
 
 Sacred Flame:
   type: spell
@@ -566,7 +553,7 @@ Muffle:
         anchor: point
       duration: rank hours
       description: "Creates a stationary 40-foot cube bubble within range in which sound cannot escape but can still be heard inside. A spell you cast inside the bubble can have its area reduced so that it remains inside the bubble."
-  description: "Keep a break-in quiet: silent doors and steps, then bubbles of silence."
+  description: "Keep a break-in quiet: silent doors, steps, then bubbles of silence."
 
 Hideous Laughter:
   type: spell
@@ -626,7 +613,9 @@ Speak with Plants:
   target: self
   duration: "rank minutes"
   skills: [druidic]
-  description: "Surrounding vegetation gains temporary sentience and can recall the events of the last 24 hours. They still retain any other limitations such as lack of sight, but can remember touch, temperature, and the feeling of light. As temporarily sentient plants they can make small movements of their leaves and branches but are not compelled to."
+  variant_overrides:
+    - { description: "Surrounding vegetation gains temporary sentience and can recall the events of the last 24 hours. They still retain any other limitations such as lack of sight, but can remember touch, temperature, and the feeling of light. As temporarily sentient plants they can make small movements of their leaves and branches but are not compelled to." }
+  description: "Surrounding vegetation gains temporary sentience and can recall the previous events and answer questions."
 
 Entangle:
   type: spell
@@ -655,7 +644,9 @@ Entangle:
       success: "0"
   duration: "rank minutes"
   skills: [druidic]
-  description: "Plant life grows and animates creating difficult terrain in a 40-foot spread. Spent dice are used each turn on your turn to make athletics checks against targets in effect."
+  variant_overrides:
+    - { description: "Plant life grows and animates creating difficult terrain in a 40-foot spread. Spent dice are used each turn on your turn to make athletics checks against targets in effect." }
+  description: "Plant life grows and animates creating difficult terrain that tries to slow or restrain."
 
 Mage Hand:
   type: spell
@@ -726,6 +717,7 @@ Hearsay:
   duration: instant
   skills: [perform_woodwind, perform_oratory]
   roll_table: [Town Spirits, Spirit Interests]
+  description: "Converse with spirits inhabiting a town or larger settlement. Influence them and/or learn what they know."
   description_prefix: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check."
   variant_overrides:
     - description: "One tier 0 spirit per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows, and it may improve their attitude toward you or pass among them as a rumor. On a Critical, one spirit also answers one yes-or-no question about what it knows. This can only be cast once per month in the same settlement."
@@ -902,7 +894,9 @@ Timely Inspiration:
   duration: instant
   skills: [perform_brass, perform_dance]
   reaction_trigger: "ally within range is attacked"
-  description: "When an ally within range is attacked, your casting roll joins its defense as an opposed roll against the attack."
+  variant_overrides:
+    - { description: "When an ally within range is attacked, your casting roll joins its defense as an opposed roll against the attack." }
+  description: "Help an ally within range succeed when they would otherwise fail."
 
 Web:
   type: spell
@@ -927,7 +921,9 @@ Web:
       fail: held
       success: "0"
   duration: "rank minutes"
-  description: "Web creates a many-layered mass of strong, sticky strands. These strands trap those caught in them. The strands are similar to spiderwebs but far larger and tougher. These masses must be anchored to two or more solid and diametrically opposed points or else the web collapses upon itself and disappears. Creatures caught within a web become grappled by the sticky fibers. Attacking a creature in a web doesn't cause you to become grappled."
+  variant_overrides:
+    - { description: "Web creates a many-layered mass of strong, sticky strands. These strands trap those caught in them. The strands are similar to spiderwebs but far larger and tougher. These masses must be anchored to two or more solid and diametrically opposed points or else the web collapses upon itself and disappears. Creatures caught within a web become grappled by the sticky fibers. Attacking a creature in a web doesn't cause you to become grappled." }
+  description: "Creates a many-layered mass of strong, sticky strands to trap and restrain targets."
 
 Create Pit:
   type: spell
@@ -1042,7 +1038,9 @@ Darkvision:
   requires_willing: true
   duration: "rank*10 minutes"
   items: [potion]
-  description: "Target creature can see in non-magical darkness as though there were bright light covering an area 5 feet per rank around them. This new sight is limited to black and white shapes and is unable to read flat text. Bright lights within the range of this spell can blind anyone using this spell."
+  variant_overrides:
+    - { description: "Target creature can see in non-magical darkness as though there were bright light covering an area 5 feet per rank around them. This new sight is limited to black and white shapes and is unable to read flat text. Bright lights within the range of this spell can blind anyone using this spell." }
+  description: "See in non-magical darkness as though there were bright light but devoid of color. Bright lights within the range of this spell can blind anyone using this spell."
 
 Benign Transposition:
   type: spell
@@ -1053,7 +1051,9 @@ Benign Transposition:
   target: "2"
   requires_willing: true
   duration: instant
-  description: "Two target creatures, of which you can be one, instantly swap positions. Both subjects must be within range. Objects carried by the creatures (up to the creatures' maximum loads) go with them, but other creatures do not, even if they are carried. The movement is instantaneous and does not provoke attacks of opportunity."
+  variant_overrides:
+    - { description: "Two target creatures, of which you can be one, instantly swap positions. Both subjects must be within range. Objects carried by the creatures (up to the creatures' maximum loads) go with them, but other creatures do not, even if they are carried. The movement is instantaneous and does not provoke attacks of opportunity." }
+  description: "Instantly swap the position of creatures."
 
 Repair:
   type: spell
@@ -1072,7 +1072,7 @@ Repair:
     - { description: "TBD" }
     - { description: "TBD" }
     - { description: "TBD" }
-  description: "Make minor repairs to an object as though you had an appropriate crafting table and mundane tools. All work done using this spell is twice as fast as it would take using ordinary means. The DM picks the appropriate craft_ check based on the object."
+  description: "Make minor repairs to an object as though you had an appropriate crafting table and mundane tools."
 
 Healing Word:
   type: spell
@@ -1098,7 +1098,7 @@ Healing Word:
     - { description: "Prevent 2 damage per success after damage is rolled, up to 8." }
     - { description: "Prevent 3 damage per success after damage is rolled, up to 16." }
     - { description: "Prevent 4 damage per success after damage is rolled." }
-  description: "A reaction after damage is rolled: prevent damage to an ally."
+  description: "Prevent damage dealt from an attack."
 Blind:
   type: spell
   tier: 2
@@ -1127,7 +1127,9 @@ Protection from Poison:
       type: Guidance
       descriptors: [poison]
       add: 1
-  description: "Grants the touched creature a +1 Guidance bonus on all saves against poison for the duration."
+  variant_overrides:
+    - { description: "Grants the touched creature a +1 Guidance bonus on all saves against poison for the duration." }
+  description: "Protect a creature or creatures from poison."
 
 Obscuring Mist:
   type: spell
@@ -1141,7 +1143,9 @@ Obscuring Mist:
     texture: obscuringmist.png
   duration: "rank minutes"
   resolution: dm
-  description: "A 10-foot-radius cloud of mist billows out from a point within range. Sight is obscured for anyone trying to see into, out of, or through the mist. The resulting concealment applies to attacks and Perception checks. The mist's area is placed on the map as an area shape."
+  variant_overrides:
+    - { description: "A 10-foot-radius cloud of mist billows out from a point within range. Sight is obscured for anyone trying to see into, out of, or through the mist. The resulting concealment applies to attacks and Perception checks. The mist's area is placed on the map as an area shape." }
+  description: "A cloud of mist billows out from a point within range."
 
 Expeditious Retreat:
   type: spell
@@ -1156,7 +1160,9 @@ Expeditious Retreat:
     - target: speed
       type: Guidance
       add: 30
-  description: "Your speed increases by 30 feet (a +30 Guidance bonus to speed) for the duration."
+  variant_overrides:
+    - { description: "Your speed increases by 30 feet (a +30 Guidance bonus to speed) for the duration." }
+  description: "Increase the target's movement speed."
 
 Expeditious Excavation:
   type: spell
@@ -1172,7 +1178,9 @@ Expeditious Excavation:
       success: "0"
   duration: permanent
   skills: [druidic, arcana]
-  description: "You can excavate and move earth, dust, and sand up to the size of a 5-foot cube. If you are buried, you may open a 5-foot cube around yourself, but the spell cannot be used for tunneling. Besides its mundane applications, you can open a 5-foot-deep pit at a creature's feet. A Medium or smaller creature falls prone in the pit unless it succeeds on a save. With a successful save, it can choose to land harmlessly on its feet in the pit or hop to an adjacent square."
+  variant_overrides:
+    - { description: "You can excavate and move earth, dust, and sand up to the size of a 5-foot cube. If you are buried, you may open a 5-foot cube around yourself, but the spell cannot be used for tunneling. Besides its mundane applications, you can open a 5-foot-deep pit at a creature's feet. A Medium or smaller creature falls prone in the pit unless it succeeds on a save. With a successful save, it can choose to land harmlessly on its feet in the pit or hop to an adjacent square." }
+  description: "You can excavate and move earth digging tunnels or pits."
 
 Blindspot:
   # Drafted for review (Arcane Trickster); Tier 2 is the original spell.
@@ -1196,7 +1204,7 @@ Blindspot:
     - { range: Self, target: self, duration: "rank turns", description: "While you move no faster than half speed and act against no one, each creature that tries to notice you makes a save; on a failure it overlooks you. Attacking or casting a spell at a creature ends the spell." }
     - { description: "The touched creature becomes invisible, gaining the unseen condition. Any creature attempting to perceive the target makes a save; on a failure the target remains unseen by that observer, on a success that observer sees through the invisibility." }
     - { target: "rank/2", description: "Up to rank/2 touched willing creatures become invisible, as Blindspot." }
-  description: "Go unseen: from blending into shadow up to invisibility for a whole company."
+  description: "Effective invisibility causing creatures to not notice you."
 
 Darkness:
   type: spell
@@ -1219,7 +1227,7 @@ Darkness:
     - description: "A point within range lowers the light level by 2 steps in a {radius}-foot radius. It ends Tier 0 magical light it touches."
     - description: "A point within range lowers the light level by 3 steps in a {radius}-foot radius. It ends magical light of a lower Tier that it touches."
     - description: "A point within range lowers the light level by 3 steps in a {radius}-foot radius, ending magical light of a lower Tier that it touches. You ignore its light level. Every creature in it but you takes 2 emotional damage at the start of each of its turns."
-  description: "A touched point lowers the light level by 1 step in a {radius}-foot radius."
+  description: "Suppress light in an area."
 
 Magic Weapon:
   type: spell

@@ -19,3 +19,12 @@ Asked: replace these descriptions with the author's wording.
 
 - **Dimensional Space**: in Tier 0 (and in Tier 1, which shares the sentence) the picture's contents become "Anyone can reach in to take it back out." In Tier 2, only creatures that fit through the backpack's opening can hide inside. "Tattoo" removed from the summary.
 - **Detect Magic**: Tier 0 now detects stationary auras only. Tier 1 drops the sentence about moving auras, since "stationary" already covers it. Tier 2 adds that identifying a signature takes a spell check, which feats the caster has may penalize. Tier 3 now detects moving auras too, a caster check finds hidden auras, and lingering auras last a week per rank of the caster.
+
+## 2026-12-28 — Short spell group descriptions
+
+Asked for the group description of every spell group, then gave new one-sentence group descriptions: a group description names what the spell does, without specifics such as radius.
+
+- Acid, Electricity and Cold Dart: "Resolves as a ranged attack" removed; they can no longer be channeled (channel block removed, duration instant).
+- New group descriptions: Heal, Detect Magic, Light, Recharge, Muffle, Speak with Plants, Entangle, Hearsay (new `description`; its per-Tier prefix and end kept), Timely Inspiration, Web, Darkvision, Benign Transposition, Repair, Healing Word, Protection from Poison, Obscuring Mist, Expeditious Retreat, Expeditious Excavation, Blindspot, Darkness.
+- Groups with no Tier entries (Recharge, Entangle, Web, Darkvision, Speak with Plants, Timely Inspiration, Benign Transposition, Protection from Poison, Obscuring Mist, Expeditious Retreat, Expeditious Excavation) used the group description as their only rules text, so the old detailed text moved into `variant_overrides`.
+- Encounter design and a code comment now use Rending Chord, not Acid Dart, as the example of a channel that attacks again.
