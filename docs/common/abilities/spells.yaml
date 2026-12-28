@@ -632,7 +632,7 @@ Entangle:
   type: spell
   tier: 1
   school: transmutation
-  subschool: ensnaring
+  subschool: alteration
   range: Long
   area:
     shape: circle
@@ -908,7 +908,7 @@ Web:
   type: spell
   tier: 2
   school: transmutation
-  subschool: ensnaring
+  subschool: alteration
   range: Long
   area:
     shape: circle
@@ -976,7 +976,8 @@ Slick:
   type: spell
   tier: 0
   aspects: [object, area]
-  school: transmutation
+  school: convergence
+  subschool: conjuration
   range: Close
   target: ["1", null]
   area:
@@ -1016,7 +1017,8 @@ Grease:
   type: spell
   tier: 1
   aspects: [object, area]
-  school: transmutation
+  school: convergence
+  subschool: conjuration
   range: Close
   target: ["1", null]
   area:
@@ -1348,6 +1350,7 @@ Spark Shower:
   tier: [0, 1]
   name: [Spark Shower, Shooting Stars]
   school: resonance
+  subschool: elemental
   target: ["1", "rank"]
   damage_type: radiant
   skills: [druidic, arcana]

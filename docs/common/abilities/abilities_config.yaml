@@ -135,7 +135,7 @@ Spell Subschools:
   enhancement: { school: transmutation, description: "Strengthening a creature's body and senses." }
   imbuing: { school: transmutation, description: "Strengthening or mending objects." }
   telekinesis: { school: transmutation, description: "Move physical objects without direct contact or physical force." }
-  ensnaring: { school: transmutation, description: "Holding creatures in place." }
+  alteration: { school: transmutation, description: "Altering non-living matter." }
 
 # Physical forms a Spell may be packaged into.
 Item Forms:

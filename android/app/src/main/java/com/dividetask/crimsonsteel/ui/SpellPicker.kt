@@ -162,16 +162,21 @@ class SpellPicker(
         if (spellsOf != groupFocus) { spellsOf = groupFocus; spellsY = 0 }
         val col = Ui.vertical(ctx, 12).apply { setPadding(paddingLeft, paddingTop, paddingRight, Ui.dp(ctx, 66)) }
         head.forEach { col.addView(it, Ui.matchWidth()) }
-        fun tiles(list: List<Group>) = grid(list.map { g -> groupTile(g, g.key == groupFocus) { groupFocus = g.key; redraw() } }, COLUMNS)
-        val boxes = Ui.vertical(ctx).apply { setPadding(Ui.dp(ctx, 6), Ui.dp(ctx, 6), Ui.dp(ctx, 6), Ui.dp(ctx, 6)) }
+        val gap = Ui.dp(ctx, 6)
+        fun tile(g: Group): Pair<View, Int> = groupTile(g, g.key == groupFocus) { groupFocus = g.key; redraw() } to 1
+        // A box spans as many cells as it holds, up to a row, so the next one packs in beside it.
+        fun box(name: String, school: Boolean, items: List<Pair<View, Int>>): Pair<View, Int> {
+            val span = items.sumOf { it.second }.coerceIn(1, COLUMNS)
+            val flow = SpanFlow(ctx, span, gap).apply { items.forEach { (v, n) -> addView(v, SpanFlow.Params(minOf(n, span))) } }
+            return schoolBox(name, school).apply { addView(flow, Ui.matchWidth(Ui.dp(ctx, 2))) } to span
+        }
+        val boxes = SpanFlow(ctx, COLUMNS, gap).apply { setPadding(gap, gap, gap, gap) }
         for ((school, subs) in bySchool) {
-            if (school == null) { subs.forEach { boxes.addView(tiles(it.second), Ui.matchWidth()) }; continue }
-            val schoolBox = schoolBox(school)
-            for ((sub, list) in subs) {
-                if (sub == null) schoolBox.addView(tiles(list), Ui.matchWidth())
-                else schoolBox.addView(schoolBox(sub).apply { addView(tiles(list), Ui.matchWidth()) }, Ui.matchWidth(Ui.dp(ctx, 4)))
+            val items = subs.flatMap { (sub, list) ->
+                if (sub == null) list.map { tile(it) } else listOf(box(sub, false, list.map { tile(it) }))
             }
-            boxes.addView(schoolBox, Ui.matchWidth(if (boxes.childCount == 0) 0 else Ui.dp(ctx, 8)))
+            if (school == null) items.forEach { (v, n) -> boxes.addView(v, SpanFlow.Params(n)) }
+            else box(school, true, items).let { (v, n) -> boxes.addView(v, SpanFlow.Params(n)) }
         }
         val box = InnerScroll(ctx) { groupY = it }.apply { addView(boxes) }
         box.restore(groupY)
@@ -205,11 +210,49 @@ class SpellPicker(
             }
     }
 
-    /** A thin frame with its name in small type, for a School or a Subschool. */
-    private fun schoolBox(name: String): LinearLayout = Ui.vertical(ctx).apply {
+    /** A framed box named in small bold type: gold for a School, lighter for a Subschool. */
+    private fun schoolBox(name: String, school: Boolean): LinearLayout = Ui.vertical(ctx).apply {
         setPadding(Ui.dp(ctx, 4), Ui.dp(ctx, 2), Ui.dp(ctx, 4), Ui.dp(ctx, 4))
-        background = Ui.rounded(0, Ui.dpf(ctx, 8f), Ui.TEXT_FAINT, Ui.dp(ctx, 1))
-        addView(Ui.text(ctx, name, 11f, Ui.TEXT_FAINT).apply { setPadding(Ui.dp(ctx, 4), 0, 0, 0) }, Ui.matchWidth())
+        background = if (school) Ui.rounded(Ui.SURFACE, Ui.dpf(ctx, 8f), Ui.GOLD, Ui.dp(ctx, 2))
+                     else Ui.rounded(0, Ui.dpf(ctx, 8f), Ui.TEXT_DIM, Ui.dp(ctx, 1))
+        addView(Ui.text(ctx, name, if (school) 13f else 12f, if (school) Ui.GOLD else CreationScreen.HIGHLIGHT, bold = true)
+            .apply { setPadding(Ui.dp(ctx, 4), 0, 0, 0) }, Ui.matchWidth())
+    }
+
+    /** Lays its children left to right in [columns] equal cells, wrapping to a new row; each spans its [Params.span]. */
+    private class SpanFlow(ctx: Context, private val columns: Int, private val gap: Int) : ViewGroup(ctx) {
+        class Params(val span: Int) : ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+
+        private val spots = mutableListOf<Pair<Int, Int>>()
+
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val width = View.MeasureSpec.getSize(widthMeasureSpec)
+            val cell = (width - paddingLeft - paddingRight - gap * (columns - 1)).toFloat() / columns
+            spots.clear()
+            var col = 0
+            var y = paddingTop
+            var rowH = 0
+            for (i in 0 until childCount) {
+                val c = getChildAt(i)
+                val span = ((c.layoutParams as? Params)?.span ?: 1).coerceIn(1, columns)
+                if (col + span > columns) { col = 0; y += rowH + gap; rowH = 0 }
+                val w = (cell * span + gap * (span - 1)).toInt()
+                c.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+                spots.add(paddingLeft + (col * (cell + gap)).toInt() to y)
+                rowH = maxOf(rowH, c.measuredHeight)
+                col += span
+            }
+            setMeasuredDimension(width, y + rowH + paddingBottom)
+        }
+
+        override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+            for (i in 0 until childCount) {
+                val c = getChildAt(i)
+                val (x, y) = spots.getOrNull(i) ?: continue
+                c.layout(x, y, x + c.measuredWidth, y + c.measuredHeight)
+            }
+        }
     }
 
     /** A group's tile: gold-framed once any of it is picked, shaded while in view. */
@@ -292,8 +335,8 @@ class SpellPicker(
         val LONG_CAST = Regex("(?i)minute|hour")
         const val RITUAL_NOTE = "You can already cast this spell using a ritual. " +
             "Choosing this spell will allow you to cast it without spending gold"
-        const val COLUMNS = 3
-        /** The spells of the group in view: at most this share of the screen. */
-        const val SPELLS_MAX = 0.55f
+        const val COLUMNS = 4
+        /** The spells of the group in view: at most this share of the screen, leaving the rest to the groups. */
+        const val SPELLS_MAX = 0.25f
     }
 }

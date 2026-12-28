@@ -265,3 +265,23 @@ Rending Chord → Illusion; Ward → Warding. Loadouts naming Elemental Dart now
 name Acid, Cold or Electricity Dart.
 
 **Open:** Grease/Slick's subschool and merge; Spark Shower's subschool.
+
+## 14. Alteration; Grease conjured; spell screen packed four across (2026-12-28)
+
+**Asked:** combine Elemental and Ensnaring: Enhancement strengthens a
+creature's body, this alters non-living matter. Grease creates grease after
+all: Convergence. Spark Shower is Resonance? The spell screen (Bards and the
+rest) wastes space: four spells a row, no empty space when a School has few
+spells (squeeze the next School in), School frames that stand out from the
+background, and the spell list about 75% of the space, 25% for descriptions.
+
+**Done:** Ensnaring became Transmutation (alteration), "Altering non-living
+matter" (Entangle, Web). Grease and Slick → Convergence (conjuration). Spark
+Shower confirmed Resonance, now (elemental). Every spell has a Subschool. The
+spell grid is four cells across; each School or Subschool box is as wide as
+its tiles (up to a row) and the next packs in beside it; Schools in a 2 dp
+Gold frame on Surface with a 13 sp Gold bold name, Subschools a 1 dp Dim
+frame with a 12 sp Highlight bold name; the spell cards below take at most
+25% of the screen.
+
+**Open:** merging Grease and Slick (one target at Tier 0, an area at Tier 1?).
