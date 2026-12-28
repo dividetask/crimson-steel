@@ -12,3 +12,10 @@ Asked: reword three spells in `docs/common/abilities/spells.yaml` and paste each
 - **Detect Magic** Tier 2: a spell's aura lingers for days equal to its caster's rank; the caster may attempt to identify the magical signature of any aura seen (lingering aura, active spell, magical object).
 
 Left open: Detect Magic Tier 3 still says signatures are identified "up to 1 week after"; the group description still mentions a tattoo, which no Tier uses.
+
+## 2026-12-28 — Second pass on the same spells
+
+Asked: replace these descriptions with the author's wording.
+
+- **Dimensional Space**: in Tier 0 (and in Tier 1, which shares the sentence) the picture's contents become "Anyone can reach in to take it back out." In Tier 2, only creatures that fit through the backpack's opening can hide inside. "Tattoo" removed from the summary.
+- **Detect Magic**: Tier 0 now detects stationary auras only. Tier 1 drops the sentence about moving auras, since "stationary" already covers it. Tier 2 adds that identifying a signature takes a spell check, which feats the caster has may penalize. Tier 3 now detects moving auras too, a caster check finds hidden auras, and lingering auras last a week per rank of the caster.

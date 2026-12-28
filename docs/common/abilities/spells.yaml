@@ -226,10 +226,10 @@ Detect Magic:
   duration: rank minutes
   skills: [perform_, arcana]
   variant_overrides:
-    - { range: Touch, target: object, description: "Detects every magical aura that is not hidden on a creature or object you touch." }
-    - { range: 30, description: "Reveals every stationary magical aura within range that is not hidden. Auras attached to moving creatures or objects stay hidden." }
-    - { description: "A spell's aura lingers where it was cast for a number of days equal to its caster's rank. You may attempt to identify the caster's magical signature of any aura you see, whether from a lingering aura, an active spell or a magical object." }
-    - { description: "Reveals all magical auras within range including moving auras. Identifies magical signatures up to 1 week after the spell was cast or the item was made." }
+    - { range: Touch, target: object, description: "Detects every stationary magical aura that is not hidden on a creature or object you touch." }
+    - { range: 30, description: "Reveals every stationary magical aura within range that is not hidden." }
+    - { description: "A spell's aura lingers where it was cast for a number of days equal to its caster's rank. You may attempt to identify the caster's magical signature of any aura you see, whether from a lingering aura, an active spell or a magical object. This requires a spell check. Certain feats possessed by the caster may impose penalties on this check." }
+    - { description: "Detects magical auras within range including moving auras. Hidden auras require a caster check to detect. Lingering auras last a week per rank of the caster." }
   description: "Detects magical auras. The information revealed grows with the spell's tier."
 
 Light:
@@ -1655,11 +1655,11 @@ Dimensional Space:
   effect_hash:
     spaces_held: [1, 1, 1, 1]
   variant_overrides:
-    - { duration: "rank hours", description: "Turn a painting or drawing you touch, 5 square feet or larger, into a 1-foot cube space for storing items. An object pressed against the picture vanishes into it and appears painted there, so anyone looking at the picture sees what it holds; reach in to take it back out. When the spell ends, its contents spill out of the painting. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
-    - { duration: "rank hours", description: "Turn any painting or drawing you touch, 5 inches or larger, into a 5-foot cube space for storing items. An object pressed against the picture vanishes into it and appears painted there, so anyone looking at the picture sees what it holds; reach in to take it back out. When the spell ends, its contents spill out of the painting. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
-    - { duration: "rank hours", description: "A backpack you touch holds a 10-foot cube space that only you can reach into. Creatures can hide and rest inside. You may make it permanent. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
+    - { duration: "rank hours", description: "Turn a painting or drawing you touch, 5 square feet or larger, into a 1-foot cube space for storing items. An object pressed against the picture vanishes into it and appears painted there, so anyone looking at the picture sees what it holds. Anyone can reach in to take it back out. When the spell ends, its contents spill out of the painting. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
+    - { duration: "rank hours", description: "Turn any painting or drawing you touch, 5 inches or larger, into a 5-foot cube space for storing items. An object pressed against the picture vanishes into it and appears painted there, so anyone looking at the picture sees what it holds. Anyone can reach in to take it back out. When the spell ends, its contents spill out of the painting. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
+    - { duration: "rank hours", description: "A backpack you touch holds a 10-foot cube space that only you can reach into. Creatures that fit through its opening can hide and rest inside. You may make it permanent. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
     - { duration: "rank hours", description: "Any pocket of your clothing opens onto a 20-foot cube space. Attacks from outside cannot reach in. You may make it permanent. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
-  description: "Open a space outside the world for storing items, reached through a painting, bag, pocket or tattoo depending on the Tier."
+  description: "Open a space outside the world for storing items, reached through a painting, bag or pocket depending on the Tier."
 
 Grace:
   type: spell
