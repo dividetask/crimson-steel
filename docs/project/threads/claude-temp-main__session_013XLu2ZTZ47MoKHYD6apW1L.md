@@ -28,3 +28,7 @@ Asked for the group description of every spell group, then gave new one-sentence
 - New group descriptions: Heal, Detect Magic, Light, Recharge, Muffle, Speak with Plants, Entangle, Hearsay (new `description`; its per-Tier prefix and end kept), Timely Inspiration, Web, Darkvision, Benign Transposition, Repair, Healing Word, Protection from Poison, Obscuring Mist, Expeditious Retreat, Expeditious Excavation, Blindspot, Darkness.
 - Groups with no Tier entries (Recharge, Entangle, Web, Darkvision, Speak with Plants, Timely Inspiration, Benign Transposition, Protection from Poison, Obscuring Mist, Expeditious Retreat, Expeditious Excavation) used the group description as their only rules text, so the old detailed text moved into `variant_overrides`.
 - Encounter design and a code comment now use Rending Chord, not Acid Dart, as the example of a channel that attacks again.
+
+## 2026-12-28 — Enchantment school; drafts for the remaining groups
+
+Asked: make the Enchantment school's description "Influencing the minds of others" (done in `abilities_config.yaml`), and draft one-sentence group descriptions for the remaining long or missing ones. The drafts were posted in chat for review, not applied.
