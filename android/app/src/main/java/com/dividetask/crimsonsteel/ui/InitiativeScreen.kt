@@ -180,7 +180,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                     val go = { send { Session.dmAutomateTurn(it) } }
                     // A player's turn is theirs: never automated by a stray tap.
                     if (acting.isPc) AlertDialog.Builder(ctx).setMessage("Automate ${acting.name}'s turn? Their saves are rolled and their turn ends.")
-                        .setPositiveButton("Automate") { _, _ -> go() }.setNegativeButton("Cancel", null).show()
+                        .setPositiveButton("Automate") { _, _ -> go() }.setNegativeButton("Cancel", null).showFit()
                     else go()
                 }, Ui.matchWidth(Ui.dp(ctx, 10)))
             } else playerTurnSaves(col, d.turnSaves)
@@ -462,7 +462,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             }
         }, Ui.weighted().apply { marginEnd = Ui.dp(ctx, 6) })
         body.addView(row, Ui.matchWidth(Ui.dp(ctx, 12)))
-        dialog.show()
+        dialog.showFit()
     }
 
     /** Everyone in the encounter but the creature acting. */
@@ -536,7 +536,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         draw()
         dialog = Popup.alert(ctx).setCustomTitle(title).setView(box)
             .setPositiveButton(verb) { _, _ -> go(chosen) }
-            .setNegativeButton("Cancel", null).show()
+            .setNegativeButton("Cancel", null).showFit()
         draw()
     }
 
@@ -568,7 +568,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
             .setCustomTitle(itemTitle(item, "$verb ${item.name}?"))
             .setMessage(line)
             .setPositiveButton(verb) { _, _ -> send { done -> Session.useItem(item.ref, targetId, done, atObject) } }
-            .setNegativeButton("Cancel", null).show()
+            .setNegativeButton("Cancel", null).showFit()
     }
 
     private fun lootSection(col: LinearLayout, d: Initiative, loot: com.dividetask.crimsonsteel.data.Loot) {
@@ -951,7 +951,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 }.toMap()
                 if (changed.isNotEmpty()) send { Session.dmAdjust(a.combatantId, changed, it) }
             }
-            .setNegativeButton("Cancel", null).show()
+            .setNegativeButton("Cancel", null).showFit()
     }
 
     /** The fudge and the Circumstance picked for a player's save before it is approved (Affliction -> value). */
@@ -1016,7 +1016,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 val p = potency.text.toString().trim().toIntOrNull() ?: return@setPositiveButton
                 send { Session.dmSetSave(s.name, a, p, it) }
             }
-            .setNegativeButton("Cancel", null).show()
+            .setNegativeButton("Cancel", null).showFit()
         amount.requestFocus()
     }
 
@@ -1098,7 +1098,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     private fun confirmCancel(a: com.dividetask.crimsonsteel.data.DmAction) {
         AlertDialog.Builder(ctx).setMessage("Cancel ${a.actionLine}?")
             .setPositiveButton("Cancel it") { _, _ -> answer(approvalKey(a)) { Session.dmCancel(a.flowId, it) } }
-            .setNegativeButton("Keep", null).show()
+            .setNegativeButton("Keep", null).showFit()
     }
 
     /** An action in the builder on the DM's page: its Rolls, the damage screen's lines, and the buttons to press there. */
@@ -1213,7 +1213,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                 val n = input.text.toString().trim().toIntOrNull() ?: return@setPositiveButton
                 send { Session.dmField(flowId, key, n, it) }
             }
-            .setNegativeButton("Cancel", null).show()
+            .setNegativeButton("Cancel", null).showFit()
         input.requestFocus()
     }
 
@@ -1648,7 +1648,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     private fun carriedDialog(row: com.dividetask.crimsonsteel.data.InventoryRow) {
         val text = (listOf(row.description) + row.mechanics).filter { it.isNotBlank() }.joinToString("\n\n")
         Popup.alert(ctx).setTitle(row.kind ?: row.name).setMessage(text.ifBlank { row.category })
-            .setPositiveButton("OK", null).show()
+            .setPositiveButton("OK", null).showFit()
     }
 
     /** A tile that opens onto action cards: its key, those options, and the tile itself, given its tap. */

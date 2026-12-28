@@ -2,6 +2,7 @@ package com.dividetask.crimsonsteel
 
 import android.app.Activity
 import android.app.AlertDialog
+import com.dividetask.crimsonsteel.ui.showFit
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -420,7 +421,7 @@ class SettingsActivity : Activity() {
                 logView?.text = "(the log is empty)"
             }
             .setNegativeButton("Cancel", null)
-            .show()
+            .showFit()
     }
 
     private companion object {

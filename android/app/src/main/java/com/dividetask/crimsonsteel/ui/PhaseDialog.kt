@@ -29,7 +29,7 @@ object PhaseDialog {
                 .setTitle("Phase")
                 .setItems(labels.toTypedArray()) { _, i -> pick(ctx, d, phases[i].first, done) }
                 .setNegativeButton("Cancel", null)
-                .show()
+                .showFit()
         }
     }
 
@@ -58,7 +58,7 @@ object PhaseDialog {
                 send(ctx, "social", emptyMap(), done, scene = choices[i], withScene = true)
             }
             .setNegativeButton("Cancel", null)
-            .show()
+            .showFit()
     }
 
     private fun send(ctx: Context, phase: String, places: Map<Int, Int>, done: () -> Unit,
@@ -85,7 +85,7 @@ object PhaseDialog {
             Popup.alert(ctx)
                 .setTitle("Map")
                 .setItems(maps.map { it.second }.toTypedArray()) { _, i -> map = maps[i].first; mapButton.text = maps[i].second }
-                .show()
+                .showFit()
         }
         mapRow.addView(mapButton)
         root.addView(mapRow, Ui.matchWidth(Ui.dp(ctx, 8)))
@@ -108,7 +108,7 @@ object PhaseDialog {
                         if (i == 0) places.remove(e.combatantId) else places[e.combatantId] = i
                         place.text = if (i == 0) "Fudge" else choices[i]
                     }
-                    .show()
+                    .showFit()
             }
             row.addView(place)
             list.addView(row, Ui.matchWidth(Ui.dp(ctx, 6)))

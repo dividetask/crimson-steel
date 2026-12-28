@@ -61,3 +61,21 @@ closes it and puts that spell in view at the bottom of the screen.
 **Done:** the pop-up shows the School, Subschools and group tiles only; a tap
 on a tile closes it and puts the group in view below. Still open: whether
 every pop-up keeps 20% clear at the edges (entry 4).
+
+The v0.163 APK landed (from `ea5c438`).
+
+## 6. Every pop-up 20% clear; Subschools fill the row (2026-12-28)
+
+**Asked:** every pop-up leaves 20% of the screen clear at each edge.
+Subschools take up the unused cells of a School's row: Enchantment's 3
+Compulsion spells leave 2 cells, which Delusion could take, its description
+in them. Do this for every Subschool, but only into two or more free cells,
+never one.
+
+**Done:**
+- `Popup.SHARE` (60%): `Popup.present` and every Android alert (`showFit()`)
+  stay within 60% of the screen each way and scroll inside. The full-screen
+  picture zoom is left as it is. Rule in android_app.md → Pop-ups.
+- Spell screen and School pop-up: a Subschool box that doesn't fit takes the
+  rest of the row when 2+ cells are free (its groups wrap inside it), else
+  starts the next row; the last box of each row stretches to fill it.

@@ -191,7 +191,7 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
             }
             .setNegativeButton("Back") { _, _ -> backOne() }
             .setOnCancelListener { backOne() }
-            .show()
+            .showFit()
     }
 
     private fun take() {
@@ -209,7 +209,7 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
                 }
             }
             .setNegativeButton("Not yet", null)
-            .show()
+            .showFit()
     }
 
     private fun fail(e: Throwable) {

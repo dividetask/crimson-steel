@@ -292,7 +292,7 @@ class SkillPicker(
                 train(sub.optString("key"))
             }
             .setNegativeButton("Cancel", null)
-            .show()
+            .showFit()
     }
 
     private fun askCustom(family: String, label: String) {
@@ -312,7 +312,7 @@ class SkillPicker(
                 }
             }
             .setNegativeButton("Cancel", null)
-            .show()
+            .showFit()
     }
 
     companion object {

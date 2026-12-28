@@ -161,7 +161,7 @@ class CompendiumScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
                     pick(if (i == 0) null else options[i - 1].first)
                     render()
                 }
-                .show()
+                .showFit()
         }
         return chip
     }

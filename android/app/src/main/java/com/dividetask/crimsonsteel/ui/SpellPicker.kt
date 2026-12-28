@@ -198,17 +198,23 @@ class SpellPicker(
 
     /**
      * A School's row: its groups with no Subschool, then its Subschools' boxes
-     * packed side by side, each as wide as its groups. With no School, the groups unboxed.
+     * packed side by side. A box is as wide as its groups; one that doesn't fit
+     * takes the rest of the row when two or more cells are left (its groups
+     * wrap inside it), else starts a new row; the last box of a row stretches to
+     * fill it, its text using the room. With no School, the groups unboxed.
      */
     private fun schoolRow(school: String?, subs: List<Pair<String?, List<Group>>>, big: Boolean): View {
         val cols = if (big) POPUP_COLUMNS else COLUMNS
         val gap = Ui.dp(ctx, if (big) 10 else 6)
+        val loose = subs.filter { it.first == null }.flatMap { it.second }
+        val boxed = subs.filter { it.first != null }
+        val spans = boxSpans(loose.size, boxed.map { it.second.size }, cols)
         val flow = SpanFlow(ctx, cols, gap)
-        for ((sub, list) in subs) {
-            if (sub == null) { list.forEach { flow.addView(groupTile(it, big), SpanFlow.Params(1)) }; continue }
-            val span = list.size.coerceIn(1, cols)
+        loose.forEach { flow.addView(groupTile(it, big), SpanFlow.Params(1)) }
+        boxed.forEachIndexed { i, (sub, list) ->
+            val span = spans[i]
             val inner = SpanFlow(ctx, span, gap).apply { list.forEach { addView(groupTile(it, big), SpanFlow.Params(1)) } }
-            val box = schoolBox(sub, false, big).apply { addView(inner, Ui.matchWidth(Ui.dp(ctx, 2))) }
+            val box = schoolBox(sub!!, false, big).apply { addView(inner, Ui.matchWidth(Ui.dp(ctx, 2))) }
             if (!big && school != null) Ui.makeTappable(box, ctx) { openPopup(school, sub) }
             flow.addView(box, SpanFlow.Params(span))
         }
@@ -217,6 +223,26 @@ class SpellPicker(
             addView(flow, Ui.matchWidth(Ui.dp(ctx, 2)))
             if (!big) Ui.makeTappable(this, ctx) { openPopup(school, null) }
         }
+    }
+
+    /** Each Subschool box's width in cells, of [sizes] groups each, after [loose] lone tiles, in rows of [cols] (see [schoolRow]). */
+    private fun boxSpans(loose: Int, sizes: List<Int>, cols: Int): List<Int> {
+        val spans = MutableList(sizes.size) { 0 }
+        var col = loose % cols
+        var last = -1
+        sizes.forEachIndexed { i, n ->
+            val want = n.coerceIn(1, cols)
+            if (want > cols - col && cols - col < 2) {
+                if (last >= 0) spans[last] += cols - col
+                col = 0; last = -1
+            }
+            spans[i] = minOf(want, cols - col)
+            col += spans[i]
+            last = i
+            if (col == cols) { col = 0; last = -1 }
+        }
+        if (last >= 0) spans[last] += cols - col
+        return spans
     }
 
     /**
@@ -263,12 +289,11 @@ class SpellPicker(
     private fun openPopup(school: String, sub: String?) {
         val (dialog, root) = Popup.shell(ctx)
         popup = dialog; popupRoot = root; popupOf = school to sub; popupY = 0
-        popupScroll = InnerScroll(ctx) { popupY = it }.apply { addView(root) }.capTo(POPUP_SHARE)
+        popupScroll = InnerScroll(ctx) { popupY = it }.apply { addView(root) }.capTo(Popup.SHARE)
         dialog.setCanceledOnTouchOutside(true)
         dialog.setOnDismissListener { forgetPopup() }
         fillPopup()
-        val m = ctx.resources.displayMetrics
-        Popup.present(ctx, dialog, popupScroll!!, (m.widthPixels * POPUP_SHARE / m.density).toInt())
+        Popup.present(ctx, dialog, popupScroll!!)
     }
 
     private fun forgetPopup() { popup = null; popupRoot = null; popupScroll = null; popupOf = null }
@@ -398,9 +423,8 @@ class SpellPicker(
         const val COLUMNS = 5
         /** The spells of the group in view: at most this share of the screen, leaving the rest to the groups. */
         const val SPELLS_MAX = 0.4f
-        /** The School pop-up: its columns, its share of the screen each way (20% clear at every edge, author 2026-12-28), and how much larger its type and icons are. */
+        /** The School pop-up: its columns, and how much larger its type and icons are. */
         const val POPUP_COLUMNS = 3
-        const val POPUP_SHARE = 0.6f
         const val BIG = 1.4f
     }
 }

@@ -175,7 +175,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
                 .setTitle("Open a sheet")
                 .setItems(labels.toTypedArray()) { _, i -> ids[i]?.let { show(it) } }
                 .setNegativeButton("Cancel", null)
-                .show()
+                .showFit()
         }
     }
 
@@ -421,7 +421,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
                         .setTitle("${a.name} — Potency ${a.potency}")
                         .setMessage(detail)
                         .setPositiveButton("Close", null)
-                        .show()
+                        .showFit()
                 }
             }
             card.addView(item, Ui.matchWidth())
@@ -510,7 +510,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
                         .setTitle(ab.name)
                         .setMessage(ab.description)
                         .setPositiveButton("Close", null)
-                        .show()
+                        .showFit()
                 }
             }
             card.addView(row, Ui.matchWidth())
@@ -825,7 +825,7 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
         } else {
             b.setTitle("$verb ${row.name}?").setPositiveButton(verb) { _, _ -> then(1) }
         }
-        b.setNegativeButton("Cancel", null).show()
+        b.setNegativeButton("Cancel", null).showFit()
     }
 
     /**
@@ -846,12 +846,12 @@ class SheetScreen(ctx: Context, onError: (Throwable) -> Unit,
                     shown?.dismiss(); act(inv, action, row, null, listOf(idx))
                 }, Ui.matchWidth(Ui.dp(ctx, 8)))
             }
-            shown = d.setView(box).setNegativeButton("Cancel", null).show()
+            shown = d.setView(box).setNegativeButton("Cancel", null).showFit()
             return
         } else {
             d.setMessage(b.message).setPositiveButton("Unequip and equip") { _, _ -> act(inv, action, row, null, b.unequip) }
         }
-        d.setNegativeButton("Cancel", null).show()
+        d.setNegativeButton("Cancel", null).showFit()
     }
 
     private fun act(inv: Inventory, action: String, row: InventoryRow, quantity: Int?, unequip: List<Int> = emptyList()) {

@@ -51,6 +51,10 @@ Reached from the gear at the top of every screen; **Done** (or back) returns to 
 - **Devices** is on the DM tablet only ([device_assignment.md](device_assignment.md) → The DM tablet → Devices).
 - **Save debug log** saves `crimson-steel-debug-<date>-<time>.log` in the device's **Downloads** folder (Android 10+: straight into Downloads, no permission; Android 5.1–9: the system "save as" picker). **Copy log to clipboard** keeps a very long log's newest 2,000 lines. There is no share sheet ([device_logs.md](device_logs.md)).
 
+## Pop-ups
+
+Every pop-up (the app's own panels and Android's alerts) is at most 60% of the screen wide and 60% tall, so 20% stays clear at every edge (author, 2026-12-28); a longer one scrolls inside (`Popup.SHARE`, `showFit()`). The full-screen picture zoom is not a pop-up.
+
 ## The server does the math
 
 The server computes every Roll's Dice Count, final TN and Starting Value (Proficiencies, Dice Resolution, and the Character's items and active Modifiers), so the app and the web sheet always agree; the app only throws and scores the dice. It also writes every line of the math behind a number (`lib/sheet_math.rb`, worded by `lib/sheet_cards.rb`) from the same code that computes the number, so the math always ends on what the sheet shows. A Creature whose Tier is hidden (`hide_tier`) gets no math, no pop-ups and no **?**, because the math names the Tier.

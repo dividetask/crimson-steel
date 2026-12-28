@@ -563,7 +563,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
                 wantPreview()
             }
             .setNegativeButton("Cancel", null)
-            .show()
+            .showFit()
     }
 
     private fun attributePanel(editable: Boolean, highlight: Set<String>): View {
@@ -941,7 +941,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
                         render()
                     }
                     .setNegativeButton("Cancel", null)
-                    .show()
+                    .showFit()
             }
             box.addView(row)
         } else if (q.optBoolean("spells")) {
