@@ -160,7 +160,6 @@ class SpellPicker(
     private var spellsOf: String? = null
     /** What the last [groups] drew, for the School pop-up to redraw from. */
     private var lastSchools: List<Pair<String?, List<Pair<String?, List<Group>>>>> = emptyList()
-    private var lastLevel = 0
 
     /**
      * docs/project/player_creation.md → Spells: [head], then each School on a
@@ -171,7 +170,6 @@ class SpellPicker(
     fun groups(head: List<View>, groups: List<Group>, atLevel: Int): View {
         val bySchool = bySchool(groups)
         lastSchools = bySchool
-        lastLevel = atLevel
         val ordered = bySchool.flatMap { (_, subs) -> subs.flatMap { it.second } }
         val focus = ordered.find { it.key == groupFocus } ?: ordered.firstOrNull { it.picked } ?: ordered.firstOrNull()
         groupFocus = focus?.key
@@ -267,30 +265,25 @@ class SpellPicker(
         popup = dialog; popupRoot = root; popupOf = school to sub; popupY = 0
         popupScroll = InnerScroll(ctx) { popupY = it }.apply { addView(root) }.capTo(POPUP_SHARE)
         dialog.setCanceledOnTouchOutside(true)
-        dialog.setOnDismissListener { popup = null; popupRoot = null; popupScroll = null; popupOf = null }
-        val inside = lastSchools.find { it.first == school }?.second.orEmpty()
-            .filter { sub == null || it.first == sub }.flatMap { it.second }
-        if (inside.none { it.key == groupFocus }) {
-            (inside.firstOrNull { it.picked } ?: inside.firstOrNull())?.let { groupFocus = it.key }
-            redraw()
-        }
+        dialog.setOnDismissListener { forgetPopup() }
         fillPopup()
         val m = ctx.resources.displayMetrics
         Popup.present(ctx, dialog, popupScroll!!, (m.widthPixels * POPUP_SHARE / m.density).toInt())
     }
 
-    /** The open pop-up, drawn again from the last [groups]: picks and loaded spells show in it at once. */
+    private fun forgetPopup() { popup = null; popupRoot = null; popupScroll = null; popupOf = null }
+
+    private fun closePopup() { popup?.dismiss(); forgetPopup() }
+
+    /** The open pop-up, drawn again from the last [groups]. */
     private fun fillPopup() {
         val root = popupRoot ?: return
         val (school, sub) = popupOf ?: return
-        val subs = lastSchools.find { it.first == school }?.second ?: run { popup?.dismiss(); return }
+        val subs = lastSchools.find { it.first == school }?.second ?: run { closePopup(); return }
         val shown = if (sub == null) subs else subs.filter { it.first == sub }
         root.removeAllViews()
         root.addView(schoolRow(school, shown, big = true), Ui.matchWidth())
-        shown.flatMap { it.second }.find { it.key == groupFocus }?.let { g ->
-            spellCards(g, lastLevel, big = true).forEach { root.addView(it, Ui.matchWidth(Ui.dp(ctx, 10))) }
-        }
-        root.addView(Button(ctx).apply { text = "Close"; setOnClickListener { popup?.dismiss() } },
+        root.addView(Button(ctx).apply { text = "Close"; setOnClickListener { closePopup() } },
             Ui.wrap(Ui.dp(ctx, 12)).apply { gravity = Gravity.END })
         popupScroll?.restore(popupY)
     }
@@ -331,7 +324,7 @@ class SpellPicker(
         }
     }
 
-    /** A group's tile: gold-framed once any of it is picked, shaded while in view; a tap puts it in view. */
+    /** A group's tile: gold-framed once any of it is picked, shaded while in view; a tap puts it in view (and closes the pop-up). */
     private fun groupTile(g: Group, big: Boolean): View {
         val k = if (big) BIG else 1f
         val focused = g.key == groupFocus
@@ -350,27 +343,26 @@ class SpellPicker(
         }, Ui.matchWidth(Ui.dp(ctx, 4)))
         val count = g.spells?.count { it.on } ?: 0
         if (count > 0) tile.addView(Ui.text(ctx, "$count picked", 11f * k, Ui.TEXT_FAINT).apply { gravity = Gravity.CENTER }, Ui.matchWidth())
-        Ui.makeTappable(tile, ctx) { groupFocus = g.key; redraw() }
+        Ui.makeTappable(tile, ctx) { if (big) closePopup(); groupFocus = g.key; redraw() }
         return tile
     }
 
     /** Every spell of [g], lowest Tier first, each with its description. */
-    private fun spellCards(g: Group, atLevel: Int, big: Boolean = false): List<View> {
+    private fun spellCards(g: Group, atLevel: Int): List<View> {
         val fetchName = g.spells?.firstOrNull()?.name ?: g.label
         fetch(fetchName, allVersions = true)
         val known = versions[fetchName]
         if (g.spells == null) {
             known ?: return listOf(Ui.text(ctx, "Loading…", 14f, Ui.TEXT_FAINT))
-            return known.map { v -> spellCard(v.name, v.tierMin, "", v, g.on, g.enabled && g.unlock == null, atLevel, g.onTap, g.unlock, big) }
+            return known.map { v -> spellCard(v.name, v.tierMin, "", v, g.on, g.enabled && g.unlock == null, atLevel, g.onTap, g.unlock) }
         }
         return g.spells.sortedBy { it.tier ?: 0 }.map { s ->
-            spellCard(s.name, s.tier, s.detail, known?.find { it.name == s.name }, s.on, s.enabled, atLevel, s.onTap, s.unlock, big)
+            spellCard(s.name, s.tier, s.detail, known?.find { it.name == s.name }, s.on, s.enabled, atLevel, s.onTap, s.unlock)
         }
     }
 
     private fun spellCard(name: String, tier: Int?, detail: String, i: SpellInfo?, on: Boolean, enabled: Boolean,
-                          atLevel: Int, onTap: () -> Unit, unlock: Int? = null, big: Boolean = false): View {
-        val k = if (big) BIG else 1f
+                          atLevel: Int, onTap: () -> Unit, unlock: Int? = null): View {
         val card = Ui.vertical(ctx).apply {
             setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 10), Ui.dp(ctx, 12), Ui.dp(ctx, 10))
             background = if (on) Ui.rounded(Ui.SURFACE_HI, Ui.dpf(ctx, 8f), Ui.GOLD, Ui.dp(ctx, 2))
@@ -384,12 +376,12 @@ class SpellPicker(
             line.append("  $note")
             line.setSpan(ForegroundColorSpan(Ui.TEXT_FAINT), start, line.length, 0)
         }
-        card.addView(Ui.text(ctx, line, 15f * k, Ui.TEXT, bold = true), Ui.matchWidth())
-        para(card, detail, 13f * k, Ui.TEXT_FAINT, 2)
+        card.addView(Ui.text(ctx, line, 15f, Ui.TEXT, bold = true), Ui.matchWidth())
+        para(card, detail, 13f, Ui.TEXT_FAINT, 2)
         if (i != null) {
-            para(card, facts(i, full = false), 13f * k, CreationScreen.HIGHLIGHT, 2)
-            if (LONG_CAST.containsMatchIn(i.activation) && canRitual(i)) para(card, RITUAL_NOTE, 14f * k, Ui.RED, 6, bold = true)
-            i.description?.let { para(card, it, 14f * k, Ui.TEXT_DIM, 4) }
+            para(card, facts(i, full = false), 13f, CreationScreen.HIGHLIGHT, 2)
+            if (LONG_CAST.containsMatchIn(i.activation) && canRitual(i)) para(card, RITUAL_NOTE, 14f, Ui.RED, 6, bold = true)
+            i.description?.let { para(card, it, 14f, Ui.TEXT_DIM, 4) }
         }
         if (enabled || on) Ui.makeTappable(card, ctx, onTap)
         return card

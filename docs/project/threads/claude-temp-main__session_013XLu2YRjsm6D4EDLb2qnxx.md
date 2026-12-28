@@ -52,3 +52,12 @@ the pop-up and each edge of the screen.
 **Done:** the School pop-up is at most 60% of the screen wide and 60% tall,
 and scrolls inside. Other pop-ups of the app are unchanged; asked whether
 they should follow.
+
+## 5. No spell descriptions in the pop-up (2026-12-28)
+
+**Asked:** the School pop-up shows no spell descriptions; tapping a spell
+closes it and puts that spell in view at the bottom of the screen.
+
+**Done:** the pop-up shows the School, Subschools and group tiles only; a tap
+on a tile closes it and puts the group in view below. Still open: whether
+every pop-up keeps 20% clear at the edges (entry 4).
