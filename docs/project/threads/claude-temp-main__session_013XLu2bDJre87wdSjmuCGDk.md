@@ -285,3 +285,15 @@ frame with a 12 sp Highlight bold name; the spell cards below take at most
 25% of the screen.
 
 **Open:** merging Grease and Slick (one target at Tier 0, an area at Tier 1?).
+
+## 15. Grease and Slick merged (2026-12-28)
+
+**Asked:** Tier 1 Grease may coat a target or a square; Tier 0 square only.
+
+**Done:** one series, Grease: Slick (Tier 0, a 10-foot square, 1 turn) and
+Grease (Tier 1, rank turns), Grease aimed at a creature or held item (it saves
+or falls prone, and is coated: -2 Athletics, +2 Acrobatics, now Circumstance
+for the old "situational") or at a point (`alt_target`). A creature-aimed
+`alt_target` cast now leaves an Area only when it is centered on the creature
+(Silence), so a coated creature carries no greased square. Casting skills are
+Arcana or any Perform (Slick's; Grease had Percussion and Comedy).

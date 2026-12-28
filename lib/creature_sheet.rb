@@ -705,7 +705,7 @@ module CreatureSheet
     base_tier = tiers.empty? ? 0 : tiers.map(&:to_i).min
     # The Variant Axis is the Tier list, else the aspect list, else a single
     # Variant — mirroring the Abilities resolver. Aspect-axis Spells (e.g.
-    # Slick on an object or as an area) all share the
+    # a spell cast on an object or as an area) all share the
     # Spell's one Tier; Tier-axis Spells step through their Tiers.
     axis_len =
       if entry['tier'].is_a?(Array) && !tiers.empty? then tiers.length

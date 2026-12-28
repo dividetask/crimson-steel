@@ -139,7 +139,7 @@ RSpec.describe 'Spell versions bought with points', type: :model do
 
   it 'lists each named aspect of a spell as its own version, none needing another' do
     expect(points.versions('Cold Dart').map { |v| [v[:name], v[:tier]] }).to eq([['Cold Dart', 0]])
-    expect(points.versions('Grease').map { |v| v[:name] }).to eq(['Grease'])
+    expect(points.versions('Grease').map { |v| [v[:name], v[:tier]] }).to eq([['Slick', 0], ['Grease', 1]])
     expect(points.check(selection('wizard'), ['Cold Dart'])).to include(spent: 1, missing: [], not_allowed: [])
   end
 

@@ -401,7 +401,7 @@ helpers do
   end
 
   # The Area a cast uses: the cast Tier's own (a Variant Override). A Spell
-  # whose aspects share one name (Slick: on an object, or as an area) is cast
+  # whose aspects share one name (on an object, or as an area) is cast
   # under that name, so its area form is the one placed on the Map.
   def cast_area_of(variant, raw_entry)
     raw    = raw_entry || {}
@@ -484,6 +484,10 @@ helpers do
       if placement && placement['x'] && placement['y']
         { 'type' => 'point', 'x' => placement['x'].to_i, 'y' => placement['y'].to_i }
       else
+        # Aimed at a creature, an `alt_target` Spell's Area goes down only when
+        # it is centered on that creature (Silence); Grease just coats it.
+        v = spell_variant_definition(spell['name'], spell['tier']) || {}
+        return nil if !alt_aims(v).empty? && area['anchor'].to_s != 'target'
         target = Array(payload['targets']).first or return nil
         combatant = encounter_state.combatant(target['id'].to_i) or return nil
         { 'type' => 'target', 'creature_id' => combatant[:creature_id] }

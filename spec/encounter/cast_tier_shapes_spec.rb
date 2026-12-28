@@ -76,7 +76,7 @@ RSpec.describe 'A cast uses its own Tier\'s Variant', type: :request do
       expect(step('target')['multi_map']).not_to have_key('Fear')
     end
 
-    it 'still places a Spell whose aspects share its name (Grease: on an object, or as an area)' do
+    it 'places Grease (Tier 1) at a point as well as on a creature' do
       expect(targets('Grease').map { |o| o['value'] }).to eq(['place'])
     end
 

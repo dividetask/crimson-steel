@@ -70,7 +70,7 @@ module Creatures
 
     # Every version of a series in Tier order: [{ name:, tier:, axis:, advanced: }].
     # An aspect series lists each differently named aspect at its one Tier;
-    # aspects sharing a name (Slick on an object or an area) are one version.
+    # aspects sharing a name (on an object, or as an area) are one version.
     def versions(series)
       version_entry(series)[:list].map { |v| own_copy(v) }
     end

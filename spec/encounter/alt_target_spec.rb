@@ -108,6 +108,21 @@ RSpec.describe 'A Spell aimed at a creature or a point', type: :request do
     expect(flow.summary).to include('(at a point)', 'the DM places it on the map')
   end
 
+  it 'coats a creature with Grease (Tier 1): it saves or falls prone, and no square goes down' do
+    Atlas.state.place_token(map_id: @map_id, creature_id: @one[:creature_id], x: 8, y: 9)
+    body = resolve('Grease', targets: [{ id: @one[:id], save: { successes: 0 } }])
+    expect(body['targets'].first['applied'].map { |e| e['name'] }).to include('prone')
+    expect(Atlas.state.list_zones(map_id: @map_id)).to be_empty
+  end
+
+  it 'greases a square with Grease at a point, and Slick (Tier 0) only on a square' do
+    resolve('Grease@point', targets: [], placement: { x: 4, y: 4 })
+    expect(Atlas.state.list_zones(map_id: @map_id).first[:shape]).to eq('square')
+    post '/encounter/resolve_cast', JSON.generate(spell_name: 'Slick@point', spell: { name: 'Slick@point' },
+                                                  caster: { id: @caster[:id] }, targets: []), 'CONTENT_TYPE' => 'application/json'
+    expect(last_response.status).to eq(422)
+  end
+
   it 'refuses a point for a Spell without alt_target' do
     post '/encounter/resolve_cast', JSON.generate(spell_name: 'Fire Dart@point', spell: { name: 'Fire Dart@point' },
                                                   caster: { id: @caster[:id] }, targets: []), 'CONTENT_TYPE' => 'application/json'
