@@ -40,6 +40,8 @@ class SpellPicker(
     private val schoolTexts: () -> org.json.JSONObject? = { null },
     /** The Skills the character holds Ritual Casting for, by label (sheet → ritual_skills). */
     private val ritualSkills: () -> List<String> = { emptyList() },
+    /** The character's Tier: Ritual Casting and Sacred Rites reach no higher (sheet → tier). */
+    private val ritualTier: () -> Int? = { null },
     /** The Class's casting Skill, by label (catalog → casting_skills): a spell cast with another says so. */
     private val castingSkill: () -> String? = { null },
     /** The Class's talents that change a spell series, by series name (catalog → spell_talents): name to text. */
@@ -501,7 +503,7 @@ class SpellPicker(
         val fetchName = g.spells?.firstOrNull()?.name ?: g.label
         fetch(fetchName, allVersions = true)
         val known = versions[fetchName]
-        val head = listOfNotNull(notesCard(talents(listOf(g.label, fetchName) + known.orEmpty().map { it.name }) +
+        val head = listOfNotNull(ritualNote(known.orEmpty()), notesCard(talents(listOf(g.label, fetchName) + known.orEmpty().map { it.name }) +
             known.orEmpty().flatMap { it.conditions }))
         if (g.spells == null) {
             known ?: return listOf(Ui.text(ctx, "Loading…", 14f, Ui.TEXT_FAINT))
@@ -558,14 +560,25 @@ class SpellPicker(
             para(card, facts(i, full = false), 13f, CreationScreen.HIGHLIGHT, 2)
             castingSkill()?.takeIf { e -> i.skills.isNotEmpty() && i.skills.none { skillMatches(it, e) } }
                 ?.let { para(card, "Cast with ${i.skills.joinToString(" or ")}", 13f, Ui.AMBER, 2, bold = true) }
-            if (LONG_CAST.containsMatchIn(i.activation) && canRitual(i)) {
-                para(card, "You can already cast this spell using a ritual, with ${i.skills.joinToString(" or ")}. " +
-                    "Choosing this spell will allow you to cast it without spending gold", 14f, Ui.RED, 6, bold = true)
-            }
             i.description?.let { para(card, it, 14f, Ui.TEXT_DIM, 4) }
         }
         if (enabled || on) Ui.makeTappable(card, ctx, onTap)
         return card
+    }
+
+    /**
+     * Once, above the group: the versions of [all] the character can already
+     * cast as a ritual (a minute or longer to cast, a Skill it holds Ritual
+     * Casting for, a Tier no higher than its own); null when none.
+     */
+    private fun ritualNote(all: List<SpellInfo>): View? {
+        val tier = ritualTier() ?: return null
+        val can = all.filter { LONG_CAST.containsMatchIn(it.activation) && canRitual(it) && (it.tierMin ?: 0) <= tier }
+            .takeIf { it.isNotEmpty() } ?: return null
+        val names = can.map { it.name }.let { n -> if (n.size < 2) n.joinToString() else n.dropLast(1).joinToString(", ") + " and " + n.last() }
+        val skills = can.flatMap { it.skills }.distinct().joinToString(" or ")
+        return Ui.text(ctx, "You can already cast $names using a ritual, with $skills. " +
+            "Choosing this spell will allow you to cast it without spending gold", 14f, Ui.RED, bold = true)
     }
 
     /** Whether the character holds Ritual Casting for a Skill [i] lists. */

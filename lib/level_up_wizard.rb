@@ -280,7 +280,7 @@ module LevelUpWizard
       points = draft.buying['mode'].to_s == 'spontaneous' ? 'Spell Point' : 'Arcane Study Point'
       options = offer[:learn].map do |e|
         { value: [e[:name], e[:replaces]].compact.join(REPLACES), label: e[:name], tier: e[:tier], cost: e[:cost],
-          series: e[:series], replaces: e[:replaces] }.compact
+          series: e[:series], replaces: e[:replaces], required: e[:required] }.compact
       end
       title = "#{offer[:free]} #{points}#{'s' unless offer[:free] == 1}"
       buys = step do
@@ -290,6 +290,7 @@ module LevelUpWizard
           found = values.map { |v| options.find { |o| o[:value] == v } }
           found unless found.include?(nil) || values.uniq.length != values.length
         end
+        refuse_unbought(options, picked)
         picked.sort_by { |o| o[:tier] }.map { |o| { learn: o[:label], replace: o[:replaces] } }
       end
       buys.each { |b| refuse(draft.buy(b[:learn], b[:replace])) }
@@ -366,7 +367,7 @@ module LevelUpWizard
 
     # One "buy" question for a whole list: { free:, learn: } from study_offer.
     def list_buy(list, sel, offer, suggested: '')
-      options = offer[:learn].map { |e| { value: e[:name], label: e[:name], tier: e[:tier], cost: e[:cost], series: e[:series] } }
+      options = offer[:learn].map { |e| { value: e[:name], label: e[:name], tier: e[:tier], cost: e[:cost], series: e[:series], required: e[:required] }.compact }
       arcane = Creatures::SpellPoints.lower_versions_needed?(sel)
       points = arcane ? 'Arcane Study Point' : 'Spell Point'
       class_key = Creatures::Advancement.class_of(list)
@@ -379,8 +380,15 @@ module LevelUpWizard
           found = values.map { |v| options.find { |o| o[:value] == v } }
           found unless found.include?(nil) || values.uniq.length != values.length
         end
+        refuse_unbought(options, picked)
         picked.sort_by { |o| [o[:tier], o[:label]] }.map { |o| o[:label] }
       end
+    end
+
+    # A required version (`required: true`) left out of the picks.
+    def refuse_unbought(options, picked)
+      left = options.select { |o| o[:required] } - picked
+      refuse("#{left.map { |o| o[:label] }.join(', ')} #{left.one? ? 'is' : 'are'} required.") unless left.empty?
     end
 
     # Arcane Study: a version held without its lower ones (picked under older

@@ -1024,6 +1024,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             redraw = { render() }, icons = { cat.optJSONObject("spell_icons") }, schools = { cat.optJSONObject("spell_schools") },
             schoolTexts = { cat.optJSONObject("spell_school_text") },
             ritualSkills = { ritualSkills(preview?.optJSONObject("sheet")) },
+            ritualTier = { preview?.optJSONObject("sheet")?.takeIf { it.has("tier") }?.optInt("tier") },
             castingSkill = { st.cls?.let { cat.optJSONObject("casting_skills")?.optString(it) }?.ifEmpty { null } },
             spellTalents = { st.cls?.let { cat.optJSONObject("spell_talents")?.optJSONObject(it) } })
     }

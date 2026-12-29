@@ -271,7 +271,7 @@ module SpotCheckWizard
       tier = acc.tier
       int = acc.attribute_value(:int)
       offer = SP.study_offer(sel, [], level: level, tier: tier, int: int, char_level: acc.total_level)
-      options = offer[:learn].map { |e| { value: e[:name], label: e[:name], tier: e[:tier], cost: e[:cost], series: e[:series] } }
+      options = offer[:learn].map { |e| { value: e[:name], label: e[:name], tier: e[:tier], cost: e[:cost], series: e[:series], required: e[:required] }.compact }
       arcane = SP.lower_versions_needed?(sel)
       points = arcane ? 'Arcane Study Point' : 'Spell Point'
       names = step do
@@ -282,6 +282,7 @@ module SpotCheckWizard
           found = values.map { |v| options.find { |o| o[:value] == v } }
           found unless found.include?(nil) || values.uniq.length != values.length
         end
+        refuse_unbought(options, picked)
         picked.sort_by { |o| [o[:tier], o[:label]] }.map { |o| o[:label] }
       end
       chk = SP.check(sel, names, level: level, tier: tier)

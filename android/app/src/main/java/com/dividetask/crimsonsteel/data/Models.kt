@@ -428,7 +428,9 @@ data class LevelUpOption(val value: String, val label: String, val group: String
                          val tier: Int? = null, val cost: Int? = null, val series: String? = null,
                          val replaces: String? = null,
                          /** A spell learned later: the class level it opens at. */
-                         val unlockLevel: Int? = null)
+                         val unlockLevel: Int? = null,
+                         /** A spell the Class must buy: ticked from the start and never unticked. */
+                         val required: Boolean = false)
 
 /** An attribute on an "Attribute +N" question: before the level, the Tier's rise and the picks so far. */
 data class LevelUpAttribute(val key: String, val label: String, val was: Int, val tier: Int, val chosen: Int)
@@ -501,7 +503,8 @@ data class LevelUpStep(val answers: List<String>, val summary: List<String>, val
             tier = if (it.has("tier")) it.optInt("tier") else null,
             cost = if (it.has("cost")) it.optInt("cost") else null,
             series = it.optStringOrNull("series"), replaces = it.optStringOrNull("replaces"),
-            unlockLevel = if (it.has("unlock_level")) it.optInt("unlock_level") else null)
+            unlockLevel = if (it.has("unlock_level")) it.optInt("unlock_level") else null,
+            required = it.optBoolean("required", false))
     }
 }
 

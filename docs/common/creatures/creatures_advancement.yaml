@@ -416,6 +416,8 @@ Classes:
       schools: [enchantment]
       subschools: [illusion]
       extra_spells: [Message, Muffle, Mage Hand, Sift, Grease, Obscuring Mist, Darkness, Dimensional Space, Grace, Latchwork]
+      # Bought with the Class's first points, and never forgotten.
+      required_spells: [Mage Hand]
       tier_limit: { max_tier: 1, below_level: 6 }
 
   poisoner:

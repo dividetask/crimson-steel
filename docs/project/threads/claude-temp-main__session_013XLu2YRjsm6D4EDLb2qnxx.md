@@ -256,3 +256,23 @@ the creation catalog gives each Class's such talents by series
 versions, before its conditions. Spec: `spec/spell_talents_catalog_spec.rb`.
 
 **Open:** what "required" means for Mage Hand (asked the author).
+
+The v0.182 APK landed (from `4bef32a`); v0.183–v0.184 from other threads' commits.
+
+## 22. Ritual note once; Stumpy's note; Mage Hand required (2026-12-29)
+
+**Asked:** show the ritual note once at the top, not on every Tier; why does
+Stumpy still see it; Arcane Tricksters pay for Mage Hand, but it is picked
+automatically, can't be unselected, and says Required.
+
+**Answers:** Stumpy (Cleric 4) holds Sacred Rites, which reaches Invocation
+spells up to his own Tier only; the note ignored the Tier, so it showed on
+Prayer's Tier 3 version too.
+
+**Done:** the note shows once above the group, naming the versions the
+character can already cast as a ritual (Tier no higher than its own, from
+the sheet's `tier`) and their Skills. `required_spells: [Mage Hand]` on the
+Arcane Trickster's spell selection; `SpellPoints.study_offer` marks it
+`required`, the level-up and Spot Check buy steps refuse picks without it,
+and the app ticks it from the start, labels it Required and won't untick it.
+Spec: `spec/spell_talents_catalog_spec.rb`.

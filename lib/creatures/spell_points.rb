@@ -230,7 +230,9 @@ module Creatures
       buyable = allowed_series(sel).flat_map do |series|
         buyable_versions(sel, series, level: level, tier: tier).map { |v| v.merge(series: series) }
       end.reject { |v| have.include?(norm(v[:name])) }
+      needed = required(sel).map { |n| norm(n) }
       learn = buyable.flat_map do |v|
+        v = v.merge(required: true) if needed.include?(norm(v[:name]))
         next [priced(sel, v)] if lower_versions_needed?(sel)
 
         lower = held.select { |f| f[:series] == v[:series] && f[:tier] < v[:tier] }
@@ -240,6 +242,9 @@ module Creatures
         learn: learn.sort_by { |v| [v[:tier], v[:name], v[:replaces].to_s] },
         later: later_offer(sel, level: level, tier: tier, char_level: char_level || level) }
     end
+
+    # The versions the Class must buy (`required_spells`: an Arcane Trickster's Mage Hand).
+    def required(sel) = Array(sel['required_spells']).map(&:to_s)
 
     # A version with what it costs: outright, or in place of `replaces`.
     def priced(sel, version, replaces = nil)

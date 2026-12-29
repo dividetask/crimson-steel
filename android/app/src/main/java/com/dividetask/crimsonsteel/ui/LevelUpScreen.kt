@@ -82,6 +82,7 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
         icons = { catalog?.optJSONObject("spell_icons") }, schools = { catalog?.optJSONObject("spell_schools") },
         schoolTexts = { catalog?.optJSONObject("spell_school_text") },
         ritualSkills = { ritualSkills(step?.sheet) },
+        ritualTier = { step?.sheet?.takeIf { it.has("tier") }?.optInt("tier") },
         castingSkill = { (question()?.archetype ?: question()?.classKey)?.let { catalog?.optJSONObject("casting_skills")?.optString(it) }?.ifEmpty { null } },
         spellTalents = { (question()?.archetype ?: question()?.classKey)?.let { catalog?.optJSONObject("spell_talents")?.optJSONObject(it) } })
     /** A "deity" question's picks: a deity, then its domains (the Spot Check). */
@@ -169,6 +170,7 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
                         else -> if (hint in values) focus = hint
                     }
                 }
+                if (q?.kind == "buy") q.options.filter { it.required }.forEach { ticked.add(it.value) }
                 if (q?.skills == true) startSkills(q)
                 redraw(newQuestion = true)
                 if (q == null && confirm != null) confirmChanges(s)
@@ -502,6 +504,7 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
                 val list = opts.map { o ->
                     val on = o.value in ticked && o.unlockLevel == null
                     val detail = listOfNotNull(
+                        "Required".takeIf { o.required },
                         o.cost?.let { "$it point" + if (it == 1) "" else "s" },
                         o.replaces?.let { "in place of $it" },
                     ).joinToString(" · ")
@@ -553,6 +556,7 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
     private fun buy(q: LevelUpQuestion, o: LevelUpOption) {
         val sameSeries = q.options.filter { o.series != null && it.series == o.series }
         if (o.value in ticked) {
+            if (o.required) return
             ticked.remove(o.value)
             if (q.lowerFirst) sameSeries.filter { (it.tier ?: 0) > (o.tier ?: 0) }.forEach { ticked.remove(it.value) }
             return
