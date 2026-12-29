@@ -273,7 +273,7 @@ helpers do
     weapons.filter_map { |w| w[:draw] }.uniq { |d| d[:key] }.each do |d|
       next if es.drawn?(combatant[:id], d)
       out << { key: "draw:#{d[:key]}", label: "Draw #{d[:label]}", name: "Draw #{d[:label]}", kind: 'draw', category: 'free',
-               tier: nil, ranged: true,
+               tier: nil, ranged: true, icon: SpellIcons.web_path('Draw ammunition'),
                detail: "Stays ready until you use it.#{" Puts the #{ready_now} away." if ready_now}",
                dice: [], pool_cost: draw_cost, mana_cost: 0 }
     end
@@ -489,6 +489,8 @@ helpers do
     # Everything one active Spell offers (its strike, Retarget, channel, End…)
     # is one tile on the tablets, under the Spell's icon (android_app.md → Spells).
     out.each { |o| o[:icon] ||= api_spell_icon(o[:tile_spell]) if o[:tile_spell] }
+    # An Item keeps its own icon or none; End Turn is the bottom bar's button.
+    out.each { |o| o[:icon] ||= SpellIcons.default_path unless %w[item end_turn].include?(o[:kind]) }
     # A sound tied to the action (config/action_sounds.yml): the app offers a
     # button to play it on the device.
     out.each do |o|
@@ -577,7 +579,7 @@ helpers do
       vs = vs.sort_by { |_, t| t }
       group = api_spell_group(base)
       { key: group[:key], name: vs.size == 1 ? vs.first[0] : group[:name],
-        tier: vs.first[1], icon: spell_group_icon(base, vs.map(&:first)), description: group[:description].then { |d| d.empty? ? api_spell_description(vs.first[0]).to_s : d },
+        tier: vs.first[1], icon: spell_group_icon(base, vs.map(&:first)) || SpellIcons.default_path, description: group[:description].then { |d| d.empty? ? api_spell_description(vs.first[0]).to_s : d },
         versions: vs.map { |n, t| api_spell_card(n).merge(tier: t).merge(extra ? extra.call(n, t) : {}) } }
     end.sort_by { |g| [g[:tier], g[:name]] }
   end
@@ -590,7 +592,7 @@ helpers do
     group = api_spell_group(info[:base])
     { group: group[:key], group_name: group[:name], group_description: group[:description],
       meta: api_spell_card(name)[:meta].to_s,
-      icon: SpellIcons.web_path(name, info[:base]), group_icon: spell_group_icon(info[:base], []) }
+      icon: SpellIcons.web_path_or_default(name, info[:base]), group_icon: spell_group_icon(info[:base], []) }
   end
 
   # An Ability's icon; an action that ends one ("End Rage") shows the

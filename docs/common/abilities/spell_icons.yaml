@@ -7,7 +7,7 @@
 # catalog names from spells.yaml; a Variant's own name (e.g. "Acid Dart")
 # may be listed too and is looked up first, so the aspects of one catalog
 # Spell can each have their own icon. Several Spells may share one file.
-# A Spell with no entry has no icon.
+# A Spell or action with no icon shows default.png.
 #
 # Icons are AI-generated; see public/spell_images/CREDITS.md.
 
@@ -17,6 +17,11 @@ icons:
   Electricity Dart: lightning_bolt.png
   Electricity: lightning_bolt.png
   Cold Dart: ice_crystal.png
+  Acid Bolt: acid_glob.png
+  Lightning Bolt: light_streak.png
+  Lightning Burst: lightning_burst.png
+  Frost Bolt: ice_shard.png
+  Ice Storm: ice_storm.png
   Cold: ice_crystal.png
   Fire: flame.png
   Spark Shower: meteor_shower.png
@@ -123,3 +128,4 @@ icons:
   Sheathe weapons: sheathe_weapons.png
   Move: move.png
   Five-Foot Step: five_foot_step.png
+  Draw ammunition: quiver_draw.png

@@ -5,6 +5,7 @@ require 'yaml'
 module SpellIcons
   PATH = File.expand_path('../docs/common/abilities/spell_icons.yaml', __dir__)
   WEB_DIR = '/spell_images'.freeze
+  DEFAULT = 'default.png'.freeze
   FILE_DIR = File.expand_path('../public/spell_images', __dir__)
 
   module_function
@@ -23,6 +24,15 @@ module SpellIcons
   def web_path(name, spell = nil)
     file = [name, spell].compact.map { |n| map[n.to_s] }.find { |f| f && File.exist?(File.join(FILE_DIR, f)) }
     file && "#{WEB_DIR}/#{file}"
+  end
+
+  # What a Spell or action with no icon of its own shows (author, 2026-12-29).
+  def default_path
+    File.exist?(File.join(FILE_DIR, DEFAULT)) ? "#{WEB_DIR}/#{DEFAULT}" : nil
+  end
+
+  def web_path_or_default(name, spell = nil)
+    web_path(name, spell) || default_path
   end
 
   def reset!

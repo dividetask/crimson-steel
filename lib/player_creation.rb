@@ -121,7 +121,7 @@ module PlayerCreation
     Abilities.list(type: 'spell').each_with_object({}) do |sp, out|
       name = sp['name'].to_s
       names = [name] + (Creatures::SpellPoints.versions(name).map { |v| v[:name].to_s } rescue [])
-      names.each { |n| (path = SpellIcons.web_path(n, name)) && out[n] = path }
+      names.each { |n| (path = SpellIcons.web_path_or_default(n, name)) && out[n] = path }
     end
   end
 

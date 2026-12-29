@@ -21,6 +21,15 @@ RSpec.describe SpellIcons do
     expect(SpellIcons.web_path('Nope', 'Nope')).to be_nil
   end
 
+  it 'falls back to the default icon' do
+    expect(SpellIcons.web_path_or_default('Nope', 'Nope')).to eq('/spell_images/default.png')
+    expect(SpellIcons.web_path_or_default('Cold Dart')).to eq('/spell_images/ice_crystal.png')
+  end
+
+  it 'gives every Spell version an icon' do
+    expect(SpellList.rows.reject { |r| r[:icon] }.map { |r| r[:name] }).to eq([])
+  end
+
   it 'adds the icon to Spell List rows' do
     row = SpellList.rows.find { |r| r[:name] == 'Acid Dart' }
     expect(row[:icon]).to eq('/spell_images/acid_splash.png')

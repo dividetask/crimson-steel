@@ -21,5 +21,5 @@ in an embedded comment.
 from the game-icons.net originals by Lorc (CC BY 3.0):
 https://github.com/game-icons/icons
 
-The PNG icons (unarmed, hand axe, bite, claw, gore, tail slap, slam) are
+The PNG icons (unarmed, hand axe, bite, claw, gore, tail slap, slam, club) are
 AI-generated, supplied by the project owner.

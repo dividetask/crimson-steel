@@ -44,7 +44,7 @@ module SpellList
 
       { key: name, label: name, school: cap(e['school']), subschool: cap(e['subschool']),
         tier: versions.filter_map { |v| v[:tier_min] }.min,
-        icon: SpellIcons.web_path(name) || SpellIcons.web_path(versions.first[:name], name),
+        icon: SpellIcons.web_path(name) || SpellIcons.web_path_or_default(versions.first[:name], name),
         versions: versions }
     end
   end
@@ -159,7 +159,7 @@ module SpellList
       range:        range_label(v['range']),
       duration:     v['duration'].to_s,
       activation:   activation_label(v['activation_time']),
-      icon:         SpellIcons.web_path(v['name'].to_s.strip, spell)
+      icon:         SpellIcons.web_path_or_default(v['name'].to_s.strip, spell)
     }
   end
 
