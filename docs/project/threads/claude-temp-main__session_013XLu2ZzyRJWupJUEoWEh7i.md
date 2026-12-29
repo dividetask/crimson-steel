@@ -29,3 +29,17 @@ Subschool with fewer than three spells now has three:
 
 No icons yet. Resist Energy lists acid, cold, electricity and fire (there is
 no sonic damage).
+
+The v0.177 APK landed (from `158b1ff`).
+
+## 2. The new spells were not approved (2026-12-29)
+
+**Said:** none of the new spells was approved, so they should not have been
+added.
+
+**Done:** took all 17 out of `spells.yaml`, which is back as it was. They
+are now Part 5 of `docs/project/spell_review/spells_not_approved.yaml`,
+each `status: draft`. The proposed Bless was dropped from Part 5: Part 1
+already has a Bless draft (Providence bonus on all checks), which stays the
+blessing proposal. New spells go to that file for approval, never straight
+into the catalog.
