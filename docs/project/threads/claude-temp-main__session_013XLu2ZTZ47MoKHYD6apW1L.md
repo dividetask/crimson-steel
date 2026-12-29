@@ -128,3 +128,11 @@ Done:
 - Pending Tiers 4–5: heavy attacks, damage worked out (8 and 11), sizes and durations left to the fields.
 
 Open: whether True Illusion's attack should also take a concentrate action.
+
+## 2026-12-29 — Illusion force and damage; Improved Omen
+
+Asked: an Illusion's force has Strength equal to the casting attribute; its attacks deal the usual Spell damage (bonuses and successes), not a set amount (set amounts are for major damage only, as in Call of Kali Ma). Improved Omen gets the author's text.
+
+Done:
+- Illusion Tiers 2–5: Strength is the casting attribute; damage numbers removed; `effect_hash.force_strength` dropped.
+- Improved Omen: the author's text after Omen's shared "Ask about a course of action."
