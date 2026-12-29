@@ -183,3 +183,18 @@ three or fewer but would take up the rest of the row.
 cells or fewer) would otherwise end the row stretched and still fits beside
 it: 2 + 3 on six columns is now 3 + 3. Rows that already fill exactly
 (2 + 2 + 2) are left alone.
+
+The v0.173 APK landed (from `eed529c`).
+
+## 16. Condition definitions above the spells (2026-12-29)
+
+**Asked:** define the conditions a spell group uses above its spells: if
+only the Tier 3 version inflicts confusion, confusion is still defined above
+the Tier 0 version.
+
+**Done:** `SpellDetail.view` gives each version its `conditions` (name and
+the Effect Names description): those its data names (a Save's or an Area's
+result) and those its description names, but for *casting*, *spiritual
+weapon*, *held*, *compelled* and *blind* in text (plain-English uses). The
+spell screen shows every condition of the group's versions in one box above
+the first version. Spec: `spec/spell_detail_conditions_spec.rb`.

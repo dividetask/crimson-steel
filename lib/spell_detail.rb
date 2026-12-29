@@ -1,4 +1,5 @@
 require 'abilities'
+require_relative 'conditions/catalog'
 
 # What a Spell's detail popup says (docs/common/ui/abilities_spell_detail_stub.md),
 # for both the web modal (views/_spell_detail.erb) and the app's Compendium
@@ -46,7 +47,8 @@ module SpellDetail
       description: spell['description'].to_s.strip.empty? ? nil : spell['description'].to_s,
       channel:     channel.to_s.empty? ? nil : channel.to_s,
       items:       Array(spell['items']).map { |s| titleize(s) },
-      schools:     schools(spell)
+      schools:     schools(spell),
+      conditions:  conditions(spell)
     }
   end
 
@@ -70,6 +72,31 @@ module SpellDetail
   # has no target and saves only these).
   def area_saves(spell)
     (spell['area'].is_a?(Hash) ? [spell['area']] : Array(spell['area'])).grep(Hash).flat_map { |a| a.select { |k, _| k.to_s.start_with?('on_') }.values.flat_map { |v| Array(v) } }
+  end
+
+  # Words a description uses as plain English, not as the condition:
+  # "casting skill", "a held item", "not compelled", "even if blind".
+  TEXT_ONLY_WORDS = %w[casting spiritual_weapon held compelled blind].freeze
+
+  # The conditions the Spell inflicts, each with what it does: those its data
+  # names (a Save's result, an Area's), then those its description names.
+  def conditions(spell)
+    names = Conditions::Catalog.shared.effect_names
+    found = []
+    walk = lambda do |o|
+      case o
+      when Hash then o.each { |k, v| walk.call(v) unless k == 'description' }
+      when Array then o.each { |v| walk.call(v) }
+      when String then found << o if names.key?(o)
+      end
+    end
+    walk.call(spell)
+    text = spell['description'].to_s.downcase
+    found += (names.keys - TEXT_ONLY_WORDS).select { |n| text.match?(/\b#{Regexp.escape(n.tr('_', ' '))}\b/) }
+    found.uniq.map { |n| { name: titleize(n), description: names.dig(n, 'description').to_s } }
+         .reject { |c| c[:description].empty? }
+  rescue StandardError
+    []
   end
 
   def titleize(key) = key.to_s.tr('_', ' ').split.map(&:capitalize).join(' ')

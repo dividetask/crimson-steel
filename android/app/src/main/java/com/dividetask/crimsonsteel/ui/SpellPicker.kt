@@ -488,17 +488,37 @@ class SpellPicker(
         return tile
     }
 
-    /** Every spell of [g], lowest Tier first, each with its description. */
+    /**
+     * Every spell of [g], lowest Tier first, each with its description; above
+     * them, every condition any version inflicts, defined once (author, 2026-12-29).
+     */
     private fun spellCards(g: Group, atLevel: Int): List<View> {
         val fetchName = g.spells?.firstOrNull()?.name ?: g.label
         fetch(fetchName, allVersions = true)
         val known = versions[fetchName]
+        val head = listOfNotNull(known?.let { conditionsCard(it) })
         if (g.spells == null) {
             known ?: return listOf(Ui.text(ctx, "Loading…", 14f, Ui.TEXT_FAINT))
-            return known.map { v -> spellCard(v.name, v.tierMin, "", v, g.on, g.enabled && g.unlock == null, atLevel, g.onTap, g.unlock) }
+            return head + known.map { v -> spellCard(v.name, v.tierMin, "", v, g.on, g.enabled && g.unlock == null, atLevel, g.onTap, g.unlock) }
         }
-        return g.spells.sortedBy { it.tier ?: 0 }.map { s ->
+        return head + g.spells.sortedBy { it.tier ?: 0 }.map { s ->
             spellCard(s.name, s.tier, s.detail, known?.find { it.name == s.name }, s.on, s.enabled, atLevel, s.onTap, s.unlock)
+        }
+    }
+
+    /** The conditions [all] inflict between them, in the order they first appear; null when none. */
+    private fun conditionsCard(all: List<SpellInfo>): View? {
+        val conditions = all.flatMap { it.conditions }.distinctBy { it.first }.takeIf { it.isNotEmpty() } ?: return null
+        return Ui.vertical(ctx).apply {
+            setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 8), Ui.dp(ctx, 12), Ui.dp(ctx, 8))
+            background = Ui.rounded(0, Ui.dpf(ctx, 8f), Ui.TEXT_FAINT, Ui.dp(ctx, 1))
+            conditions.forEachIndexed { i, (name, text) ->
+                val line = SpannableStringBuilder(name)
+                line.setSpan(ForegroundColorSpan(CreationScreen.HIGHLIGHT), 0, line.length, 0)
+                line.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, line.length, 0)
+                line.append("  ").append(text)
+                addView(Ui.text(ctx, line, 13f, Ui.TEXT_DIM), Ui.matchWidth(if (i == 0) 0 else Ui.dp(ctx, 4)))
+            }
         }
     }
 
