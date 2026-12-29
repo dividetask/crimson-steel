@@ -759,27 +759,6 @@ Murderous Command:
     - { range: Medium, target: all, duration: rank turns, description: "Each enemy within range that fails its save spends rank turns moving to and attacking a creature you choose among its allies, with a +5 Morale bonus on those attacks. It needs no concentration." }
   description: "A single overriding command: attack your own allies. Its narrow purpose needs no shared language."
 
-Beguiling Gift:
-  # Draft from wizardly-ride, for review.
-  type: spell
-  tier: [0, 1, 2, 3, 4, 5]
-  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
-  school: enchantment
-  subschool: compulsion
-  domains: [Greed]
-  range: Close
-  target: "1"
-  duration: 1 turn
-  skills: [arcana, perform_]
-  variant_overrides:
-    - { description: "Offer one creature an object. On a failed save it is distracted by it until the end of its next turn." }
-    - { description: "Offer one creature an object. On a failed save it is compelled to take the object and use it. Lasts 1 round." }
-    - { target: "2", description: "Offer up to 2 creatures an object each. On a failed save each is compelled to take it and use it. Lasts 1 round." }
-    - { target: "2", duration: "rank minutes", description: "Offer up to 2 creatures an object each. On a failed save each is compelled to take it and use it for rank minutes." }
-    - { target: "4", duration: "rank minutes", description: "Offer up to 4 creatures an object each. On a failed save each is compelled to take it and use it for rank minutes." }
-    - { range: Medium, target: all, duration: "rank hours", description: "Every enemy within range is offered an object. On a failed save each is compelled to take it and use it for rank hours." }
-  description: "Offer up to 2 creatures an object each. On a failed save each is compelled to take it and use it. Lasts 1 round."
-
 Spiritual Shield:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]

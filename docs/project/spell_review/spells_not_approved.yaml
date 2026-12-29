@@ -413,26 +413,6 @@ Golden Touch:
     - { target: "1", duration: permanent, description: "A touched creature makes a save or turns to solid gold permanently; on a success it is slowed for rank turns." }
   description: "A touched object of up to rank lb becomes gold permanently."
 
-Beguiling Gift:
-  type: spell
-  status: draft
-  tier: [0, 1, 2, 3, 4, 5]
-  prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
-  school: enchantment
-  domains: [Greed]
-  range: Close
-  target: "1"
-  duration: 1 turn
-  skills: [arcana, perform_]
-  variant_overrides:
-    - { description: "Offer one creature an object. On a failed save it is distracted by it until the end of its next turn." }
-    - { description: "Offer one creature an object. On a failed save it is compelled to take the object and use it. Lasts 1 round." }
-    - { target: "2", description: "Offer up to 2 creatures an object each. On a failed save each is compelled to take it and use it. Lasts 1 round." }
-    - { target: "2", duration: "rank minutes", description: "Offer up to 2 creatures an object each. On a failed save each is compelled to take it and use it for rank minutes." }
-    - { target: "4", duration: "rank minutes", description: "Offer up to 4 creatures an object each. On a failed save each is compelled to take it and use it for rank minutes." }
-    - { range: Medium, target: all, duration: "rank hours", description: "Every enemy within range is offered an object. On a failed save each is compelled to take it and use it for rank hours." }
-  description: "Offer up to 2 creatures an object each. On a failed save each is compelled to take it and use it. Lasts 1 round."
-
 Dread Drums:
   type: spell
   status: draft

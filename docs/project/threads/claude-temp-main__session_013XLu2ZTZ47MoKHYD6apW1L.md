@@ -66,3 +66,9 @@ The author reviewed the first 20 spells:
 - **Distract** rewritten as Distract, Quick Distraction, Persistent Distraction and Deadly Distraction: T0 the target is flatfooted against the next attack (no Perception penalty); T1 the same as a bonus action; T2 flatfooted for rank turns, with a Full Round Action to save again; T3 as T2, and sneak attack damage against it is doubled while it is flatfooted.
 - **Latchwork** is a bonus action at every Tier.
 - **Wit, Insight and Presence** are now Transmutation (Enhancement), like Might, Grace and Vigor (they were Enchantment, Emotion).
+
+## 2026-12-29 — Existing versions, not drafts; Beguiling Gift deleted
+
+- The author wants the already-written higher Tiers of the darts (every element) and of Call of Kali Ma ported, not new drafts: Tiers 1–3 live, Tiers 4–5 in `spells_pending_tiers.yaml`.
+- Searched: this repo's history on every branch, every branch of `crimson-steel-rules` and `crimson-steel-online`. The darts were only ever Tier 0 (`Elemental Dart`, split on 2026-12-26), and Call of Kali Ma only ever Tier 2. `old_thread_project_summary.md` names `spells_backlog.yaml` (with a Call of Kali Ma ladder), which was never committed to any of them. Asked the author where it is.
+- **Beguiling Gift** deleted (catalog, icon, cleric loadouts, set-aside and not-approved entries): it does not work at higher Tiers.

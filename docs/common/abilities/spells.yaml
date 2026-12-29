@@ -1359,25 +1359,6 @@ Call of Kali Ma:
 
 # --- Greed domain ---
 
-Beguiling Gift:
-  # Draft from wizardly-ride, for review.
-  type: spell
-  tier: [0, 1, 2, 3]
-  prefix: [Trivial, Lesser, Standard, Improved]
-  school: enchantment
-  subschool: compulsion
-  domains: [Greed]
-  range: Close
-  target: "1"
-  duration: 1 turn
-  skills: [arcana, perform_]
-  variant_overrides:
-    - { description: "Offer an object to target creature. On a failed save it takes the object and examines it for the spell's duration." }
-    - { description: "Offer an object to target creature. On a failed save it is compelled to use the object if it is able to." }
-    - { target: all, duration: "rank*10 minutes", description: "Offer objects to all targets in range, such as potions, food or items. On a failed save they are forced to use the objects for the duration." }
-    - { range: Medium, target: all, duration: "rank days", description: "Offer objects to all targets in range, such as potions, food or items. On a failed save they are forced to use the objects for the duration." }
-  description: "Compel creatures to take and use an object you offer."
-
 Spark Shower:
   type: spell
   tier: [0, 1]
