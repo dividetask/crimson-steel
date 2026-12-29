@@ -244,7 +244,7 @@ RSpec.describe Feats do
 
     it 'asks for the Choice the Feat names, from its own options' do
       expect(refused(acc(F.vex), 'bonus_racial_feat_elf', 'Elven Study')).to match(/choose 1/)
-      expect(refused(acc(F.vex), 'bonus_racial_feat_elf', 'Elven Study', 'Fireball')).to eq('Elven Study cannot take Fireball.')
+      expect(refused(acc(F.vex), 'bonus_racial_feat_elf', 'Elven Study', 'Rain of Fire')).to eq('Elven Study cannot take Rain of Fire.')
       expect(refused(acc(F.vex), 'bonus_racial_feat_elf', 'Envoy', 'Light')).to eq('Envoy asks for no choice.')
       expect(refused(acc(F.brenna), 'bonus_feat', 'Prodigy', %w[str])).to match(/choose 2/)
       expect(refused(acc(F.brenna), 'bonus_feat', 'Prodigy', %w[str con])).to be_nil
@@ -260,8 +260,8 @@ RSpec.describe Feats do
       values = ->(name) { described_class.choice_question(acc(F.brenna), name)[:options].map { |o| o[:value] } }
       expect(values.call('Elven Study')).to contain_exactly('Detect Overt Magic', 'Fire Dart', 'Light', 'Mage Hand', 'Message')
       expect(values.call('Magical Training')).to include('Light', 'Fire Dart')
-      expect(values.call('Magical Training')).not_to include('Fire Bolt')
-      expect(values.call('Dwarven Magic')).to include('Fire Bolt')
+      expect(values.call('Magical Training')).not_to include('Fire Burst')
+      expect(values.call('Dwarven Magic')).to include('Fire Burst')
       expect(values.call('Dwarven Magic')).not_to include('Fire Dart')
     end
   end

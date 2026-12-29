@@ -304,6 +304,9 @@ An Effect string is one of:
 - An Effect Name from `../conditions/conditions_effect_names.yaml`.
 - A damage Formula (per the rules in *Damage Object*).
 - The directive `halved` — the spell's full output is halved per the *Halved Effect* rule below. Useful when a successful save reduces but does not negate the spell's output.
+- The directive `shock` — the creature gains shock equal to the damage the cast dealt it.
+
+An outcome may list several, e.g. `[halved, hampered]`.
 
 **Halved Effect.** When a Save Outcome's Effect is `halved`, the consuming domain applies a cascading downgrade to the spell's outputs (damage, healing, and named effects whose `amount:` is numeric). The cascade halves each Severity's *original* count separately — downgraded amounts are never halved a second time.
 
@@ -358,6 +361,7 @@ Presence of a Channel Block makes a Catalog Ability a Channeled Ability. The Com
 | `on_enter` | Save Block | null | Save Block applied to any Creature that enters the Zone after cast. Becomes the `on_enter` trigger of the Conditions Zone Effect when the spell creates a Zone. |
 | `on_end_of_turn` | Save Block | null | Save Block applied to any Creature that ends a turn inside the Zone. Becomes the `on_end_of_turn` trigger of the Conditions Zone Effect. |
 | `suppress` | enum | absent | `silence`, `items`, `spells` or `magic`. The Zone holds the magic of whoever stands in it, each level all the ones before it too (`../encounter/encounter_design.md` → *Suppressed magic*). The Silence series. |
+| `splash` | enum | absent | `bonus`, on a burst (an attack-roll Variant whose Area is anchored on its target) only. The creature aimed at takes a plain hit; every other creature the Area catches takes Bonus Damage alone, saved for half (`../encounter/encounter_design.md` → *A burst*). |
 | `linger` | enum | absent | `quarter` or `half`. The Area keeps hurting: each Creature that starts its turn inside the Zone takes that mod of the casting attribute + the damage bonus, with no roll and no save (`../encounter/encounter_design.md` → *Lingering Areas*). A circle or a square only. |
 
 The top-level `save:` block on a spell with an `area:` doubles as the Zone's `on_create` trigger — fired on cast for every Creature already inside the Zone. The spell-domain casting routine calls Conditions' *Create Zone Effect* with the three triggers (on_create from the top-level save, on_enter, on_end_of_turn) and the area geometry; Atlas and Conditions own the Zone's lifecycle from there.
@@ -519,24 +523,33 @@ The Channel Block's `attack_roll` and `save` (in fire mode) are **independent** 
 
 ### Elemental Ladder
 
-Every elemental attack Spell (one per damage type) shares this ladder. The ladder fixes shape, range and damage; each Spell adds only its element's own effects. None needs concentration: a Spell cast once runs its course. Rolled damage is the attack's net successes + the casting attribute's mod (`damage_mod`) + Tier + Competency ("damage bonus" below is Tier + Competency).
+Every elemental attack Spell (one per damage type) shares this ladder. The ladder fixes shape, range and damage; each Spell adds only its element's own effects. None needs concentration: a Spell cast once runs its course. Rolled damage is the attack's net successes + the casting attribute's mod (`damage_mod`) + Tier + Competency. **Bonus Damage** is the Tier + Competency part alone.
 
 | Tier | Shape | Range | `damage_mod` | After the cast |
 |---|---|---|---|---|
 | 0 | Ranged spell attack against one creature | Close | quarter | — |
-| 1 | Ranged spell attack against one creature | Close | half | — |
-| 2 | Burst on one creature and the squares around it | Medium | half | — |
-| 3 | 20-foot radius | Long | half | For rank turns, each creature that starts its turn in the area takes Quarter Mod + damage bonus, with no roll and no save |
-| 4 | 40-foot radius | Long | half | For rank turns, at the start of each of your turns roll again against every creature in the area (+ Half Mod + damage bonus); only the first roll allows a save |
+| 1 | Ranged spell attack against one creature, splashing the squares around it | Close | half | — |
+| 2 | 10-foot radius | Medium | half | — |
+| 3 | 20-foot radius | Long | half | For rank turns, each creature that starts its turn in the area takes Quarter Mod + Bonus Damage, with no roll and no save |
+| 4 | 40-foot radius | Long | half | For rank turns, at the start of each of your turns roll again against every creature in the area (+ Half Mod + Bonus Damage); only the first roll allows a save |
 | 5 | Every enemy in range | Long | half | Attack each enemy in range again every round for rank turns |
 
 **Saves against the ladder.**
 
-- **Tiers 0 and 1 (single target):** the target defends as against any other ranged attack — its Dodge, or a Block with a shield. Its successes are subtracted from the caster's: a defense reduces the damage, where a save for half can only halve it.
-- **Tier 2 (burst):** the targeted creature defends but takes **at least half damage** whatever it rolls. Every other creature within {{Burst Radius Feet}} feet of the target, diagonals included, makes a Dexterity save for half.
-- **Tiers 3–5:** every creature in the area makes a Dexterity save to halve the damage and avoid the spell's conditions. A save on the cast does not reappear on later rolls where the table says "only the first roll allows a save".
+- **Tiers 0 and 1 (attack):** the target defends as against any other ranged attack — its Dodge, or a Block with a shield. Its successes are subtracted from the caster's: a defense reduces the damage, where a save for half can only halve it.
+- **Tier 1 (splash):** every other creature within {{Burst Radius Feet}} feet of the target, diagonals included, takes Bonus Damage alone and makes a Dexterity save for half.
+- **Tiers 2–5:** every creature in the area makes a Dexterity save to halve the damage. A save on the cast does not reappear on later rolls where the table says "only the first roll allows a save".
 
-**In the catalog.** A burst is a Variant with `attack_roll: true` and an Area whose `anchor` is `target`. A Variant with an Area and no `target` is placed by its caster (Tiers 3 and 4). A Variant with `target: all` reaches every creature in range (Tier 5). Combat resolves the damage and the saves from those fields (`../encounter/encounter_design.md` → *Attack / Cast / Use Item* → *A burst*). Tier 3's *After the cast* is the Area's `linger: quarter`, which Combat applies (`../encounter/encounter_design.md` → *Lingering Areas*); the Tier 4 and Tier 5 rows of that column are applied by the DM.
+**Per element.** Each Spell's Save Spec adds its element's effects:
+
+| Element | Tier 1 | Tier 2 | Tier 3 |
+|---|---|---|---|
+| Cold | `hampered` on a fumble | `hampered` on a fail, `frozen_in_place` on a fumble | `frozen_in_place` on a fail, `hampered` on a success |
+| Electricity | `shock` on a fumble | `shock` on a fail or a fumble | `shock` on a fail or a success |
+
+Fire, Acid and Sacred Flame add nothing beyond their damage type.
+
+**In the catalog.** A burst is a Variant with `attack_roll: true` and an Area whose `anchor` is `target`; Tier 1's carries `splash: bonus`. A Variant with an Area and no `target` is placed by its caster (Tiers 2 to 4). A Variant with `target: all` reaches every creature in range (Tier 5). Combat resolves the damage and the saves from those fields (`../encounter/encounter_design.md` → *Attack / Cast / Use Item* → *A burst*). Tier 3's *After the cast* is the Area's `linger: quarter`, which Combat applies (`../encounter/encounter_design.md` → *Lingering Areas*); the Tier 4 and Tier 5 rows of that column are applied by the DM.
 
 *Source: the author's rulings on `claude/wizardly-allen-y2tj56`, 2026-12-02, written up on `claude/wizardly-ride-tbxz4c`.*
 

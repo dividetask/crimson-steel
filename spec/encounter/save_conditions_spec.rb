@@ -55,6 +55,32 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
 
   def target_conditions = @cond['2'].active_conditions
 
+  describe 'the cold and lightning ladders' do
+    def names = target_conditions.map { |c| c[:name] }
+
+    it 'hampers a creature that fails against Ice Ball' do
+      expect(cast('Ice Ball', save: 0)['outcome']).to eq('failed_save')
+      expect(names).to eq(['hampered'])
+    end
+
+    it 'freezes a creature in place that fails against Ice Storm, and hampers one that saves' do
+      cast('Ice Storm', save: 0)
+      expect(names).to eq(['frozen_in_place'])
+      @cond['2'].remove_condition('frozen_in_place') rescue nil
+      @cond.delete('2')
+      cast('Ice Storm', save: 5)
+      expect(names).to eq(['hampered'])
+    end
+
+    it 'shocks a creature that fails against Ball Lightning by the damage it took' do
+      out = cast('Ball Lightning', save: 0)
+      dealt = out['applied'].find { |e| e['kind'] == 'damage' }['severity_map'].values.sum
+      expect(dealt).to be > 0
+      expect(out['applied']).to include('kind' => 'shock', 'amount' => dealt)
+      expect(@cond['2'].state.shock).to eq(dealt)
+    end
+  end
+
   it 'lays the fail Condition for the Spell\'s turns on a target that fails' do
     out = cast('Giggles', save: 0) # fail: distracted, duration: 1 turn
     expect(out['outcome']).to eq('failed_save')

@@ -32,7 +32,7 @@ RSpec.describe 'Conditions in the Attack and Cast builders', type: :request do
     obj.define_singleton_method(:tags) { id == '1' ? [] : ['player_character'] }
     obj.define_singleton_method(:name) { NO_REACT_NAMES[id] }
     obj.define_singleton_method(:granted_abilities) do
-      id == '1' ? [{ name: 'Fire Bolt', source: 'class:wizard' }, { name: 'Giggles', source: 'class:wizard' }] : []
+      id == '1' ? [{ name: 'Fire Burst', source: 'class:wizard' }, { name: 'Giggles', source: 'class:wizard' }] : []
     end
     obj
   end
@@ -108,10 +108,10 @@ RSpec.describe 'Conditions in the Attack and Cast builders', type: :request do
     end
 
     it 'offers a distracted target no Defensive Action against an attack-roll Spell' do
-      expect(labels(defenses('Fire Bolt'))).to eq(['No defense', 'Dodge (speed 0)', 'Block (speed 0)'])
+      expect(labels(defenses('Fire Burst'))).to eq(['No defense', 'Dodge (speed 0)', 'Block (speed 0)'])
       lay('2', 'distracted')
       again = blob("/encounter/cast_builder?caster_id=#{@attacker[:id]}")
-      expect(labels(step(again, 'defense')['options_map']["#{@target[:id]}|Fire Bolt"]))
+      expect(labels(step(again, 'defense')['options_map']["#{@target[:id]}|Fire Burst"]))
         .to eq(['No defense (no reactions)'])
     end
 
@@ -123,18 +123,18 @@ RSpec.describe 'Conditions in the Attack and Cast builders', type: :request do
     it 'puts the caster\'s spell_checks Conditions on every casting check' do
       lay('1', 'frightened')
       expect(caster_list('Giggles')).to include(['Morale', -2])
-      expect(caster_list('Fire Bolt')).to include(['Morale', -2])
+      expect(caster_list('Fire Burst')).to include(['Morale', -2])
     end
 
     it 'puts attack_checks Conditions (dazzled) on attack-roll Spells only' do
       lay('1', 'dazzled')
-      expect(caster_list('Fire Bolt')).to include(['Circumstance', -1])
+      expect(caster_list('Fire Burst')).to include(['Circumstance', -1])
       expect(caster_list('Giggles')).not_to include(['Circumstance', -1])
     end
 
     it 'carries them onto the Roll whichever defense the target picks' do
       lay('1', 'dazzled')
-      lists = defenses('Fire Bolt').filter_map { |o| o.dig('patch', 'set_bpl')&.find { |e| e['id'] == 'caster' } }
+      lists = defenses('Fire Burst').filter_map { |o| o.dig('patch', 'set_bpl')&.find { |e| e['id'] == 'caster' } }
       expect(lists.length).to eq(3) # No defense, Dodge, Block
       expect(lists.map { |e| e['bonus_penalty_list'] }).to all(include(['Circumstance', -1]))
     end

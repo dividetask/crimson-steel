@@ -978,14 +978,16 @@ module Conditions
 
     # ===== Break Free Conditions =====
     # The Effect Names on the Creature that it can break free of (catalog
-    # `break_free:`): [{ name:, leaves:, turns_left: }], the ones that leave
+    # `break_free:`): [{ name:, leaves:, turns_left:, check: }] (`check`: an
+    # attribute rolled alone in place of Athletics or Acrobatics), the ones that leave
     # it no other action first.
     def break_free_conditions
       list = active_conditions.filter_map do |c|
         rule = (@catalog.effect_name(c[:name]) rescue nil)
         next unless rule.is_a?(Hash) && rule.key?('break_free')
         only = Array(rule['mechanics']).any? { |m| m['kind'].to_s == 'flag' && m['flag'].to_s == 'break_free_only' }
-        { name: c[:name].to_s, leaves: (rule['break_free'] || {})['leaves'], turns_left: c[:turns_left], only: only }
+        { name: c[:name].to_s, leaves: (rule['break_free'] || {})['leaves'], turns_left: c[:turns_left],
+          check: (rule['break_free'] || {})['check'], only: only }
       end
       list.sort_by { |c| [c[:only] ? 0 : 1, c[:name]] }.map { |c| c.except(:only) }
     end

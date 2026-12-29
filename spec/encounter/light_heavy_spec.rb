@@ -30,7 +30,7 @@ RSpec.describe 'Light and Heavy dice choices', type: :request do
     obj.define_singleton_method(:tags) { [] }
     obj.define_singleton_method(:name) { "Creature #{id}" }
     obj.define_singleton_method(:granted_abilities) do
-      id == 'l1' ? [{ name: 'Fire Bolt', source: 'class:wizard' }, { name: 'Giggles', source: 'class:wizard' }] : []
+      id == 'l1' ? [{ name: 'Fire Burst', source: 'class:wizard' }, { name: 'Giggles', source: 'class:wizard' }] : []
     end
     obj
   end
@@ -80,7 +80,7 @@ RSpec.describe 'Light and Heavy dice choices', type: :request do
   end
 
   it 'names a Spell that rolls an attack the same way, and no other Spell' do
-    bolt = counts(step(cast, 'dice')['options_map']['Fire Bolt'], 'dice-arcana')
+    bolt = counts(step(cast, 'dice')['options_map']['Fire Burst'], 'dice-arcana')
     expect(bolt.first.first).to eq("Light #{minimum}")
     expect(bolt.last.first).to eq("Heavy #{bolt.last.last}")
     giggles = counts(step(cast, 'dice')['options_map']['Giggles'], 'dice-arcana')
@@ -98,7 +98,7 @@ RSpec.describe 'Light and Heavy dice choices', type: :request do
   end
 
   it 'names a Block against a Spell too' do
-    block = counts(step(cast, 'defense')['options_map']["#{@target[:id]}|Fire Bolt"], 'block')
+    block = counts(step(cast, 'defense')['options_map']["#{@target[:id]}|Fire Burst"], 'block')
     expect(block.map(&:first)).to include("Light #{minimum}", "Heavy #{block.last.last}")
   end
 

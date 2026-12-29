@@ -16,7 +16,7 @@ RSpec.describe 'A cast uses its own Tier\'s Variant', type: :request do
   let(:tmp) { Dir.mktmpdir('tier-shape') }
   after { FileUtils.remove_entry(tmp) if File.exist?(tmp) }
 
-  KNOWN = ['Fire Dart', 'Fireball', 'Grease', 'Silent Entry', 'Fear'].freeze
+  KNOWN = ['Fire Dart', 'Rain of Fire', 'Grease', 'Silent Entry', 'Fear'].freeze
 
   def creature(id)
     id = id.to_s
@@ -66,10 +66,10 @@ RSpec.describe 'A cast uses its own Tier\'s Variant', type: :request do
       expect(labels(defenses('Fire Dart'))).to include('No defense', 'Dodge (speed 0)')
     end
 
-    it 'places Fireball (Tier 3) on the map with its own 20-foot radius, against a Dexterity save' do
-      expect(targets('Fireball').map { |o| o['value'] }).to eq(['place'])
-      expect(targets('Fireball').first['place']).to eq('shape' => 'circle', 'size' => 4, 'save' => true)
-      expect(labels(step('defense')['options_map']['place|Fireball'])).to eq(['Resolve in the area'])
+    it 'places Rain of Fire (Tier 3) on the map with its own 20-foot radius, against a Dexterity save' do
+      expect(targets('Rain of Fire').map { |o| o['value'] }).to eq(['place'])
+      expect(targets('Rain of Fire').first['place']).to eq('shape' => 'circle', 'size' => 4, 'save' => true)
+      expect(labels(step('defense')['options_map']['place|Rain of Fire'])).to eq(['Resolve in the area'])
     end
 
     it 'counts a Spell\'s targets by its Tier (Fear at Tier 0 has one)' do
@@ -88,7 +88,7 @@ RSpec.describe 'A cast uses its own Tier\'s Variant', type: :request do
 
   describe 'GET /encounter/cast_area_rolls' do
     it 'rolls the cast Tier\'s Save for each creature caught' do
-      get '/encounter/cast_area_rolls', caster_id: @caster[:id], spell: 'Fireball', affected: [@one[:id], @two[:id]]
+      get '/encounter/cast_area_rolls', caster_id: @caster[:id], spell: 'Rain of Fire', affected: [@one[:id], @two[:id]]
       expect(last_response.body.scan(/data-roll-id="([^"]+)"/).flatten)
         .to eq(["save-#{@one[:id]}", "save-#{@two[:id]}"])
       expect(last_response.body.scan('Dexterity save').length).to eq(2)
@@ -115,16 +115,16 @@ RSpec.describe 'A cast uses its own Tier\'s Variant', type: :request do
       [t['outcome'], t['applied'].find { |e| e['kind'] == 'damage' }&.dig('amount')]
     end
 
-    it 'halves Fireball on a Dexterity save, with no defense to subtract' do
-      body = resolve('Fireball', targets: [{ id: @one[:id], save: { successes: 1 } },
+    it 'halves Rain of Fire on a Dexterity save, with no defense to subtract' do
+      body = resolve('Rain of Fire', targets: [{ id: @one[:id], save: { successes: 1 } },
                                            { id: @two[:id], save: { successes: 5 } }])
       # Half Mod 9 (attribute 18) + Tier 3 + 3 Successes.
       expect(outcome(body, @one)).to eq(['failed_save', 15])
       expect(outcome(body, @two)).to eq(['saved_halved', 7])
     end
 
-    it 'leaves Fireball\'s own area on the Map for its duration' do
-      body = resolve('Fireball', targets: [], commit: true, placement: { x: 10, y: 10 })
+    it 'leaves Rain of Fire\'s own area on the Map for its duration' do
+      body = resolve('Rain of Fire', targets: [], commit: true, placement: { x: 10, y: 10 })
       expect(body['zone']).to include('shape' => 'circle', 'size' => 4)
       zone = Atlas.state.list_zones(map_id: @map_id).first
       expect(zone).to include(shape: 'circle', size: 4)

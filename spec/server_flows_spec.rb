@@ -204,7 +204,7 @@ RSpec.describe 'Actions run on the server', type: :request do
     it 'runs a Spell: the target defends on the tablet, the caster rolls on the phone, Mana is spent on Approve' do
       mana = -> { Creatures.lookup('3').then { |a| app.new.helpers.combatant_mana_left('3', a) } }
       before = mana.call
-      f = ask(phone, target: wolf) { |o| o['kind'] == 'cast' && o['name'] == 'Fire Bolt' }
+      f = ask(phone, target: wolf) { |o| o['kind'] == 'cast' && o['name'] == 'Fire Dart' }
       expect(f).to have_attributes(stage: 'builder', server_run?: true)
       choose(tab, f, 'defense', 'none')
       cast = f.roll_tasks.find { |t| t['roll']['roll_id'] == 'caster' }

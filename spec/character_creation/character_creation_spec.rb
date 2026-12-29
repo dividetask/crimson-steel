@@ -73,7 +73,7 @@ RSpec.describe CharacterCreation, type: :model do
       expect(sel[:mode]).to eq('prepared')
       expect(sel[:budget_by_int][20]).to eq(16) # 20 / 2 + 1 * 1 + 5 at level 1
       fire = sel[:series].find { |s| s[:series] == 'Fire' }
-      expect(fire[:versions].reject { |v| v[:locked] }.map { |v| [v[:name], v[:cost]] }).to eq([['Fire Dart', 1], ['Fire Bolt', 2]])
+      expect(fire[:versions].reject { |v| v[:locked] }.map { |v| [v[:name], v[:cost]] }).to eq([['Fire Dart', 1], ['Fire Burst', 2]])
       expect(fire[:versions].select { |v| v[:locked] }).to all(include(unlock_level: be > 1))
       expect(sel[:series].map { |s| s[:series] }).not_to include('Sacred Flame')
     end
@@ -83,7 +83,7 @@ RSpec.describe CharacterCreation, type: :model do
       expect(sel[:mode]).to eq('spontaneous')
       expect(sel[:budget_by_int].values.uniq).to eq([6]) # 1 * 1 + 5, whatever the Intelligence
       fire = sel[:series].find { |s| s[:series] == 'Fire' }
-      expect(fire[:versions].reject { |v| v[:locked] }.map { |v| [v[:name], v[:cost]] }).to eq([['Fire Dart', 1], ['Fire Bolt', 2]])
+      expect(fire[:versions].reject { |v| v[:locked] }.map { |v| [v[:name], v[:cost]] }).to eq([['Fire Dart', 1], ['Fire Burst', 2]])
       # Hold Person is Tier 2: learnable by a Sorcerer, but not at level 1, so it shows locked.
       names = sel[:series].map { |s| s[:series] }
       expect(names).to include('Charm')

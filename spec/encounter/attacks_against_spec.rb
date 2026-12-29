@@ -27,7 +27,7 @@ RSpec.describe 'Conditions on attacks made against a Creature', type: :request d
     obj.define_singleton_method(:tags) { [] }
     obj.define_singleton_method(:name) { "Creature #{id}" }
     obj.define_singleton_method(:granted_abilities) do
-      id == '1' ? ['Fire Bolt', 'Fireball', 'Mockery'].map { |n| { name: n, source: 'class:wizard' } } : []
+      id == '1' ? ['Fire Burst', 'Rain of Fire', 'Mockery'].map { |n| { name: n, source: 'class:wizard' } } : []
     end
     obj
   end
@@ -113,9 +113,9 @@ RSpec.describe 'Conditions on attacks made against a Creature', type: :request d
 
   it 'lays them on an attack-roll Spell: ranged unless its range is Touch' do
     lay('prone')
-    expect(spell('Fire Bolt')).to all(include(['Circumstance', -2, 'prone']))
+    expect(spell('Fire Burst')).to all(include(['Circumstance', -2, 'prone']))
     lay('paralyzed')
-    expect(spell('Fire Bolt')).to eq([[['Circumstance', -2, 'prone'], ['Circumstance', 3, 'helpless']]])
+    expect(spell('Fire Burst')).to eq([[['Circumstance', -2, 'prone'], ['Circumstance', 3, 'helpless']]])
   end
 
   # A Spell that grants a Saving Throw is not an attack: neither prone nor
@@ -126,8 +126,8 @@ RSpec.describe 'Conditions on attacks made against a Creature', type: :request d
     expect(spell('Mockery').flatten(1)).to eq([])
     expect(spell('Mockery')).not_to be_empty
     steps = blob("/encounter/cast_builder?caster_id=#{@attacker[:id]}")['steps']
-    fireball = steps.flat_map { |s| (s['options_map'] || {}).select { |k, _| k.include?('Fireball') }.values }
-    expect(fireball).not_to be_empty
-    expect(fireball.to_json).not_to match(/prone|helpless/)
+    rain_of_fire = steps.flat_map { |s| (s['options_map'] || {}).select { |k, _| k.include?('Rain of Fire') }.values }
+    expect(rain_of_fire).not_to be_empty
+    expect(rain_of_fire.to_json).not_to match(/prone|helpless/)
   end
 end

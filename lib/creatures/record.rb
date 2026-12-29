@@ -19,6 +19,9 @@ module Creatures
     RENAMED_CLASSES = { 'commoner' => 'serf' }.freeze
     # Feat Grants renamed since a Feat could be saved with them.
     RENAMED_GRANTS = { 'base_attack_bonus_feat' => 'martial_feat' }.freeze
+    # Spell versions renamed since a Class Entry could hold them.
+    RENAMED_SPELLS = { 'trivial_lull' => 'fleeting_lull', 'lesser_lull' => 'lull_creature',
+                       'standard_lull' => 'lull_group' }.freeze
 
     # Returns a normalized record (symbol-keyed, integer-typed).
     # Raises ArgumentError when validation fails, with a message
@@ -312,7 +315,9 @@ module Creatures
                                  "#{source ? " (in #{source})" : ''}"
           end
         end
-        choices = entry['choices'] || {}
+        choices = (entry['choices'] || {}).to_h do |k, v|
+          [k, v.is_a?(Array) ? v.map { |x| x.is_a?(String) ? RENAMED_SPELLS.fetch(x, x) : x } : v]
+        end
         out[class_key] = { level: level, skills: skills, choices: stringify_keys(choices),
                            borrowed: entry['borrowed'] ? true : false }
       end

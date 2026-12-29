@@ -270,6 +270,24 @@ Effect Names:
       - kind: flag
         flag: cannot_run
 
+  frozen_in_place:
+    description: "Held fast by ice: cannot move. A Strength check as a Main Action breaks free."
+    break_free: { check: str }
+    mechanics:
+      - kind: set_value
+        target: movement
+        value: 0
+      - kind: modifier
+        modifier_type: Circumstance
+        amount: -2
+        applies_to: [dex_checks]
+      - kind: modifier
+        modifier_type: Circumstance
+        amount: 2
+        applies_to: [melee_attacks_against, ranged_attacks_against]
+      - kind: flag
+        flag: cannot_run
+
   held:
     description: "Cannot move. An Athletics check as a Main Action breaks free."
     break_free: {}

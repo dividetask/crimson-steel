@@ -58,6 +58,8 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 **Area**: The area-of-effect of an Ability. Carries shape, size, and an Area Anchor.
 
+**Bonus Damage**: The Tier + Competency part of a Spell's default damage, with no mod and no successes. A splash deals it (abilities_design.md → *Elemental Ladder*).
+
 **Area Anchor**: Where an Area is centered.
 
 **Light Level**: How lit a place is, on the scale Magical Darkness, Darkness, Dim, Normal, Bright, Fully Illuminated. A *step* is one place on that scale. Fully Illuminated light comes from everywhere inside the effect, so it casts no shadows.

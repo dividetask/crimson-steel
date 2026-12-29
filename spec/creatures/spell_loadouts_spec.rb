@@ -28,24 +28,24 @@ RSpec.describe 'Spell Loadouts' do
 
   it "buys a Prepared Caster's whole ladder" do
     loadout('always' => ['Fire'])
-    expect(roll('wizard', level: 7, tier: 2)['spellcasting']).to eq(%w[fire_dart fire_bolt fire_burst])
+    expect(roll('wizard', level: 7, tier: 2)['spellcasting']).to eq(%w[fire_dart fire_burst fireball])
   end
 
   it "buys a Spontaneous Caster's top version alone" do
     loadout('always' => ['Fire'])
-    expect(roll('sorcerer', level: 10, tier: 3)['spellcasting']).to eq(%w[fireball])
+    expect(roll('sorcerer', level: 10, tier: 3)['spellcasting']).to eq(%w[rain_of_fire])
   end
 
   it 'stops a `spell` entry at its version' do
-    loadout('always' => [{ 'spell' => 'Fire Bolt' }])
-    expect(roll('sorcerer', level: 10, tier: 3)['spellcasting']).to eq(%w[fire_bolt])
+    loadout('always' => [{ 'spell' => 'Fire Burst' }])
+    expect(roll('sorcerer', level: 10, tier: 3)['spellcasting']).to eq(%w[fire_burst])
   end
 
   it 'buys a higher version in place of a held lower one, for the difference' do
     loadout('always' => ['Fire'])
     sel = ADV.look_up_class('sorcerer')['spell_selection']
     picks = roll('sorcerer', level: 10, tier: 3, choices: { 'spellcasting' => ['fire_dart'] })['spellcasting']
-    expect(picks).to eq(%w[fireball])
+    expect(picks).to eq(%w[rain_of_fire])
     expect(Creatures::SpellPoints.check(sel, picks)[:spent]).to eq(Creatures::SpellPoints.cost(sel, 3))
   end
 
@@ -127,8 +127,8 @@ RSpec.describe 'Spell Loadouts' do
   end
 
   it 'names the spells a record knows, versions and series' do
-    rec = { classes: { 'sorcerer' => { choices: { 'spellcasting' => %w[fireball lesser_charm] } },
+    rec = { classes: { 'sorcerer' => { choices: { 'spellcasting' => %w[rain_of_fire lesser_charm] } },
                        'cleric' => { choices: { 'spellcasting' => ['Heal'] } } } }
-    expect(SL.known_names(rec)).to match_array(['Fireball', 'Fire', 'Lesser Charm', 'Charm', 'Heal'])
+    expect(SL.known_names(rec)).to match_array(['Rain of Fire', 'Fire', 'Lesser Charm', 'Charm', 'Heal'])
   end
 end

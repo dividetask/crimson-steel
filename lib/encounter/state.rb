@@ -1641,13 +1641,18 @@ module Encounter
       # A burst does both: the creature it is aimed at defends and takes at
       # least half damage; each other creature it catches (a target that
       # carries a `save`) rolls that Save for half.
-      burst = attack_roll && spell[:burst] ? true : false
+      # A splash (Area `splash: bonus`) instead hits the aimed-at creature as
+      # a plain attack, and deals the others Bonus Damage alone, saved for half.
+      burst  = attack_roll && spell[:burst] ? true : false
+      splash = burst && spell[:splash].to_s == 'bonus'
       resolved = targets.map do |t|
         if burst && t[:save]
-          cast_save_target(t.merge(effects: cast_attack_effects(t, spell, caster[:successes], casting_stat)), caster)
+          fx = if splash then cast_attack_effects(t, spell.merge(damage_mod: 'none'), 0, casting_stat)
+               else cast_attack_effects(t, spell, caster[:successes], casting_stat) end
+          cast_save_target(t.merge(effects: fx), caster)
         elsif attack_roll
           hit = cast_attack_target(t, spell, caster, casting_stat)
-          burst ? at_least_half_damage(hit, t, spell, caster, casting_stat) : hit
+          burst && !splash ? at_least_half_damage(hit, t, spell, caster, casting_stat) : hit
         else
           cast_save_target(t, caster)
         end
@@ -3522,7 +3527,12 @@ module Encounter
         raw  = eff[:amount].to_i
         out  = apply_damage(target_id, raw, type, threshold: eff[:threshold].to_i,
                             extra_resilience: eff[:extra_resilience].to_i)
+        (@cast_damage_dealt ||= {})[target_id] = out[:severity_map].values.sum
         { kind: 'damage', amount: raw, damage_type: type, severity_map: out[:severity_map] }
+      when 'shock'
+        amount = (@cast_damage_dealt || {}).delete(target_id).to_i
+        inst.state.shock += amount
+        { kind: 'shock', amount: amount }
       when 'heal'
         healed = inst.apply_heal(eff[:severity_map] || {})
         { kind: 'heal', healed: healed }

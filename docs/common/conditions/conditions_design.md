@@ -146,7 +146,7 @@ A **condition** is a named state. It lasts as long as its cause says.
 | pinned | You can do nothing but break free. |
 | frozen | You can do nothing but break free. |
 
-**Breaking free.** A held, pinned or frozen creature may spend a main action on an athletics or acrobatics check, whichever is better for it, without held’s own penalty. It needs {{Break Free Successes}} net successes. Breaking free of held ends it. Breaking free of pinned leaves you {{conditions_effect_names.yaml > Effect Names > pinned > break_free > leaves}}, and of frozen {{conditions_effect_names.yaml > Effect Names > frozen > break_free > leaves}}, for as long as the condition had left to run.
+**Breaking free.** A held, pinned or frozen creature may spend a main action on an athletics or acrobatics check, whichever is better for it, without held’s own penalty. It needs {{Break Free Successes}} net successes. Breaking free of held ends it. Breaking free of pinned leaves you {{conditions_effect_names.yaml > Effect Names > pinned > break_free > leaves}}, and of frozen {{conditions_effect_names.yaml > Effect Names > frozen > break_free > leaves}}, for as long as the condition had left to run. A condition whose `break_free` names a `check` attribute is broken by that attribute's check instead, with no skill: frozen in place by a Strength check.
 
 ### Fatigue
 
@@ -660,7 +660,7 @@ Returns: true when any applied Effect Name carries a `flag` Mechanic of that nam
 
 ### Break Free Conditions
 
-Returns: one entry per Effect Name on the Creature whose catalog entry carries `break_free`: its `name`, what breaking free `leaves` (an Effect Name, or nothing) and the `turns_left` it carries. Those whose Mechanics carry the `break_free_only` flag come first, then by name. What breaking free means is the consuming domain's.
+Returns: one entry per Effect Name on the Creature whose catalog entry carries `break_free`: its `name`, what breaking free `leaves` (an Effect Name, or nothing), the attribute whose `check` breaks it (or nothing, for Athletics or Acrobatics) and the `turns_left` it carries. Those whose Mechanics carry the `break_free_only` flag come first, then by name. What breaking free means is the consuming domain's.
 
 ### Rerolls
 

@@ -122,6 +122,13 @@ RSpec.describe 'Break Free requests', type: :request do
       expect(roll['bonus_penalty_list']).to include(['Circumstance', -2])
     end
 
+    it 'rolls a plain Strength check for a Condition that names one (frozen_in_place)' do
+      lay('frozen_in_place')
+      roll = app.new!.break_free_roll(@mine)
+      expect(roll).to include(id: 'break_free', skill: 'str', roll_name: 'Str check', ranks: 0)
+      expect(builder['steps'].first['header_options'].first['label']).to eq('Str check')
+    end
+
     it 'asks how many dice: the Main Action Minimum up to the Athletics Dice Cap' do
       lay('held')
       blob = builder

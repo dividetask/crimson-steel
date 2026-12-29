@@ -493,6 +493,8 @@ helpers do
   # among them). Better: the higher bonus, then Prowess, then Athletics.
   def break_free_roll(combatant)
     acc = (Creatures.lookup(combatant[:creature_id]) rescue nil) or return nil
+    check = (encounter_state.break_free_condition(combatant[:id]) || {})[:check]
+    return break_free_attribute_roll(combatant, acc, check.to_s) if check
     rolls = BREAK_FREE_SKILLS.filter_map.with_index do |skill, i|
       roll = CreatureSheet.skill_roll(acc, skill) or next
       attr = Proficiencies.attribute_for(skill).to_s
@@ -506,6 +508,25 @@ helpers do
                   tn: tn[:tn], starting_value: tn[:starting_value], speed: 0, excluded: false, skill: skill)]
     end
     rolls.max_by(&:first)&.last
+  end
+
+  # A Condition broken by an attribute alone (frozen_in_place: a pure
+  # Strength check): that attribute, no skill ranks, with the Creature's own
+  # Condition Modifiers on it.
+  def break_free_attribute_roll(combatant, acc, attr)
+    contrib = Proficiencies::Compute.attribute_contribution(acc.attribute_value(attr))
+    dice, bonus = DiceResolution.translate_prowess(contrib)
+    bpl = (bonus.zero? ? [] : [['Competency', bonus]]) +
+          %W[ability_checks #{attr}_checks].flat_map { |key| CreatureModifiers.check_modifiers(acc, key) }
+    tn  = DiceResolution.compute_target_number(bpl)
+    cfg = DiceResolution.config
+    { id: 'break_free', side: 'supporting', creature_name: tracker_name(combatant),
+      roll_name: "#{attr.capitalize} check", ranks: 0, prowess: contrib,
+      dice_count: dice, die_size: cfg.die_size, tn: tn[:tn], starting_value: tn[:starting_value],
+      base_tn: cfg.base_target_number, bonus_penalty_list: bpl, speed: 0, excluded: false, skill: attr,
+      fumble_threshold: cfg.default_fumble_threshold }
+  rescue StandardError
+    nil
   end
 
   # The dice a Break Free may be rolled with (encounter_design.md → Break
@@ -534,7 +555,7 @@ helpers do
     end
     best = counts.select { |c| c[:affordable] }.last || counts.last
     steps = [{ key: 'dice', label: 'Dice', options: counts.map { |c| opt.call(c, c[:dice].to_s) },
-               header_options: (best ? [opt.call(best, 'Athletics')] : []) }]
+               header_options: (best ? [opt.call(best, held[:check] ? roll[:roll_name] : 'Athletics')] : []) }]
     steps.concat(luck_steps(actor_id: combatant[:id],
                             targets: [{ roll_id: 'break_free', label: tracker_name(combatant) }]))
     { title: "#{tracker_name(combatant)} breaks free", stub_id: "break-free-#{combatant[:id]}",
