@@ -39,6 +39,8 @@ module SpellDetail
       duration:    spell['duration'].to_s.empty? ? '—' : spell['duration'].to_s,
       activation:  case spell['activation_time'].to_s
                    when '', 'main' then 'Main Action'
+                   when 'bonus' then 'Bonus Action'
+                   when 'free' then 'Free Action'
                    else titleize(spell['activation_time'])
                    end,
       save:        saves.empty? ? '—' : saves.uniq.join(' / '),

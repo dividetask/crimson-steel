@@ -1024,7 +1024,8 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             redraw = { render() }, icons = { cat.optJSONObject("spell_icons") }, schools = { cat.optJSONObject("spell_schools") },
             schoolTexts = { cat.optJSONObject("spell_school_text") },
             ritualSkills = { ritualSkills(preview?.optJSONObject("sheet")) },
-            castingSkill = { st.cls?.let { cat.optJSONObject("casting_skills")?.optString(it) }?.ifEmpty { null } })
+            castingSkill = { st.cls?.let { cat.optJSONObject("casting_skills")?.optString(it) }?.ifEmpty { null } },
+            spellTalents = { st.cls?.let { cat.optJSONObject("spell_talents")?.optJSONObject(it) } })
     }
 
     /** The Spells step: the spell groups, then the spells of the group in view (SpellPicker.groups). */

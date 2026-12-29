@@ -234,3 +234,25 @@ Athletics checks, +2 on Acrobatics (display only: no Effect Mechanic is
 scoped to one Skill). Grease (Tier 1): a coated creature is greased whether
 it saves or not (`fail: [prone, greased]`, `success: greased`); its text says
 "is greased for the duration". The spell screen defines Greased above Slick.
+
+The v0.178 APK landed (from `92753b9`); v0.179–v0.181 from other threads' commits.
+
+## 20. "Bonus Action", not "Bonus" (2026-12-29)
+
+**Asked:** bonus-action spells said "Bonus" where main-action ones say "Main
+Action"; say "Bonus Action".
+
+**Done:** `SpellDetail` gives `bonus` as "Bonus Action" and `free` as "Free
+Action".
+
+## 21. Mage Hand for the Arcane Trickster (2026-12-29)
+
+**Asked:** Mage Hand is required for Arcane Tricksters and should say so;
+show Mage Hand Legerdemain above the spell descriptions, as a condition is.
+
+**Done:** Mage Hand Legerdemain gets `spells: [Mage Hand]` in talents.yaml;
+the creation catalog gives each Class's such talents by series
+(`spell_talents`), and the spell screen shows them above the series'
+versions, before its conditions. Spec: `spec/spell_talents_catalog_spec.rb`.
+
+**Open:** what "required" means for Mage Hand (asked the author).

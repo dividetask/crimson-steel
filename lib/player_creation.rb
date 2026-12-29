@@ -79,10 +79,26 @@ module PlayerCreation
       spell_schools: spell_schools,
       spell_school_text: spell_school_text,
       # A spell cast with another Skill says which (docs/project/player_creation.md → Spells).
+      spell_talents: spell_talents,
       casting_skills: Creatures::Advancement.classes.filter_map { |k, c| [k.to_s, SpellDetail.titleize(c['casting_skill'])] if c['casting_skill'] }.to_h,
       skill_advice: config['Skill Choice Advice'] || {},
       perform_details: perform_details
     }
+  end
+
+  # Each Class's talents that change a spell (`spells:` in talents.yaml), by
+  # spell series: the spell screen shows them above that series' versions.
+  def spell_talents
+    Creatures::Advancement.classes.each_with_object({}) do |(key, cls), out|
+      names = (cls['ability_progression'] || {}).values.flatten.map { |a| SpellDetail.titleize(a) }
+      notes = names.filter_map { |n| (t = Abilities.lookup(n)) && t['spells'] && [n, t] }
+      next if notes.empty?
+      out[key.to_s] = notes.each_with_object(Hash.new { |h, k| h[k] = [] }) do |(n, t), by|
+        Array(t['spells']).each { |sp| by[sp] << { name: n, description: t['description'].to_s } }
+      end
+    end
+  rescue StandardError
+    {}
   end
 
   # Each Perform type's own spells (general description only) and the Skills

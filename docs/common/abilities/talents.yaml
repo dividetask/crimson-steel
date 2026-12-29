@@ -353,6 +353,8 @@ Combat Trickery:
 
 Mage Hand Legerdemain:
   type: talent
+  # The spell screen shows it above these spells' versions, like a condition.
+  spells: [Mage Hand]
   description: "When you cast any Mage Hand spell the hand can be invisible and your hand can enter unwilling creature's square regardless of spell tier. The hand can use your Dexterity score and your skill ranks instead of the spell's but with a -1 Circumstance penalty."
 
 Thieves Cant:

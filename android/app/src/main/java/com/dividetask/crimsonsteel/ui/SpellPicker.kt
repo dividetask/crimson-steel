@@ -13,6 +13,7 @@ import android.widget.TextView
 import com.dividetask.crimsonsteel.data.SpellInfo
 import com.dividetask.crimsonsteel.net.Session
 import org.json.JSONArray
+import org.json.JSONObject
 
 /** The Skills a sheet holds Ritual Casting for (sheet → ritual_skills). */
 fun ritualSkills(sheet: org.json.JSONObject?): List<String> =
@@ -41,6 +42,8 @@ class SpellPicker(
     private val ritualSkills: () -> List<String> = { emptyList() },
     /** The Class's casting Skill, by label (catalog → casting_skills): a spell cast with another says so. */
     private val castingSkill: () -> String? = { null },
+    /** The Class's talents that change a spell series, by series name (catalog → spell_talents): name to text. */
+    private val spellTalents: () -> JSONObject? = { null },
 ) {
     /** Fetched once per spell, from the Compendium's spell popup. */
     private val info = mutableMapOf<String, SpellInfo?>()
@@ -498,7 +501,8 @@ class SpellPicker(
         val fetchName = g.spells?.firstOrNull()?.name ?: g.label
         fetch(fetchName, allVersions = true)
         val known = versions[fetchName]
-        val head = listOfNotNull(known?.let { conditionsCard(it) })
+        val head = listOfNotNull(notesCard(talents(listOf(g.label, fetchName) + known.orEmpty().map { it.name }) +
+            known.orEmpty().flatMap { it.conditions }))
         if (g.spells == null) {
             known ?: return listOf(Ui.text(ctx, "Loading…", 14f, Ui.TEXT_FAINT))
             return head + known.map { v -> spellCard(v.name, v.tierMin, "", v, g.on, g.enabled && g.unlock == null, atLevel, g.onTap, g.unlock) }
@@ -508,9 +512,18 @@ class SpellPicker(
         }
     }
 
-    /** The conditions [all] inflict between them, in the order they first appear; null when none. */
-    private fun conditionsCard(all: List<SpellInfo>): View? {
-        val conditions = all.flatMap { it.conditions }.distinctBy { it.first }.takeIf { it.isNotEmpty() } ?: return null
+    /** The Class's talents that change the series any of [names] belongs to (Mage Hand Legerdemain). */
+    private fun talents(names: List<String>): List<Pair<String, String>> {
+        val all = spellTalents() ?: return emptyList()
+        return names.distinct().flatMap { n ->
+            all.optJSONArray(n)?.let { a -> (0 until a.length()).mapNotNull { a.optJSONObject(it) } }.orEmpty()
+                .map { it.optString("name") to it.optString("description") }
+        }
+    }
+
+    /** Talents, then conditions, each defined once in the order first named; null when none. */
+    private fun notesCard(all: List<Pair<String, String>>): View? {
+        val conditions = all.distinctBy { it.first }.takeIf { it.isNotEmpty() } ?: return null
         return Ui.vertical(ctx).apply {
             setPadding(Ui.dp(ctx, 12), Ui.dp(ctx, 8), Ui.dp(ctx, 12), Ui.dp(ctx, 8))
             background = Ui.rounded(0, Ui.dpf(ctx, 8f), Ui.TEXT_FAINT, Ui.dp(ctx, 1))
