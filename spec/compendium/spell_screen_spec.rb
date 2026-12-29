@@ -44,7 +44,7 @@ RSpec.describe 'Compendium Spells view' do
   it 'draws every catalog spell as a group, with its versions below' do
     body = visit('/compendium?view=spells').body
     names = Abilities.list(type: 'spell').map { |s| s['name'] }
-    tiles = body[/<div class="sp-groups-box">.*?<div class="sp-panel-box"/m].scan(/data-group="([^"]+)"/).flatten
+    tiles = body[/<div class="sp-groups-box">.*?<template data-panel/m].scan(/data-group="([^"]+)"/).flatten
     expect(tiles.map { |t| CGI.unescapeHTML(t) }).to match_array(names)
     expect(body).to include('data-panel="Heal"', 'Heal Petty Wounds', 'data-popup="Augury/Telepathy"')
   end

@@ -1,6 +1,7 @@
 <%#
   The Spells view (docs/project/compendium.md → The Spells view): the tablet's
-  spell screen (docs/project/player_creation.md → Spells), with nothing to pick.
+  spell screen (docs/project/player_creation.md → Spells), with nothing to pick;
+  a group's spells open in a pop-up.
 
   Locals:
     groups  — SpellList.groups
@@ -20,14 +21,15 @@
     <% end %>
   </div>
 
-  <div class="sp-panel-box" data-panel-box>
-    <% groups.each do |g| %>
+  <% groups.each do |g| %>
       <%
         names = [g[:label]] + g[:versions].map { |v| v[:name] }
         notes = (names.uniq.flat_map { |n| talents.fetch(n, []) } +
                  g[:versions].flat_map { |v| v[:conditions] }).uniq { |c| c[:name] }
       %>
-      <div class="sp-panel" data-panel="<%= esc.call(g[:key]) %>" hidden>
+      <template data-panel="<%= esc.call(g[:key]) %>">
+        <div class="sp-panel">
+        <h2 class="sp-panel-name <%= "tier-#{g[:tier]}" if g[:tier] %>"><%= esc.call(g[:label]) %></h2>
         <% if notes.any? %>
           <div class="sp-notes">
             <% notes.each do |c| %>
@@ -43,9 +45,9 @@
             <% if v[:description] %><p class="sp-card-desc"><%= esc.call(v[:description]) %></p><% end %>
           </div>
         <% end %>
-      </div>
+        </div>
+      </template>
     <% end %>
-  </div>
 
   <% schools.each do |school, subs| %>
     <% next unless school %>
@@ -60,10 +62,11 @@
     <% end %>
   <% end %>
 
-  <dialog class="sp-popup" data-popup-dialog>
-    <div class="sp-popup-inner">
+  <%# Not a <dialog>: a spell's own popup (app.js, z-index 1000) opens above it. %>
+  <div class="sp-overlay" data-overlay hidden>
+    <div class="sp-popup" role="dialog" aria-modal="true">
       <div data-popup-body></div>
       <div class="sp-popup-foot"><button type="button" class="ce-btn" data-popup-close>Close</button></div>
     </div>
-  </dialog>
+  </div>
 </div>

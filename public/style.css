@@ -5446,7 +5446,7 @@ tr.lr-row.lr-flash { animation: lr-flash 0.6s ease 2; }
 /* Compendium Spells view: the tablet's spell screen (docs/project/compendium.md → The Spells view) */
 .spell-screen { --gap: 6px; --sp-gold: #b8862b; --sp-shade: #f3ead6; }
 .sp-groups-box {
-  height: 48vh; overflow-y: auto; padding: var(--gap);
+  padding: var(--gap);
   border: 1px solid #d9c49a; border-radius: 8px; background: #fbf8f1;
 }
 .sp-groups-box > * + * { margin-top: var(--gap); }
@@ -5483,7 +5483,7 @@ tr.lr-row.lr-flash { animation: lr-flash 0.6s ease 2; }
 .sp-tile.is-focused { background: var(--sp-shade); border-color: #b9ab8d; }
 .sp-tile img { width: 56px; height: 56px; object-fit: contain; }
 .sp-tile-name { font-size: 14px; text-align: center; overflow-wrap: anywhere; }
-.sp-panel-box { height: 40vh; overflow-y: auto; margin-top: 8px; }
+.page .sp-panel-name { margin: 0; font-size: 20px; }
 .sp-panel > * + * { margin-top: 8px; }
 .sp-notes { border: 1px solid #c9c0ae; border-radius: 8px; padding: 8px 12px; font-size: 13px; color: #444; }
 .sp-notes p { margin: 0; }
@@ -5497,9 +5497,12 @@ tr.lr-row.lr-flash { animation: lr-flash 0.6s ease 2; }
 .sp-card-name { font-weight: bold; font-size: 15px; }
 .sp-card-facts { color: #6b1f1f; font-size: 13px; margin-top: 2px; }
 .sp-card-desc { color: #333; font-size: 14px; margin: 4px 0 0; white-space: pre-line; }
-.sp-popup { margin: auto; border: none; border-radius: 10px; padding: 0; width: min(760px, 92vw); max-height: 85vh; }
-.sp-popup::backdrop { background: rgba(0, 0, 0, 0.45); }
-.sp-popup-inner { padding: 14px; }
+.sp-overlay {
+  position: fixed; inset: 0; z-index: 900; overflow-y: auto;
+  background: rgba(0, 0, 0, 0.45); display: flex; padding: 4vh 0;
+}
+.sp-overlay[hidden] { display: none; }
+.sp-popup { margin: auto; background: #fff; border-radius: 10px; padding: 14px; width: min(760px, 92vw); }
 .sp-popup-foot { display: flex; justify-content: flex-end; margin-top: 12px; }
 .sp-popup { --gap: 10px; --sp-gold: #b8862b; }
 .sp-popup .sp-school, .sp-popup .sp-sub { cursor: default; }

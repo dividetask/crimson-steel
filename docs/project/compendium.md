@@ -70,9 +70,9 @@ Term ownership is covered in [`../common/file_conventions.md`](../common/file_co
 
 The page's Spells view is the tablet's spell screen ([player_creation.md](player_creation.md) → Spells: New Character, level up and the Spot Check), with nothing to pick. It overrides the filtered table of [abilities_spell_list_stub.md](../common/ui/abilities_spell_list_stub.md).
 
-- **Groups.** One tile per catalog spell (its series): its icon and its name in the Tier Color of its lowest version. Each School is a gold-framed box with what it covers, on a row of its own; its Subschools are boxes in it, packed six cells across by the spell screen's rules (as wide as their groups, never under two cells, the even split, the L-shaped wrap, the last box of a row stretched). Schools A–Z, then within each the groups with no Subschool, then each Subschool A–Z; groups A–Z. The box scrolls.
-- **The group in view.** A tap on a tile shades it and shows its versions below, lowest Tier first, in an area of fixed height that scrolls: the name in its Tier Color, *Range · Duration · Activation · Save*, *Cast with* and its Skills, and the description. Above them, once: every Class's talent that changes the series, named with its Class (*Mage Hand Legerdemain (Arcane Trickster)*), then every condition a version inflicts, defined. A version opens the spell's popup. The first group is in view at first; a reload keeps the last one.
-- **School pop-up.** A tap on a School or a Subschool opens it larger, three groups across; a tap on a group closes it and puts that group in view.
+- **Groups.** One tile per catalog spell (its series): its icon and its name in the Tier Color of its lowest version. Each School is a gold-framed box with what it covers, on a row of its own; its Subschools are boxes in it, packed six cells across by the spell screen's rules (as wide as their groups, never under two cells, the even split, the L-shaped wrap, the last box of a row stretched). Schools A–Z, then within each the groups with no Subschool, then each Subschool A–Z; groups A–Z. 
+- **A group's spells.** A tap on a tile shades it and opens its versions in a pop-up, lowest Tier first, under the group's name: the name in its Tier Color, *Range · Duration · Activation · Save*, *Cast with* and its Skills, and the description. Above them, once: every Class's talent that changes the series, named with its Class (*Mage Hand Legerdemain (Arcane Trickster)*), then every condition a version inflicts, defined. A version opens the spell's popup above it. **Close**, a click outside or Esc closes the pop-up.
+- **School pop-up.** A tap on a School or a Subschool opens it larger, three groups across; a tap on a group shows that group's spells in its place.
 - Nothing about a character: no picks, no counters, no *Unlocked* notes, no ritual warning.
 
 The tablet's Compendium tab keeps the spell rows and filters (below).
@@ -148,7 +148,7 @@ These pages support the same `@function` and ` ```test ` stripping as the Common
 | `lib/doc_blocks.rb` | The page's HTML → the app's blocks. |
 | `lib/spell_detail.rb` | What a spell's popup says. |
 | `views/compendium.erb` | Nav groups and the content pane. |
-| `lib/spell_list.rb`, `views/_spell_list.erb`, `views/_spell_school_row.erb`, `public/js/ui/spellList.js` | The Spells view: the groups, their layout and the group in view. |
+| `lib/spell_list.rb`, `views/_spell_list.erb`, `views/_spell_school_row.erb`, `public/js/ui/spellList.js` | The Spells view: the groups, their layout and the pop-ups. |
 | `views/_compendium_doc.erb` | The text views' content, shared with the API. |
 
 ## Authoring checklist
