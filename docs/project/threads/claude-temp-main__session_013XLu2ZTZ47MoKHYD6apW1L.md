@@ -136,3 +136,13 @@ Asked: an Illusion's force has Strength equal to the casting attribute; its atta
 Done:
 - Illusion Tiers 2–5: Strength is the casting attribute; damage numbers removed; `effect_hash.force_strength` dropped.
 - Improved Omen: the author's text after Omen's shared "Ask about a course of action."
+
+## 2026-12-29 — Illusion deals no emotional damage; Compendium vs Spot Check text
+
+Asked: Illusions never deal emotional damage (that is Enchantment). Why do spell descriptions differ between the website's Compendium and the Spot Check?
+
+Done:
+- Greater Illusion deals force damage; pending Tiers 4–5 force, fire or cold. True Illusion's terrifying-display attack removed: light and sound have nothing to deal damage with.
+- Compared every catalog spell (291): the Compendium popup (`/spell-detail`) and the tablet's spot check (`/api/creation/spell_versions`) both build the text from `Abilities.lookup` + `SpellDetail.view`, and all 291 match. The tablet keeps the versions it fetched for as long as the screen is open, so it can show older text after a change; it also shows the condition definitions in a separate card and a shorter facts line.
+
+Open: whether True Illusion keeps any attack; an example of a mismatch.
