@@ -1,5 +1,6 @@
 require 'abilities'
 require_relative 'conditions/catalog'
+require_relative 'sheet_cards'
 
 # What a Spell's detail popup says (docs/common/ui/abilities_spell_detail_stub.md),
 # for both the web modal (views/_spell_detail.erb) and the app's Compendium
@@ -96,9 +97,19 @@ module SpellDetail
     text = spell['description'].to_s.downcase
     found += (names.keys - TEXT_ONLY_WORDS).select { |n| text.match?(/\b#{Regexp.escape(n.tr('_', ' '))}\b/) }
     found.uniq.map { |n| { name: titleize(n), description: names.dig(n, 'description').to_s } }
+         .concat(terms(text))
          .reject { |c| c[:description].empty? }
   rescue StandardError
     []
+  end
+
+  # The glossary terms its description uses (abilities_config.yaml → Spell Screen Terms): Light Level.
+  def terms(text)
+    Abilities.catalog.config.spell_screen_terms.filter_map do |term, words|
+      next unless Array(words).any? { |w| text.match?(/\b#{Regexp.escape(w.to_s.downcase)}\b/) }
+
+      { name: term, description: SheetCards.glossary_entry('abilities', term).to_s }
+    end
   end
 
   def titleize(key) = key.to_s.tr('_', ' ').split.map(&:capitalize).join(' ')

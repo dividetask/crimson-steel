@@ -21,3 +21,15 @@ RSpec.describe 'SpellDetail conditions' do
     expect(conditions('Grease', 0)).to eq(['Prone'])
   end
 end
+
+RSpec.describe 'SpellDetail glossary terms' do
+  it 'defines Light Level for a spell that changes it, from the glossary' do
+    c = SpellDetail.view(Abilities.lookup('Darkness', axis_index: 1))[:conditions]
+    light = c.find { |x| x[:name] == 'Light Level' }
+    expect(light[:description]).to include('Magical Darkness, Darkness, Dim, Normal, Bright, Fully Illuminated')
+  end
+
+  it 'leaves it off a spell that never names light' do
+    expect(SpellDetail.view(Abilities.lookup('Confusion'))[:conditions].map { |x| x[:name] }).not_to include('Light Level')
+  end
+end

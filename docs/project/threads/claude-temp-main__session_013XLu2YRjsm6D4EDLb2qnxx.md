@@ -276,3 +276,19 @@ Arcane Trickster's spell selection; `SpellPoints.study_offer` marks it
 `required`, the level-up and Spot Check buy steps refuse picks without it,
 and the app ticks it from the start, labels it Required and won't untick it.
 Spec: `spec/spell_talents_catalog_spec.rb`.
+
+The v0.186 APK landed (from `de784c3`); v0.187–v0.192 from other threads' commits.
+
+## 23. Light level steps on light and darkness spells (2026-12-29)
+
+**Asked:** define the light level steps above any spell that uses them
+(Darkness, Light), as conditions are.
+
+**Done:** `Spell Screen Terms` in abilities_config.yaml lists glossary terms
+and the words that name them; `SpellDetail` adds a term to a version's
+`conditions` when its description uses one, with the abilities glossary's
+text. Light Level (the six-step scale) now shows above Light, Darkness,
+Darkvision, Sift and Scry. Server only: the app already shows `conditions`.
+
+**Open:** the glossary names the steps but no rule says what each step does
+(Dim, Darkness…); asked the author whether to write that.
