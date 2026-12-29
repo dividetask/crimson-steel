@@ -122,15 +122,15 @@ Mockery:
   variant_overrides:
     - damage_mod: none
       damage_successes: aces
-      description: "Hurl stinging insults at one creature within range. It makes a save or takes emotional damage and is flustered; on a success it takes half."
+      description: "Hurl stinging insults at target creature. It makes a save or takes emotional damage and is flustered; on a success it takes half."
     - damage_mod: half
       prerequisite: Petty Mockery
-      description: "One creature within range makes a save or takes emotional damage and is flustered; on a success it takes half."
+      description: "Target creature makes a save or takes emotional damage and is flustered; on a success it takes half."
     - range: Medium
       target: null
       area: { shape: square, size: 2, anchor: point }
       damage_mod: half
-      description: "Every creature in a 10-foot square within range makes a save or is flustered and takes emotional damage."
+      description: "Every creature in a 10-foot square makes a save or is flustered and takes emotional damage."
   description: "Words that wound."
 
 Jingle:
@@ -157,7 +157,7 @@ Jingle:
       target: null
       area: { shape: circle, size: 6, anchor: target }
       duration: rank hours
-      description: "A tune sticks in the head of every foe in a 30-foot radius within range: each that fails a Wisdom save takes a -3 Circumstance penalty to every reaction, Perception check, Intelligence save and concentration check."
+      description: "A tune sticks in the head of every foe in a 30-foot radius: each that fails a Wisdom save takes a -3 Circumstance penalty to every reaction, Perception check, Intelligence save and concentration check."
   description: "A tune that sticks in a creature's head and dulls its reactions."
 
 Rending Chord:
@@ -177,15 +177,15 @@ Rending Chord:
     description: "Repeat the spell against the same target."
   variant_overrides:
     - channel: null
-      description: "A struck chord sends cutting sound at one foe within range. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +0, and the target's armor takes a quarter of the damage dealt as Durability Damage."
-    - description: "Concentrate on striking chords at one foe within range; repeat each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +2, and the target's armor takes a quarter of the damage dealt as Durability Damage."
+      description: "A struck chord sends cutting sound at target foe. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +0, and the target's armor takes a quarter of the damage dealt as Durability Damage."
+    - description: "Concentrate on striking chords at target foe; repeat each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +2, and the target's armor takes a quarter of the damage dealt as Durability Damage."
     - range: Medium
       channel: { mode: fire, apply_on_cast: true, retarget: true, description: "Repeat the spell against any foe within range." }
-      description: "Concentrate on striking chords at a foe within range; you may change targets each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +4, and the target's armor takes a quarter of the damage dealt as Durability Damage."
+      description: "Concentrate on striking chords at target foe; you may change targets each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +4, and the target's armor takes a quarter of the damage dealt as Durability Damage."
     - range: Medium
       target: "2"
       channel: { mode: fire, apply_on_cast: true, retarget: true, description: "Repeat the spell against any two foes within range." }
-      description: "Concentrate on striking chords at two foes within range; you may change targets each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +6, and the target's armor takes half of the damage dealt as Durability Damage."
+      description: "Concentrate on striking chords at two target foes; you may change targets each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +6, and the target's armor takes half of the damage dealt as Durability Damage."
   description: "Cutting sound that tears at a foe and its armor."
 
 Ward:
@@ -274,8 +274,8 @@ Resistance:
     # Half the bonus of the Tier 1 version for a quarter of its Mana: it lasts turns, not minutes.
     - { duration: rank turns, description: "One touched creature gains a +{bonus} Guidance bonus to all saving throws." }
     - { description: "One touched creature gains a +{bonus} Guidance bonus to all saving throws." }
-    - { range: Close, target: "2", description: "Up to 2 creatures within range gain a +{bonus} Guidance bonus to all saving throws." }
-    - { range: Close, target: "4", duration: rank hours, description: "Up to 4 creatures within range gain a +{bonus} Guidance bonus to all saving throws." }
+    - { range: Close, target: "2", description: "Up to 2 target creatures gain a +{bonus} Guidance bonus to all saving throws." }
+    - { range: Close, target: "4", duration: rank hours, description: "Up to 4 target creatures gain a +{bonus} Guidance bonus to all saving throws." }
   description: "Grant a Guidance bonus to all saving throws."
 
 Magic Vestments:
@@ -303,11 +303,11 @@ Magic Vestments:
       target: "1"
       modifiers: [{ target: damage_reduction, type: Guidance, add: 1 }]
       description: "The armor or clothing of one touched creature becomes +1 armor."
-    - description: "The armor or clothing of up to 2 creatures within range becomes +2 armor."
+    - description: "The armor or clothing of up to 2 target creatures becomes +2 armor."
     - target: "4"
       duration: 1 hour
       modifiers: [{ target: damage_reduction, type: Guidance, add: 3 }]
-      description: "The armor or clothing of up to 4 willing creatures within range becomes +3 armor. It also gains one armor property of your choice it qualifies for, replacing any it already has."
+      description: "The armor or clothing of up to 4 willing target creatures becomes +3 armor. It also gains one armor property of your choice it qualifies for, replacing any it already has."
   description: "Armor or clothing becomes +X armor."
 
 Recharge:
@@ -492,12 +492,12 @@ Silence:
             fail: silenced
             success: "0"
         description: "Make a casting check against the target's Wisdom save. If you win, the target is silenced until your next turn; if you lose, the spell ends."
-      description: "Concentrate on one creature within range. Each turn make a casting check against its Wisdom save: if you win it is silenced until your next turn; if you lose the spell ends."
+      description: "Concentrate on target creature. Each turn make a casting check against its Wisdom save: if you win it is silenced until your next turn; if you lose the spell ends."
     - range: Close
       area: null
       alt_target: null
       duration: "rank turns"
-      description: "One creature within range makes a Wisdom save or is silenced for rank turns: it cannot speak, or cast the spells it knows without Silent Spell."
+      description: "Target creature makes a Wisdom save or is silenced for rank turns: it cannot speak, or cast the spells it knows without Silent Spell."
     - description: "Complete silence fills a 20-foot radius centered on a creature or point within range, for rank minutes. A creature target carries the area with it and makes a Wisdom save to negate the spell; creatures inside an area cast on a point get no save. No sound issues from, enters, or passes through the area, and no one inside can cast the spells they know without Silent Spell."
     - range: Long
       alt_target: [point, object]
@@ -602,14 +602,14 @@ Hideous Laughter:
           fail: distracted
           success: "0"
       target_escape_save: null
-      description: "One creature within range makes a save or is distracted."
-    - description: "One creature within range makes a save or is stunned and prone in a laughing fit. At the start of each of its turns it may spend a full round action to save again and end it."
+      description: "Target creature makes a save or is distracted."
+    - description: "Target creature makes a save or is stunned and prone in a laughing fit. At the start of each of its turns it may spend a full round action to save again and end it."
     - target: null
       area:
         shape: square
         size: 2
         anchor: point
-      description: "Every creature in a 10-foot square within range makes a save or is stunned and prone in a laughing fit."
+      description: "Every creature in a 10-foot square makes a save or is stunned and prone in a laughing fit."
   description: "Laughter that leaves its targets helpless."
 
 Illusion of Calm:
@@ -691,11 +691,11 @@ Mage Hand:
     hand_dexterity: [1, 3, 6, 10]
     hand_speed: [5, 10, 15, 20]
   variant_overrides:
-    - description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves one unattended object within range. It cannot enter another creature's square. It can be directed with a Main Action."
+    - description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves target unattended object. It cannot enter another creature's square. It can be directed with a Main Action."
     - range: Medium
-      description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves one unattended object within range, and can do fine work: open an unlocked container and attempt skill checks using half your ranks in that skill. It cannot enter another creature's square. It can be directed with a Main Action."
+      description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves target unattended object, and can do fine work: open an unlocked container and attempt skill checks using half your ranks in that skill. It cannot enter another creature's square. It can be directed with a Main Action."
     - range: Medium
-      description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves one unattended object within range, and can do fine work. It cannot enter another creature's square. It can be directed with a Main Action, which can also perform a bull rush or steal combat maneuver using your casting skill check."
+      description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves target unattended object, and can do fine work. It cannot enter another creature's square. It can be directed with a Main Action, which can also perform a bull rush or steal combat maneuver using your casting skill check."
     - range: Long
       target: "1"
       save:
@@ -768,9 +768,9 @@ Lull:
   duration: "1 turn"
   skills: [arcana, perform_]
   variant_overrides:
-    - description: "One creature within range makes a save or cannot take aggressive actions until the start of its next turn. A hostile action directed at the target or its allies breaks the spell."
-    - { duration: rank turns, description: "One creature within range makes a save or cannot take aggressive actions for the duration, and tries to persuade its allies not to attack. A hostile action directed at the target or its allies breaks the spell." }
-    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: point }, duration: rank turns, description: "Every creature in a 10-foot square within range makes a save or cannot take aggressive actions for the duration, and tries to persuade its allies not to attack. A hostile action directed at any target or its allies breaks the spell for that target." }
+    - description: "Target creature makes a save or cannot take aggressive actions until the start of its next turn. A hostile action directed at the target or its allies breaks the spell."
+    - { duration: rank turns, description: "Target creature makes a save or cannot take aggressive actions for the duration, and tries to persuade its allies not to attack. A hostile action directed at the target or its allies breaks the spell." }
+    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: point }, duration: rank turns, description: "Every creature in a 10-foot square makes a save or cannot take aggressive actions for the duration, and tries to persuade its allies not to attack. A hostile action directed at any target or its allies breaks the spell for that target." }
   description: "Calm a creature's hostility."
 
 Daze:
@@ -789,13 +789,13 @@ Daze:
   duration: "1 turn"
   skills: [arcana, perform_]
   variant_overrides:
-    - description: "One creature within range makes a save or is distracted until the start of its next turn; on a fumble it is stunned."
+    - description: "Target creature makes a save or is distracted until the start of its next turn; on a fumble it is stunned."
     - save:
         - attribute: wis
           fail: stunned
           fumble: paralyzed
           success: "0"
-      description: "One creature within range makes a save or is stunned; on a fumble it is paralyzed."
+      description: "Target creature makes a save or is stunned; on a fumble it is paralyzed."
     - range: Medium
       target: null
       area: { shape: square, size: 2, anchor: point }
@@ -804,7 +804,7 @@ Daze:
           fail: stunned
           fumble: paralyzed
           success: "0"
-      description: "Every creature in a 10-foot square within range makes a save or is stunned; on a fumble it is paralyzed."
+      description: "Every creature in a 10-foot square makes a save or is stunned; on a fumble it is paralyzed."
   description: "Leave a creature briefly stunned."
 
 Glamour:
@@ -824,9 +824,9 @@ Glamour:
   duration: ["1 minute", "rank*10 minutes", "rank hours"]
   skills: [arcana, perform_act]
   variant_overrides:
-    - description: "One creature within range makes a save or sees you with a completely different appearance, that of any creature within one size category of you."
-    - description: "Every creature in a 10-foot square within range makes a save or sees you as in Faint Glamour. You can also change your voice, or appear as an object such as a statue."
-    - description: "Up to rank creatures within range make a save or see you as in Lesser Glamour. You can use each target's knowledge to shape the illusion, including correcting mannerisms and word choice."
+    - description: "Target creature makes a save or sees you with a completely different appearance, that of any creature within one size category of you."
+    - description: "Every creature in a 10-foot square makes a save or sees you as in Faint Glamour. You can also change your voice, or appear as an object such as a statue."
+    - description: "Up to rank target creatures make a save or see you as in Lesser Glamour. You can use each target's knowledge to shape the illusion, including correcting mannerisms and word choice."
   description: "Make others perceive you as someone else."
 
 Grasp:
@@ -1091,7 +1091,7 @@ Benign Transposition:
     - { range: 15, target: "1", description: "Teleport one target creature to a space within range that you can see." }
     - { description: "Two willing target creatures, of which you can be one, instantly swap positions. Objects carried by the creatures (up to the creatures' maximum loads) go with them, but other creatures do not, even if they are carried. The movement does not provoke attacks of opportunity." }
     - { requires_willing: false, save: [{ attribute: wis, fail: "0", success: "0" }], description: "Two target creatures, of which you can be one, instantly swap positions; an unwilling creature makes a save to resist. Objects carried by the creatures (up to the creatures' maximum loads) go with them, but other creatures do not, even if they are carried. The movement does not provoke attacks of opportunity." }
-    - { requires_willing: false, target: rank, save: [{ attribute: wis, fail: "0", success: "0" }], description: "Rearrange up to rank creatures within range. Once you know which unwilling creatures failed their saves (a willing creature may choose not to roll), choose which creature ends up in which creature's square." }
+    - { requires_willing: false, target: rank, save: [{ attribute: wis, fail: "0", success: "0" }], description: "Rearrange up to rank target creatures. Once you know which unwilling creatures failed their saves (a willing creature may choose not to roll), choose which creature ends up in which creature's square." }
   description: "Instantly swap the position of creatures."
 
 Repair:
@@ -1153,10 +1153,10 @@ Blind:
       success: "0"
   duration: permanent
   variant_overrides:
-    - { duration: 1 turn, description: "A single target within range must make a save or gain the blinded condition." }
-    - { duration: rank minutes, save: [{ attribute: wis, fail: partially_blind, success: "0" }], description: "A single target within range must make a save or be partially blinded: every creature has partial concealment against it." }
-    - { description: "A single target within range must make a save or gain the blinded condition. The effect is permanent until removed by other means." }
-    - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in a 10-foot square within range must make a save or gain the blinded condition. The effect is permanent until removed by other means." }
+    - { duration: 1 turn, description: "A single target must make a save or gain the blinded condition." }
+    - { duration: rank minutes, save: [{ attribute: wis, fail: partially_blind, success: "0" }], description: "A single target must make a save or be partially blinded: every creature has partial concealment against it." }
+    - { description: "A single target must make a save or gain the blinded condition. The effect is permanent until removed by other means." }
+    - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in a 10-foot square must make a save or gain the blinded condition. The effect is permanent until removed by other means." }
   description: "Permanently blind a creature."
 
 Protection from Poison:
@@ -1625,8 +1625,8 @@ Might:
   variant_overrides:
     - { modifiers: [{ target: str, type: Guidance, add: 1 }], description: "One touched creature gains a +1 Guidance bonus to Strength." }
     - { modifiers: [{ target: str, type: Guidance, add: 2 }], description: "One touched creature gains a +2 Guidance bonus to Strength." }
-    - { range: Close, target: "2", modifiers: [{ target: str, type: Guidance, add: 4 }], description: "Up to 2 creatures within range gain a +4 Guidance bonus to Strength, and deal damage as if one size larger." }
-    - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: str, type: Guidance, add: 6 }], description: "Up to 4 creatures within range gain a +6 Guidance bonus to Strength, and deal damage as if one size larger." }
+    - { range: Close, target: "2", modifiers: [{ target: str, type: Guidance, add: 4 }], description: "Up to 2 target creatures gain a +4 Guidance bonus to Strength, and deal damage as if one size larger." }
+    - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: str, type: Guidance, add: 6 }], description: "Up to 4 target creatures gain a +6 Guidance bonus to Strength, and deal damage as if one size larger." }
   description: "Grant a Guidance bonus to Strength."
 
 Fire:
@@ -1733,8 +1733,8 @@ Grace:
   variant_overrides:
     - { modifiers: [{ target: dex, type: Guidance, add: 1 }], description: "One touched creature gains a +1 Guidance bonus to Dexterity." }
     - { modifiers: [{ target: dex, type: Guidance, add: 2 }], description: "One touched creature gains a +2 Guidance bonus to Dexterity." }
-    - { range: Close, target: "2", modifiers: [{ target: dex, type: Guidance, add: 4 }], description: "Up to 2 creatures within range gain a +4 Guidance bonus to Dexterity." }
-    - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: dex, type: Guidance, add: 6 }], description: "Up to 4 creatures within range gain a +6 Guidance bonus to Dexterity." }
+    - { range: Close, target: "2", modifiers: [{ target: dex, type: Guidance, add: 4 }], description: "Up to 2 target creatures gain a +4 Guidance bonus to Dexterity." }
+    - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: dex, type: Guidance, add: 6 }], description: "Up to 4 target creatures gain a +6 Guidance bonus to Dexterity." }
   description: "Grant a Guidance bonus to Dexterity."
 
 Vigor:
@@ -1749,8 +1749,8 @@ Vigor:
   variant_overrides:
     - { modifiers: [{ target: con, type: Guidance, add: 1 }], description: "One touched creature gains a +1 Guidance bonus to Constitution." }
     - { modifiers: [{ target: con, type: Guidance, add: 2 }], description: "One touched creature gains a +2 Guidance bonus to Constitution." }
-    - { range: Close, target: "2", modifiers: [{ target: con, type: Guidance, add: 4 }], description: "Up to 2 creatures within range gain a +4 Guidance bonus to Constitution." }
-    - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: con, type: Guidance, add: 6 }], description: "Up to 4 creatures within range gain a +6 Guidance bonus to Constitution." }
+    - { range: Close, target: "2", modifiers: [{ target: con, type: Guidance, add: 4 }], description: "Up to 2 target creatures gain a +4 Guidance bonus to Constitution." }
+    - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: con, type: Guidance, add: 6 }], description: "Up to 4 target creatures gain a +6 Guidance bonus to Constitution." }
   description: "Grant a Guidance bonus to Constitution."
 
 Wit:
@@ -1765,8 +1765,8 @@ Wit:
   variant_overrides:
     - { modifiers: [{ target: int, type: Guidance, add: 1 }], description: "One touched creature gains a +1 Guidance bonus to Intelligence." }
     - { modifiers: [{ target: int, type: Guidance, add: 2 }], description: "One touched creature gains a +2 Guidance bonus to Intelligence." }
-    - { range: Close, target: "2", modifiers: [{ target: int, type: Guidance, add: 4 }], description: "Up to 2 creatures within range gain a +4 Guidance bonus to Intelligence." }
-    - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: int, type: Guidance, add: 6 }], description: "Up to 4 creatures within range gain a +6 Guidance bonus to Intelligence." }
+    - { range: Close, target: "2", modifiers: [{ target: int, type: Guidance, add: 4 }], description: "Up to 2 target creatures gain a +4 Guidance bonus to Intelligence." }
+    - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: int, type: Guidance, add: 6 }], description: "Up to 4 target creatures gain a +6 Guidance bonus to Intelligence." }
   description: "Grant a Guidance bonus to Intelligence."
 
 Insight:
@@ -1781,8 +1781,8 @@ Insight:
   variant_overrides:
     - { modifiers: [{ target: wis, type: Guidance, add: 1 }], description: "One touched creature gains a +1 Guidance bonus to Wisdom." }
     - { modifiers: [{ target: wis, type: Guidance, add: 2 }], description: "One touched creature gains a +2 Guidance bonus to Wisdom." }
-    - { range: Close, target: "2", modifiers: [{ target: wis, type: Guidance, add: 4 }], description: "Up to 2 creatures within range gain a +4 Guidance bonus to Wisdom." }
-    - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: wis, type: Guidance, add: 6 }], description: "Up to 4 creatures within range gain a +6 Guidance bonus to Wisdom." }
+    - { range: Close, target: "2", modifiers: [{ target: wis, type: Guidance, add: 4 }], description: "Up to 2 target creatures gain a +4 Guidance bonus to Wisdom." }
+    - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: wis, type: Guidance, add: 6 }], description: "Up to 4 target creatures gain a +6 Guidance bonus to Wisdom." }
   description: "Grant a Guidance bonus to Wisdom."
 
 Presence:
@@ -1797,8 +1797,8 @@ Presence:
   variant_overrides:
     - { modifiers: [{ target: cha, type: Guidance, add: 1 }], description: "One touched creature gains a +1 Guidance bonus to Charisma." }
     - { modifiers: [{ target: cha, type: Guidance, add: 2 }], description: "One touched creature gains a +2 Guidance bonus to Charisma." }
-    - { range: Close, target: "2", modifiers: [{ target: cha, type: Guidance, add: 4 }], description: "Up to 2 creatures within range gain a +4 Guidance bonus to Charisma." }
-    - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: cha, type: Guidance, add: 6 }], description: "Up to 4 creatures within range gain a +6 Guidance bonus to Charisma." }
+    - { range: Close, target: "2", modifiers: [{ target: cha, type: Guidance, add: 4 }], description: "Up to 2 target creatures gain a +4 Guidance bonus to Charisma." }
+    - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: cha, type: Guidance, add: 6 }], description: "Up to 4 target creatures gain a +6 Guidance bonus to Charisma." }
   description: "Grant a Guidance bonus to Charisma."
 
 Charm:
@@ -1821,10 +1821,10 @@ Charm:
   hostile_penalty: { type: Circumstance, amount: -2 }
   # Advanced and Superior charms are curse effects (conditions_afflictions.yaml).
   variant_overrides:
-    - { save: [{ attribute: wis, fail: guidance_effect, success: "0" }], duration: "rank minutes", description: "One creature within range makes a save or takes a -2 penalty when resisting your Charisma skill checks (Persuasion, Deception, Intimidate). When it ends, the creature realizes it was charmed." }
-    - { duration: "rank hours", description: "One creature within range makes a save or is charmed: it treats you as a trusted friend. When it ends, the creature realizes it was charmed." }
-    - { save: [{ attribute: wis, fail: compelled, success: "0" }], duration: "rank hours", description: "One creature within range makes a save or is charmed, and follows one reasonable course of action you suggest. When it ends, the creature realizes it was charmed." }
-    - { save: [{ attribute: wis, fail: enthralled, success: "0" }], duration: "rank days", description: "One creature within range makes a save or is enthralled with you: it wants to do whatever you request. It makes a new save each day. Alternatively, every creature in a 30-foot radius within range suffers Standard Charm instead. When it ends, the creature realizes it was charmed." }
+    - { save: [{ attribute: wis, fail: guidance_effect, success: "0" }], duration: "rank minutes", description: "Target creature makes a save or takes a -2 penalty when resisting your Charisma skill checks (Persuasion, Deception, Intimidate). When it ends, the creature realizes it was charmed." }
+    - { duration: "rank hours", description: "Target creature makes a save or is charmed: it treats you as a trusted friend. When it ends, the creature realizes it was charmed." }
+    - { save: [{ attribute: wis, fail: compelled, success: "0" }], duration: "rank hours", description: "Target creature makes a save or is charmed, and follows one reasonable course of action you suggest. When it ends, the creature realizes it was charmed." }
+    - { save: [{ attribute: wis, fail: enthralled, success: "0" }], duration: "rank days", description: "Target creature makes a save or is enthralled with you: it wants to do whatever you request. It makes a new save each day. Alternatively, every creature in a 30-foot radius suffers Standard Charm instead. When it ends, the creature realizes it was charmed." }
   description: "Beguile a creature."
 
 Disguise:
@@ -1864,10 +1864,10 @@ Confusion:
   save: [{ attribute: wis, fail: confused, success: "0" }]
   duration: rank turns
   variant_overrides:
-    - { duration: 1 turn, description: "One creature within range makes a save or is confused." }
-    - { description: "One creature within range makes a save or is confused." }
-    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in a 10-foot square within range makes a save or is confused." }
-    - { range: Medium, target: null, area: { shape: circle, size: 8, anchor: target }, description: "Every creature in a 40-foot radius within range makes a save or is confused. When it attacks the nearest creature, it chooses one of its allies if one is as near." }
+    - { duration: 1 turn, description: "Target creature makes a save or is confused." }
+    - { description: "Target creature makes a save or is confused." }
+    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in a 10-foot square makes a save or is confused." }
+    - { range: Medium, target: null, area: { shape: circle, size: 8, anchor: target }, description: "Every creature in a 40-foot radius makes a save or is confused. When it attacks the nearest creature, it chooses one of its allies if one is as near." }
   description: "Confuse creatures."
 
 Fear:
@@ -1882,10 +1882,10 @@ Fear:
   target: "1"
   duration: rank turns
   variant_overrides:
-    - { description: "One creature within range makes a save or is shaken (-1 Morale on all checks)." }
-    - { description: "One creature within range makes a save or is frightened; on a fumble it is panicked, on a success merely shaken." }
-    - { target: "2", description: "Up to 2 creatures within range make a save or are frightened; on a fumble panicked, on a success shaken." }
-    - { range: Medium, target: "4", description: "Up to 4 creatures within range make a save or are frightened; on a fumble panicked, on a success shaken." }
+    - { description: "Target creature makes a save or is shaken (-1 Morale on all checks)." }
+    - { description: "Target creature makes a save or is frightened; on a fumble it is panicked, on a success merely shaken." }
+    - { target: "2", description: "Up to 2 target creatures make a save or are frightened; on a fumble panicked, on a success shaken." }
+    - { range: Medium, target: "4", description: "Up to 4 target creatures make a save or are frightened; on a fumble panicked, on a success shaken." }
   description: "Frighten creatures."
 
 Latchwork:

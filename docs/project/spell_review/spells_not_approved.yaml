@@ -28,10 +28,10 @@ Mage Hand:
   duration: rank turns
   description_end: "The spell ends if the object goes beyond range."
   variant_overrides:
-    - { range: Close, description: "An invisible hand with Strength 2 lifts and moves one unattended object within range; moving it up to 15 feet takes a Main Action." }
-    - { range: Medium, description: "An invisible hand with Strength 6 lifts and moves one unattended object within range; moving it up to 15 feet takes a Main Action." }
-    - { range: Medium, description: "An invisible hand with Strength 10 lifts and moves one unattended object within range up to 15 feet each turn, without an action." }
-    - { range: Long, description: "An invisible hand with Strength 16 lifts and moves one unattended object within range up to 30 feet each turn, without an action." }
+    - { range: Close, description: "An invisible hand with Strength 2 lifts and moves target unattended object; moving it up to 15 feet takes a Main Action." }
+    - { range: Medium, description: "An invisible hand with Strength 6 lifts and moves target unattended object; moving it up to 15 feet takes a Main Action." }
+    - { range: Medium, description: "An invisible hand with Strength 10 lifts and moves target unattended object up to 15 feet each turn, without an action." }
+    - { range: Long, description: "An invisible hand with Strength 16 lifts and moves target unattended object up to 30 feet each turn, without an action." }
     - { range: Long, description: "An invisible hand with Strength 24 lifts and moves one object or creature within range up to 30 feet each turn, without an action; a creature resists with a grapple check." }
     - { range: Long, description: "An invisible hand with Strength 32 lifts and moves one object or creature within range up to 60 feet each turn, without an action; a creature resists with a grapple check." }
   description: "Move an object from a distance with an unseen hand."
@@ -109,11 +109,11 @@ Hideous Laughter:
   duration: rank turns
   description_end: "A laughing creature cannot act or take reactions; at the start of each of its turns it may spend a Full Turn to save again and end it."
   variant_overrides:
-    - { duration: 1 turn, description_end: null, description: "One creature within range makes a save or laughs through its next turn: it loses that turn, but does not fall prone and keeps its reactions." }
-    - { description: "One creature within range makes a save or falls into a laughing fit." }
-    - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in a 10-foot square within range makes a save or falls into a laughing fit." }
-    - { target: null, area: { shape: square, size: 6, anchor: target }, description: "Every creature in a 30-foot square within range makes a save or falls into a laughing fit; one that succeeds still laughs through its next turn, losing it." }
-    - { target: null, area: { shape: square, size: 6, anchor: target }, damage_type: emotional, damage_mod: half, description: "Every creature in a 30-foot square within range makes a save or falls into a laughing fit; one that succeeds still laughs through its next turn, losing it. Each creature in a laughing fit takes emotional damage from the laughing at the start of each of its turns." }
+    - { duration: 1 turn, description_end: null, description: "Target creature makes a save or laughs through its next turn: it loses that turn, but does not fall prone and keeps its reactions." }
+    - { description: "Target creature makes a save or falls into a laughing fit." }
+    - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in a 10-foot square makes a save or falls into a laughing fit." }
+    - { target: null, area: { shape: square, size: 6, anchor: target }, description: "Every creature in a 30-foot square makes a save or falls into a laughing fit; one that succeeds still laughs through its next turn, losing it." }
+    - { target: null, area: { shape: square, size: 6, anchor: target }, damage_type: emotional, damage_mod: half, description: "Every creature in a 30-foot square makes a save or falls into a laughing fit; one that succeeds still laughs through its next turn, losing it. Each creature in a laughing fit takes emotional damage from the laughing at the start of each of its turns." }
     - { target: all, damage_type: emotional, damage_mod: half, description: "Every enemy within range makes a save or falls into a laughing fit; one that succeeds still laughs through its next turn, losing it. Each creature in a laughing fit takes emotional damage from the laughing at the start of each of its turns, and must succeed on two saves in a row to end it." }
 
 # From claude/gallant-heisenberg-w7id8c, with Tier 0 added and renamed
@@ -198,7 +198,7 @@ Pyre:
   duration: instant
   save: [{ attribute: dex, fail: full, success: halved }]
   variant_overrides:
-    - { target: "1", damage_mod: quarter, description: "Flame rises under one creature within range." }
+    - { target: "1", damage_mod: quarter, description: "Flame rises under target creature." }
     - { range: Medium, area: { shape: circle, size: 1, anchor: target }, description: "A 5-foot-radius pillar of flame rises within range." }
     - { range: Medium, area: { shape: circle, size: 2, anchor: target }, description: "A 10-foot-radius pillar of flame rises within range, setting each creature hit burning." }
     - { range: Long, duration: rank turns, area: { shape: circle, size: 2, anchor: target }, description: "A 10-foot-radius pillar of flame within range burns for rank turns, striking again at the start of each of your turns. You may move it 30 feet with a Main Action." }
@@ -271,10 +271,10 @@ Hex:
   variant_overrides:
     - { description: "Target creature is cursed with a -1 Circumstance or Providence penalty (your choice) on attack rolls, skill checks or saves (your choice) unless it makes its save." }
     - { duration: rank minutes, description: "Target creature is cursed with a -1 Circumstance or Providence penalty (your choice) on attack rolls, skill checks or saves (your choice) unless it makes its save." }
-    - { duration: rank minutes, target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in a 10-foot square within range is cursed with a -2 Circumstance or Providence penalty (your choice) on attack rolls, skill checks or saves (your choice) unless it makes its save." }
-    - { duration: rank hours, range: Medium, target: null, area: { shape: circle, size: 4, anchor: target }, description: "Every creature in a 20-foot radius within range is cursed with a -2 Circumstance or Providence penalty (your choice) on attack rolls, skill checks or saves (your choice) unless it makes its save." }
-    - { duration: rank days, range: Medium, target: null, area: { shape: circle, size: 6, anchor: target }, description: "Every creature in a 30-foot radius within range is cursed with a -3 Circumstance or Providence penalty (your choice) on attack rolls, skill checks or saves (your choice) unless it makes its save." }
-    - { duration: permanent, range: Long, target: null, area: { shape: circle, size: 6, anchor: target }, description: "Every creature in a 30-foot radius within range is permanently cursed with a -3 Circumstance or Providence penalty (your choice) on attack rolls, skill checks or saves (your choice) unless it makes its save." }
+    - { duration: rank minutes, target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in a 10-foot square is cursed with a -2 Circumstance or Providence penalty (your choice) on attack rolls, skill checks or saves (your choice) unless it makes its save." }
+    - { duration: rank hours, range: Medium, target: null, area: { shape: circle, size: 4, anchor: target }, description: "Every creature in a 20-foot radius is cursed with a -2 Circumstance or Providence penalty (your choice) on attack rolls, skill checks or saves (your choice) unless it makes its save." }
+    - { duration: rank days, range: Medium, target: null, area: { shape: circle, size: 6, anchor: target }, description: "Every creature in a 30-foot radius is cursed with a -3 Circumstance or Providence penalty (your choice) on attack rolls, skill checks or saves (your choice) unless it makes its save." }
+    - { duration: permanent, range: Long, target: null, area: { shape: circle, size: 6, anchor: target }, description: "Every creature in a 30-foot radius is permanently cursed with a -3 Circumstance or Providence penalty (your choice) on attack rolls, skill checks or saves (your choice) unless it makes its save." }
   description: "Curse creatures with a penalty to one kind of roll."
 
 Frenzy:
@@ -329,13 +329,13 @@ Fear:
   target: "1"
   duration: rank turns
   variant_overrides:
-    - { description: "One creature within range makes a save or is shaken (-1 Morale on all checks)." }
-    - { description: "One creature within range makes a save or is frightened; on a fumble it is panicked, on a success merely shaken." }
-    - { target: "2", description: "Up to 2 creatures within range make a save or are frightened; on a fumble panicked, on a success shaken." }
-    - { range: Medium, target: "4", description: "Up to 4 creatures within range make a save or are frightened; on a fumble panicked, on a success shaken." }
+    - { description: "Target creature makes a save or is shaken (-1 Morale on all checks)." }
+    - { description: "Target creature makes a save or is frightened; on a fumble it is panicked, on a success merely shaken." }
+    - { target: "2", description: "Up to 2 target creatures make a save or are frightened; on a fumble panicked, on a success shaken." }
+    - { range: Medium, target: "4", description: "Up to 4 target creatures make a save or are frightened; on a fumble panicked, on a success shaken." }
     - { range: Medium, target: all, duration: "rank minutes", description: "Every enemy within range makes a save or is panicked; on a success it is frightened." }
     - { range: Long, target: all, duration: "rank minutes", description: "Every enemy in sight makes a save or is panicked; on a success it is frightened. One that fumbles flees for rank hours." }
-  description: "Up to 2 creatures within range make a save or are frightened; on a fumble panicked, on a success shaken."
+  description: "Up to 2 target creatures make a save or are frightened; on a fumble panicked, on a success shaken."
 
 Doom:
   type: spell
@@ -348,13 +348,13 @@ Doom:
   duration: rank turns
   skills: [arcana, perform_]
   variant_overrides:
-    - { target: "1", description: "One creature within range is shaken (-1 Morale on all checks) for rank turns." }
-    - { area: { shape: circle, size: 6 }, description: "Every creature in a 30-foot radius within range is shaken (-1 Morale on all checks) for rank turns." }
-    - { area: { shape: circle, size: 6 }, description: "Every enemy in a 30-foot radius within range takes a -2 Morale penalty on all checks for rank turns." }
-    - { area: { shape: circle, size: 8 }, description: "Every enemy in a 40-foot radius within range takes a -2 Morale penalty on all checks for rank minutes." }
-    - { range: Long, area: { shape: circle, size: 12 }, duration: "rank minutes", description: "Every enemy in a 60-foot radius within range takes a -3 Morale penalty on all checks for rank minutes." }
+    - { target: "1", description: "Target creature is shaken (-1 Morale on all checks) for rank turns." }
+    - { area: { shape: circle, size: 6 }, description: "Every creature in a 30-foot radius is shaken (-1 Morale on all checks) for rank turns." }
+    - { area: { shape: circle, size: 6 }, description: "Every enemy in a 30-foot radius takes a -2 Morale penalty on all checks for rank turns." }
+    - { area: { shape: circle, size: 8 }, description: "Every enemy in a 40-foot radius takes a -2 Morale penalty on all checks for rank minutes." }
+    - { range: Long, area: { shape: circle, size: 12 }, duration: "rank minutes", description: "Every enemy in a 60-foot radius takes a -3 Morale penalty on all checks for rank minutes." }
     - { range: Long, target: all, duration: "rank hours", description: "Every enemy in sight takes a -4 Morale penalty on all checks for rank hours." }
-  description: "Every enemy in a 30-foot radius within range takes a -2 Morale penalty on all checks for rank turns."
+  description: "Every enemy in a 30-foot radius takes a -2 Morale penalty on all checks for rank turns."
 
 Death Knell:
   type: spell
@@ -388,12 +388,12 @@ Covet:
   duration: instant
   variant_overrides:
     - { description: "Pull an unattended object of up to 1 lb within range into your hand." }
-    - { description: "One creature within range makes a save or drops a held item." }
-    - { description: "One creature within range makes a save or a held item flies to your hand." }
-    - { range: Medium, description: "One creature within range makes a save or a held or worn item of your choice flies to your hand." }
-    - { range: Medium, target: "4", description: "Up to 4 creatures within range make a save or a held or worn item of your choice flies to your hand." }
+    - { description: "Target creature makes a save or drops a held item." }
+    - { description: "Target creature makes a save or a held item flies to your hand." }
+    - { range: Medium, description: "Target creature makes a save or a held or worn item of your choice flies to your hand." }
+    - { range: Medium, target: "4", description: "Up to 4 target creatures make a save or a held or worn item of your choice flies to your hand." }
     - { range: Long, target: all, description: "Every enemy within range makes a save or drops everything it holds; you take any one item into your hand." }
-  description: "One creature within range makes a save or a held item flies to your hand."
+  description: "Target creature makes a save or a held item flies to your hand."
 
 Golden Touch:
   type: spell
@@ -548,7 +548,7 @@ Blind:
       fail: blind
       success: "0"
   duration: permanent
-  description: "A single target within range must make a save or gain the blinded condition. The effect is permanent until removed by other means."
+  description: "A single target must make a save or gain the blinded condition. The effect is permanent until removed by other means."
 
 Protection from Poison:
   type: spell
@@ -698,7 +698,7 @@ Hideous Laughter Higher Tiers:
   variant_overrides:
     - target: null
       area: { shape: square, size: 6, anchor: point }
-      description: "Every creature in a 30-foot square within range makes a save or is stunned and prone in a laughing fit; one that succeeds is distracted."
+      description: "Every creature in a 30-foot square makes a save or is stunned and prone in a laughing fit; one that succeeds is distracted."
     - target: null
       area: { shape: square, size: 6, anchor: point }
       damage_type: emotional
@@ -718,7 +718,7 @@ Rally:
   skills: [perform_]
   variant_overrides:
     - description: "One ally within range has its fear condition reduced by one step: shaken ends, frightened becomes shaken, and panicked becomes frightened."
-    - { target: null, area: { shape: square, size: 2, anchor: point }, description: "Every ally in a 10-foot square within range has its fear condition reduced by one step, and makes another save to reduce it by a second step." }
+    - { target: null, area: { shape: square, size: 2, anchor: point }, description: "Every ally in a 10-foot square has its fear condition reduced by one step, and makes another save to reduce it by a second step." }
     - { target: all, range: Medium, description: "Every ally within range loses its fear condition completely and gains a +1 Morale bonus to checks for the duration." }
   description: "Steady allies against fear."
 
@@ -737,9 +737,9 @@ Jeer:
   duration: "1 turn"
   skills: [arcana, perform_]
   variant_overrides:
-    - description: "One creature within range makes a save or takes a -1 Luck penalty to all checks on its next turn."
-    - description: "One creature within range makes a save or rerolls all its successes on its next turn."
-    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: point }, duration: rank turns, description: "Every enemy in a 10-foot square within range makes a save or rerolls all its successes for the duration." }
+    - description: "Target creature makes a save or takes a -1 Luck penalty to all checks on its next turn."
+    - description: "Target creature makes a save or rerolls all its successes on its next turn."
+    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: point }, duration: rank turns, description: "Every enemy in a 10-foot square makes a save or rerolls all its successes for the duration." }
   description: "Curse an enemy's luck with mockery."
 
 # ---------------------------------------------------------------------------
@@ -750,6 +750,7 @@ Jeer:
 
 Despair:
   # From Crushing Despair (3.5, PF1) and Overwhelming Grief (PF1).
+  # Distracted for rank turns with a save each turn; Daze distracts for one turn.
   type: spell
   status: draft
   tier: [0, 1, 2, 3]
@@ -760,15 +761,16 @@ Despair:
   target: "1"
   save:
     - attribute: wis
-      fail: "0"
+      fail: distracted
       success: "0"
   duration: rank turns
+  description_end: "Each affected creature repeats the save at the end of each of its turns, ending the effect on itself on a success."
   variant_overrides:
-    - { duration: instant, description: "One creature within range makes a save or loses 1 Combat Pool die." }
-    - { description: "One creature within range makes a save or loses 2 Combat Pool dice and takes a -1 Morale penalty to damage for the duration." }
-    - { range: Self, target: null, area: { shape: cone, size: 3, anchor: caster }, description: "Every creature in a 15-foot cone makes a save or loses 3 Combat Pool dice and takes a -2 Morale penalty to damage for the duration." }
-    - { range: Medium, target: "4", save: [{ attribute: wis, fail: distracted, success: "0" }], description: "Up to 4 creatures within range make a save or lose 4 Combat Pool dice and are distracted by grief for the duration. Each repeats the save at the end of its turn, ending the grief on a success." }
-  description: "Sap a creature's will to fight with sudden grief."
+    - { description: "Target creature makes a save or is distracted by grief." }
+    - { save: [{ attribute: wis, fail: [distracted, shaken], success: "0" }], description: "Target creature makes a save or is distracted by grief and shaken." }
+    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: point }, save: [{ attribute: wis, fail: [distracted, shaken], success: "0" }], description: "Every creature in a 10-foot radius makes a save or is distracted by grief and shaken." }
+    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point }, save: [{ attribute: wis, fail: [distracted, shaken], fumble: stunned, success: "0" }], description: "Every enemy in a 20-foot radius makes a save or is distracted by grief and shaken. One that fumbles is stunned on its next turn." }
+  description: "Overwhelm creatures with grief."
 
 Grudge:
   # From Antagonize (PF1), Compelled Duel (5e) and Unnatural Lust (PF1).
@@ -786,31 +788,32 @@ Grudge:
       fail: "0"
       success: "0"
   duration: rank turns
-  description_prefix: "Name a creature the target can see: its rival."
+  description_end: "A creature can take a Full Round Action to make another save to end the spell."
   variant_overrides:
-    - { description: "One creature within range makes a save or takes a -1 Morale penalty on attacks against anyone but its rival." }
-    - { description: "One creature within range makes a save or takes a -2 Morale penalty on checks against anyone but its rival." }
-    - { target: "2", description: "Up to 2 creatures within range make a save or take a -2 Morale penalty on checks against anyone but their rival, and end each turn closer to it if they can." }
-    - { range: Medium, target: rank, description: "Up to rank creatures within range make a save or spend their turns trying to reach and harm their rival, with a +2 Morale bonus to damage against it and a -3 Morale penalty on checks against anyone else. Each repeats the save at the end of its turn, ending the effect on a success." }
-  description: "Fill a creature with anger at someone you choose, so it ignores everyone else."
+    - { description: "On a failed save, target creature takes a -1 Morale penalty on attacks against creatures other than you." }
+    - { description: "Target creature takes a -1 Morale penalty on attacks against creatures other than you, and on a failed save cannot attack any creature but you or creatures in its way to you." }
+    - { target: null, area: { shape: circle, size: 2, anchor: point }, description: "Affected creatures take a -2 Morale penalty on attacks against creatures other than you, and on a failed save cannot attack any creature but you or creatures in their way to you." }
+    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point }, duration: rank minutes, description: "Affected creatures take a -3 Morale penalty on attacks against creatures other than you, and on a failed save cannot attack any creature but you." }
+  description: "Fill creatures with anger at you, so they ignore everyone else."
 
 Foresight:
   # From True Strike (3.5, PF1, PF2), Moment of Prescience (3.5) and Foresight (5e, PF1).
   type: spell
   status: draft
   tier: [0, 1, 2, 3]
-  name: [Glimpse, True Strike, Precognition, Foresight]
+  name: [Glimpse, Quick Glimpse, Precognition, Foresight]
   school: augury
   subschool: foresight
   range: Self
   target: self
-  duration: rank turns
+  duration: "1 turn"
+  description_end: "Only the dice rolled are used on that check, with no bonus but the Guidance bonus, and the same number of dice must still be spent on the action."
   variant_overrides:
-    - { duration: "1 turn", description: "Your next check before the end of your next turn gains a +1 Guidance bonus." }
-    - { activation_time: bonus, duration: "1 turn", description: "Your next attack before the end of your next turn gains Advantage +2." }
-    - { description: "Once each turn, you may give one of your checks or defenses Advantage +2 after seeing the roll." }
-    - { range: Touch, target: "1", requires_willing: true, duration: rank minutes, description: "One touched creature cannot be surprised or caught flatfooted, and gains Edge Advantage on its defenses and saves." }
-  description: "See a moment ahead, and act on it."
+    - { description: "Announce your next action as part of rolling this spell. You may substitute the dice rolled by this spell, with a +1 Guidance bonus, for the roll of your next action." }
+    - { activation_time: bonus, description: "Announce your next action as part of rolling this spell. You may substitute the dice rolled by this spell, with a +1 Guidance bonus, for the roll of your next action." }
+    - { duration: rank turns, description: "Announce your next action as part of rolling this spell or taking the concentrate action. You may substitute the dice rolled, with a +2 Guidance bonus, for the roll of your next action." }
+    - { duration: rank turns, description: "When an ally in Close range announces its next action, you may use this spell as a free action: spend and roll dice, and the ally may substitute them, with a +3 Guidance bonus, for the roll of that action. You spend and roll dice each time you use it." }
+  description: "Roll ahead of time, and use that roll when the moment comes."
 
 Portent:
   # From the Portent of the 5e diviner and Augury's dice-reading (PF2 Read Fate).
@@ -845,8 +848,8 @@ Anticipate Peril:
   variant_overrides:
     - { description: "The touched creature's next initiative check gains a +1 Guidance bonus." }
     - { description: "The touched creature's next initiative check gains a +2 Guidance bonus, and it is woken by any hostile creature coming within Close range." }
-    - { range: Close, target: "4", description: "Up to 4 creatures within range gain a +2 Guidance bonus on their next initiative check, are woken by any hostile creature coming within Close range, and cannot be surprised." }
-    - { range: Close, target: rank, duration: rank days, description: "Up to rank creatures within range gain a +3 Guidance bonus on their next initiative check, are woken by any hostile creature coming within Medium range, and cannot be surprised. Each also knows the direction of the danger." }
+    - { range: Self, target: null, area: { shape: circle, size: 2, anchor: caster }, description: "You and every ally in a 10-foot radius gain a +2 Guidance bonus on your next initiative checks, are woken by any hostile creature coming within Close range, and cannot be surprised." }
+    - { range: Close, target: rank, duration: rank days, description: "Up to rank target creatures gain a +3 Guidance bonus on their next initiative check, are woken by any hostile creature coming within Medium range, and cannot be surprised. Each also knows the direction of the danger." }
   description: "A warning of danger before it comes."
 
 Creation:
@@ -905,8 +908,8 @@ Fetch:
   target: object
   duration: instant
   variant_overrides:
-    - { description: "One unattended object of up to 1 lb within range appears in your hand." }
-    - { range: Medium, save: [{ attribute: dex, fail: "0", success: "0" }], description: "One object of up to 10 lb within range appears in your hand. An object held or worn by a creature needs it to fail a save, and nothing strapped or buckled on can be taken." }
+    - { description: "Target unattended object of up to 1 lb appears in your hand." }
+    - { range: Medium, save: [{ attribute: dex, fail: "0", success: "0" }], description: "Target object of up to 10 lb appears in your hand. An object held or worn by a creature needs it to fail a save, and nothing strapped or buckled on can be taken." }
     - { range: Long, description: "One object of up to 10 lb that you have marked with a touch, within range or within rank miles, appears in your hand. You can keep rank objects marked." }
     - { range: Long, description: "One object of up to 50 lb that you have marked with a touch, anywhere on the same plane, appears in your hand. You can keep rank objects marked. If someone holds it, you learn who and roughly where." }
   description: "Pull an object into your hand from elsewhere."
@@ -967,7 +970,7 @@ Resist Energy:
   variant_overrides:
     - { description: "The touched creature is comfortable in hot or cold weather and takes 1 less damage from the chosen energy each time it is dealt." }
     - { duration: rank minutes, description: "The touched creature takes 3 less damage from the chosen energy each time it is dealt." }
-    - { range: Close, target: rank, duration: rank minutes, description: "Up to rank creatures within range each take 3 less damage from the chosen energy each time it is dealt." }
+    - { range: Close, target: rank, duration: rank minutes, description: "Up to rank target creatures each take 3 less damage from the chosen energy each time it is dealt." }
     - { duration: rank minutes, description: "The touched creature ignores damage from the chosen energy until it has ignored 12 per rank; the spell then ends." }
   description: "Ward a creature against one kind of energy."
 

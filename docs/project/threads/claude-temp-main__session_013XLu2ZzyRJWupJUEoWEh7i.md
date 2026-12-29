@@ -43,3 +43,38 @@ each `status: draft`. The proposed Bless was dropped from Part 5: Part 1
 already has a Bless draft (Providence bonus on all checks), which stays the
 blessing proposal. New spells go to that file for approval, never straight
 into the catalog.
+
+## 3. Paste the drafts into the chat (2026-12-29)
+
+**Asked:** put the drafted spells in the chat, to read without pulling.
+
+**Done:** pasted all 16 from Part 5, formatted per Tier.
+
+## 4. Despair, Grudge and Foresight rewritten; wording rules (2026-12-29)
+
+**Asked:**
+- Despair: drop the lost Combat Pool dice; use one of our conditions.
+- We don't use the term *advantage*: follow our documentation.
+- Spells don't say *one creature within range*: write *target creature(s)*,
+  and drop that wording from the other spells too.
+- No fixed number of targets, only rank targets; use a radius instead.
+- Grudge and Foresight (Glimpse, Quick Glimpse, Precognition, Foresight):
+  the author wrote the text of every Tier.
+
+**Done:**
+- Despair: distracted for rank turns with a save at the end of each turn
+  (Daze distracts for one turn); shaken too from Tier 1; Tier 2 a 10-foot
+  radius, Tier 3 enemies in a 20-foot radius, stunned on a fumble.
+- Grudge and Foresight take the author's text (spelling and grammar only);
+  Seething Grudge and Blood Feud are 10- and 20-foot radii, with no number
+  of targets.
+- Standard Anticipate Peril is a 10-foot radius instead of 4 targets.
+- *Within range* dropped where it names the spell's target or area, in
+  `spells.yaml` and the `spell_review/` files. It stays where it is a
+  condition (reaction triggers, *while within range*, *every ally within
+  range* on spells that target all allies) and for points and places.
+- `docs/review/spells_conventions.md`: rerolls are Luck (never advantage),
+  nudges Providence, per `dice_resolution_design.md`; the *target creature*
+  and radius rules added.
+
+All still drafts in `spells_not_approved.yaml`, Part 5.

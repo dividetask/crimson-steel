@@ -23,6 +23,13 @@ attacks too.
 Not every Spell needs a range, a target, or a rank reference. Don't reach for
 `rank` just to have it there.
 
+Write *target creature* or *target creatures*, never *one creature within
+range*: a target is always within range. Keep *within range* only where it is a
+condition, such as a reaction's trigger or *while within range*.
+
+Don't fix a number of targets (*up to 2 creatures*). Use an area, usually a
+radius, or *rank* targets.
+
 ## Power
 
 Tier 0 Spells are cantrips. Pathfinder 1e cantrips are the yardstick: around two
@@ -117,23 +124,25 @@ Skill gives Training; at part of one (a Use, a weapon group), Focus. No Spell
 grants Prowess. Ascendancy cannot be granted by effects, only reduced.
 
 Luck and Providence are the two exceptions. They do not shift the Target Number.
-Luck Bonus/Penalties grant advantage or disadvantage, and Providence grants Nudge.
+A Luck bonus or penalty grants or forces rerolls, and Providence grants nudges.
 
 **Starting Value** — free Successes or failures before the dice are thrown.
 
 **Dice** — extra or fewer dice in the pool. Ten is the normal maximum; a Spell
 that breaks it says so.
 
-**Advantage and Disadvantage** — rerolls. `+X` rerolls X dice; *Edge* rerolls the
-extremes — all 1s, or all Aces; *Full* rerolls all non-Successes or
-all Successes.
+**Reroll** — from Luck. Each point of good Luck rerolls your lowest die that is
+not a success; each point of bad Luck rerolls your highest success. Minor Luck
+rerolls every flop, major Luck every die that is not a success. Never write
+*advantage* or *disadvantage*: name the Luck bonus or penalty
+([dice_resolution_design.md](../common/dice_resolution/dice_resolution_design.md) → Rerolls and nudges).
 
-**Nudge** — shifts a die's face after it lands. *Single* shifts one die, *full*
-shifts every die.
+**Nudge** — from Providence. A minor nudge shifts one die after it lands; a
+major nudge shifts every die.
 
 These never stack — only the highest applies, whatever its source. They fire
-after the dice land, which suits a Spell cast as a reaction. Full forms are
-strong and belong above Tier 0. No Tier 0 Spell grants a nudge; nudges read as
+after the dice land, which suits a Spell cast as a reaction. Major Luck and
+major nudges are strong and belong above Tier 0. No Tier 0 Spell grants a nudge; nudges read as
 interference by a spirit rather than as something a caster produces.
 
 ## Spirits

@@ -14,7 +14,7 @@ Hideous Laughter Higher Tiers:
   variant_overrides:
     - target: null
       area: { shape: square, size: 6, anchor: point }
-      description: "Every creature in a 30-foot square within range makes a save or is stunned and prone in a laughing fit; one that succeeds is distracted."
+      description: "Every creature in a 30-foot square makes a save or is stunned and prone in a laughing fit; one that succeeds is distracted."
     - target: null
       area: { shape: square, size: 6, anchor: point }
       damage_type: emotional
@@ -34,7 +34,7 @@ Rally:
   skills: [perform_]
   variant_overrides:
     - description: "One ally within range has its fear condition reduced by one step: shaken ends, frightened becomes shaken, and panicked becomes frightened."
-    - { target: null, area: { shape: square, size: 2, anchor: point }, description: "Every ally in a 10-foot square within range has its fear condition reduced by one step, and makes another save to reduce it by a second step." }
+    - { target: null, area: { shape: square, size: 2, anchor: point }, description: "Every ally in a 10-foot square has its fear condition reduced by one step, and makes another save to reduce it by a second step." }
     - { target: all, range: Medium, description: "Every ally within range loses its fear condition completely and gains a +1 Morale bonus to checks for the duration." }
   description: "Steady allies against fear."
 
@@ -53,7 +53,7 @@ Jeer:
   duration: "1 turn"
   skills: [arcana, perform_]
   variant_overrides:
-    - description: "One creature within range makes a save or takes a -1 Luck penalty to all checks on its next turn."
-    - description: "One creature within range makes a save or rerolls all its successes on its next turn."
-    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: point }, duration: rank turns, description: "Every enemy in a 10-foot square within range makes a save or rerolls all its successes for the duration." }
+    - description: "Target creature makes a save or takes a -1 Luck penalty to all checks on its next turn."
+    - description: "Target creature makes a save or rerolls all its successes on its next turn."
+    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: point }, duration: rank turns, description: "Every enemy in a 10-foot square makes a save or rerolls all its successes for the duration." }
   description: "Curse an enemy's luck with mockery."
