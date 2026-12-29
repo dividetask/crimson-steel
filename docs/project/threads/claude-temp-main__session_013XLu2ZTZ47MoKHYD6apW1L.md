@@ -117,3 +117,14 @@ Done:
 - Illusion Tiers 0–3 reworded as illusory sound / image / scene / illusion that can be felt; sizes and ranges left to the fields.
 
 Open: the Illusion group description still says "Create real light, sound … Concentration up to Greater."
+
+## 2026-12-29 — Illusion attacks: light / heavy attack, concentrate action
+
+Asked: descriptions name a light or heavy attack, not a number of dice; Greater Illusion attacks through a concentrate action instead of granting free attacks.
+
+Done:
+- Greater Illusion: `channel: { mode: fire, attack_roll: true, retarget: true }`; each concentrate action is an attack, 5 force or emotional damage plus net successes.
+- True Illusion: "a light attack" in place of "one attack with 4 dice"; "foes defend normally" dropped.
+- Pending Tiers 4–5: heavy attacks, damage worked out (8 and 11), sizes and durations left to the fields.
+
+Open: whether True Illusion's attack should also take a concentrate action.

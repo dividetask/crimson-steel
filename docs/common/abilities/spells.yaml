@@ -1666,8 +1666,8 @@ Illusion:
   variant_overrides:
     - { range: Close, area: { shape: square, size: 1 }, description: "Create an illusory sound: voices, music, footsteps or a roar loud enough to drown out speech." }
     - { range: Medium, area: { shape: square, size: 2 }, description: "Create an illusory image: a still or moving picture, a glow, or a scene that hides what is behind it." }
-    - { range: Medium, area: { shape: square, size: 4 }, description: "Create an illusory scene that can be seen and heard: convincing figures that move and speak. Once per round a terrifying display can make one attack with 4 dice dealing 3 emotional damage plus net successes; foes defend normally." }
-    - { range: Long, area: { shape: square, size: 8 }, description: "Create an illusion that can be seen, heard and felt. Its force has Strength 16: it can block a passage, push or lift with Strength 16, and one illusion makes one attack per round with 4 dice, dealing force or emotional damage. Its attacks roll your casting skill and deal floor(Strength / 4) - 2 + 3 damage plus net successes; foes defend normally." }
+    - { range: Medium, area: { shape: square, size: 4 }, description: "Create an illusory scene that can be seen and heard: convincing figures that move and speak. Once per round a terrifying display can make a light attack dealing 3 emotional damage plus net successes." }
+    - { range: Long, area: { shape: square, size: 8 }, channel: { mode: fire, attack_roll: true, retarget: true, description: "The illusion attacks one creature." }, description: "Create an illusion that can be seen, heard and felt. Its force has Strength 16: it can block a passage, push or lift. While you concentrate, each concentrate action lets the illusion attack a creature, dealing 5 force or emotional damage plus net successes." }
   description: "Create real light, sound and, at higher Tiers, force, heat and cold. Concentration up to Greater."
 
 Phantasm:
