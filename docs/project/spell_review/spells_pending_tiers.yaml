@@ -947,16 +947,17 @@ Illusion:
   skills: [arcana, perform_woodwind, perform_act]
   # Illusions create real effects (light, sound, force, heat, cold); there is no
   # disbelieving them. Their force has the casting attribute as its Strength.
+  # Emotional damage is Enchantment's, never an Illusion's.
   channel:
     mode: maintain
     description: "Maintain the illusion or change what it presents."
   variant_overrides:
     - { range: Close, area: { shape: square, size: 1 }, description: "Create an illusory sound: voices, music, footsteps or a roar loud enough to drown out speech." }
     - { range: Medium, area: { shape: square, size: 2 }, description: "Create an illusory image: a still or moving picture, a glow, or a scene that hides what is behind it." }
-    - { range: Medium, area: { shape: square, size: 4 }, description: "Create an illusory scene that can be seen and heard: convincing figures that move and speak. Once per round a terrifying display can make a light attack dealing emotional damage." }
-    - { range: Long, area: { shape: square, size: 8 }, channel: { mode: fire, attack_roll: true, retarget: true, description: "The illusion attacks one creature." }, description: "Create an illusion that can be seen, heard and felt. Its force has a Strength equal to your casting attribute: it can block a passage, push or lift. While you concentrate, each concentrate action lets the illusion attack a creature, dealing force or emotional damage." }
-    - { range: Long, area: { shape: square, size: 16 }, duration: "rank hours", channel: null, description: "Create an illusion that can be seen, heard and felt, with real heat and cold, that holds without your concentration. Its force has a Strength equal to your casting attribute. Once per round one illusion makes a heavy attack, dealing force, emotional, fire or cold damage." }
-    - { range: Long, area: { shape: square, size: 32 }, duration: permanent, channel: null, description: "Create illusions that can be seen, heard and felt, with real heat and cold, that hold without your concentration. Their force has a Strength equal to your casting attribute. Once per round up to rank illusions each make a heavy attack, dealing force, emotional, fire or cold damage. They have Intelligence, Wisdom and Charisma 4, enough to act on simple orders by themselves." }
+    - { range: Medium, area: { shape: square, size: 4 }, description: "Create an illusory scene that can be seen and heard: convincing figures that move and speak." }
+    - { range: Long, area: { shape: square, size: 8 }, channel: { mode: fire, attack_roll: true, retarget: true, description: "The illusion attacks one creature." }, description: "Create an illusion that can be seen, heard and felt. Its force has a Strength equal to your casting attribute: it can block a passage, push or lift. While you concentrate, each concentrate action lets the illusion attack a creature, dealing force damage." }
+    - { range: Long, area: { shape: square, size: 16 }, duration: "rank hours", channel: null, description: "Create an illusion that can be seen, heard and felt, with real heat and cold, that holds without your concentration. Its force has a Strength equal to your casting attribute. Once per round one illusion makes a heavy attack, dealing force, fire or cold damage." }
+    - { range: Long, area: { shape: square, size: 32 }, duration: permanent, channel: null, description: "Create illusions that can be seen, heard and felt, with real heat and cold, that hold without your concentration. Their force has a Strength equal to your casting attribute. Once per round up to rank illusions each make a heavy attack, dealing force, fire or cold damage. They have Intelligence, Wisdom and Charisma 4, enough to act on simple orders by themselves." }
   description: "Create real light, sound and, at higher Tiers, force, heat and cold. Concentration up to Greater."
 
 Phantasm:
