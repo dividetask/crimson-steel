@@ -17,7 +17,8 @@ RSpec.describe SpellIcons do
 
   it 'prefers the Variant name over the catalog Spell name' do
     expect(SpellIcons.web_path('Cold Dart', 'Cold Dart')).to eq('/spell_images/ice_crystal.png')
-    expect(SpellIcons.web_path('Fireball', 'Fire')).to eq('/spell_images/flame.png')
+    expect(SpellIcons.web_path('Fireball', 'Fire')).to eq('/spell_images/fireball_comet.png')
+    expect(SpellIcons.web_path('Rain of Fire', 'Fire')).to eq('/spell_images/flame.png')
     expect(SpellIcons.web_path('Nope', 'Nope')).to be_nil
   end
 

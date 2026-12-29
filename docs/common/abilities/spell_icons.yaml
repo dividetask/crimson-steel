@@ -17,11 +17,17 @@ icons:
   Electricity Dart: lightning_bolt.png
   Electricity: lightning_bolt.png
   Cold Dart: ice_crystal.png
-  Acid Bolt: acid_glob.png
-  Lightning Bolt: light_streak.png
+  Acid Burst: acid_burst.png
+  Acid Ball: acid_glob.png
+  Acid Rain: acid_rain.png
   Lightning Burst: lightning_burst.png
-  Frost Bolt: ice_shard.png
+  Ball Lightning: light_streak.png
+  Thunderstorm: thunderstorm.png
+  Frost Burst: frost_burst.png
+  Ice Ball: ice_shard.png
   Ice Storm: ice_storm.png
+  Fire Burst: fire_swirl.png
+  Fireball: fireball_comet.png
   Cold: ice_crystal.png
   Fire: flame.png
   Spark Shower: meteor_shower.png

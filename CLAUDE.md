@@ -199,6 +199,10 @@ When I ask for a pending issue (or a test that needs set-up data):
 - Ask when a value is ambiguous (which poison, which Tier, which Creature).
 - Delete the folder in the commit that settles the issue, once I say it is tested.
 
+### Imported icons (`imported-icons*/`)
+
+The author drops new icons into a folder at the repo root (`imported-icons/`, `imported-icons2/`, …). Whenever one is there, move every image in it into `public/spell_images/` (or `public/item_images/` for an Item) under a name that says what it shows, map the ones that fit in the icon maps, and delete the folder in the same commit.
+
 ## File Structure
 
 ```
