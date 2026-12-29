@@ -130,7 +130,7 @@ Mockery:
       target: null
       area: { shape: square, size: 2, anchor: point }
       damage_mod: half
-      description: "Every creature in a 10-foot square makes a save or is flustered and takes emotional damage."
+      description: "Every creature in the area makes a save or is flustered and takes emotional damage."
   description: "Words that wound."
 
 Jingle:
@@ -157,7 +157,7 @@ Jingle:
       target: null
       area: { shape: circle, size: 6, anchor: target }
       duration: rank hours
-      description: "A tune sticks in the head of every foe in a 30-foot radius: each that fails a Wisdom save takes a -3 Circumstance penalty to every reaction, Perception check, Intelligence save and concentration check."
+      description: "A tune sticks in the head of every foe in the area: each that fails a Wisdom save takes a -3 Circumstance penalty to every reaction, Perception check, Intelligence save and concentration check."
   description: "A tune that sticks in a creature's head and dulls its reactions."
 
 Rending Chord:
@@ -207,10 +207,10 @@ Ward:
   effect_hash:
     temp_hp: [3, 5, 8, 12]
   variant_overrides:
-    - { description: "Grants the target 3 temporary hit points." }
-    - { duration: "rank*10 turns", description: "Grants the target 5 temporary hit points." }
-    - { duration: "rank*10 minutes", description: "Grants the target 8 temporary hit points." }
-    - { duration: "rank hours", description: "Grants the target 12 temporary hit points." }
+    - { description: "Target creature gains 3 temporary hit points." }
+    - { duration: "rank*10 turns", description: "Target creature gains 5 temporary hit points." }
+    - { duration: "rank*10 minutes", description: "Target creature gains 8 temporary hit points." }
+    - { duration: "rank hours", description: "Target creature gains 12 temporary hit points." }
   description: "Grants temporary hit points."
 Detect Magic:
   type: spell
@@ -246,14 +246,14 @@ Light:
   duration: rank hours
   skills: [arcana, perform_]
   effect_hash:
-    radius: [20, 30, 60, 60]
+    radius: [20, 30, 60, 60]   # feet
   variant_overrides:
     - range: Touch
       duration: rank*10 minutes
-      description: "A touched point raises the light level by 1 step in a {radius}-foot radius."
-    - description: "A point within range raises the light level by 2 steps in a {radius}-foot radius. It ends Tier 0 magical darkness it touches."
-    - description: "A point within range raises the light level by 3 steps in a {radius}-foot radius. It ends magical darkness of a lower Tier that it touches."
-    - description: "A point within range raises the light level by 3 steps in a {radius}-foot radius, ending magical darkness of a lower Tier that it touches. You ignore its light level. Every creature in it but you takes 2 radiant damage at the start of each of its turns; undead and demons take double."
+      description: "Raise the light level by 1 step."
+    - description: "Raise the light level by 2 steps. It ends Tier 0 magical darkness it touches."
+    - description: "Raise the light level by 3 steps. It ends magical darkness of a lower Tier that it touches."
+    - description: "Raise the light level by 3 steps, ending magical darkness of a lower Tier that it touches. You ignore its light level. Every creature in it but you takes 2 radiant damage at the start of each of its turns; undead and demons take double."
   description: "Illuminate an area with magical light."
 
 Resistance:
@@ -272,8 +272,8 @@ Resistance:
     - { target: save, type: Guidance, descriptors: [all], add: "tier * 2" }
   variant_overrides:
     # Half the bonus of the Tier 1 version for a quarter of its Mana: it lasts turns, not minutes.
-    - { duration: rank turns, description: "One touched creature gains a +{bonus} Guidance bonus to all saving throws." }
-    - { description: "One touched creature gains a +{bonus} Guidance bonus to all saving throws." }
+    - { duration: rank turns, description: "Target creature gains a +{bonus} Guidance bonus to all saving throws." }
+    - { description: "Target creature gains a +{bonus} Guidance bonus to all saving throws." }
     - { range: Close, target: "2", description: "Up to 2 target creatures gain a +{bonus} Guidance bonus to all saving throws." }
     - { range: Close, target: "4", duration: rank hours, description: "Up to 4 target creatures gain a +{bonus} Guidance bonus to all saving throws." }
   description: "Grant a Guidance bonus to all saving throws."
@@ -302,7 +302,7 @@ Magic Vestments:
     - range: Touch
       target: "1"
       modifiers: [{ target: damage_reduction, type: Guidance, add: 1 }]
-      description: "The armor or clothing of one touched creature becomes +1 armor."
+      description: "Target creature's armor or clothing becomes +1 armor."
     - description: "The armor or clothing of up to 2 target creatures becomes +2 armor."
     - target: "4"
       duration: 1 hour
@@ -331,10 +331,10 @@ Recharge:
     minimum_saturation: tier*4
     saturation: tier*10
   variant_overrides:
-    - { description: "Restores {mana} points of mana to the touched target. May be used to charge magic items, or as an attack against creatures already saturated with magic — those targets make a save." }
-    - { description: "Restores {mana} points of mana to the touched target. May be used to charge magic items, or as an attack against creatures already saturated with magic — those targets make a save." }
-    - { description: "Restores {mana} points of mana to the touched target. May be used to charge magic items, or as an attack against creatures already saturated with magic — those targets make a save." }
-    - { description: "Restores {mana} points of mana to the touched target. May be used to charge magic items, or as an attack against creatures already saturated with magic — those targets make a save." }
+    - { description: "Restores {mana} points of mana to the target. May be used to charge magic items, or as an attack against creatures already saturated with magic — those targets make a save." }
+    - { description: "Restores {mana} points of mana to the target. May be used to charge magic items, or as an attack against creatures already saturated with magic — those targets make a save." }
+    - { description: "Restores {mana} points of mana to the target. May be used to charge magic items, or as an attack against creatures already saturated with magic — those targets make a save." }
+    - { description: "Restores {mana} points of mana to the target. May be used to charge magic items, or as an attack against creatures already saturated with magic — those targets make a save." }
   description: "Restores mana to target creature or charge magical items."
 
 Sacred Flame:
@@ -371,10 +371,10 @@ Command:
   skills: [arcana, perform_string, perform_oratory, invocation]
   properties: [language_dependent]
   variant_overrides:
-    - { description: "Creatures failing their save are unable to move on their next turn." }
-    - { description: "Creatures failing their save must obey one command on their next turn: drop, approach, flee, or stay." }
-    - { target: "2", duration: "2 turns", description: "Creatures failing their save must obey one command for 2 turns: drop, approach, flee, stay, or grovel (fall prone)." }
-    - { area: { shape: circle, size: 6, anchor: target }, duration: "2 turns", description: "Creatures failing their save must obey one command for 2 turns: drop, approach, flee, stay, or grovel (fall prone)." }
+    - { description: "Target creature is unable to move upon a failed save." }
+    - { description: "Target creature is compelled to obey one of the following commands upon a failed save: drop (held items), approach, flee, or stay." }
+    - { target: "2", duration: "2 turns", description: "Target creatures are compelled to obey one of the following commands upon a failed save: drop (held items), approach, flee, stay, or grovel (fall prone)." }
+    - { area: { shape: circle, size: 6, anchor: target }, duration: "2 turns", description: "Creatures in the spell effect are compelled to obey one of the following commands upon a failed save: drop (held items), approach, flee, stay, or grovel (fall prone)." }
   description: "Speak a one-word command that creatures failing their save must obey."
 Divine Favor:
   type: spell
@@ -404,13 +404,13 @@ Divine Favor:
       duration: "rank minutes"
       modifiers:
         - { target: radiant_weapon, type: Guidance, add: 2 }
-      description: "The weapons of you and every ally within 10 feet become +2 Radiant weapons, or +X where X is a weapon's own bonus if higher."
+      description: "The weapons of you and every ally in the area become +2 Radiant weapons, or +X where X is a weapon's own bonus if higher."
     - target: null
       area: { shape: circle, size: 2, anchor: caster }
       duration: "1 hour"
       modifiers:
         - { target: radiant_weapon, type: Guidance, add: 3 }
-      description: "The weapons of you and every ally within 10 feet become +3 Radiant weapons, or +X where X is a weapon's own bonus if higher."
+      description: "The weapons of you and every ally in the area become +3 Radiant weapons, or +X where X is a weapon's own bonus if higher."
   description: "Make weapons Radiant weapons of the spell's Tier, or of their own bonus if higher."
 
 Spiritual Weapon:
@@ -497,12 +497,12 @@ Silence:
       area: null
       alt_target: null
       duration: "rank turns"
-      description: "Target creature makes a Wisdom save or is silenced for rank turns: it cannot speak, or cast the spells it knows without Silent Spell."
-    - description: "Complete silence fills a 20-foot radius centered on a creature or point within range, for rank minutes. A creature target carries the area with it and makes a Wisdom save to negate the spell; creatures inside an area cast on a point get no save. No sound issues from, enters, or passes through the area, and no one inside can cast the spells they know without Silent Spell."
+      description: "Target creature makes a Wisdom save or is silenced: it cannot speak, or cast the spells it knows without Silent Spell."
+    - description: "Complete silence fills the area, centered on a creature or point. A creature target carries the area with it and makes a Wisdom save to negate the spell; creatures inside an area cast on a point get no save. No sound issues from, enters, or passes through the area, and no one inside can cast the spells they know without Silent Spell."
     - range: Long
       alt_target: [point, object]
       area: { shape: circle, size: 6, anchor: target, suppress: items }
-      description: "Complete silence fills a 30-foot radius centered on a creature, object or point within range, for rank minutes. A creature or object target carries the area with it; a creature target makes a Wisdom save to negate the spell, and creatures inside an area cast on a point or object get no save. No sound issues from, enters, or passes through the area. No one inside can cast the spells they know without Silent Spell, or use a scroll or wand."
+      description: "Complete silence fills the area, centered on a creature, object or point. A creature or object target carries the area with it; a creature target makes a Wisdom save to negate the spell, and creatures inside an area cast on a point or object get no save. No sound issues from, enters, or passes through the area. No one inside can cast the spells they know without Silent Spell, or use a scroll or wand."
   description: "Silence a creature, then an area around a creature, point or object, ending in an area where no magic works."
 
 Message:
@@ -557,7 +557,7 @@ Muffle:
       duration: rank minutes
       modifiers:
         - { target: stealth, type: Guidance, descriptors: [moving_quietly], add: 2 }
-      description: "The touched creature's movement makes no sound, and it gains a +2 Guidance bonus to Stealth checks to move quietly."
+      description: "The target's movement makes no sound, and it gains a +2 Guidance bonus to Stealth checks to move quietly."
     - range: Self
       target: self
       area:
@@ -565,7 +565,7 @@ Muffle:
         size: 2
         anchor: caster
       duration: "rank*10 minutes"
-      description: "Creates a 10-foot-radius bubble around you, moving with you, in which sound cannot escape but can still be heard inside. You can talk and cast spells inside without alerting creatures outside, and doors, locks and floors inside make no sound outside."
+      description: "Creates a bubble around you, moving with you, in which sound cannot escape but can still be heard inside. You can talk and cast spells inside without alerting creatures outside, and doors, locks and floors inside make no sound outside."
     - range: Medium
       target: null
       area:
@@ -573,7 +573,7 @@ Muffle:
         size: 8
         anchor: point
       duration: rank hours
-      description: "Creates a stationary 40-foot cube bubble within range in which sound cannot escape but can still be heard inside. A spell you cast inside the bubble can have its area reduced so that it remains inside the bubble."
+      description: "Creates a stationary bubble in which sound cannot escape but can still be heard inside. A spell you cast inside the bubble can have its area reduced so that it remains inside the bubble."
   description: "Keep a break-in quiet: silent doors, steps, then bubbles of silence."
 
 Hideous Laughter:
@@ -609,7 +609,7 @@ Hideous Laughter:
         shape: square
         size: 2
         anchor: point
-      description: "Every creature in a 10-foot square makes a save or is stunned and prone in a laughing fit."
+      description: "Every creature in the area makes a save or is stunned and prone in a laughing fit."
   description: "Laughter that leaves its targets helpless."
 
 Illusion of Calm:
@@ -670,7 +670,7 @@ Entangle:
   duration: "rank minutes"
   skills: [druidic]
   variant_overrides:
-    - { description: "Plant life grows and animates creating difficult terrain in a 40-foot spread. Spent dice are used each turn on your turn to make athletics checks against targets in effect." }
+    - { description: "Plant life grows and animates creating difficult terrain in the area. Spent dice are used each turn on your turn to make athletics checks against targets in effect." }
   description: "Plant life grows and animates creating difficult terrain that tries to slow or restrain."
 
 Mage Hand:
@@ -726,12 +726,11 @@ Coalesce:
   activation_time: 1d10 turns
   range: Close
   skills: [arcana, druidic]
-  description_end: "The creature's form is random, partly what its spirit wants to be and partly what is common for the area. It dissolves into residue when the spell ends and needs no concentration. A spirit of lower Tier than the spell may animate it: the creature keeps the spirit's Tier and is otherwise like the creature the lower Tier would summon, but it lasts for this spell's duration and keeps the hit points of the higher tier version. The creature is not under your control but instead the spirit that animates it."
   variant_overrides:
-    - { duration: rank turns, description: "Condense ambient magic into a Tier 0 creature for a passing spirit to animate." }
-    - { duration: rank minutes, description: "Condense a creature of Tier 1 or lower." }
-    - { duration: rank minutes, description: "Condense a creature of Tier 2 or lower." }
-    - { duration: "rank*10 minutes", description: "Condense a creature of Tier 3 or lower. You may call a specific spirit you have met to animate it." }
+    - { duration: rank turns, description: "Condense ambient magic into a Tier 0 creature for a passing spirit to animate. The creature's form is random based upon the area and the spirit. The creature is not under your control but instead the spirit that animates it." }
+    - { duration: rank minutes, description: "Condense ambient magic into a Tier 1 creature for a passing spirit to animate. The creature's form is random based upon the area and the spirit. A spirit of lower Tier than the spell may animate it but with reduced strength. The creature is not under your control but instead the spirit that animates it." }
+    - { duration: rank minutes, description: "Condense ambient magic into a Tier 2 creature for a passing spirit to animate. The creature's form is random based upon the area and the spirit. A spirit of lower Tier than the spell may animate it but with reduced strength. The creature is not under your control but instead the spirit that animates it." }
+    - { duration: "rank*10 minutes", description: "Condense ambient magic into a Tier 3 creature for a passing spirit to animate. You may call a specific spirit you have met to animate it. The creature's form is random based upon the area and the spirit. A spirit of lower Tier than the spell may animate it but with reduced strength. The creature is not under your control but instead the spirit that animates it." }
   description: "Condense ambient magic into a creature for a spirit to animate."
 
 Hearsay:
@@ -768,9 +767,9 @@ Lull:
   duration: "1 turn"
   skills: [arcana, perform_]
   variant_overrides:
-    - description: "Target creature makes a save or cannot take aggressive actions until the start of its next turn. A hostile action directed at the target or its allies breaks the spell."
-    - { duration: rank turns, description: "Target creature makes a save or cannot take aggressive actions for the duration, and tries to persuade its allies not to attack. A hostile action directed at the target or its allies breaks the spell." }
-    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: point }, duration: rank turns, description: "Every creature in a 10-foot square makes a save or cannot take aggressive actions for the duration, and tries to persuade its allies not to attack. A hostile action directed at any target or its allies breaks the spell for that target." }
+    - description: "Target creature makes a save or cannot take aggressive actions. A hostile action directed at the target or its allies breaks the spell."
+    - { duration: rank turns, description: "Target creature makes a save or cannot take aggressive actions, and tries to persuade its allies not to attack. A hostile action directed at the target or its allies breaks the spell." }
+    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: point }, duration: rank turns, description: "Every creature in the area makes a save or cannot take aggressive actions, and tries to persuade its allies not to attack. A hostile action directed at any target or its allies breaks the spell for that target." }
   description: "Calm a creature's hostility."
 
 Daze:
@@ -789,7 +788,7 @@ Daze:
   duration: "1 turn"
   skills: [arcana, perform_]
   variant_overrides:
-    - description: "Target creature makes a save or is distracted until the start of its next turn; on a fumble it is stunned."
+    - description: "Target creature makes a save or is distracted; on a fumble it is stunned."
     - save:
         - attribute: wis
           fail: stunned
@@ -804,7 +803,7 @@ Daze:
           fail: stunned
           fumble: paralyzed
           success: "0"
-      description: "Every creature in a 10-foot square makes a save or is stunned; on a fumble it is paralyzed."
+      description: "Every creature in the area makes a save or is stunned; on a fumble it is paralyzed."
   description: "Leave a creature briefly stunned."
 
 Glamour:
@@ -825,7 +824,7 @@ Glamour:
   skills: [arcana, perform_act]
   variant_overrides:
     - description: "Target creature makes a save or sees you with a completely different appearance, that of any creature within one size category of you."
-    - description: "Every creature in a 10-foot square makes a save or sees you as in Faint Glamour. You can also change your voice, or appear as an object such as a statue."
+    - description: "Every creature in the area makes a save or sees you as in Faint Glamour. You can also change your voice, or appear as an object such as a statue."
     - description: "Up to rank target creatures make a save or see you as in Lesser Glamour. You can use each target's knowledge to shape the illusion, including correcting mannerisms and word choice."
   description: "Make others perceive you as someone else."
 
@@ -843,9 +842,9 @@ Grasp:
   effect_hash:
     bonus: "tier * 2"
   variant_overrides:
-    - description: "When a creature within range makes a climb (Athletics) check, your casting roll's successes add to it. Until the spell ends, it gains a +{bonus} Guidance bonus on climb checks."
-    - description: "When a creature within range makes a climb (Athletics) check, your casting roll's successes add to it. Until the spell ends, it gains a +{bonus} Guidance bonus and +1 Luck on climb checks."
-    - description: "When a creature within range makes a climb (Athletics) check, your casting roll's successes add to it. Until the spell ends, it gains a +{bonus} Guidance bonus on climb checks and may reroll every failed die on them."
+    - description: "When a creature within range makes a climb (Athletics) check, your casting roll's successes add to it. It gains a +{bonus} Guidance bonus on climb checks."
+    - description: "When a creature within range makes a climb (Athletics) check, your casting roll's successes add to it. It gains a +{bonus} Guidance bonus and +1 Luck on climb checks."
+    - description: "When a creature within range makes a climb (Athletics) check, your casting roll's successes add to it. It gains a +{bonus} Guidance bonus on climb checks and may reroll every failed die on them."
   description: "Boost a creature's grip and climbing."
 
 Surface Thoughts:
@@ -955,8 +954,8 @@ Web:
 
 Create Pit:
   type: spell
-  tier: [1, 2]
-  name: [Create Pit, Create Spiked Pit]
+  tier: [0, 1, 2, 3]
+  name: [Create Hole, Create Pit, Create Spiked Pit, Create Acid Pit]
   school: convergence
   subschool: planar
   range: Close
@@ -972,13 +971,17 @@ Create Pit:
       fail: in_pit
       success: "0"
   effect_hash:
-    depth: rank                  # in 5-foot squares; caller plumbs into in_pit's Active Effect metadata
+    depth: [1, "rank/2", "rank/2", "rank/2"]   # in 5-foot squares
+    max_depth: [1, 4, 8, 16]                   # in 5-foot squares
     penalty: tier                # Athletics-check Guidance Penalty when escaping
-    falling_modifier: [0, 1]     # per-10-feet adjustment to Falling Damage Per 10 Feet; the spikes add 1
+    falling_modifier: [0, 0, 1, 0]   # per-10-feet adjustment to Falling Damage Per 10 Feet; the spikes add 1
   duration: "rank turns"
+  # Tier 0 and Tier 3 drafted from the author's text.
   variant_overrides:
-    - { description: "Open a pit into a newly made space beneath a 10-foot square. Falling in deals 2 damage per 10 feet." }
-    - { description: "Open a pit into a newly made space beneath a 10-foot square, its bottom studded with spikes. Falling in (or fumbling an Athletics check to escape) deals 3 damage per 10 feet." }
+    - { area: { shape: square, size: 1, on_enter: [{ attribute: dex, fail: in_pit, success: "0" }] }, description: "Open a pit into an extradimensional space. Creatures making their save can move to an adjacent square as a free action. The pit is 5' deep." }
+    - { description: "Open a pit into an extradimensional space. Creatures making their save can move to an adjacent square as a free action. The pit is 5' deep per two caster ranks with a maximum depth of 20 feet." }
+    - { range: Medium, description: "Open a pit with a bottom studded with spikes into an extradimensional space. Creatures making their save can move to an adjacent square as a free action. All falling damage is increased by 1 point of damage per ten feet and treated as piercing and bludgeoning damage due to the spikes. The pit is 5' deep per two caster ranks with a maximum depth of 40 feet." }
+    - { range: Medium, description: "Open a pit into an extradimensional space. Creatures making their save can move to an adjacent square as a free action. The pit is 5' deep per two caster ranks with a maximum depth of 80 feet. The bottom 5 feet is full of acid dealing bonus damage to creatures falling into the pit and at the start of the caster's turn." }
   description: "Open a pit into a newly made space beneath the ground."
 
 Sift:
@@ -992,10 +995,10 @@ Sift:
   duration: instant
   skills: [perception]
   variant_overrides:
-    - { activation_time: main, area: { shape: square, size: 2 }, duration: rank turns, channel: { mode: fire, apply_on_cast: true, description: "Continue sifting the area." }, description: "Instantly search a 10-foot cubic area." }
-    - { range: Medium, area: { shape: square, size: 2 }, description: "Search a 10-foot cube within range; darkness does not hinder the search. You skim any notes, papers or books there, learning a one-sentence summary of each." }
-    - { range: Medium, area: { shape: square, size: 2 }, modifiers: [{ target: perception, type: Guidance, add: 2 }], description: "Search a 10-foot cube within range with a +2 Guidance bonus; darkness does not hinder the search, and you see inside containers and through up to 1 foot of wood or stone. You skim any writing there as Quick Search." }
-    - { range: Long, modifiers: [{ target: perception, type: Guidance, add: 3 }], description: "Search one room within range, up to 80 feet square, with a +3 Guidance bonus; darkness and magical darkness do not hinder the search, and you see through up to 5 feet of material. You skim any writing there, and gain the benefits of Detect Overt Magic." }
+    - { activation_time: main, area: { shape: square, size: 2 }, duration: rank turns, channel: { mode: fire, apply_on_cast: true, description: "Continue sifting the area." }, description: "Instantly search the area." }
+    - { range: Medium, area: { shape: square, size: 2 }, description: "Search the area; darkness does not hinder the search. You skim any notes, papers or books there, learning a one-sentence summary of each." }
+    - { range: Medium, area: { shape: square, size: 2 }, modifiers: [{ target: perception, type: Guidance, add: 2 }], description: "Search the area with a +2 Guidance bonus; darkness does not hinder the search, and you see inside containers and through up to 1 foot of wood or stone. You skim any writing there as Quick Search." }
+    - { range: Long, modifiers: [{ target: perception, type: Guidance, add: 3 }], area: { shape: square, size: 16 }, description: "Search one room with a +3 Guidance bonus; darkness and magical darkness do not hinder the search, and you see through up to 5 feet of material. You skim any writing there, and gain the benefits of Detect Overt Magic." }
     - { range: Long, modifiers: [{ target: perception, type: Guidance, add: 4 }], description: "Search one room within range, or a place you are scrying, with a +4 Guidance bonus, seeing through up to 10 feet of material and darkness of any kind. You skim any writing there and gain the benefits of Detect Magic Signatures. You may set off any trap you find from where you stand, and move unattended items you find into your pockets, bags or dimensional spaces." }
     - { activation_time: 10 minutes, range: Long, modifiers: [{ target: perception, type: Guidance, add: 5 }], description: "Search a whole building within range with a +5 Guidance bonus, seeing through any material and darkness of any kind. You skim any writing there and gain the benefits of See Magic. You may set off any trap you find, and move unattended items you find into your pockets, bags or dimensional spaces, even without line of sight, unless the building is warded." }
   description: "Search an area quickly, with your own Perception."
@@ -1045,8 +1048,8 @@ Grease:
           - attribute: dex
             fail: prone
             success: "0"
-      description: "Conjure grease over a 5-foot square: each creature in it when the spell is cast, ending its turn in it or moving through it makes a save or falls prone."
-    - { description: "Conjure grease over a creature or held item, or over a 10-foot square. A coated creature is greased for the duration, and makes a save or falls prone. On a square, each creature in it when the spell is cast, ending its turn in it or moving through it makes a save or falls prone." }
+      description: "Conjure grease over the area: each creature in it when the spell is cast, ending its turn in it or moving through it makes a save or falls prone."
+    - { description: "Conjure grease over a creature or held item, or over the area. A coated creature is greased, and makes a save or falls prone. On a square, each creature in it when the spell is cast, ending its turn in it or moving through it makes a save or falls prone." }
   description: "Conjure slippery grease."
 
 Wisp:
@@ -1059,7 +1062,7 @@ Wisp:
   duration: rank turns
   skills: [arcana]
   variant_overrides:
-    - { description: "A 5-foot puff of mist within range fills the square. Line of sight into or through the square suffers partial concealment." }
+    - { description: "A puff of mist fills the area. Line of sight into or through it suffers partial concealment." }
   description: "A puff of mist that partly hides what is behind it."
 
 Darkvision:
@@ -1156,7 +1159,7 @@ Blind:
     - { duration: 1 turn, description: "A single target must make a save or gain the blinded condition." }
     - { duration: rank minutes, save: [{ attribute: wis, fail: partially_blind, success: "0" }], description: "A single target must make a save or be partially blinded: every creature has partial concealment against it." }
     - { description: "A single target must make a save or gain the blinded condition. The effect is permanent until removed by other means." }
-    - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in a 10-foot square must make a save or gain the blinded condition. The effect is permanent until removed by other means." }
+    - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in the area must make a save or gain the blinded condition. The effect is permanent until removed by other means." }
   description: "Permanently blind a creature."
 
 Protection from Poison:
@@ -1174,7 +1177,7 @@ Protection from Poison:
       descriptors: [poison]
       add: 1
   variant_overrides:
-    - { description: "Grants the touched creature a +1 Guidance bonus on all saves against poison for the duration." }
+    - { description: "Grants target creature a +1 Guidance bonus on all saves against poison." }
   description: "Protect a creature or creatures from poison."
 
 Obscuring Mist:
@@ -1190,7 +1193,7 @@ Obscuring Mist:
   duration: "rank minutes"
   resolution: dm
   variant_overrides:
-    - { description: "A 10-foot-radius cloud of mist billows out from a point within range. Sight is obscured for anyone trying to see into, out of, or through the mist. The resulting concealment applies to attacks and Perception checks. The mist's area is placed on the map as an area shape." }
+    - { description: "A cloud of mist billows out from a point. Sight is obscured for anyone trying to see into, out of, or through the mist. The resulting concealment applies to attacks and Perception checks. The mist's area is placed on the map as an area shape." }
   description: "A cloud of mist billows out from a point within range."
 
 Expeditious Retreat:
@@ -1207,7 +1210,7 @@ Expeditious Retreat:
       type: Guidance
       add: 30
   variant_overrides:
-    - { description: "Your speed increases by 30 feet (a +30 Guidance bonus to speed) for the duration." }
+    - { description: "Your speed increases by 30 feet (a +30 Guidance bonus to speed)." }
   description: "Increase the target's movement speed."
 
 Expeditious Excavation:
@@ -1264,14 +1267,14 @@ Darkness:
   skills: [arcana, perform_]
   resolution: dm
   effect_hash:
-    radius: [20, 30, 60, 60]
+    radius: [20, 30, 60, 60]   # feet
   variant_overrides:
     - range: Touch
       duration: rank*10 minutes
-      description: "A touched point lowers the light level by 1 step in a {radius}-foot radius."
-    - description: "A point within range lowers the light level by 2 steps in a {radius}-foot radius. It ends Tier 0 magical light it touches."
-    - description: "A point within range lowers the light level by 3 steps in a {radius}-foot radius. It ends magical light of a lower Tier that it touches."
-    - description: "A point within range lowers the light level by 3 steps in a {radius}-foot radius, ending magical light of a lower Tier that it touches. You ignore its light level. Every creature in it but you takes 2 emotional damage at the start of each of its turns."
+      description: "Lower the light level by 1 step."
+    - description: "Lower the light level by 2 steps. It ends Tier 0 magical light it touches."
+    - description: "Lower the light level by 3 steps. It ends magical light of a lower Tier that it touches."
+    - description: "Lower the light level by 3 steps, ending magical light of a lower Tier that it touches. You ignore its light level. Every creature in it but you takes 2 emotional damage at the start of each of its turns."
   description: "Suppress light in an area."
 
 Magic Weapon:
@@ -1292,7 +1295,7 @@ Magic Weapon:
   effect_hash:
     caster_tier: caster_tier    # the casting Creature's Tier; plumbed into the Active Effect metadata so the modifiers resolve against the caster, not the wielder
   variant_overrides:
-    - { description: "Imbues the touched weapon with a Guidance enhancement bonus equal to the caster's Tier. Like an enhanced weapon, the bonus applies to both attack rolls and damage rolls made with the weapon. Lasts 1 minute per rank." }
+    - { description: "Imbues the target weapon with a Guidance enhancement bonus equal to the caster's Tier. Like an enhanced weapon, the bonus applies to both attack rolls and damage rolls made with the weapon. Lasts 1 minute per rank." }
   description: "Make a weapon more accurate and more damaging."
 
 Blur:
@@ -1310,8 +1313,8 @@ Blur:
   effects:
     - "partial_concealment"
   variant_overrides:
-    - { duration: "rank turns", description: "The touched creature's outline blurs and wavers, giving it partial concealment." }
-    - { description: "The touched creature's outline blurs and wavers, giving it partial concealment." }
+    - { duration: "rank turns", description: "The target's outline blurs and wavers, giving it partial concealment." }
+    - { description: "The target's outline blurs and wavers, giving it partial concealment." }
     - { range: 30, target: all, description: "The outline of every ally within range blurs and wavers, giving each partial concealment." }
     - { range: 30, target: all, effects: null, description: "Four blurred copies of every ally within range appear in squares adjacent to it. A creature targeting one of them must roll a 9 or 10 on a d10 to pick the real creature." }
   description: "Blur a creature's outline so it is harder to hit."
@@ -1333,10 +1336,10 @@ Murderous Command:
   duration: "1 turn"
   skills: [arcana, perform_string, perform_oratory, invocation]
   variant_overrides:
-    - { description: "A creature failing its save makes one attack against its nearest ally on its next turn, if one is in reach." }
+    - { description: "Target creature failing its save makes one attack against its nearest ally, if one is in reach." }
     - { description: "A creature failing its save spends its next turn moving to and attacking its nearest ally." }
-    - { range: Medium, area: { shape: square, size: 2, anchor: target }, description: "Each creature in a 10-foot square that fails its save spends its next turn moving to and attacking its nearest ally. On each later turn you may concentrate as a Full Round Action to extend the spell a turn: each creature still under it saves again, and one that succeeds is free of it." }
-    - { range: Medium, area: { shape: circle, size: 6, anchor: target }, description: "Each creature in a 30-foot radius that fails its save spends its next turn moving to and attacking its nearest ally, with a +3 Morale bonus on those attacks. On each later turn you may concentrate as a Full Round Action to extend the spell a turn: each creature still under it saves again, and one that succeeds is free of it." }
+    - { range: Medium, area: { shape: square, size: 2, anchor: target }, description: "Each creature in the area that fails its save spends its next turn moving to and attacking its nearest ally. On each later turn you may concentrate as a Full Round Action to extend the spell a turn: each creature still under it saves again, and one that succeeds is free of it." }
+    - { range: Medium, area: { shape: circle, size: 6, anchor: target }, description: "Each creature in the area that fails its save spends its next turn moving to and attacking its nearest ally, with a +3 Morale bonus on those attacks. On each later turn you may concentrate as a Full Round Action to extend the spell a turn: each creature still under it saves again, and one that succeeds is free of it." }
   description: "A single overriding command: attack your own allies. Its narrow purpose needs no shared language."
 
 Death Knell:
@@ -1452,15 +1455,15 @@ Detect Traps:
     - duration: 1 turn
       modifiers:
         - { target: perception, type: Guidance, descriptors: [traps], add: 1 }
-      description: "Temporarily gain the rogue's trapfinding skill and a +1 Guidance bonus to Perception to notice traps."
+      description: "Gain the rogue's trapfinding skill and a +1 Guidance bonus to Perception to notice traps."
     - duration: rank turns
       modifiers:
         - { target: perception, type: Guidance, descriptors: [traps, secret_doors], add: 3 }
-      description: "Temporarily gain the rogue's trapfinding skill and a +3 Guidance bonus to Perception to notice traps and secret doors."
+      description: "Gain the rogue's trapfinding skill and a +3 Guidance bonus to Perception to notice traps and secret doors."
     - duration: rank minutes
       modifiers:
         - { target: perception, type: Guidance, descriptors: [traps, secret_doors], add: 5 }
-      description: "Temporarily gain the rogue's trapfinding skill and a +5 Guidance bonus to Perception to notice traps and secret doors. Can be dismissed to attempt to dispel an illusion spell of this tier or lower."
+      description: "Gain the rogue's trapfinding skill and a +5 Guidance bonus to Perception to notice traps and secret doors. Can be dismissed to attempt to dispel an illusion spell of this tier or lower."
   description: "Notice traps, then secret doors, then illusions."
 
 Trailsense:
@@ -1527,10 +1530,10 @@ Harm:
     major_damage: [0, 0, 0, 0]
     saturation: "tier*5"
   variant_overrides:
-    - { description: "Deals up to {minor_damage} minor damage, {moderate_damage} moderate damage and {major_damage} major damage to the touched creature and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
-    - { description: "Deals up to {minor_damage} minor damage, {moderate_damage} moderate damage and {major_damage} major damage to the touched creature and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
-    - { description: "Deals up to {minor_damage} minor damage, {moderate_damage} moderate damage and {major_damage} major damage to the touched creature and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
-    - { description: "Deals up to {minor_damage} minor damage, {moderate_damage} moderate damage and {major_damage} major damage to the touched creature and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
+    - { description: "Deals up to {minor_damage} minor damage, {moderate_damage} moderate damage and {major_damage} major damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
+    - { description: "Deals up to {minor_damage} minor damage, {moderate_damage} moderate damage and {major_damage} major damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
+    - { description: "Deals up to {minor_damage} minor damage, {moderate_damage} moderate damage and {major_damage} major damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
+    - { description: "Deals up to {minor_damage} minor damage, {moderate_damage} moderate damage and {major_damage} major damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
   description: "Wound a creature."
 
 Surgery:
@@ -1553,7 +1556,7 @@ Surgery:
       area: { shape: square, size: 1 }
       duration: "rank hours"
       effect_hash: null
-      description: "Set up a surgeon's table in a 5-foot square. While it lasts, a creature in the square takes 1 less bleed damage and 1 less from each bleed potency increase. The healer may make a check on a creature in the square to reduce its bleed potency by 1 per success."
+      description: "Set up a surgeon's table. While it lasts, a creature on it takes 1 less bleed damage and 1 less from each bleed potency increase. The healer may make a check on a creature on it to reduce its bleed potency by 1 per success."
     - description: "Target helpless or willing creature immediately loses all temporary hitpoints and takes 4 moderate damage per point of major damage it has, and 4 moderate ability damage per point of major ability damage it has, whether or not the spell succeeds. Any attempt to prevent this damage causes the spell to fail. At the end of casting a spell check is rolled; a success cures 1 point of major damage or major ability damage. This spell causes 10 points of magic toxicity per major point cured, with a minimum of 5 points of magic toxicity per point cured."
     - description: "Target helpless or willing creature immediately loses all temporary hitpoints and takes 3 moderate damage per point of major damage it has, and 3 moderate ability damage per point of major ability damage it has, whether or not the spell succeeds. Any attempt to prevent this damage causes the spell to fail. At the end of casting a spell check is rolled; each success cures 1 point of major damage or major ability damage. This spell causes 10 points of magic toxicity per major point cured, with a minimum of 5 points of magic toxicity per point cured."
     - description: "Target helpless or willing creature immediately loses all temporary hitpoints and takes 2 moderate damage per point of major damage it has, and 2 moderate ability damage per point of major ability damage it has, whether or not the spell succeeds. Any attempt to prevent this damage causes the spell to fail. At the end of casting a spell check is rolled; each success cures 1 point of major damage or major ability damage. This spell causes 10 points of magic toxicity per major point cured, with a minimum of 5 points of magic toxicity per point cured."
@@ -1578,10 +1581,10 @@ Restoration:
     minimum_saturation: "tier*4"
     saturation: "tier*10"
   variant_overrides:
-    - { description: "Restores up to {minor_ability_damage} minor and {moderate_ability_damage} moderate ability damage to the touched ally. It does not restore major ability damage below Superior." }
-    - { description: "Restores up to {minor_ability_damage} minor and {moderate_ability_damage} moderate ability damage to the touched ally. It does not restore major ability damage below Superior." }
-    - { description: "Restores up to {minor_ability_damage} minor and {moderate_ability_damage} moderate ability damage to the touched ally. It does not restore major ability damage below Superior." }
-    - { description: "Restores up to {minor_ability_damage} minor and {moderate_ability_damage} moderate ability damage to the touched ally. It does not restore major ability damage below Superior." }
+    - { description: "Restores up to {minor_ability_damage} minor and {moderate_ability_damage} moderate ability damage to the target. It does not restore major ability damage below Superior." }
+    - { description: "Restores up to {minor_ability_damage} minor and {moderate_ability_damage} moderate ability damage to the target. It does not restore major ability damage below Superior." }
+    - { description: "Restores up to {minor_ability_damage} minor and {moderate_ability_damage} moderate ability damage to the target. It does not restore major ability damage below Superior." }
+    - { description: "Restores up to {minor_ability_damage} minor and {moderate_ability_damage} moderate ability damage to the target. It does not restore major ability damage below Superior." }
   description: "Restore ability damage."
 
 Cleanse:
@@ -1595,23 +1598,17 @@ Cleanse:
   range: Touch
   target: "1"
   skills: [healing]
-  # Each Tier targets one affliction category (conditions_afflictions.yaml):
-  # sickness, poison, disease, curse. A success also cures one whole
-  # affliction a Tier lower; categories two or more Tiers lower are cured
-  # outright.
+  # Each Tier adds an affliction type it works against: sickness, then
+  # poison, then disease. Tiers 1-3 drafted: concentration as Tier 0.
+  duration: "rank turns"
+  channel:
+    mode: maintain
   variant_overrides:
-    - duration: "rank turns"
-      channel:
-        mode: maintain
-        description: "While channeled, the target has +1 on saves against afflictions."
-      modifiers:
-        - { target: affliction_saves, type: Guidance, add: 1 }
-      description: "While channeled, the touched creature has a +1 bonus on saves against afflictions."
-    - description: "Make a casting check: each success reduces the potency of one sickness on the touched creature by 1."
-    - description: "Make a casting check: each success reduces the potency of one poison on the touched creature by 1, and cures one sickness."
-    - description: "Make a casting check: each success reduces the potency of one disease on the touched creature by 1, and cures one poison. All its sicknesses are cured."
-  description: "Purges afflictions from the touched creature, from sickness up to curses as the Tier rises."
-
+    - { modifiers: [{ target: affliction_saves, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus against a specific sickness type affliction." }
+    - { modifiers: [{ target: affliction_saves, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus against a specific sickness type affliction, and each success reduces the potency of that affliction by one." }
+    - { modifiers: [{ target: affliction_saves, type: Guidance, add: 2 }], description: "Target creature gains a +2 Guidance bonus against a specific sickness or poison type affliction. Each success reduces the potency of the targeted affliction by one." }
+    - { modifiers: [{ target: affliction_saves, type: Guidance, add: 3 }], description: "Target creature gains a +3 Guidance bonus against a specific sickness, poison, or disease type affliction. Each success reduces the potency of the targeted affliction by one." }
+  description: "Purge afflictions."
 Might:
   type: spell
   tier: [0, 1, 2, 3]
@@ -1623,8 +1620,8 @@ Might:
   target: "1"
   duration: rank minutes
   variant_overrides:
-    - { modifiers: [{ target: str, type: Guidance, add: 1 }], description: "One touched creature gains a +1 Guidance bonus to Strength." }
-    - { modifiers: [{ target: str, type: Guidance, add: 2 }], description: "One touched creature gains a +2 Guidance bonus to Strength." }
+    - { modifiers: [{ target: str, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus to Strength." }
+    - { modifiers: [{ target: str, type: Guidance, add: 2 }], description: "Target creature gains a +2 Guidance bonus to Strength." }
     - { range: Close, target: "2", modifiers: [{ target: str, type: Guidance, add: 4 }], description: "Up to 2 target creatures gain a +4 Guidance bonus to Strength, and deal damage as if one size larger." }
     - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: str, type: Guidance, add: 6 }], description: "Up to 4 target creatures gain a +6 Guidance bonus to Strength, and deal damage as if one size larger." }
   description: "Grant a Guidance bonus to Strength."
@@ -1666,7 +1663,7 @@ Illusion:
     - { range: Close, area: { shape: square, size: 1 }, description: "Create an illusory sound: voices, music, footsteps or a roar loud enough to drown out speech." }
     - { range: Medium, area: { shape: square, size: 2 }, description: "Create an illusory image: a still or moving picture, a glow, or a scene that hides what is behind it." }
     - { range: Medium, area: { shape: square, size: 4 }, description: "Create an illusory scene that can be seen and heard: convincing figures that move and speak." }
-    - { range: Long, area: { shape: square, size: 8 }, channel: { mode: fire, attack_roll: true, retarget: true, description: "The illusion attacks one creature." }, description: "Create an illusion that can be seen, heard and felt. Its force has a Strength equal to your casting attribute: it can block a passage, push or lift. While you concentrate, each concentrate action lets the illusion attack a creature, dealing force damage." }
+    - { range: Long, area: { shape: square, size: 8 }, channel: { mode: fire, attack_roll: true, retarget: true, description: "The illusion attacks one creature." }, description: "Create an illusion that can be seen, heard and felt. Its force has a Strength equal to your casting attribute: it can block a passage, push or lift. Each concentrate action lets the illusion attack a creature, dealing force damage." }
   description: "Create real light, sound and, at higher Tiers, force, heat and cold. Concentration up to Greater."
 
 Phantasm:
@@ -1731,8 +1728,8 @@ Grace:
   target: "1"
   duration: rank minutes
   variant_overrides:
-    - { modifiers: [{ target: dex, type: Guidance, add: 1 }], description: "One touched creature gains a +1 Guidance bonus to Dexterity." }
-    - { modifiers: [{ target: dex, type: Guidance, add: 2 }], description: "One touched creature gains a +2 Guidance bonus to Dexterity." }
+    - { modifiers: [{ target: dex, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus to Dexterity." }
+    - { modifiers: [{ target: dex, type: Guidance, add: 2 }], description: "Target creature gains a +2 Guidance bonus to Dexterity." }
     - { range: Close, target: "2", modifiers: [{ target: dex, type: Guidance, add: 4 }], description: "Up to 2 target creatures gain a +4 Guidance bonus to Dexterity." }
     - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: dex, type: Guidance, add: 6 }], description: "Up to 4 target creatures gain a +6 Guidance bonus to Dexterity." }
   description: "Grant a Guidance bonus to Dexterity."
@@ -1747,8 +1744,8 @@ Vigor:
   target: "1"
   duration: rank minutes
   variant_overrides:
-    - { modifiers: [{ target: con, type: Guidance, add: 1 }], description: "One touched creature gains a +1 Guidance bonus to Constitution." }
-    - { modifiers: [{ target: con, type: Guidance, add: 2 }], description: "One touched creature gains a +2 Guidance bonus to Constitution." }
+    - { modifiers: [{ target: con, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus to Constitution." }
+    - { modifiers: [{ target: con, type: Guidance, add: 2 }], description: "Target creature gains a +2 Guidance bonus to Constitution." }
     - { range: Close, target: "2", modifiers: [{ target: con, type: Guidance, add: 4 }], description: "Up to 2 target creatures gain a +4 Guidance bonus to Constitution." }
     - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: con, type: Guidance, add: 6 }], description: "Up to 4 target creatures gain a +6 Guidance bonus to Constitution." }
   description: "Grant a Guidance bonus to Constitution."
@@ -1763,8 +1760,8 @@ Wit:
   target: "1"
   duration: rank minutes
   variant_overrides:
-    - { modifiers: [{ target: int, type: Guidance, add: 1 }], description: "One touched creature gains a +1 Guidance bonus to Intelligence." }
-    - { modifiers: [{ target: int, type: Guidance, add: 2 }], description: "One touched creature gains a +2 Guidance bonus to Intelligence." }
+    - { modifiers: [{ target: int, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus to Intelligence." }
+    - { modifiers: [{ target: int, type: Guidance, add: 2 }], description: "Target creature gains a +2 Guidance bonus to Intelligence." }
     - { range: Close, target: "2", modifiers: [{ target: int, type: Guidance, add: 4 }], description: "Up to 2 target creatures gain a +4 Guidance bonus to Intelligence." }
     - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: int, type: Guidance, add: 6 }], description: "Up to 4 target creatures gain a +6 Guidance bonus to Intelligence." }
   description: "Grant a Guidance bonus to Intelligence."
@@ -1779,8 +1776,8 @@ Insight:
   target: "1"
   duration: rank minutes
   variant_overrides:
-    - { modifiers: [{ target: wis, type: Guidance, add: 1 }], description: "One touched creature gains a +1 Guidance bonus to Wisdom." }
-    - { modifiers: [{ target: wis, type: Guidance, add: 2 }], description: "One touched creature gains a +2 Guidance bonus to Wisdom." }
+    - { modifiers: [{ target: wis, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus to Wisdom." }
+    - { modifiers: [{ target: wis, type: Guidance, add: 2 }], description: "Target creature gains a +2 Guidance bonus to Wisdom." }
     - { range: Close, target: "2", modifiers: [{ target: wis, type: Guidance, add: 4 }], description: "Up to 2 target creatures gain a +4 Guidance bonus to Wisdom." }
     - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: wis, type: Guidance, add: 6 }], description: "Up to 4 target creatures gain a +6 Guidance bonus to Wisdom." }
   description: "Grant a Guidance bonus to Wisdom."
@@ -1795,8 +1792,8 @@ Presence:
   target: "1"
   duration: rank minutes
   variant_overrides:
-    - { modifiers: [{ target: cha, type: Guidance, add: 1 }], description: "One touched creature gains a +1 Guidance bonus to Charisma." }
-    - { modifiers: [{ target: cha, type: Guidance, add: 2 }], description: "One touched creature gains a +2 Guidance bonus to Charisma." }
+    - { modifiers: [{ target: cha, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus to Charisma." }
+    - { modifiers: [{ target: cha, type: Guidance, add: 2 }], description: "Target creature gains a +2 Guidance bonus to Charisma." }
     - { range: Close, target: "2", modifiers: [{ target: cha, type: Guidance, add: 4 }], description: "Up to 2 target creatures gain a +4 Guidance bonus to Charisma." }
     - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: cha, type: Guidance, add: 6 }], description: "Up to 4 target creatures gain a +6 Guidance bonus to Charisma." }
   description: "Grant a Guidance bonus to Charisma."
@@ -1844,10 +1841,10 @@ Disguise:
     - description: "Alter your whole appearance, clothing and gear included, to look like a different person of the same creature type, up to 1 foot shorter or taller. A creature that suspects the illusion sees through it with an Intelligence check."
     - range: Touch
       target: "1"
-      description: "Alter the whole appearance of you or one touched creature, clothing and gear included, to look like a different person of the same creature type, up to 1 foot shorter or taller, or to pass as another creature type of similar size. The illusion has force, so its textures feel real to the touch: fur, scales, rough skin or fine cloth. A creature that suspects it sees through it with an Intelligence check."
+      description: "Alter the whole appearance of target creature, which may be you, clothing and gear included, to look like a different person of the same creature type, up to 1 foot shorter or taller, or to pass as another creature type of similar size. The illusion has force, so its textures feel real to the touch: fur, scales, rough skin or fine cloth. A creature that suspects it sees through it with an Intelligence check."
     - range: Touch
       target: "rank/2"
-      description: "Alter the appearance of up to rank/2 touched creatures, as Disguise, and their temperature as well, so that they feel warmer or colder, such as the chill of the undead. You may spend a Main Action on any later turn to change any target's disguise. A creature that suspects the illusion sees through it with an Intelligence check."
+      description: "Alter the appearance of the targets, as Disguise, and their temperature as well, so that they feel warmer or colder, such as the chill of the undead. You may spend a Main Action on any later turn to change any target's disguise. A creature that suspects the illusion sees through it with an Intelligence check."
   description: "Alter your appearance with an illusion."
 
 Confusion:
@@ -1865,9 +1862,9 @@ Confusion:
   duration: rank turns
   variant_overrides:
     - { duration: 1 turn, description: "Target creature makes a save or is confused." }
-    - { description: "Target creature makes a save or is confused." }
-    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in a 10-foot square makes a save or is confused." }
-    - { range: Medium, target: null, area: { shape: circle, size: 8, anchor: target }, description: "Every creature in a 40-foot radius makes a save or is confused. When it attacks the nearest creature, it chooses one of its allies if one is as near." }
+    - { target_escape_save: { action: free, attribute: wis }, description: "Target creature makes a save or is confused. At the end of each turn they gain another save to end the condition." }
+    - { target_escape_save: { action: free, attribute: wis }, range: Medium, target: null, area: { shape: square, size: 2, anchor: target }, description: "Creatures in the spell effect make a save or are confused. At the end of each turn they gain another save to end the condition." }
+    - { range: Medium, target: null, area: { shape: circle, size: 8, anchor: target }, description: "Creatures in the spell effect make a save or are confused." }
   description: "Confuse creatures."
 
 Fear:
@@ -1942,9 +1939,9 @@ Dazzle:
   duration: "rank turns"
   variant_overrides:
     - { description: "A spark of light before one creature's eyes: it makes a save or is dazzled." }
-    - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in a 10-foot square makes a save or is dazzled." }
-    - { save: [{ attribute: dex, fail: blind, success: dazzled }], duration: "1 turn", description: "One creature makes a save or is blinded until the end of its next turn; on a success it is dazzled." }
-    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: target }, save: [{ attribute: dex, fail: blind, success: dazzled }], duration: "1 turn", description: "Every creature in a 20-foot radius makes a save or is blinded until the end of its next turn; on a success it is dazzled." }
+    - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in the area makes a save or is dazzled." }
+    - { save: [{ attribute: dex, fail: blind, success: dazzled }], duration: "1 turn", description: "Target creature makes a save or is blinded; on a success it is dazzled." }
+    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: target }, save: [{ attribute: dex, fail: blind, success: dazzled }], duration: "1 turn", description: "Every creature in the area makes a save or is blinded; on a success it is dazzled." }
   description: "A flash of light that spoils a creature's sight."
 
 Diagnose:
@@ -1960,7 +1957,7 @@ Diagnose:
   effect_hash:
     bonus: "tier * 2"
   variant_overrides:
-    - description: "Identify any non-magical conditions affecting the touched creature and their severity. Treatments against those conditions gain a +{bonus} Guidance bonus."
+    - description: "Identify any non-magical conditions affecting the target and their severity. Treatments against those conditions gain a +{bonus} Guidance bonus."
     - { range: Close, duration: "rank*10 minutes", description: "Identify any conditions affecting the creature and their severity. Treatments against those conditions gain a +{bonus} Guidance bonus." }
     - { range: Medium, duration: rank hours, description: "Attempt to scry the source of the conditions affecting the creature. You may make a Lore check to identify its creature type with a +{bonus} Guidance bonus, and treatments against those conditions gain a +{bonus} Guidance bonus." }
   description: "Read the conditions affecting a creature."

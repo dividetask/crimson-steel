@@ -152,3 +152,18 @@ Open: whether True Illusion keeps any attack; an example of a mismatch.
 Asked: the author's descriptions for Call of Kali Ma Tiers 0–3; show the next 20 spells not yet reviewed.
 
 Done: Kali Ma Tiers 0–3 take the author's text (Tiers 4–5 drafts follow Tier 3's). Batch 2 (spells 21–40: Cleanse, Coalesce, Command, Confusion, Create Pit, Darkness) shown in chat, picking up after Clatter; Cold was skipped as it was just reworked.
+
+## 2026-12-29 — Batch 2 feedback; description rules swept across the catalog
+
+Asked: Cleanse, Coalesce, Command, Confusion and Create Pit get the author's texts (Create Pit gains Create Hole at Tier 0 and Create Acid Pit at Tier 3). New rules: no "while channeled" on a concentration spell; no "touched creature"; every bonus names its type; no "target creatures" for one target; no turn counts or durations; no area sizes; no "needs no concentration"; the residue rule belongs to the subschool. Always show every Tier of a group. Fix every description that breaks these rules, then show the Darkness spells again and another 20.
+
+Done:
+- Cleanse: the author's texts with Guidance bonuses; all Tiers concentration (Tiers 1–3 drafted that way); group description "Purge afflictions."
+- Coalesce: the author's texts; the Calling subschool says a vessel dissolves into residue when its spell ends.
+- Command: the author's texts; Tier 2 (2 targets) "Target creatures", Tier 3 (area) "Creatures in the spell effect".
+- Confusion: the author's texts; Lingering Confusion and Confusion save again at the end of each turn (`target_escape_save` free, Wisdom).
+- Create Pit: Create Hole, Create Pit, Create Spiked Pit, Create Acid Pit, with depth caps in `effect_hash`.
+- Swept every description in the catalog and the pending Tiers: area sizes, "touched", durations, "until the end of its next turn", "Temporarily", "Grants the target" removed or reworded; Thorough Search got an area field.
+- Light and Darkness: text without the radius. An area field made the cast wait for the area to be placed, so they keep the radius in `effect_hash` for now.
+
+Open: how Light and Darkness should show their radius; whether Cleanse Tiers 1–3 should be concentration.
