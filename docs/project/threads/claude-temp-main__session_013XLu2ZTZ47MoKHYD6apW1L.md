@@ -107,3 +107,13 @@ Done:
 - Save Spec `duration`: how long the Save's Conditions last. Cold and Electricity Tiers 1–3 use 1 turn. Electricity: T2 fumble shock + stunned, T3 fail shock + stunned and success shock.
 - Kali Ma T2 description says each round; T3 fail is Bonus Damage + paralyzed, free save at the end of its turn, rank turns. T4–5 pending drafts follow.
 - Stunned carries `cannot_react`.
+
+## 2026-12-29 — Illusion of Calm concentration; Hidden Presence; Illusion reworded
+
+Asked: Calm Draw, Illusion of Calm and Hidden Presence become concentration, with the author's descriptions. Then: the Illusion Tiers' "Create real light in a 10 foot cube" reads like a light spell; reword them as illusions without repeating that they make real light.
+
+Done:
+- Illusion of Calm group: `channel: maintain` on every Tier; the author's texts; Illusion of Calm lays `partial_concealment`; Hidden Presence added as Tier 2 (draft fields: rank minutes, observers' Intelligence save, fail `[believes_illusion, unseen]`).
+- Illusion Tiers 0–3 reworded as illusory sound / image / scene / illusion that can be felt; sizes and ranges left to the fields.
+
+Open: the Illusion group description still says "Create real light, sound … Concentration up to Greater."

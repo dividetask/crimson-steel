@@ -613,16 +613,20 @@ Hideous Laughter:
   description: "Laughter that leaves its targets helpless."
 
 Illusion of Calm:
+  # Tier 2 drafted for review.
   type: spell
-  tier: [0, 1]
-  name: [Calm Draw, Illusion of Calm]
+  tier: [0, 1, 2]
+  name: [Calm Draw, Illusion of Calm, Hidden Presence]
   school: resonance
   subschool: illusion
   range: Self
   target: self
+  channel:
+    mode: maintain
   variant_overrides:
-    - { duration: rank turns, description: "Draw a single item while making it appear you did not. Using it in any way you must make a Larceny (sleight of hand) check, with a +1 Circumstance bonus to Larceny (sleight of hand) checks with the item. When the spell ends, anyone watching sees you holding it, if you still are." }
-    - { duration: "rank minutes", save: [{ attribute: int, save_target: observers, fail: believes_illusion, success: "0" }], description: "Create an illusion of yourself that hides your real actions. You can control the apparent actions of your illusion but it must remain exactly where you are. Can be used as a reaction in combat to evade attacks." }
+    - { duration: rank turns, description: "Draw a single item without appearing to move. As long as the item remains in your hand it will be invisible and your hand will appear normal rather than holding something." }
+    - { duration: "rank minutes", save: [{ attribute: int, save_target: observers, fail: believes_illusion, success: "0" }], effects: [partial_concealment], description: "Create an illusion of yourself that hides your real actions. You can control the apparent actions of your illusion but it must remain exactly where you are. When used in combat you are treated as having partial concealment against attacks you actively defend against." }
+    - { duration: "rank minutes", save: [{ attribute: int, save_target: observers, fail: [believes_illusion, unseen], success: "0" }], description: "Create an illusion of yourself while making yourself invisible. You can control the apparent actions of your illusion but it must remain within 10 feet of your actual location." }
   description: "Hide what you are really doing."
 
 Speak with Plants:
@@ -1660,10 +1664,10 @@ Illusion:
     mode: maintain
     description: "Maintain the illusion or change what it presents."
   variant_overrides:
-    - { range: Close, area: { shape: square, size: 1 }, description: "Create real sound in a 5-foot square within range: voices, music, footsteps or a roar loud enough to drown out speech." }
-    - { range: Medium, area: { shape: square, size: 2 }, description: "Create real light in a 10-foot cube within range: still or moving images, darkness-piercing glow or a scene that hides what is behind it." }
-    - { range: Medium, area: { shape: square, size: 4 }, description: "Create real light and sound in a 20-foot cube within range: convincing scenes and figures that move and speak. Once per round a terrifying display can make one attack with 4 dice dealing 3 emotional damage plus net successes; foes defend normally." }
-    - { range: Long, area: { shape: square, size: 8 }, description: "Create light, sound and force in a 40-foot cube within range. Force effects have Strength 16: they can block a passage, push or lift with Strength 16, and one illusion makes one attack per round with 4 dice, dealing force or emotional damage. Its attacks roll your casting skill and deal floor(Strength / 4) - 2 + 3 damage plus net successes; foes defend normally." }
+    - { range: Close, area: { shape: square, size: 1 }, description: "Create an illusory sound: voices, music, footsteps or a roar loud enough to drown out speech." }
+    - { range: Medium, area: { shape: square, size: 2 }, description: "Create an illusory image: a still or moving picture, a glow, or a scene that hides what is behind it." }
+    - { range: Medium, area: { shape: square, size: 4 }, description: "Create an illusory scene that can be seen and heard: convincing figures that move and speak. Once per round a terrifying display can make one attack with 4 dice dealing 3 emotional damage plus net successes; foes defend normally." }
+    - { range: Long, area: { shape: square, size: 8 }, description: "Create an illusion that can be seen, heard and felt. Its force has Strength 16: it can block a passage, push or lift with Strength 16, and one illusion makes one attack per round with 4 dice, dealing force or emotional damage. Its attacks roll your casting skill and deal floor(Strength / 4) - 2 + 3 damage plus net successes; foes defend normally." }
   description: "Create real light, sound and, at higher Tiers, force, heat and cold. Concentration up to Greater."
 
 Phantasm:
