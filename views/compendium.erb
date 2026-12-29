@@ -24,7 +24,7 @@
 
   <section class="compendium-content">
     <% if @view == 'spells' %>
-      <%= erb :_spell_list, locals: { spells: @spells_list, schools: @spell_schools, skills: @spell_skills } %>
+      <%= erb :_spell_list, locals: { groups: @spell_groups, talents: @spell_talents } %>
     <% elsif @view == 'classes' %>
       <%= erb :_class_list, locals: { classes: @classes_list } %>
     <% else %>
@@ -41,8 +41,7 @@
 <% end %>
 
 <% if @view == 'spells' %>
-  <%# Loads the shared spell-detail modal (clicking a spell opens its popup)
-      and the local filter controller. %>
+  <%# app.js opens a spell's popup; spellList.js the group in view and the School pop-up. %>
   <script type="module" src="<%= asset_path('/app.js') %>"></script>
   <script type="module" src="<%= asset_path('/js/ui/spellList.js') %>"></script>
 <% end %>

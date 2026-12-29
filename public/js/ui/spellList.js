@@ -1,54 +1,59 @@
-// Compendium Spell List filters (docs/common/ui/abilities_spell_list_stub.md).
-// Purely local filtering of the rendered rows by School / Tier / Skill; the
-// Spell list never refetches. Clicking a Spell name opens its detail popup
-// (handled by app.js's .cs-spell-link delegation).
+// The Compendium's Spells view (docs/project/compendium.md → The Spells view):
+// a tap on a group puts its spells in view below; on a School or Subschool,
+// opens it larger in a pop-up. A spell's own popup is app.js's (.cs-spell-link).
 
-const root = document.querySelector('[data-spell-list]');
-if (root) initSpellList(root);
+const root = document.querySelector('[data-spell-screen]');
+if (root) initSpellScreen(root);
 
-function initSpellList(root) {
-  const selects = {
-    school: root.querySelector('[data-filter="school"]'),
-    tier: root.querySelector('[data-filter="tier"]'),
-    skill: root.querySelector('[data-filter="skill"]'),
-  };
-  const clearBtn = root.querySelector('[data-filter-clear]');
-  const rows = Array.from(root.querySelectorAll('.spell-row'));
-  const tierHeaders = Array.from(root.querySelectorAll('.spell-tier-row'));
-  const emptyMsg = root.querySelector('[data-empty]');
+function initSpellScreen(root) {
+  const panels = Array.from(root.querySelectorAll('[data-panel]'));
+  const panelBox = root.querySelector('[data-panel-box]');
+  const dialog = root.querySelector('[data-popup-dialog]');
+  const body = root.querySelector('[data-popup-body]');
+  const KEY = 'compendium-spell-group';
 
-  function apply() {
-    const school = selects.school.value;
-    const tier = selects.tier.value;
-    const skill = selects.skill.value;
-    let shown = 0;
-    const visibleTiers = new Set();
-    rows.forEach((row) => {
-      const tiers = (row.dataset.tiers || '').split(',').filter(Boolean);
-      const skills = (row.dataset.skills || '').split(',').filter(Boolean);
-      const match =
-        (!school || row.dataset.school === school) &&
-        (!tier || tiers.includes(tier)) &&
-        (!skill || skills.includes(skill));
-      row.hidden = !match;
-      if (match) {
-        shown += 1;
-        tiers.forEach((t) => visibleTiers.add(t));
-      }
+  function focus(key) {
+    const first = root.querySelector('.sp-groups-box .sp-tile');
+    const panel = panels.find((p) => p.dataset.panel === key) ||
+      panels.find((p) => first && p.dataset.panel === first.dataset.group);
+    if (!panel) return;
+    panels.forEach((p) => { p.hidden = p !== panel; });
+    root.querySelectorAll('.sp-tile').forEach((t) => {
+      t.classList.toggle('is-focused', t.dataset.group === panel.dataset.panel);
     });
-    // A Tier heading shows only while at least one of its spells is visible.
-    tierHeaders.forEach((header) => {
-      header.hidden = !visibleTiers.has(header.dataset.tierHeader);
-    });
-    if (emptyMsg) emptyMsg.hidden = shown !== 0;
+    panelBox.scrollTop = 0;
+    try { sessionStorage.setItem(KEY, panel.dataset.panel); } catch (_) { /* private mode */ }
   }
 
-  Object.values(selects).forEach((sel) => sel && sel.addEventListener('change', apply));
-  if (clearBtn) {
-    clearBtn.addEventListener('click', () => {
-      Object.values(selects).forEach((sel) => { if (sel) sel.value = ''; });
-      apply();
-    });
+  function openPopup(key) {
+    const tpl = Array.from(root.querySelectorAll('template[data-popup]')).find((t) => t.dataset.popup === key);
+    if (!tpl) return;
+    body.replaceChildren(tpl.content.cloneNode(true));
+    const shown = root.querySelector('.sp-tile.is-focused');
+    if (shown) body.querySelectorAll('.sp-tile').forEach((t) => t.classList.toggle('is-focused', t.dataset.group === shown.dataset.group));
+    dialog.showModal();
   }
-  apply();
+
+  root.addEventListener('click', (e) => {
+    const tile = e.target.closest('.sp-tile');
+    if (tile) {
+      if (dialog.open) dialog.close();
+      focus(tile.dataset.group);
+      return;
+    }
+    if (e.target.closest('[data-popup-close]')) { dialog.close(); return; }
+    if (e.target === dialog) { dialog.close(); return; }
+    const box = e.target.closest('[data-open-popup]');
+    if (box) openPopup(box.dataset.openPopup);
+  });
+
+  // The cards are divs: Enter opens a spell's popup as a click would.
+  root.addEventListener('keydown', (e) => {
+    const card = e.target.closest && e.target.closest('.sp-card');
+    if (card && e.key === 'Enter') card.click();
+  });
+
+  let saved = null;
+  try { saved = sessionStorage.getItem(KEY); } catch (_) { /* private mode */ }
+  focus(saved);
 }

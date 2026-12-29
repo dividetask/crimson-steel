@@ -66,6 +66,17 @@ Within a source, each `## Heading` becomes a subsection and each `**Term**: defi
 
 Term ownership is covered in [`../common/file_conventions.md`](../common/file_conventions.md).
 
+## The Spells view
+
+The page's Spells view is the tablet's spell screen ([player_creation.md](player_creation.md) → Spells: New Character, level up and the Spot Check), with nothing to pick. It overrides the filtered table of [abilities_spell_list_stub.md](../common/ui/abilities_spell_list_stub.md).
+
+- **Groups.** One tile per catalog spell (its series): its icon and its name in the Tier Color of its lowest version. Each School is a gold-framed box with what it covers, on a row of its own; its Subschools are boxes in it, packed six cells across by the spell screen's rules (as wide as their groups, never under two cells, the even split, the L-shaped wrap, the last box of a row stretched). Schools A–Z, then within each the groups with no Subschool, then each Subschool A–Z; groups A–Z. The box scrolls.
+- **The group in view.** A tap on a tile shades it and shows its versions below, lowest Tier first, in an area of fixed height that scrolls: the name in its Tier Color, *Range · Duration · Activation · Save*, *Cast with* and its Skills, and the description. Above them, once: every Class's talent that changes the series, named with its Class (*Mage Hand Legerdemain (Arcane Trickster)*), then every condition a version inflicts, defined. A version opens the spell's popup. The first group is in view at first; a reload keeps the last one.
+- **School pop-up.** A tap on a School or a Subschool opens it larger, three groups across; a tap on a group closes it and puts that group in view.
+- Nothing about a character: no picks, no counters, no *Unlocked* notes, no ritual warning.
+
+The tablet's Compendium tab keeps the spell rows and filters (below).
+
 ## Common Rules (DM)
 
 One nav entry per concept folder under `docs/common/`, plus a **Coverage** entry at the foot of the group. The group is built to mirror the player list above it: chapter concepts first in chapter order, each labelled `<n>. <chapter title>` exactly as the player entry is; then the concepts that are not in the player's manual, alphabetically; then Coverage last, in the position the Glossary occupies in the player list. Concepts are discovered by directory scan — `CommonDocs.concepts` — so there is no registry to update. `docs/common/ui/` is excluded: it holds this site's interface stubs rather than shared rules, and carries no concept file set.
@@ -96,7 +107,7 @@ The Android app has a **Compendium** tab, on a player's tablet and on the DM tab
 - **Access** is this page's: `dm?`. A DM tablet gets the Common Rules and Website Design groups; a player's tablet does not, and a DM-only key lands on the first chapter.
 - **Nav.** `Compendium.nav_groups` (`lib/compendium.rb`) builds the nav for both. On the tablet it is the **☰** button at the top, which names the page on screen; picking an entry opens it. **‹ Back** returns to the page before, after a link or a pick.
 - **Text views** (Glossary, chapters, Common Rules, Coverage, Website Design) are the page's own HTML — `views/_compendium_doc.erb` — turned into blocks by `DocBlocks` (`lib/doc_blocks.rb`): headings, paragraphs, lists, tables, code, definition lists and the player-facing boxes. A link to another Compendium view opens it on the tablet. A Mermaid diagram shows as its text: the tablet has no renderer.
-- **Spells** is the same rows as the page's list, with the School / Tier / Skill filters and **Clear**. A spell's name opens its popup; its School opens the School's.
+- **Spells** is the spell rows (`SpellList.rows`), with the School / Tier / Skill filters and **Clear**; the page draws the spell screen instead ([The Spells view](#the-spells-view)). A spell's name opens its popup; its School opens the School's.
 - **Classes** is the same cards. A class opens its popup — Proficiencies, Skills, the level table, Class Features and Archetypes, each archetype opening its own.
 - **Popups** say what the web modals say: `SpellDetail` (`lib/spell_detail.rb`) and `ClassList` feed both.
 
@@ -137,6 +148,7 @@ These pages support the same `@function` and ` ```test ` stripping as the Common
 | `lib/doc_blocks.rb` | The page's HTML → the app's blocks. |
 | `lib/spell_detail.rb` | What a spell's popup says. |
 | `views/compendium.erb` | Nav groups and the content pane. |
+| `lib/spell_list.rb`, `views/_spell_list.erb`, `views/_spell_school_row.erb`, `public/js/ui/spellList.js` | The Spells view: the groups, their layout and the group in view. |
 | `views/_compendium_doc.erb` | The text views' content, shared with the API. |
 
 ## Authoring checklist

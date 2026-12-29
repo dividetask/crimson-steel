@@ -12,6 +12,11 @@ require_relative '../compendium'
 # pages under docs/website_design/ (DesignDocs).
 get '/compendium' do
   load_compendium_view(params[:view])
+  if @view == 'spells'
+    # The page draws the spell screen; the tablet's tab keeps the rows.
+    @spell_groups  = SpellList.groups
+    @spell_talents = compendium_spell_talents
+  end
   erb :compendium
 end
 
@@ -41,6 +46,16 @@ helpers do
       else
         @explainer_html  = DesignDocs.render(@view)
         @explainer_title = DesignDocs.title_for(@view)
+      end
+    end
+  end
+
+  # Every Class's talents that change a spell series, by series, each named
+  # with its Class: the page has no Class to pick them by.
+  def compendium_spell_talents
+    PlayerCreation.spell_talents.each_with_object(Hash.new { |h, k| h[k] = [] }) do |(cls, by), out|
+      by.each do |series, list|
+        list.each { |t| out[series] << { name: "#{t[:name]} (#{SpellDetail.titleize(cls)})", description: t[:description] } }
       end
     end
   end

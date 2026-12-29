@@ -5152,42 +5152,6 @@ tbody.roll-group[data-roll-id="enchant"] .roll-one-btn { display: none; } /* ext
 .provision-give { white-space: nowrap; }
 .provision-card-spellitem .provision-bonus { display: block; margin: 4px 0; }
 
-/* Compendium Spell List page */
-.spell-list-filters {
-  display: flex;
-  gap: 14px;
-  align-items: end;
-  flex-wrap: wrap;
-  margin: 12px 0 16px;
-}
-.spell-list-filters label { display: flex; flex-direction: column; font-size: 13px; gap: 3px; }
-.spell-list-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.spell-list-table th {
-  text-align: left;
-  color: #6b1f1f;
-  border-bottom: 2px solid #d9c49a;
-  padding: 6px 10px;
-  white-space: nowrap;
-}
-.spell-list-table td { padding: 6px 10px; border-bottom: 1px solid #eee; vertical-align: top; }
-.spell-list-table .cs-num { text-align: center; }
-.spell-list-table .cs-spell-link {
-  border: none; background: none; padding: 0; margin: 0; font: inherit; font-weight: bold;
-  /* A <button> defaults to centered text, so a wrapped two-word name would
-     look indented ("   Auditory / Hallucination"). Force left alignment. */
-  text-align: left;
-  color: #6b1f1f; text-decoration: underline dotted; text-underline-offset: 2px; cursor: pointer;
-}
-/* The table has many columns; let it scroll sideways instead of being clipped
-   by the narrow Compendium content pane. */
-.spell-list-scroll { overflow-x: auto; }
-.spell-list-table { min-width: max-content; }
-.spell-list-table th, .spell-list-table td { white-space: nowrap; }
-.spell-list-table .cs-spell-link:hover { color: #9a2a2a; text-decoration-style: solid; }
-.spell-school-badge {
-  display: inline-block; background: #efe3c8; color: #5a3b1a;
-  border: 1px solid #d9c49a; border-radius: 9999px; padding: 1px 9px; font-size: 12px;
-}
 .spell-list-empty { color: #6b5a48; font-style: italic; margin-top: 12px; }
 
 /* Clickable spell School badge (opens the School description). */
@@ -5478,3 +5442,69 @@ tr.lr-row.lr-flash { animation: lr-flash 0.6s ease 2; }
 /* A Scene's creatures and map (docs/project/scenes.md). */
 .ce-scene-meta { font-size: 13px; color: #555; padding: 4px 10px 8px; }
 .scene-creatures .ce-add-row { margin-bottom: 4px; }
+
+/* Compendium Spells view: the tablet's spell screen (docs/project/compendium.md → The Spells view) */
+.spell-screen { --gap: 6px; --sp-gold: #b8862b; --sp-shade: #f3ead6; }
+.sp-groups-box {
+  height: 48vh; overflow-y: auto; padding: var(--gap);
+  border: 1px solid #d9c49a; border-radius: 8px; background: #fbf8f1;
+}
+.sp-groups-box > * + * { margin-top: var(--gap); }
+.sp-flow {
+  display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: var(--gap); align-items: stretch;
+}
+.sp-school {
+  border: 2px solid var(--sp-gold); border-radius: 8px; background: #fff;
+  padding: 2px 4px 4px; cursor: pointer;
+}
+.sp-sub { border: 1px solid #9a9a9a; border-radius: 8px; padding: 4px; cursor: pointer; min-width: 0; }
+.sp-school-name { color: var(--sp-gold); font-weight: bold; font-size: 14px; padding-left: 4px; }
+.sp-sub-name { color: #6b1f1f; font-weight: bold; font-size: 13px; padding-left: 4px; }
+.sp-box-text { color: #555; font-size: 12px; padding: 0 2px 2px 4px; }
+.sp-school > .sp-flow, .sp-sub > .sp-flow { margin-top: 2px; }
+/* A Subschool that wraps: one L-shaped frame, its top part in the row's last
+   cells and the rest across the row below. */
+.sp-wrap-top {
+  border-bottom: none; border-radius: 8px 8px 0 0;
+  margin-bottom: calc(-1 * var(--gap)); padding-bottom: calc(4px + var(--gap));
+}
+.sp-wrap-bottom { position: relative; border-top: none; border-radius: 0 0 8px 8px; }
+.sp-wrap-bottom::before {
+  content: ''; position: absolute; top: 0; left: -1px; border-top: 1px solid #9a9a9a;
+  width: calc(var(--notch) * ((100% - (var(--cols) - 1) * var(--gap)) / var(--cols) + var(--gap)) + 1px);
+}
+.sp-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; min-width: 0;
+  padding: 6px 4px; border: 1px solid transparent; border-radius: 8px; background: none;
+  font: inherit; cursor: pointer;
+}
+.sp-tile:hover { background: #f8f2e4; }
+.sp-tile.is-focused { background: var(--sp-shade); border-color: #b9ab8d; }
+.sp-tile img { width: 56px; height: 56px; object-fit: contain; }
+.sp-tile-name { font-size: 14px; text-align: center; overflow-wrap: anywhere; }
+.sp-panel-box { height: 40vh; overflow-y: auto; margin-top: 8px; }
+.sp-panel > * + * { margin-top: 8px; }
+.sp-notes { border: 1px solid #c9c0ae; border-radius: 8px; padding: 8px 12px; font-size: 13px; color: #444; }
+.sp-notes p { margin: 0; }
+.sp-notes p + p { margin-top: 4px; }
+.sp-notes b { color: #6b1f1f; }
+.sp-card {
+  background: #f6f1e7; border-radius: 8px; padding: 10px 12px; cursor: pointer;
+  border: 1px solid transparent;
+}
+.sp-card:hover, .sp-card:focus-visible { border-color: #d9c49a; }
+.sp-card-name { font-weight: bold; font-size: 15px; }
+.sp-card-facts { color: #6b1f1f; font-size: 13px; margin-top: 2px; }
+.sp-card-desc { color: #333; font-size: 14px; margin: 4px 0 0; white-space: pre-line; }
+.sp-popup { margin: auto; border: none; border-radius: 10px; padding: 0; width: min(760px, 92vw); max-height: 85vh; }
+.sp-popup::backdrop { background: rgba(0, 0, 0, 0.45); }
+.sp-popup-inner { padding: 14px; }
+.sp-popup-foot { display: flex; justify-content: flex-end; margin-top: 12px; }
+.sp-popup { --gap: 10px; --sp-gold: #b8862b; }
+.sp-popup .sp-school, .sp-popup .sp-sub { cursor: default; }
+.sp-popup .sp-school-name { font-size: 19px; }
+.sp-popup .sp-sub-name { font-size: 17px; }
+.sp-popup .sp-box-text { font-size: 15px; }
+.sp-popup .sp-tile img { width: 78px; height: 78px; }
+.sp-popup .sp-tile-name { font-size: 19px; }
