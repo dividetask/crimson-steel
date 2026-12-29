@@ -198,3 +198,16 @@ result) and those its description names, but for *casting*, *spiritual
 weapon*, *held*, *compelled* and *blind* in text (plain-English uses). The
 spell screen shows every condition of the group's versions in one box above
 the first version. Spec: `spec/spell_detail_conditions_spec.rb`.
+
+The v0.175 APK landed (from `581e577`).
+
+## 17. Casting Skill on the spell screen (2026-12-29)
+
+**Asked:** say which Skill a spell is cast with when it isn't the expected
+one; for rituals, give the full Skill list.
+
+**Done:** the creation catalog gives each Class's casting Skill
+(`casting_skills`). A spell none of whose Skills is the Class's says
+"Cast with …" in amber under its facts (Sift for a Bard: Perception). The
+ritual warning now names every Skill the spell lists ("…using a ritual, with
+Invocation or Healing").

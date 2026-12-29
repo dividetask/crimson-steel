@@ -39,6 +39,8 @@ class SpellPicker(
     private val schoolTexts: () -> org.json.JSONObject? = { null },
     /** The Skills the character holds Ritual Casting for, by label (sheet → ritual_skills). */
     private val ritualSkills: () -> List<String> = { emptyList() },
+    /** The Class's casting Skill, by label (catalog → casting_skills): a spell cast with another says so. */
+    private val castingSkill: () -> String? = { null },
 ) {
     /** Fetched once per spell, from the Compendium's spell popup. */
     private val info = mutableMapOf<String, SpellInfo?>()
@@ -541,21 +543,28 @@ class SpellPicker(
         para(card, detail, 13f, Ui.TEXT_FAINT, 2)
         if (i != null) {
             para(card, facts(i, full = false), 13f, CreationScreen.HIGHLIGHT, 2)
-            if (LONG_CAST.containsMatchIn(i.activation) && canRitual(i)) para(card, RITUAL_NOTE, 14f, Ui.RED, 6, bold = true)
+            castingSkill()?.takeIf { e -> i.skills.isNotEmpty() && i.skills.none { skillMatches(it, e) } }
+                ?.let { para(card, "Cast with ${i.skills.joinToString(" or ")}", 13f, Ui.AMBER, 2, bold = true) }
+            if (LONG_CAST.containsMatchIn(i.activation) && canRitual(i)) {
+                para(card, "You can already cast this spell using a ritual, with ${i.skills.joinToString(" or ")}. " +
+                    "Choosing this spell will allow you to cast it without spending gold", 14f, Ui.RED, 6, bold = true)
+            }
             i.description?.let { para(card, it, 14f, Ui.TEXT_DIM, 4) }
         }
         if (enabled || on) Ui.makeTappable(card, ctx, onTap)
         return card
     }
 
-    /** Whether the character holds Ritual Casting for a Skill [i] lists ("Perform" covers "Perform (Sing)"). */
-    private fun canRitual(i: SpellInfo): Boolean = ritualSkills().any { r -> i.skills.any { s -> r == s || r.startsWith("$s (") } }
+    /** Whether the character holds Ritual Casting for a Skill [i] lists. */
+    private fun canRitual(i: SpellInfo): Boolean = ritualSkills().any { r -> i.skills.any { s -> skillMatches(s, r) } }
+
+    /** [a] and [b] name one Skill, or one is a Set Skill and the other its subject ("Perform", "Perform (Sing)", "Perform Sing"). */
+    private fun skillMatches(a: String, b: String): Boolean =
+        a == b || a.startsWith("$b ") || b.startsWith("$a ")
 
     companion object {
         /** A casting time of a minute or longer: with Ritual Casting, it can already be cast as a Ritual. */
         val LONG_CAST = Regex("(?i)minute|hour")
-        const val RITUAL_NOTE = "You can already cast this spell using a ritual. " +
-            "Choosing this spell will allow you to cast it without spending gold"
         const val COLUMNS = 6
         /** The spells of the group in view: always this share of the screen, leaving the rest to the groups. */
         const val SPELLS_MAX = 0.4f
