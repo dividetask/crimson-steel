@@ -43,9 +43,9 @@ RSpec.describe 'Spell versions bought with points', type: :model do
     end
 
     it 'spends AP per version and reports missing lower versions' do
-      out = sheet_line(:arcane_trickster, ['Message', 'Hideous Laughter', 'Lesser Phantasm'], level: 4)
+      out = sheet_line(:arcane_trickster, ['Message', 'Hideous Laughter', 'Phantasmal Speech'], level: 4)
       expect(out).to include(mode: 'prepared', spent: 5)
-      expect(out[:missing]).to contain_exactly('Giggles', 'Faint Phantasm')
+      expect(out[:missing]).to contain_exactly('Giggles', 'Fleeting Sound')
     end
 
     it 'flags a spell the class may not study' do

@@ -964,7 +964,7 @@ Illusion:
 Phantasm:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
-  prefix: [Faint, Lesser, "True", Greater, Dire, Legendary]
+  name: [Fleeting Sound, Phantasmal Speech, Phantasm, Terrifying Phantasm, Dire Phantasm, Legendary Phantasm]
   school: enchantment
   subschool: delusion
   range: Medium
@@ -980,13 +980,13 @@ Phantasm:
     mode: maintain
     description: "Change the phantasm slightly."
   variant_overrides:
-    - { target: "1", channel: null, description: "One creature within range makes a save or hears a sound only it can hear, for rank turns. Everything it presents is drawn from the target's own knowledge, not yours." }
-    - { description: "Concentrate: up to rank creatures within range make a save or hear the same imagined sound, such as their chieftain's voice; you may change it slightly each turn. Everything it presents is drawn from the target's own knowledge, not yours." }
-    - { description: "Concentrate: up to rank creatures within range make a save or see and hear the same imagined scene; you may change it slightly each turn and make one target frightened. Everything it presents is drawn from the target's own knowledge, not yours." }
-    - { save: [{ attribute: wis, fail: believes_illusion, fumble: stunned, success: "0" }], description: "Concentrate: as True Phantasm, and it feels real: once per round it deals emotional damage to one target (a save halves it). A target that fumbles its save is stunned for 1 round. Everything it presents is drawn from the target's own knowledge, not yours." }
+    - { target: "1", channel: null, description: "Target creature makes a save or hears an imagined sound such as footsteps or the roar of a dragon. This cannot include intelligible speech and the details of this sound are based upon the target's knowledge, not yours. The sound is still heard on a successful save, but the target knows the sound to be illusionary." }
+    - { description: "Target creatures make a save or hear imagined sound such as their chieftain's voice. This can include intelligible speech in languages you do not know, and the details of this sound are based upon the target's knowledge, not yours. The sounds are still heard on a successful save, but the target knows the sounds to be illusionary. The details of the sound can be changed by concentrating on the spell." }
+    - { description: "Target creatures make a save or see illusionary images along with sound, heat, and other sensations. These sensations feel real but do not do any damage. All aspects of this illusion are based upon the creature's knowledge, which may result in each target seeing very different illusions. The details of the illusion can be changed by concentrating on the spell." }
+    - { save: [{ attribute: wis, fail: believes_illusion, fumble: stunned, success: "0" }], description: "Target creatures make a save or see illusionary images along with sound, heat, and other sensations. These sensations feel real and inflict emotional damage. All aspects of this illusion are based upon the creature's knowledge, which may result in each target seeing very different illusions. The details of the illusion, and additional damage inflicted, can be changed by concentrating on the spell." }
     - { save: [{ attribute: wis, fail: panicked, success: "0" }], description: "Concentrate: every target faces its worst fear. On a failed save it is panicked and takes emotional damage each turn (a save halves it) until it succeeds on two saves in a row. Everything it presents is drawn from the target's own knowledge, not yours." }
     - { target: all, save: [{ attribute: wis, fail: unconscious, success: "0" }], description: "Concentrate: every enemy within range is trapped in nightmares. On a failed save it falls unconscious and takes heavy emotional damage each turn (a save halves it) until it succeeds on four saves in a row. Everything it presents is drawn from the target's own knowledge, not yours." }
-  description: "An illusion that exists only in the targets' minds, built from their own knowledge. A save resists it."
+  description: "Create imaginary experiences in the minds of other creatures."
 
 Dimensional Space:
   type: spell
@@ -1316,11 +1316,11 @@ Cold:
   # the lingering and repeating damage. Tier names drafted for review.
   variant_overrides:
     - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of frost strikes one creature." }
-    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: full, success: halved, fumble: hampered }], description: "A burst of frost strikes one creature and splashes the creatures around it." }
-    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: hampered, success: halved, fumble: frozen_in_place }], description: "A ball of frost bursts over the area." }
-    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: frozen_in_place, success: [halved, hampered] }], description: "Ice rains down on the area." }
-    - { range: Long, target: null, area: { shape: circle, size: 8, anchor: target }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: frozen_in_place, success: [halved, hampered] }], description: "A storm of frost engulfs the area, striking again each round." }
-    - { range: Long, target: all, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: frozen_in_place, success: [halved, hampered] }], description: "Ice strikes every enemy in range, again each round." }
+    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: full, success: halved, fumble: hampered, duration: 1 turn }], description: "A burst of frost strikes one creature and splashes the creatures around it." }
+    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: hampered, success: halved, fumble: frozen_in_place, duration: 1 turn }], description: "A ball of frost bursts over the area." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: frozen_in_place, success: [halved, hampered], duration: 1 turn }], description: "Ice rains down on the area." }
+    - { range: Long, target: null, area: { shape: circle, size: 8, anchor: target }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: frozen_in_place, success: [halved, hampered], duration: 1 turn }], description: "A storm of frost engulfs the area, striking again each round." }
+    - { range: Long, target: all, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: frozen_in_place, success: [halved, hampered], duration: 1 turn }], description: "Ice strikes every enemy in range, again each round." }
   description: "Cold, from a single dart to an ice storm."
 
 Electricity:
@@ -1336,11 +1336,11 @@ Electricity:
   # the lingering and repeating damage. Tier names drafted for review.
   variant_overrides:
     - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of lightning strikes one creature." }
-    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: full, success: halved, fumble: shock }], description: "A burst of lightning strikes one creature and splashes the creatures around it." }
-    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: shock, success: halved, fumble: shock }], description: "A ball of lightning bursts over the area." }
-    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: shock, success: [halved, shock] }], description: "Lightning rains down on the area." }
-    - { range: Long, target: null, area: { shape: circle, size: 8, anchor: target }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: shock, success: [halved, shock] }], description: "A storm of lightning engulfs the area, striking again each round." }
-    - { range: Long, target: all, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: shock, success: [halved, shock] }], description: "Lightning strikes every enemy in range, again each round." }
+    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: full, success: halved, fumble: shock, duration: 1 turn }], description: "A burst of lightning strikes one creature and splashes the creatures around it." }
+    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: shock, success: halved, fumble: [shock, stunned], duration: 1 turn }], description: "A ball of lightning bursts over the area." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: [shock, stunned], success: [halved, shock], duration: 1 turn }], description: "Lightning rains down on the area." }
+    - { range: Long, target: null, area: { shape: circle, size: 8, anchor: target }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: [shock, stunned], success: [halved, shock], duration: 1 turn }], description: "A storm of lightning engulfs the area, striking again each round." }
+    - { range: Long, target: all, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: [shock, stunned], success: [halved, shock], duration: 1 turn }], description: "Lightning strikes every enemy in range, again each round." }
   description: "Lightning, from a single dart to a thunderstorm."
 
 Call of Kali Ma:
@@ -1366,9 +1366,9 @@ Call of Kali Ma:
   variant_overrides:
     - { range: Close, save: [{ attribute: con, fail: "1 major damage", success: "0" }], target_escape_save: null, channel: null, duration: instant, description: "Kali Ma's hand closes on the target's heart for an instant." }
     - { range: Close, save: [{ attribute: con, fail: "1 major damage", success: "0" }], description: "Kali Ma's hand grips the target's heart while you concentrate. A save breaks her grip." }
-    - { description: "Kali Ma's hand seizes the target's heart while you concentrate, and its body locks." }
-    - { range: Long, target: "2", save: [{ attribute: con, fail: "tier + competency major damage", success: "0" }], target_escape_save: { action: full turn, attribute: con }, channel: null, duration: rank turns, description: "Kali Ma's hand seizes the hearts of two targets and holds them without your concentration. Each turn a target does not spend wrestling free, her grip crushes it." }
-    - { range: Long, target: "rank/2", save: [{ attribute: con, fail: "tier + competency major damage", success: "0" }], target_escape_save: { action: full turn, attribute: con }, channel: null, duration: rank turns, description: "Kali Ma's hand seizes the hearts of several targets and holds them without your concentration. Each turn a target does not spend wrestling free, her grip crushes it." }
-    - { range: Long, target: "rank/2", save: [{ attribute: con, fail: "tier + competency major damage", success: "0" }], target_escape_save: { action: full turn, attribute: con }, channel: null, duration: rank turns, description: "Kali Ma's hand seizes the hearts of several targets and holds them without your concentration. Each turn a target does not spend wrestling free, her grip crushes it. A heart she crushes to 0 hit points stops." }
+    - { description: "Kali Ma's hand seizes the target's heart while you concentrate: its body locks, and her grip crushes it as you cast and each round after." }
+    - { range: Long, target: "2", save: [{ attribute: con, fail: ["tier + competency major damage", paralyzed], success: "0" }], target_escape_save: { action: free, attribute: con }, channel: null, duration: rank turns, description: "Kali Ma's hand seizes the hearts of two targets without your concentration: their bodies lock, and her grip crushes them as you cast and each round after. A target may save at the end of each of its turns to break free." }
+    - { range: Long, target: "rank/2", save: [{ attribute: con, fail: ["tier + competency major damage", paralyzed], success: "0" }], target_escape_save: { action: free, attribute: con }, channel: null, duration: rank turns, description: "Kali Ma's hand seizes the hearts of several targets without your concentration: their bodies lock, and her grip crushes them as you cast and each round after. A target may save at the end of each of its turns to break free." }
+    - { range: Long, target: "rank/2", save: [{ attribute: con, fail: ["tier + competency major damage", paralyzed], success: "0" }], target_escape_save: { action: free, attribute: con }, channel: null, duration: rank turns, description: "Kali Ma's hand seizes the hearts of several targets without your concentration: their bodies lock, and her grip crushes them as you cast and each round after. A target may save at the end of each of its turns to break free. A heart she crushes to 0 hit points stops." }
   description: "Crush a target's heart."
 

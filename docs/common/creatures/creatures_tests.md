@@ -312,7 +312,7 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 ### Arcane Study
 
-**AP cost doubles by Tier and needs every lower version.** An Arcane Trickster 4 with Effective Intelligence 9 has `9 / 4 + 2 × 4 + 2 = 12` AP. Picks `[Message, Hideous Laughter, Lesser Phantasm]` spend `1 + 2 + 2 = 5` AP and report `Giggles` and `Faint Phantasm` as missing lower versions.
+**AP cost doubles by Tier and needs every lower version.** An Arcane Trickster 4 with Effective Intelligence 9 has `9 / 4 + 2 × 4 + 2 = 12` AP. Picks `[Message, Hideous Laughter, Phantasmal Speech]` spend `1 + 2 + 2 = 5` AP and report `Giggles` and `Fleeting Sound` as missing lower versions.
 
 **Only allowed spells count.** Arcana spells of the enchantment school or the illusion subschool, plus the Class's `extra_spells`, may be studied. `Fire Dart` (resonance, not illusion) is reported as not allowed.
 

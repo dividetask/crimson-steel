@@ -21,7 +21,9 @@ module Creatures
     RENAMED_GRANTS = { 'base_attack_bonus_feat' => 'martial_feat' }.freeze
     # Spell versions renamed since a Class Entry could hold them.
     RENAMED_SPELLS = { 'trivial_lull' => 'fleeting_lull', 'lesser_lull' => 'lull_creature',
-                       'standard_lull' => 'lull_group' }.freeze
+                       'standard_lull' => 'lull_group', 'faint_phantasm' => 'fleeting_sound',
+                       'lesser_phantasm' => 'phantasmal_speech', 'true_phantasm' => 'phantasm',
+                       'greater_phantasm' => 'terrifying_phantasm' }.freeze
 
     # Returns a normalized record (symbol-keyed, integer-typed).
     # Raises ArgumentError when validation fails, with a message

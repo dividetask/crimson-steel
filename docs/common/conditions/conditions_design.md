@@ -137,7 +137,7 @@ A **condition** is a named state. It lasts as long as its cause says.
 | Condition | Effect |
 | --- | --- |
 | distracted | One main action a turn instead of {{Main Actions Per Turn}}, and no reactions. |
-| stunned | No main actions, and an empty combat pool. |
+| stunned | No main actions, no reactions, and an empty combat pool. |
 | paralyzed | You cannot move or act. |
 | unconscious | You cannot act and are unaware. Your Strength, Dexterity, Intelligence, Wisdom and combat pool are {{conditions_effect_names.yaml > Effect Names > unconscious > mechanics > 3 > value}}. |
 | prone | Melee attacks against you gain +{{conditions_effect_names.yaml > Effect Names > prone > mechanics > 1 > amount}} circumstance; ranged attacks against you take {{conditions_effect_names.yaml > Effect Names > prone > mechanics > 0 > amount}}. |

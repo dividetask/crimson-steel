@@ -61,6 +61,7 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     it 'hampers a creature that fails against Ice Ball' do
       expect(cast('Ice Ball', save: 0)['outcome']).to eq('failed_save')
       expect(names).to eq(['hampered'])
+      expect(target_conditions.first[:turns_left]).to eq(1)
     end
 
     it 'freezes a creature in place that fails against Ice Storm, and hampers one that saves' do

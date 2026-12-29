@@ -97,3 +97,13 @@ Open: how long cold's hampered lasts from an instant Spell; electricity's "stron
 ## 2026-12-29 — Lull renamed
 
 Asked: Trivial Lull → Fleeting Lull, Lesser Lull → Lull Creature, Standard Lull → Lull Group. Done; Creatures holding the old keys read them as the new ones (`RENAMED_SPELLS`), so `data/` is unchanged.
+
+## 2026-12-29 — Phantasm renamed; answers on cold, electricity and Kali Ma; stunned
+
+Asked: Phantasm's Tiers become Fleeting Sound, Phantasmal Speech, Phantasm and Terrifying Phantasm, with the author's descriptions and the group description "Create imaginary experiences in the minds of other creatures". Answers: cold's conditions last 1 round; electricity's stronger effect is stunned; Call of Kali Ma Tier 2 deals its damage on the cast and every round; Wrath of Kali Ma lasts rank turns, its targets are paralyzed and save at the end of their turn. Stunned says it allows no reactions.
+
+Done:
+- Phantasm renamed with the author's text (typos fixed: "chieftain", "make", "are"). Old keys read as the new ones (`RENAMED_SPELLS`).
+- Save Spec `duration`: how long the Save's Conditions last. Cold and Electricity Tiers 1–3 use 1 turn. Electricity: T2 fumble shock + stunned, T3 fail shock + stunned and success shock.
+- Kali Ma T2 description says each round; T3 fail is Bonus Damage + paralyzed, free save at the end of its turn, rank turns. T4–5 pending drafts follow.
+- Stunned carries `cannot_react`.

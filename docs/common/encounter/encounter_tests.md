@@ -456,7 +456,7 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Begin Concentration appends an entry.** Combatant 4 calls Begin Concentration with `spell_name = "Sacred Flame"`, `source = "spells:sacred_flame"`, `spell_tier = 0`, `cast_skill = "lore_religion"`, `mode = "fire"`. After call: Combatant 4's `concentration` has one entry with an `id` and `channeled_this_turn = true` (the cast counts as that turn's channel).
 
-**Each cast is an entry of its own.** A caster casts *Lesser Phantasm* (`maintain`) at Combatant 2, then again at Combatant 3. It holds two entries with different `id`s, the first with `targets = [2]`, the second with `targets = [3]`. A Combat State reloaded from its file has the first under the same `id`, and its `next_cast_id` is above it.
+**Each cast is an entry of its own.** A caster casts *Phantasmal Speech* (`maintain`) at Combatant 2, then again at Combatant 3. It holds two entries with different `id`s, the first with `targets = [2]`, the second with `targets = [3]`. A Combat State reloaded from its file has the first under the same `id`, and its `next_cast_id` is above it.
 
 **Begin Concentration for an auto-mode spell.** Combatant 6 casts Spiritual Weapon with 4 dice. Begin Concentration is called with `mode = "auto"`: the weapon keeps no dice of its own and strikes from the caster's Combat Pool.
 
@@ -480,11 +480,11 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **End Concentration removes the entry and notifies the source.** Calling *End Concentration* on a Combatant for a specific `spell_name` removes that entry from `concentration` and dispatches an end-of-spell notification to the entry's `source`. Other entries are untouched.
 
-**End Concentration ends one cast.** A caster holds two casts of *Lesser Phantasm*: the first on Combatant 2, with one Zone noted for it (*Note Cast Zone*); the second on Combatant 3. Both targets carry `believes_illusion`. *End Concentration* with the first's `id` returns that `id` and `spell_name = "Lesser Phantasm"`: Combatant 2 loses `believes_illusion` and Combatant 3 keeps it; the Zone removed is the first's own; the second entry still holds `targets = [3]` and no Zone.
+**End Concentration ends one cast.** A caster holds two casts of *Phantasmal Speech*: the first on Combatant 2, with one Zone noted for it (*Note Cast Zone*); the second on Combatant 3. Both targets carry `believes_illusion`. *End Concentration* with the first's `id` returns that `id` and `spell_name = "Phantasmal Speech"`: Combatant 2 loses `believes_illusion` and Combatant 3 keeps it; the Zone removed is the first's own; the second entry still holds `targets = [3]` and no Zone.
 
 **End Expired Channels.** The clock is at Round 1000 of the day. A Combatant holds an entry with `expires_on_round` 4 Rounds on, and carries a Condition its cast laid. The clock moves 3 Rounds: *End Expired Channels* ends nothing. One more: it ends the entry, and the Condition goes with it.
 
-**A caster who cannot act channels nothing.** A caster holds three entries — *Call of Kali Ma* (`maintain`), a Spiritual Weapon (`auto`, timed) and a *Lesser Phantasm* (`maintain`, timed) — and the Gnoll carries the `paralyzed` the first one laid; another Combatant holds a *Mage Hand*. The Game Master lays `paralyzed` on the caster: with that POST the caster holds nothing and the Gnoll is no longer `paralyzed`; the *Mage Hand* goes on. `unconscious` laid outside Combat does the same. `stunned` and `distracted`, which leave the caster its turn, end nothing.
+**A caster who cannot act channels nothing.** A caster holds three entries — *Call of Kali Ma* (`maintain`), a Spiritual Weapon (`auto`, timed) and a *Phantasmal Speech* (`maintain`, timed) — and the Gnoll carries the `paralyzed` the first one laid; another Combatant holds a *Mage Hand*. The Game Master lays `paralyzed` on the caster: with that POST the caster holds nothing and the Gnoll is no longer `paralyzed`; the *Mage Hand* goes on. `unconscious` laid outside Combat does the same. `stunned` and `distracted`, which leave the caster its turn, end nothing.
 
 **Dying and Dead.** The same caster brought to Dying with nothing posted holds nothing once *Advance Turn* has run. Dead, *End Channels And Casts Of Those Who Cannot Act* returns the three entries.
 
