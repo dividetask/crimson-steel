@@ -81,7 +81,8 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
         className = { question()?.classKey?.let { classEntry(it)?.optString("label") } }, redraw = { redraw() },
         icons = { catalog?.optJSONObject("spell_icons") }, schools = { catalog?.optJSONObject("spell_schools") },
         schoolTexts = { catalog?.optJSONObject("spell_school_text") },
-        ritualSkills = { ritualSkills(step?.sheet) })
+        ritualSkills = { ritualSkills(step?.sheet) },
+        castingSkill = { (question()?.archetype ?: question()?.classKey)?.let { catalog?.optJSONObject("casting_skills")?.optString(it) }?.ifEmpty { null } })
     /** A "deity" question's picks: a deity, then its domains (the Spot Check). */
     private var deity: String? = null
     private val domains = mutableListOf<String>()

@@ -372,7 +372,7 @@ module LevelUpWizard
       class_key = Creatures::Advancement.class_of(list)
       step do
         picked = ask("#{offer[:free]} #{points}#{'s' unless offer[:free] == 1}", 'buy', 0, options,
-                     points: offer[:free], spells: true, class_key: base(class_key), lower_first: arcane, **later(offer),
+                     points: offer[:free], spells: true, **skill_class(class_key), lower_first: arcane, **later(offer),
                      **suggest(with_lower_versions(options.select { |o| suggested.split(SEPARATOR).map { |n| norm(n) }.include?(norm(o[:value])) }
                                       .map { |o| o[:value] }.join(SEPARATOR), options, arcane))) do |answer|
           values = answer.split(SEPARATOR)
@@ -398,13 +398,14 @@ module LevelUpWizard
 
     # What the spell screen needs for "(Unlocked Cleric Level 4)": the Class and the level being taken.
     def spell_extra(draft)
-      { spells: true, class_key: base(draft.key), class_level: (draft.work[:classes][draft.key.to_s] || {})[:level] }.compact
+      { spells: true, **skill_class(draft.key), class_level: (draft.work[:classes][draft.key.to_s] || {})[:level] }.compact
     end
 
     def base(key) = (Creatures::Advancement.classes[key.to_s] || {})['parent_class'] || key.to_s
 
-    # The Skills screen's Class, and its Archetype once it has one: the app
-    # recommends that Archetype's Skills, else every Archetype's by name.
+    # The Skills or spell screen's Class, and its Archetype once it has one: the
+    # app recommends that Archetype's Skills, else every Archetype's by name,
+    # and names a spell's Skill when it is not the Archetype's casting Skill.
     def skill_class(key) = { class_key: base(key), archetype: (key.to_s unless base(key) == key.to_s) }.compact
 
     def old_entry(key)

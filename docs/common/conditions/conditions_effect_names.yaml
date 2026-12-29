@@ -270,6 +270,12 @@ Effect Names:
       - kind: flag
         flag: cannot_run
 
+  greased:
+    description: "Coated in grease: a -2 Circumstance penalty on Athletics checks and a +2 Circumstance bonus on Acrobatics checks."
+    mechanics:
+      - kind: display
+        text: "-2 Circumstance on Athletics checks, +2 Circumstance on Acrobatics checks."
+
   frozen_in_place:
     description: "Held fast by ice: cannot move. A Strength check as a Main Action breaks free."
     break_free: { check: str }
