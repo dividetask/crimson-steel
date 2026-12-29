@@ -116,7 +116,7 @@ Spell Subschools:
   dampening: { school: resonance, description: "Removing light and sound." }
   warding: { school: resonance, description: "Shielding creatures and things from harm." }
   elemental: { school: resonance, description: "Creating fire, acid, cold, electricity and vapor." }
-  calling: { school: convergence, description: "Conjuring empty living vessels for spirits to inhabit." }
+  calling: { school: convergence, description: "Conjuring empty living vessels for spirits to inhabit. A vessel dissolves into residue when its spell ends." }
   compulsion: { school: enchantment, description: "Forcing a creature to act against its will." }
   delusion: { school: enchantment, description: "Altering perception, awareness, or mental acuity." }
   emotion: { school: enchantment, description: "Stirring feelings, from dread and scorn to wit and courage." }
