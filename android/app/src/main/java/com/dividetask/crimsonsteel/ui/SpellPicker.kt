@@ -250,13 +250,26 @@ class SpellPicker(
                 if (free >= MIN_BOX) { spans[i] = free to true; col = 0; last = -1; return@forEachIndexed }
                 stretch(); col = 0; last = -1
             }
-            spans[i] = want to false
-            col += want
+            spans[i] = widened(want, col, sizes.getOrNull(i + 1)?.coerceIn(MIN_BOX, cols), sizes.getOrNull(i + 2) != null, cols) to false
+            col += spans[i].first
             last = i
             if (col == cols) { col = 0; last = -1 }
         }
         stretch()
         return spans
+    }
+
+    /**
+     * A box narrower than [EVEN_BOX] takes [EVEN_BOX] cells when the next box,
+     * of [EVEN_BOX] or fewer, would otherwise end the row stretched and still
+     * fits beside it: the two share the row more evenly (author, 2026-12-29).
+     * [more]: another box follows the next one.
+     */
+    private fun widened(want: Int, col: Int, next: Int?, more: Boolean, cols: Int): Int {
+        if (want >= EVEN_BOX || next == null || next > EVEN_BOX) return want
+        val rest = cols - col - want - next
+        val endsRow = rest > 0 && (!more || rest < MIN_BOX)
+        return if (endsRow && cols - col - EVEN_BOX - next >= 0) EVEN_BOX else want
     }
 
     /**
@@ -530,6 +543,7 @@ class SpellPicker(
         const val POPUP_COLUMNS = 3
         /** A Subschool box is never narrower than this, even with one group (author, 2026-12-28). */
         const val MIN_BOX = 2
+        const val EVEN_BOX = 3
         const val BIG = 1.4f
     }
 }

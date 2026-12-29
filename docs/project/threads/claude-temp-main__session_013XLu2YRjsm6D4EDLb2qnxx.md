@@ -173,3 +173,13 @@ already cast Prayer as a ritual.
 Arcane Trickster's Arcana; a Cleric draws Invocation Rituals through Sacred
 Rites, not the Feat. It now adds Invocation with Sacred Rites. Spec:
 `spec/ritual_skills_spec.rb`. Server only: the APK reads the list as it is.
+
+## 15. Even halves for two Subschools (2026-12-29)
+
+**Asked:** a Subschool box takes three columns when the next Subschool needs
+three or fewer but would take up the rest of the row.
+
+**Done:** a box under three cells widens to three when the next box (three
+cells or fewer) would otherwise end the row stretched and still fits beside
+it: 2 + 3 on six columns is now 3 + 3. Rows that already fill exactly
+(2 + 2 + 2) are left alone.
