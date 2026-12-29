@@ -146,3 +146,9 @@ Done:
 - Compared every catalog spell (291): the Compendium popup (`/spell-detail`) and the tablet's spot check (`/api/creation/spell_versions`) both build the text from `Abilities.lookup` + `SpellDetail.view`, and all 291 match. The tablet keeps the versions it fetched for as long as the screen is open, so it can show older text after a change; it also shows the condition definitions in a separate card and a shorter facts line.
 
 Open: whether True Illusion keeps any attack; an example of a mismatch.
+
+## 2026-12-29 — Call of Kali Ma descriptions; review batch 2
+
+Asked: the author's descriptions for Call of Kali Ma Tiers 0–3; show the next 20 spells not yet reviewed.
+
+Done: Kali Ma Tiers 0–3 take the author's text (Tiers 4–5 drafts follow Tier 3's). Batch 2 (spells 21–40: Cleanse, Coalesce, Command, Confusion, Create Pit, Darkness) shown in chat, picking up after Clatter; Cold was skipped as it was just reworked.
