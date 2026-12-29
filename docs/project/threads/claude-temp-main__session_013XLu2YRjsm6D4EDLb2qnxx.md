@@ -211,3 +211,26 @@ one; for rituals, give the full Skill list.
 "Cast with …" in amber under its facts (Sift for a Bard: Perception). The
 ritual warning now names every Skill the spell lists ("…using a ritual, with
 Invocation or Healing").
+
+The v0.176 APK landed (from `2d18189`); v0.177 from another thread's commit.
+
+## 18. Lysander's Sift shows no "Cast with" (2026-12-29)
+
+**Asked:** redoing Lysander's spells (v0.177), Sift doesn't say it is cast
+with Perception.
+
+**Done:** Lysander is a Rogue with the Arcane Trickster Archetype; the spell
+questions named only the base Class (`rogue`, no casting Skill). Level up's
+and the Spot Check's spell questions now carry the Archetype too
+(`skill_class`), and the app takes the Archetype's casting Skill first.
+
+## 19. The greased condition (2026-12-29)
+
+**Asked:** add a greased condition saying what being greased does, and take
+those details out of Grease.
+
+**Done:** `greased` in conditions_effect_names.yaml: -2 Circumstance on
+Athletics checks, +2 on Acrobatics (display only: no Effect Mechanic is
+scoped to one Skill). Grease (Tier 1): a coated creature is greased whether
+it saves or not (`fail: [prone, greased]`, `success: greased`); its text says
+"is greased for the duration". The spell screen defines Greased above Slick.

@@ -339,7 +339,7 @@ module SpotCheckWizard
       @summary << "#{LU.label(key)}: #{names.join(', ')}"
     end
 
-    def spell_extra_for(key) = { spells: true, class_key: base(key), class_level: @work[:classes][key][:level] }
+    def spell_extra_for(key) = { spells: true, **skill_class(key), class_level: @work[:classes][key][:level] }
 
     # The options the entry holds now, by name.
     def held_values(entry, options)

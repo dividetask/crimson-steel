@@ -1024,8 +1024,8 @@ Grease:
         success: "0"
   save:
     - attribute: dex
-      fail: prone
-      success: "0"
+      fail: [prone, greased]
+      success: greased
   duration: ["1 turn", "rank turns"]
   skills: [arcana, perform_]
   items: [oil]
@@ -1045,7 +1045,7 @@ Grease:
             fail: prone
             success: "0"
       description: "Conjure grease over a 5-foot square: each creature in it when the spell is cast, ending its turn in it or moving through it makes a save or falls prone."
-    - { description: "Conjure grease over a creature or held item, or over a 10-foot square. A coated creature makes a save or falls prone, and for the duration takes a -2 Circumstance penalty on Athletics checks and gains a +2 Circumstance bonus on Acrobatics checks. On a square, each creature in it when the spell is cast, ending its turn in it or moving through it makes a save or falls prone." }
+    - { description: "Conjure grease over a creature or held item, or over a 10-foot square. A coated creature is greased for the duration, and makes a save or falls prone. On a square, each creature in it when the spell is cast, ending its turn in it or moving through it makes a save or falls prone." }
   description: "Conjure slippery grease."
 
 Wisp:
