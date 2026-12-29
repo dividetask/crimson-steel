@@ -89,9 +89,9 @@ RSpec.describe 'Casting the shipped Spells', type: :request do
     end
 
     it 'lays Lulled for Lull, and nothing on a creature that saves' do
-      cast('Trivial Lull', save: 5)
+      cast('Fleeting Lull', save: 5)
       expect(conditions).to eq([])
-      cast('Trivial Lull')
+      cast('Fleeting Lull')
       expect(conditions).to eq([{ name: 'lulled', turns_left: 1 }])
     end
 

@@ -84,7 +84,7 @@ RSpec.describe 'Spell versions bought with points', type: :model do
     end
 
     it 'buys a version without its lower versions' do
-      vessa = ['Fire Burst', 'Standard Charm', 'Hideous Laughter', 'Giggles', 'Lesser Illusion', 'Lesser Disguise',
+      vessa = ['Fireball', 'Standard Charm', 'Hideous Laughter', 'Giggles', 'Lesser Illusion', 'Lesser Disguise',
                'Detect Stationary Magic', 'Message', 'Light', 'Mage Hand', 'Wisp']
       expect(sheet_line(:sorcerer, vessa, level: 4))
         .to include(mode: 'spontaneous', budget: 21, spent: 21, missing: [], not_allowed: [], over_tier: [])
@@ -107,8 +107,8 @@ RSpec.describe 'Spell versions bought with points', type: :model do
     it 'holds a Bard to Tier 1 spells before level 6, a Sorcerer to its own Tier' do
       expect(sheet_line(:bard, ['Cutting Words'], level: 5)).to include(max_tier: 1, over_tier: ['Cutting Words'])
       expect(sheet_line(:bard, ['Cutting Words'], level: 6)).to include(max_tier: 2, over_tier: [])
-      expect(sheet_line(:sorcerer, ['Fire Burst'], level: 3)).to include(max_tier: 1, over_tier: ['Fire Burst'])
-      expect(sheet_line(:sorcerer, ['Fire Burst'], level: 4)).to include(max_tier: 2, over_tier: [])
+      expect(sheet_line(:sorcerer, ['Fireball'], level: 3)).to include(max_tier: 1, over_tier: ['Fireball'])
+      expect(sheet_line(:sorcerer, ['Fireball'], level: 4)).to include(max_tier: 2, over_tier: [])
     end
 
     it 'lets a Sorcerer learn advanced spells and a Bard none' do
@@ -138,7 +138,7 @@ RSpec.describe 'Spell versions bought with points', type: :model do
   end
 
   it 'lists each version of a series with its Tier' do
-    expect(points.versions('Cold').map { |v| [v[:name], v[:tier]] }).to eq([['Cold Dart', 0], ['Frost Bolt', 1], ['Frost Burst', 2], ['Ice Storm', 3]])
+    expect(points.versions('Cold').map { |v| [v[:name], v[:tier]] }).to eq([['Cold Dart', 0], ['Frost Burst', 1], ['Ice Ball', 2], ['Ice Storm', 3]])
     expect(points.versions('Grease').map { |v| [v[:name], v[:tier]] }).to eq([['Slick', 0], ['Grease', 1]])
     expect(points.check(selection('wizard'), ['Cold Dart'])).to include(spent: 1, missing: [], not_allowed: [])
   end

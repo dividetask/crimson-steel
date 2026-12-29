@@ -27,31 +27,31 @@ RSpec.describe 'Study Spells', type: :model do
     end
 
     it 'learns a version whose lower versions it knows' do
-      expect(study(['Fire Dart'], learn: 'Fire Bolt')).to eq([['Fire Dart', 'fire_bolt'], nil])
+      expect(study(['Fire Dart'], learn: 'Fire Burst')).to eq([['Fire Dart', 'fire_burst'], nil])
     end
 
     it 'cannot learn a version without every lower version' do
-      expect(study([], learn: 'Fire Bolt')).to eq([nil, 'Fire Bolt needs Fire Dart.'])
+      expect(study([], learn: 'Fire Burst')).to eq([nil, 'Fire Burst needs Fire Dart.'])
     end
 
     it 'cannot forget a version another known version needs' do
-      expect(study(['Fire Dart', 'Fire Bolt'], forget: 'Fire Dart'))
-        .to eq([nil, 'Fire Dart cannot be forgotten: Fire Bolt needs it.'])
+      expect(study(['Fire Dart', 'Fire Burst'], forget: 'Fire Dart'))
+        .to eq([nil, 'Fire Dart cannot be forgotten: Fire Burst needs it.'])
     end
 
     it 'forgets one version and learns another in the same day' do
-      picks, reason = study(['fire_dart', 'fire_bolt', 'light'], forget: 'Fire Bolt', learn: 'Bright Light')
+      picks, reason = study(['fire_dart', 'fire_burst', 'light'], forget: 'Fire Burst', learn: 'Bright Light')
       expect(reason).to be_nil
       expect(picks).to eq(%w[fire_dart light bright_light])
     end
 
     it 'cannot learn a version that needs the one forgotten that day' do
-      expect(study(['Fire Dart'], forget: 'Fire Dart', learn: 'Fire Bolt')).to eq([nil, 'Fire Bolt needs Fire Dart.'])
+      expect(study(['Fire Dart'], forget: 'Fire Dart', learn: 'Fire Burst')).to eq([nil, 'Fire Burst needs Fire Dart.'])
     end
 
     it 'stays within its points, counting those the forgotten version frees' do
       # Intelligence 0 leaves 14 AP: seven Tier 1 versions over their Tier 0s is 21.
-      full = ['Fire Dart', 'Fire Bolt', 'Giggles', 'Hideous Laughter', 'Light', 'Bright Light',
+      full = ['Fire Dart', 'Fire Burst', 'Giggles', 'Hideous Laughter', 'Light', 'Bright Light',
               'Trivial Charm', 'Lesser Charm', 'Message']
       spent = points.check(sel, full)[:spent]
       expect(spent).to eq(13)
@@ -64,7 +64,7 @@ RSpec.describe 'Study Spells', type: :model do
     end
 
     it 'learns nothing above its Spell Tier Limit' do
-      expect(study(['Fire Dart', 'Fire Bolt'], learn: 'Fire Burst')).to eq([nil, 'Fire Burst cannot be learned.'])
+      expect(study(['Fire Dart', 'Fire Burst'], learn: 'Fireball')).to eq([nil, 'Fireball cannot be learned.'])
     end
 
     it 'refuses a version it already knows, a name it does not know, and an empty day' do
@@ -75,7 +75,7 @@ RSpec.describe 'Study Spells', type: :model do
     end
 
     it 'does not replace a version: it forgets one' do
-      expect(study(['Fire Dart'], learn: 'Fire Bolt', replace: 'Fire Dart'))
+      expect(study(['Fire Dart'], learn: 'Fire Burst', replace: 'Fire Dart'))
         .to eq([nil, 'Only a Spontaneous Caster replaces a version.'])
     end
 
@@ -85,19 +85,19 @@ RSpec.describe 'Study Spells', type: :model do
     end
 
     it 'offers to forget only what nothing known needs' do
-      names = options(['Fire Dart', 'Fire Bolt', 'Light'])[:forget].map { |f| [f[:name], f[:cost]] }
-      expect(names).to eq([['Light', 1], ['Fire Bolt', 2]])
+      names = options(['Fire Dart', 'Fire Burst', 'Light'])[:forget].map { |f| [f[:name], f[:cost]] }
+      expect(names).to eq([['Light', 1], ['Fire Burst', 2]])
     end
 
     it 'offers to learn only versions whose lower versions are known' do
       learn = options(['Fire Dart', 'Light'])[:learn].map { |v| v[:name] }
-      expect(learn).to include('Fire Bolt', 'Bright Light', 'Giggles')
-      expect(learn).not_to include('Fire Dart', 'Hideous Laughter', 'Fire Burst')
+      expect(learn).to include('Fire Burst', 'Bright Light', 'Giggles')
+      expect(learn).not_to include('Fire Dart', 'Hideous Laughter', 'Fireball')
     end
 
     it 'leaves out what the points cannot cover even after forgetting a version' do
       # Intelligence 0: 14 AP, all spent on seven Tier 1 versions over their Tier 0s.
-      full = ['Fire Dart', 'Fire Bolt', 'Giggles', 'Hideous Laughter', 'Light', 'Bright Light',
+      full = ['Fire Dart', 'Fire Burst', 'Giggles', 'Hideous Laughter', 'Light', 'Bright Light',
               'Trivial Charm', 'Lesser Charm', 'Message', 'Mage Hand']
       out = options(full, int: 0)
       expect(out[:free]).to eq(0)
@@ -150,8 +150,8 @@ RSpec.describe 'Study Spells', type: :model do
     end
 
     it 'needs no lower version' do
-      picks, reason = study([], level: 4, tier: 2, sel: sorcerer, learn: 'Fire Burst')
-      expect([picks, reason]).to eq([['fire_burst'], nil])
+      picks, reason = study([], level: 4, tier: 2, sel: sorcerer, learn: 'Fireball')
+      expect([picks, reason]).to eq([['fireball'], nil])
     end
 
     it 'learns nothing above its Spell Tier Limit' do
@@ -192,35 +192,35 @@ RSpec.describe 'Study Spells', type: :model do
       Creatures.lookup(id).record[:classes][class_key][:choices]['spellcasting']
     end
 
-    # Lira Duskmoor (3) is the example Wizard: she knows Fire Dart, Fire Bolt and Giggles.
+    # Lira Duskmoor (3) is the example Wizard: she knows Fire Dart, Fire Burst and Giggles.
     it 'changes the Class Entry\'s picks and the Granted Abilities with them' do
-      expect(Creatures.study_spells(3, 'wizard', forget: 'Fire Bolt', learn: 'Hideous Laughter')).to be_nil
+      expect(Creatures.study_spells(3, 'wizard', forget: 'Fire Burst', learn: 'Hideous Laughter')).to be_nil
       expect(picks(3, 'wizard')).to include('fire_dart', 'hideous_laughter')
-      expect(picks(3, 'wizard')).not_to include('fire_bolt')
+      expect(picks(3, 'wizard')).not_to include('fire_burst')
       names = Creatures.lookup(3).granted_abilities.map { |g| g[:name] }
       expect(names).to include('hideous_laughter')
-      expect(names).not_to include('fire_bolt')
+      expect(names).not_to include('fire_burst')
     end
 
     it 'keeps the Class Entry\'s other choices' do
       rec = Creatures::Dataset.get(3)
       rec[:classes]['wizard'][:choices]['familiar'] = 'owl'
-      Creatures.study_spells(3, 'wizard', forget: 'Fire Bolt')
+      Creatures.study_spells(3, 'wizard', forget: 'Fire Burst')
       expect(rec[:classes]['wizard'][:choices]['familiar']).to eq('owl')
     end
 
     it 'writes the Creature\'s data file, so the change survives a reload' do
-      Creatures.study_spells(3, 'wizard', forget: 'Fire Bolt', learn: 'Hideous Laughter')
+      Creatures.study_spells(3, 'wizard', forget: 'Fire Burst', learn: 'Hideous Laughter')
       expect(File.exist?(File.join(@dir, 'creatures_data_pcs.yaml'))).to be(true)
       Creatures::Dataset.load!
       expect(picks(3, 'wizard')).to include('hideous_laughter')
-      expect(picks(3, 'wizard')).not_to include('fire_bolt')
+      expect(picks(3, 'wizard')).not_to include('fire_burst')
     end
 
     it 'returns why a change was refused and leaves the picks and the file alone' do
       before = picks(3, 'wizard').dup
       expect(Creatures.study_spells(3, 'wizard', forget: 'Fire Dart'))
-        .to eq('Fire Dart cannot be forgotten: Fire Bolt needs it.')
+        .to eq('Fire Dart cannot be forgotten: Fire Burst needs it.')
       expect(picks(3, 'wizard')).to eq(before)
       expect(Dir.children(@dir)).to eq([])
     end
@@ -236,7 +236,7 @@ RSpec.describe 'Study Spells', type: :model do
     it 'lists, per Class, what the Creature could change' do
       study = Creatures.lookup(3).spell_study
       expect(study.map { |b| b.values_at(:class_key, :mode) }).to eq([%w[wizard prepared]])
-      expect(study.first[:forget].map { |f| f[:name] }).to include('Fire Bolt')
+      expect(study.first[:forget].map { |f| f[:name] }).to include('Fire Burst')
       expect(study.first[:forget].map { |f| f[:name] }).not_to include('Fire Dart')
     end
   end

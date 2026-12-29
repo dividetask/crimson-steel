@@ -29,7 +29,7 @@ RSpec.describe 'Rerolls from Conditions', type: :request do
     obj.define_singleton_method(:tags) { [] }
     obj.define_singleton_method(:name) { "Creature #{id}" }
     obj.define_singleton_method(:granted_abilities) do
-      id == 'r1' ? [{ name: 'Fire Bolt', source: 'class:wizard' }, { name: 'Giggles', source: 'class:wizard' }] : []
+      id == 'r1' ? [{ name: 'Fire Burst', source: 'class:wizard' }, { name: 'Giggles', source: 'class:wizard' }] : []
     end
     obj
   end
@@ -120,7 +120,7 @@ RSpec.describe 'Rerolls from Conditions', type: :request do
   describe 'a Spell' do
     it 'rerolls the cast of a Spell that rolls an attack at one target' do
       lay('r2', 'partial_concealment')
-      opts = step(cast, 'target')['options_map']['Fire Bolt']
+      opts = step(cast, 'target')['options_map']['Fire Burst']
       expect(reroll_of(opts, @target)).to eq([{ 'id' => 'caster', 'scope' => 'criticals', 'label' => 'Partial Concealment' }])
       expect(reroll_of(opts, @other)).to eq([{ 'id' => 'caster', 'clear' => true }])
     end
@@ -133,7 +133,7 @@ RSpec.describe 'Rerolls from Conditions', type: :request do
       dice = step(cast, 'dice')['options_map']
       expect(dice['Giggles'].reject { |o| o['kind'] == 'info' }.map { |o| o['patch']['set_condition_reroll'] }.uniq)
         .to eq([[{ 'id' => 'caster', 'clear' => true }]])
-      expect(dice['Fire Bolt'].reject { |o| o['kind'] == 'info' }.map { |o| o['patch']['set_condition_reroll'] }.uniq)
+      expect(dice['Fire Burst'].reject { |o| o['kind'] == 'info' }.map { |o| o['patch']['set_condition_reroll'] }.uniq)
         .to eq([[{ 'id' => 'caster', 'scope' => 'successes', 'label' => 'Blind' }]])
     end
   end

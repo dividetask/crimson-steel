@@ -53,17 +53,17 @@ RSpec.describe 'Spell Study stub', type: :request do
       html = stub_html(LIRA)
       expect(html).to include('Wizard ·', '1 AP left')
       forget = html[%r{<select name="forget".*?</select>}m]
-      expect(forget).to include('Forget nothing', '>Fire Bolt (2 AP)<', '<optgroup label="Tier 1">')
-      expect(forget).not_to include('>Fire Dart (') # Fire Bolt needs it
+      expect(forget).to include('Forget nothing', '>Fire Burst (2 AP)<', '<optgroup label="Tier 1">')
+      expect(forget).not_to include('>Fire Dart (') # Fire Burst needs it
       learn = html[%r{<select name="learn".*?</select>}m]
       expect(learn).to include('Learn nothing', '>Hideous Laughter (2 AP)<', '>Acid Dart (1 AP)<')
-      expect(learn).not_to include('Fire Burst') # above the Wizard's Tier
+      expect(learn).not_to include('Fireball') # above the Wizard's Tier
     end
 
     it 'gives each option its cost, series and Tier for the form to work with' do
       as_dm
       expect(stub_html(LIRA)).to include(
-        '<option value="Fire Bolt" data-cost="2" data-series="Fire" data-tier="1">'
+        '<option value="Fire Burst" data-cost="2" data-series="Fire" data-tier="1">'
       )
       expect(stub_html(LIRA)).to match(/<form[^>]*class="spell-study-form"[^>]*data-free="1"/)
     end
@@ -92,18 +92,18 @@ RSpec.describe 'Spell Study stub', type: :request do
 
     it 'applies a day of study and returns to the stub' do
       as_dm
-      res = study(LIRA, 'wizard', forget: 'Fire Bolt', learn: 'Hideous Laughter')
+      res = study(LIRA, 'wizard', forget: 'Fire Burst', learn: 'Hideous Laughter')
       expect(res.status).to eq(302)
       expect(res.headers['Location']).to end_with("/character-sheets?creature_id=#{LIRA}#spell-study")
       expect(picks(LIRA, 'wizard')).to include('hideous_laughter')
-      expect(picks(LIRA, 'wizard')).not_to include('fire_bolt')
+      expect(picks(LIRA, 'wizard')).not_to include('fire_burst')
       expect(File.exist?(File.join(@dir, 'creatures_data_pcs.yaml'))).to be(true)
     end
 
     it 'refuses a Spontaneous Caster\'s Class' do
       as_dm
       Creatures::Dataset.get(VESSA)[:classes]['sorcerer'][:choices]['spellcasting'] = %w[fire_dart light]
-      study(VESSA, 'sorcerer', learn: 'Fire Burst')
+      study(VESSA, 'sorcerer', learn: 'Fireball')
       expect(picks(VESSA, 'sorcerer')).to eq(%w[fire_dart light])
       expect(session_error).to eq('A Spontaneous Caster buys spells only when it levels up.')
     end
@@ -114,7 +114,7 @@ RSpec.describe 'Spell Study stub', type: :request do
       study(LIRA, 'wizard', forget: 'Fire Dart')
       expect(picks(LIRA, 'wizard')).to eq(before)
       follow_redirect!
-      expect(last_response.body).to include('Fire Dart cannot be forgotten: Fire Bolt needs it.')
+      expect(last_response.body).to include('Fire Dart cannot be forgotten: Fire Burst needs it.')
       get last_request.url # the same host, so the same session cookie
       expect(last_response.body).to include('spell-study')
       expect(last_response.body).not_to include('cannot be forgotten')
@@ -130,7 +130,7 @@ RSpec.describe 'Spell Study stub', type: :request do
     it 'refuses a player' do
       as_player
       before = picks(LIRA, 'wizard').dup
-      expect(study(LIRA, 'wizard', forget: 'Fire Bolt').status).to eq(403)
+      expect(study(LIRA, 'wizard', forget: 'Fire Burst').status).to eq(403)
       expect(picks(LIRA, 'wizard')).to eq(before)
     end
 

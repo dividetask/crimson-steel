@@ -318,6 +318,7 @@ helpers do
       # abilities_design.md → Elemental Ladder: an attack roll with an Area
       # around its target is a burst.
       spell['burst'] = true if area_hash.is_a?(Hash) && area_hash['anchor'].to_s == 'target'
+      spell['splash'] = area_hash['splash'].to_s if spell['burst'] && area_hash['splash']
       spell['damage_type'] ||= Array(variant['damage_type']).compact.first
       spell['casting_attribute'] ||= (Proficiencies.attribute_for(spell['cast_skill']) || :cha).to_s
     elsif variant && !reservoir_channel && Array(variant['damage_type']).compact.any? && effects.none? { |e| e['kind'] == 'damage' }
@@ -715,11 +716,15 @@ helpers do
   # Effect Name it lists (a single name or a list — abilities_design.md →
   # Flavored conditions). `"0"`, `halved`, `full` and damage Formulas name no
   # Condition and give none.
+  # `shock` (abilities_design.md → Save Spec) is no Condition but the shock
+  # counter: as much as the cast's damage dealt to that creature.
   def condition_effects(outcome, duration)
     known = Conditions.store.catalog
-    Array(outcome).map(&:to_s).select { |n| known.effect_name?(n) }.map do |n|
+    names = Array(outcome).map(&:to_s)
+    shock = names.include?('shock') ? [{ 'kind' => 'shock' }] : []
+    names.select { |n| known.effect_name?(n) }.map do |n|
       { 'kind' => 'effect', 'name' => n, 'duration' => duration }.compact
-    end
+    end + shock
   rescue StandardError
     []
   end

@@ -303,21 +303,22 @@ Recharge:
 Sacred Flame:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
-  name: [Sacred Dart, Sacred Bolt, Sacred Burst, Sacred Pyre, Sacred Storm, Judgment]
+  name: [Sacred Dart, Sacred Burst, Sacred Orb, Sacred Pyre, Sacred Storm, Judgment]
   school: pneumancy
   subschool: smiting
   skills: [invocation]
   damage_type: radiant
   save: [{ attribute: dex, fail: full, success: halved }]
   # Elemental Ladder (abilities design) sets shape, range, damage_mod and
-  # the lingering and repeating damage.
+  # the lingering and repeating damage. Tier names drafted for review.
   variant_overrides:
-    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "Fires a dart of radiant energy. The target makes a combat save." }
-    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: half, duration: instant, description: "Fires a bolt of radiant energy. The target makes a combat save." }
-    - { range: Medium, target: "1", area: { shape: square, size: 3, anchor: target }, attack_roll: true, damage_mod: half, duration: instant, description: "Radiant energy bursts on a creature. It makes a combat save and takes at least half damage; every other creature within 5 feet makes a save for half." }
-    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, description: "Holy fire detonates, engulfing the area in radiant energy. The area continues to burn for rank turns." }
-    - { range: Long, target: null, area: { shape: circle, size: 8, anchor: target }, damage_mod: half, duration: rank turns, description: "Holy fire detonates, engulfing the area in radiant energy, and burns hot for rank turns." }
-    - { range: Long, target: all, damage_mod: half, duration: rank turns, description: "Radiant judgment falls on every enemy within range each round for rank turns. A creature vulnerable to radiant energy that is hit makes a save or is destroyed." }
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of radiant energy strikes one creature." }
+    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, description: "A burst of radiant energy strikes one creature and splashes the creatures around it." }
+    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, description: "A ball of radiant energy bursts over the area." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, description: "Holy fire rains down on the area." }
+    - { range: Long, target: null, area: { shape: circle, size: 8, anchor: target }, damage_mod: half, duration: rank turns, description: "A storm of radiant energy engulfs the area, striking again each round." }
+    - { range: Long, target: all, damage_mod: half, duration: rank turns, description: "Holy fire strikes every enemy in range, again each round." }
+  description: "Radiant energy, from a single dart to a burning pyre."
 
 Command:
   type: spell
@@ -918,21 +919,22 @@ Might:
 Fire:
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
-  name: [Fire Dart, Fire Bolt, Fire Burst, Fireball, Firestorm, Inferno]
+  name: [Fire Dart, Fire Burst, Fireball, Rain of Fire, Firestorm, Inferno]
   school: resonance
   subschool: elemental
   damage_type: fire
   skills: [arcana, druidic]
   save: [{ attribute: dex, fail: full, success: halved }]
   # Elemental Ladder (abilities design) sets shape, range, damage_mod and
-  # the lingering and repeating damage.
+  # the lingering and repeating damage. Tier names drafted for review.
   variant_overrides:
-    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "Fires a dart of flame. The target makes a combat save." }
-    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: half, duration: instant, description: "Fires a bolt of flame. The target makes a combat save; a hit sets it burning." }
-    - { range: Medium, target: "1", area: { shape: square, size: 3, anchor: target }, attack_roll: true, damage_mod: half, duration: instant, description: "Flame bursts on a creature. It makes a combat save and takes at least half damage; every other creature within 5 feet makes a save for half. Each creature hit is set burning." }
-    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, description: "A bead of flame detonates, engulfing the area in fire. The area continues to burn for rank turns." }
-    - { range: Long, target: null, area: { shape: circle, size: 8, anchor: target }, damage_mod: half, duration: rank turns, description: "Fire detonates, engulfing the area, and burns hot for rank turns. Anything flammable in it catches fire." }
-    - { range: Long, target: null, area: { shape: circle, size: 16, anchor: target }, damage_mod: half, duration: rank turns, description: "An inferno engulfs the area for rank turns. A creature that starts its turn in it takes the heat: Quarter Mod + damage bonus as fire damage, with no save. At the start of each of your turns, roll fire damage against every creature in it, adding Half Mod + damage bonus, with no save." }
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of flame strikes one creature." }
+    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, description: "A burst of flame strikes one creature and splashes the creatures around it." }
+    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, description: "A ball of flame bursts over the area." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, description: "Fire rains down on the area." }
+    - { range: Long, target: null, area: { shape: circle, size: 8, anchor: target }, damage_mod: half, duration: rank turns, description: "A storm of flame engulfs the area, striking again each round." }
+    - { range: Long, target: all, damage_mod: half, duration: rank turns, description: "Fire strikes every enemy in range, again each round." }
+  description: "Flame, from a single dart to a rain of fire."
 
 Illusion:
   type: spell
@@ -1282,83 +1284,79 @@ Prayer:
   description: "Divine intervention: the effects of any one Healing spell of the same Tier."
 
 Acid:
-  # Drafted on the Elemental Ladder (abilities design), for review.
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
-  name: [Acid Dart, Acid Bolt, Acid Burst, Acid Rain, Acid Storm, Acid Deluge]
+  name: [Acid Dart, Acid Burst, Acid Ball, Acid Rain, Acid Storm, Acid Deluge]
   school: resonance
   subschool: elemental
   damage_type: acid
   skills: [arcana, druidic]
   save: [{ attribute: dex, fail: full, success: halved }]
   # Elemental Ladder (abilities design) sets shape, range, damage_mod and
-  # the lingering and repeating damage.
+  # the lingering and repeating damage. Tier names drafted for review.
   variant_overrides:
-    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "Fires a dart of acid. The target makes a combat save." }
-    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: half, duration: instant, description: "Fires a bolt of acid. The target makes a combat save; on a hit the acid keeps eating, dealing half the damage again at the start of its next turn, then half of that, until it reaches 0." }
-    - { range: Medium, target: "1", area: { shape: square, size: 3, anchor: target }, attack_roll: true, damage_mod: half, duration: instant, description: "Acid bursts on a creature. It makes a combat save and takes at least half damage; every other creature within 5 feet makes a save for half. On each creature hit the acid keeps eating, as Acid Bolt." }
-    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, description: "Acid rains down on the area. Each creature that starts its turn in it takes acid damage." }
-    - { range: Long, target: null, area: { shape: circle, size: 8, anchor: target }, damage_mod: half, duration: rank turns, description: "A storm of acid engulfs the area. At the start of each of your turns, roll acid damage again against every creature in it." }
-    - { range: Long, target: all, damage_mod: half, duration: rank turns, description: "Acid drenches every enemy in range, and strikes each again every round." }
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of acid strikes one creature." }
+    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, description: "A burst of acid strikes one creature and splashes the creatures around it." }
+    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, description: "A ball of acid bursts over the area." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, description: "Acid rains down on the area." }
+    - { range: Long, target: null, area: { shape: circle, size: 8, anchor: target }, damage_mod: half, duration: rank turns, description: "A storm of acid engulfs the area, striking again each round." }
+    - { range: Long, target: all, damage_mod: half, duration: rank turns, description: "Acid strikes every enemy in range, again each round." }
   description: "Acid, from a single dart to a rain of acid."
 
 Cold:
-  # Drafted on the Elemental Ladder (abilities design), for review.
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
-  name: [Cold Dart, Frost Bolt, Frost Burst, Ice Storm, Blizzard, Deep Freeze]
+  name: [Cold Dart, Frost Burst, Ice Ball, Ice Storm, Blizzard, Deep Freeze]
   school: resonance
   subschool: elemental
   damage_type: cold
   skills: [arcana, druidic]
   save: [{ attribute: dex, fail: full, success: halved }]
   # Elemental Ladder (abilities design) sets shape, range, damage_mod and
-  # the lingering and repeating damage.
+  # the lingering and repeating damage. Tier names drafted for review.
   variant_overrides:
-    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "Fires a dart of cold. The target makes a combat save." }
-    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: half, duration: instant, description: "Fires a bolt of frost. The target makes a combat save; a hit leaves it hampered until the end of its next turn." }
-    - { range: Medium, target: "1", area: { shape: square, size: 3, anchor: target }, attack_roll: true, damage_mod: half, duration: instant, description: "Frost bursts on a creature. It makes a combat save and takes at least half damage; every other creature within 5 feet makes a save for half. Each creature hit is hampered until the end of its next turn." }
-    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, description: "Ice and hail pound the area, which becomes difficult terrain. Each creature that starts its turn in it takes cold damage." }
-    - { range: Long, target: null, area: { shape: circle, size: 8, anchor: target }, damage_mod: half, duration: rank turns, description: "A blizzard engulfs the area, which becomes difficult terrain. At the start of each of your turns, roll cold damage again against every creature in it." }
-    - { range: Long, target: all, damage_mod: half, duration: rank turns, description: "Bitter cold seizes every enemy in range, and strikes each again every round. A creature that fumbles its save is frozen." }
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of frost strikes one creature." }
+    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: full, success: halved, fumble: hampered }], description: "A burst of frost strikes one creature and splashes the creatures around it." }
+    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: hampered, success: halved, fumble: frozen_in_place }], description: "A ball of frost bursts over the area." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: frozen_in_place, success: [halved, hampered] }], description: "Ice rains down on the area." }
+    - { range: Long, target: null, area: { shape: circle, size: 8, anchor: target }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: frozen_in_place, success: [halved, hampered] }], description: "A storm of frost engulfs the area, striking again each round." }
+    - { range: Long, target: all, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: frozen_in_place, success: [halved, hampered] }], description: "Ice strikes every enemy in range, again each round." }
   description: "Cold, from a single dart to an ice storm."
 
 Electricity:
-  # Drafted on the Elemental Ladder (abilities design), for review.
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
-  name: [Electricity Dart, Lightning Bolt, Lightning Burst, Thunderstorm, Lightning Storm, Tempest]
+  name: [Electricity Dart, Lightning Burst, Ball Lightning, Thunderstorm, Lightning Storm, Tempest]
   school: resonance
   subschool: elemental
   damage_type: electricity
   skills: [arcana, druidic]
   save: [{ attribute: dex, fail: full, success: halved }]
   # Elemental Ladder (abilities design) sets shape, range, damage_mod and
-  # the lingering and repeating damage.
+  # the lingering and repeating damage. Tier names drafted for review.
   variant_overrides:
-    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "Fires a dart of electricity. The target makes a combat save." }
-    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: half, duration: instant, description: "Fires a bolt of lightning. The target makes a combat save, with a -2 Circumstance penalty if it wears metal armor." }
-    - { range: Medium, target: "1", area: { shape: square, size: 3, anchor: target }, attack_roll: true, damage_mod: half, duration: instant, description: "Lightning bursts on a creature. It makes a combat save and takes at least half damage; every other creature within 5 feet makes a save for half. A creature wearing metal armor takes a -2 Circumstance penalty on its save." }
-    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, description: "Lightning strikes throughout the area. Each creature that starts its turn in it takes electricity damage; one wearing metal armor takes a -2 Circumstance penalty on its saves against the spell." }
-    - { range: Long, target: null, area: { shape: circle, size: 8, anchor: target }, damage_mod: half, duration: rank turns, description: "A storm of lightning engulfs the area. At the start of each of your turns, roll electricity damage again against every creature in it." }
-    - { range: Long, target: all, damage_mod: half, duration: rank turns, description: "Lightning leaps to every enemy in range, and strikes each again every round." }
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of lightning strikes one creature." }
+    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: full, success: halved, fumble: shock }], description: "A burst of lightning strikes one creature and splashes the creatures around it." }
+    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: shock, success: halved, fumble: shock }], description: "A ball of lightning bursts over the area." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: shock, success: [halved, shock] }], description: "Lightning rains down on the area." }
+    - { range: Long, target: null, area: { shape: circle, size: 8, anchor: target }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: shock, success: [halved, shock] }], description: "A storm of lightning engulfs the area, striking again each round." }
+    - { range: Long, target: all, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: shock, success: [halved, shock] }], description: "Lightning strikes every enemy in range, again each round." }
   description: "Lightning, from a single dart to a thunderstorm."
 
 Call of Kali Ma:
   # Tiers other than 2 drafted for review.
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
-  name: [Touch of Kali Ma, Grip of Kali Ma, Call of Kali Ma, Wrath of Kali Ma, Embrace of Kali Ma, Judgment of Kali Ma]
+  name: [Pang of Kali Ma, Grip of Kali Ma, Call of Kali Ma, Wrath of Kali Ma, Embrace of Kali Ma, Judgment of Kali Ma]
   school: pneumancy
   subschool: smiting
+  skills: [invocation, restricted_magic]
   range: Medium
   target: "1"
   save:
     - attribute: con
-      fail: "success major damage"
+      fail: ["2 major damage", paralyzed]
       success: "0"
-  effects:
-    - paralyzed
   target_escape_save:
     action: free
     attribute: con
@@ -1366,11 +1364,11 @@ Call of Kali Ma:
     mode: maintain
   duration: concentration
   variant_overrides:
-    - { range: Close, save: [{ attribute: con, fail: distracted, success: "0" }], effects: null, target_escape_save: null, channel: null, duration: 1 turn, description: "The target's heart falters: it makes a save or is distracted." }
-    - { save: [{ attribute: con, fail: "success moderate damage", success: "0" }], effects: null, target_escape_save: null, channel: null, duration: instant, description: "Squeeze the target's heart: it makes a save or takes moderate damage equal to your net successes (after accounting for the save)." }
-    - { description: "Channel the wrath of Kali Ma into a single target, which is paralyzed for as long as the caster concentrates. At the end of each round the target may attempt a save to end the spell; while it persists the target takes major damage equal to the caster's net successes (after accounting for the save)." }
-    - { target: "2", description: "As Call of Kali Ma, against up to 2 targets within range. Each makes its own saves." }
-    - { target: "rank/2", description: "As Call of Kali Ma, against up to rank/2 targets within range. Each makes its own saves." }
-    - { target: "rank/2", description: "As Call of Kali Ma, against up to rank/2 targets within range. Each makes its own saves, and a target reduced to 0 hit points by the spell dies outright." }
+    - { range: Close, save: [{ attribute: con, fail: "1 major damage", success: "0" }], target_escape_save: null, channel: null, duration: instant, description: "Kali Ma's hand closes on the target's heart for an instant." }
+    - { range: Close, save: [{ attribute: con, fail: "1 major damage", success: "0" }], description: "Kali Ma's hand grips the target's heart while you concentrate. A save breaks her grip." }
+    - { description: "Kali Ma's hand seizes the target's heart while you concentrate, and its body locks." }
+    - { range: Long, target: "2", save: [{ attribute: con, fail: "tier + competency major damage", success: "0" }], target_escape_save: { action: full turn, attribute: con }, channel: null, duration: rank turns, description: "Kali Ma's hand seizes the hearts of two targets and holds them without your concentration. Each turn a target does not spend wrestling free, her grip crushes it." }
+    - { range: Long, target: "rank/2", save: [{ attribute: con, fail: "tier + competency major damage", success: "0" }], target_escape_save: { action: full turn, attribute: con }, channel: null, duration: rank turns, description: "Kali Ma's hand seizes the hearts of several targets and holds them without your concentration. Each turn a target does not spend wrestling free, her grip crushes it." }
+    - { range: Long, target: "rank/2", save: [{ attribute: con, fail: "tier + competency major damage", success: "0" }], target_escape_save: { action: full turn, attribute: con }, channel: null, duration: rank turns, description: "Kali Ma's hand seizes the hearts of several targets and holds them without your concentration. Each turn a target does not spend wrestling free, her grip crushes it. A heart she crushes to 0 hit points stops." }
   description: "Crush a target's heart."
 

@@ -394,7 +394,7 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
     # Save 4 vs caster 2 → the target saves by 2; on_success halved → 6 damage becomes 3.
     out = s.resolve_cast_payload(
       caster: { id: caster[:id], dice: 2, speed: 0, successes: 2 },
-      spell:  { name: 'Fireball', tier: 3, mana_cost: 0 },
+      spell:  { name: 'Rain of Fire', tier: 3, mana_cost: 0 },
       targets: [{ id: tgt[:id], save: { successes: 4, on_success: 'halved' },
                   effects: [{ kind: 'damage', amount: 6, damage_type: 'fire', threshold: 0 }] }]
     )

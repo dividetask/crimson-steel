@@ -258,14 +258,22 @@ RSpec.describe 'A burst' do
       [t['outcome'], t['applied'].find { |e| e['kind'] == 'damage' }&.dig('amount')]
     end
 
-    it 'resolves the aimed-at creature\'s defense and the others\' saves in one cast' do
-      body = resolve([{ id: @ogre[:id], defense: { choice: 'dodge', successes: 5, dice: 5, speed: 0 } },
+    it 'hits the aimed-at creature and splashes Bonus Damage on the others, saved for half' do
+      body = resolve([{ id: @ogre[:id], defense: { choice: 'none' } },
                       { id: @goblin[:id], save: { successes: 0 } },
                       { id: @wolf[:id], save: { successes: 5 } }])
-      # Half Mod 9 (attribute 18) + Tier 2 + 3 Successes = 14 undefended.
-      expect(outcome(body, @ogre)).to eq(['half_damage', 7])
-      expect(outcome(body, @goblin)).to eq(['failed_save', 14])
-      expect(outcome(body, @wolf)).to eq(['saved_halved', 7])
+      # Fire Burst (Tier 1, `splash: bonus`): Half Mod 9 (attribute 18) + Tier 1
+      # + 3 Successes = 13 on the hit; Bonus Damage is Tier 1 + Competency 0.
+      expect(outcome(body, @ogre)).to eq(['hit', 13])
+      expect(outcome(body, @goblin)).to eq(['failed_save', 1])
+      expect(outcome(body, @wolf)).to eq(['saved_halved', 0])
+    end
+
+    it 'leaves the aimed-at creature no damage when it defends' do
+      body = resolve([{ id: @ogre[:id], defense: { choice: 'dodge', successes: 5, dice: 5, speed: 0 } },
+                      { id: @goblin[:id], save: { successes: 0 } }])
+      expect(outcome(body, @ogre)).to eq(['defended', nil])
+      expect(outcome(body, @goblin)).to eq(['failed_save', 1])
     end
 
     it 'leaves nothing on the Map once it has resolved' do

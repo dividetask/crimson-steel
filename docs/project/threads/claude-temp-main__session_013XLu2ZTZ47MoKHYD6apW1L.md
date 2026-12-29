@@ -80,3 +80,20 @@ The author reviewed the first 20 spells:
 - **Call of Kali Ma** is a series: Touch (T0, distracted), Grip (T1, moderate damage), Call (T2, unchanged), Wrath (T3, 2 targets); Embrace and Judgment (T4–5) in the pending file. Drafted.
 - **Area sizes:** an Area `size` may be a named Range (Close, Medium, Long), read as that distance in squares (abilities_design.md, Area). Blindspot uses it: Fade and Unnoticed are self-cast with a Medium area around the caster; Blindspot and Greater Blindspot have range Close and a Long area around the target. Descriptions say "in the area" instead of naming a range.
 - **Greater Dimensional Pocket:** "Attacks from outside cannot reach in." removed.
+
+## 2026-12-29 — Splash, frozen in place, shock, Call of Kali Ma rebuilt
+
+Asked: the Tier 1 splash deals Bonus Damage alone (Tier + Competency, no mod, no successes), under a more accurate name than "minimum damage"; cold's stronger condition is frozen's version of held, broken by a pure Strength check; electricity applies shock equal to the damage in place of hampered; the same ladder for Fire and Sacred Flame, with the Elemental Ladder updated; Call of Kali Ma rebuilt: T0 1 major on a failed save; T1 Close, concentration, 1 major on a failed save, ends on a successful save; T2 Medium, 2 major and paralyzed on a failed save; T3 Long, 2 targets, no concentration, each turn a full round action save to end it or major damage equal to the caster's Bonus Damage.
+
+Done:
+- Fire, Acid, Cold, Electricity and Sacred Flame on one ladder: Dart (T0), Burst (T1, attack plus splash), Ball (T2, 10-foot radius), Rain/Storm (T3); T4–5 in `spells_pending_tiers.yaml`. Names: Fire Dart / Fire Burst / Fireball / Rain of Fire; Acid Dart / Acid Burst / Acid Ball / Acid Rain; Cold Dart / Frost Burst / Ice Ball / Ice Storm; Electricity Dart / Lightning Burst / Ball Lightning / Thunderstorm; Sacred Dart / Sacred Burst / Sacred Orb / Sacred Pyre. Descriptions carry no saves, conditions or durations.
+- Area `splash: bonus` (code and docs); **Bonus Damage** defined in the abilities glossary.
+- `frozen_in_place` condition; a catalog `break_free: { check: str }` makes Break Free roll that attribute alone.
+- Save outcome `shock`: shock equal to the damage the cast dealt.
+- Call of Kali Ma: Pang / Grip / Call / Wrath of Kali Ma, `skills: [invocation, restricted_magic]`; T4–5 drafts pending.
+
+Open: how long cold's hampered lasts from an instant Spell; electricity's "stronger" shock; Kali Ma T2's damage per round and T3's duration.
+
+## 2026-12-29 — Lull renamed
+
+Asked: Trivial Lull → Fleeting Lull, Lesser Lull → Lull Creature, Standard Lull → Lull Group. Done; Creatures holding the old keys read them as the new ones (`RENAMED_SPELLS`), so `data/` is unchanged.

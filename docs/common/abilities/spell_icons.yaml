@@ -13,8 +13,11 @@
 
 icons:
   Acid Dart: acid_splash.png
+  Acid: acid_splash.png
   Electricity Dart: lightning_bolt.png
+  Electricity: lightning_bolt.png
   Cold Dart: ice_crystal.png
+  Cold: ice_crystal.png
   Fire: flame.png
   Spark Shower: meteor_shower.png
   Sacred Flame: pillar_of_light.png

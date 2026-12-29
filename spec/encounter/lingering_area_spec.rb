@@ -13,7 +13,7 @@ RSpec.describe 'A lingering Area', type: :request do
   let(:tmp) { Dir.mktmpdir('linger') }
   after { FileUtils.remove_entry(tmp) if File.exist?(tmp) }
 
-  LINGER_KNOWN = ['Fireball', 'Sacred Pyre', 'Firestorm'].freeze
+  LINGER_KNOWN = ['Rain of Fire', 'Sacred Pyre', 'Firestorm'].freeze
 
   def creature(id)
     id = id.to_s
@@ -68,11 +68,11 @@ RSpec.describe 'A lingering Area', type: :request do
   def linger_of(zone_effect) = zone_effect[:metadata]['linger']
 
   describe 'cast' do
-    it 'keeps what Fireball deals each turn with its Zone: Quarter Mod + Tier + Competency' do
-      cast('Fireball')
+    it 'keeps what Rain of Fire deals each turn with its Zone: Quarter Mod + Tier + Competency' do
+      cast('Rain of Fire')
       # Quarter Mod 4 (attribute 18) + Tier 3.
       expect(linger_of(Conditions.store.list_zone_effects.first))
-        .to eq('spell' => 'Fireball', 'amount' => 7, 'damage_type' => 'fire', 'caster_tier' => 4)
+        .to eq('spell' => 'Rain of Fire', 'amount' => 7, 'damage_type' => 'fire', 'caster_tier' => 4)
     end
 
     it 'does the same for Sacred Pyre, as radiant damage' do
@@ -81,21 +81,21 @@ RSpec.describe 'A lingering Area', type: :request do
     end
 
     it 'gives a second cast a Zone of its own' do
-      cast('Fireball')
-      cast('Fireball', at: { x: 20, y: 20 })
+      cast('Rain of Fire')
+      cast('Rain of Fire', at: { x: 20, y: 20 })
       expect(Conditions.store.list_zone_effects.length).to eq(2)
       expect(Atlas.state.list_zones(map_id: @map_id).length).to eq(2)
     end
   end
 
   describe 'at the start of a turn' do
-    before { cast('Fireball') }
+    before { cast('Rain of Fire') }
 
     it 'deals its damage to a creature inside, with no roll and no save' do
       upkeep = Encounter.state.begin_turn_for(@inside[:id])
-      expect(upkeep[:lingering]).to contain_exactly(include(spell: 'Fireball', amount: 7, damage_type: 'fire'))
+      expect(upkeep[:lingering]).to contain_exactly(include(spell: 'Rain of Fire', amount: 7, damage_type: 'fire'))
       expect(damage_on('l2')).to eq(7)
-      expect(Encounter.state.turn_start(@inside[:id]).first).to include(spell: 'Fireball', amount: 7)
+      expect(Encounter.state.turn_start(@inside[:id]).first).to include(spell: 'Rain of Fire', amount: 7)
     end
 
     it 'deals it again on each of its turns' do
@@ -155,13 +155,13 @@ RSpec.describe 'A lingering Area', type: :request do
       Encounter.state.set_acting_combatant(@inside[:id])
       Encounter.state.begin_turn_for(@inside[:id])
       get '/encounter'
-      expect(last_response.body).to include('Started the turn in Fireball: 7 fire damage')
+      expect(last_response.body).to include('Started the turn in Rain of Fire: 7 fire damage')
     end
   end
 
   describe 'a Zone past its end' do
     it 'leaves the Map when its caster takes no turn to end it' do
-      cast('Fireball')
+      cast('Rain of Fire')
       Encounter.state.start_combat
       Encounter.state.set_acting_combatant(@inside[:id])
       @round = 14

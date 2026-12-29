@@ -94,7 +94,7 @@ characters:
           choices:
             spellcasting:
               - fire_dart
-              - fire_bolt
+              - fire_burst
               - message
               - telepathy
               - faint_illusion
@@ -210,7 +210,7 @@ characters:
             # versions. 4 * 4 + 5 = 21 Spell Points; Tier 0 costs 1, Tier 1
             # costs 2, Tier 2 costs 4.
             spellcasting:
-              - fire_burst
+              - fireball
               - standard_charm
               - hideous_laughter
               - giggles
