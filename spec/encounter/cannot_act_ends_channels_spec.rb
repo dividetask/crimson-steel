@@ -26,7 +26,7 @@ RSpec.describe 'A caster who cannot act channels nothing and casts nothing', typ
     es.begin_concentration(caster[:id], spell_name: 'Spiritual Weapon', source: 'spells:weapon', spell_tier: 2,
                                         cast_skill: 'invocation', mode: 'auto', reservoir_reset: 'persistent',
                                         expires_on_round: 5_000)
-    es.begin_concentration(caster[:id], spell_name: 'Lesser Phantasm', source: 'spells:phantasm', spell_tier: 1,
+    es.begin_concentration(caster[:id], spell_name: 'Phantasmal Speech', source: 'spells:phantasm', spell_tier: 1,
                                         cast_skill: 'arcana', mode: 'maintain', reservoir_reset: 'per_turn',
                                         expires_on_round: 5_000)
     conditions(target).apply_named_effect('paralyzed', source_id: 'spells:kali:paralyzed')
@@ -86,7 +86,7 @@ RSpec.describe 'A caster who cannot act channels nothing and casts nothing', typ
       lay(@caster, 'stunned')
       lay(@caster, 'distracted')
       expect(conditions(@caster).active_effect_names).to include('stunned', 'distracted')
-      expect(held(@caster)).to eq(['Call of Kali Ma', 'Spiritual Weapon', 'Lesser Phantasm'])
+      expect(held(@caster)).to eq(['Call of Kali Ma', 'Spiritual Weapon', 'Phantasmal Speech'])
       expect(held_by_the_hold?(@gnoll)).to be true
     end
 
@@ -102,7 +102,7 @@ RSpec.describe 'A caster who cannot act channels nothing and casts nothing', typ
       conditions(@caster).apply_hit_point_damage(minor: Creatures.lookup(@caster[:creature_id]).max_hit_points * 3)
       expect(es.creature_dead?(@caster[:id])).to be true
       expect(es.end_channels_and_casts_of_those_who_cannot_act.map { |e| e[:spell_name] })
-        .to eq(['Call of Kali Ma', 'Spiritual Weapon', 'Lesser Phantasm'])
+        .to eq(['Call of Kali Ma', 'Spiritual Weapon', 'Phantasmal Speech'])
       expect(held(@caster)).to be_empty
     end
 
@@ -137,7 +137,7 @@ RSpec.describe 'A caster who cannot act channels nothing and casts nothing', typ
       it 'is named with the channels in what ended' do
         conditions(@caster).apply_hit_point_damage(minor: Creatures.lookup(@caster[:creature_id]).max_hit_points)
         ended = es.end_channels_and_casts_of_those_who_cannot_act
-        expect(ended.map { |e| e[:spell_name] }).to eq(['Call of Kali Ma', 'Spiritual Weapon', 'Lesser Phantasm', 'Faint Hearsay'])
+        expect(ended.map { |e| e[:spell_name] }).to eq(['Call of Kali Ma', 'Spiritual Weapon', 'Phantasmal Speech', 'Faint Hearsay'])
         expect(ended.last).to include(combatant_id: @caster[:id], kind: :casting)
       end
 

@@ -4,7 +4,7 @@ RSpec.describe 'Conditions a turn reads' do
     it 'stores the turn count on every Mechanic' do
       inst = build_instance
       inst.apply_named_effect('stunned', source_id: 'spell:x:stunned', turns: 2)
-      expect(inst.state.named_effect_mechanics.map { |m| m[:turns_left] }).to eq([2, 2])
+      expect(inst.state.named_effect_mechanics.map { |m| m[:turns_left] }).to eq([2, 2, 2])
     end
 
     it 'stores the turn count on a Modifier Mechanic too' do
@@ -34,7 +34,7 @@ RSpec.describe 'Conditions a turn reads' do
       inst.apply_named_effect('stunned', source_id: 's', turns: 2)
       expect(inst.end_turn).to eq([])
       expect(inst.flag?('no_main_actions')).to be(true)
-      expect(inst.end_turn.map { |e| e[:effect_name] }).to eq(%w[stunned stunned])
+      expect(inst.end_turn.map { |e| e[:effect_name] }).to eq(%w[stunned stunned stunned])
       expect(inst.flag?('no_main_actions')).to be(false)
       expect(inst.active_effect_names).to eq([])
     end
@@ -64,7 +64,7 @@ RSpec.describe 'Conditions a turn reads' do
       end
       expect(flags.call('distracted')).to eq(%w[cannot_react single_main_action])
       expect(flags.call('casting')).to eq(%w[cannot_react cast_only])
-      expect(flags.call('stunned')).to eq(%w[no_main_actions])
+      expect(flags.call('stunned')).to eq(%w[cannot_react no_main_actions])
       expect(flags.call('paralyzed')).to eq(%w[cannot_act helpless])
       expect(build_instance.flag?('cannot_act')).to be(false)
     end

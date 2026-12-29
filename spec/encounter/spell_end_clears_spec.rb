@@ -41,7 +41,7 @@ RSpec.describe 'Encounter — a Spell that ends clears its Effects' do
   def cast_phantasm(s, caster, *targets)
     s.resolve_cast_payload(
       caster: { id: caster[:id], dice: 4, speed: 0, successes: 3 },
-      spell:  { name: 'Lesser Phantasm', tier: 1, cast_skill: 'arcana', mana_cost: 0, duration: 'rank turns' },
+      spell:  { name: 'Phantasmal Speech', tier: 1, cast_skill: 'arcana', mana_cost: 0, duration: 'rank turns' },
       targets: targets.map do |t|
         { id: t[:id], save: { successes: 0, on_success: 'negated' },
           fail_conditions: [{ kind: 'effect', name: 'believes_illusion', duration: 'rank turns' }] }
@@ -65,7 +65,7 @@ RSpec.describe 'Encounter — a Spell that ends clears its Effects' do
     s.send(:apply_per_turn_cleanup, caster[:id]) # not channeled: it ends
     expect(names(a)).not_to include('believes_illusion')
     expect(names(b)).not_to include('believes_illusion')
-    expect(@zones_removed).to eq([[caster[:id], 'Lesser Phantasm']])
+    expect(@zones_removed).to eq([[caster[:id], 'Phantasmal Speech']])
   end
 
   it 'leaves the same Spell cast by someone else' do
@@ -75,9 +75,9 @@ RSpec.describe 'Encounter — a Spell that ends clears its Effects' do
     target = s.add_combatant('3')
     cast_phantasm(s, one, target)
     cast_phantasm(s, two, target)
-    s.end_concentration(one[:id], 'Lesser Phantasm')
+    s.end_concentration(one[:id], 'Phantasmal Speech')
     expect(names(target)).to include('believes_illusion')
-    s.end_concentration(two[:id], 'Lesser Phantasm')
+    s.end_concentration(two[:id], 'Phantasmal Speech')
     expect(names(target)).not_to include('believes_illusion')
   end
 
@@ -90,12 +90,12 @@ RSpec.describe 'Encounter — a Spell that ends clears its Effects' do
     first  = cast_phantasm(s, caster, a)[:sustain][:id]
     second = cast_phantasm(s, caster, b)[:sustain][:id]
     expect(second).not_to eq(first)
-    s.note_cast_zone(caster[:id], first, 'encounter:zone:Lesser Phantasm:1')
+    s.note_cast_zone(caster[:id], first, 'encounter:zone:Phantasmal Speech:1')
 
-    expect(s.end_concentration(caster[:id], first)).to include(id: first, spell_name: 'Lesser Phantasm')
+    expect(s.end_concentration(caster[:id], first)).to include(id: first, spell_name: 'Phantasmal Speech')
     expect(names(a)).not_to include('believes_illusion')
     expect(names(b)).to include('believes_illusion')
-    expect(@zones_own.last).to eq(['encounter:zone:Lesser Phantasm:1']) # its own Zone, not the other cast's
+    expect(@zones_own.last).to eq(['encounter:zone:Phantasmal Speech:1']) # its own Zone, not the other cast's
     expect(s.concentration_entry(caster[:id], second)).to include(targets: [b[:id]], zones: [])
   end
 
@@ -106,7 +106,7 @@ RSpec.describe 'Encounter — a Spell that ends clears its Effects' do
     id = cast_phantasm(s, caster, target)[:sustain][:id]
     again = Encounter::State.new(JSON.parse(File.read(data_path)), data_path: data_path,
                                  creature_lookup: ->(_id) { creature }, conditions_for: ->(cid) { conditions[cid] })
-    expect(again.concentration_entry(caster[:id], id)).to include(spell_name: 'Lesser Phantasm')
+    expect(again.concentration_entry(caster[:id], id)).to include(spell_name: 'Phantasmal Speech')
     expect(again.to_h['next_cast_id']).to be > id
   end
 end

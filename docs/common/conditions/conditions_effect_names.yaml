@@ -122,7 +122,7 @@ Effect Names:
         applies_to: [verbal_spell_checks]
 
   stunned:
-    description: "The target loses its turn."
+    description: "The target loses its turn and cannot take reactions."
     ladder: { less_severe: distracted, more_severe: paralyzed }
     mechanics:
       - kind: set_value
@@ -130,6 +130,8 @@ Effect Names:
         value: 0
       - kind: flag
         flag: no_main_actions
+      - kind: flag
+        flag: cannot_react
 
   paralyzed:
     description: "Cannot move or act. Helpless: it has no defense, and attacks against it gain the Helpless bonus."

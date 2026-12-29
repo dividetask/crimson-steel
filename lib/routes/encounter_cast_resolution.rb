@@ -336,7 +336,8 @@ helpers do
       # it. Only where the Spell's targets are the ones who roll: a Save its
       # observers or its caster rolls says nothing about them.
       rolls   = %w[target area_creatures].include?((save_meta['save_target'] || 'target').to_s)
-      dur     = spell['duration'] || variant['duration']
+      # A Save Spec's own `duration` outlasts an instant Spell (Ice Ball: hampered for 1 turn).
+      dur     = save_meta['duration'] || spell['duration'] || variant['duration']
       failed  = rolls ? condition_effects(save_meta['fail'], dur) : []
       saved   = rolls ? condition_effects(save_meta['success'], dur) : []
       # A fumbled Save lays what `fumble` names in place of `fail` — the

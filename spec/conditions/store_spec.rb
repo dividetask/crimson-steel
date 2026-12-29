@@ -125,7 +125,7 @@ RSpec.describe Conditions::Store do
       expect(s.instance_for('a').active_effect_names).to eq([])
 
       s.instance_for('b').apply_named_effect('stunned', source_id: 's', turns: 2)
-      expect(s.pass_time(current_round: 8, rounds: 5)['b'].map { |e| e[:effect_name] }).to eq(%w[stunned stunned])
+      expect(s.pass_time(current_round: 8, rounds: 5)['b'].map { |e| e[:effect_name] }).to eq(%w[stunned stunned stunned])
     end
 
     it 'counts no turn when the clock did not move' do

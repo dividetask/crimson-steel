@@ -45,7 +45,7 @@ RSpec.describe 'GET /encounter/cast_area_rolls — spread Save Rolls', type: :re
 
   it 'seeds each caught creature at its real Wisdom Save Dice Cap for a Variant-named Spell' do
     header 'Host', 'localhost'
-    get '/encounter/cast_area_rolls', { caster_id: @caster[:id], spell: 'Lesser Phantasm',
+    get '/encounter/cast_area_rolls', { caster_id: @caster[:id], spell: 'Phantasmal Speech',
                                         'affected' => [@olga[:id].to_s, @orc[:id].to_s] },
         'REMOTE_ADDR' => '127.0.0.1'
 
