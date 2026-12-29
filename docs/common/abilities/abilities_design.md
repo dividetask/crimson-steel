@@ -353,7 +353,7 @@ Presence of a Channel Block makes a Catalog Ability a Channeled Ability. The Com
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `shape` | enum | required | `line`, `cone`, `square`, `circle`. *(configurable)* |
-| `size` | non-neg int or Formula | required | In 5-foot squares. Never feet. May be a Formula string (e.g. `"rank"`, `"8*rank"`) resolved against `rank` and floored at cast time, the same way `range` and `target` scale. |
+| `size` | non-neg int, Formula or named Range | required | In 5-foot squares. Never feet. May be a Formula string (e.g. `"rank"`, `"8*rank"`) resolved against `rank` and floored at cast time, the same way `range` and `target` scale. A named Range (`Close`, `Medium`, `Long`) is that Range's distance at the caster's rank, in squares: a Spell cast by touch can reach creatures out to Long with `range: Touch` and an Area of `size: Long`. |
 | `anchor` | enum | `point` | Where the area is centered. `point` (caster designates a point at cast time), `target` (centered on and moves with the Ability's named target), `caster` (centered on and moves with the caster). |
 | `on_enter` | Save Block | null | Save Block applied to any Creature that enters the Zone after cast. Becomes the `on_enter` trigger of the Conditions Zone Effect when the spell creates a Zone. |
 | `on_end_of_turn` | Save Block | null | Save Block applied to any Creature that ends a turn inside the Zone. Becomes the `on_end_of_turn` trigger of the Conditions Zone Effect. |

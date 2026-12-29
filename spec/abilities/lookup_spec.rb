@@ -106,8 +106,8 @@ RSpec.describe 'Abilities.resolve_range' do
   end
 
   it 'evaluates a named range formula against rank' do
-    expect(Abilities.resolve_range('Electricity Dart', axis_index: 0, rank: 0)).to eq(5)
-    expect(Abilities.resolve_range('Electricity Dart', axis_index: 0, rank: 3)).to eq(20)
+    expect(Abilities.resolve_range('Electricity', axis_index: 0, rank: 0)).to eq(5)
+    expect(Abilities.resolve_range('Electricity', axis_index: 0, rank: 3)).to eq(20)
   end
 
   it 'evaluates an inline per-rank range formula declared on the Spell' do
@@ -176,6 +176,11 @@ RSpec.describe 'Abilities.resolve_area_size' do
     expect(Abilities.resolve_area_size('rank', rank: 3)).to eq(3)
     expect(Abilities.resolve_area_size('2*rank', rank: 3)).to eq(6)
     expect(Abilities.resolve_area_size('8*rank', rank: 5)).to eq(40)
+  end
+
+  it 'reads a named Range as its distance in squares' do
+    expect(Abilities.resolve_area_size('Long', rank: 2)).to eq(24)  # 80 + 20*2 = 120 ft
+    expect(Abilities.resolve_area_size('Medium', rank: 0)).to eq(6) # 30 ft
   end
 
   it 'never returns a negative size' do

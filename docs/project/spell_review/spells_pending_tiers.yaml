@@ -1280,3 +1280,97 @@ Prayer:
     - description: "Pray for 5 minutes to call on your god: a creature you touch receives the effects of any one Tier 4 spell that lists Healing as a casting skill, whether or not you know it."
     - description: "Pray for 5 minutes to call on your god: a creature you touch receives the effects of any one Tier 5 spell that lists Healing as a casting skill, whether or not you know it."
   description: "Divine intervention: the effects of any one Healing spell of the same Tier."
+
+Acid:
+  # Drafted on the Elemental Ladder (abilities design), for review.
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Acid Dart, Acid Bolt, Acid Burst, Acid Rain, Acid Storm, Acid Deluge]
+  school: resonance
+  subschool: elemental
+  damage_type: acid
+  skills: [arcana, druidic]
+  save: [{ attribute: dex, fail: full, success: halved }]
+  # Elemental Ladder (abilities design) sets shape, range, damage_mod and
+  # the lingering and repeating damage.
+  variant_overrides:
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "Fires a dart of acid. The target makes a combat save." }
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: half, duration: instant, description: "Fires a bolt of acid. The target makes a combat save; on a hit the acid keeps eating, dealing half the damage again at the start of its next turn, then half of that, until it reaches 0." }
+    - { range: Medium, target: "1", area: { shape: square, size: 3, anchor: target }, attack_roll: true, damage_mod: half, duration: instant, description: "Acid bursts on a creature. It makes a combat save and takes at least half damage; every other creature within 5 feet makes a save for half. On each creature hit the acid keeps eating, as Acid Bolt." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, description: "Acid rains down on the area. Each creature that starts its turn in it takes acid damage." }
+    - { range: Long, target: null, area: { shape: circle, size: 8, anchor: target }, damage_mod: half, duration: rank turns, description: "A storm of acid engulfs the area. At the start of each of your turns, roll acid damage again against every creature in it." }
+    - { range: Long, target: all, damage_mod: half, duration: rank turns, description: "Acid drenches every enemy in range, and strikes each again every round." }
+  description: "Acid, from a single dart to a rain of acid."
+
+Cold:
+  # Drafted on the Elemental Ladder (abilities design), for review.
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Cold Dart, Frost Bolt, Frost Burst, Ice Storm, Blizzard, Deep Freeze]
+  school: resonance
+  subschool: elemental
+  damage_type: cold
+  skills: [arcana, druidic]
+  save: [{ attribute: dex, fail: full, success: halved }]
+  # Elemental Ladder (abilities design) sets shape, range, damage_mod and
+  # the lingering and repeating damage.
+  variant_overrides:
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "Fires a dart of cold. The target makes a combat save." }
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: half, duration: instant, description: "Fires a bolt of frost. The target makes a combat save; a hit leaves it hampered until the end of its next turn." }
+    - { range: Medium, target: "1", area: { shape: square, size: 3, anchor: target }, attack_roll: true, damage_mod: half, duration: instant, description: "Frost bursts on a creature. It makes a combat save and takes at least half damage; every other creature within 5 feet makes a save for half. Each creature hit is hampered until the end of its next turn." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, description: "Ice and hail pound the area, which becomes difficult terrain. Each creature that starts its turn in it takes cold damage." }
+    - { range: Long, target: null, area: { shape: circle, size: 8, anchor: target }, damage_mod: half, duration: rank turns, description: "A blizzard engulfs the area, which becomes difficult terrain. At the start of each of your turns, roll cold damage again against every creature in it." }
+    - { range: Long, target: all, damage_mod: half, duration: rank turns, description: "Bitter cold seizes every enemy in range, and strikes each again every round. A creature that fumbles its save is frozen." }
+  description: "Cold, from a single dart to an ice storm."
+
+Electricity:
+  # Drafted on the Elemental Ladder (abilities design), for review.
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Electricity Dart, Lightning Bolt, Lightning Burst, Thunderstorm, Lightning Storm, Tempest]
+  school: resonance
+  subschool: elemental
+  damage_type: electricity
+  skills: [arcana, druidic]
+  save: [{ attribute: dex, fail: full, success: halved }]
+  # Elemental Ladder (abilities design) sets shape, range, damage_mod and
+  # the lingering and repeating damage.
+  variant_overrides:
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "Fires a dart of electricity. The target makes a combat save." }
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: half, duration: instant, description: "Fires a bolt of lightning. The target makes a combat save, with a -2 Circumstance penalty if it wears metal armor." }
+    - { range: Medium, target: "1", area: { shape: square, size: 3, anchor: target }, attack_roll: true, damage_mod: half, duration: instant, description: "Lightning bursts on a creature. It makes a combat save and takes at least half damage; every other creature within 5 feet makes a save for half. A creature wearing metal armor takes a -2 Circumstance penalty on its save." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, description: "Lightning strikes throughout the area. Each creature that starts its turn in it takes electricity damage; one wearing metal armor takes a -2 Circumstance penalty on its saves against the spell." }
+    - { range: Long, target: null, area: { shape: circle, size: 8, anchor: target }, damage_mod: half, duration: rank turns, description: "A storm of lightning engulfs the area. At the start of each of your turns, roll electricity damage again against every creature in it." }
+    - { range: Long, target: all, damage_mod: half, duration: rank turns, description: "Lightning leaps to every enemy in range, and strikes each again every round." }
+  description: "Lightning, from a single dart to a thunderstorm."
+
+Call of Kali Ma:
+  # Tiers other than 2 drafted for review.
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Touch of Kali Ma, Grip of Kali Ma, Call of Kali Ma, Wrath of Kali Ma, Embrace of Kali Ma, Judgment of Kali Ma]
+  school: pneumancy
+  subschool: smiting
+  range: Medium
+  target: "1"
+  save:
+    - attribute: con
+      fail: "success major damage"
+      success: "0"
+  effects:
+    - paralyzed
+  target_escape_save:
+    action: free
+    attribute: con
+  channel:
+    mode: maintain
+  duration: concentration
+  variant_overrides:
+    - { range: Close, save: [{ attribute: con, fail: distracted, success: "0" }], effects: null, target_escape_save: null, channel: null, duration: 1 turn, description: "The target's heart falters: it makes a save or is distracted." }
+    - { save: [{ attribute: con, fail: "success moderate damage", success: "0" }], effects: null, target_escape_save: null, channel: null, duration: instant, description: "Squeeze the target's heart: it makes a save or takes moderate damage equal to your net successes (after accounting for the save)." }
+    - { description: "Channel the wrath of Kali Ma into a single target, which is paralyzed for as long as the caster concentrates. At the end of each round the target may attempt a save to end the spell; while it persists the target takes major damage equal to the caster's net successes (after accounting for the save)." }
+    - { target: "2", description: "As Call of Kali Ma, against up to 2 targets within range. Each makes its own saves." }
+    - { target: "rank/2", description: "As Call of Kali Ma, against up to rank/2 targets within range. Each makes its own saves." }
+    - { target: "rank/2", description: "As Call of Kali Ma, against up to rank/2 targets within range. Each makes its own saves, and a target reduced to 0 hit points by the spell dies outright." }
+  description: "Crush a target's heart."
+

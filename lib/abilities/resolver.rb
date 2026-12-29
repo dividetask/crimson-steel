@@ -112,6 +112,11 @@ module Abilities
       return [size, 0].max if size.is_a?(Integer)
       s = size.to_s
       return [s.to_i, 0].max if s.match?(/\A-?\d+\z/)
+      # A named Range (Close, Medium, Long) as a size: that distance in squares.
+      if (expr = @config.range_formulas[s])
+        feet = Formula.evaluate(expr, { "rank" => rank, "reach" => @config.default_reach_feet })
+        return [(feet.to_f / 5).floor, 0].max
+      end
       ctx = { 'rank' => rank }
       bindings.each { |k, v| ctx[k.to_s] = v }
       value = Formula.evaluate(s, ctx)

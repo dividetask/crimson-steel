@@ -72,3 +72,11 @@ The author reviewed the first 20 spells:
 - The author wants the already-written higher Tiers of the darts (every element) and of Call of Kali Ma ported, not new drafts: Tiers 1–3 live, Tiers 4–5 in `spells_pending_tiers.yaml`.
 - Searched: this repo's history on every branch, every branch of `crimson-steel-rules` and `crimson-steel-online`. The darts were only ever Tier 0 (`Elemental Dart`, split on 2026-12-26), and Call of Kali Ma only ever Tier 2. `old_thread_project_summary.md` names `spells_backlog.yaml` (with a Call of Kali Ma ladder), which was never committed to any of them. Asked the author where it is.
 - **Beguiling Gift** deleted (catalog, icon, cleric loadouts, set-aside and not-approved entries): it does not work at higher Tiers.
+
+## 2026-12-29 — Element ladders, Call of Kali Ma, area sizes by Range
+
+- `spells_backlog.yaml` was not found anywhere, so the author asked for drafts based on what was found.
+- **Acid, Cold, Electricity** are now full series on the Elemental Ladder, like Fire: Tiers 0–3 live, 4–5 in `spells_pending_tiers.yaml`. Element effects follow the old rules (`crimson-steel-online` DAMAGE_AND_RECOVERY.md): acid keeps eating (half the damage again each turn until 0); cold hampers and makes difficult terrain; electricity penalizes creatures in metal armor. Tier names drafted.
+- **Call of Kali Ma** is a series: Touch (T0, distracted), Grip (T1, moderate damage), Call (T2, unchanged), Wrath (T3, 2 targets); Embrace and Judgment (T4–5) in the pending file. Drafted.
+- **Area sizes:** an Area `size` may be a named Range (Close, Medium, Long), read as that distance in squares (abilities_design.md, Area). Blindspot uses it: Fade and Unnoticed are self-cast with a Medium area around the caster; Blindspot and Greater Blindspot have range Close and a Long area around the target. Descriptions say "in the area" instead of naming a range.
+- **Greater Dimensional Pocket:** "Attacks from outside cannot reach in." removed.

@@ -9,41 +9,62 @@
 #   items: []
 #   requires_willing: false (true when target: self)
 
-Acid Dart:
+Acid:
+  # Drafted on the Elemental Ladder (abilities design), for review.
   type: spell
-  tier: 0
+  tier: [0, 1, 2, 3]
+  name: [Acid Dart, Acid Bolt, Acid Burst, Acid Rain]
+  school: resonance
+  subschool: elemental
   damage_type: acid
+  skills: [arcana, druidic]
+  save: [{ attribute: dex, fail: full, success: halved }]
+  # Elemental Ladder (abilities design) sets shape, range, damage_mod and
+  # the lingering and repeating damage.
+  variant_overrides:
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "Fires a dart of acid. The target makes a combat save." }
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: half, duration: instant, description: "Fires a bolt of acid. The target makes a combat save; on a hit the acid keeps eating, dealing half the damage again at the start of its next turn, then half of that, until it reaches 0." }
+    - { range: Medium, target: "1", area: { shape: square, size: 3, anchor: target }, attack_roll: true, damage_mod: half, duration: instant, description: "Acid bursts on a creature. It makes a combat save and takes at least half damage; every other creature within 5 feet makes a save for half. On each creature hit the acid keeps eating, as Acid Bolt." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, description: "Acid rains down on the area. Each creature that starts its turn in it takes acid damage." }
+  description: "Acid, from a single dart to a rain of acid."
+
+Electricity:
+  # Drafted on the Elemental Ladder (abilities design), for review.
+  type: spell
+  tier: [0, 1, 2, 3]
+  name: [Electricity Dart, Lightning Bolt, Lightning Burst, Thunderstorm]
   school: resonance
   subschool: elemental
-  range: Close
-  target: "1"
-  attack_roll: true
-  duration: instant
-  description: "A ranged dart of acid."
-
-Electricity Dart:
-  type: spell
-  tier: 0
   damage_type: electricity
-  school: resonance
-  subschool: elemental
-  range: Close
-  target: "1"
-  attack_roll: true
-  duration: instant
-  description: "A ranged dart of electricity."
+  skills: [arcana, druidic]
+  save: [{ attribute: dex, fail: full, success: halved }]
+  # Elemental Ladder (abilities design) sets shape, range, damage_mod and
+  # the lingering and repeating damage.
+  variant_overrides:
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "Fires a dart of electricity. The target makes a combat save." }
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: half, duration: instant, description: "Fires a bolt of lightning. The target makes a combat save, with a -2 Circumstance penalty if it wears metal armor." }
+    - { range: Medium, target: "1", area: { shape: square, size: 3, anchor: target }, attack_roll: true, damage_mod: half, duration: instant, description: "Lightning bursts on a creature. It makes a combat save and takes at least half damage; every other creature within 5 feet makes a save for half. A creature wearing metal armor takes a -2 Circumstance penalty on its save." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, description: "Lightning strikes throughout the area. Each creature that starts its turn in it takes electricity damage; one wearing metal armor takes a -2 Circumstance penalty on its saves against the spell." }
+  description: "Lightning, from a single dart to a thunderstorm."
 
-Cold Dart:
+Cold:
+  # Drafted on the Elemental Ladder (abilities design), for review.
   type: spell
-  tier: 0
-  damage_type: cold
+  tier: [0, 1, 2, 3]
+  name: [Cold Dart, Frost Bolt, Frost Burst, Ice Storm]
   school: resonance
   subschool: elemental
-  range: Close
-  target: "1"
-  attack_roll: true
-  duration: instant
-  description: "A ranged dart of cold."
+  damage_type: cold
+  skills: [arcana, druidic]
+  save: [{ attribute: dex, fail: full, success: halved }]
+  # Elemental Ladder (abilities design) sets shape, range, damage_mod and
+  # the lingering and repeating damage.
+  variant_overrides:
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "Fires a dart of cold. The target makes a combat save." }
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: half, duration: instant, description: "Fires a bolt of frost. The target makes a combat save; a hit leaves it hampered until the end of its next turn." }
+    - { range: Medium, target: "1", area: { shape: square, size: 3, anchor: target }, attack_roll: true, damage_mod: half, duration: instant, description: "Frost bursts on a creature. It makes a combat save and takes at least half damage; every other creature within 5 feet makes a save for half. Each creature hit is hampered until the end of its next turn." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, description: "Ice and hail pound the area, which becomes difficult terrain. Each creature that starts its turn in it takes cold damage." }
+  description: "Cold, from a single dart to an ice storm."
 
 Heal:
   type: spell
@@ -1212,7 +1233,7 @@ Blindspot:
   name: [Fade, Unnoticed, Blindspot, Greater Blindspot]
   school: enchantment
   subschool: delusion
-  range: Touch
+  range: Close
   target: "1"
   requires_willing: true
   items: [potion]
@@ -1223,10 +1244,10 @@ Blindspot:
       success: "0"
   duration: "rank minutes"
   variant_overrides:
-    - { range: Medium, target: self, duration: "rank turns", description: "While you move no faster than half speed and do not do anything to draw attention to yourself, Tier 0 creatures within range must make a save to notice you. Directly attacking a creature, casting a spell or coming within 1 foot of another creature immediately ends the spell." }
-    - { range: Medium, target: self, description: "While you move no faster than half speed and do not do anything to draw attention to yourself, creatures of a lower Tier within range must make a save to notice you. Directly attacking a creature, casting a spell or coming within 1 foot of another creature immediately ends the spell." }
-    - { description: "While the touched creature does not do anything to draw attention to itself, all creatures within Long range must make a save to notice it. Directly attacking a creature, casting a spell with obvious spell effects or touching another creature immediately ends the spell." }
-    - { description: "While the touched creature does not do anything to draw attention to itself, all creatures within Long range are unable to notice it and feel compelled to forget its presence. Directly attacking a creature, casting a spell with obvious spell effects or touching another creature immediately grants them a save to ignore the spell's effects. Each round an affected creature can make a single save, but only in response to an action drawing attention to the target creature." }
+    - { range: Self, target: self, area: { shape: circle, size: Medium, anchor: caster }, duration: "rank turns", description: "While you move no faster than half speed and do not do anything to draw attention to yourself, Tier 0 creatures in the area must make a save to notice you. Directly attacking a creature, casting a spell or coming within 1 foot of another creature immediately ends the spell." }
+    - { range: Self, target: self, area: { shape: circle, size: Medium, anchor: caster }, description: "While you move no faster than half speed and do not do anything to draw attention to yourself, creatures of a lower Tier in the area must make a save to notice you. Directly attacking a creature, casting a spell or coming within 1 foot of another creature immediately ends the spell." }
+    - { area: { shape: circle, size: Long, anchor: target }, description: "While the target creature does not do anything to draw attention to itself, creatures in the area must make a save to notice it. Directly attacking a creature, casting a spell with obvious spell effects or touching another creature immediately ends the spell." }
+    - { area: { shape: circle, size: Long, anchor: target }, description: "While the target creature does not do anything to draw attention to itself, creatures in the area are unable to notice it and feel compelled to forget its presence. Directly attacking a creature, casting a spell with obvious spell effects or touching another creature immediately grants them a save to ignore the spell's effects. Each round an affected creature can make a single save, but only in response to an action drawing attention to the target creature." }
   description: "Effective invisibility causing creatures to not notice you."
 
 Darkness:
@@ -1335,8 +1356,10 @@ Death Knell:
   description: "Slay a helpless creature and absorb its life force."
 
 Call of Kali Ma:
+  # Tiers other than 2 drafted for review.
   type: spell
-  tier: 2
+  tier: [0, 1, 2, 3]
+  name: [Touch of Kali Ma, Grip of Kali Ma, Call of Kali Ma, Wrath of Kali Ma]
   school: pneumancy
   subschool: smiting
   range: Medium
@@ -1354,7 +1377,10 @@ Call of Kali Ma:
     mode: maintain
   duration: concentration
   variant_overrides:
+    - { range: Close, save: [{ attribute: con, fail: distracted, success: "0" }], effects: null, target_escape_save: null, channel: null, duration: 1 turn, description: "The target's heart falters: it makes a save or is distracted." }
+    - { save: [{ attribute: con, fail: "success moderate damage", success: "0" }], effects: null, target_escape_save: null, channel: null, duration: instant, description: "Squeeze the target's heart: it makes a save or takes moderate damage equal to your net successes (after accounting for the save)." }
     - { description: "Channel the wrath of Kali Ma into a single target, which is paralyzed for as long as the caster concentrates. At the end of each round the target may attempt a save to end the spell; while it persists the target takes major damage equal to the caster's net successes (after accounting for the save)." }
+    - { target: "2", description: "As Call of Kali Ma, against up to 2 targets within range. Each makes its own saves." }
   description: "Crush a target's heart."
 
 # --- Greed domain ---
@@ -1693,7 +1719,7 @@ Dimensional Space:
     - { duration: "rank hours", description: "Turn a painting or drawing you touch, 5 square feet or larger, into a 1-foot cube space for storing items. An object pressed against the picture vanishes into it and appears painted there, so anyone looking at the picture sees what it holds. Anyone can reach in to take it back out. When the spell ends, its contents spill out of the painting. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
     - { duration: "rank hours", description: "Turn any painting or drawing you touch, 5 inches or larger, into a 5-foot cube space for storing items. An object pressed against the picture vanishes into it and appears painted there, so anyone looking at the picture sees what it holds. Anyone can reach in to take it back out. When the spell ends, its contents spill out of the painting. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
     - { duration: "rank hours", description: "A backpack you touch holds a 10-foot cube space that only you can reach into. Creatures that fit through its opening can hide and rest inside. You may make it permanent. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
-    - { duration: "rank hours", description: "Any pocket of your clothing opens onto a 20-foot cube space. Attacks from outside cannot reach in. You may make it permanent. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
+    - { duration: "rank hours", description: "Any pocket of your clothing opens onto a 20-foot cube space. You may make it permanent. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
   description: "Open a space outside the world for storing items, reached through a painting, bag or pocket depending on the Tier."
 
 Grace:
