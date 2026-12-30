@@ -90,3 +90,16 @@
 - The app asks for the save when the spell is cast. The penalty, the bonus and the save before each attack on someone else are the DM's for now (developers_guide.md → *Combat and magic*).
 
 **Open:** whether Despair is a Bard spell too; the domains of Despair, Recall, Creation and Shape Stone; and questions 2 and 3 of entry 1. Foresight is the next group.
+
+## 10. Foresight reworded (2026-12-30)
+
+**Said:** "Foresights group description is too mechanical. This isn't for technical language but common and sometimes slightly flowery language", with new wording for the spell: "Announce your next action as part of rolling this spell. If you take the announced action then you gain a +1 Guidance bonus on the roll and may substitute the dice rolled by this spell for the roll. You must still spend dice on the next action as normal but use the results rolled here instead. Any dice rerolled or otherwise modified on this check cannot be modified again"
+
+**Done:**
+- The review file has that wording at Tiers 0 and 1, and the same wording fitted to Tier 2 (concentration, +2) and Tier 3 (an ally, +3). The old limit "no bonus but the Guidance bonus" is gone.
+- New group description: "Glimpse the moment before it comes, and meet it already knowing how it unfolds." Portent's had the same fault: "Read the threads of fate, and pull one when the time is right."
+- Grudge was merged into `claude/project-thread-13xxim` and `claude/temp-main` by the thread that finalizes the catalog.
+
+**Rule for every series:** a group description is plain, sometimes slightly flowery language, never rules.
+
+**Open:** Foresight's approval, and whether its Tier 3 also helps the caster.
