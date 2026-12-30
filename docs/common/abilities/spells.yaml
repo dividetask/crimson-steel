@@ -1697,7 +1697,7 @@ Illusion:
     - { range: Medium, area: { shape: square, size: 2 }, description: "Create an illusory image: a still or moving picture, a glow, or a scene that hides what is behind it." }
     - { range: Medium, area: { shape: square, size: 4 }, description: "Create an illusory scene that can be seen and heard: convincing figures that move and speak." }
     - { range: Long, area: { shape: square, size: 8 }, channel: { mode: fire, attack_roll: true, retarget: true, description: "The illusion attacks one creature." }, description: "Create an illusion that can be seen, heard and felt. Its force has a Strength equal to your casting attribute: it can block a passage, push or lift. Each concentrate action lets the illusion attack a creature, dealing force damage." }
-  description: "Create real light, sound and, at higher Tiers, force, heat and cold. Concentration up to Greater."
+  description: "Create illusions that can be seen, heard and felt."
 
 Phantasm:
   type: spell

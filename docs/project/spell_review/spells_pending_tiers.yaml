@@ -960,7 +960,7 @@ Illusion:
     - { range: Long, area: { shape: square, size: 8 }, channel: { mode: fire, attack_roll: true, retarget: true, description: "The illusion attacks one creature." }, description: "Create an illusion that can be seen, heard and felt. Its force has a Strength equal to your casting attribute: it can block a passage, push or lift. Each concentrate action lets the illusion attack a creature, dealing force damage." }
     - { range: Long, area: { shape: square, size: 16 }, duration: "rank hours", channel: null, description: "Create an illusion that can be seen, heard and felt, with real heat and cold, that holds without your concentration. Its force has a Strength equal to your casting attribute. Once per round one illusion makes a heavy attack, dealing force, fire or cold damage." }
     - { range: Long, area: { shape: square, size: 32 }, duration: permanent, channel: null, description: "Create illusions that can be seen, heard and felt, with real heat and cold, that hold without your concentration. Their force has a Strength equal to your casting attribute. Once per round up to rank illusions each make a heavy attack, dealing force, fire or cold damage. They have Intelligence, Wisdom and Charisma 4, enough to act on simple orders by themselves." }
-  description: "Create real light, sound and, at higher Tiers, force, heat and cold. Concentration up to Greater."
+  description: "Create illusions that can be seen, heard and felt."
 
 Phantasm:
   type: spell

@@ -390,3 +390,14 @@ Then: "Bonuses include spell tier bonus as guidance, all competency including fr
 **Done:** a poison given by a spell has potency = the spell's tier + all Competency + the caster's inherent bonus + ascendancy over the target + Quarter Mod of the casting attribute + net successes. Poisonous Vines, the only one, follows it (it was the spell's tier + Competency + successes). Other afflictions keep their rule.
 
 **Open:** whether the rule also covers natural weapons, which today add a listed amount to the damage dealt. The Deadly Cloud series, the Resonance text, Poison Bite and Ghoul Fever are unapproved.
+
+## 40. How deadly Deadly Cloud is; Illusion's group description (2026-12-30)
+
+**Said:** Tier 0 creatures should die within a turn; then "That is ok if it doesn't kill them within a turn, as long as death is extremely likely after being exposed to the cloud". Minor and moderate Constitution damage are equally deadly; they differ in recovery time. "Tier 2 creatures can have aligned saves, or opposed saves. That greatly changes the numbers." On the Illusion group description "Create illusions that can be seen, heard and felt.": "Yes that is much better".
+
+**Done:**
+- Simulated the draft poison (Constitution save every round, Constitution damage) against the campaign's creatures, Tier 3 caster, no cure, counting that lost Constitution weakens the saves. Dead after 1 / 2 rounds in the cloud: Tier 0 100%; Tier 2 (level 6, Constitution 17) aligned 75 / 100%, opposed 98 / 100%; Tier 3 (level 10, Constitution 19) aligned 0 / 21%, opposed 0 / 81%.
+- Illusion's group description is the approved one, in the catalog and in the pending tiers.
+- Merged the light level answers from `claude/project-thread-qfue10`.
+
+**Open:** approval of the Deadly Cloud series. No line that kills Tier 0 creatures outright is needed.

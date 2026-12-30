@@ -217,7 +217,7 @@ borrowed_talent:
   description: "Gain the class abilities of a stored Persona, at a class level equal to the lower of half your character level or the Persona's own class level."
 
 light_sensitivity:
-  description: "You are dazzled in bright light."
+  description: "You are dazzled in bright light, and blinded where it is fully illuminated."
 
 uncanny_dodge:
   description: "You can enter a rage even if surprised. You are always considered to be dodging an attack even if you are unaware or do not have any dice to spend. You must be capable of moving, and some abilities negate this ability."
