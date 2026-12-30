@@ -749,25 +749,6 @@ Jeer:
 # Pathfinder 1e / 2e spells it draws on.
 # ---------------------------------------------------------------------------
 
-Anticipate Peril:
-  # From Anticipate Peril (PF1), Alarm (5e) and Forewarn (PF2).
-  type: spell
-  status: draft
-  tier: [0, 1, 2, 3]
-  prefix: [Trivial, Lesser, Standard, Improved]
-  school: augury
-  subschool: foresight
-  range: Touch
-  target: "1"
-  duration: rank hours
-  skills: [arcana, invocation]
-  variant_overrides:
-    - { description: "The touched creature's next initiative check gains a +1 Guidance bonus." }
-    - { description: "The touched creature's next initiative check gains a +2 Guidance bonus, and it is woken by any hostile creature coming within Close range." }
-    - { range: Self, target: null, area: { shape: circle, size: 2, anchor: caster }, description: "You and every ally in a 10-foot radius gain a +2 Guidance bonus on your next initiative checks, are woken by any hostile creature coming within Close range, and cannot be surprised." }
-    - { range: Close, target: rank, duration: rank days, description: "Up to rank target creatures gain a +3 Guidance bonus on their next initiative check, are woken by any hostile creature coming within Medium range, and cannot be surprised. Each also knows the direction of the danger." }
-  description: "Warn creatures of danger before it comes: a better initiative, then waking at danger's approach and never being surprised."
-
 Creation:
   # From Minor Creation and Major Creation (3.5, PF1) and Creation (5e).
   type: spell

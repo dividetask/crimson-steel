@@ -185,3 +185,9 @@
 **Said:** "No, throw out glitter dust"
 
 **Done:** Glitterdust is out of the drafts and the review file. Anticipate Peril is the next group; Brett is shown it in the project chat.
+
+## 18. Anticipate Peril set aside (2026-12-30, in the project chat)
+
+**Said:** "I'm not sure I like anticipate peril. Let's move it to pending for now"
+
+**Done:** its latest draft moved from `spells_not_approved.yaml` to `spells_pending_tiers.yaml`, beside Repair, and it left the review file. It is not rejected. Fetch is the next group; Brett is shown it in the project chat.
