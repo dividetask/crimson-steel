@@ -262,3 +262,9 @@
 **Done:** Recall is in the catalog with those ranges, durations and areas, for Arcana and the Travel domain, with the portal as its icon (Claude's pick). At every Tier the return is a move action, and everyone teleported is stunned for 1 turn. The Game Master moves the Tokens and adds the stun. Merged `claude/project-thread-13xxim`, without its builds and logs.
 
 **Open:** Creation is the next group; Brett is shown it in the project chat.
+
+## 25. A ward is recharged with an oil (2026-12-30, in the project chat)
+
+**Said:** "Recharging a wall needs oil not a potion. How does a wall drink a potion?" (The rest of the message is about Oil Spill, another thread's work.)
+
+**Done:** Recharge comes as an oil as well as a potion. The potion stays, because it restores a creature's mana and the campaign's inventories hold four stacks of it. No text of Warded Walls mentioned a potion; only Claude's messages did. No other spell that comes as a potion affects only objects. Merged `claude/project-thread-13xxim`, without its builds and logs.

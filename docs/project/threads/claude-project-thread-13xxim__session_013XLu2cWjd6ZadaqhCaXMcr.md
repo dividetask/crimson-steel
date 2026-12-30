@@ -632,3 +632,9 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Said (in the project chat):** "And approver fetter and your other changes regarding light saved attending and such".
 
 **Done:** merged the Personal auras rule from `claude/project-thread-e86rnf` into this branch and `claude/temp-main`, with the Charisma saves it gives Grease and Oil Spill (held items), Improved Silence (attended objects), and Forced and Grand Transposition.
+
+## 70. Recall (2026-12-30)
+
+**Said (in the project chat):** each Tier's range, duration and who comes along, and "It should stun you. Travel clerics should get it".
+
+**Done:** merged Recall (Step Back, Recall, Waypoint, Word of Recall) from `claude/project-thread-enrelj` into this branch and `claude/temp-main`, with the project chat's notes up to 21:57 UTC.

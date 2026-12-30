@@ -496,7 +496,7 @@ Recharge:
       success: "0"
   duration: instant
   skills: [arcana, perform_]
-  items: [potion]
+  items: [potion, oil]
   effect_hash:
     mana: [2, 4, 8, 16]
     minimum_saturation: tier*4
