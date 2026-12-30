@@ -191,3 +191,13 @@
 **Said:** "I'm not sure I like anticipate peril. Let's move it to pending for now"
 
 **Done:** its latest draft moved from `spells_not_approved.yaml` to `spells_pending_tiers.yaml`, beside Repair, and it left the review file. It is not rejected. Fetch is the next group; Brett is shown it in the project chat.
+
+## 19. Fetch is being redesigned (2026-12-30, in the project chat)
+
+**Said:** "Fetch brings up a concept that needs to be explained in the documents. Specifically why attended objects can't be targeted by some spells. Each character has an aura that surrounds them roughly 1 foot or so past their body. This defence simply blocks spells that aren't designed to pentrate it. Some spells that can penetrate cannot do so unnoticed. This isn't something that should be described in fetch but is worth mentioning now. Resisting with your aura is a charisma save. Snatch shouldn't say worn armor but rather attached items, this way weapons might be included as there are mundane disarm protections available. Call to hand is a bit vague. Do I need to cast it to mark it? Then cast again to retrieve. I like the spell but it needs to be changed a bit to address this issue. This spell is not really scaling well. This spell lacks flexibility and has a very niche use. It also seems to change theme from stealing something to recovering something stolen"
+
+**Done:** nothing is changed yet. Fetch is redesigned with Brett in the project chat, and the rules on auras are written in another thread. Of the remaining drafts only Fetch targets something a creature holds or carries (its Tier 1, Snatch, which asks for a Dexterity save).
+
+**Rule for every series:** a spell that acts on what a creature holds or carries has to get through its aura, and is resisted with a Charisma save.
+
+**Open:** Fetch's final text.
