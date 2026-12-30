@@ -395,3 +395,19 @@
 - Merged `claude/project-thread-13xxim`, without its builds and logs.
 
 **Open:** the *Nature Spirits* table holds fire, water, wind, fungus and tree spirits, and animals are on *Wild Animal Spirits*. Which one "a passing nature spirit" means is asked of the coordinator.
+
+## 36. Timely Inspiration settled (2026-12-30, in the project chat)
+
+**Said, in order:**
+- "I don't want it saying add your successes. This what aid a check means. This spell should grant a +tier bonus on the check for all tiers. It should indicate this can be used after the roll. T1 can aid as well as grant the bonus. T2 should affect multiple allies when they all are affected by the same effect and give the bonus as a penalty to the caster (does it do that already?) T3 is the same but the bonuses persist for rank turns"
+- "T2 Rallying Cry (Medium, instant): As Timely Inspiration, but can target an enemy attack or other hostile effect granting the bonus to any ally saving or otherwise reacting to it. the bonus is +2. The creature that caused the effect takes a -2 Morale penalty to its roll against them."
+- To the coordinator's claim that the penalty would then be -4: "How would the enemy take -4. Penalties don't stack"
+- "Don't give this to clerics. This is just bards"
+
+**Rejected:** the War domain; leaving the penalty line out. Claude had told the coordinator that the line would count the penalty twice, which was wrong: a bonus crosses to the other side with its type kept, and a type never stacks with itself.
+
+**Done:**
+- Timely Inspiration is in the catalog at Tiers 0 to 3 (Encouraging Word, Timely Inspiration, Rallying Cry, Heroic Inspiration), for Perform (Brass), (Dance) and (Sing), with no domain. No Scroll (the coordinator's pick, told to Brett): `no_scroll` now works on a whole spell. The icon is the horn in place of the hourglass (Claude's pick).
+- The app's offer to aid an ally under attack uses the highest version the Bard knows from Tier 1 up. Tiers 0, 2 and 3 can be cast as a reaction on anyone's turn.
+
+**Open, in open_items.md:** the app does not offer it after the roll, on other checks, or add the Morale bonus and penalty.
