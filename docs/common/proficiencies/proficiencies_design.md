@@ -70,7 +70,7 @@ An **attribute check** covers a task that no skill does, such as forcing a stuck
 ## Saving throws
 
 @player
-A save’s prowess is your ranks in the save plus the contribution of its attribute. A save is never untrained, and you always throw its whole dice cap. It is not a skill: it has no skill uses and earns no feats.
+A save’s prowess is your ranks in the save plus the contribution of its attribute. A save is never untrained, and you always throw its whole dice cap, unless a rule calls for a **light save**: a save thrown with only {{Minimum Dice Count}} dice. It is not a skill: it has no skill uses and earns no feats.
 
 {{chart: saving throws}}
 

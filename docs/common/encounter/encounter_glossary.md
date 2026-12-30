@@ -60,6 +60,8 @@ Defines the vocabulary used by `encounter_design.md` and `encounter_tests.md`. C
 
 **Light Block** / **Heavy Block**: A block rolled with the minimum dice (the Main Action Minimum) / the maximum dice (the Dice Cap), like a Light / Heavy Attack. A spell's free block is one of these; its caster may supplement it with Combat Pool dice. *(configurable: Main Action Minimum)*
 
+**Light Save**: A save rolled with the minimum dice (the Minimum Dice Count) instead of the Dice Cap, like a Light Attack. A spell calls for one, as for an object that nobody attends.
+
 **Direct Control**: A conjured shield or weapon under its caster's direct control blocks or attacks only when the caster spends their own Combat Pool dice, apart from any free blocks or attacks the spell grants.
 
 **Defense**: A target's Roll in someone else's Check. Against an attack, a weapon's or that of a Spell that strikes like one (Sacred Dart, Fire Bolt), it is a Dodge, a Block or a Parry; against a Skill used on it, such as a Combat Maneuver, it is a Skill. It is the attacker's Check, and the defense's Successes come off the attacker's. Never called a save: a save is the saver's own Check, and a Dexterity save for half can only halve the damage.
