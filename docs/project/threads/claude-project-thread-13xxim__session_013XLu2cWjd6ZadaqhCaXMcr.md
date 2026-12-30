@@ -457,3 +457,11 @@ Then: "Bonuses include spell tier bonus as guidance, all competency including fr
 - Sacred Pyre's new text.
 
 **Open:** a Bard's School Specialization (illusion) no longer covers Rending Chord; no one in the campaign has the feat. The group description of Sacred Flame.
+
+## 47. Sacred Flame's group description (2026-12-30)
+
+**Said:** "Change Sacred Flame as you suggest". Speak with Plants goes to the Nature domain and is being redesigned in the project chat: each Tier must be worth its mana, and each step up a real gain in power.
+
+**Done:** Sacred Flame's group description is "Radiant energy, from a single dart to a rain of holy light."
+
+**Open:** Speak with Plants. A Bard's School Specialization in amplification.

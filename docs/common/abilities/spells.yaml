@@ -361,7 +361,7 @@ Sacred Flame:
     - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, description: "A burst of radiant energy strikes one creature and splashes the creatures around it." }
     - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, description: "A ball of radiant energy bursts over the area." }
     - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, description: "Holy light rains down on the area." }
-  description: "Radiant energy, from a single dart to a burning pyre."
+  description: "Radiant energy, from a single dart to a rain of holy light."
 
 Command:
   type: spell
