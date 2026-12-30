@@ -154,9 +154,10 @@ module SheetCards
     CommonDocs.kept([:glossary_entry, path, term], path) { read_glossary_entry(path, term) }
   end
 
+  # An italic name with a colon ("*Dim:* …", a Light Level) starts a line of its own.
   def read_glossary_entry(path, term)
     File.foreach(path, encoding: 'UTF-8') do |l|
-      return plain(Regexp.last_match(1)) if l =~ /\A\*\*#{Regexp.escape(term)}\*\*:\s*(.+)/
+      return plain(Regexp.last_match(1).gsub(/ (?=\*[A-Z][^*]*:\*)/, "\n")) if l =~ /\A\*\*#{Regexp.escape(term)}\*\*:\s*(.+)/
     end
     nil
   end
