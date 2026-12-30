@@ -411,3 +411,21 @@
 - The app's offer to aid an ally under attack uses the highest version the Bard knows from Tier 1 up. Tiers 0, 2 and 3 can be cast as a reaction on anyone's turn.
 
 **Open, in open_items.md:** the app does not offer it after the roll, on other checks, or add the Morale bonus and penalty.
+
+## 37. Trailsense and Trackless Step settled (2026-12-30, in the project chat)
+
+**Said, in order:**
+- To Tier 3's "this includes creatures of your own Tier": "This implies the earlier ones cannot see creatures of a higher tier, but they don't say that. Let's remove this. Allow the earlier one to see higher tier creatures. Druids will need an ability that hides them from such effects similiar to Dnd's leave no trail. What's this rank minutes? What benefit is there for the spell lasting longer?"
+- Tier 0: "You see the trails left around you in the last rank days, and can follow them as you move. Each trail shows its direction, its age to within a few hours, the creature's Tier, and the outline of any vehicles."
+- "T2 Greater Trailsense (2 turns to cast, 40' radius per rank, rank hours): As Keen Trailsense, but you can glimpse vague emotions felt by each creature."
+- "T3 True Trailsense (1 turn to cast, 80' radius per rank, rank hours): As Greater Trailsense, but trails go back rank weeks, and you can watch what each creature did as it passed, though you hear nothing and only see a rough outline of the creature."
+- "Trackless Step (Druid class ability, level 2). You leave no trail on natural ground and cannot be directly tracked by spells or mundane methods, however spells can track you indirectly such as speak with plants or spirits. This ability can be suppressed as a free action"
+
+**Rejected:** Claude's draft of Trackless Step, with a penalty to trackers and a limit by Tier; seeing creatures clearly at any Tier.
+
+**Done:**
+- Trailsense is in the catalog at Tiers 0 to 3 (Faint, Keen, Greater, True), for Arcana, Druidic and the Nature domain (the coordinator's pick, told to Brett). Its area moves with the caster, which is what a longer duration is for.
+- Trackless Step is a Druid ability at class level 2, for every archetype. It hides the Druid alone.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open:** Web is the last group.

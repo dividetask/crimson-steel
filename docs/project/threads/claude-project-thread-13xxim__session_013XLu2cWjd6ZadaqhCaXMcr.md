@@ -713,3 +713,9 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Done:** merged from `claude/project-thread-enrelj` into this branch and `claude/temp-main`: Timely Inspiration at Tiers 0 to 3 for brass, dance and singing, with no domain and no Scroll. Checked against Brett's text and the text Brett was shown.
 
 **Open:** the app offers the aid only before an attack is rolled, and leaves the Morale bonus and penalty to the Game Master ([open_items.md](../open_items.md)).
+
+## 81. Trailsense and Trackless Step (2026-12-30)
+
+**Said (in the project chat):** Brett wrote Trailsense's Tiers 0, 2 and 3 and Trackless Step ("You leave no trail on natural ground and cannot be directly tracked by spells or mundane methods …"), quoted in full in entry 37 of `claude/project-thread-enrelj`'s log.
+
+**Done:** merged from `claude/project-thread-enrelj` into this branch and `claude/temp-main`: Trailsense at Tiers 0 to 3 (arcana, druidic, Nature domain), and Trackless Step for Druids at class level 2, which Rangers inherit. Checked against Brett's text. `claude/temp-main` also holds another session's draft of the creation tutorial, which stays.

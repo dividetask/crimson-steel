@@ -1794,25 +1794,26 @@ Scry:
 
 Trailsense:
   type: spell
-  tier: [0, 1, 2]
-  prefix: [Faint, Keen, Greater]
+  tier: [0, 1, 2, 3]
+  prefix: [Faint, Keen, Greater, "True"]
   school: augury
   subschool: clairvoyance
+  domains: [Nature]
+  skills: [arcana, druidic]
   range: Self
   target: self
-  duration: rank minutes
+  duration: [rank minutes, "rank*10 minutes", rank hours, rank hours]
   area:
     - { shape: circle, size: "rank", anchor: caster }
     - { shape: circle, size: "2*rank", anchor: caster }
     - { shape: circle, size: "8*rank", anchor: caster }
+    - { shape: circle, size: "16*rank", anchor: caster }
   variant_overrides:
-    - activation_time: "10 minutes"
-      description: "Detects the frequency of travel in the target area over a number of days equal to rank. You cannot see which creatures passed through but you can see their aura rank, travel direction, and any large objects (such as wagons) that accompanied them. In addition you can detect, within a few hours, when they were in this area last."
-    - activation_time: "5 minutes"
-      description: "Detects the frequency of travel in the target area over a number of days equal to rank. You cannot see which creatures passed through but you can see their vague outline, aura rank, travel direction, and any large objects (such as wagons) that accompanied them. In addition you can detect, within a few hours, when they were in this area last."
-    - activation_time: "2 turns"
-      description: "Detects the frequency of travel in the target area over a number of days equal to rank. You cannot see creatures of your rank or higher that passed through but you can see their vague outline, aura rank, travel direction, and any large objects (such as wagons) that accompanied them. In addition you can detect, within a few hours, when they were in this area last. Creatures of a lower rank can be seen clearly and you can glimpse faint emotions they had while passing through."
-  description: "Read who and what has passed through an area."
+    - { activation_time: 10 minutes, description: "You see the trails left around you in the last rank days, and can follow them as you move. Each trail shows its direction, its age to within a few hours, the creature's Tier, and the outline of any vehicles." }
+    - { activation_time: 5 minutes, description: "As Faint Trailsense, but you also see each creature's vague outline." }
+    - { activation_time: 2 turns, description: "As Keen Trailsense, but you can glimpse vague emotions felt by each creature." }
+    - { activation_time: 1 turn, description: "As Greater Trailsense, but trails go back rank weeks, and you can watch what each creature did as it passed, though you hear nothing and only see a rough outline of the creature." }
+  description: "Every road remembers its travelers, and you have learned to ask."
 Spiritual Shield:
   type: spell
   tier: [0, 1, 2, 3]
