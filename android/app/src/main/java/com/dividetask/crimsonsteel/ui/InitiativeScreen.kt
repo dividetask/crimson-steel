@@ -900,7 +900,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
     /**
      * The DM's own corrections (docs/project/device_assignment.md → DM tools): a creature's
      * numbers set by hand, and Back a Turn while there is a turn to give back. Back a Turn
-     * undoes nobody's actions and End Turn returns from it, so it asks nothing.
+     * changes only whose turn it is and its Main Actions, and End Turn returns from it, so it asks nothing.
      */
     private fun dmTools(col: LinearLayout, d: Initiative, dm: com.dividetask.crimsonsteel.data.DmView) {
         val buttons = mutableListOf<Pair<String, () -> Unit>>()

@@ -42,19 +42,6 @@ module Conditions
     end
     private :load_raw
 
-    # Every Creature's Conditions as they would be saved, to take back later (TurnUndo).
-    def snapshot = JSON.parse(JSON.generate(to_h))
-
-    # Go back to what +snapshot+ returned.
-    def restore!(raw)
-      was = @logged
-      load_raw(raw)
-      # The effects log reads a turn taken back as the changes it undoes.
-      @logged = was
-      persist!
-      self
-    end
-
     # ---------- Zone Effects (module-level, not per-Creature) ----------
     #
     # A Zone Effect is a spatial Effect (a spell's area, a hazard) paired

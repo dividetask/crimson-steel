@@ -2,8 +2,8 @@ require 'spec_helper'
 require 'encounter'
 require 'tmpdir'
 
-# encounter_design.md → Back A Turn → Something has happened since: the turn
-# goes back to the Combatant whose turn ended last, and nothing is undone.
+# encounter_design.md → Back A Turn: the turn goes back to the Combatant whose
+# turn ended last with its Main Actions, and nothing is undone.
 RSpec.describe 'Encounter::State Back A Turn' do
   let(:tmpdir) { Dir.mktmpdir('enc-back') }
   let(:data_path) { File.join(tmpdir, 'encounter_data.json') }
@@ -55,11 +55,11 @@ RSpec.describe 'Encounter::State Back A Turn' do
     expect(s.back_turn_to).to eq(a)
   end
 
-  it 'gives the turn back as its Combatant stands: nothing is refilled, started again or undone' do
+  it 'gives the turn back with its Main Actions: nothing else is refilled, started again or undone' do
     s, a, b, = fight
     s.spend_combat_pool(a, 5)
-    s.spend_main_action(a)
-    left = [s.combat_pool_remaining(a), s.main_actions_remaining(a)]
+    2.times { s.spend_main_action(a) }
+    left = s.combat_pool_remaining(a)
     s.advance_turn
     start(s)
     s.spend_combat_pool(b, 3)
@@ -69,11 +69,19 @@ RSpec.describe 'Encounter::State Back A Turn' do
     expect(s.back_turn).to eq(a)
     expect(s.acting_combatant_id).to eq(a)
     expect(s.turn_started?(a)).to be true
-    expect([s.combat_pool_remaining(a), s.main_actions_remaining(a)]).to eq(left)
+    expect([s.combat_pool_remaining(a), s.main_actions_remaining(a)]).to eq([left, 2])
     expect(s.combat_pool_remaining(b)).to eq(spent)
     expect(clock(s)).to eq(time)
     expect(s.turn_returns).to eq([{ id: b, started: true }])
     expect(s.back_turn_to).to be_nil
+  end
+
+  it 'gives back only the Main Actions a Condition allows' do
+    s, a, = fight
+    s.advance_turn
+    (conditions['101'] = build_instance).apply_named_effect('distracted', source_id: 'test')
+    s.back_turn
+    expect(s.main_actions_remaining(a)).to eq(1)
   end
 
   it 'does not end that turn a second time, and hands the turn back to who was up as they left it' do
