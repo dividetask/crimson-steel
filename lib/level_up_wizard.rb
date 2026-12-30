@@ -257,7 +257,7 @@ module LevelUpWizard
       stage 'Choose Spells'
       spells = step do
         owed.flat_map do |tier, count|
-          options = pool.select { |s| s[:tier] == tier }.map { |s| { value: s[:key], label: s[:label], tier: s[:tier] } }
+          options = pool.select { |s| s[:tier] == tier }.map { |s| { value: s[:key], label: s[:label], tier: s[:tier], series: s[:series] } }
           was = old_spells(draft.key).filter_map { |n| options.find { |o| norm(o[:value]) == n }&.dig(:value) }
           many("#{count} Tier #{tier} spell#{'s' unless count == 1}", count, options, **spell_extra(draft),
                **tiered_later(draft.selection, draft.work[:classes][draft.key][:level]),
@@ -334,7 +334,7 @@ module LevelUpWizard
       end
       list = Creatures::Advancement.spell_pool(sel['filter']).filter_map do |s|
         at = opens[s[:tier]]
-        { value: s[:key], label: s[:label], tier: s[:tier], unlock_level: at } if at && at > level.to_i
+        { value: s[:key], label: s[:label], tier: s[:tier], series: s[:series], unlock_level: at } if at && at > level.to_i
       end
       list.empty? ? {} : { later: list }
     end

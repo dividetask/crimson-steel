@@ -151,8 +151,7 @@ class SpellPicker(
 
     /**
      * A spell group (a series). [spells] are its versions the class picks one by
-     * one; null when the group is one pick (a Divine Caster's series, a
-     * Bloodrager's spell): every version is then fetched and shown, and tapping any of them
+     * one; null when the group is one pick (a Divine Caster's series): every version is then fetched and shown, and tapping any of them
      * calls [onTap], [on] and [enabled] being the group's.
      */
     class Group(val key: String, val label: String, val tier: Int?, val picked: Boolean,

@@ -325,7 +325,7 @@ module SpotCheckWizard
       entry = @work[:classes][key]
       caps = SpotCheckWizard.tier_caps(sel, entry[:level]).select { |_, n| n.positive? }
       pool = Creatures::Advancement.spell_pool(sel['filter']).select { |s| caps.key?(s[:tier]) }
-      options = pool.map { |s| { value: s[:key], label: s[:label], tier: s[:tier] } }
+      options = pool.map { |s| { value: s[:key], label: s[:label], tier: s[:tier], series: s[:series] } }
       total = caps.values.sum
       title = caps.map { |t, n| "#{n} Tier #{t}" }.join(', ') + ' spells'
       names = step do

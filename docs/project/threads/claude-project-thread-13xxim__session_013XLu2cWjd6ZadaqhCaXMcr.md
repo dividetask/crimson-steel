@@ -697,3 +697,11 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Done:** merged from `claude/project-thread-enrelj` into this branch and `claude/temp-main`: Blink at Tiers 0 to 3 (arcana, woodwind, Travel domain), the Ethereal entry, and `no_scroll` for a version with no Scroll. Checked against Brett's text and the Phase Brett was shown. It was the last of the 16 draft series.
 
 **Open:** a spirit's limitations, spells other than force against an ethereal creature, acting while ethereal, two ethereal creatures, and enchanted walls are with Brett in the project chat.
+
+## 79. Summon Mount (2026-12-30)
+
+**Said (in the project chat):** Brett wrote all four Tiers, quoted in full in entry 35 of `claude/project-thread-enrelj`'s log.
+
+**Done:** merged from `claude/project-thread-enrelj` into this branch and `claude/temp-main`: Summon Mount at Tiers 0 to 3 (arcana, druidic, Travel and Nature domains), and Bloodragers picking single spell versions instead of whole groups, on the server and in the app. Checked against Brett's text.
+
+**Open:** which spirit table "a passing nature spirit" means.
