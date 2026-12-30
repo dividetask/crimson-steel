@@ -218,3 +218,11 @@
 **Rule for every series:** "target" means you can see it, so a spell does not mention line of sight.
 
 **Open:** the ward against teleportation, looked for from the project chat. Recall is the next group.
+
+## 21. Warded Walls and Fetter go to pending (2026-12-30, in the project chat)
+
+**Said:** "Let's add fetter and warded walls to pending, then show them both (with any adjustments you recommend) for my review"
+
+**Done:** both are in `spells_pending_tiers.yaml` with the text shown to Brett in the project chat. Warded Walls keeps its own Tiers 4 and 5, and its first version (commit c41cc30c) stands whole beside it.
+
+**Open:** approval of both; the mana a ward uses; the crafts masonry and glasswork, which are not defined yet.
