@@ -620,3 +620,9 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Done:** merged Fetter (Tether, Fetter, Shackle, Unbreakable Bond) and the light save rule from `claude/project-thread-enrelj` into this branch and `claude/temp-main`. Warded Walls comes along only as a pending draft.
 
 **Open:** whether a light save is 6 dice, asked in the project chat.
+
+## 68. Warded Walls (2026-12-30)
+
+**Said (in the project chat):** to "Is Warded Walls approved? Masonry and glasswork aren't defined as crafts yet, so I'd add both with it unless you object": "Yes to all / And approver fetter and your other changes regarding light saved attending and such".
+
+**Done:** merged Warded Walls (Spirit Ward, Warded Walls, Warded Hall, Sanctum) and the crafts masonry and glasswork from `claude/project-thread-enrelj` into this branch and `claude/temp-main`. The light save stays at 6 dice, which settles entry 67's open question.

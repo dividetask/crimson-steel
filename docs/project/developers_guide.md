@@ -442,6 +442,7 @@ The Player's Manual is the rule. Where the code differs, change the code. Remove
 | Cleanse: its bonus on saves against the afflictions chosen (`affliction_saves`), and each success lowering their potency | Text; no affliction is chosen when cast | `lib/conditions/instance.rb`, `encounter_afflictions.rb` |
 | Fetch: the object moving to its new place, its weight limit, and what is attached | The owner's Charisma save; the Game Master moves the object | `encounter_cast_ui.rb`, Equipment |
 | Fetter: blocking a teleport by its Tier, and the light saves of a Tethered object | The save of an unwilling creature; the Game Master blocks the spell and rolls for the object | `encounter_cast_ui.rb`, `encounter_cast_resolution.rb` |
+| Warded Walls: what the ward blocks, its charge and its unraveling | Text; the Game Master tracks it | Atlas, Timekeeping |
 | Fear escalating: shaken or frightened again moves one step up (`ladder.escalates`) | Fatigue only (`FATIGUE_TRACK`) | `lib/conditions/instance.rb` |
 | The hearing ladder's penalty on spells with verbal components (`verbal_spell_checks`) | Data; initiative dice are cut, the penalty is not read | The casting check |
 | Falling damage | A method nothing calls, with no bleeding | Same |
