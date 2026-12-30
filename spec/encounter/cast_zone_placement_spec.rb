@@ -45,7 +45,8 @@ RSpec.describe 'POST /encounter/resolve_cast — area Spell Zone placement', typ
       {}, data_path: File.join(tmp, 'encounter.json'),
       creature_lookup: ->(_id) { creature }, conditions_for: ->(_id) { cond }
     )
-    @caster = Encounter.state.add_combatant('1')
+    # Creature 3 is the example Wizard: the cast's rank is its Arcana's.
+    @caster = Encounter.state.add_combatant('3')
   end
 
   it 'places a persistent Zone at the dropped footprint on commit' do
@@ -94,7 +95,7 @@ RSpec.describe 'POST /encounter/resolve_cast — area Spell Zone placement', typ
     expect(zones.first[:size]).to be > 0
   end
 
-  it 'places a Zone for an Aspect-list area Spell (Grease: object vs. area)' do
+  it 'places a Zone for Grease cast at a point' do
     header 'Host', 'localhost'
     post '/encounter/resolve_cast', JSON.generate(
       commit: true,
@@ -107,6 +108,6 @@ RSpec.describe 'POST /encounter/resolve_cast — area Spell Zone placement', typ
     expect(last_response.status).to eq(200)
     zones = Atlas.state.list_zones(map_id: @map_id)
     expect(zones.size).to eq(1)
-    expect(zones.first[:shape]).to eq('square') # Grease's footprint Aspect
+    expect(zones.first[:shape]).to eq('square') # Grease's square
   end
 end

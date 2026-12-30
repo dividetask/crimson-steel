@@ -4,25 +4,29 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 ## Abilities
 
-**Ability Type**: A Ability's broad category — Spell or Talent.
+**Ability Type**: An Ability's broad category — Spell or Talent.
 
 **Passive Ability**: An Ability that does not require activation.
 
-**Active Ability**: An Ability that does requires a creature to take an action to activate.
+**Active Ability**: An Ability that requires a creature to take an action to activate.
 
 **Stateful Ability**: An Ability whose behavior includes per-Creature mutable state — a counter, timer, or pool.
 
 ## Variants
 
-**Ability Rank**: The Proficiency Ranks investing in the Skill used by the specified Ability. (See Proficiencies)
+**Spell-Like Ability**: A Spell gained through a Feat, Race or Class rather than learned from the Creature's own spell list. It costs mana as the Spell normally does unless its source says otherwise.
+
+**Ability Rank**: The Proficiency Ranks the Creature acts with in the Skill used by the specified Ability: its own, or the ranks an ability such as Jack of All Trades lets it act with when those are higher. (See Proficiencies)
 
 **Ability Skill**: The skill used with and associated with an Ability. Some Abilities may allow a Creature to choose from multiple Skills when using the Ability.
 
 **Spell School**: The magical discipline a Spell belongs to.
 
-**Variant Axis**: The dimension along which a Ability has multiple Variants.
+**Spell Subschool**: A narrower discipline inside a Spell School, written after it: resonance (illusion), convergence (calling).
 
-**Variant**: One form of a Ability along its Variant Axis.
+**Variant Axis**: The dimension along which an Ability has multiple Variants.
+
+**Variant**: One form of an Ability along its Variant Axis.
 
 **Aspect**: A label on the Aspect axis (for example Fire or Acid).
 
@@ -42,19 +46,45 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 **Willing Target**: An Ability that only affects targets that consent.
 
+**Personal Aura**: The magic that surrounds a creature, reaching about a foot past its body. It stops any spell not made to pass through it. Resisting a spell with it is a Charisma save.
+
+**Attended Object**: An object a creature wears, holds or carries. The creature's Personal Aura covers it.
+
+**Unattended Object**: An object no creature wears, holds or carries, unless a spell makes it count as attended (Tether).
+
 ## Range
 
 **Ability Range**: The distance over which the Ability reaches its target.
 
-**Ability Range Category**: A short description of an Abilities range that can be used to calculate the maximum distance a Creature can target with the specified Ability. *(configurable)*
+**Ability Range Category**: A short description of an Ability's range that can be used to calculate the maximum distance a Creature can target with the specified Ability. *(configurable)*
 
 **Reach**: Distance in feet a Creature can touch without moving.
 
 ## Area
 
-**Area**: The area-of-effect of an Ability. Carries shape, size , and an Area Anchor.
+**Area**: The area-of-effect of an Ability. Carries shape, size, and an Area Anchor.
+
+**Bonus Damage**: The Tier + Competency part of a Spell's default damage, with no mod and no successes. A splash deals it (abilities_design.md → *Elemental Ladder*), and it is the N of the Burning a Spell that deals no damage inflicts (Grease Fire).
+
+**Aid the Outcome**: Your casting roll joins a creature's check. It is an assisting roll on a check the creature makes, and a hindering roll on an attack the creature defends against.
 
 **Area Anchor**: Where an Area is centered.
+
+**Light Level**: How lit a place is, on the scale Magical Darkness, Darkness, Dim, Normal, Bright, Magically Illuminated. A *step* is one place on that scale. *Magical Darkness:* complete and total darkness. Light is magically suppressed in the area. Only an effect of Tier 3 or higher creates it. Every creature inside has full concealment against all creatures, including those with darkvision. *Darkness:* complete and total darkness. Every creature inside has full concealment against all creatures without darkvision. *Dim:* every creature inside has partial concealment against all creatures further than 10 feet away, unless they have darkvision. *Normal:* normal light. *Bright:* sunlight. Creatures with light sensitivity are dazzled. *Magically Illuminated:* completely illuminated through a magical effect. Only an effect of Tier 3 or higher creates it. There are no shadows. Creatures with light sensitivity are blinded.
+
+**Light Descriptor**: Marks an effect that works through light. Some bonuses count only against such effects.
+
+**Energy Descriptor**: Acid, cold, electricity or fire: marks an effect that works through that energy. Heat counts as fire. Some bonuses count only against such effects.
+
+**Darkness Descriptor**: Marks an effect that works through darkness.
+
+**Language-Dependent**: The spell has no effect on a creature that does not share a language with the caster.
+
+**Climb Speed**: You climb at this speed, and only need a climb check when the climb is especially hard.
+
+**Low-Light Vision**: See twice as far as a human in dim light: creatures in it have partial concealment against you only when further than 20 feet away.
+
+**Darkvision**: Can see in non-magical darkness as though there were bright light covering an area 5 feet per rank around them. This new sight is limited to black and white shapes and is unable to read flat text. Bright lights within the range of this spell can blind anyone using this spell.
 
 ## Channeling
 
@@ -80,9 +110,17 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 **Unconditional Effect**: An Effect that applies regardless of the results of a save or attack roll.
 
-**Polarity**: A Spell's Toxicity Source Kind — `positive` (a beneficial Spell, subject to the Toxicity Block) or `forced` (a harmful or involuntary Spell, whose Magic Toxicity always applies). Reported to Equipment at item-consumption time and used to sign the Spell's restorative vs. damaging Effects. See the Conditions glossary for Toxicity Source Kind.
+**Polarity**: Whether a Spell is `positive` (beneficial) or `forced` (harmful or involuntary). It signs the Spell's restorative and damaging Effects.
 
-(Damage Type: see combat glossary.)
+(Damage Type: see [encounter_glossary.md](../encounter/encounter_glossary.md).)
+
+## Roll Tables
+
+**Roll Table**: A named table of results an Ability rolls a die on. A row may send on to further tables.
+
+**Roll Table Draw**: One roll of each Roll Table a Spell names, and of the tables their rows send to. A Spell makes one per Success of its casting check.
+
+**Roll Table Draw Name**: What one Roll Table Draw is called when the players are told how many were made — a spirit, for *Town Spirits*. *(configurable)*
 
 ## Triggers
 

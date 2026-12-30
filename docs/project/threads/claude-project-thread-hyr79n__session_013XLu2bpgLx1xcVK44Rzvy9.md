@@ -1,0 +1,455 @@
+# Thread log: the project chat
+
+- **Conversation:** the main chat of the project "Spell Effects and Descriptions"
+- **Session:** `session_013XLu2bpgLx1xcVK44Rzvy9`
+- **Branch:** the chat has none. The thread "Keep notes on project conversations" writes this file, on `claude/project-thread-hyr79n`.
+
+Times are UTC. This file records what was said in the chat: what the author asked and decided, what was rejected, and why. What was built for the spells is in the log of the thread "Finalize spells for next version", [claude-project-thread-13xxim__session_013XLu2cWjd6ZadaqhCaXMcr.md](https://github.com/dividetask/crimson-steel/blob/claude/project-thread-13xxim/docs/project/threads/claude-project-thread-13xxim__session_013XLu2cWjd6ZadaqhCaXMcr.md), called *the spell log* below. "Suggested" marks a proposal of Claude's; it is a decision only where the entry says the author accepted it.
+
+## 1. Start from the four old sessions (2026-12-30, 00:42)
+
+**Asked:** start with `session_013XLu2ZTZ47MoKHYD6apW1L`, `session_013XLu2Z27c28DVKoL3a3Gqv`, `session_013XLu2ZzyRJWupJUEoWEh7i` and `session_013XLu2YRjsm6D4EDLb2qnxx`. The project's goal: every spell has Tiers 0-3, a group description, icons, and effects that follow the rules.
+
+**Done:** thread "Finalize spells for next version" started. It found 59 of 86 groups complete and 27 missing a Tier, with drafts for all 27.
+
+**Open, never answered here:** whether one icon per group is enough (suggested: yes), and new art for Detect Magic or Languages, which share a picture.
+
+## 2. Old sessions archived; one at a time (00:52)
+
+**Said:** "I have archived them. Please remind me where each left off, one at a time, so we can continue their work."
+
+**Done:** began with Spell descriptions corrections. The 16 draft series and the light levels were left for later (entry 26).
+
+## 3. Free saves, and areas for the 2- and 4-target spells (00:54)
+
+**Asked:** free saves are treated like afflictions: they must be rolled, at the same time as the afflictions.
+
+**Said "Good" to:**
+- Grace, Insight, Might, Presence, Vigor, Wit, Resistance and Magic Vestments: Tier 2 affects you and every ally in an area around you, Tier 3 a larger area.
+- Standard Command, Wrath of Kali Ma and Grand Rending Chord: an area each, as Fear has.
+- Benign and Forced Transposition stay at two targets, because they swap two creatures.
+
+**Done:** thread "Roll free saves with afflictions" started. The areas went to the spell thread.
+
+## 4. How to show new Tiers; Repair to pending; Darkvision (00:58 to 01:04)
+
+**Said:**
+- "Always show me the versions that already exist when giving me new tiers of them."
+- Repair is removed for now and moved to pending: "I am not ready for that spell."
+- Darkvision's Tier 1 grants low-light vision, under another name. Tier 0 lasts minutes per rank and affects only yourself; Tier 1 affects a touched creature. Greater Darkvision is shared by several creatures and does not see through magical darkness: "I am tempted to say nothing does."
+- Names: Fleeting Low Light Vision, Low Light Vision.
+- "Why are you changing the description for darkness after I specifically defined it." A definition the author wrote is not replaced.
+- Then: group description "Grants low light vision or darkvision", Tier 2 "Target creature gains darkvision", Tier 3 "Creatures gain darkvision".
+- Agreed that the old Tier 2 text becomes the glossary's definition of darkvision.
+
+**Superseded by:** entry 6.
+
+## 5. Daze (01:06 to 02:53)
+
+**Said:**
+- The names are poor: Tier 2 affects several targets, so why isn't it called mass daze? Names should say the effect, not an adjective: Distract, Stun, Mass Stun.
+- Tier 3 "needs to be a bigger step up then just a slightly larger area".
+- Tier 0 is Daze, since another group already has a Distract; "Otherwise the spells are good."
+- A group description must not name a condition that some Tiers don't inflict.
+- Dwarves don't gain darkvision. Racial feats and abilities must not redefine terms.
+
+**Revised by:** entry 14.
+
+**Open, never answered here:** how far the Cloaker's darkvision reaches (suggested: 60 feet), and new group descriptions for Blind and Fear. Hideous Laughter's was accepted in entry 13.
+
+## 6. No darkvision for player characters; Death Knell (03:01 to 03:11)
+
+**Said:**
+- "The more I think about it, the more I don't want player characters to gain dark vision." The Darkvision group grants only low-light vision, and its higher Tiers also a bonus against effects with the light descriptor. The redraft was approved: Fleeting Low Light Vision, Low Light Vision, Guarded Sight, Mass Guarded Sight, with the descriptor suggested for Dazzle, Spark Shower, Light and Sacred Flame.
+- "Spells never heal damage equal to successes. All healing is capped per the YAML used in Heal."
+- Death Knell heals only from a creature of sufficient Tier, as Heal does but without the magic toxicity.
+- First "Higher tiers don't grant a save", then changed to: only dying creatures are denied a save.
+- Helpless includes sleeping.
+- Death Harvest grants the same bonus as Death Toll; there was no reason for it not to.
+- A slain creature's soul is destroyed, in every Tier. Approved.
+- On order of work (03:02): first no next spell until these were approved, then the next may be shown while these are redrafted, "Just make sure to come back to these other spells."
+
+**Open, never answered here:** whether a destroyed soul stops a creature from rising as undead or being brought back.
+
+## 7. Diagnose (03:19 to 03:20)
+
+**Said:**
+- +4 at Tier 2 is inappropriate: +1 for Tiers 0 and 1, then + the Tier.
+- The blood comes from the patient, not from the creature that caused the affliction, so "without needing its blood" is wrong.
+- Tier 3 was not strong enough for the step. It lasts days per rank, and identifying the affliction lets the caster picture the creature: an estimate from its bloodline, worded as fantasy.
+- "Perfect" to the revision.
+
+## 8. Entangle and sleeping poison (03:33 to 03:54)
+
+**Said:**
+- Wrote the texts of Grasping Weeds, Entangle and Strangling Vines: every creature is hampered and saves or is held. Tier 3 is Poisonous Vines, a light attack with a sleeping poison.
+- Sleeping poison is Wisdom damage. A spell that inflicts an affliction gives it potency equal to bonuses plus successes. (For poisons, entry 25 replaces this.)
+- **Rejected:** vines that "burst from the ground". "The biggest drawback to this spell is the fact that it requires plant life to cast."
+- Group description: "Existing plant life grows and animates to slow, hold or strangle creatures." "This is sufficient": no line about failing without plants.
+- "Yes" to sleep venom dealing Wisdom damage everywhere and to every damaging hit adding poison. "We need to define many different afflictions and this is an affliction that will be used by other creatures."
+
+**Open, never answered here:** whether bleeding from spells keeps the weapon rule (suggested: yes), and when to define the other afflictions.
+
+## 9. Expeditious Excavation and Expeditious Retreat (03:58 to 04:20)
+
+**Said:**
+- Dig: creatures in the square can move to an adjacent one as a free action or land on their feet, and adjacent squares gain partial concealment for 1 turn. It is Tier 1 without the save and without digging yourself out. "Good" to Tiers 2 and 3.
+- Expeditious Retreat: "+10 bonus for one turn is really meaningless", so Tier 0 gives +30 for rank turns. Tier 2 affects allies within 10 feet, without ignoring difficult terrain. Tier 3 affects allies in Close range.
+- Names: Quick Step, Personal Retreat, Rapid Escape, Wind Runners.
+
+## 10. Glamour and Grasp (04:22 to 05:09)
+
+**Said:**
+- Glamour changes your appearance, so its area is on you, not placed at a distance. Tier 0 is one target in Close range; Tier 1 is on you and covers all creatures in Close range. These spells move with you, and the YAML should say so.
+- The descriptions should be clearer and say creatures in range of you. The author then wrote and approved Targeted Glamour, Lesser Glamour, Glamour and Greater Glamour.
+- Grasp's names are terrible: "How is this effect trivial?" Its text is too wordy: "This is a common mechanic and thus should not be reexplained for each spell." The author wrote Grasp, Accelerated Climb, Rapid Climb and Mass Climb.
+- Climbing is typically 1/4 of land speed, or half speed at -2 Circumstance. A creature with a climb speed needs a climb check only when the climb is especially hard.
+- A bonus limited to one specific use of a skill is double the Tier; a general bonus is not.
+
+**Open, never answered here:** saves when a creature enters a spell's area are not automated (suggested: automate them).
+
+## 11. Grease, and three approvals (05:17 to 05:26; 07:34)
+
+**Said:**
+- The save is for creatures in the area when the spell is cast, or taking a main action in it. At Tier 1 only a creature targeted directly is greased, never one falling in the grease.
+- Oil Spill coats creatures, held items and surfaces. A successful save keeps held items and weapons from being greased, but nothing keeps the creature from it.
+- Unsure about Burning Grease at first, then kept it as "pretty potent" and renamed it Grease Fire. **Rejected:** the two replacements offered.
+- "Yes" to adding the climbing rules, to Timely Inspiration's shorter text, and to the new bonuses of Resistance and Death Harvest.
+- Burning from the grease spells is Bonus Damage: "I don't want you to write that in the spell, but it should be a rule."
+- 07:34: Grease Fire ignites immediately. A greased item: "Its holder takes a -2 Circumstance penalty on checks to keep hold of it, and each action using the item requires a dexterity save to avoid dropping it."
+
+## 12. Hearsay (05:26 to 07:13)
+
+**Said:**
+- **Rejected:** the first Tier 3, as not a good enough upgrade. It should equal a 4th or 5th level Pathfinder spell and allow a conversation. The spirits are not under your control, so you cannot make them spread a rumor.
+- Tier 0 shares information, and gets some on a critical. Tier 1 gets yes or no answers. Tier 2 is good as it is. "Tell them something, true or false" belongs to Tier 0 alone.
+- 05:36: "You are going to go back to the Hearsay spell right? I did say I wasn't done with it." Claude had taken it for approved and added it.
+- 3d10 minutes is the time the spirits take to show up, not the spell's duration, and the text used a duration it did not define.
+- **Rejected:** a rewrite adding "When the casting time ends". "The description was fine, you just need to put a duration in there."
+- 07:13: "Hearsay is good."
+
+**Decided by Claude, not objected to:** Tiers 0-2 last rank minutes.
+
+## 13. Hideous Laughter, first version (05:33 to 05:34)
+
+**Said:** prone goes back into the spell, and the full round save becomes a free save at the start of the turn. "Good. Approved", with the new group description as shown.
+
+**Superseded by:** entry 14 for its Tiers.
+
+## 14. Daze, Hideous Laughter and Hold Person balanced together (05:36 to 05:59)
+
+**Said:**
+- Compare Hold Person with Daze, then with Hideous Laughter too, since the effects are similar. Stunning for a single turn is underwhelming for Tier 1.
+- Hideous Laughter: Tier 1 only distracts, under another name. Tier 2 is called Hideous Laughter and has the old Tier 1 effects. Tier 3 is Tier 2 on one creature, and adjacent creatures must save or be affected. It has the language-dependent tag.
+- Stiffen: hampered on a failed save, stunned on a fumble.
+- Compare groups by showing every Tier 0, then every Tier 1, and so on.
+- In D&D, Hold Person was limited to humanoids because it is potent. Here the limit is low Wisdom. Stunning allows no coup de grace, as paralysis does, so Daze needs no limit. Tier 3 allows the Tier 2 effect on any creature. **Rejected:** Hold Group.
+- A creature with Wisdom above 10 is stunned on a failed save and hampered on a successful one, because Tier 0 must not be better than Tier 1. The cutoff stayed at 10; 12 was suggested.
+- **Rejected names:** Hold Person, Total Paralysis. "Maybe Lesser Paralyze and then Paralyze."
+- "All 3 spell groups are approved."
+
+## 15. Who learns Paralysis (06:02 to 07:10)
+
+**Said:** the whole line is advanced. It should be offered to some clerics if not all. Then: "Advanced spells can be common to every cleric. It is a spell that every cleric can cast in pathfinder. Let's make it common to all clerics."
+
+**Rejected:** Claude's view that a common cleric spell doesn't fit an advanced spell, and the domains Order and Vengeance.
+
+## 16. Illusion of Calm; showing concentration (07:13 to 07:21)
+
+**Said:**
+- Why does Hidden Presence have an Intelligence save and Calm Draw none? (Calm Draw gained it.)
+- Concentration should be shown on every spell that has it, in the duration, on the tablet and elsewhere: "Duration concentration (max rank/rounds) maybe?"
+- **Rejected:** the first Tier 3, as not a good enough step. In the final one, spells only appear to come from the illusion.
+- No text on when observers roll, since the app won't roll those saves, and none on attacking while invisible, since the earlier versions don't mention it.
+- "Approved." Arcana is the right skill, "but probably a Cleric Domain too".
+
+**Decided by Claude, not objected to:** the domain is Trickery.
+
+## 17. Lull becomes Calm (07:23)
+
+**Said:** Fleeting Calm, Calm Creature, Calm Group, Calm Crowd. Calm Group has a 20' radius. Calm Crowd affects all enemies in Medium range. "Approved." Lysander and The Fey Host switch to Laughing Fit.
+
+## 18. Magic Weapon (07:27 to 07:41)
+
+**Said:**
+- It must be a cleric domain spell. Not War: "I think there is something better", then "Artifice is perfect for magic weapon."
+- "There is no such thing as a +1 guidance bonus to attack rolls that doesn't also grant a bonus to damage." Tiers 0 and 1 differ only in duration.
+- Tier 3 gives +3, not a bonus equal to your Tier.
+- Wording: "Imbues the target weapon with a guidance enhancement". Group description: "Temporarily imbue your weapon with a guidance enhancement".
+- Names: Fleeting Enchantment, Minor Enchantment, Enhance Arsenal; Tier 2 is "Something Enchantment". "Approved" with Potent Enchantment, as suggested.
+- It gives everything a regular magic weapon does, the additional dice included.
+
+## 19. Mockery (07:41 to 07:48)
+
+**Said:**
+- Tier 0 uses a quarter of Charisma where Tier 1 uses half.
+- Flustered is -1 and becomes a ladder, up to -3.
+- "Mostly Approved": Biting Words and Cutting Words sound about equally strong. **Rejected:** Jeer, Insult, Ridicule, Public Humiliation as a set. "I like the other names. Petty Mockery is good."
+- "Drop Cruel and just make it Ridicule. Approve the Mockery line." So: Petty Mockery, Biting Words, Ridicule, Scathing Satire.
+- 07:51: "Flustered doesn't affect saves, just actions."
+
+## 20. Obscuring Mist (07:46 to 08:00)
+
+**Said:**
+- Fog Cloud gives partial concealment to adjacent creatures. It is a domain spell too, and "should absolutely go to druids".
+- "Drop the freezing": Tier 3 is more like smoke, where breathing is difficult. Its effects are approved.
+- **Rejected names:** Choking Smoke, Smothering Fog. "Smoke Cloud maybe", which was used.
+- "I really like Cloudkill": it becomes a series of its own. **Rejected:** putting it into Obscuring Mist.
+- "Tempest is right for Obscuring Mist."
+
+## 21. The Deadly Cloud series: names and access (07:57 to 08:00)
+
+**Said:** creatures are not poisoned only once; the potency goes up each round they are in the cloud. Names: Nauseating Vapors, Poisonous Vapors, Poisonous Cloud, Deadly Cloud. Not a Druid spell; "Plague is perfect"; advanced. It is conjuration, not Resonance.
+
+## 22. What Resonance is (08:00 to 08:08)
+
+**Said:**
+- First: Resonance is restricted to simple elements such as fire, water or electricity, perhaps not acid; it can move air but not make it.
+- Then rethought: fog needs little water, since the air contains it, and electricity comes from rubbing air together. A spell making gallons of water is conjuration.
+- The acid spells move to conjuration. Obscuring Mist and the fire spells stay.
+
+**Open:** the new elemental text ("Creating fire, cold and electricity, and drawing mist from the air. It can move air and water, but not make them.") was shown and never answered here.
+
+## 23. Poison needs no save to land (08:08)
+
+**Said:** "You don't make saves to avoid being poisoned. You just get poisoned. Poison saves are made after you get poisoned to resist it's effects and lower it's potency." A spell does not explain that potency rises: "That is how poisons work and shouldn't be explained here." The author wrote the texts of Poisonous Vapors and Poisonous Cloud.
+
+## 24. Deadly Cloud's numbers questioned (08:13 to 08:16)
+
+**Said:**
+- A Tier 3 creature almost certainly has more than 12 Constitution; 10 is the minimum if they dumped the stat.
+- Assume 1 or 2 rounds in the cloud. A creature would be an idiot to stay 3.
+- How is the potency calculated for each round?
+- "Creatures don't take poison damage. Poison is an affliction." A poison bite raises the potency of a poison.
+- "+10 in bonuses is insane": the characters have +2 in total at level 4, which is Tier 2. The save was skipped: with 2 successes a creature takes no damage.
+
+**Open, never answered here:** the new texts of Poison Bite and Ghoul Fever.
+
+## 25. A poison's potency; how deadly the cloud is (08:18 to 08:30)
+
+**Said:**
+- A poison's potency is bonus + a quarter of the stat + successes. Bonuses include the spell's Tier as Guidance and all Competency, class and feats included; then also the creature's Tier bonus and the ascendancy bonus.
+- "redo the numbers and check the spell to see how deadily it is", with a full breakdown for Tier 2 and 3 creatures and every assumption.
+- Minor and moderate Constitution damage are just as deadly. They differ in recovery time.
+- Deadly Cloud "absolutely should kill tier 0 creatures within a turn", then: not within a turn is fine "as long as death is extremely likely after being exposed to the cloud". The line killing Tier 0 creatures outright was dropped.
+- Aligned and opposed saves greatly change the numbers; which was assumed? (Neither: they had been averaged. The numbers were redone for each.)
+
+**Done:** the series and the final poison rule were approved in the spell thread (the spell log, entry 41). That rule replaces the formula above in part: ascendancy is not added again.
+
+## 26. The other sessions, and a review of all of them (08:21 to 08:22)
+
+**Asked:** "Let's que up the other session threads." Then: "After you are done with that, please review all of the other session threads to see if there is anything else that we haven't completed."
+
+**Done:** threads "Finish the 16 draft spell series", "Finish the light level effects" and "Find unfinished work in old sessions" started. Each keeps its own log.
+
+## 27. Poison from weapon attacks (16:32 to 16:33)
+
+**Said:** "Weapon attacks, including natural attacks, inflict an equal amount of poison as bleed". "Obviously this is only for attacks with poison."
+
+**Decided by Claude, for the author to change:** creatures that can't bleed are poisoned by the same amount.
+
+## 28. Protection from Poison (16:37 to 16:44)
+
+**Said:**
+- It gets Arcana too, and a domain.
+- **Rejected:** immunity to poison at Tier 3. It may reduce the potency of existing poisons.
+- "The YAML doesn't say bloodrager right? Bloodragers can learn any non advanced spell a sorcerer can." No spell names a class. Drafts stop listing classes.
+- Tier 3 is +6.
+
+**Open, never answered here:** whether Bloodragers stay limited to Tiers 0 and 1. Healing and Protection both offer it (entry 39).
+
+## 29. Spark Shower (16:44 to 16:52)
+
+**Said:**
+- Tier 0 is Close, not Touch, and does not blind; "Maybe a lesser blindness". Tiers 2 and 3 were underwhelming.
+- Tier 3 blinds on the first attack and dazzles on later ones. Its description was lackluster.
+- **Rejected:** a longer rewrite ("I didn't mean longer. The length was fine"). The great star the caster aims was not in the author's text and was dropped.
+- Wrote Tiers 1 to 3. Tier 2's duration is for the blinded condition. "Perfect" to how the durations were read.
+
+## 30. Resonance's subschools; Amplification (17:44 to 18:12)
+
+**Said:**
+- Resonance should have no light subschool, and asked for the list of subschools and their spells.
+- "Radiant is light damage, not fire."
+- Illusion should be split in two, since it holds twice the spells of the others. The justification is finesse and severity: Rending Chord uses loud, inelegant sound, illusion fine control and softer sounds.
+- "Amplification is perfect." Arcane Tricksters get none of it: "They aren't attack mages, but tricksters". **Rejected:** letting them keep Light and Dazzle.
+- Sacred Pyre: "Holy light rains down on the area." At 18:24, Sacred Flame's group description as suggested.
+
+**Asked of the author:** whether Bards can pick Amplification for School Specialization; answered in entry 34.
+
+## 31. Speak with Plants (18:12 to 18:29)
+
+**Said:**
+- Asked for each variant in full. It is a Nature domain spell for clerics, and "a druid and ranger spell".
+- "What is the point of moving leaves and branches slightly?"
+- "Each tier needs to be useful enough to spend mana on", and each step must gain enough power to justify the extra mana and advanced level. The D&D version is too vague: "essentially super powerful or completely useless depending upon the DM".
+- On the draft: an hour of memory sounds like tracking someone. One plant probably knows nothing; a 30' radius is likelier to include one that was stepped on, but still tells less than footprints. 24 hours can justify Tier 1. A week is a good start for Tier 2 but not enough. Tier 3 needs a precise radius; 1 mile might be right.
+- **Rejected:** a version that names the creatures that passed. Druids and rangers have Survival and are good at it, so the spell must not replace what they can already do. It should be flavored as talking with plants, which is why what they perceive is limited; anything they know needs a justification.
+- **Rejected:** remaking it into a tracking spell. The tracking remark was an observation, not a request: "I think the higher versions should allow more flexibility then tracking."
+
+**Shown:** a third version at 18:29, answered in entry 33. Plants answer from what they have felt, and from Tier 2 they grant favors.
+
+## 32. Notes for every conversation (18:30)
+
+**Asked:** "The CLAUDE file indicates that each session should make it's own file and keep notes about what is being said. We need to do this for every conversation including project conversations and any threads you spawn that I respond in."
+
+**Done:** this file. The rule is in the project's instructions, so new threads follow it from the start. Each existing thread was asked to bring its own log up to date.
+
+## 33. Speak with Plants approved (18:35)
+
+**Said:**
+- Tiers 2 and 3 may attempt to restrain. Entangle can restrain only because its text says the plants grow: a tree's branches aren't flexible, and grass would hardly be effective. **Rejected:** any line saying the plants cannot restrain.
+- "The current text is fine", except that it should say these spells enable the plants to answer or help and do not compel them, "Worded better then I did though".
+
+**Decided by Claude, not objected to so far:** the wording of the plants' free will ("a voice, not a master"), and keeping the name Plant Witness for Tier 2, since Plant Allies suggests a loyalty the spell doesn't give.
+
+**Open:** Summon Mount is the next group, then Timely Inspiration, Trailsense and Web.
+
+## 34. Bards and Amplification; CLAUDE.md covers projects (18:37)
+
+**Said:**
+- "Why wouldn't bards be able to pick amplification?" The question made sense for Arcane Tricksters, who are restricted to specific schools and were losing spells. Bards are restricted by skill, not by school.
+- "Please make sure the CLAUDE file is updated so that projects take notes as well as sessions."
+
+**Done:**
+- Claude explained that the question was only about the School Specialization feat, which has Bards choose enchantment or illusion. The answer was taken as yes: Amplification joins the feat's choices.
+- CLAUDE.md's *Thread log* section now covers a project's main chat and its threads.
+
+## 35. Bards' School Specialization; Speak with Plants' names (18:38 to 18:40)
+
+**Asked:** "Why is their school specialation feat only allow enchantent or illusion? They couldn't take damepening?"
+
+**Said:** after asking for Speak with Plants' names again (Plant Memory, Speak with Plants, Plant Witness, Forest Whispers): "oh, i misread and thought you changed them. That is good." This settles the name Plant Witness, left to the author in entry 33.
+
+**Answered:** Dampening was missing only from the level 2 feat; entry 37 settles it.
+
+## 36. Approved work goes to `claude/temp-main` (18:41)
+
+**Said,** in the thread "Keep notes on project conversations": "When things are approved, you can merge them into temp-main. Once temp-main is good i will start merging it into main." This covers every thread of the project.
+
+## 37. Magic classes grant feats by skill (18:43)
+
+**Said:** "Magic classes should grant feats for their skill, rather then specifying which feats they can take. This feat bards get should just be a perform feat for a specific perform skill of their choice." This answers entry 35.
+
+**Done:** thread "Grant magic class feats by skill" started. The Cleric's level 2 feat follows the same rule with Invocation (entry 39, question 9).
+
+## 38. Grudge (18:48 to 19:07)
+
+**Asked:** why can't Bloodragers learn Grudge, which isn't advanced and which Sorcerers can learn? (They can, at Tiers 0 and 1. It was not in the catalog yet.)
+
+**Said:**
+- **Rejected:** the draft. "Casting a spell to give a creature a -1 penalty on attacks for one round is lack luster."
+- Instead: a penalty on attacks against creatures other than you and a bonus on attacks against you, and a save every time the creature tries to attack someone else, losing the attack on a failure. That sets it apart from compulsion spells. An offensive spell that does not include you counts as such an attack.
+- "Bonuses to attacks cannot exceed tier (rounded up). We only double tier for focused bonuses like athletics (climb) checks." So the scale is 1, 1, 2, 3.
+- "update the draft file with these new changes please."
+
+**Done:** the final version, with Blood Feud at 30' and enemies only, was settled in the thread "Finish the 16 draft spell series" and is in the catalog.
+
+**Decided by Claude, not objected to here:** a caster who fails the save keeps the mana, and Vengeance clerics get the spell.
+
+## 39. Eighteen pending questions (19:33 to 19:51)
+
+**Asked:** "Can you give me a list of pending questions with context from each of your threads?" The author had been asked to approve the Light and Darkness wording without being given its text. On question 14: "Context please. Always give me context."
+
+**Answered:**
+1. Light spells get the light descriptor and Darkness spells the darkness descriptor. The text becomes "It dispels any Tier 0 magic it touches with the darkness descriptor", and the like. With that, approved.
+2. Pitch Darkness and Brilliant Light deal no fixed damage. They use Starfall's amount.
+3. Thorough Search works in magical darkness: "you can search by touch, so darkness wouldn't neccesarily hinder it".
+4. Foresight is approved.
+5. Despair: asked how stunned and despondent differ (despondent: cannot move or take reactions, but still acts). "That sounds pretty cool." Approved, with emotional damage added to Overwhelming Grief on a failed save.
+6. Resist Energy is approved.
+7. Yes: Shield and Smite are dropped from the drafts, since Healing Word, Spiritual Shield and Divine Favor cover them.
+8. Yes: Bards get Fear.
+9. "That is not exactly right." Ritual Casting needs a spell book and the cleric's version does not, so it is useless to Clerics, but it is still offered for the Invocation skill, because others might learn it.
+10. Yes: a spell's page shows the size of its area.
+11. Yes: Healing clerics get Protection from Poison too.
+12. Cleanse is concentration at every Tier. Tier 2 affects allies within 10'. Tier 3 covers each known sickness, poison and disease affliction. The new text was approved.
+13. Yes: Portent is dropped, since it overlaps Foresight.
+14. Spell text that read differently in Spot Check and the Compendium: "Keep this open, and ask me again tomorrow."
+15. "Back a turn only changes whose turn it is, gives them their main actions back and nothing else."
+16. Asked what a refused heal is. It is healing beyond the magic toxicity limit, already settled on December 28: the mana or potion is spent.
+17. Yes: the Simple Combat test uses Standard Spiritual Shield and Lesser Spiritual Weapon.
+18. "Aren't those spells higher then tier 3?" Yes: Suppress Magic and Nullify Magic are Tiers 4 and 5 of Silence, set aside with the other high Tiers.
+
+**Done:** thread "Fix Back a Turn behavior" started.
+
+**Open:** question 14, to be asked again on December 31.
+
+## 40. Druids get the attribute spells; Glitterdust and Anticipate Peril (19:51 to 20:55)
+
+**Said:**
+- "Vigor, Wit, and the other related spells are druid spells too." Done for Might, Grace, Vigor, Wit, Insight and Presence.
+- **Rejected:** Glitterdust. "No, throw out glitter dust."
+- "I'm not sure I like anticipate peril. Let's move it to pending for now."
+
+## 41. The screen for choosing spells (19:57 to 20:55)
+
+**Said:**
+- At level up and in Spot Check, the screen says "these spells" and does not list each version: "Listing the spells is verbose and confusing."
+- The light level description there "is terrible": new lines, and each light level's name in color.
+- The ritual note should mention that this saves gold. (It already did; only its first half had been quoted.)
+
+**Done:** thread "Simplify the spell choice screen" started.
+
+## 42. Sift detects magic (20:03 to 20:07)
+
+**Said:** Tiers 1 and 2 give the benefits of Detect Overt Magic; Tier 3 also finds hidden auras and detects signatures, but none of the other aspects of Tier 2 Detect Magic. For items only. The author then wrote the final text: items up to 10 pounds at Tier 1 and 20 pounds at Tier 2. At Tier 3 hidden auras need a caster check.
+
+## 43. Personal auras (21:12 to 21:49)
+
+**Said:**
+- Why some spells can't target attended objects must be explained in the documents, not in Fetch. Each character has an aura reaching about 1 foot past the body, which blocks spells not designed to penetrate it. Some spells that penetrate it cannot do so unnoticed. Resisting with your aura is a Charisma save.
+- 21:49, to Claude's wording and additions: "Yes to all", and approval of "your other changes regarding light saved attending and such".
+
+**Settled with that approval:**
+- It is the same aura that shows a creature's Tier; Tier 0 creatures have one, and a creature can let a spell through.
+- An aura does not stop a spell that only finds or senses objects, such as Locate and Sift.
+- Grease on a held item, Improved Silence on someone's belongings and Benign Transposition on an unwilling creature use Charisma saves.
+
+**Done:** thread "Explain personal auras in the rules" started; the rule is in the magic chapter.
+
+## 44. Fetch (21:12 to 21:25)
+
+**Said:**
+- On the draft: it does not scale well, lacks flexibility, has a very niche use, and changes theme from stealing to recovering something stolen. Call to Hand was vague: must it be cast to mark, then again to retrieve?
+- Not "worn armor" but attached items, so weapons can be included, since mundane protections against disarming exist. Attached items cannot be taken at any Tier: "Are you breaking the chain holding it? Unscrewing the sword from the gauntlet?"
+- **Rejected:** Long range. "I imagine a rogue could just sit on a hill 100 meters from a city and rob caravans with impunity."
+- Tier 3 can take items inside bags or crates; earlier Tiers cannot.
+- "The word target implies you can see it", so a spell need not mention line of sight.
+- Plunder: 50 pounds is too much, so 25. A failed save gives a brief glimpse into the container and lets you pick one item. One object in total, not one per creature: "One object is still pretty good as it allows you a look inside."
+
+**Done:** Fetch, Snatch, Sleight of Space and Plunder are in the catalog. Calling back your own marked items is kept with the pending spells as an idea.
+
+## 45. Warded Walls and Fetter (21:22 to 21:49)
+
+**Asked:** the warding subschool is nearly empty. Find the earlier NPC spell that wards against teleportation, since NPCs need a defense against Fetch. (It was Warded Walls, approved on November 30 on another branch.) Add it and Fetter to pending and show both for review.
+
+**Said:**
+- Lower Tier spells should **not** block higher Tier spells. ("should block" was a slip, corrected at 21:36.)
+- Warded Walls: Tier 1 stops spirits and teleportation spells of Tier 1 or lower. What protects chimneys? (Tier 2 now covers small openings, Tier 3 any.) Coverage grows with the Tier. The magic goes dormant when not recharged, and the text says how long before it unravels. The spell relies on Recharge.
+- **Rejected:** the old cost. "1600 mana is not feasible. Holy moly."
+- Tether: the object counts as attended and cannot be teleported by a spell of Tier 0.
+- Fetter had started to merge with Warded Walls. **Rejected:** Anchored Ground. "Let's keep this spell focused on protecting cargo and restraining prisoners."
+- Fetter's Tier 1 lasts a day. Tier 3 affects one creature or object per rank. "Otherwise looks good."
+- A Tethered object makes the save itself, with the caster's bonus and the minimum dice: "We could call it a light save or something similar to a light attack."
+- 21:49: "Yes to all" for Warded Walls, with masonry and glasswork as crafts, and approval of Fetter.
+
+**Settled with those approvals:**
+- Fetter: Tether, Fetter, Shackle, Unbreakable Bond.
+- Warded Walls: Spirit Ward, Warded Walls, Warded Hall, Sanctum. A full charge costs 1 mana per 100 square feet, at every Tier.
+- A light save is 6 dice.
+
+**Open:** Warded Walls' Tiers 4 and 5 stay pending; their coverage and cost need new numbers.
+
+## 46. Recall (21:49 to 21:55), still in review
+
+**Said:**
+- "I'm not a big fan of this marked terminology? Do I have to cast it twice?" (No: one casting marks the place, and returning is part of it.) After a version without "mark": "Ok, we can keep the marked. The original descriptions were fine."
+- Returning costs more than a move action: a move action that stuns everyone teleported. Use the term "willing".
+- **Rejected:** a permanent Tier 3. "T3 spells typically aren't permanent. There are exceptions like the dimensional space spell but this shouldn't be an exception."
+
+**Open:** approval, with rank weeks suggested for Tier 3; whether Step Back distracts instead of stunning (suggested: yes); whether Travel clerics get it (suggested: yes).
+
+## Open across entries
+
+- None beyond those in the entries. Where finished work goes was settled in entry 36.

@@ -14,6 +14,7 @@ module Timekeeping
     end
 
     def round_length;          @data.fetch('Round Length', 6); end
+    def rest_wake_hour;        @data.fetch('Rest Wake Hour', 8); end
     def default_starting_year; @data.fetch('Default Starting Year', 4710); end
     def leap_year_interval;    @data.fetch('Leap Year Interval', 4); end
     def leap_month;            @data.fetch('Leap Month', 2); end

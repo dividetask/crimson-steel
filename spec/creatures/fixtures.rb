@@ -83,8 +83,8 @@ module CreaturesFixtures
       tags: ['player_character'],
       attributes: { str: 9, dex: 19, con: 13, int: 14, wis: 15, cha: 15 },
       classes: { arcane_trickster: { level: 4,
-                                       skills: %w[arcana stealth larceny sleight_of_hand
-                                                  deception persuasion perception game_chess] } },
+                                       skills: %w[arcana stealth larceny
+                                                  deception persuasion perception game_board] } },
       tier_attribute_advancement: %i[dex int]
     )
   end
@@ -113,7 +113,7 @@ module CreaturesFixtures
       id: 9101, name: 'Brown Bear', race: 'beast',
       tags: ['animal'],
       attributes: { str: 19, dex: 10, con: 16, int: 2, wis: 13, cha: 7 },
-      classes: { commoner: { level: 6 } }
+      classes: { serf: { level: 6 } }
     )
   end
 end

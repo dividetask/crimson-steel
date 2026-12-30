@@ -36,8 +36,8 @@ RSpec.describe SpellList do
   end
 
   it 'lists a single-Variant Spell exactly once' do
-    expect(names.count('Vicious Mockery')).to eq(1)
-    expect(find('Vicious Mockery')[:tier]).to eq(0)
+    expect(names.count('Petty Mockery')).to eq(1)
+    expect(find('Petty Mockery')[:tier]).to eq(0)
   end
 
   it 'never lists Evocation among a Spell\'s Casting Skills' do
@@ -49,7 +49,7 @@ RSpec.describe SpellList do
 
   describe '.school_description' do
     it 'returns the description text for a School' do
-      expect(described_class.school_description('resonance')).to match(/Creation magic/)
+      expect(described_class.school_description('resonance')).to match(/light, sound and energy/)
       expect(described_class.school_description('pneumancy')).to match(/Soul magic/)
     end
 

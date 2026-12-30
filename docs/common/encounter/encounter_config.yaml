@@ -11,7 +11,8 @@ Initiative Attribute: wis
 Initiative Divisor: 2
 
 Combat Pool Attribute: wis
-Combat Pool Step: 4
+Combat Pool Step: 5
+Combat Pool Martial Multiplier: 4
 
 # Turns per round indexed by Tier (Tier 0 → index 0)
 # Tier Reference  0  1  2  3  4  5
@@ -21,6 +22,32 @@ Free Action Minimum: 0
 Reaction Action Minimum: 2
 Bonus Action Minimum: 2
 Main Action Minimum: 4
+Main Actions Per Turn: 2
+
+# Combat Pool dice to draw a ranged weapon's ammunition, or a thrown weapon
+# that is not in hand. Added to the weapon's Speed when drawn as part of the
+# attack.
+Draw Cost: 1
+
+# The action that draws a sheathed weapon, and the one that sheathes them all:
+# main or free. A Feat or Ability may change it for its Creature.
+Draw Weapon Action: main
+Sheathe Weapons Action: main
+
+# Successes the Athletics check of a Break Free needs (held, frozen, pinned).
+# Like any Check, never below Default Success Threshold.
+Break Free Successes: 2
+
+# Combat Pool dice a Move costs. A Move is a Main Action.
+Move Cost: 4
+
+# Combat Pool dice it costs to point a sustained Spell at a new target.
+# Retargeting is a Main Action.
+Retarget Cost: 4
+
+# @dm
+# Ended turns the Game Master can go back to, one after the other (Back A Turn).
+Turns Kept: 10
 
 Flatfooted Bonus:
   type: Circumstance
@@ -37,9 +64,21 @@ Helpless Bonus:
 Flatfooted Suppressors:
   - uncanny_dodge
 
+# Damage a Creature ignores for each Tier it stands above the source of
+# the damage (Tier 0 counts as 0.5; the product is rounded down).
+Inherent Damage Reduction Per Tier: 5
+
+# Reach of a burst centred on its caster, and the range of a Sneak Attack, in feet.
+Burst Radius Feet: 5
+Sneak Attack Range Feet: 30
+
+# How long a Rage leaves its Creature Exhausted.
+Rage Exhaustion Minutes: 10
+
 Set Value Spend Ratio: 1   #DELETE ME
 
 Falling Damage Per 10 Feet: 2
+Falling Damage Distance Step: 10
 Falling Damage Threshold: 5
 Falling Damage Bleed Constant: 0
 
@@ -74,6 +113,10 @@ damage_types:
     severity: moderate
     mechanics:
       - { kind: damage_per_hit, amount: 1 }
+      # Fire damage dealt reduces the target's Bleeding by constant + that damage.
+      - { kind: reduce_bleeding, constant: 5 }
+      # A weapon whose extra dice are this type inflicts no Bleeding.
+      - { kind: no_weapon_bleed }
 
   cold:
     parent: elemental
@@ -91,7 +134,7 @@ damage_types:
     parent: elemental
     severity: moderate
     mechanics:
-      - { kind: bonus_successes_from, source: metal_armor_damage_reduction }
+      - { kind: bonus_successes_against, armor: metal, amount: 2 }
 
   emotional:
     severity: minor
@@ -100,6 +143,9 @@ damage_types:
 
   force:
     severity: moderate
+
+  # Vicious weapons' typed damage.
+  demonic:
 
 Metal Armor Categories:
   - medium

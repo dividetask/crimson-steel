@@ -1,3 +1,4 @@
+require_relative '../test_dice'
 module Equipment
   # Loot Table rolling. Mixed into Instance. Resolves the four Roll Row
   # shapes, Roll Variables (`as` / `key` / `when`), Option Lists (named
@@ -7,7 +8,7 @@ module Equipment
   module LootRolling
     # Returns the produced Item Stacks. Persistence is the caller's job.
     def roll_loot_table(table_id, seed: nil, rng: nil, vars: {})
-      rng ||= seed ? Random.new(seed) : @rng
+      rng ||= seed ? Random.new(seed) : (TestDice.enabled? ? TestDice.rng('loot') : @rng)
       table = loot.table(table_id)
       return ERROR unless table
 
@@ -89,7 +90,12 @@ module Equipment
 
     def when_satisfied?(when_map, vars)
       return true unless when_map
-      when_map.all? { |var, expected| vars[var.to_s] == expected }
+      # A list-valued variable (`spell`: the spells a spawn knows) matches
+      # when it holds the expected value.
+      when_map.all? do |var, expected|
+        v = vars[var.to_s]
+        v.is_a?(Array) ? v.include?(expected) : v == expected
+      end
     end
   end
 end

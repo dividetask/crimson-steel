@@ -2,7 +2,7 @@ import { DiceConfig } from './config.js';
 import { Classifier } from './classifier.js';
 
 // Scoring: turn final dice + TN + Starting Value into a Degree of
-// Individual Success, a Critical Count, and a Roll Outcome.
+// Individual Success, an Ace Count, and a Roll Outcome.
 //
 // Per-die contribution:
 //   Die Size            -> critical_modifier
@@ -14,7 +14,9 @@ import { Classifier } from './classifier.js';
 // with can_fumble = (failure_modifier !== 0): a Roll that ignores
 // Failures cannot Fumble.
 export class Scoring {
-  static score(finalDice, { tn, startingValue = 0, failureModifier = -1, criticalModifier = 2 } = {}, config = DiceConfig.default()) {
+  static score(finalDice, { tn, startingValue = 0, failureModifier, criticalModifier } = {}, config = DiceConfig.default()) {
+    if (failureModifier === undefined) failureModifier = config.defaultFailureModifier;
+    if (criticalModifier === undefined) criticalModifier = config.defaultCriticalModifier;
     let dois = startingValue;
     let criticalCount = 0;
 

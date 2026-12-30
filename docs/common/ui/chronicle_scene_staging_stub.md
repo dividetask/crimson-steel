@@ -1,6 +1,6 @@
 # Chronicle Scene Staging Stub
 
-A DM-only authoring panel rendered at the bottom of the scene page. Used to add Entries to the current Scene, edit existing Active Entries, and adjust their order. The stub does not render for player viewers.
+A DM-only authoring panel rendered at the bottom of the scene page. Used to add Entries to the current Scene, edit existing Active Entries, and adjust their order.
 
 See `ui_conventions.md` for shared rules, including the Tier Color mapping used by embedded Creature References.
 
@@ -45,7 +45,6 @@ The list renders each Active Creature Reference as a `chronicle_entry_stub`. The
 ## Parameters
 
 Required:
-- Viewer role — must be `dm`. The stub renders nothing for `player`.
 - The Active Entry list — Chronicle's *List Entries* with `active_only = true`.
 - The Chapter list — from *List Chapters*.
 - The current Chapter number — from *Get Current Chapter*.
@@ -53,7 +52,7 @@ Required:
 
 ## DM-only
 
-The entire stub is DM-only. The parent page hides the staging panel when the viewer role is `player` and never invokes this stub for them.
+The entire stub is the DM's, as its page is.
 
 ## Composition
 

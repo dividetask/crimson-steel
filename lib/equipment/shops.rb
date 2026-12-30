@@ -1,3 +1,5 @@
+require 'dice_resolution'
+
 module Equipment
   # Shops and the Game Day counter. Mixed into Instance.
   #
@@ -61,15 +63,18 @@ module Equipment
     end
 
     # ===== Refresh Specific Shop =====
-    # Each existing Stack flips a d2: 1 removes it, 2 keeps it with a
-    # Quantity rerolled uniformly in [1, current]. Then the Shop
-    # Template (a Loot Table) is rolled and merged in.
+    # Each existing Stack rolls a d(Die Size): on the lower half of its
+    # faces it is removed; on the upper half it keeps a percentile share of
+    # its Quantity (two dice, rounded up) (equipment_design.md → Specific
+    # Shop). Then the Shop Template (a Loot Table) is rolled and merged in.
     def refresh_specific_shop(shop_id)
       owner = "shop:#{shop_id}"
       kept = []
       read_inventory(owner).each do |stack|
-        next if @rng.rand(1..2) == 1
-        stack.quantity = @rng.rand(1..[stack.quantity, 1].max)
+        die = DiceResolution.config.die_size
+        next if @rng.rand(1..die) <= die / 2
+        percent = ((@rng.rand(1..die) - 1) * die + @rng.rand(1..die)) / (die * die).to_f
+        stack.quantity = [(stack.quantity * percent).ceil, 1].max
         kept << stack
       end
       write_inventory(owner, kept)

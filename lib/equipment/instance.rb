@@ -1,3 +1,4 @@
+require_relative '../test_dice'
 module Equipment
   # Pairs the Catalog + Store with the injected sibling-domain
   # collaborators (Conditions, Combat, Abilities, and the Creature
@@ -21,7 +22,7 @@ module Equipment
 
     def initialize(catalog: Catalog.load, store: Store.new, creature_accessor: nil,
                    conditions: nil, combat: nil, abilities: nil, creatures: nil,
-                   loot: nil, shops: {}, generic_shops: nil, game_day: 0, rng: Random.new)
+                   loot: nil, shops: {}, generic_shops: nil, game_day: 0, rng: TestDice.rng)
       @catalog = catalog
       @store = store
       @creature_accessor = creature_accessor
@@ -62,6 +63,13 @@ module Equipment
 
     def get_inventory(owner_id)
       read_inventory(owner_id)
+    end
+
+    # The owner's Stacks as they work right now: mundane while its magic is
+    # suppressed (Equipment.magic_suppressed?). Read-only: never written back.
+    def inventory_in_effect(owner_id)
+      inv = read_inventory(owner_id)
+      Equipment.magic_suppressed?(owner_id) ? inv.map(&:mundane) : inv
     end
 
     def add_item(owner_id, stack)
@@ -135,6 +143,28 @@ module Equipment
     def equip_stack(owner_id, ref)   ; set_equipped(owner_id, ref, true)  ; end
     def unequip_stack(owner_id, ref) ; set_equipped(owner_id, ref, false) ; end
 
+    # Draw or sheathe one equipped weapon (encounter_design.md → Sheathed and
+    # drawn weapons). Returns the Stack, or ERROR for one not equipped.
+    def set_drawn(owner_id, ref, value)
+      inv = read_inventory(owner_id)
+      idx = resolve_index(inv, ref)
+      return ERROR unless idx && inv[idx].equipped
+      target = split_one(inv, inv[idx], inv[idx].drawn != value) { |st| st.drawn = value }
+      inv = remerge(inv)
+      write_inventory(owner_id, inv)
+      inv.find { |s| s.same_identity?(target) } || target
+    end
+
+    # Sheathe every drawn weapon. Returns how many Stacks were drawn.
+    def sheathe_all(owner_id)
+      inv = read_inventory(owner_id)
+      drawn = inv.select(&:drawn)
+      return 0 if drawn.empty?
+      drawn.each { |st| st.drawn = false }
+      write_inventory(owner_id, remerge(inv))
+      drawn.size
+    end
+
     # Remaining daily uses of `key` on the Stack `ref` carries: the per-day
     # cap minus the uses already spent today. A once-per-day item (cap 1)
     # is "available" while this is positive.
@@ -160,7 +190,7 @@ module Equipment
       posted = []
       weapon_counts = Hash.new(0)
 
-      read_inventory(owner_id).each do |stack|
+      inventory_in_effect(owner_id).each do |stack|
         next unless effectively_equipped?(stack)
         category = @catalog.category_of(stack.item_type)
         index = 0
@@ -181,7 +211,7 @@ module Equipment
     end
 
     def equipped_effects(owner_id)
-      read_inventory(owner_id).select { |s| effectively_equipped?(s) }.flat_map { |s| stack_effects(s) }
+      inventory_in_effect(owner_id).select { |s| effectively_equipped?(s) }.flat_map { |s| stack_effects(s) }
     rescue StandardError
       []
     end
@@ -337,22 +367,30 @@ module Equipment
       stack = inv[idx]
       return ERROR unless equippable?(stack)
 
-      target =
-        if stack.quantity > 1 && stack.equipped != value
-          stack.quantity -= 1
-          copy = stack.with_quantity(1)
-          copy.equipped = value
-          inv << copy
-          copy
-        else
-          stack.equipped = value
-          stack
-        end
+      # Taking a weapon off puts it away: an unequipped weapon is never drawn.
+      target = split_one(inv, stack, stack.equipped != value) do |st|
+        st.equipped = value
+        st.drawn = false unless value
+      end
 
       inv = remerge(inv)
       write_inventory(owner_id, inv)
       reconcile_loadout(owner_id)
       inv.find { |s| s.same_identity?(target) } || target
+    end
+
+    # Change one of a Stack: the whole Stack when it is one, else one split off it.
+    def split_one(inv, stack, differs)
+      if stack.quantity > 1 && differs
+        stack.quantity -= 1
+        copy = stack.with_quantity(1)
+        yield copy
+        inv << copy
+        copy
+      else
+        yield stack
+        stack
+      end
     end
 
     def remerge(inv)
