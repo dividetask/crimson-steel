@@ -16,3 +16,13 @@
 **Done:** the glossary's Light Level and Low-Light Vision entries and the `light_sensitivity` trait. The Tier limit is one rule in Light Level, shown above Light and Darkness, so no Spell's text changed.
 
 **Open:** Light and Darkness say they end "magical darkness" and "magical light" of a lower Tier, meaning the other Spell's area; lower Tiers no longer make Magical Darkness, so the author is asked about rewording.
+
+The v0.226 APK landed (from `686d171a`).
+
+## 3. Magically Illuminated; the Tier limit moves (2026-12-30)
+
+**Said:** Fully Illuminated becomes Magically Illuminated. Remove the separate sentence on the Tier 3 limit and put that detail in the light levels themselves.
+
+**Done:** renamed in the glossary, the light sensitivity trait, Scry's Tiers 2 and 3, the config terms, docs and spec. Magical Darkness and Magically Illuminated each say "Only an effect of Tier 3 or higher creates it."
+
+**Open:** the rewording of how Light and Darkness end each other (entry 2) is still unanswered.
