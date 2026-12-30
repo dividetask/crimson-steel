@@ -676,7 +676,7 @@ Silence:
     - range: Long
       alt_target: [point, object]
       area: { shape: circle, size: 6, anchor: target, suppress: items }
-      description: "Complete silence fills the area, centered on a creature, object or point. A creature or object target carries the area with it; a creature target makes a Wisdom save to negate the spell, and creatures inside an area cast on a point or object get no save. No sound issues from, enters, or passes through the area. No one inside can cast the spells they know without Silent Spell, or use a scroll or wand."
+      description: "Complete silence fills the area, centered on a creature, object or point. A creature or object target carries the area with it; a creature target makes a Wisdom save to negate the spell, the owner of an attended object makes a Charisma save to negate it, and other creatures inside an area cast on a point or object get no save. No sound issues from, enters, or passes through the area. No one inside can cast the spells they know without Silent Spell, or use a scroll or wand."
   description: "Silence a creature, then an area around a creature, point or object, ending in an area where no magic works."
 
 Message:
@@ -1236,9 +1236,9 @@ Grease:
     # abilities_design.md → `alt_target`.
     - alt_target: point
       area: { shape: square, size: 2, texture: grease.png, on_create: [{ attribute: dex, fail: prone, success: "0" }] }
-      description: "Conjure grease over a creature, a held item or the area. A creature you target is greased, and must make a save or fall prone. If you target the area instead, each creature in it when the spell is cast, or taking a main action while in the area, must make a save or fall prone."
+      description: "Conjure grease over a creature, a held item or the area. A creature you target is greased, and must make a save or fall prone. If you target a held item, its owner makes a Charisma save to keep it from being greased. If you target the area instead, each creature in it when the spell is cast, or taking a main action while in the area, must make a save or fall prone."
     - area: { shape: circle, size: 4, texture: grease.png }
-      description: "Conjure grease over the area, coating all creatures and surfaces in it, along with any items or weapons the creatures hold. Each creature in it when the spell is cast, or taking a main action while in the area, must make a save or fall prone. A successful save when the spell is cast keeps the creature's held items and weapons from being greased."
+      description: "Conjure grease over the area, coating all creatures and surfaces in it, along with any items or weapons the creatures hold. Each creature in it when the spell is cast, or taking a main action while in the area, must make a save or fall prone. When the spell is cast, each creature in it also makes a Charisma save to keep its held items and weapons from being greased."
     - area: { shape: circle, size: 4, texture: grease.png }
       save: [{ attribute: dex, fail: [prone, greased, burning], success: [greased, burning] }]
       description: "As Oil Spill, and fire ignites the grease: every creature in it becomes burning."
@@ -1288,8 +1288,8 @@ Benign Transposition:
   variant_overrides:
     - { range: 15, target: "1", description: "Teleport one target creature to a space within range that you can see." }
     - { description: "Two willing target creatures, of which you can be one, instantly swap positions. Objects carried by the creatures (up to the creatures' maximum loads) go with them, but other creatures do not, even if they are carried. The movement does not provoke attacks of opportunity." }
-    - { requires_willing: false, save: [{ attribute: wis, fail: "0", success: "0" }], description: "Two target creatures, of which you can be one, instantly swap positions; an unwilling creature makes a save to resist. Objects carried by the creatures (up to the creatures' maximum loads) go with them, but other creatures do not, even if they are carried. The movement does not provoke attacks of opportunity." }
-    - { requires_willing: false, target: rank, save: [{ attribute: wis, fail: "0", success: "0" }], description: "Rearrange up to rank target creatures. Once you know which unwilling creatures failed their saves (a willing creature may choose not to roll), choose which creature ends up in which creature's square." }
+    - { requires_willing: false, save: [{ attribute: cha, fail: "0", success: "0" }], description: "Two target creatures, of which you can be one, instantly swap positions; an unwilling creature makes a save to resist. Objects carried by the creatures (up to the creatures' maximum loads) go with them, but other creatures do not, even if they are carried. The movement does not provoke attacks of opportunity." }
+    - { requires_willing: false, target: rank, save: [{ attribute: cha, fail: "0", success: "0" }], description: "Rearrange up to rank target creatures. Once you know which unwilling creatures failed their saves (a willing creature may choose not to roll), choose which creature ends up in which creature's square." }
   description: "Instantly swap the position of creatures."
 
 Healing Word:
