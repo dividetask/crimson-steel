@@ -887,15 +887,15 @@ Cleanse:
   target: "1"
   skills: [healing]
   # Each Tier adds an affliction type it works against: sickness, then
-  # poison, then disease. Tiers 1-3 drafted: concentration as Tier 0.
+  # poison, then disease.
   duration: "rank turns"
   channel:
     mode: maintain
   variant_overrides:
     - { modifiers: [{ target: affliction_saves, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus against a specific sickness type affliction." }
     - { modifiers: [{ target: affliction_saves, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus against a specific sickness type affliction, and each success reduces the potency of that affliction by one." }
-    - { modifiers: [{ target: affliction_saves, type: Guidance, add: 2 }], description: "Target creature gains a +2 Guidance bonus against a specific sickness or poison type affliction. Each success reduces the potency of the targeted affliction by one." }
-    - { modifiers: [{ target: affliction_saves, type: Guidance, add: 3 }], description: "Target creature gains a +3 Guidance bonus against a specific sickness, poison, or disease type affliction. Each success reduces the potency of the targeted affliction by one." }
+    - { range: Self, target: null, area: { shape: circle, size: 2, anchor: caster }, modifiers: [{ target: affliction_saves, type: Guidance, add: 2 }], description: "You and your allies in the area each gain a +2 Guidance bonus against one sickness or poison type affliction, chosen by you for each creature. Each success reduces the potency of that affliction by one." }
+    - { range: Self, target: null, area: { shape: circle, size: 2, anchor: caster }, modifiers: [{ target: affliction_saves, type: Guidance, add: 3 }], description: "You and your allies in the area gain a +3 Guidance bonus against every sickness, poison and disease type affliction you know they have. Each success reduces the potency of that affliction by one." }
     - { range: Close, target: all, modifiers: [{ target: affliction_saves, type: Guidance, add: 4 }], description: "Every ally gains a +4 Guidance bonus against a specific sickness, poison, disease, or curse type affliction. Each success reduces the potency of the targeted affliction by one." }
     - { range: Close, target: all, channel: null, modifiers: null, description: "Every ally is cured of all its afflictions. No roll is needed." }
   description: "Purge afflictions."
@@ -909,6 +909,7 @@ Might:
   range: Touch
   target: "1"
   duration: rank minutes
+  skills: [arcana, druidic]
   variant_overrides:
     - { modifiers: [{ target: str, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus to Strength." }
     - { modifiers: [{ target: str, type: Guidance, add: 2 }], description: "Target creature gains a +2 Guidance bonus to Strength." }
@@ -1029,6 +1030,7 @@ Grace:
   range: Touch
   target: "1"
   duration: rank minutes
+  skills: [arcana, druidic]
   variant_overrides:
     - { modifiers: [{ target: dex, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus to Dexterity." }
     - { modifiers: [{ target: dex, type: Guidance, add: 2 }], description: "Target creature gains a +2 Guidance bonus to Dexterity." }
@@ -1047,6 +1049,7 @@ Vigor:
   range: Touch
   target: "1"
   duration: rank minutes
+  skills: [arcana, druidic]
   variant_overrides:
     - { modifiers: [{ target: con, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus to Constitution." }
     - { modifiers: [{ target: con, type: Guidance, add: 2 }], description: "Target creature gains a +2 Guidance bonus to Constitution." }
@@ -1065,6 +1068,7 @@ Wit:
   range: Touch
   target: "1"
   duration: rank minutes
+  skills: [arcana, druidic]
   variant_overrides:
     - { modifiers: [{ target: int, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus to Intelligence." }
     - { modifiers: [{ target: int, type: Guidance, add: 2 }], description: "Target creature gains a +2 Guidance bonus to Intelligence." }
@@ -1083,6 +1087,7 @@ Insight:
   range: Touch
   target: "1"
   duration: rank minutes
+  skills: [arcana, druidic]
   variant_overrides:
     - { modifiers: [{ target: wis, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus to Wisdom." }
     - { modifiers: [{ target: wis, type: Guidance, add: 2 }], description: "Target creature gains a +2 Guidance bonus to Wisdom." }
@@ -1101,6 +1106,7 @@ Presence:
   range: Touch
   target: "1"
   duration: rank minutes
+  skills: [arcana, druidic]
   variant_overrides:
     - { modifiers: [{ target: cha, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus to Charisma." }
     - { modifiers: [{ target: cha, type: Guidance, add: 2 }], description: "Target creature gains a +2 Guidance bonus to Charisma." }
