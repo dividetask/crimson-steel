@@ -436,6 +436,7 @@ The Player's Manual is the rule. Where the code differs, change the code. Remove
 | Zones that act when entered or at the end of a turn | Stored, never run | `lib/atlas.rb`, `lib/encounter/state.rb` |
 | Damage written in a save's outcome (Call of Kali Ma) | Only named effects apply | `encounter_cast_resolution.rb` |
 | Confused | Text; data not read | `lib/encounter/state.rb` |
+| Grudge: the penalty and bonus on attacks, and the Wisdom save before each attack on anyone but its caster | The save when cast; the rest is the DM's | `encounter_attack_ui.rb`, `encounter_cast_ui.rb` |
 | Fear escalating: shaken or frightened again moves one step up (`ladder.escalates`) | Fatigue only (`FATIGUE_TRACK`) | `lib/conditions/instance.rb` |
 | The hearing ladder's penalty on spells with verbal components (`verbal_spell_checks`) | Data; initiative dice are cut, the penalty is not read | The casting check |
 | Falling damage | A method nothing calls, with no bleeding | Same |

@@ -29,3 +29,64 @@
 **Done:** this file already existed; the open questions and the review order were added to entry 1. Each instruction, answer or approval given in this thread gets an entry here.
 
 **Open:** the review of the 16 series, as in entry 1.
+
+## 3. How big a bonus to attacks is; Grudge reworked elsewhere (2026-12-30)
+
+**Said (project chat):**
+- On Petty Grudge: "Casting a spell to give a creature a -1 penalty on attacks for one round is lack luster." Proposed: -1 on attacks against others, +1 on attacks against you, and a Wisdom save each time the creature tries to attack someone else, losing the attack on a failure. An attack includes an offensive spell whose area leaves you out.
+- "No, bonuses to attacks cannot exceed tier (rounded up). We only double tier for focused bonuses like athletics (climb) checks."
+
+**Done:** checked the other 15 series against the rule. Only Smite broke it: 1, 2, 4 and 6 extra damage is now 1, 1, 2 and 3. Foresight, Shield and Anticipate Peril were within it. The class lists are gone from the review file: they put Bloodrager on Tiers 2 and 3, which it does not learn.
+
+**Open:** Grudge is being reworked in the project chat; its section in the review file is the old text. The three questions of entry 1.
+
+## 4. Grudge's new text in the draft file (2026-12-30)
+
+**Said (project chat):** "update the draft file with these new changes please", to Grudge as redrafted there from the author's idea in entry 3.
+
+**Done:** all four Tiers are rewritten in the review file and the YAML draft, each beside its original. The penalty and bonus are 1, 1, 2 and 3. There is no save when cast; a Wisdom save comes with each attack on someone other than the caster. A failed save under Blood Feud also stops every such attack until the creature's next turn. Not in the catalog.
+
+**Open:** Grudge's approval, and two suggestions by Claude marked as unanswered in the file: a caster who fails the save keeps the mana, and Clerics of Vengeance get the spell.
+
+## 5. Grudge has a save when cast, and an orb (2026-12-30)
+
+**Said:** "Grudge grants a save when cast. Making the initial save ends the spell. I think an orb of this would be fun. Throw something that breaks against someone and they develop a grudge. Add that option."
+
+**Done:** every Tier starts with a Wisdom save, and a creature that makes it is unaffected. One that fails still saves again at each attack on someone else. Orb is among the items of every Tier. Both are in the review file and the YAML draft, not the catalog.
+
+**Open:** Grudge is language-dependent and an orb says nothing: Claude suggests dropping the tag. Still unanswered from entry 4: the mana of a caster who loses the action, and Clerics of Vengeance.
+
+## 6. Seething Feud (2026-12-30)
+
+**Said:** "Maybe Seething Feud would be better? We don't need to use Grudge for each version. It is imporant the names sound good."
+
+**Done:** Tier 2 is Seething Feud in the review file and the YAML draft: Petty Grudge, Grudge, Seething Feud, Blood Feud. Offered an alternative with a different noun for each Tier: Petty Spite, Grudge, Seething Hatred, Blood Feud.
+
+**Open:** the author's word on the names, and the three questions on Grudge from entries 4 and 5.
+
+## 7. Grudge is a Bard spell too (2026-12-30)
+
+**Said:** "Oh this spell is absolutely a bard spell as well as arcana."
+
+**Done:** every Tier of Grudge is cast with Arcana or any Perform, in the review file and the YAML draft.
+
+**Open:** which Perform skills, if not all; whether Despair, the other emotion draft, should be a Bard spell too; and the names and three questions of entries 4 to 6.
+
+## 8. Grudge's three questions answered (2026-12-30)
+
+**Said:** "1. Yes you can drop language dependent 2. No, they don't cast the spell so no lost mana 3. Yes" (Clerics of Vengeance get it).
+
+**Done:** in the review file and the YAML draft, Grudge is no longer language-dependent, Clerics of Vengeance may pick it, and Petty Grudge adds: "A spell lost this way is not cast and costs no mana."
+
+**Open:** Grudge's approval; whether Despair is a Bard spell too; the domains of Despair, Recall, Creation and Shape Stone; and questions 2 and 3 of entry 1.
+
+## 9. Grudge approved (2026-12-30)
+
+**Said:** "Make T3 a 30' radius and only affect enemies. This spell is approved"
+
+**Done:**
+- Petty Grudge, Grudge, Seething Feud and Blood Feud are in the catalog, with the crossed blades as their icon (Claude's pick). The draft is out of `spells_not_approved.yaml`.
+- Merged `claude/project-thread-13xxim` first; its APKs, build log and device logs were left out.
+- The app asks for the save when the spell is cast. The penalty, the bonus and the save before each attack on someone else are the DM's for now (developers_guide.md → *Combat and magic*).
+
+**Open:** whether Despair is a Bard spell too; the domains of Despair, Recall, Creation and Shape Stone; and questions 2 and 3 of entry 1. Foresight is the next group.

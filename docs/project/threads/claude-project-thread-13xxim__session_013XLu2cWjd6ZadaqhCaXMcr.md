@@ -517,3 +517,11 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Done:** merged that thread's new wording for Light and Darkness, Tiers 1 to 3 (and 4 to 5 in the pending tiers).
 
 **Open:** the exact wording is in front of the author in that thread. It goes to `claude/temp-main` once approved.
+
+## 54. Grudge (2026-12-30)
+
+**Said (in the draft series thread):** "Make T3 a 30' radius and only affect enemies. This spell is approved".
+
+**Done:** merged Grudge (Petty Grudge, Grudge, Seething Feud, Blood Feud) from `claude/project-thread-enrelj` into this branch, and Grudge alone into `claude/temp-main`. Its details are in that thread's notes.
+
+**Open:** Light and Darkness's new wording (entry 53) is still not on `claude/temp-main`, waiting for the author's approval.
