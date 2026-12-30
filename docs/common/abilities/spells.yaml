@@ -1835,8 +1835,8 @@ Confusion:
   duration: rank turns
   variant_overrides:
     - { duration: 1 turn, description: "Target creature makes a save or is confused." }
-    - { target_escape_save: { action: free, attribute: wis }, description: "Target creature makes a save or is confused. At the end of each turn they gain another save to end the condition." }
-    - { target_escape_save: { action: free, attribute: wis }, range: Medium, target: null, area: { shape: square, size: 2, anchor: target }, description: "Creatures in the spell effect make a save or are confused. At the end of each turn they gain another save to end the condition." }
+    - { target_escape_save: { action: free, attribute: wis }, description: "Target creature makes a save or is confused. At the start of each of its turns it saves again, ending the condition on a success." }
+    - { target_escape_save: { action: free, attribute: wis }, range: Medium, target: null, area: { shape: square, size: 2, anchor: target }, description: "Creatures in the spell effect make a save or are confused. At the start of each of its turns a creature saves again, ending the condition on a success." }
     - { range: Medium, target: null, area: { shape: circle, size: 8, anchor: target }, description: "Creatures in the spell effect make a save or are confused." }
   description: "Confuse creatures."
 

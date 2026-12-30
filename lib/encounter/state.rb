@@ -2159,6 +2159,19 @@ end
                               current_round: current_abs_round, creature_tier: tier)
     end
 
+    # The Free Saves the Combatant owes (Conditions::Instance#free_saves): only
+    # while its own turn waits to be started, so each is made once a turn.
+    def free_saves_due(combatant_id)
+      return [] unless combat_active? && combatant_id == @acting_combatant_id && !turn_started?(combatant_id)
+      c = combatant_for(combatant_id) or return []
+      conditions_for(c[:creature_id]).free_saves(current_round: current_abs_round)
+    end
+
+    def resolve_free_save(combatant_id, key, made)
+      c = combatant_for(combatant_id) or return nil
+      conditions_for(c[:creature_id]).end_free_save(key) if made
+    end
+
     # What a save of +dois+ would do to a Combatant's Affliction, nothing
     # applied (Conditions::Instance#affliction_outcome). Nil when unknown.
     def affliction_save_outcome(combatant_id, affliction_name, dois)
@@ -2172,7 +2185,8 @@ end
     # The saves rolled, and the player's Rolls the DM approved, for a turn
     # not started yet (encounter_design.md → Saves at the start of a turn):
     # { Affliction name => { approved, fudge, circumstance, dois, amount,
-    # potency, by, dice } }. They land when the turn starts.
+    # potency, by, dice } }. They land when the turn starts. A Free Save is
+    # under its key: amount 1 (the Spell stays) or 0 (it ends), no potency.
     def turn_saves(combatant_id)
       c = combatant_for(combatant_id) or return {}
       c[:turn_saves] ||= {}

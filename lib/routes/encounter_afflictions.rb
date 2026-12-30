@@ -91,28 +91,36 @@ helpers do
   end
 
   # The peaceful Phases' End Turn: every due Affliction save nobody rolled by
-  # hand is rolled here.
+  # hand is rolled here. A turn waiting to start is left to #end_turn!, which
+  # rolls its saves: a Free Save rolled here too would be made twice.
   def roll_due_saves!
-    encounter_state.combatants.each { |c| roll_due_saves_of!(c[:id]) }
+    waiting = turn_save_combatant
+    encounter_state.combatants.each { |c| roll_due_saves_of!(c[:id]) unless waiting && waiting[:id] == c[:id] }
     Conditions.store.persist!
   end
 
-  # A Combatant's due Affliction saves land as its turn starts
+  # A Combatant's due saves land as its turn starts
   # (encounter_design.md → Saves at the start of a turn): the ones rolled
   # beforehand with the numbers the DM left them at, the rest rolled here.
   def roll_due_saves_of!(combatant_id)
     c = encounter_state.combatant(combatant_id) or return
     recs = encounter_state.turn_saves(c[:id])
-    start_of_turn_saves(c).each do |save|
+    turn_saves_due(c).each do |save|
       name = save[:affliction][:name].to_s
       rec  = recs[name] || {}
       dois = rec[:dois] || roll_affliction_save_dois(save, circumstance: rec[:circumstance])
+      if save[:free]
+        encounter_state.resolve_free_save(c[:id], name, rec[:amount] ? rec[:amount].zero? : free_save_made?(dois))
+        next
+      end
       encounter_state.resolve_affliction_save(c[:id], name, dois, amount: rec[:amount], potency: rec[:potency])
     end
     encounter_state.clear_turn_saves(c[:id])
   end
 
-  # A save's TN and Starting Value (+save+ as from #start_of_turn_saves).
+  def free_save_made?(dois) = dois.to_i >= DiceResolution.config.default_success_threshold
+
+  # A save's TN and Starting Value (+save+ as from #turn_saves_due).
   # +circumstance+: the DM's, in place of the Roll's own.
   def affliction_save_roll(save, circumstance: nil)
     list = affliction_save_modifiers(save)

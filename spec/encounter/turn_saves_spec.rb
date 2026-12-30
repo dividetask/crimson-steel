@@ -279,4 +279,99 @@ RSpec.describe 'Saves at the start of a turn', type: :request do
       expect(get_json('/api/initiative', phone)[1]['turn_saves']).to eq([])
     end
   end
+
+  # encounter_design.md → Free Saves.
+  describe 'a Free Save against a Spell' do
+    KEY = 'free_save_encounter_cast_confusion'.freeze
+
+    def lay(c, names = %w[confused], escape: {})
+      es.set_acting_combatant(c[:id])
+      esc = { 'action' => 'free', 'attribute' => 'wis', 'spell' => 'Confusion', 'school' => 'enchantment', 'caster_tier' => 1 }.merge(escape)
+      names.each { |n| conditions(c).apply_named_effect(n, source_id: "encounter:cast:Confusion:#{n}", turns: 4, metadata: { 'escape' => esc }) }
+    end
+
+    def names(c) = conditions(c).active_conditions.map { |x| x[:name].to_s }
+
+    def set_result(c, stays) = es.note_turn_save(c[:id], KEY, dois: 0, amount: stays ? 1 : 0)
+
+    it 'waits with the Afflictions, on the page and the DM tablet' do
+      lay(wolf)
+      bleed(wolf)
+      expect(panel).to include('Bleeding', 'Confused (Confusion)', 'Wisdom save', 'ta-roll-saves')
+      rows = get_json('/api/initiative', tab)[1]['turn_saves']
+      expect(rows.map { |r| r['name'] }).to eq(['bleeding', KEY])
+      expect(rows.last['text']).not_to include('Potency')
+      dm_post('/encounter/turn_saves/roll')
+      expect(es.turn_saves(wolf[:id]).keys).to eq(['bleeding', KEY])
+      expect(names(wolf)).to include('confused')
+      expect(panel).to include(%(<select name="amount[#{KEY}]"), 'Confused ends', '>Start Turn<')
+    end
+
+    it 'takes the modifiers of an Affliction save, the caster\'s Tier against it' do
+      lay(wolf, escape: { 'caster_tier' => 0 })
+      easy = get_json('/api/initiative', tab)[1]['turn_saves'].last['text'][/TN (\d+)/, 1].to_i
+      lay(wolf, escape: { 'caster_tier' => 2 })
+      hard = get_json('/api/initiative', tab)[1]['turn_saves'].last['text'][/TN (\d+)/, 1].to_i
+      expect(hard).to be > easy
+    end
+
+    it 'ends every Condition its Spell laid when made, another Spell\'s staying' do
+      lay(wolf, %w[confused stunned])
+      conditions(wolf).apply_named_effect('confused', source_id: 'encounter:cast:Other:confused')
+      set_result(wolf, false)
+      dm_post('/encounter/start_turn')
+      expect(names(wolf)).to eq(['confused'])
+      expect(conditions(wolf).free_saves).to eq([])
+    end
+
+    it 'stays when failed, and is due again on the next turn only' do
+      lay(wolf)
+      set_result(wolf, true)
+      dm_post('/encounter/start_turn')
+      expect(names(wolf)).to include('confused')
+      expect(es.free_saves_due(wolf[:id])).to eq([])
+      dm_post('/encounter/advance_turn')
+      guard = 0
+      dm_post('/encounter/advance_turn') while es.acting_combatant_id != wolf[:id] && (guard += 1) < 20
+      expect(es.free_saves_due(wolf[:id]).size).to eq(1)
+      expect(es.turn_started?(wolf[:id])).to be false
+    end
+
+    it 'steps the Condition down with on_success: step_down' do
+      lay(wolf, %w[blind], escape: { 'on_success' => 'step_down' })
+      set_result(wolf, false)
+      dm_post('/encounter/start_turn')
+      expect(names(wolf)).to eq(['clouded_vision'])
+      expect(conditions(wolf).free_saves.size).to eq(1)
+    end
+
+    it "is changed by the DM, on the page's dropdown and the tablet's number" do
+      lay(wolf)
+      dm_post('/encounter/turn_saves/roll')
+      post_json('/api/dm/turn_saves/set', { affliction: KEY, amount: 5 }, tab)
+      expect(es.turn_saves(wolf[:id])[KEY]).to include(amount: 1)
+      dm_post('/encounter/start_turn', amount: { KEY => '0' })
+      expect(names(wolf)).to eq([])
+    end
+
+    it "is rolled once by the peaceful Phases' End Turn" do
+      lay(wolf)
+      rolls = 0
+      allow(es).to receive(:resolve_free_save).and_wrap_original { |m, *a| rolls += 1; m.call(*a) }
+      dm_post('/encounter/end_turn')
+      expect(rolls).to eq(1)
+    end
+
+    it "is thrown on the player's tablet once approved" do
+      lay(lira)
+      dm_post('/encounter/turn_saves/approve', affliction: KEY)
+      p = get_json('/api/initiative', phone)[1]['prompts'].find { |x| x['step'] == 'roll:save' }
+      expect(p['roll']).to include('name' => 'Wisdom save')
+      dice = [10] * p['roll']['dice_count']
+      expect(post_json("/api/prompts/#{p['flow_id']}/#{p['task_id']}", { roll: { dice: dice, final: dice } }, phone)[0]).to eq(200)
+      expect(get_json('/api/initiative', phone)[1]['turn_saves'].first['text']).to eq('Confused ends')
+      dm_post('/encounter/start_turn')
+      expect(names(lira)).to eq([])
+    end
+  end
 end

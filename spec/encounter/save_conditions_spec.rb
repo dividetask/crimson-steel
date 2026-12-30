@@ -119,6 +119,17 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     expect(target_conditions).to eq([{ name: 'blind', turns_left: 4 }])
   end
 
+  it 'marks the Conditions of a Spell with a free escape save, with its caster\'s Tier (Confusion, Call of Kali Ma)' do
+    { 'Lingering Confusion' => %w[wis confused], 'Call of Kali Ma' => %w[con paralyzed] }.each do |spell, (attr, cond)|
+      @cond.delete('2')
+      cast(spell, save: 0)
+      save = @cond['2'].free_saves.first
+      expect(save).to include(attribute: attr, spell: spell, caster_tier: Integer)
+      expect(save[:conditions].map { |c| c[:name] }).to eq([cond])
+      expect(@cond['2'].break_free_conditions).to eq([])
+    end
+  end
+
   it 'marks the Conditions of a Spell with a full-turn escape save (Blinding Flash)' do
     cast('Blinding Flash', save: 0)
     held = @cond['2'].break_free_conditions.first
