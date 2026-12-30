@@ -1,6 +1,6 @@
 # Scenario Tests
 
-> The harness (`test/scenarios/`, `spec/scenarios/`, `lib/test_dice.rb`, the `CRIMSON_*` switches) is on `claude/temp-main`, ported from `claude/friendly-mendel-yarzhf`. `connect` passes. **Simple Combat** passes up to Start Combat and is pending in `spec/scenarios/` until it is rewritten: initiative is rolled on the tablets now, and its Spells (Standard Shield, Spiritual Hammer) were renamed.
+> The harness (`test/scenarios/`, `spec/scenarios/`, `lib/test_dice.rb`, the `CRIMSON_*` switches) is on `claude/temp-main`, ported from `claude/friendly-mendel-yarzhf`. `connect` passes. **Simple Combat** passes up to Start Combat and is pending in `spec/scenarios/` until it is rewritten: initiative is rolled on the tablets now.
 
 Scenarios simulate a session at the table: the DM's laptop and four or more
 player tablets talking to one Crimson Steel server. Each scenario's outline
@@ -18,8 +18,8 @@ lives in this folder; its test lives in `test/scenarios/<name>.rb`.
 | Level Up to 6 | — | To define: the four new characters to level 6. A DM Level Up button (placement to be decided) adds a level-up button to that Character's sheet on their tablet, where the player goes through it. Not built yet |
 | Random Encounter Preview | — | To define: roll Ogre Gang (1 Ogre Brute, 2–4 Ogres) as a preview with nothing added to combat; re-roll; Add to combat. Today each roll spawns and adds |
 | Roll Init Starts the Turn | — | To define: Roll Init begins the first Combatant's turn. Today only Start Combat does |
-| Standard Shield Blocks for an Ally | — | To define: an orc attacks Garroth, who picks No defense on his tablet; Thora interposes from hers. Paired with the same attack unshielded |
-| Spells of Interest | — | To define: Standard Shield, Spiritual Weapon / Hammer, Grease, Create Pit, every healing spell, every ward spell (e.g. Ward's temp HP by tier) |
+| Standard Spiritual Shield Blocks for an Ally | — | To define: an orc attacks Garroth, who picks No defense on his tablet; Thora interposes from hers. Paired with the same attack unshielded |
+| Spells of Interest | — | To define: Standard Spiritual Shield, Spiritual Weapon, Grease, Create Pit, every healing spell, every ward spell (e.g. Ward's temp HP by tier) |
 | Long-Term Afflictions | — | To define: hour- and day-long time jumps owe one save per missed interval and apply natural recovery. Today nothing calls the due-save code |
 | Multi-Day Travel | — | To define: pace and distance, rations eaten, a random encounter on the road, the clock advancing. Not tracked today |
 | City and Shops | — | To define: shop stock restocks over days; selling pays. Today restock is never called and the Sell Pile deletes |

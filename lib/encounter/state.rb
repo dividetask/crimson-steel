@@ -109,16 +109,6 @@ module Encounter
 
     # ---------- Snapshot / persistence ----------
 
-    # The whole state as it would be saved, to take back later (TurnUndo).
-    def snapshot = JSON.parse(JSON.generate(to_h))
-
-    # Go back to what +snapshot+ returned. The collaborators stay as they are.
-    def restore!(raw)
-      load_raw(raw)
-      persist!
-      self
-    end
-
     def to_h
       {
         'combatants'           => @combatants.map { |c| stringify_combatant(c) },
@@ -1042,9 +1032,10 @@ end
       (creature_dead?(id) rescue false) ? nil : id
     end
 
-    # The turn goes back to that Combatant as it stands now: nothing is
-    # refilled, started or undone. Who was up waits, and has the turn again
-    # when this one ends (advance_turn). Returns the Combat ID, or nil.
+    # The turn goes back to that Combatant with its Main Actions granted anew:
+    # nothing else is refilled, started or undone. Who was up waits, and has
+    # the turn again when this one ends (advance_turn). Returns the Combat ID,
+    # or nil.
     def back_turn
       id = back_turn_to or return nil
       @ended_turns.pop
@@ -1052,7 +1043,9 @@ end
       # Pushed with nobody up too: it is what marks the turn as given back.
       @turn_returns << { id: up && up[:id], started: !up.nil? && up[:turn_started] != false }
       @acting_combatant_id = id
-      combatant_for(id)[:turn_started] = true
+      c = combatant_for(id)
+      c[:turn_started] = true
+      c[:main_actions_remaining] = main_actions_for(c[:creature_id])
       persist!
       id
     end
@@ -2322,7 +2315,8 @@ end
       c[:turn_start] = areas.map do |a|
         reduce = TierMismatch.inherent_damage_reduction(combatant_tier(c[:id]), a[:caster_tier].to_i) +
                  defender_reduction(c[:id])
-        amount = [a[:amount].to_i - reduce, 0].max
+        dealt  = a[:amount].to_i * (doubled_by?(c, a[:double]) ? 2 : 1)
+        amount = [dealt - reduce, 0].max
         type   = a[:damage_type].to_s
         out    = if amount.positive?
                    DamageFeed.from(label: a[:spell].to_s) { apply_damage(c[:id], amount, type, hit: false) }
@@ -2333,6 +2327,12 @@ end
       end
     rescue StandardError
       nil
+    end
+
+    def doubled_by?(c, races)
+      return false if Array(races).empty?
+      race = lookup!(c[:creature_id])&.race
+      Array(races).any? { |r| Creatures::Races.descends_from?(race, r) }
     end
 
     # A Creature that starts its turn inside an Area that afflicts takes a

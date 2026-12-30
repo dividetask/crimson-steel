@@ -104,6 +104,11 @@ Properties:
 # that count only against it (a Modifier Entry's `descriptors`).
 Spell Descriptors:
   light: "The Spell works through light."
+  acid: "The Spell works through acid."
+  cold: "The Spell works through cold."
+  electricity: "The Spell works through electricity."
+  fire: "The Spell works through fire or heat."
+  darkness: "The Spell works through darkness."
 
 # Spell Schools (Spells only; Talents have no school).
 Spell Schools:
@@ -214,6 +219,7 @@ Bonus Types List:
 Spell Screen Terms:
   Light Level: [light level, magical darkness, magical light, darkness, dim light, bright light, magically illuminated]
   Light Descriptor: [light descriptor]
+  Darkness Descriptor: [darkness descriptor]
   Low-Light Vision: [low-light vision, low light vision]
   Darkvision: [darkvision]
   Aid the Outcome: [aid the outcome]

@@ -52,7 +52,7 @@ module FeatWizard
       slots = Feats.pickable_slots(@acc)
       return {} if slots.empty?
 
-      slot = slots.first
+      slot = pick_skill(slots.first)
       stage "Choose #{slot_label(slot)}"
       @summary << slot_label(slot)
 
@@ -63,12 +63,28 @@ module FeatWizard
       title = left > 1 ? "#{slot_label(slot)} · #{left} Feats left" : slot_label(slot)
       picked = step { one(title, options, **suggest(hint && hint[:value])) }
       name, fixed = picked[:value].split(FIXED, 2)
-      choice = fixed || choice_step(name, slot[:key])
+      choice = fixed || choice_step(name, slot)
       refuse(Feats.refused(@acc, slot[:key], name, choice))
       @summary << Feats.held_label(name: name, choice: choice)
       ready = { grant: slot[:grant], feat: name, choice: choice }
       ready[:skill] = Feats.recorded_skill(slot) if Feats.recorded_skill(slot)
       { ready: ready }
+    end
+
+    # A Slot of a Set Skill (a Bard's Perform Feat) is asked which trained
+    # instance it is for, when there are several.
+    def pick_skill(slot)
+      return slot unless Feats.set_skill?(slot[:skill])
+      feats  = Feats.slot_skills(@acc, slot).to_h { |s| [s, Feats.selectable(@acc, slot[:key], s)] }.reject { |_, f| f.empty? }
+      skills = feats.keys
+      skill  = skills.first
+      if skills.length > 1
+        stage "Choose #{slot_label(slot)}"
+        options = skills.map { |s| { value: s, label: Feats.skill_label(s) } }
+        was = old_feats(slot).first
+        skill = step { one("#{slot_label(slot)}: #{Feats.label(slot[:skill])} skill", options, **suggest(was && was[:skill])) }[:value]
+      end
+      Feats.open_slot(@acc, slot[:key], skill).merge(feats: feats[skill])
     end
 
     # What kind of Feat the Slot takes, one at a time (docs/project/feats.md):
@@ -88,9 +104,9 @@ module FeatWizard
       end
     end
 
-    def choice_step(name, grant)
-      q = Feats.choice_question(@acc, name, grant) or return nil
-      was = Array(@old && Array(@old[:feats]).find { |f| f[:name] == name && f[:grant] == grant }&.dig(:choice))
+    def choice_step(name, slot)
+      q = Feats.choice_question(@acc, name, slot[:key]) or return nil
+      was = Array(@old && Array(@old[:feats]).find { |f| f[:name] == name && f[:grant] == slot[:grant] }&.dig(:choice))
       case q[:kind]
       when 'one'  then one(q[:title], q[:options], **q.slice(:spells), **suggest(was.first))[:value]
       when 'many' then many(q[:title], q[:count], q[:options], **suggest(was.join(WizardAsking::SEPARATOR))).map { |o| o[:value] }

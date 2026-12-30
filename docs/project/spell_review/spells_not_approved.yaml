@@ -771,43 +771,6 @@ Despair:
     - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point }, save: [{ attribute: wis, fail: distracted, fumble: stunned, success: "0" }], description: "Every enemy in a 20-foot radius makes a save or is distracted by grief; one that fumbles is stunned instead. Each repeats the save at the end of each of its turns, ending the effect on itself on a success." }
   description: "Grief that leaves creatures distracted: one creature for a moment at first, then for several turns, then everyone in an area."
 
-Foresight:
-  # From True Strike (3.5, PF1, PF2), Moment of Prescience (3.5) and Foresight (5e, PF1).
-  type: spell
-  status: draft
-  tier: [0, 1, 2, 3]
-  name: [Glimpse, Quick Glimpse, Precognition, Foresight]
-  school: augury
-  subschool: foresight
-  range: Self
-  target: self
-  duration: "1 turn"
-  description_end: "Only the dice rolled are used on that check, with no bonus but the Guidance bonus, and the same number of dice must still be spent on the action."
-  variant_overrides:
-    - { description: "Announce your next action as part of rolling this spell. You may substitute the dice rolled by this spell, with a +1 Guidance bonus, for the roll of your next action." }
-    - { activation_time: bonus, description: "Announce your next action as part of rolling this spell. You may substitute the dice rolled by this spell, with a +1 Guidance bonus, for the roll of your next action." }
-    - { duration: rank turns, description: "Announce your next action as part of rolling this spell or taking the concentrate action. You may substitute the dice rolled, with a +2 Guidance bonus, for the roll of your next action." }
-    - { duration: rank turns, description: "When an ally in Close range announces its next action, you may use this spell as a free action: spend and roll dice, and the ally may substitute them, with a +3 Guidance bonus, for the roll of that action. You spend and roll dice each time you use it." }
-  description: "Roll your dice before you act and use that roll when the moment comes: for your own next action, then each turn, then for your allies."
-
-Portent:
-  # From the Portent of the 5e diviner and Augury's dice-reading (PF2 Read Fate).
-  type: spell
-  status: draft
-  tier: [1, 2, 3]
-  name: [Portent, Twin Portent, Grand Portent]
-  school: augury
-  subschool: foresight
-  range: Medium
-  target: self
-  duration: rank minutes
-  description_end: "Each kept die is used once; any left when the spell ends are lost."
-  variant_overrides:
-    - { description: "Roll one die and keep it. Once, when a creature within range makes a check, you replace one of its dice with the kept die before results are counted." }
-    - { description: "Roll two dice and keep them. When a creature within range makes a check, you replace one of its dice with a kept die before results are counted, at most one per check." }
-    - { duration: rank hours, description: "Roll three dice and keep them. When a creature within range makes a check, you replace any of its dice with kept dice before results are counted." }
-  description: "Roll dice ahead of time and keep them, to replace dice in the checks of creatures near you."
-
 Anticipate Peril:
   # From Anticipate Peril (PF1), Alarm (5e) and Forewarn (PF2).
   type: spell
@@ -907,48 +870,6 @@ Recall:
     - { duration: permanent, description: "The mark lasts until you make another. Once, as a Main Action, you and up to rank willing creatures touching you teleport back to it from anywhere on the same plane; the spell then ends." }
   description: "Mark a place and teleport back to it: across a room at first, then across miles with companions, then from anywhere on the plane."
 
-Shield:
-  # From Shield (3.5, 5e, PF1, PF2).
-  type: spell
-  status: draft
-  tier: [0, 1, 2, 3]
-  name: [Flinch Ward, Shield, Shield Other, Mass Shield]
-  school: resonance
-  subschool: warding
-  activation_time: reaction
-  reaction_trigger: you are attacked
-  range: Self
-  target: self
-  duration: "1 turn"
-  skills: [arcana, invocation]
-  variant_overrides:
-    - { duration: instant, description: "A shimmer of warding gives a +1 Guidance bonus to your defense against the triggering attack." }
-    - { description: "A plane of warding gives a +2 Guidance bonus to your defenses until the start of your next turn." }
-    - { range: Close, target: "1", reaction_trigger: you or an ally within range is attacked, description: "A plane of warding gives you or the attacked ally a +2 Guidance bonus to defenses until the start of your next turn, and halves the damage of the first spell that hits it in that time." }
-    - { range: Close, target: all, reaction_trigger: you or an ally within range is attacked, description: "Planes of warding give you and every ally within range a +3 Guidance bonus to defenses until the start of your next turn." }
-  description: "A ward thrown up as a reaction to an attack: for yourself, then for an ally, then for everyone near you."
-
-Resist Energy:
-  # From Endure Elements, Resist Energy and Protection from Energy (3.5, PF1) and Absorb Elements (5e).
-  type: spell
-  status: draft
-  tier: [0, 1, 2, 3]
-  name: [Endure Elements, Resist Energy, Communal Resist Energy, Protection from Energy]
-  school: resonance
-  subschool: warding
-  polarity: positive
-  range: Touch
-  target: "1"
-  duration: rank hours
-  skills: [arcana, druidic, invocation]
-  description_prefix: "Choose acid, cold, electricity or fire."
-  variant_overrides:
-    - { description: "The touched creature is comfortable in hot or cold weather and takes 1 less damage from the chosen energy each time it is dealt." }
-    - { duration: rank minutes, description: "The touched creature takes 3 less damage from the chosen energy each time it is dealt." }
-    - { range: Close, target: rank, duration: rank minutes, description: "Up to rank target creatures each take 3 less damage from the chosen energy each time it is dealt." }
-    - { duration: rank minutes, description: "The touched creature ignores damage from the chosen energy until it has ignored 12 per rank; the spell then ends." }
-  description: "Reduce the damage creatures take from acid, cold, electricity or fire."
-
 Servant:
   # From Unseen Servant (3.5, 5e, PF1, PF2) and Mage's Faithful Hound / Phantom Steed's spirit vessels.
   type: spell
@@ -1004,27 +925,6 @@ Blink:
     - { description: "You become ethereal for the duration, and may end it early as a free action on your turn." }
     - { range: Touch, target: rank, requires_willing: true, duration: rank minutes, description: "You and up to rank willing creatures you touch become ethereal for the duration. Each may end its own as a free action on its turn." }
   description: "Step partly or wholly into the Ethereal, where solid matter and blows pass through you: for a moment, in flickers, then for as long as you like, then with companions."
-
-Smite:
-  # From the 5e smite spells (Searing, Branding, Staggering, Banishing) and Litany of Righteousness (PF1).
-  type: spell
-  status: draft
-  tier: [0, 1, 2, 3]
-  name: [Smite, Searing Smite, Staggering Smite, Banishing Smite]
-  school: pneumancy
-  subschool: smiting
-  activation_time: bonus
-  range: Self
-  target: self
-  duration: "1 turn"
-  skills: [invocation]
-  description_prefix: "Your next weapon hit before the end of your next turn"
-  variant_overrides:
-    - { description: "deals 1 more damage, as radiant damage." }
-    - { description: "deals 2 more damage, as radiant damage, and the target sheds light and cannot become invisible for rank turns." }
-    - { save: [{ attribute: wis, fail: distracted, success: "0" }], description: "deals 4 more damage, as radiant damage, and the target makes a save or is distracted until the end of its next turn." }
-    - { save: [{ attribute: cha, fail: "0", success: "0" }], description: "deals 6 more damage, as radiant damage. If the target is from another plane, it makes a save or is banished there; any other target makes a save or is frightened for rank turns." }
-  description: "Charge your next weapon hit with extra radiant damage, and at higher Tiers a lasting effect on the target."
 
 Shape Stone:
   # From Mold Earth (5e), Soften Earth and Stone (3.5, PF1), Stone Shape and Transmute Rock to Mud (3.5, 5e, PF1, PF2).

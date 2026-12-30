@@ -38,9 +38,9 @@ no magic toxicity, phase Downtime. Everything else is the example campaign.
     Orc 3 `X986`, Lira `X9765432`, Orc 4 `9876`, Garroth `987543`.
 12. Check: the orcs are numbered Common Orc 1–4 on the tablets and on the
     DM's Combat Tracker.
-13. Thora's tablet: Cast Standard Shield on Garroth. It rolls nothing, so it
+13. Thora's tablet: Cast Standard Spiritual Shield on Garroth. It rolls nothing, so it
     does not hold up her next request.
-14. Thora's tablet: Cast Spiritual Hammer on Common Orc 1. Spiritual Hammer
+14. Thora's tablet: Cast Lesser Spiritual Weapon on Common Orc 1. Lesser Spiritual Weapon
     is Tier 1 and always spends 2 dice: the tablet offers no dice choice and
     the request costs 2 from the Combat Pool. *Fails until that rule change
     lands (another thread).*

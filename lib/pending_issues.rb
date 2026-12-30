@@ -85,7 +85,6 @@ module PendingIssues
     CheckRequests.instance = nil
     PlayerRequests.instance = nil
     TurnSaveFeed.instance = nil
-    TurnUndo.reset!
     clear_group_checks! if defined?(GROUP_CHECKS)
     # The save point's own Roll Log is history: nothing from before it is the Recent Action.
     ActionFlows.instance.clear_table!

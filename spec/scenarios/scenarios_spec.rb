@@ -9,8 +9,8 @@ RSpec.describe 'Scenarios (fast track)' do
   names = Dir[File.expand_path('../../test/scenarios/*.rb', __dir__)].reject { _1.end_with?('/run.rb') }
                                                                        .map { File.basename(_1, '.rb') }
 
-  # Written for the v0.060 web flow; to rewrite for tablet initiative and today's Spells.
-  REWRITE = { 'simple_combat' => 'initiative is rolled on the tablets now, and its Spells were renamed' }.freeze
+  # Written for the v0.060 web flow; to rewrite for tablet initiative.
+  REWRITE = { 'simple_combat' => 'initiative is rolled on the tablets now' }.freeze
 
   names.each do |name|
     it name do

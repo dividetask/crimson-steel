@@ -186,7 +186,7 @@ Resolved in `lib/equipment/details.rb`, from `equipment_config.yaml`.
 | State | Kept in | Survives a restart |
 | --- | --- | --- |
 | `Encounter::State`: combatants, initiative, dice spent, channels, long casts | `data/encounter_data.json` | Yes |
-| `ActionFlows` (actions in progress, history), `PlayerRequests`, `TurnUndo` | Memory | No. An action in progress has spent nothing yet. |
+| `ActionFlows` (actions in progress, history), `PlayerRequests` | Memory | No. An action in progress has spent nothing yet. |
 
 `time_tick` says whether combat is running; `phase` only picks the DM's view. Pool size, unaware, helpless and whether a creature can act are derived.
 
@@ -437,6 +437,8 @@ The Player's Manual is the rule. Where the code differs, change the code. Remove
 | Damage written in a save's outcome (Call of Kali Ma) | Only named effects apply | `encounter_cast_resolution.rb` |
 | Confused | Text; data not read | `lib/encounter/state.rb` |
 | Grudge: the penalty and bonus on attacks, and the Wisdom save before each attack on anyone but its caster | The save when cast; the rest is the DM's | `encounter_attack_ui.rb`, `encounter_cast_ui.rb` |
+| Foresight: its roll, kept for the announced action, with its Guidance bonus | Text; no roll is asked for | `encounter_cast_ui.rb`, `encounter_attack_ui.rb` |
+| Resist Energy: less damage of the chosen energy, and the bonus on saves against it | Text; the energy is not chosen when cast. The Acid, Cold, Electricity and Fire spells carry the descriptor | `encounter_cast_ui.rb`, `lib/encounter/state.rb` |
 | Fear escalating: shaken or frightened again moves one step up (`ladder.escalates`) | Fatigue only (`FATIGUE_TRACK`) | `lib/conditions/instance.rb` |
 | The hearing ladder's penalty on spells with verbal components (`verbal_spell_checks`) | Data; initiative dice are cut, the penalty is not read | The casting check |
 | Falling damage | A method nothing calls, with no bleeding | Same |
