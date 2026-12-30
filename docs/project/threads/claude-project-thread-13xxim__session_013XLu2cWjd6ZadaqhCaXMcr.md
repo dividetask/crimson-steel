@@ -108,3 +108,15 @@
 **Done:** Tiers 0-3 are in the catalog, with bonuses of +1, +1, +2 and +3. Greater Diagnose is Long, a 20-foot radius and rank days, and shows a likeness of the creature that inflicted the affliction. Removed from the drafts.
 
 **Open:** whether the bonus scale applies to other spells, and what a destroyed soul prevents. Entangle is the next group.
+
+## 13. Entangle's wording, sleeping poison and spell potency (2026-12-30)
+
+**Said:**
+- Grasping Weeds and Entangle: every creature in the area is hampered with no save, and saves or is held. Strangling Vines adds pinned on a fumble and a light attack against held creatures; its text needs rewording.
+- Tier 3 is Poisonous Vines: a light attack that inflicts sleeping poison.
+- Sleeping poison deals Wisdom damage.
+- A Spell that inflicts an affliction gives it potency equal to its bonuses plus successes.
+
+**Done:** checked the afflictions. `sleep_venom` already exists as Charisma damage; proposed changing it to Wisdom. No Spell in the catalog inflicts an affliction today, so none breaks the potency rule, and the server has no way for a Spell to inflict one yet. Nothing changed.
+
+**Open:** Entangle's Tiers 2 and 3, and the sleeping poison, wait for approval.
