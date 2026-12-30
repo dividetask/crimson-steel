@@ -8,18 +8,18 @@ RSpec.describe 'Abilities.lookup' do
     expect(heal['name']).to eq('Heal Simple Wounds')
     expect(heal['tier']).to eq(2)
     expect(heal['effect_hash']['minor_damage']).to eq(8)
-    expect(heal['description']).to include('8 minor damage', '4 moderate damage')
+    expect(heal['description']).to eq('Heals up to 8 minor and 4 moderate damage.')
   end
 
   it 'applies a prefix on a Tier-axis Variant' do
     expect(Abilities.lookup('Ward', axis_index: 2)['name']).to eq('Standard Ward')
   end
 
-  it 'scales the Shield spell by Tier — range widens and its block bonus grows' do
-    tier0 = Abilities.lookup('Shield', axis_index: 0)
-    tier1 = Abilities.lookup('Shield', axis_index: 1)
-    tier2 = Abilities.lookup('Shield', axis_index: 2)
-    expect([tier0['name'], tier1['name'], tier2['name']]).to eq(['Lesser Shield', 'Standard Shield', 'Greater Shield'])
+  it 'scales the Spiritual Shield spell by Tier — range widens and its block bonus grows' do
+    tier0 = Abilities.lookup('Spiritual Shield', axis_index: 0)
+    tier1 = Abilities.lookup('Spiritual Shield', axis_index: 1)
+    tier2 = Abilities.lookup('Spiritual Shield', axis_index: 2)
+    expect([tier0['name'], tier1['name'], tier2['name']]).to eq(['Trivial Spiritual Shield', 'Lesser Spiritual Shield', 'Standard Spiritual Shield'])
     expect([tier0['range'], tier1['range'], tier2['range']]).to eq(%w[Self Close Medium])
     expect([tier0['shield_bonus'], tier1['shield_bonus'], tier2['shield_bonus']]).to eq([0, 1, 2])
     # The shield is a caster-controlled block fueled by the caster's Combat Pool
@@ -30,11 +30,14 @@ RSpec.describe 'Abilities.lookup' do
   end
 
   it 'uses the per-Variant name list and substitutes {aspect} on an Aspect-axis Spell' do
-    dart = Abilities.lookup('Elemental Dart', axis_index: 1)
-    expect(dart['name']).to eq('Acid Dart')
-    expect(dart['damage_type']).to eq('acid')
-    expect(dart['description']).to start_with('A ranged dart of acid.')
-    expect(dart['channel']['description']).to eq('Throw acid dart at any valid target within range.')
+    r = build_ability_resolver('Elemental Dart' => {
+      'type' => 'spell', 'tier' => 0, 'aspects' => %w[acid cold], 'name' => ['Acid Dart', 'Cold Dart'],
+      'damage_type' => %w[acid cold], 'description' => 'A ranged dart of {aspect}.'
+    })
+    dart = r.resolve('Elemental Dart', axis_index: 1)
+    expect(dart['name']).to eq('Cold Dart')
+    expect(dart['damage_type']).to eq('cold')
+    expect(dart['description']).to eq('A ranged dart of cold.')
   end
 
   it 'appends universal casting skills and item forms to a Spell' do
@@ -49,6 +52,33 @@ RSpec.describe 'Abilities.lookup' do
 
   it 'returns nil for an unknown name' do
     expect(Abilities.lookup('No Such Ability')).to be_nil
+  end
+
+  it 'puts the shared description_prefix before, and description_end after, every Variant description' do
+    raw    = Abilities.catalog.ability('Hearsay')
+    prefix = raw['description_prefix']
+    ending = raw['description_end']
+    expect([prefix, ending]).to all(be_a(String))
+    (0..2).each do |i|
+      own = raw['variant_overrides'][i]['description']
+      v = Abilities.lookup('Hearsay', axis_index: i)
+      expect(v['description']).to eq("#{prefix} #{own} #{ending}")
+      expect(v).not_to have_key('description_prefix')
+      expect(v).not_to have_key('description_end')
+    end
+  end
+
+  it 'takes a range and a duration given per Variant' do
+    expect((0..3).map { |i| Abilities.lookup('Glamour', axis_index: i)['range'] }).to eq(%w[Close Self Self Self])
+    expect((0..3).map { |i| Abilities.lookup('Locate', axis_index: i)['range'] }).to eq([100, 500, 5280, 52_800])
+    expect((0..3).map { |i| Abilities.lookup('Locate', axis_index: i)['duration'] })
+      .to eq(['rank minutes', 'rank minutes', 'rank*10 minutes', 'rank hours'])
+  end
+
+  it 'names an inheriting Ability by its own key, not its parent\'s' do
+    words = Abilities.lookup('Unsettling Words')
+    expect(words['name']).to eq('Unsettling Words')
+    expect(words['activation_time']).to eq(Abilities.lookup('Bardic Inspiration')['activation_time'])
   end
 
   describe 'Variant Overrides' do
@@ -75,8 +105,8 @@ RSpec.describe 'Abilities.resolve_range' do
   end
 
   it 'evaluates a named range formula against rank' do
-    expect(Abilities.resolve_range('Elemental Dart', axis_index: 1, rank: 0)).to eq(5)
-    expect(Abilities.resolve_range('Elemental Dart', axis_index: 1, rank: 3)).to eq(20)
+    expect(Abilities.resolve_range('Electricity', axis_index: 0, rank: 0)).to eq(5)
+    expect(Abilities.resolve_range('Electricity', axis_index: 0, rank: 3)).to eq(20)
   end
 
   it 'evaluates an inline per-rank range formula declared on the Spell' do
@@ -102,6 +132,17 @@ RSpec.describe 'Abilities.resolve_activation' do
   it 'parses an explicit "<N> turns" string' do
     r = build_ability_resolver('T' => { 'type' => 'spell', 'activation_time' => '3 turns' })
     expect(r.resolve_activation(r.resolve('T'))).to eq(kind: :turns, turns: 3)
+  end
+
+  it 'gives a random time its dice, and the most it can be as its length' do
+    r = build_ability_resolver('M' => { 'type' => 'spell', 'activation_time' => '3d10 minutes' },
+                               'T' => { 'type' => 'spell', 'activation_time' => '1d10 turns' })
+    expect(r.resolve_activation(r.resolve('M'))).to eq(kind: :real_time, minutes: 30, dice: '3d10')
+    expect(r.resolve_activation(r.resolve('T'))).to eq(kind: :turns, turns: 10, dice: '1d10')
+  end
+
+  it 'loads a shipped Spell with a random time (Hearsay)' do
+    expect(Abilities.resolve_activation('Hearsay')).to include(kind: :real_time, minutes: 30, dice: '3d10')
   end
 end
 
@@ -134,6 +175,11 @@ RSpec.describe 'Abilities.resolve_area_size' do
     expect(Abilities.resolve_area_size('rank', rank: 3)).to eq(3)
     expect(Abilities.resolve_area_size('2*rank', rank: 3)).to eq(6)
     expect(Abilities.resolve_area_size('8*rank', rank: 5)).to eq(40)
+  end
+
+  it 'reads a named Range as its distance in squares' do
+    expect(Abilities.resolve_area_size('Long', rank: 2)).to eq(24)  # 80 + 20*2 = 120 ft
+    expect(Abilities.resolve_area_size('Medium', rank: 0)).to eq(6) # 30 ft
   end
 
   it 'never returns a negative size' do

@@ -1,12 +1,211 @@
+@chapter 12 Magic and Abilities
+
 # Abilities — Design
 
+@player
+An **ability** is a spell or a talent. A **spell** has a tier and a school, costs mana and is cast with a casting skill. A **talent** is any other ability, such as a class feature or a racial trait.
+
+@implementation
 The Abilities module is a strict **reference**: it answers "what does this Ability do?" in a form other modules can consume. It rolls no dice, tracks no active effects, and consumes no resources.
 
 Sibling domains:
-- **Conditions** owns the per-Creature state of Stateful Abilities (Rage timer, Bardic Inspiration luck pool, etc.) and the Effect Names catalog. Conditions validates the named-effect strings Abilities emits.
+- **Conditions** owns the per-Creature state of Stateful Abilities (Rage timer, an inspired creature's Luck, etc.) and the Effect Names catalog. Conditions validates the named-effect strings Abilities emits.
 - **Combat** owns the action paths that Triggers fire during, and the geometry of `area`. Combat also computes implicit damage from attack rolls when no damage Effect is declared. Combat reads Bonus Type stacking rules when summing modifier totals on a Combatant.
 - **Dice Resolution** owns Roll mechanics; this module's deferred-damage Formulas are evaluated by callers after the relevant Roll.
 - **Creatures** aggregates `modifiers:` entries across earned Abilities into the Creature's effective bonus totals.
+
+## Reading a spell
+
+@player
+| Entry | What it tells you |
+| --- | --- |
+| Tier | The spell tier, from 0 to 5. It sets the mana cost and adds to the casting roll. |
+| School | Its school of magic, sometimes with a subschool. |
+| Casting skills | The skills that can cast it; arcana if none is named. |
+| Casting time | The action it takes: a main action unless stated. |
+| Range | Self, touch, close, medium, long, or a distance in feet. |
+| Target | You, an object, a number of creatures, or every creature in range. |
+| Area | A shape and a size, for a spell that fills a space. |
+| Duration | Instant, a length of time, permanent, or as long as you channel it. |
+| Save | The attribute the target saves with, and what happens on a failed save, a successful one and sometimes a fumbled one. |
+| Attack roll | The spell is a spell attack, answered with a defense instead of a save. |
+| Damage type | The type of its damage (Chapter 10). |
+
+An **advanced** spell can be learned only from classes that allow it and never from feats; clerics may learn those cast with invocation. A **language-dependent** spell does nothing to a target that cannot understand you, and a **willing** spell does nothing to a creature that refuses it.
+
+**Components.** Unless its entry says otherwise, a spell needs words and gestures: you cannot cast it if you cannot speak, or cannot move your hands freely.
+
+### Schools
+
+@player
+{{table: Spell Schools | label: School | value: What it covers}}
+
+{{table: Spell Subschools | columns: school=School, description=What it covers | label: Subschool}}
+
+Every version of a spell shares its School and Subschool.
+
+### Casting skills
+
+@player
+{{table: Casting Skills List | label: Casting skill | value: Tradition}}
+
+### Rank and range
+
+@player
+Your **rank** with a spell is your ranks in the skill you cast it with. Entries scale with it: “rank turns” is one turn for each rank. Touch is your reach, {{Default Reach Feet}} feet unless something lengthens it.
+
+{{table: Range Formulas | label: Range | value: Feet}}
+
+## Learning spells
+
+@player
+Each spell has a **variant** for each tier. Some classes require you to learn the lower tier variants before learning the higher tier variants, while other classes do not. No caster learns a variant above their own tier.
+
+- **Spontaneous caster.** You buy variants with **spell points** when you gain a level, level 1 included, and you never forget them. Points you leave unspent wait for a later level. A variant needs no lower variant of its spell, and buying a higher variant of a spell you hold replaces it for the difference in cost.
+- **Prepared caster.** You buy variants with **arcane study points**, and may hold a variant only if you hold every lower variant of the same spell. A day of study forgets one variant, learns one, or both, as long as what you hold still fits your points and no variant is left without the lower variants it needs.
+- **Divine caster.** You pick a set number of spells and know every variant of each.
+- **Attuned caster.** You know every variant of every spell cast with your casting skill.
+
+The points you have, and what a variant of each tier costs:
+
+| Class | Points | Tier 0 | Tier 1 | Tier 2 | Tier 3 | Tier 4 | Tier 5 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Bard | {{creatures_advancement.yaml > Classes > bard > spell_selection > budget}} | {{creatures_advancement.yaml > Classes > bard > spell_selection > costs > 0}} | {{creatures_advancement.yaml > Classes > bard > spell_selection > costs > 1}} | {{creatures_advancement.yaml > Classes > bard > spell_selection > costs > 2}} | {{creatures_advancement.yaml > Classes > bard > spell_selection > costs > 3}} | {{creatures_advancement.yaml > Classes > bard > spell_selection > costs > 4}} | {{creatures_advancement.yaml > Classes > bard > spell_selection > costs > 5}} |
+| Sorcerer | {{creatures_advancement.yaml > Classes > sorcerer > spell_selection > budget}} | {{creatures_advancement.yaml > Classes > sorcerer > spell_selection > costs > 0}} | {{creatures_advancement.yaml > Classes > sorcerer > spell_selection > costs > 1}} | {{creatures_advancement.yaml > Classes > sorcerer > spell_selection > costs > 2}} | {{creatures_advancement.yaml > Classes > sorcerer > spell_selection > costs > 3}} | {{creatures_advancement.yaml > Classes > sorcerer > spell_selection > costs > 4}} | {{creatures_advancement.yaml > Classes > sorcerer > spell_selection > costs > 5}} |
+| Wizard | {{creatures_advancement.yaml > Classes > wizard > spell_selection > budget}} | {{creatures_advancement.yaml > Classes > wizard > spell_selection > costs > 0}} | {{creatures_advancement.yaml > Classes > wizard > spell_selection > costs > 1}} | {{creatures_advancement.yaml > Classes > wizard > spell_selection > costs > 2}} | {{creatures_advancement.yaml > Classes > wizard > spell_selection > costs > 3}} | {{creatures_advancement.yaml > Classes > wizard > spell_selection > costs > 4}} | {{creatures_advancement.yaml > Classes > wizard > spell_selection > costs > 5}} |
+
+In the formulas, level is your class level and Intelligence is your effective Intelligence.
+
+*Example.* A level 1 Wizard with an effective Intelligence of 17 has 8 (17 / 2, rounded down) + 1 + 5 = 14 points. A level 1 Sorcerer has 1 + 5 = 6 points, and a level 1 Bard has 0 (1 / 2, rounded down) + 4 = 4 points.
+
+A **spell-like ability** is a single spell given by a race, a feat or a class feature. It costs the spell’s normal mana unless its source says otherwise.
+
+## Casting a spell
+
+@player
+A spell’s casting time is a main action unless otherwise specified in the spell description.
+
+The casting skill used for a spell is defined by the ability granting it, or is whichever skill is higher: evocation or any of the skills listed for the spell.
+
+1. Pay the spell’s mana. It is spent whether or not the spell works.
+2. Choose your dice, from the fewest dice of the spell’s action up to your dice cap with the casting skill (Chapter 10).
+3. Roll with the casting skill, adding a guidance bonus equal to the spell’s tier (none at tier 0).
+
+{{table: Mana Cost Per Tier | label: Spell tier | value: Mana}}
+
+Some spells are not affected by their roll, and thus the roll is skipped. They still must pay the minimum dice cost for their action.
+
+### Saves and spell attacks
+
+@player
+**Save.** The target saves with the attribute the spell names, and your casting roll hinders it (Chapter 3). If the save succeeds, the target takes the spell’s *success* result, and otherwise its *fail* result. If the check fumbles and the spell lists a *fumble* result, the target takes that instead. Effects listed outside the save apply either way.
+
+Some spells let the target **shake them off**: on its turn it spends the action the spell names to save again, as an individual check, and a success ends the effect. When that action is a free action, the save is rolled at the start of the turn, with the saves against afflictions.
+
+**Attack roll.** The spell is a spell attack (Chapter 10). It can be dodged or blocked, but not parried. The strike of a Spiritual Weapon is a melee attack, and can be parried.
+
+*Example.* Mira, a tier 1 Wizard, casts a tier 1 spell that calls for a Wisdom save. She pays {{Mana Cost Per Tier > 1}} mana and throws 8 dice with arcana, with competency +1, inherent +1 and guidance +1 for the spell’s tier. The guard throws his Wisdom save, 7 dice, with competency +1 and inherent +1. From a base TN of 8, the bonuses cross: Mira rolls at TN 7 and the guard at TN 9. Mira nets 2 successes and the guard 1. The check’s net successes are 1 − 2 = −1, so the guard fails his save.
+
+### Spell damage
+
+@player
+A damaging spell uses the formula in its entry. Without one it deals **default spell damage**, the sum of:
+
+- a quarter of the casting skill’s attribute, or half where the entry says so;
+- all your bonuses on the casting roll, penalties included;
+- your net successes: the casting roll’s own for a spell with a save, the check’s for a spell attack.
+
+Round the total down. A successful save halves default spell damage, unless the spell says otherwise. What is left is reduced like any other damage (Chapter 10).
+
+**Halving.** Halve each severity separately, rounding down. A point lost to rounding drops one severity instead, and a minor point lost is gone.
+
+*Example.* Halving 1 major, 1 moderate and 3 minor damage leaves 1 moderate (dropped from major) and 2 minor (1 halved, 1 dropped from moderate).
+
+## Area spells
+
+@player
+An area’s size is counted in {{Feet Per Square}}-foot squares.
+
+{{table: Area Shapes | label: Shape | value: How its size is counted}}
+
+An area sits on a point you choose, or is centred on a creature and moves with it. A spell with an area and no target affects every creature inside.
+
+**Zones.** An area with a duration stays as a **zone**. Creatures inside it when it appears save at once, and the spell may call for another save when a creature enters the zone or ends its turn there. Leaving the zone ends whatever held only inside it. The zone vanishes at the start of your turn once its duration is up.
+
+**Lingering.** A zone that **lingers** damages each creature that starts its turn inside it, you included, with no roll and no save. The damage is fixed at the cast: a quarter or half of the casting skill’s attribute, as the entry says, plus all your bonuses on the casting roll, penalties included.
+
+## Channeling
+
+@player
+A **channeled** spell lasts only while you channel it, and never past its duration. On each of your turns after the cast you must spend a main action channeling it, or it ends when that turn ends. A channel costs no mana and at least {{Main Action Minimum}} combat pool dice. Each cast of a spell is a channel of its own. Pointing a channeled spell at a new target, where its entry allows one, is a main action of its own costing {{Retarget Cost}} combat pool dice.
+
+| The spell channels by | Each turn’s channel |
+| --- | --- |
+| firing | Rolls dice for the spell’s channel effect, which is not the spell over again. Your combat pool, not your dice cap, limits the dice. |
+| maintaining | Costs exactly {{Main Action Minimum}} dice and does nothing more. |
+| sustaining itself | Is not needed: the spell lasts its whole duration. A channel is how you use it, such as striking with a Spiritual Weapon. |
+
+**Direct control.** A conjured weapon or shield acts only when you spend your own combat pool dice on it, apart from the free attacks or blocks its entry gives each round. A free one rolls {{Main Action Minimum}} dice if it is light, and your dice cap if it is heavy, and you may add dice of your own to it.
+
+### Casting checks
+
+@player
+A **casting check** is a skill check with the skill the spell was cast with.
+
+- **Damage.** Whenever you take damage, make one for each channeled spell you hold and for a long cast you are in the middle of, at a circumstance penalty equal to the spell’s tier plus the damage taken. On a failure the spell ends, or the cast is lost.
+- **Metamagic.** Using metamagic feats on a spell (Chapter 8) takes an extra action before the cast, and a casting check that needs as many net successes as the number of feats plus the spell’s tier. On a failure the spell and its mana are lost.
+
+If you cannot act, you lose every channeled spell and every long cast.
+
+## Long casts
+
+@player
+A spell with a casting time longer than one turn is a **long cast**:
+
+1. Begin it with a main action and pay its mana.
+2. Maintain it on each of your turns after that, with all {{Main Actions Per Turn}} main actions of the turn and no combat pool dice. A turn with fewer main actions cannot maintain it.
+3. Finish it with a main action once its time is up. Only now do you choose dice, pick targets and roll.
+
+A time in turns counts your own turns, the first and the last included. While casting you take no other action and have no reactions. The cast and its mana are lost if one of your turns ends with it neither maintained nor finished. Outside combat a time in turns is not counted and the spell is simply cast. A time in minutes takes that long, in combat or out of it.
+
+## Rituals
+
+@player
+A **ritual** is a circle drawn for one cast of a spell you could not otherwise cast. To draw it you must carry a **ritual book** that holds the spell, be of the spell’s tier or higher, and have Ritual Casting for a skill that casts the spell (Chapter 8). A Wizard and an Arcane Trickster have it for arcana from level 1. A Cleric draws invocation rituals without a book, through Sacred Rites (Chapter 6).
+
+Drawing the circle costs gold and minutes by spell tier. The cast then takes the spell’s normal time and mana, and uses up the circle.
+
+{{table: Ritual | index: Tier | label: Drawing the circle}}
+
+## Spells from items
+
+@player
+Chapter 9 gives the forms an item can take.
+
+- **Wand.** While it is equipped, its spell is yours to cast, at the spell’s normal mana cost.
+- **Potion, oil, orb and scroll.** They cost no mana and are used up. Drinking a potion, throwing an orb or reading a scroll is a main action of at least {{Main Action Minimum}} dice; an oil is applied to a creature or an object. A scroll takes its spell’s casting time if that is longer. A potion works on whoever drinks it, who holds the channel if its spell is channeled.
+- **Rank.** A potion’s spell is cast at a rank of at least {{Potion Minimum Rank}}, where *tier* is the potion’s tier. The minimum counts only for what the spell reads rank for, such as how long it lasts; the cast keeps your own dice cap and competency.
+- **Magic toxicity.** A potion or an oil adds magic toxicity to the creature it affects, on top of its spell’s: by the item’s tier from 0 up, {{Consumable Saturation > Base}}. The creature’s own reductions never bring it below {{Consumable Saturation > Minimum}}, plus the spell’s own minimum if it has one; a caster’s reductions do not apply. Both are multiplied by {{Consumable Saturation > Lower Tier Multiplier}} for a creature of a lower tier than the item. A scroll or a wand adds none of its own, but its spell’s toxicity always applies.
+
+## Talents
+
+@player
+A talent’s entry reads like a spell’s, without a school, and it costs mana only if its entry says so. Using one costs the fewest dice of its action, or the dice you roll for it.
+
+- A **passive** talent is always on.
+- A **triggered** talent takes no action. It takes effect during your own action when its trigger happens, such as when your attack hits.
+- A **reaction** talent is used during another creature’s main action (Chapter 10). One that rolls nothing costs no combat pool dice.
+
+Some talents work only while you are in a **required condition**, such as raging.
+
+## For the DM — Adjudicating Magic
+
+@implementation
+Most magic resolves by the numbers above; some is left to you.
+
+- **Effects in words.** Charms, compulsions, illusions, magical darkness and mist describe what they do rather than count it. You decide what a failed save means in the scene.
+- **Triggers and Areas.** You rule on whether a Trigger's conditions are met, on whether a move counts as entering an Area that stays on the map, and on which creatures a Spell aimed at *all* reaches.
+- **Tables.** When an Ability rolls on a table, the die picks the entry and you apply it.
 
 ## Common types
 
@@ -17,37 +216,53 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `type` | enum | yes | `spell` or `talent`. |
-| `tier` | int or list of int | conditional | Required for Spells (the Spell's intrinsic magical density). Optional for Talents — when omitted, the using Creature's Tier supplies the value at evaluation time. A list indicates a Tier-axis Variant. Tier 0 → 0.5 in formulas. |
+| `tier` | int or list of int | conditional | Required for Spells (the Spell's intrinsic magical density). Optional for Talents — when omitted, the using Creature's Tier supplies the value at evaluation time. A list indicates a Tier-axis Variant. Tier 0 → {{Tier Zero Value}} in formulas. |
 | `aspects` | list of string | no | An Aspect-axis Variant. Mutually exclusive with a list `tier`. |
 | `school` | string | spell only | Key into `Spell Schools`. Rejected on Talents. |
-| `activation_time` | string | no | Action Alias, Real-Time Alias, `"<N> turns"`, or `"<N> minutes"`. **Default `main`** when omitted on a Spell or Talent without a `trigger`. |
-| `range` | string or int | no* | A named Range (e.g. `Close`), a bare integer in feet, or an inline per-rank Formula declared on the Spell (e.g. `"50*rank"`). *Optional when `trigger` is present.* |
+| `subschool` | string | — | Key into `Spell Subschools`; must belong to `school`. Written "resonance (illusion)". |
+| `free_attacks` / `free_blocks` | `{ per_turn:, kind: }` / `{ per_round:, kind: }` | — | Free attacks (a conjured weapon) per the caster's turn, or blocks (a conjured shield) per round. `per_turn` / `per_round` is a count or `all`; `kind` is `light` (Main Action Minimum dice) or `heavy` (the Dice Cap). The caster may supplement one with Combat Pool dice. |
+| `activation_time` | string | no | Action Alias, Real-Time Alias, `"<N> turns"`, `"<N> minutes"`, or a random time such as `"3d10 minutes"`. **Default `main`** when omitted on a Spell or Talent without a `trigger`. |
+| `range` | string or int, or a list of them | no* | A named Range (e.g. `Close`), a bare integer in feet, or an inline per-rank Formula declared on the Spell (e.g. `"50*rank"`). A list is parallel to the Variant Axis: one range per Variant. *Optional when `trigger` is present.* |
 | `target` | string | no | `"self"`, `"object"`, an integer string, or a Formula. **Optional.** A Spell with an `area` and no `target` affects every creature in the area. A Spell with both `target` and `area` uses the named target as the area's anchor (when the Area's `anchor` is `target`). A Spell with `target` only and no `area` directly names creatures or an object. |
+| `alt_target` | `point` / `object`, or a list of both | no | The Spell may be aimed at a creature (its `target`, with its `save`) **or** at a point (its `area` placed on the Map) or an object. Aimed at a point or an object it has no Save and rolls nothing: its caster pays its Mana and the Action Minimum in Combat Pool dice, and its Area catches whoever is in it with no Save, unless the Area has an `on_create` Save (Grease). On an object, its Area is placed where the object is, and the DM moves it with the object (Improved Silence). `null` on a Variant Override takes it away (Gag). |
 | `requires_willing` | bool | no | Default `false`. When `true`, the Ability only affects willing targets; unwilling targets are unaffected even if no save is offered. Implicit `true` for `target: self`. |
 | `save` | list of Save Spec | no | **Default `[]`** (no save) when omitted. |
 | `attack_roll` | bool | no | Default `false`. |
 | `trigger` | Trigger Spec | no | Presence makes the Ability fire during another action; see Triggers below. |
 | `damage_type` | string | no | Key into the damage_types catalog. Required when any damage Effect omits explicit Severity. |
 | `threshold` | non-neg int | conditional | Required when `damage_type: physical`; rejected otherwise. |
+| `damage_mod` | `none` / `quarter` / `half` | no | Which mod of the casting attribute the Spell adds to its default damage (none, Quarter Mod or Half Mod). Absent means Quarter Mod. Kept out of the description. |
+| `damage_bonus` | `competency` / `skill_total` | no | What the casting Skill adds to default damage: its Competency (default), or its total bonus — Competency plus every other bonus on that Skill (an Item's, like magic drums on Perform: Percussion). |
+| `damage_successes` | `successes` / `aces` | no | What the casting check adds to default damage: 1 per Success (default), or 2 per Ace and nothing for other Successes. |
 | `effects` | list of Effect | no | Unconditional Effects — apply regardless of save. |
+| `luck_grant` | `check_successes` | talent only | The Ability rolls a check with its `skills` and puts 1 Luck per Success in the user's own Luck pool, held until the start of the user's next turn (Magical Performance). Negative net Successes give the DM that much Luck instead. |
 | `effect_hash` | dict | no | Named values referenced from `description` and Effect strings. |
 | `channel` | Channel Block | no | Presence makes the Ability a Channeled Ability. |
-| `reservoir` | Reservoir Block | no | Presence gives the Ability a Reservoir. Required when `channel.mode` is `reservoir` or `auto`. |
-| `prerequisite` | string | no | Catalog Ability name of a lower-tier this spell is based upon. This prerequisite spell will sometimes be required to learn before this one can be learned. |
+| `prerequisite` | string | no | Catalog Ability name of a lower-Tier Spell this Spell is based upon. The prerequisite Spell must sometimes be learned before this one can be. |
+| `advanced` | bool | spell only | Default `false`. An advanced Spell is learned only by a Class whose `spell_selection` declares `advanced: true` (see `creatures_advancement.yaml`). Set in a Variant Override, it marks that version alone. A Cleric's pool does not read it: an advanced Spell cast with Invocation is common to every Cleric like any other (Paralysis), and one listed for a domain is that domain's. |
 | `inherits_from` | string | no | Catalog Ability name of a parent Ability whose fields seed this entry's defaults. The Abilities module resolves a child by starting with the parent's resolved Ability, then shallow-overriding with the child's declared fields. Used for talent families. |
-| `mana_cost` | integer | `0` | Mana spent on activation (Talents only — Spells use the per-Tier Mana Cost table in `abilities_config.yaml`). |
+| `mana_cost` | integer | no | Default `0`. Mana spent on activation (Talents only — Spells use the per-Tier Mana Cost table in `abilities_config.yaml`). |
 | `required_condition` | string | no | Names a Condition the user must currently hold for this Ability to be available. Combat surfaces the Ability only when the Creature has the named Condition active. Example: `rage` for talents that only function while raging. |
-| `duration` | string | no | Free-form. |
-| `description` | string | no | Free-form; `{name}` and `{aspect}` substitution. |
+| `duration` | string, or a list of strings | no | Free-form. A list is parallel to the Variant Axis: one duration per Variant. |
+| `description` | string | no | Free-form; `{name}` and `{aspect}` substitution. On the Spell itself, the group description: one short sentence naming what the spell does, without specifics such as radius. A Variant's description never says how long the spell lasts: that is `duration`. |
+| `description_prefix` | string | no | Text shared by every Variant, written once. The resolved description of a Variant is `description_prefix`, a space, then the Variant's `description`. |
+| `description_end` | string | no | Text shared by every Variant, written once, appended after the Variant's `description` with a space between. |
+| `roll_table` | string or list of string | no | Name, or names, of tables in `roll_tables.yaml`. On a Talent the table is rolled when the Ability fires. On a Spell, its caster rolls the tables once per Success of the casting check as the cast is committed, each table in the order named (Hearsay: for each spirit drawn, *Town Spirits* and then *Spirit Interests*) — `../encounter/encounter_design.md` → *Roll Tables of a Spell*. What one such draw is called when the players are told how many were made is `Roll Table Draw Names`, keyed by the Spell's first table. |
 | `skills` | list of string | no | Keys into `Casting Skills List`. **Default `[arcana]`** when omitted. |
 | `items` | list of string | spell only | Keys into `Item Forms`. **Default `[]`** when omitted. Rejected on Talents. Universal forms appended at lookup unless `item_only`. |
 | `item_only` | bool | spell only | Default `false`. Suppresses universal item form appending. Rejected on Talents. |
-| `polarity` | enum | spell only | One of `positive` or `forced` — the Spell's Toxicity Source Kind (see `conditions/conditions_design.md`). `positive` marks a beneficial Spell (cure, buff, voluntary attunement) whose Magic Toxicity is subject to the Toxicity Block; `forced` marks a harmful or involuntary Spell whose Toxicity always applies. **Optional** — when omitted it is inferred at resolution time (`forced` when the Spell has `attack_roll: true`, a `damage_type`, or a damage Effect string; `positive` otherwise). Rejected on Talents. |
+| `polarity` | enum | spell only | One of `positive` (a beneficial Spell: cure, buff, voluntary attunement) or `forced` (a harmful or involuntary one). It signs the damage magnitudes (*Resolve Spell*), and Improved Healing lowers the Magic Toxicity of `positive` Spells only. **Optional** — when omitted it is inferred at resolution time (`forced` when the Spell has `attack_roll: true`, a `damage_type`, or a damage Effect string; `positive` otherwise). Rejected on Talents. |
 | `area` | Area | no | Turns the Ability into AOE. |
-| `properties` | list of string | no | Keys into `Properties`. |
+| `properties` | list of string | no | Keys into `Properties`. Shown after the school with the `descriptors`, and defined where the Spell's conditions are: *Enchantment (delusion) [language-dependent]*. |
+| `descriptors` | list of string | spell only | Keys into `Spell Descriptors`. A save against the Spell counts the bonuses whose Modifier Entry names one of them, or the Spell's school. Shown after the school: *Resonance (amplification) [light]*. |
+| `former_names` | list of string | spell only | Names the series had before. An Item of an old name (*Potion of Darkvision*) is an Item of this Spell. |
 | `prefix`, `suffix`, `name` | list of string \| null | no | Per-Variant name parts. Parallel to the Variant Axis. |
 | `variant_overrides` | list of (dict \| null) | no | Sparse per-Variant overrides. |
 | `modifiers` | list of Modifier Entry | no | Always-On Modifier read-through. See Operations. |
+| `slay` | Slay Block | no | The Spell kills outright. See *Slay Block*. |
+| `strike` | Strike Block | no | The Spell attacks by itself while it lasts. See *Strike Block*. |
+| `affliction` | string | no | The Affliction the Spell inflicts. See *Affliction Spells*. |
+| `poison_relief` | integer | no | Potency taken off each poison on a target. See *Poison Relief*. |
 | `target_escape_save` | Target Escape Save | no | When present, the Ability's target may spend the indicated action on its own turn to attempt a new save; success ends the effect early. |
 | `grants_equipment` | list of string | no | Equipment IDs the Ability grants to the Creature. Used by the Natural Attack Talent and similar; the granting Class or Race fills in the list. Schema defined here; aggregation and weapon lookup are deferred to the Equipment domain. |
 
@@ -73,10 +288,12 @@ Field on a Catalog Ability or on an entry in `modifier_abilities.yaml`. Shape:
 |---|---|---|
 | `target` | string | What the bonus applies to (`speed`, `attack`, `perception`, etc.). The target vocabulary is owned by the consuming domain (Combat, Equipment, etc.) — Abilities does not police it. |
 | `type` | string | Bonus Type Name — must name an entry in the `Bonus Types List` config. Validated by Abilities at load time. |
-| `descriptors` | list of string | Optional scope tags. Free-form. |
+| `descriptors` | list of string | Optional scope tags. On a `save`: the bonus counts only against an Affliction of that category, or a Spell of that school or with that descriptor. |
 | `add` | signed number or Formula | Value to apply. May be a Formula of `level` / `tier` / `caster_tier`. Abilities returns Formulas verbatim; consumers evaluate. |
 
 The Abilities module validates `type` against the `Bonus Types List` and returns the Modifier Entry verbatim. Aggregation across Abilities, type-stacking rules, and Formula evaluation against the Creature's level happen in Creatures and Combat.
+
+A Spell's own `tier` in an `add` Formula is the `tier` its Effect Hash reads (*Effect Hash resolution*): Tier 0 counts as {{Tier Zero Value}}, so a bonus written on `tier` is halved, not lost, at Tier 0.
 
 ### Save Spec
 
@@ -85,14 +302,22 @@ The Abilities module validates `type` against the `Bonus Types List` and returns
 | `attribute` | enum | One of `none`, `str`, `dex`, `con`, `int`, `wis`, `cha`. |
 | `condition` | enum or absent | `on_fail` or `on_fumble`. Absent means unconditional. |
 | `save_target` | enum | Who rolls the save. Default `target` (the Ability's named target). Other values: `observers` (creatures who perceive the effect), `area_creatures` (every creature in the Ability's `area`), `caster` (the caster rolls). |
+| `duration` | Duration or absent | How long the Conditions this Save lays last. Absent: the Ability's own `duration`. |
+| `above` | mapping or absent | Other results for a target whose score in `attribute` is higher than `score`: `{ attribute, score, <outcome_key>… }`, `fail` required. They replace every result of the Save Spec for that target. The score is the Effective Attribute, Ability Damage taken off (Lesser Paralyze: a Creature whose Wisdom is drained to 10 can be paralyzed). |
+| `attacked_alone` | bool | Default `false`. A Condition this Save lays that ends when its Creature or an ally is attacked (lulled) ends only when the Creature itself is (Calm Crowd). |
+| `damage_on_success` | `none` | A made save takes none of the Spell's default damage, where it otherwise takes half (Overwhelming Grief). |
 | `<outcome_key>` | Effect string | One entry per Save Outcome Key — `fail` (required), `success` (optional), `fumble` (optional). |
 
 An Effect string is one of:
 
 - `"0"` — no effect on that outcome.
-- An Effect Name from `conditions/effect_names.yaml`.
+- An Effect Name from `../conditions/conditions_effect_names.yaml`.
 - A damage Formula (per the rules in *Damage Object*).
 - The directive `halved` — the spell's full output is halved per the *Halved Effect* rule below. Useful when a successful save reduces but does not negate the spell's output.
+- The directive `slain` — the creature dies (*Slay Block*).
+- The directive `shock` — the creature gains shock equal to the damage the cast dealt it.
+
+An outcome may list several, e.g. `[halved, hampered]`.
 
 **Halved Effect.** When a Save Outcome's Effect is `halved`, the consuming domain applies a cascading downgrade to the spell's outputs (damage, healing, and named effects whose `amount:` is numeric). The cascade halves each Severity's *original* count separately — downgraded amounts are never halved a second time.
 
@@ -108,23 +333,57 @@ For each Severity from Major down to Minor:
 - Combine: Minor = 1 (halved) + 1 (from Moderate downgrade) = 2. Moderate = 0 (halved) + 1 (from Major downgrade) = 1. Major = 0.
 - Final: 2 Minor, 1 Moderate, 0 Major.
 
+### Slay Block
+
+| Field | Type | Description |
+|---|---|---|
+| `target` | enum | Whom the Spell works on: `helpless` or `dying`. Any other creature is left out. |
+| `heal_as` | string | A Spell whose `effect_hash` caps what the caster heals, at the cast Tier. |
+| `modifiers` | list of Modifier Entry | What the caster gains with the healing, for the Spell's `duration`. |
+
+A creature that fails the Save dies, whatever its hit points, Temporary HP or Damage Reduction; a dying creature is given no Save. The caster gains the healing and the `modifiers` once, when at least one creature slain is of the cast Tier or higher. The healing brings no magic toxicity. An Area leaves no Zone.
+
+### Affliction Spells
+
+A Spell with an `affliction` (`../conditions/conditions_afflictions.yaml`) inflicts it on every target, whatever the Spell's Save rolls: the outcome is `afflicted`. Its potency is reckoned as for a strike (*Strike Block*), and its net Successes are the casting check's less the Save's (one below 0 adds to them), at least 0. The Save's `fail` and `success` are `"0"`.
+
+With no Area it is inflicted at the cast (Poisonous Vapors). An Area placed on the Map gives it instead to each creature that starts its turn inside (Poisonous Cloud): `../encounter/encounter_design.md` → *Afflicting Areas*. With no active Map the cast inflicts one dose on the creatures it names, and the Game Master gives the later ones.
+
+A bonus on saves against poison counts on the Save of a Spell whose Affliction is a poison, and on the poison's own saves.
+
+### Poison Relief
+
+A Spell with `poison_relief` takes that much potency off every Affliction of category `poison` its targets carry, once, as it is cast (Purge Poison). A poison at 0 ends.
+
+### Strike Block
+
+| Field | Type | Description |
+|---|---|---|
+| `against` | list of string | The Conditions that lay a creature open to it: `[held, pinned]`. |
+| `damage_type` | string | What its attacks deal. |
+| `affliction` | string, optional | An Affliction (`../conditions/conditions_afflictions.yaml`) that each hit dealing damage inflicts, at a potency of the caster's bonuses on the attack plus its net Successes; a poison's is the Spell's Tier + all Competency + the caster's Inherent Bonus + Quarter Mod of the casting attribute + net Successes. Ascendancy is in the Rolls already. |
+
+On each of its caster's turns while the Spell lasts, the turn it is cast on included, it may make one light attack against each creature in its Area under one of those Conditions (Strangling Vines). It rolls the caster's casting skill as a melee attack and deals the default Spell damage. The attack is a Free action and costs no Combat Pool. Nothing keeps it up: neither damage to its caster nor a caster who cannot act ends it.
+
 ### Target Escape Save
 
 | Field | Type | Description |
 |---|---|---|
 | `action` | string | Activation Time string for the action the target spends on its own turn. |
 | `attribute` | enum | Save attribute the target re-rolls. One of `str`, `dex`, `con`, `int`, `wis`, `cha`. |
+| `ends` | list of Effect Name | Free saves only: the Conditions a made save ends, of those the Spell laid; the others stay (Hideous Laughter: `[stunned]`, its target stays prone). All of them when absent. |
+| `on_success` | enum | `end` (default): a made save ends the effect. `step_down`: it moves the Spell's Condition one step down its ladder (blind → clouded vision → dazzled → none). A full turn action save is offered as *Save Again* (`../encounter/encounter_design.md` → *Break Free → Save Again*); a free one is rolled with the Affliction Saves before the turn starts (→ *Free Saves*). |
 
-Resolution is caller-side: Combat / Conditions presents the option to the target on its turn; on success, the effect ends.
+Resolution is caller-side: Combat presents the option to the target on its turn, whatever the effect takes away from that turn, and it is then the only action the turn offers a target that cannot otherwise act (`../encounter/encounter_design.md` → *A Creature that cannot act is skipped, not passed over*). On success, the effect ends.
 
 ### Channel Block
 
-Presence of a Channel Block makes a Catalog Ability a Channeled Ability. The Combatant spends a Main Action on it each of their turns (the cast itself counts as the first such channel) or the spell ends. Reservoir-mode and auto-mode Channeled Abilities require a Reservoir Block (see below) — the Channel Block does not duplicate Reservoir mechanics.
+Presence of a Channel Block makes a Catalog Ability a Channeled Ability. The Combatant spends a Main Action on it each of their turns (the cast itself counts as the first such channel) or the spell ends.
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `mode` | enum | required | One of `fire`, `reservoir`, `maintain`, `auto`. See per-mode notes below. |
-| `apply_on_cast` | bool | `false` | Controls whether the channel/discharge effect fires on the initial cast. When `true` in **fire** mode: the cast fires the channel effect (using the cast's dice). When `true` in **reservoir** mode: the cast fires the Discharge effect once using the cast's dice — the Reservoir is **not** filled by the cast. When `false`: the cast applies only the spell's top-level effect (if any); the channel/discharge effect waits until the first subsequent channel. Examples: Heal's `apply_on_cast: true` (heal damage from top-level + reduce bleeding from channel — both fire on cast); Grasp's `apply_on_cast: true` (reservoir mode — cast fires the climb boost from cast dice, no Reservoir fill); Create Illusion's `apply_on_cast: false` (cast resolves the save against the illusion; subsequent channels handle DM-adjudicated alterations). |
+| `mode` | enum | required | One of `fire`, `maintain`, `auto`. See per-mode notes below. |
+| `apply_on_cast` | bool | `false` | Controls whether the channel effect fires on the initial cast. When `true` (**fire** mode): the cast fires the channel effect (using the cast's dice). When `false`: the cast applies only the spell's top-level effect (if any); the channel effect waits until the first subsequent channel. Examples: Heal's `apply_on_cast: true` (heal damage from top-level + reduce bleeding from channel — both fire on cast); Create Illusion's `apply_on_cast: false` (cast resolves the save against the illusion; subsequent channels handle DM-adjudicated alterations). |
 | `retarget` | bool | `false` | Whether the channel may pick a new target each turn (fire-mode spells with a single target). |
 | `description` | string | absent | Free-form description of what the channel does each turn. |
 | `attack_roll` | bool | `false` | When `true`, the channel resolves as an attack roll using the channeled dice. (fire-mode only.) |
@@ -134,45 +393,30 @@ Presence of a Channel Block makes a Catalog Ability a Channeled Ability. The Com
 **Channel Mode notes:**
 
 - **fire**: each turn's channel fuels the spell's effect directly. The channeled dice serve as the Roll (when `attack_roll` or a Save is involved) or drive the effect formula (e.g. Heal's bleed reduction scales with successes on the casting check). Channel dice are Main Action Minimum to Combat Pool Remaining; the Dice Cap does not apply, because the dice are poured straight into the effect rather than rolled as a skill Check.
-- **reservoir**: each turn's channel fills an associated Reservoir Block. With `fill.source: channel_dice` the channeled dice are poured into the Reservoir (Dice Cap does not apply, as in *fire*). With **`fill.source: check_successes`** (Bardic Inspiration) the channel instead rolls a real **skill Check** — each Success fills the Reservoir — so the dice **are** bounded by that skill's **Dice Cap** (Main Action Minimum up to `min(Dice Cap, Combat Pool Remaining)`). The Reservoir is consumed by its Discharge.
-- **maintain**: channel is upkeep only. No fueled effect, no Reservoir. Channel always costs exactly Main Action Minimum dice. The spell's text and the GM resolve what the maintained effect looks like.
-- **auto**: the cast itself fills the associated Reservoir Block (which must have `reset: persistent`). After cast, the spell self-sustains — no Main Action channel is required each turn. The Reservoir is not Discharged; instead it defines the per-turn effect's magnitude (e.g. Spiritual Weapon attacks each turn using a number of dice equal to its Reservoir). The spell ends when its declared `duration` expires.
-
-### Reservoir Block
-
-Presence of a Reservoir Block gives a Catalog Ability a Reservoir — a tagged counter filled from a configured source and consumed by a Discharge. Reservoirs may appear on Channeled Abilities (paired with `mode: reservoir` or `mode: auto`) or on standalone Abilities like Talents (e.g. Bardic Inspiration).
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `fill.source` | enum | required | How the Reservoir gains amount. `channel_dice` (per-channel dice add to the Reservoir, used by channeled spells; Dice Cap does not apply) or `check_successes` (each Success on a designated Check adds one — the dice are a real skill Check, so they obey that skill's Dice Cap). *(configurable)* |
-| `fill.ratio` | int | `1` | Multiplier applied to the Fill Source's input. Spiritual Weapon uses 1; ratios above 1 grant amplification (n channeled dice → ratio × n Reservoir). |
-| `reset` | enum | `per_turn` | When the Reservoir resets to zero. `per_turn` (default) resets at the start of the holder's turn; `persistent` never resets and ends only with the owning Ability. Auto-mode Channeled Abilities use `persistent`. |
-| `discharge` | Discharge | optional | Defines how the Reservoir is spent. Omitted for auto-mode reservoirs (whose amount drives a per-turn effect without being consumed). |
-
-**Discharge**:
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `action` | enum | required | Action category for the Discharge — `bonus`, `reaction`, `free`, or `main`. |
-| `amount` | int or range | `"2..dice_cap"` | The amount of Reservoir consumed per Discharge. May be a fixed integer or a range. The default `"2..dice_cap"` lets the caller spend anywhere from Reaction Action Minimum dice up to the Dice Cap. Fixed amounts (e.g. `1`) are valid for Abilities where each Discharge costs a constant. |
-| `description` | string | absent | What the Discharge does. May reference the chosen amount via `{amount}`. |
-| `attack_roll` | bool | `false` | Whether the Discharge resolves as an attack roll. |
-| `save` | list of Save Spec | empty | Saves evaluated on the Discharge effect. |
-| `effect_hash` | dict | empty | Discharge-effect values. May reference `{amount}`. |
-
-A Reservoir Discharge with `amount: "X..dice_cap"` follows the normal Dice Cap rule when the discharge produces a Roll — Dice Cap caps the spend just like any other Roll. Channeling itself (filling the Reservoir) is the exception to Dice Cap; spending from a Reservoir is not.
+- **maintain**: channel is upkeep only, with no fueled effect. Channel always costs exactly Main Action Minimum dice. The spell's text and the DM resolve what the maintained effect looks like.
+- **auto**: the cast conjures the effect and it self-sustains — no Main Action channel is required each turn to keep it. On any turn the caster may spend a Main Action to channel it (Spiritual Weapon: an attack spending {{Main Action Minimum}} Combat Pool dice up to the casting skill's Dice Cap). The spell ends when its declared `duration` expires or Concentration breaks.
 
 ### Area
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `shape` | enum | required | `line`, `cone`, `square`, `circle`. *(configurable)* |
-| `size` | non-neg int or Formula | required | In 5-foot squares. Never feet. May be a Formula string (e.g. `"rank"`, `"8*rank"`) resolved against `rank` and floored at cast time, the same way `range` and `target` scale. |
+| `size` | non-neg int, Formula or named Range | required | In 5-foot squares. Never feet. May be a Formula string (e.g. `"rank"`, `"8*rank"`) resolved against `rank` and floored at cast time, the same way `range` and `target` scale. A named Range (`Close`, `Medium`, `Long`) is that Range's distance at the caster's rank, in squares: a Spell cast by touch can reach creatures out to Long with `range: Touch` and an Area of `size: Long`. |
 | `anchor` | enum | `point` | Where the area is centered. `point` (caster designates a point at cast time), `target` (centered on and moves with the Ability's named target), `caster` (centered on and moves with the caster). |
-| `on_enter` | Save Block | null | Save Block applied to any Creature that enters the Zone after cast. Becomes the `on_enter` trigger of the Conditions Zone Effect when the spell creates a Zone. |
+| `on_create` | Save Block | null | On an `alt_target` Spell: the Save asked of each Creature in the Area when it is placed at a point, in place of the Spell's own `save`, which is for the creature it is aimed at (Grease coats that creature and nobody in the Area). |
+| `on_enter` | Save Block | null | Save Block applied to any Creature that enters the Zone after cast. Its `duration` is how long what it lays lasts. Becomes the `on_enter` trigger of the Conditions Zone Effect when the spell creates a Zone. |
+| `on_start_of_turn` | Save Block | null | Save Block for any Creature that starts a turn inside the Zone (Smoke Cloud). The Game Master calls for it. |
 | `on_end_of_turn` | Save Block | null | Save Block applied to any Creature that ends a turn inside the Zone. Becomes the `on_end_of_turn` trigger of the Conditions Zone Effect. |
+| `suppress` | enum | absent | `silence`, `items`, `spells` or `magic`. The Zone holds the magic of whoever stands in it, each level all the ones before it too (`../encounter/encounter_design.md` → *Suppressed magic*). The Silence series. |
+| `splash` | enum | absent | `bonus`, on a burst (an attack-roll Variant whose Area is anchored on its target) only. The creature aimed at takes a plain hit; every other creature the Area catches takes Bonus Damage alone, saved for half (`../encounter/encounter_design.md` → *A burst*). |
+| `linger` | enum | absent | `quarter` or `half`. The Area keeps hurting: each Creature that starts its turn inside the Zone takes that mod of the casting attribute + the damage bonus, with no roll and no save (`../encounter/encounter_design.md` → *Lingering Areas*). A circle or a square only. |
+| `damage_type` | Damage Type | the Spell's | With `linger`: the type of the lingering damage alone, for a Spell that deals none when cast (Brilliant Light). |
+| `spares_caster` | bool | `false` | With `linger`: the caster takes none of it. |
+| `double` | list of string | absent | With `linger`: Races, or the parents of Races, that take twice the damage. |
+| `foes` | bool | `false` | The Area works only on the caster's foes: a Creature of its side that it catches rolls no Save and nothing is laid on it (Mass Paralyze). |
+| `zone` | bool | `true` | `false`: the Area only says whom the cast catches, and leaves no Zone on the Map for its duration (Calm Crowd). |
 
-The top-level `save:` block on a spell with an `area:` doubles as the Zone's `on_create` trigger — fired on cast for every Creature already inside the Zone. The spell-domain casting routine calls Conditions' *Create Zone Effect* with the three triggers (on_create from the top-level save, on_enter, on_end_of_turn) and the area geometry; Atlas and Conditions own the Zone's lifecycle from there.
+The top-level `save:` block on a spell with an `area:` doubles as the Zone's `on_create` trigger — fired on cast for every Creature already inside the Zone. The spell-domain casting routine calls Conditions' *Create Zone Effect* with the triggers (on_create from the top-level save, on_enter, on_start_of_turn, on_end_of_turn) and the area geometry; Atlas and Conditions own the Zone's lifecycle from there.
 
 ### Trigger Spec
 
@@ -186,7 +430,7 @@ The top-level `save:` block on a spell with an `area:` doubles as the Zone's `on
 
 | Field | Type | Description |
 |---|---|---|
-| `kind` | string | Outcome shape. Recognized today: `bonus_dice` (adds dice to the triggering Roll), `bonus_damage` (adds damage to the triggering attack after it lands; carried by abilities like Sneak Attack and Rend), `scale` (a scaling adjustment to the Roll, e.g. reroll a die), `ui_reveal` (Combat surfaces the option to the GM without auto-firing), `invoke_named_effect` (the consuming domain applies a named effect from `conditions/effect_names.yaml`). |
+| `kind` | string | Outcome shape. Recognized today: `bonus_dice` (adds dice to the triggering Roll), `bonus_damage` (adds damage to the triggering attack after it lands; carried by abilities like Sneak Attack), `scale` (a scaling adjustment to the Roll, e.g. reroll a die), `ui_reveal` (Combat surfaces the option to the DM without auto-firing), `invoke_named_effect` (the consuming domain applies a named effect from `../conditions/conditions_effect_names.yaml`). |
 | (kind-specific) | — | Further fields depending on `kind`. The Abilities module does not interpret them. |
 
 ### Damage Object (deferred damage)
@@ -219,7 +463,7 @@ One of:
 Input: ability name (display string), optional `axis_index` (default 0).
 
 Returns the resolved Variant at `axis_index`:
-- Inheritance resolved (if the Ability declares `inherits_from`, the parent's resolved Ability is the base and the child's declared fields shallow-override it). The parent itself is resolved first, recursively. Circular inheritance is a configuration error.
+- Inheritance resolved (if the Ability declares `inherits_from`, the parent's resolved Ability is the base and the child's declared fields shallow-override it). The parent itself is resolved first, recursively. The parent's name is not inherited: a child that declares no `name` is named by its own key. Circular inheritance is a configuration error.
 - Variant Overrides applied.
 - Effect Hash resolved against the merged Ability.
 - Variant name constructed.
@@ -255,9 +499,11 @@ Returns a structured activation result rather than a single number, since Action
 { kind: 'real_time', alias: <name>, minutes: <number> } # Real-Time Alias
 { kind: 'turns', turns: <number> }                      # "<N> turns"
 { kind: 'real_time', minutes: <number> }                # "<N> minutes"
+{ kind: 'turns', turns: <most>, dice: '<N>d<M>' }       # "<N>d<M> turns"
+{ kind: 'real_time', minutes: <most>, dice: '<N>d<M>' } # "<N>d<M> minutes"
 ```
 
-Aliases are looked up in `Action Aliases` and `Real-Time Aliases`. `"<N> turns"` and `"<N> minutes"` strings are parsed directly. Conversion between turns and wall-clock minutes is owned by Combat / Timekeeping — the Abilities module never converts; callers who need both ask Combat for turn duration when they want one in terms of the other.
+Aliases are looked up in `Action Aliases` and `Real-Time Aliases`. `"<N> turns"` and `"<N> minutes"` strings are parsed directly. A random time (`"3d10 minutes"`, for Spells whose spirits arrive on their own schedule) carries its dice, and the most they can come to as its length until it is rolled. Combat rolls it as the cast is begun (`../encounter/encounter_design.md` → *Long Cast*). Conversion between turns and wall-clock minutes is owned by Combat / Timekeeping — the Abilities module never converts; callers who need both ask Combat for turn duration when they want one in terms of the other.
 
 The `value` field on an Action result is a categorical label, not a duration. Combat maps it to an action category.
 
@@ -321,9 +567,56 @@ The `success` / `critical` semantics are caller-defined: defender's save results
 
 The Channel Block has its **own Effect Hash, namespaced separately** from the top-level — the two never share variable names at evaluation time. Resolution mirrors the top-level lookup path: apply Variant Overrides to the block's fields, resolve the block's Effect Hash, substitute `{name}` and `{aspect}` in the block's description.
 
-The Channel Block's `attack_roll` and `save` (in fire mode) and the Activation's `attack_roll` and `save` (in reservoir mode) are **independent** of the Ability's top-level versions.
+The Channel Block's `attack_roll` and `save` (in fire mode) are **independent** of the Ability's top-level versions.
 
-**Rule: a Channeled Ability ends when channeling stops.** Any Catalog Ability with a Channel Block (fire / reservoir / maintain modes) terminates at end-of-turn on any turn where the caster did not spend a Main Action channeling it. The `duration` value is the **maximum** time the effect can be sustained, not a guaranteed duration. Auto-mode is the exception: the cast fills the Reservoir, and the spell self-sustains for its full `duration` without needing per-turn channeling.
+**Rule: a Channeled Ability ends when channeling stops.** Any Catalog Ability with a Channel Block (fire / maintain modes) terminates at end-of-turn on any turn where the caster did not spend a Main Action channeling it. The `duration` value is the **maximum** time the effect can be sustained, not a guaranteed duration. Auto-mode is the exception: the spell self-sustains for its full `duration` without needing per-turn channeling.
+
+**Rule: a caster who cannot act channels nothing**. Paralyzed, unconscious, Dying or Dead, the caster loses every Channeled Ability it holds at once, auto-mode included, and every Long Cast it is in the middle of, and gets none of them back when it can act again ([encounter_design.md](../encounter/encounter_design.md) → *Concentration enforcement*).
+
+### Elemental Ladder
+
+Every elemental attack Spell (one per damage type) shares this ladder. The ladder fixes shape, range and damage; each Spell adds only its element's own effects. None needs concentration: a Spell cast once runs its course. Rolled damage is the attack's net successes + the casting attribute's mod (`damage_mod`) + Tier + Competency. **Bonus Damage** is the Tier + Competency part alone.
+
+| Tier | Shape | Range | `damage_mod` | After the cast |
+|---|---|---|---|---|
+| 0 | Ranged spell attack against one creature | Close | quarter | — |
+| 1 | Ranged spell attack against one creature, splashing the squares around it | Close | half | — |
+| 2 | 10-foot radius | Medium | half | — |
+| 3 | 20-foot radius | Long | half | For rank turns, each creature that starts its turn in the area takes Quarter Mod + Bonus Damage, with no roll and no save |
+| 4 | 40-foot radius | Long | half | For rank turns, at the start of each of your turns roll again against every creature in the area (+ Half Mod + Bonus Damage); only the first roll allows a save |
+| 5 | Every enemy in range | Long | half | Attack each enemy in range again every round for rank turns |
+
+**Saves against the ladder.**
+
+- **Tiers 0 and 1 (attack):** the target defends as against any other ranged attack — its Dodge, or a Block with a shield. Its successes are subtracted from the caster's: a defense reduces the damage, where a save for half can only halve it.
+- **Tier 1 (splash):** every other creature within {{Burst Radius Feet}} feet of the target, diagonals included, takes Bonus Damage alone and makes a Dexterity save for half.
+- **Tiers 2–5:** every creature in the area makes a Dexterity save to halve the damage. A save on the cast does not reappear on later rolls where the table says "only the first roll allows a save".
+
+**Per element.** Each Spell's Save Spec adds its element's effects:
+
+| Element | Tier 1 | Tier 2 | Tier 3 |
+|---|---|---|---|
+| Cold | `hampered` on a fumble | `hampered` on a fail, `partially_frozen` on a fumble | `partially_frozen` on a fail, `hampered` on a success |
+| Electricity | `shock` on a fumble | `shock` on a fail; `shock` and `stunned` on a fumble | `shock` and `stunned` on a fail, `shock` on a success |
+
+Their conditions last 1 round (the Save Spec's `duration`). Fire, Acid and Sacred Flame add nothing beyond their damage type.
+
+**In the catalog.** A burst is a Variant with `attack_roll: true` and an Area whose `anchor` is `target`; Tier 1's carries `splash: bonus`. A Variant with an Area and no `target` is placed by its caster (Tiers 2 to 4). A Variant with `target: all` reaches every creature in range (Tier 5). Combat resolves the damage and the saves from those fields (`../encounter/encounter_design.md` → *Attack / Cast / Use Item* → *A burst*). Tier 3's *After the cast* is the Area's `linger: quarter`, which Combat applies (`../encounter/encounter_design.md` → *Lingering Areas*); the Tier 4 and Tier 5 rows of that column are applied by the DM.
+
+*Source: the author's rulings on `claude/wizardly-allen-y2tj56`, 2026-12-02, written up on `claude/wizardly-ride-tbxz4c`.*
+
+### How big a bonus is
+
+What a Spell's direct bonus on a roll is worth, for whoever writes one:
+
+| The bonus covers | Tier 0 | Tier 1 and up | Tiers 0 to 3 |
+|---|---|---|---|
+| Rolls in general: attack rolls, saves, every use of a Skill | 1 | the Tier | +1, +1, +2, +3 |
+| One specific use of one Skill (climb checks, moving quietly) | 1 | twice the Tier | +1, +2, +4, +6 |
+
+Bonuses to an attribute or to speed are not bonuses on a roll and are not on this scale.
+
+*Source: the author, 2026-12-30.*
 
 ## Operations
 
@@ -336,9 +629,11 @@ Resolving a Variant at `axis_index` follows a fixed order:
 1. **Apply Variant Overrides.** If `variant_overrides[axis_index]` is a dictionary, shallow-replace each key on a copy of the base Ability. **A `null` override value removes the key entirely** — this is how a higher tier opts out of a Channel Block, or how one aspect of a multi-element Spell drops a save the other aspects retain. List- and dictionary-valued overrides replace the base value wholesale; there is no deep merge.
 2. **Resolve the Effect Hash** for `axis_index` against the merged Ability.
 3. **Construct the Variant name.** If `name[axis_index]` is a non-empty string, that's the name verbatim and `prefix`/`suffix` at this index are ignored. Otherwise the name is `<prefix> <Ability name> <suffix>` with empty/null parts dropped.
-4. **Substitute description tokens.** `{name}` tokens replaced from the resolved Effect Hash. When axis is `aspects`, `{aspect}` is replaced with `aspects[axis_index]`. Substitution applies to `description`, the Channel Block's `description` (and Activation `description` in reservoir mode), and any future display-string field.
+4. **Substitute description tokens.** `{name}` tokens replaced from the resolved Effect Hash. When axis is `aspects`, `{aspect}` is replaced with `aspects[axis_index]`. Substitution applies to `description`, the Channel Block's `description`, and any future display-string field.
 
 Variant Overrides may not change `tier`, `aspects`, `prefix`, `suffix`, `name`, or `variant_overrides` itself — those are structural or have their own parallel-list mechanisms.
+
+**A cast is its own Variant.** Whoever acts on a cast — asking for its targets, rolling its Save, placing its Area, routing its Effects — resolves the Variant of the Tier the Spell is cast at, never the first Variant of its series: Fireball is placed as its own radius against a Dexterity save, where Fire Dart is aimed at one creature that defends. A Variant's own name (Fireball) and a series key with a Tier (`Fire` at Tier 3, as an Item carries it) name the same Variant. Aspects that share one name (Grease: on an object, or as an area) cannot be told apart by name; such a cast keeps the Area that any of its aspects declares.
 
 ### Effect Hash resolution
 
@@ -348,7 +643,7 @@ The Effect Hash is a flat dictionary, but its values cross-reference each other 
 - A string-valued entry is treated as a Formula and evaluated.
 - Any other value is taken verbatim.
 
-`tier` is always present (Tier 0 → 0.5 per project convention). `rank` is always present. `caster_tier` — the casting Creature's Tier — is supplied by the casting pipeline at cast time; it differs from `tier` (the Ability's own Tier) and lets an Effect scale with whoever cast it rather than with the affected Creature. An Ability whose `modifiers` must resolve against the caster (e.g. Magic Weapon, whose bonus follows the *caster's* Tier even when the weapon's wielder is someone else) plumbs `caster_tier` into the Active Effect's `metadata` through an Effect Hash entry, the same way `rage` plumbs `level`. Names from the Effect Hash become available as soon as they're resolved, so a later entry's Formula may reference an earlier entry's value.
+`tier` is always present (Tier 0 → {{Tier Zero Value}}, `Tier Zero Value`). `rank` is always present. `caster_tier` — the casting Creature's Tier — is supplied by the casting pipeline at cast time; it differs from `tier` (the Ability's own Tier) and lets an Effect scale with whoever cast it rather than with the affected Creature. An Ability whose `modifiers` must resolve against the caster (e.g. Magic Weapon, whose bonus follows the *caster's* Tier even when the weapon's wielder is someone else) plumbs `caster_tier` into the Active Effect's `metadata` through an Effect Hash entry, the same way `rage` plumbs `level`. Names from the Effect Hash become available as soon as they're resolved, so a later entry's Formula may reference an earlier entry's value.
 
 Damage-expression-only variables (`success`, `critical`, `attribute`) must **not** appear in Effect Hash Formulas, Range Formulas, or Target Formulas — those are resolved before any roll. The validator does not catch this; it surfaces as an unresolved-name error at evaluation time.
 
@@ -361,7 +656,7 @@ The Abilities module enforces the rules linking damage Effects to the damage_typ
 - A Catalog Ability whose `damage_type` is **`physical`** must additionally declare a non-negative integer `threshold`. Physical damage opts into Runtime Bucketing, so Severity is decided at damage-application time by Combat — but the Threshold input is data the Ability itself must carry.
 - A `threshold` field on a non-physical Ability is a validation error.
 - Every damage Effect must have a determinable Severity (explicit per-Effect or via the Ability's `damage_type`).
-- A Catalog Ability with `attack_roll: true` and **no** declared damage Effects is allowed — Combat computes implicit damage (`Tier + Degree of Success + attack bonus`).
+- A Catalog Ability with `attack_roll: true` and **no** declared damage Effects is allowed — Combat computes the default Spell damage: Quarter Mod + Tier + Competency + the hit's Degree of Success (*The Elemental Ladder* names the rungs that use the Half Mod).
 
 Aspect-axis Abilities that vary `damage_type` per aspect declare it as a parallel list (e.g. `damage_type: [fire, acid, electricity, cold]`).
 
@@ -373,15 +668,72 @@ Every Effect string falls into exactly one of three kinds, by string shape:
 - `"<expression> damage"` or `"<expression> <severity> damage"` → Damage Object.
 - Otherwise → `{ kind: 'effect', name: <string> }`. The Abilities module does not check that the name exists in any catalog — that's the Conditions module's job at apply time.
 
+### Concentration checks
+
+A **Concentration Check** is a check made with the Spell's casting skill (the skill it was cast with) to hold or complete a casting while something works against it. Whether and when one is required belongs to the rule that asks for it; this section defines how it is built.
+
+A Concentration Check is made as a normal check, with one of two difficulty forms:
+
+- **Success threshold.** The check must reach a Success Threshold of the stated value. Metamagic uses this form.
+- **Penalty.** A Circumstance Penalty of the stated size is added to the check. Damage uses this form.
+
+Passing keeps the casting or Concentration; failing loses it, with the consequence stated by the rule that asked.
+
+Instances:
+
+- **Metamagic.** Using one or more Metamagic Feats ([feats_design.md](../feats/feats_design.md)) on a Spell requires an additional action spent concentrating before it is cast. Success threshold = `number of Metamagic Feats applied + Spell Tier` (Tier 0 counts as {{Tier Zero Value}}). Failing loses the Spell and its mana cost. A Feat that removes the concentration action (Quicken Spell) says so in its own entry.
+- **Damage.** Taking damage while holding a Concentration or Casting Entry. Penalty = `Spell Tier + damage dealt`. Owned by Encounter ([encounter_design.md](../encounter/encounter_design.md), *Concentration enforcement*), where it is called the Concentration Save.
+
+### Who casts a Spell
+
+A Creature casts a Spell at its `activation_time` only where one of these gives it the Spell:
+
+- **A Class's spellcasting ability.** The Spells its Class gave it, once the Class's progression has granted the ability that casts them and not before ([creatures_design.md](../creatures/creatures_design.md) → *Get Granted Abilities*).
+- **A spell-like ability** (below).
+- **An Item** that holds the Spell ([equipment_design.md](../equipment/equipment_design.md) → *Item Forms*).
+
+A Creature with none of these for a Spell casts it only as a Ritual (below). Knowing of a Spell lets nobody cast it, and the Spells of a Ritual book are its bearer's Rituals, never its Spells to cast.
+
+The Skill each is cast with is Creatures' ([creatures_design.md](../creatures/creatures_design.md) → *Casting Skill*).
+
+### Rituals
+
+A Ritual is the circle drawn out for one cast of a Spell ([abilities_glossary.md](abilities_glossary.md)). A Creature may draw one for a Spell when all of these hold:
+
+- The Spell is in a Ritual book it carries (or among its Memorized Rituals).
+- The Spell's Tier is no higher than its own.
+- It holds the Feat **Ritual Casting** bound to a Skill the Spell lists ([feats_design.md](../feats/feats_design.md) → *Skill Feats*). The Ritual is cast with that Skill. A Wizard and an Arcane Trickster hold the Feat for `arcana` from level 1.
+
+A Cleric's **Sacred Rites** (level 1, an Ability, not a Feat) gives it a Ritual for every Spell that can be cast with Invocation, no book needed, at or below its Tier. Anyone else with Invocation takes Ritual Casting for it and needs the book, as with any other Skill.
+
+- **Drawing it** takes the `Ritual` config's `cast_time` for the Spell's Tier, in minutes, and its `gold` for that Tier. The shortest of them is many Rounds: a Ritual is never the work of a turn.
+- **Casting from it** is then one cast of the Spell, at the Spell's own `activation_time`, Mana cost and any other cost it carries. The cast uses the Ritual up.
+
+Nothing keeps track of a Ritual being drawn: the Game Master moves the clock and takes the gold.
+
+### Spell-like abilities
+
+A Spell a Creature gains through a Feat, Race or Class, rather than learning it as a Spell of its own list, is a spell-like ability. It costs mana as the Spell normally does; a granting source may change the cost (a Familiar's spell-like abilities cost twice as much). Whether it also spends Arcane Study points is the granting source's rule.
+
 ### Universal forms and skills
 
 `Universal Spell Casting Skills` and `Universal Item Forms` are appended **implicitly** at lookup time, not stored on the Ability. Data files must not list a universal entry in `skills` or `items` (validator rejects). Spells get universal skills/forms appended; Talents do not. Item-Only Spells do **not** receive universal Item Forms — only the explicit list applies, since the universal forms (scroll, wand) wouldn't make sense for them.
+
+### Spell components
+
+Unless the entry says otherwise, every Spell has verbal and somatic components: a creature that cannot speak cannot cast it (see `silenced`), and one that cannot move its hands and arms freely cannot either.
+
+### Flavored conditions
+
+A Save outcome may be a list of Effect Names, and a Spell's description may dress them in flavor. A flavored condition is the named conditions with different narration and no other rules: a laughing fit is `stunned` and `prone`.
 
 ### Conditional saves
 
 A Save Spec may carry a `condition` field (`on_fail` or `on_fumble`) that gates whether the save is offered. The Abilities module reports conditional saves verbatim; **dispatch is the caller's job** — the Abilities module never inspects prior save results.
 
-`fumble` outcome dispatch is also caller-side: when a save's Degree of Failure meets or exceeds the Default Fumble Threshold, the `fumble` outcome (if defined) replaces the plain `fail` outcome.
+`fumble` outcome dispatch is also caller-side: when the save failed and its own Roll fumbled — a DoIS of −Default Fumble Threshold or less — the `fumble` outcome (if defined) replaces the plain `fail` outcome. The casting check plays no part in whether a save fumbled.
+
+A save made later against a lasting Spell, with no new casting check against it, is an unopposed Check: Success at the Default Success Threshold, Fumble at −Default Fumble Threshold.
 
 ### Trigger lookup
 
@@ -401,7 +753,7 @@ Flat numeric bonuses while the Creature has the Ability are handled by Modifiers
 ### Owned by the Abilities domain
 
 - Loading and validating `spells.yaml`, `talents.yaml`, `stateful_abilities.yaml`, `modifier_abilities.yaml`, `roll_tables.yaml`, and `abilities_config.yaml`.
-- Loading and validating **Roll Tables** (`roll_tables.yaml`): named die-tables an Ability fires on. A Catalog Ability points at one through its `roll_table:` field (a Talent like Kesser's Gambit → the *Kesser Reversal Table*). Each table declares a `die` and one `entries` row per face, keyed `1..die`, each with a `name` and `effect`; the validator rejects a missing/out-of-range face, an entry missing its `name`/`effect`, and any Ability whose `roll_table` names a table that does not exist. Exposed through `Abilities.roll_table(name)` and `Abilities.roll_table_for(ability)`. The combat-side roll + resource spend lives in the Encounter domain (`encounter_roll_table_stub.md`); Abilities only stores the table.
+- Loading and validating **Roll Tables** (`roll_tables.yaml`): named die-tables an Ability rolls on. A Catalog Ability points at one, or at several in the order they are rolled, through its `roll_table:` field (a Talent like Kesser's Gambit → the *Kesser Reversal Table*; a Spell like Hearsay → *Town Spirits*, then *Spirit Interests*). Each table declares a `die` and its `entries`, keyed by face: a key is a face or an inclusive range of faces such as `2-3`, and together the keys cover `1..die` exactly once. A row carries a `name`, and may carry an `effect` or a `roll` list of tables to roll next; a row may be its `name` alone (the spirit a table lands on). The validator rejects a key that is neither a face nor a range, a face outside `1..die`, a face with no row or with more than one, a row with no `name`, a `roll` that is not a list of table names, and any Ability whose `roll_table` names a table that does not exist. A table named only in a row's `roll` need not exist yet. Exposed through `Abilities.roll_table(name)`, `Abilities.roll_table_row(table, face)` (the row a face lands on), `Abilities.roll_tables_for(ability)` (every table an Ability names, in order) and `Abilities.roll_table_for(ability)` (the one table an Ability fires on as a Reaction; none for a Spell, whose caster rolls its tables). The combat-side roll + resource spend lives in the Encounter domain (`../ui/encounter_roll_table_stub.md` for a Reaction's table; `../encounter/encounter_design.md` → *Roll Tables of a Spell* for the tables a Spell's caster rolls, `roll` chains included); Abilities only stores the table.
 - Schema validation: rejecting unknown Types, Schools, Casting Skills, Item Forms, Properties, Save Attributes, Save Outcome Keys, Action Aliases, Real-Time Aliases, Range names, Area Shapes, Damage Type names, Trigger Event names, Bonus Type names, Polarity values; checking Variant parallel-list lengths; rejecting overrides of structural fields; rejecting universal-entry leaks; rejecting Abilities that declare both `tier` (as a list) and `aspects`; rejecting `school`/`items`/`item_only`/`polarity` on Talents.
 - Validating Severity rules: every damage Effect has a determinable Severity; `damage_type: physical` requires `threshold`; `threshold` rejected on non-physical Abilities.
 - Resolving Variants: applying Overrides, constructing names, performing `{name}` and `{aspect}` substitution.
@@ -423,7 +775,7 @@ Flat numeric bonuses while the Creature has the Ability are handled by Modifiers
 - **Damage Type behavior.** Severity defaults, Mechanics, Runtime Bucketing live in damage_types (folded into Combat) and its consumers.
 - **Computing implicit damage from attack rolls.** Combat.
 - **Applying named effects.** Conditions.
-- **Active-effect bookkeeping, channel and Reservoir tracking.** Conditions and Combat.
+- **Active-effect bookkeeping and channel tracking.** Conditions and Combat.
 - **Consuming spell slots, charges, mana.** Creatures and Item modules.
 - **Mapping Creatures to known Abilities.** Creatures.
 - **Determining who is in an `area`.** Combat computes overlap.

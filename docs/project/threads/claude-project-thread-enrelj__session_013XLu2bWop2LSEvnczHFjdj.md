@@ -1,0 +1,181 @@
+# Thread log
+
+- **Branch:** `claude/project-thread-enrelj` (started from `claude/temp-main` at v0.199)
+- **Session:** `session_013XLu2bWop2LSEvnczHFjdj`
+
+## 1. The 16 draft spell series (2026-12-30)
+
+**Asked:** "Let's que up the other session threads." This thread took the 16 series of Part 5 in `docs/project/spell_review/spells_not_approved.yaml`, drafted by `session_013XLu2ZzyRJWupJUEoWEh7i`: bring them in line with the author's rules and prepare them for review. Repair is left out. None is approved, so none goes into the catalog.
+
+**Done:** all 64 Tiers are written out in the project file `spells/draft_series_review.md`, each rewrite beside its original with the reason. The same drafts in the catalog's format are in `spells/tools/draft_series.yaml`. The author's own text (Grudge, Foresight) is unchanged. The largest changes:
+- Shield: casting it uses the reaction the defense needed, so the casting roll is now the defense.
+- Anticipate Peril: Guidance does nothing to initiative, which has no target number; the bonus is Providence.
+- Shape Stone: digging and piling earth left to Expeditious Excavation.
+- Portent has a Tier 0. The Tier 3s that were only larger Tier 2s do something new.
+
+**Open:** approval, one group at a time, starting with Grudge. Cleric domains for five series, whether a servant's spirit obeys, and a glossary entry for ethereal.
+
+**Asked of the author, not answered yet:**
+1. May Clerics of Vengeance, Despair, Travel, Artifice and Earth pick Grudge, Despair, Recall, Creation and Shape Stone, in that order?
+2. May the spirit in Unseen Servant do as it is asked, when the spirits of Coalesce and Hearsay are not under the caster's control?
+3. May "ethereal" (Blink) become a glossary entry, as darkvision did?
+
+**Review order given:** Grudge, Foresight, Despair, Shield, Resist Energy, Smite, Glitterdust, Anticipate Peril, Portent, Fetch, Recall, Creation, Unseen Servant, Wall of Force, Shape Stone, Blink.
+
+## 2. Notes for every conversation (2026-12-30)
+
+**Said (project chat):** "The CLAUDE file indicates that each session should make it's own file and keep notes about what is being said. We need to do this for every conversation including project conversations and any threads you spawn that I respond in."
+
+**Done:** this file already existed; the open questions and the review order were added to entry 1. Each instruction, answer or approval given in this thread gets an entry here.
+
+**Open:** the review of the 16 series, as in entry 1.
+
+## 3. How big a bonus to attacks is; Grudge reworked elsewhere (2026-12-30)
+
+**Said (project chat):**
+- On Petty Grudge: "Casting a spell to give a creature a -1 penalty on attacks for one round is lack luster." Proposed: -1 on attacks against others, +1 on attacks against you, and a Wisdom save each time the creature tries to attack someone else, losing the attack on a failure. An attack includes an offensive spell whose area leaves you out.
+- "No, bonuses to attacks cannot exceed tier (rounded up). We only double tier for focused bonuses like athletics (climb) checks."
+
+**Done:** checked the other 15 series against the rule. Only Smite broke it: 1, 2, 4 and 6 extra damage is now 1, 1, 2 and 3. Foresight, Shield and Anticipate Peril were within it. The class lists are gone from the review file: they put Bloodrager on Tiers 2 and 3, which it does not learn.
+
+**Open:** Grudge is being reworked in the project chat; its section in the review file is the old text. The three questions of entry 1.
+
+## 4. Grudge's new text in the draft file (2026-12-30)
+
+**Said (project chat):** "update the draft file with these new changes please", to Grudge as redrafted there from the author's idea in entry 3.
+
+**Done:** all four Tiers are rewritten in the review file and the YAML draft, each beside its original. The penalty and bonus are 1, 1, 2 and 3. There is no save when cast; a Wisdom save comes with each attack on someone other than the caster. A failed save under Blood Feud also stops every such attack until the creature's next turn. Not in the catalog.
+
+**Open:** Grudge's approval, and two suggestions by Claude marked as unanswered in the file: a caster who fails the save keeps the mana, and Clerics of Vengeance get the spell.
+
+## 5. Grudge has a save when cast, and an orb (2026-12-30)
+
+**Said:** "Grudge grants a save when cast. Making the initial save ends the spell. I think an orb of this would be fun. Throw something that breaks against someone and they develop a grudge. Add that option."
+
+**Done:** every Tier starts with a Wisdom save, and a creature that makes it is unaffected. One that fails still saves again at each attack on someone else. Orb is among the items of every Tier. Both are in the review file and the YAML draft, not the catalog.
+
+**Open:** Grudge is language-dependent and an orb says nothing: Claude suggests dropping the tag. Still unanswered from entry 4: the mana of a caster who loses the action, and Clerics of Vengeance.
+
+## 6. Seething Feud (2026-12-30)
+
+**Said:** "Maybe Seething Feud would be better? We don't need to use Grudge for each version. It is imporant the names sound good."
+
+**Done:** Tier 2 is Seething Feud in the review file and the YAML draft: Petty Grudge, Grudge, Seething Feud, Blood Feud. Offered an alternative with a different noun for each Tier: Petty Spite, Grudge, Seething Hatred, Blood Feud.
+
+**Open:** the author's word on the names, and the three questions on Grudge from entries 4 and 5.
+
+## 7. Grudge is a Bard spell too (2026-12-30)
+
+**Said:** "Oh this spell is absolutely a bard spell as well as arcana."
+
+**Done:** every Tier of Grudge is cast with Arcana or any Perform, in the review file and the YAML draft.
+
+**Open:** which Perform skills, if not all; whether Despair, the other emotion draft, should be a Bard spell too; and the names and three questions of entries 4 to 6.
+
+## 8. Grudge's three questions answered (2026-12-30)
+
+**Said:** "1. Yes you can drop language dependent 2. No, they don't cast the spell so no lost mana 3. Yes" (Clerics of Vengeance get it).
+
+**Done:** in the review file and the YAML draft, Grudge is no longer language-dependent, Clerics of Vengeance may pick it, and Petty Grudge adds: "A spell lost this way is not cast and costs no mana."
+
+**Open:** Grudge's approval; whether Despair is a Bard spell too; the domains of Despair, Recall, Creation and Shape Stone; and questions 2 and 3 of entry 1.
+
+## 9. Grudge approved (2026-12-30)
+
+**Said:** "Make T3 a 30' radius and only affect enemies. This spell is approved"
+
+**Done:**
+- Petty Grudge, Grudge, Seething Feud and Blood Feud are in the catalog, with the crossed blades as their icon (Claude's pick). The draft is out of `spells_not_approved.yaml`.
+- Merged `claude/project-thread-13xxim` first; its APKs, build log and device logs were left out.
+- The app asks for the save when the spell is cast. The penalty, the bonus and the save before each attack on someone else are the DM's for now (developers_guide.md → *Combat and magic*).
+
+**Open:** whether Despair is a Bard spell too; the domains of Despair, Recall, Creation and Shape Stone; and questions 2 and 3 of entry 1. Foresight is the next group.
+
+## 10. Foresight reworded (2026-12-30)
+
+**Said:** "Foresights group description is too mechanical. This isn't for technical language but common and sometimes slightly flowery language", with new wording for the spell: "Announce your next action as part of rolling this spell. If you take the announced action then you gain a +1 Guidance bonus on the roll and may substitute the dice rolled by this spell for the roll. You must still spend dice on the next action as normal but use the results rolled here instead. Any dice rerolled or otherwise modified on this check cannot be modified again"
+
+**Done:**
+- The review file has that wording at Tiers 0 and 1, and the same wording fitted to Tier 2 (concentration, +2) and Tier 3 (an ally, +3). The old limit "no bonus but the Guidance bonus" is gone.
+- New group description: "Glimpse the moment before it comes, and meet it already knowing how it unfolds." Portent's had the same fault: "Read the threads of fate, and pull one when the time is right."
+- Grudge was merged into `claude/project-thread-13xxim` and `claude/temp-main` by the thread that finalizes the catalog.
+
+**Rule for every series:** a group description is plain, sometimes slightly flowery language, never rules.
+
+**Open:** Foresight's approval, and whether its Tier 3 also helps the caster.
+
+## 11. Tier 1 of Foresight is not much of an upgrade (2026-12-30)
+
+**Said:** (quoting the fields and the old text of the Tier) "I am realizing that making the T1 a bonus action rather then a main action isn't much of an upgrade as they still must use a main actions worth of dice."
+
+**Done:** checked the action rules, which agree. Claude suggested that Quick Glimpse last rank turns instead, so the roll can be made on a quiet turn and held for the announced action. Nothing is changed yet.
+
+**Open:** what Tier 1 gains; Foresight's approval; whether its Tier 3 also helps the caster.
+
+## 12. Foresight rolls fewer dice (2026-12-30)
+
+**Said:** "No, rank turns is too much for the T1. I think what we have is pretty close to what I want. Let's remove the guidance bonus from T0. Let's allow them to roll less dice. So if they plan on rolling 8 dice for their attack, they can choose to roll only 4 for this spell. They then would be able to choose to keep the 4 rolled (and roll 4 more) or roll 8 dice. We should remove the bonus action as the higher tier versions must use a main action to concentrate"
+
+**Done, in the review file:**
+- Tier 0 gives no Guidance bonus. Tiers 1 to 3 keep +1, +2, +3.
+- Every Tier may roll fewer dice than the action uses; the caster then keeps them and rolls the rest, or rolls the whole action anew.
+- Tier 1 is a Main Action lasting 1 turn. It is no longer quick, so Claude renamed it Premonition.
+
+**Open:** Foresight's approval, with the name Premonition; whether its Tier 3 also helps the caster.
+
+## 13. Foresight's actions (2026-12-30)
+
+**Said:** "Hmmm...... T0 is a main action self only. T1 is a bonus action self only. T2 is a bonus action self only and no concentration. For rank turns you can, as a bonus action, activate the spell. T3 is a bonus action and no concentration. For rank turns you can, as a free action, activate the spell. Can be used on others. Thoughts?"
+
+**Done:** Claude agreed: now that fewer dice can be rolled, a bonus action (2 dice at least, not 4, and no main action used) is a real upgrade. The review file has the new actions. A free action can cost no dice, which would give +3 for nothing, so Claude added a floor of 2 dice at Tier 3. "Others" is read as you or an ally.
+
+**Open:** Foresight's approval, with the floor of 2 dice at Tier 3 and the name Premonition.
+
+## 14. Despair, Shield, Resist Energy and Smite (2026-12-30)
+
+**Said:**
+- Despair: "Group description: Immobilize creatures with grief. I think each of these spells should be considered being added to a domain. Any emotion spell should be considered as a bard spell. How does T1 Despair compare to T1 Laughter? Which is more powerful? It sounds like they are nearly identical"
+- Shield: "If you are giving yourself a bonus to defence, as a reaction, then you cannot take a reaction to actually defend. We currently have healing ward, which probably should be moved to the warding school as it doesn't actually heal."
+- Resist Energy: "These spells should grant a saving throw bonus to effects with the specified descriptor (fire, cold, electricity, acid). Additionally fire and cold should give the bonus to heat and cold descriptors. Reducing damage by 1 is pretty mild. Make it 2 for T0, 5 for T1, 10 for T2, 20 for T3. Remove that immunity nonsense. Remember we will eventually have to make T5 versions. If they are already immune at T3 then what possible growth will we have?"
+- "Smite sounds alot like a spell we already have"
+
+**Done:**
+- Review file, Despair: a Bard and a Despair-domain spell with Brett's group description. It inflicts a new condition, despondent (cannot move, cannot take reactions), with a free new save each turn. Claude's earlier draft had a fault: its new save cost a full turn action, which a distracted creature can never take.
+- Review file, Resist Energy: 2, 5, 10 and 20 less damage; save bonuses of +1, +2, +4 and +6 (Claude's numbers, as Protection from Poison has); Tiers 2 and 3 renamed Elemental Ward and Elemental Aegis; Protection domain suggested, in place of Invocation.
+- Catalog: Healing Word moved from pneumancy (healing) to resonance (warding). "Healing ward" is read as Healing Word, since Ward is already a warding spell.
+
+**Rules for every series:** consider a domain for each; consider any emotion spell for Bards; no immunity by Tier 3, so Tiers 4 and 5 have room to grow.
+
+**Open:** approval of Foresight, Despair and Resist Energy; whether to drop Shield (Healing Word and Spiritual Shield cover it) and Smite (close to Divine Favor); whether Fear is a Bard spell too.
+
+## 15. Foresight and Resist Energy approved (2026-12-30, in the project chat)
+
+**Said,** to a numbered list of open questions:
+- Foresight: "Yes approved."
+- Despair: "Whats the difference between stunned and despondent?"
+- Resist Energy: "approved"
+- Drop Shield and Smite: "Yes"
+- Give Bards Fear: "Yes"
+- Drop Portent, which overlaps Foresight: "Yes"
+- On another question: "Context please. Always give me context"
+
+**Done:**
+- Foresight and Resist Energy are in the catalog, with the winged eye and the dome shield as icons (Claude's picks). Their effects are the DM's for now (developers_guide.md → *Combat and magic*).
+- The Acid, Cold, Electricity and Fire spells carry their descriptor, so that Resist Energy's save bonus has something to count against.
+- Fear is a Bard spell too, and stays in the Death domain.
+- Shield, Smite and Portent are out of the drafts.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open:** Despair, held until Brett has the answer about despondent. Glitterdust is the next group.
+
+## 16. Despair approved (2026-12-30, in the project chat)
+
+**Said:** "Let's add another detail to T3 Overwhelming Grief. Do some emotional damage on a failed save. Approved"
+
+**Done:**
+- Despair is in the catalog, with the cracked mirror as its icon (Claude's pick), for Arcana, any Perform and the Despair domain.
+- The new condition despondent: cannot move, and cannot take reactions. The app applies both.
+- Overwhelming Grief deals emotional damage when the save against the cast is failed, and none when it is made. The amount is the rules' default: Successes + Quarter Mod + Tier + Competency. The later saves that end the grief deal none. The app does this (`damage_on_success: none` on a Save).
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open:** Glitterdust, shown to Brett for approval.

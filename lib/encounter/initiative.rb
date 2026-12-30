@@ -1,3 +1,4 @@
+require_relative '../test_dice'
 require 'dice_resolution'
 
 module Encounter
@@ -30,10 +31,26 @@ module Encounter
       raw.to_s.upcase.chars.select { |c| allowed.include?(c) }.sort.reverse.join
     end
 
+    # A Dice Result String back to die values ("X52" → [10, 5, 2]).
+    def decode(str)
+      chars = valid_chars
+      str.to_s.chars.filter_map { |ch| (i = chars.index(ch)) && i + 1 }
+    end
+
+    # A key that sorts ascending in turn order: the higher die first, then, with
+    # every die level, the longer row. Each byte is inverted; the closing "\xFF"
+    # is above every inverted die, so a row that runs out sorts after.
+    def sort_string(str)
+      str.to_s.bytes.map { |b| 255 - b }.push(255).pack('C*')
+    end
+
     # Dice count = floor(Initiative Attribute / Initiative Divisor).
+    # Hearing Conditions reduce the count (conditions_effect_names.yaml →
+    # ringing_ears, muffled_hearing, deafened).
     def dice_count_for(creature)
       attr = creature.attribute_value(Config.initiative_attribute)
-      attr / Config.initiative_divisor
+      count = attr / Config.initiative_divisor
+      creature.respond_to?(:condition_adjusted) ? creature.condition_adjusted(:initiative_dice, count) : count
     end
 
     # Roll a fresh set of `count` dice. Overridable for tests via the
@@ -43,14 +60,16 @@ module Encounter
     end
 
     def default_roll(count)
-      Array.new(count) { rand(1..die_size) }
+      Array.new(count) { TestDice.rng("initiative").rand(1..die_size) }
     end
 
     # Apply Initiative Luck, then Initiative Insight, then encode the
     # final dice as a Dice Result String. `roller` rerolls dice during
-    # Luck. Returns the Dice Result String.
+    # Luck. A block is given the dice once Luck has rerolled them and answers
+    # the dice to go on with (Improved Initiative). Returns the Dice Result String.
     def resolve(dice, luck: 0, insight: 0, roller: method(:default_roll))
       dice = apply_luck(dice, luck, roller)
+      dice = yield(dice) if block_given?
       dice = apply_insight(dice, insight)
       DiceResolution.dice_result_string(dice)
     end

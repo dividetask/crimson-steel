@@ -153,34 +153,35 @@ module Conditions
     end
 
     # ===== Apply Magic Toxicity =====
-    def apply_magic_toxicity(amount:, kind:, charisma:, tier:)
-      kind = kind.to_sym
-      threshold = toxicity_threshold(charisma, tier)
-
-      if kind == :positive && @state.magic_toxicity > threshold
-        return { accepted: false, charisma_damage: 0 }
-      end
-
-      pre = @state.magic_toxicity
+    # Never refused. A Creature already Oversaturated takes 1 Charisma damage
+    # for each point; one it takes past its threshold takes none
+    # (conditions_design.md → Magic toxicity).
+    def apply_magic_toxicity(amount:, charisma:, tier:)
+      damage = toxicity_damage(amount: amount, charisma: charisma, tier: tier)
       @state.magic_toxicity += amount
-
-      charisma_damage =
-        [0, @state.magic_toxicity - threshold].max - [0, pre - threshold].max
-
-      if charisma_damage > 0
-        apply_ability_damage(:cha, @catalog.toxicity_damage_severity => charisma_damage)
+      if damage.positive?
+        apply_ability_damage(@catalog.toxicity_threshold_attribute, @catalog.toxicity_damage_severity => damage)
       end
+      damage
+    end
 
-      { accepted: true, charisma_damage: charisma_damage }
+    # The Charisma damage +amount+ more Magic Toxicity would deal.
+    def toxicity_damage(amount:, charisma:, tier:)
+      oversaturated?(charisma: charisma, tier: tier) ? amount : 0
+    end
+
+    # At or over the Toxicity Threshold: magic restores nothing to the Creature.
+    def oversaturated?(charisma:, tier:)
+      @state.magic_toxicity >= toxicity_threshold(charisma, tier)
     end
 
     def toxicity_threshold(charisma, tier)
-      if @catalog.toxicity_threshold_tier_scaled?
-        tier_value = [0.5, tier].max
-        (charisma * tier_value).floor
-      else
-        charisma.floor
-      end
+      threshold = if @catalog.toxicity_threshold_tier_scaled?
+                    (charisma * [Creatures::Config.tier_zero_value, tier].max).floor
+                  else
+                    charisma.floor
+                  end
+      [threshold, @catalog.toxicity_threshold_minimum].max
     end
 
     # ===== Inflict Affliction =====
@@ -235,7 +236,10 @@ module Conditions
     # rolled DoIS in via `dois:`. The Potency Save Penalty is appended
     # to `save_input[:modifiers]` and surfaced on the result as
     # `:modified_input` so callers can confirm the value used.
-    def resolve_affliction(name, save_input, dois:, current_round: nil, creature_tier: 0)
+    # +amount+ and +potency+: the DM's own numbers for what the save does and
+    # the Potency it leaves, in place of what the save works out to
+    # (encounter_design.md → Saves at the start of a turn).
+    def resolve_affliction(name, save_input, dois:, current_round: nil, creature_tier: 0, amount: nil, potency: nil)
       name = name.to_s
       rule = @catalog.affliction(name)
       entry = @state.afflictions[name] or raise ArgumentError, "no active affliction: #{name}"
@@ -245,15 +249,16 @@ module Conditions
 
       # 1. Potency Save Penalty (appended, not merged).
       modifiers = (save_input[:modifiers] || save_input['modifiers'] || []).dup
-      modifiers << ['Competency', -(potency_before / divisor)]
+      modifiers << ['Focus', -(potency_before / divisor)]
       modified_input = save_input.merge(modifiers: modifiers)
 
-      successes = [0, dois].max
-      failures = [0, -dois].max
+      outcome = affliction_outcome(name, dois: dois, creature_tier: creature_tier)
+      successes = outcome[:successes]
+      failures = outcome[:failures]
 
       # 3. Magnitude.
-      magnitude = 1 + (potency_before / divisor)
-      net_magnitude = [0, magnitude - successes].max
+      magnitude = outcome[:magnitude]
+      net_magnitude = amount.nil? ? outcome[:net_magnitude] : [0, amount.to_i].max
 
       # 4. Apply effect.
       applied = nil
@@ -262,16 +267,7 @@ module Conditions
       end
 
       # 5. Evolve Potency.
-      per_success_raw = rule['potency_per_success'] || @catalog.default_potency_per_success
-      per_failure_raw = rule['potency_per_failure'] || @catalog.default_potency_per_failure
-      decay_raw       = rule['potency_decay']       || @catalog.default_potency_decay
-
-      per_success = tier_substitute(per_success_raw, creature_tier)
-      per_failure = tier_substitute(per_failure_raw, creature_tier)
-      decay       = tier_substitute(decay_raw,       creature_tier)
-
-      delta = -(decay.floor) - (successes * per_success).floor + (failures * per_failure).floor
-      new_potency = [0, potency_before + delta].max
+      new_potency = potency.nil? ? outcome[:new_potency] : [0, potency.to_i].max
 
       next_round = nil
       if new_potency.zero?
@@ -306,6 +302,27 @@ module Conditions
       }
     end
 
+    # What a save of +dois+ would do to an Affliction, nothing applied: the
+    # Magnitude its effect lands with and the Potency it is left at.
+    def affliction_outcome(name, dois:, creature_tier: 0)
+      name = name.to_s
+      rule = @catalog.affliction(name)
+      entry = @state.afflictions[name] or raise ArgumentError, "no active affliction: #{name}"
+      potency_before = entry[:potency]
+      successes = [0, dois].max
+      failures = [0, -dois].max
+      magnitude = @catalog.base_affliction_magnitude + (potency_before / @catalog.potency_divisor)
+
+      per_success = tier_substitute(rule['potency_per_success'] || @catalog.default_potency_per_success, creature_tier)
+      per_failure = tier_substitute(rule['potency_per_failure'] || @catalog.default_potency_per_failure, creature_tier)
+      decay       = tier_substitute(rule['potency_decay']       || @catalog.default_potency_decay,       creature_tier)
+      delta = -(decay.floor) - (successes * per_success).floor + (failures * per_failure).floor
+
+      { successes: successes, failures: failures, magnitude: magnitude,
+        net_magnitude: [0, magnitude - successes].max,
+        new_potency: [0, potency_before + delta].max }
+    end
+
     # ===== List Pending Afflictions =====
     def list_pending_afflictions(current_round)
       @state.afflictions.each_with_object([]) do |(name, entry), out|
@@ -333,6 +350,33 @@ module Conditions
         )
       end
       results
+    end
+
+    # Fatigue track, mildest first (conditions_effect_names.yaml).
+    FATIGUE_TRACK = %w[winded tired exhausted].freeze
+
+    # The fatigue stage the Creature is at, or nil.
+    def fatigue_stage
+      names = active_effect_names
+      FATIGUE_TRACK.reverse.find { |n| names.include?(n) }
+    end
+
+    # Names the catalog also uses for a derived value adjusted_value reads.
+    VALUE_SYNONYMS = { 'movement' => 'speed', 'combat_dice' => 'combat_pool' }.freeze
+
+    # +value+ after this Creature's set_value / scale_value mechanics for +target+.
+    def adjusted_value(target, value)
+      t = target.to_s
+      mechs = @state.named_effect_mechanics.select do |m|
+        d = m[:data] || {}
+        named = (d['target'] || d[:target]).to_s
+        %w[set_value scale_value].include?(m[:kind].to_s) && (VALUE_SYNONYMS[named] || named) == t
+      end
+      return value if mechs.empty?
+      sets = mechs.select { |m| m[:kind].to_s == 'set_value' }.map { |m| (m[:data]['value'] || m[:data][:value]).to_i }
+      return sets.min unless sets.empty?
+      factor = mechs.map { |m| Rational((m[:data]['factor'] || m[:data][:factor]).to_s) }.min
+      value - (value * (1 - factor)).floor
     end
 
     # ===== Apply Effect =====
@@ -450,10 +494,17 @@ module Conditions
 
     # ===== Resolve Acid Turn Start =====
     def resolve_acid_turn_start
-      @state.acid_counter = (@state.acid_counter / 2)
+      @state.acid_counter = (@state.acid_counter / @catalog.acid_counter_decay_divisor)
       damage = @state.acid_counter
       apply_hit_point_damage(minor: damage) if damage > 0
       damage
+    end
+
+    # ===== Clear Acid Counter =====
+    def clear_acid_counter
+      cleared = @state.acid_counter
+      @state.acid_counter = 0
+      cleared
     end
 
     # ===== Apply Elemental (acid/fire) Wound =====
@@ -473,17 +524,21 @@ module Conditions
     end
 
     # ===== Regenerate (per turn) =====
-    # Each turn, Regeneration mends `minor_amount` Minor hit-point damage
-    # (the Creature's Tier, so faster, higher-Tier creatures — which take
-    # multiple turns per round — heal more) plus 1 Moderate. Each Severity
-    # heals only its own counter (no cascade, no Minor↔Moderate conversion).
-    # Major damage is left to the hourly Regeneration. Suppressed entirely
-    # while the Creature carries unhealed acid or fire damage.
+    # Each turn, Regeneration mends `minor_amount` Minor hit-point damage (the
+    # Creature's Tier + Regeneration Minor Per Turn Bonus, so faster,
+    # higher-Tier creatures — which take multiple turns per round — heal more),
+    # and every Regeneration Moderate Interval Turns turns 1 Moderate. Each Severity heals only its own counter (no cascade, no
+    # Minor↔Moderate conversion). Major damage is left to the hourly
+    # Regeneration. Nothing mends while the Creature carries unhealed acid or
+    # fire damage; the turn count runs on, as the hourly schedule does.
     def regenerate_turn(minor_amount)
+      @state.regen_turns += 1
+      fifth = @state.regen_turns >= @catalog.regeneration_moderate_interval_turns
+      @state.regen_turns = 0 if fifth
       return { regenerated: false, blocked: true } if regeneration_blocked?
 
       minor    = heal_severity(:minor, [minor_amount.to_i, 0].max)
-      moderate = heal_severity(:moderate, 1)
+      moderate = fifth ? heal_severity(:moderate, 1) : 0
       { regenerated: (minor + moderate).positive?,
         healed: { minor: minor, moderate: moderate } }
     end
@@ -498,11 +553,17 @@ module Conditions
     # The schedule always advances with the clock; a Major only mends on an
     # elapsed hour when the Creature is not suppressed and actually carries
     # Major damage, so hours spent blocked (or undamaged) are not banked.
-    def regenerate_hourly_majors(now_round, rounds_per_hour)
+    #
+    # `since`: where the clock stood before it moved. A schedule that starts
+    # with this call counts its first hour from there, so the wait that
+    # starts it mends for the hours it covers.
+    def regenerate_hourly_majors(now_round, rounds_per_hour, since: now_round)
       rounds_per_hour = rounds_per_hour.to_i
       return { healed_major: 0 } if rounds_per_hour <= 0 || now_round.nil?
 
-      @state.regen_major_round ||= now_round + rounds_per_hour
+      @state.regen_major_round ||= [(since || now_round).to_i, now_round].min + rounds_per_hour
+      # A clock set back never leaves the next Major more than an hour off.
+      @state.regen_major_round = [@state.regen_major_round, now_round + rounds_per_hour].min
       healed = 0
       while now_round >= @state.regen_major_round
         if !regeneration_blocked? && (@state.hp_damage[:major] || 0).positive?
@@ -523,6 +584,18 @@ module Conditions
       spent
     end
 
+    # ===== Follow Mana Max =====
+    # Ability Damage moves Mana Max (`lost` = how far below its undamaged
+    # value). Current Mana is kept, capped at the new Mana Max; Mana lost to
+    # the cap does not come back when the damage heals
+    # (conditions_design.md → Follow Mana Max).
+    def follow_mana_max(mana_max:, lost:)
+      return if lost == @state.mana_max_lost
+      current = (mana_max + lost - @state.mana_max_lost - @state.mana_spent).clamp(0, [mana_max, 0].max)
+      @state.mana_spent = [mana_max - current, 0].max
+      @state.mana_max_lost = lost
+    end
+
     # ===== Restore Mana =====
     def restore_mana(amount)
       restored = [amount, @state.mana_spent].min
@@ -534,6 +607,40 @@ module Conditions
     # ===== Set Mana Spent =====
     def set_mana_spent(amount:, mana_max:)
       @state.mana_spent = [[amount, 0].max, mana_max].min
+    end
+
+    # ===== Set Magic Toxicity =====
+    # Set by hand: none of what crossing the threshold does is applied.
+    def set_magic_toxicity(amount)
+      @state.magic_toxicity = [amount.to_i, 0].max
+    end
+
+    # ===== Set Hit Point Damage =====
+    # One Severity's counter, set by hand: no Temporary Hit Points absorb it
+    # and nothing a hit does (Shock, a Concentration save) follows.
+    def set_hit_point_damage(severity, amount)
+      sev = severity.to_sym
+      raise ArgumentError, "unknown severity: #{severity}" unless SEVERITIES.include?(sev)
+      set_hp_counter(sev, [amount.to_i, 0].max)
+      @state.hp_damage[sev] || 0
+    end
+
+    # ===== Set Affliction Potency =====
+    # An Affliction's Potency, set by hand: 0 ends it, and one the Creature
+    # does not have is inflicted at that Potency (its first save scheduled
+    # from +current_round+, as *Inflict Affliction* does). Returns the Potency.
+    def set_affliction_potency(name, potency, inflicter_tier: 0, current_round: nil)
+      name = name.to_s
+      potency = [potency.to_i, 0].max
+      entry = @state.afflictions[name]
+      if potency.zero?
+        @state.afflictions.delete(name)
+      elsif entry
+        entry[:potency] = potency
+      else
+        inflict_affliction(name, inflicter_tier: inflicter_tier, delta: potency, current_round: current_round)
+      end
+      potency
     end
 
     # ===== Apply Natural Recovery =====
@@ -615,7 +722,16 @@ module Conditions
     # concrete amount stored, so Get Modifiers surfaces it. Combat / Creatures
     # own deciding the bindings (per the design); Conditions just does the
     # arithmetic. Without `bindings`, a Formula amount stays 0 as before.
-    def apply_named_effect(name, source_id:, ends_on_round: nil, metadata: {}, bindings: {})
+    #
+    # `turns` times the Effect in the Creature's own turns instead of Rounds:
+    # *End Turn* counts one off at the end of each, and the Effect goes with
+    # the last (a condition that lasts "1 turn" ends with the Creature's next
+    # turn, not a Round later).
+    def apply_named_effect(name, source_id:, ends_on_round: nil, turns: nil, metadata: {}, bindings: {})
+      if FATIGUE_TRACK.include?(name.to_s) && !@stepping_fatigue
+        return apply_fatigue(name.to_s, source_id: source_id, ends_on_round: ends_on_round, turns: turns,
+                                          metadata: metadata)
+      end
       entry = @catalog.effect_name(name)
       mechanics = entry['mechanics'] || []
       applied_ids = []
@@ -634,6 +750,7 @@ module Conditions
             amount: amount,
             source_id: mech_source_id,
             ends_on_round: ends_on_round,
+            turns_left: turns,
             metadata: metadata.merge('formula' => mech['amount'].is_a?(String) ? mech['amount'] : nil,
                                      'effect_name' => name.to_s).compact
           )
@@ -646,7 +763,9 @@ module Conditions
             kind: mech['kind'],
             data: mech,
             ends_on_round: ends_on_round,
-            effect_name: name.to_s
+            effect_name: name.to_s,
+            turns_left: turns,
+            metadata: metadata
           )
         end
       end
@@ -703,12 +822,42 @@ module Conditions
       return true if hp_total >= (mult * max_hit_points).floor
 
       attribute_scores.each do |attr, score|
-        total = SEVERITIES.sum { |sev| @state.ability_damage[sev]&.[](attr.to_sym) || 0 }
-        return true if total >= (mult * score).floor
+        cap = (mult * score).floor
+        return true if cap.positive? && ability_damage_to(attr) >= cap
       end
+      return true if zero_effect_names(attribute_scores).include?('dead')
 
-      return true if @state.magic_toxicity >= (mult * toxicity_threshold).floor
-      false
+      # No Threshold (zero) is no Toxicity track: nobody dies of no toxicity.
+      cap = (mult * toxicity_threshold).floor
+      cap.positive? && @state.magic_toxicity >= cap
+    end
+
+    # ===== Attributes at zero =====
+    #
+    # An attribute is at zero once the Ability Damage to it has reached its
+    # score. `Attributes At Zero` names the Effects each one brings
+    # (conditions_design.md → Attributes at zero).
+    def attributes_at_zero(attribute_scores)
+      attribute_scores.filter_map do |attr, score|
+        attr.to_sym if score.to_i.positive? && ability_damage_to(attr) >= score.to_i
+      end
+    end
+
+    # [{ attribute:, effects: [names] }] for each attribute at zero that brings any.
+    def zero_effects(attribute_scores)
+      table = @catalog.attributes_at_zero_effects
+      attributes_at_zero(attribute_scores).filter_map do |attr|
+        names = table[attr] || []
+        { attribute: attr, effects: names } if names.any?
+      end
+    end
+
+    def zero_effect_names(attribute_scores)
+      zero_effects(attribute_scores).flat_map { |z| z[:effects] }.uniq
+    end
+
+    def ability_damage_to(attribute)
+      SEVERITIES.sum { |sev| @state.ability_damage[sev]&.[](attribute.to_sym) || 0 }
     end
 
     # ===== Dying? =====
@@ -722,30 +871,246 @@ module Conditions
         hp_total < (@catalog.death_multiplier * max_hit_points).floor
     end
 
+    # Gaining fatigue: up one stage from the current one, or straight to
+    # +stage+ when that is higher. Already exhausted: unconscious as well.
+    # The new stage replaces the old one; its duration is the grantor's.
+    def apply_fatigue(stage, source_id:, ends_on_round: nil, turns: nil, metadata: {})
+      current = fatigue_stage
+      idx = FATIGUE_TRACK.index(stage)
+      if current == FATIGUE_TRACK.last
+        return apply_named_effect('unconscious', source_id: source_id.sub(/[^:]*\z/, 'unconscious'),
+                                                 ends_on_round: ends_on_round, turns: turns, metadata: metadata)
+      end
+      idx = [idx, FATIGUE_TRACK.index(current) + 1].max if current
+      remove_effects_named(FATIGUE_TRACK)
+      @stepping_fatigue = true
+      apply_named_effect(FATIGUE_TRACK[idx], source_id: source_id, ends_on_round: ends_on_round, turns: turns,
+                                             metadata: metadata)
+    ensure
+      @stepping_fatigue = false
+    end
+
+    # Remove every mechanic of the named Effects.
+    def remove_effects_named(names)
+      names = Array(names).map(&:to_s)
+      @state.named_effect_mechanics = @state.named_effect_mechanics.reject { |m| names.include?(m[:effect_name].to_s) }
+      @state.effects = @state.effects.reject do |e|
+        nm = e[:metadata] && (e[:metadata]['effect_name'] || e[:metadata][:effect_name])
+        names.include?(nm.to_s)
+      end
+    end
+
     # ===== Has a "cannot act" Active Effect? =====
     #
     # Named Effects (e.g. paralyzed, stunned, unconscious) record a
     # `flag: cannot_act` mechanic on the sidecar list. True when any
     # such flag is active.
     def cannot_act_effect?
+      flag?('cannot_act')
+    end
+
+    # ===== Flag =====
+    # True while a `flag` Mechanic of this name is on the Creature. The flags
+    # Encounter reads: `cannot_act`, `no_main_actions`, `single_main_action`,
+    # `cannot_react`, `break_free_only`, `no_aggressive_actions`,
+    # `ends_when_attacked` (encounter_design.md → Conditions on a turn).
+    def flag?(name)
       @state.named_effect_mechanics.any? do |m|
-        m[:kind].to_s == 'flag' && (m[:data] && (m[:data]['flag'] || m[:data][:flag])) == 'cannot_act'
+        m[:kind].to_s == 'flag' && (m[:data] && (m[:data]['flag'] || m[:data][:flag])).to_s == name.to_s
       end
+    end
+
+    # The Effect Names on the Creature that carry a `flag` Mechanic of this name.
+    # +ally+: for a hostile action aimed at an ally, leaving out what ends only
+    # for the Creature attacked (abilities_design.md → Save Spec, `attacked_alone`).
+    def effects_flagged(name, ally: false)
+      @state.named_effect_mechanics.filter_map do |m|
+        next if ally && (m[:metadata] || {}).transform_keys(&:to_s)['attacked_alone']
+        next unless m[:kind].to_s == 'flag' && (m[:data] && (m[:data]['flag'] || m[:data][:flag])).to_s == name.to_s
+        m[:effect_name].to_s
+      end.uniq
+    end
+
+    # ===== Rerolls =====
+    # The `reroll` Mechanics on the Creature that apply to +target+ (a scope
+    # tag: `attack_checks` for its own attacks, `attacks_against` for attacks
+    # aimed at it): [{ name:, scope: }], scope 'successes' (every Success is
+    # rerolled) or 'criticals' (every Ace).
+    def rerolls(target)
+      @state.named_effect_mechanics.filter_map do |m|
+        next unless m[:kind].to_s == 'reroll'
+        d = m[:data] || {}
+        next unless Array(d['applies_to'] || d[:applies_to]).map(&:to_s).include?(target.to_s)
+        scope = (d['scope'] || d[:scope]).to_s == 'criticals' ? 'criticals' : 'successes'
+        { name: m[:effect_name].to_s, scope: scope }
+      end
+    end
+
+    # ===== Modifiers on attacks against =====
+    # The `modifier` Mechanics aimed at attack rolls made against the Creature:
+    # scoped `attacks_against` (any attack) or `<kind>_attacks_against` (kind:
+    # melee or ranged). The Effects an attribute at zero brings count as if
+    # applied. → [[bonus_type, amount, effect_name], …], unstacked: the Roll's
+    # own per-Type stacking picks the ones that count.
+    def modifiers_against(kind, attribute_scores: {}, current_round: nil)
+      tags = ['attacks_against', "#{kind}_attacks_against"]
+      out = @state.effects.filter_map do |e|
+        next unless tags.any? { |t| effect_targets?(e[:target_key], t) }
+        next if current_round && e[:ends_on_round] && e[:ends_on_round] <= current_round
+        next unless e[:amount].is_a?(Integer) && !e[:amount].zero?
+        [e[:bonus_type].to_s, e[:amount], modifier_source_label(e)]
+      end
+      zero_effect_names(attribute_scores).each do |name|
+        next unless @catalog.effect_name?(name)
+        Array(@catalog.effect_name(name)['mechanics']).each do |m|
+          next unless m['kind'].to_s == 'modifier' && m['amount'].is_a?(Integer) && !m['amount'].zero?
+          next unless (Array(m['applies_to']).map(&:to_s) & tags).any?
+          out << [m['modifier_type'].to_s, m['amount'], name]
+        end
+      end
+      out.uniq
+    end
+
+    # ===== Helpless? =====
+    # Cannot act, or carries an Effect flagged `helpless`.
+    def helpless?(max_hit_points:, attribute_scores: {}, toxicity_threshold: 0)
+      return true unless can_act?(max_hit_points: max_hit_points, attribute_scores: attribute_scores,
+                                  toxicity_threshold: toxicity_threshold)
+      flag?('helpless') || zero_effect_names(attribute_scores).any? { |n| @catalog.effect_flags(n).include?('helpless') }
+    end
+
+    # ===== Break Free Conditions =====
+    # The Effect Names on the Creature that it can break free of (catalog
+    # `break_free:`): [{ name:, leaves:, turns_left:, check: }] (`check`: an
+    # attribute rolled alone in place of Athletics or Acrobatics), the ones that leave
+    # it no other action first.
+    def break_free_conditions
+      list = active_conditions.filter_map do |c|
+        if (esc = escape_save_of(c[:name]))
+          next escape_condition(c, esc)
+        end
+        rule = (@catalog.effect_name(c[:name]) rescue nil)
+        next unless rule.is_a?(Hash) && rule.key?('break_free')
+        only = Array(rule['mechanics']).any? { |m| m['kind'].to_s == 'flag' && m['flag'].to_s == 'break_free_only' }
+        { name: c[:name].to_s, leaves: (rule['break_free'] || {})['leaves'], turns_left: c[:turns_left],
+          check: (rule['break_free'] || {})['check'], only: only }
+      end
+      list.sort_by { |c| [c[:only] ? 0 : 1, c[:name]] }.map { |c| c.except(:only) }
+    end
+
+# The `target_escape_save` of the Spell that laid this Condition, when its
+# target saves again with a full turn action (abilities_design.md →
+# Target Escape Save); a free one is not broken free of.
+def escape_save_of(name)
+  esc = entries_named(name).map { |e| (e[:metadata] || {})['escape'] || (e[:metadata] || {})[:escape] }.compact.first
+  return nil unless esc.is_a?(Hash)
+  esc = esc.transform_keys(&:to_s)
+  %w[full_turn full_round].include?(esc['action'].to_s.tr(' ', '_')) ? esc : nil
+end
+
+# A Condition saved against again: a made save ends it, or with
+# `on_success: step_down` leaves the next less severe step of its ladder.
+def escape_condition(c, esc)
+  rule = (@catalog.effect_name(c[:name]) rescue nil) || {}
+  leaves = esc['on_success'].to_s == 'step_down' ? (rule['ladder'] || {})['less_severe'] : nil
+  { name: c[:name].to_s, leaves: leaves, turns_left: c[:turns_left], save: (esc['attribute'] || 'wis').to_s,
+    escape: esc, only: false }
+end
+
+    # ===== Free Saves =====
+    # The saves against lasting Spells the Creature makes at the start of each
+    # of its turns, at no cost: the `target_escape_save` with `action: free`
+    # (encounter_design.md → Free Saves). One per Spell, whatever number of
+    # Conditions it laid that the save ends: [{ key:, source:, attribute:, spell:, descriptors:,
+    # caster_tier:, conditions: [{ name:, leaves:, turns_left: }], escape: }].
+    FREE_SAVE_PREFIX = 'free_save_'.freeze
+
+    def free_saves(current_round: nil)
+      found = {}
+      (@state.named_effect_mechanics + @state.effects).each do |e|
+        next if current_round && e[:ends_on_round] && e[:ends_on_round] <= current_round
+        md  = (e[:metadata] || {}).transform_keys(&:to_s)
+        esc = md['escape']
+        next unless esc.is_a?(Hash)
+        esc = esc.transform_keys(&:to_s)
+        next unless esc['action'].to_s == 'free'
+        name   = (e[:effect_name] || md['effect_name']).to_s
+        next if esc['ends'] && !Array(esc['ends']).include?(name)
+        source = e[:source_id].to_s.sub(/:#{Regexp.escape(name)}:\d+\z/, '')
+        save = found[source] ||= {
+          key: FREE_SAVE_PREFIX + source.downcase.gsub(/[^a-z0-9]+/, '_'), source: source,
+          attribute: (esc['attribute'] || 'wis').to_s, spell: esc['spell'], descriptors: Array(esc['descriptors']),
+          caster_tier: esc['caster_tier'], escape: esc, conditions: []
+        }
+        next if save[:conditions].any? { |c| c[:name] == name }
+        save[:conditions] << escape_condition({ name: name, turns_left: e[:turns_left] }, esc)
+                             .slice(:name, :leaves, :turns_left)
+      end
+      found.values
+    end
+
+    # A made Free Save ends everything its Spell laid (or what the save's
+    # `ends` names: Hideous Laughter's stun, not its fall), or steps it down;
+    # another Spell's Condition of the same name stays.
+    def end_free_save(key)
+      save = free_saves.find { |s| s[:key] == key.to_s } or return nil
+      if save[:escape]['ends']
+        save[:conditions].each { |c| remove_effects_by_prefix("#{save[:source]}:#{c[:name]}:") }
+      else
+        remove_effects_by_prefix("#{save[:source]}:")
+      end
+      save[:conditions].each do |c|
+        next unless c[:leaves]
+        apply_named_effect(c[:leaves], source_id: "#{save[:source]}:#{c[:leaves]}", turns: c[:turns_left],
+                                       metadata: { 'escape' => save[:escape] })
+      end
+      save
+    end
+
+    # ===== Burning =====
+    # The fire damage Burning deals at the start of each of the Creature's
+    # turns: the N its Effect carries (`metadata.burning`). Several fires burn
+    # as the hottest. 0 when the Creature is not burning.
+    def burning_amount
+      entries_named('burning').map { |e| (e[:metadata] || {}).then { |md| md['burning'] || md[:burning] }.to_i }.max.to_i
+    end
+
+    # ===== End Turn =====
+    # Count one of the Creature's own turns off every Effect timed in turns,
+    # removing those with none left. Returns the removed entries.
+    def end_turn
+      pass_turns(1)
+    end
+
+    # ===== Pass Turns =====
+    # Count +count+ turns off every Effect timed in turns. Outside a fight
+    # nobody takes a turn: each Round the clock moves is one (Store#pass_time).
+    def pass_turns(count)
+      removed = []
+      tick = lambda do |list|
+        list.reject do |e|
+          next false unless e[:turns_left]
+          e[:turns_left] -= count
+          removed << e if e[:turns_left] <= 0
+          e[:turns_left] <= 0
+        end
+      end
+      @state.effects = tick.call(@state.effects)
+      @state.named_effect_mechanics = tick.call(@state.named_effect_mechanics)
+      removed
     end
 
     # ===== Creature Can Act? =====
     #
     # Delegated target for Encounter's *Creature Can Act?*. False when
-    # the Creature is Dead, Dying, or carries a "cannot act" effect.
+    # the Creature is Dead, Dying, has an attribute at zero whose Effects
+    # include `cannot_act`, or carries a "cannot act" effect.
     def can_act?(max_hit_points:, attribute_scores: {}, toxicity_threshold: 0)
-      # dead?'s toxicity check is `toxicity >= mult * threshold`, which a
-      # zero threshold turns into `0 >= 0` (everyone "dead"). When the
-      # caller has no real threshold, neutralize that arm with a sentinel.
-      tox = toxicity_threshold.to_i > 0 ? toxicity_threshold : 10**9
       return false if dead?(max_hit_points: max_hit_points,
                             attribute_scores: attribute_scores,
-                            toxicity_threshold: tox)
+                            toxicity_threshold: toxicity_threshold)
       return false if dying?(max_hit_points: max_hit_points)
+      return false if zero_effect_names(attribute_scores).any? { |n| @catalog.effect_flags(n).include?('cannot_act') }
       return false if cannot_act_effect?
       true
     end
@@ -791,9 +1156,33 @@ module Conditions
       names.compact.uniq
     end
 
+    # One entry per active Condition for display: its name, the turns it has
+    # left (nil when it is not timed in turns) and, for Burning, its N.
+    def active_conditions(current_round: nil)
+      active_effect_names(current_round: current_round).map do |name|
+        entries = entries_named(name)
+        turns = entries.filter_map { |e| e[:turns_left] }.max
+        out = { name: name.to_s, turns_left: turns }
+        out[:burning] = burning_amount if name.to_s == 'burning'
+        out
+      end
+    end
+
     private
 
-    def replace_named_effect_mechanic(source_id:, kind:, data:, ends_on_round:, effect_name:)
+    # Every stored entry (Modifier Active Effect or sidecar Mechanic) of the
+    # named Effect.
+    def entries_named(name)
+      n = name.to_s
+      @state.named_effect_mechanics.select { |m| m[:effect_name].to_s == n } +
+        @state.effects.select do |e|
+          md = e[:metadata] || {}
+          (md['effect_name'] || md[:effect_name]).to_s == n
+        end
+    end
+
+    def replace_named_effect_mechanic(source_id:, kind:, data:, ends_on_round:, effect_name:,
+                                      turns_left: nil, metadata: {})
       list = @state.named_effect_mechanics
       existing = list.find_index { |m| m[:source_id] == source_id }
       entry = {
@@ -803,6 +1192,8 @@ module Conditions
         ends_on_round: ends_on_round,
         effect_name: effect_name
       }
+      entry[:turns_left] = Integer(turns_left) if turns_left
+      entry[:metadata] = metadata unless metadata.nil? || metadata.empty?
       if existing
         list[existing] = entry
       else
@@ -860,11 +1251,11 @@ module Conditions
       (rule['save_frequency'] || 'round').to_s
     end
 
-    # Substitute "tier" with the Creature's Tier (Tier 0 → 0.5).
+    # Substitute "tier" with the Creature's Tier (Tier 0 → Tier Zero Value).
     # Returns a Numeric (Integer or Float).
     def tier_substitute(value, creature_tier)
       if value.is_a?(String) && value.downcase == 'tier'
-        creature_tier <= 0 ? 0.5 : creature_tier
+        creature_tier <= 0 ? Creatures::Config.tier_zero_value : creature_tier
       else
         value
       end

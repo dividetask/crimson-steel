@@ -8,7 +8,8 @@
 //
 // Steps: Attributes → Race → Class → Skills → [Spells] → Confirm.
 // The Spells step is present only when the chosen Class declares a
-// spell-selection rule (count / points / domain).
+// spell-selection rule the player picks under (see spell_selection in
+// creatures_advancement.yaml).
 
 const STEP_LABELS = {
   attributes: 'Attributes',
@@ -48,11 +49,19 @@ function slug(text) {
     .replace(/^_+|_+$/g, '');
 }
 
-function fmtNum(n) {
-  return Number.isInteger(n) ? String(n) : n.toFixed(1);
+// Modes that buy individual spell versions from a point pool.
+function isPointMode(sel) {
+  return sel.mode === 'spontaneous' || sel.mode === 'prepared';
 }
 
 class CharacterCreator {
+  // A by-Intelligence table from the server (keys 0..Maximum Attribute Score),
+  // read at the Intelligence clamped into its range.
+  static byInt(table, int) {
+    const max = Object.keys(table || {}).length - 1;
+    return (table || {})[Math.max(0, Math.min(max, int))] || 0;
+  }
+
   constructor(root, blob) {
     this.root = root;
     this.blob = blob;
@@ -140,7 +149,7 @@ class CharacterCreator {
     const cls = this.currentClass();
     if (!cls) return 0;
     const effInt = this.state.attrs.int + this.raceAdj('int') + (this.blob.inherent_bonus || 0);
-    return Math.floor(effInt / 4) + cls.bonus_skills;
+    return CharacterCreator.byInt(cls.skill_picks_by_int, effInt);
   }
 
   // ---- skill / spell collection ------------------------------------
@@ -170,13 +179,20 @@ class CharacterCreator {
     return Object.keys(this.state.spells).filter((k) => this.state.spells[k]);
   }
 
-  spellSpent() {
-    const cls = this.currentClass();
-    const pool = cls.spell_selection.spells || [];
-    return this.checkedSpells().reduce((sum, key) => {
-      const sp = pool.find((p) => p.key === key);
-      return sum + (sp ? sp.cost : 0);
-    }, 0);
+  effectiveInt() {
+    return this.state.attrs.int + this.raceAdj('int') + (this.blob.inherent_bonus || 0);
+  }
+
+  // Point modes (spontaneous, prepared): the pool for the current
+  // Intelligence (only Arcane Study reads it), and the points spent on picks.
+  pointsBudget(sel) {
+    return CharacterCreator.byInt(sel.budget_by_int, this.effectiveInt());
+  }
+
+  pointsSpent(sel) {
+    const picked = this.checkedSpells();
+    return sel.series.reduce((sum, s) => sum + s.versions.filter((v) => picked.includes(v.name))
+      .reduce((a, v) => a + v.cost, 0), 0);
   }
 
   // tiered_count helpers: the picked-spell counts grouped by Spell Tier, and
@@ -211,10 +227,11 @@ class CharacterCreator {
 
   spellsValid() {
     const sel = this.currentClass().spell_selection;
-    if (sel.mode === 'domain') {
-      return !!this.state.deity && this.state.domains.length === this.requiredDomainCount(sel);
+    if (sel.mode === 'divine') {
+      return !!this.state.deity && this.state.domains.length === this.requiredDomainCount(sel) &&
+        this.checkedSpells().length === this.requiredSeriesCount(sel);
     }
-    if (sel.mode === 'points') return this.spellSpent() <= sel.budget;
+    if (isPointMode(sel)) return this.pointsSpent(sel) <= this.pointsBudget(sel);
     if (sel.mode === 'tiered_count') {
       const counts = this.countByTier();
       return Object.keys(sel.tier_caps).every((t) => (counts[t] || 0) <= sel.tier_caps[t]);
@@ -235,6 +252,17 @@ class CharacterCreator {
   requiredDomainCount(sel) {
     if (!this.state.deity) return 0;
     return Math.min(sel.max_domains, this.availableDomains(sel).length);
+  }
+
+  // Cleric spell candidates: the Class's own series plus each chosen domain's.
+  candidateSeries(sel) {
+    const chosen = this.availableDomains(sel).filter((x) => this.state.domains.includes(x.name));
+    const all = sel.class_candidates.concat(...chosen.map((x) => x.spells));
+    return all.filter((n, i) => all.indexOf(n) === i);
+  }
+
+  requiredSeriesCount(sel) {
+    return Math.min(sel.series_picks, this.candidateSeries(sel).length);
   }
 
   goBack() {
@@ -480,8 +508,9 @@ class CharacterCreator {
       const sel = cls.spell_selection;
       if (sel) {
         let label;
-        if (sel.mode === 'domain') label = 'Spells: deity & domains';
-        else if (sel.mode === 'points') label = 'Spells: ' + sel.budget + ' points';
+        if (sel.mode === 'divine') label = 'Spells: deity & domains';
+        else if (sel.mode === 'spontaneous') label = 'Spells: ' + this.pointsBudget(sel) + ' Spell Points';
+        else if (sel.mode === 'prepared') label = 'Spells: Arcane Study points';
         else if (sel.mode === 'tiered_count') label = 'Spells: ' + this.tierCapList(sel).join(' / ') + ' by tier';
         else label = 'Spells: ' + sel.budget + ' known';
         props.appendChild(el('div', { class: 'cc-prop cc-prop-spell', text: label }));
@@ -578,15 +607,60 @@ class CharacterCreator {
 
   buildSpells() {
     const sel = this.currentClass().spell_selection;
-    if (sel.mode === 'domain') return this.buildDomain(sel);
+    if (sel.mode === 'divine') return this.buildDomain(sel);
+    if (isPointMode(sel)) return this.buildPointPicker(sel);
     return this.buildSpellPicker(sel);
+  }
+
+  // One row per series. Arcane Study needs all lower versions: ticking a
+  // version ticks every lower-Tier one, unticking it unticks every
+  // higher-Tier one. Spell Points buy each version on its own.
+  buildPointPicker(sel) {
+    const study = sel.mode === 'prepared';
+    const wrap = el('div', { class: 'cc-section cc-spells' });
+    const counter = el('div', { class: 'cc-counter' });
+    const list = el('div', { class: 'cc-spell-list' });
+    wrap.appendChild(counter);
+    wrap.appendChild(list);
+
+    const refresh = () => {
+      const spent = this.pointsSpent(sel);
+      const budget = this.pointsBudget(sel);
+      const unit = study ? ' AP' : '';
+      counter.innerHTML = '';
+      counter.appendChild(el('span', { class: 'cc-counter-label', text: study ? 'Arcane Study' : 'Spell Points' }));
+      counter.appendChild(el('span', { class: 'cc-counter-value' + (spent > budget ? ' cc-over' : ''), text: spent + ' / ' + budget + unit }));
+      list.innerHTML = '';
+      sel.series.forEach((s) => {
+        const row = el('div', { class: 'cc-spell-row' });
+        s.versions.forEach((v) => {
+          const box = el('input', { type: 'checkbox', class: 'cc-spell-box', checked: !!this.state.spells[v.name] });
+          box.addEventListener('change', () => {
+            this.state.spells[v.name] = box.checked;
+            if (study) {
+              s.versions.forEach((w) => {
+                if (box.checked && w.tier < v.tier) this.state.spells[w.name] = true;
+                if (!box.checked && w.tier > v.tier) this.state.spells[w.name] = false;
+              });
+            }
+            refresh();
+          });
+          row.appendChild(el('label', { class: 'cc-spell-name' }, box,
+            document.createTextNode(' ' + v.name + ' (T' + v.tier + ', ' + v.cost + (study ? ' AP)' : ')'))));
+        });
+        list.appendChild(row);
+      });
+      this.refreshNav();
+    };
+    refresh();
+    return wrap;
   }
 
   buildDomain(sel) {
     const wrap = el('div', { class: 'cc-section cc-domain' });
     wrap.appendChild(el('p', { class: 'cc-lead' },
-      'Choose a deity, then pick any domains except the deity’s anathema. ' +
-      'Every chosen domain grants its spells; a favored domain also grants its ability.'));
+      'Choose a deity and ' + sel.max_domains + ' domains (not the deity’s anathema), then ' +
+      sel.series_picks + ' spell series from the candidates. A favored domain also grants its ability.'));
 
     const deity = () => sel.deities.find((d) => d.name === this.state.deity);
     const deitySel = el('select', { class: 'cc-select' },
@@ -630,12 +704,21 @@ class CharacterCreator {
       });
 
       spellList.innerHTML = '';
-      const chosen = this.availableDomains(sel).filter((x) => this.state.domains.includes(x.name));
-      const spells = chosen.reduce((acc, x) => acc.concat(x.spells), []);
-      if (spells.length) {
-        spellList.appendChild(el('div', { class: 'cc-domain-spells-title', text: 'Granted domain spells' }));
-        spells.forEach((s) => spellList.appendChild(el('span', { class: 'cc-chip', text: s })));
-      }
+      const candidates = this.candidateSeries(sel);
+      Object.keys(this.state.spells).forEach((k) => { if (!candidates.includes(k)) delete this.state.spells[k]; });
+      const picked = this.checkedSpells().length;
+      const needSeries = this.requiredSeriesCount(sel);
+      spellList.appendChild(el('div', { class: 'cc-domain-spells-title', text: 'Spell series ' + picked + ' / ' + needSeries }));
+      candidates.forEach((name) => {
+        const checked = !!this.state.spells[name];
+        const box = el('input', { type: 'checkbox', class: 'cc-skill-box', checked: checked });
+        box.disabled = picked >= needSeries && !checked;
+        box.addEventListener('change', () => {
+          this.state.spells[name] = box.checked;
+          refresh();
+        });
+        spellList.appendChild(el('label', { class: 'cc-skill-row' }, box, el('span', { class: 'cc-skill-name', text: name })));
+      });
       this.refreshNav();
     };
 
@@ -679,8 +762,7 @@ class CharacterCreator {
         });
         const row = el('label', { class: 'cc-spell-row' },
           box,
-          el('span', { class: 'cc-spell-name', text: sp.label }),
-          sel.mode === 'points' ? el('span', { class: 'cc-spell-cost', text: fmtNum(sp.cost) + ' pt' }) : null);
+          el('span', { class: 'cc-spell-name', text: sp.label }));
         boxes.push(box);
         grid.appendChild(row);
       });
@@ -713,18 +795,11 @@ class CharacterCreator {
       this.refreshNav();
       return;
     }
-    counter.appendChild(el('span', { class: 'cc-counter-label', text: sel.mode === 'points' ? 'Points spent' : 'Spells known' }));
-    if (sel.mode === 'points') {
-      const spent = this.spellSpent();
-      const remaining = sel.budget - spent;
-      counter.appendChild(el('span', { class: 'cc-counter-value' + (spent > sel.budget ? ' cc-over' : ''), text: fmtNum(spent) + ' / ' + sel.budget }));
-      boxes.forEach((b) => { b.disabled = !b.checked && b._spell.cost > remaining; });
-    } else {
-      const picked = this.checkedSpells().length;
-      counter.appendChild(el('span', { class: 'cc-counter-value' + (picked > sel.budget ? ' cc-over' : ''), text: picked + ' / ' + sel.budget }));
-      const full = picked >= sel.budget;
-      boxes.forEach((b) => { b.disabled = full && !b.checked; });
-    }
+    counter.appendChild(el('span', { class: 'cc-counter-label', text: 'Spells known' }));
+    const picked = this.checkedSpells().length;
+    counter.appendChild(el('span', { class: 'cc-counter-value' + (picked > sel.budget ? ' cc-over' : ''), text: picked + ' / ' + sel.budget }));
+    const full = picked >= sel.budget;
+    boxes.forEach((b) => { b.disabled = full && !b.checked; });
     this.refreshNav();
   }
 
@@ -753,9 +828,10 @@ class CharacterCreator {
     addRow('Attributes', this.blob.attributes.map((a) => a.toUpperCase() + ' ' + this.shownAttr(a)).join('  '));
     addRow('Skills', this.collectSkills().map((k) => this.summaryLabel(k)).join(', ') || 'none');
     const sel = cls && cls.spell_selection;
-    if (sel && sel.mode === 'domain') {
+    if (sel && sel.mode === 'divine') {
       addRow('Deity', this.state.deity || '—');
       addRow('Domains', this.state.domains.join(', ') || '—');
+      addRow('Spells', this.checkedSpells().join(', ') || 'none');
     } else if (sel) {
       addRow('Spells', this.checkedSpells().join(', ') || 'none');
     }

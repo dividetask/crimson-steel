@@ -32,7 +32,7 @@ module StoreMagicWeapons
         [base.merge(subtype: nil, label: name)]
       end
     end
-    tiers = (1..5).map { |t| { tier: t, surcharge: (catalog.default_tier_surcharge[t] || 0) } }
+    tiers = Creatures::Config.tiers.select(&:positive?).map { |t| { tier: t, surcharge: (catalog.default_tier_surcharge[t] || 0) } }
     { weapons: weapons, properties: properties, tiers: tiers }
   end
 
@@ -67,6 +67,9 @@ module StoreMagicWeapons
       built << { 'name' => pname, 'subtype' => subtype, 'cost' => pdef['cost'] }
     end
     return { error: 'no properties' } if built.empty?
+    # A weapon holds one enchantment type: a later one supersedes earlier ones.
+    flavored = built.select { |b| catalog.weapon_property(b['name'])['flavor'] }
+    built -= flavored[0...-1]
 
     f = { 'item' => item, 'tier' => tier, 'properties' => built }
     { fields: f, label: Equipment::DisplayName.call(Equipment::Stack.normalize(f), catalog) }

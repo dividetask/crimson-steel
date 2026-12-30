@@ -14,12 +14,25 @@ import { TurnSkill } from './js/ui/turnSkill.js';
 import { TurnMultiple } from './js/ui/turnMultiple.js';
 import { ActionBuilder } from './js/ui/actionBuilder.js';
 import { TurnMove } from './js/ui/turnMove.js';
+import { TurnBreakFree } from './js/ui/turnBreakFree.js';
 import { TurnSpecial } from './js/ui/turnSpecial.js';
 import { LootPile } from './js/ui/lootPile.js';
 import { PostCombatLoot } from './js/ui/postCombatLoot.js';
 import { UrgentActions } from './js/ui/urgentActions.js';
 import { DiceRenderer } from './js/ui/diceRenderer.js';
 import { CompactRoll } from './js/ui/compactRoll.js';
+import { SpellStudy } from './js/ui/spellStudy.js';
+import { LevelUp } from './js/ui/levelUp.js';
+
+// Initiative "+ condition" pop-up: × or Esc closes it.
+document.addEventListener('click', function (e) {
+  const close = e.target.closest('.cond-add-close');
+  if (close) close.closest('details.cond-add').open = false;
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape') return;
+  document.querySelectorAll('details.cond-add[open]').forEach(function (d) { d.open = false; });
+});
 
 // Loot Pile: confirm the DM's Delete Pile before it submits.
 document.addEventListener('submit', function (e) {
@@ -64,6 +77,20 @@ document.addEventListener('click', function (e) {
   if (rollBtn) {
     const wrapper = rollBtn.closest('.rolls-wrapper');
     if (wrapper) RollController.rollAll(wrapper);
+    return;
+  }
+
+  const rollOne = e.target.closest('.roll-one-btn');
+  if (rollOne) {
+    const group = rollOne.closest('tbody.roll-group');
+    // A locked Roll is kept, as Roll All keeps it.
+    const locked = (g) => !!g.querySelector('.lock-btn.locked');
+    if (group && !locked(group)) {
+      RollController.rollGroup(group);
+      // A weapon's extra dice are thrown with the attack: one button for both.
+      const extra = group.dataset.rollId === 'attacker' && group.parentNode.querySelector('tbody.roll-group[data-roll-id="enchant"]');
+      if (extra && !extra.hidden && !extra.classList.contains('roll-group-excluded') && !locked(extra)) RollController.rollGroup(extra);
+    }
     return;
   }
 
@@ -124,7 +151,13 @@ document.addEventListener('change', function (e) {
   // line when one of its saves changes.
   if (e.target.closest('.ua-toggle')) UrgentActions.handleToggle(e.target);
   if (e.target.closest('.urgent-actions')) UrgentActions.refreshFrom(e.target);
+  const study = e.target.closest('.spell-study-form');
+  if (study) SpellStudy.sync(study);
+  const levelUp = e.target.closest('.level-up-form');
+  if (levelUp) LevelUp.sync(levelUp);
 });
+document.querySelectorAll('.spell-study-form').forEach(function (form) { SpellStudy.sync(form); });
+document.querySelectorAll('.level-up-form').forEach(function (form) { LevelUp.sync(form); });
 
 // Hovering an Attribute cell dismisses any click-stuck popup on the
 // other Attribute cells, so only one Attribute popup is ever visible at
@@ -518,7 +551,9 @@ document.addEventListener('mouseover', function (e) {
   function postForm(url, body) {
     var fd = new FormData();
     Object.keys(body).forEach(function (k) { fd.append(k, body[k]); });
-    return fetch(url, { method: 'POST', body: fd })
+    // A route that answers with a redirect is not followed: the caller loads
+    // the page again itself, and following would render it twice.
+    return fetch(url, { method: 'POST', body: fd, redirect: 'manual' })
       .then(function (r) { return r.json().catch(function () { return {}; }); });
   }
 
@@ -688,13 +723,24 @@ document.addEventListener('mouseover', function (e) {
     }
     // Lazily build the Cast flow the first time its pane is opened.
     if (key === 'cast') {
-      var castContainer = panel.querySelector('.ta-cast');
+      var castContainer = panel.querySelector('.ta-pane[data-ta-pane="cast"] .ta-cast');
       if (castContainer) TurnCast.ensureLoaded(castContainer);
+    }
+    // Reaction: another Combatant's Reaction Spells, in that Combatant's own pane.
+    if (key.indexOf('react:') === 0) {
+      var reactPane = panel.querySelector('.ta-pane[data-ta-pane="' + key + '"]');
+      var reactContainer = reactPane && reactPane.querySelector('.ta-react');
+      if (reactContainer) TurnCast.ensureLoaded(reactContainer);
     }
     // Move renders its (editable) Combat-Pool result block on open.
     if (key === 'move') {
       var moveContainer = panel.querySelector('.ta-move');
       if (moveContainer) TurnMove.ensureLoaded(moveContainer);
+    }
+    // Break Free loads its Athletics roll on open.
+    if (key === 'break_free') {
+      var breakFreeContainer = panel.querySelector('.ta-break-free');
+      if (breakFreeContainer) TurnBreakFree.ensureLoaded(breakFreeContainer);
     }
     // Lazily build the Item (Potion / Scroll) flow the first time it is opened.
     if (key === 'item') {
@@ -706,6 +752,35 @@ document.addEventListener('mouseover', function (e) {
       var skillContainer = panel.querySelector('.ta-skill');
       if (skillContainer) TurnSkill.ensureLoaded(skillContainer);
     }
+  });
+
+  // Aim (Active Spells): the Spell is cast again, so open the Cast pane on it.
+  document.addEventListener('click', function (e) {
+    var aim = e.target.closest && e.target.closest('.ta-conc-aim');
+    if (!aim) return;
+    var panel = aim.closest('.turn-action');
+    var cast = panel && panel.querySelector('.ta-pane[data-ta-pane="cast"] .ta-cast');
+    var castBtn = panel && panel.querySelector('.ta-menu-btn[data-ta-action="cast"]');
+    if (!cast || !castBtn) return;
+    cast.dataset.pickSpell = aim.getAttribute('data-aim-spell');
+    castBtn.click();
+  });
+
+
+  // A conjured weapon's strike picked in the Cast builder, like a channeled
+  // Spell: open its Active Spells pane and press Attack.
+  document.addEventListener('cast:strike', function (e) {
+    var panel = e.target.closest && e.target.closest('.turn-action');
+    if (!panel) return;
+    var conc = Array.prototype.find.call(panel.querySelectorAll('.ta-conc'), function (c) {
+      return c.getAttribute('data-spell-name') === e.detail.spell;
+    });
+    var pane = conc && conc.closest('.ta-pane');
+    var btn = pane && panel.querySelector('.ta-menu-btn[data-ta-action="' + pane.getAttribute('data-ta-pane') + '"]');
+    var atk = conc && conc.querySelector('.ta-conc-attack');
+    if (!btn || !atk || atk.disabled) return;
+    btn.click();
+    atk.click();
   });
 
   // Active Spells → Attack: reveal and lazily build the strike flow for the
@@ -781,6 +856,10 @@ document.addEventListener('mouseover', function (e) {
         slot.querySelectorAll('.turn-action .ta-special').forEach(function (el) {
           TurnSpecial.ensureLoaded(el);
         });
+        // A button that names an action (a Long Cast's Finish) opens it.
+        var open = btn.getAttribute('data-open-action');
+        var openBtn = open && slot.querySelector('.ta-menu-btn[data-ta-action="' + open + '"]');
+        if (openBtn) openBtn.click();
       })
       .catch(function () { slot.innerHTML = '<p class="ta-warn">Could not load the actions.</p>'; });
   });
@@ -834,6 +913,42 @@ document.addEventListener('mouseover', function (e) {
       postForm('/encounter/set_initiative', { combatant_id: combatantId, value: input.value })
         .then(function () { window.location.reload(); })
         .catch(restore);
+    }
+    cancel.addEventListener('click', restore);
+    set.addEventListener('click', commit);
+    input.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); commit(); }
+      else if (ev.key === 'Escape') { ev.preventDefault(); restore(); }
+    });
+  });
+
+  // What is left of a Combatant's Mana, magic toxicity or Combat Pool is
+  // set the same way.
+  document.addEventListener('dblclick', function (e) {
+    var cell = e.target.closest && e.target.closest('.initiative-num-editable');
+    if (!cell || cell.querySelector('input')) return;
+    var original = cell.innerHTML;
+
+    cell.innerHTML = '';
+    var input = document.createElement('input');
+    input.type = 'number';
+    input.min = '0';
+    input.className = 'initiative-init-input';
+    input.value = cell.getAttribute('data-value') || '0';
+    var set = document.createElement('button');
+    set.type = 'button'; set.className = 'ce-btn ce-btn-tight'; set.textContent = 'Set';
+    var cancel = document.createElement('button');
+    cancel.type = 'button'; cancel.className = 'ce-btn ce-btn-tight'; cancel.textContent = 'Cancel';
+    cell.appendChild(input); cell.appendChild(set); cell.appendChild(cancel);
+    input.focus(); input.select();
+
+    function restore() { cell.innerHTML = original; }
+    function commit() {
+      postForm('/encounter/set_resource', {
+        combatant_id: cell.getAttribute('data-combatant-id'),
+        field: cell.getAttribute('data-field'),
+        value: input.value
+      }).then(function () { window.location.reload(); }).catch(restore);
     }
     cancel.addEventListener('click', restore);
     set.addEventListener('click', commit);
@@ -944,4 +1059,18 @@ document.addEventListener('mouseover', function (e) {
         .catch(function () { confirm.disabled = false; confirm.textContent = 'Confirm & apply'; });
     }
   });
+})();
+
+// Rend (talents.yaml → Rend): while a first claw is held, its attacker's
+// Attack pane opens by itself on the second claw.
+(function () {
+  function openRendPanes() {
+    document.querySelectorAll('.ta-rend-note').forEach(function (note) {
+      var panel = note.closest('.turn-action');
+      var btn = panel && panel.querySelector('.ta-menu-btn[data-ta-action="attack"]');
+      if (btn && !btn.disabled && !btn.classList.contains('ta-selected')) btn.click();
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', openRendPanes);
+  else openRendPanes();
 })();

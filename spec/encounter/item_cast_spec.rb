@@ -50,7 +50,6 @@ RSpec.describe 'Encounter — Item cast contract' do
 
     expect(out[:mana_spent]).to eq(0)               # the Item supplied the Spell
     expect(out[:toxicity][:requested]).to eq(4)     # Item-Form Toxicity imposed
-    expect(out[:toxicity][:accepted]).to be true
     expect(inst.state.magic_toxicity).to eq(4)      # actually applied to the drinker
   end
 

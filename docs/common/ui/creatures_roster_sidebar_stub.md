@@ -14,7 +14,7 @@ A vertical sidebar, top to bottom:
 
 2a. **Inactive NPCs** — `<details>`-style group titled `Inactive NPCs`, holding every `group: npc` Creature whose Chronicle Creature Reference is **not** active. Same row rendering as the NPCs group.
 
-3. **Themed categories** — one `<details>`-style group per entry in the project's themed Creature Template files (`docs/common/creatures/creatures_data_<theme>.example.yaml`). The display order is the order the categories appear in the page configuration. Each section's body mixes:
+3. **Themed categories** — one `<details>`-style group per entry in the project's themed Creature Template files (`docs/common/creatures/creatures_data_<theme>.example.yaml`). The display name and order come from `template_categories.yaml`; a key not listed there follows, by key, with a Title Case name. Each section's body mixes:
    - **Creature template rows** — every template whose `tags` include `category:<theme_key>` (and `enemy_template`).
    - **Encounter table rows** — every entry in `random_encounter_tables.yaml` whose `category:` field equals the same `<theme_key>`.
 
@@ -54,7 +54,7 @@ Each encounter row has:
 
 ## DM-only
 
-The entire sidebar is DM-only. Player viewers do not see the sidebar at all; the character-sheets page renders the main panel without one.
+The entire sidebar is DM-only, as its page is.
 
 ## Parameters
 
@@ -64,7 +64,6 @@ Required:
   - `npcs` — Scene-active NPCs; list of `{ id, name, sheet_index, active }`.
   - `inactive_npcs` — NPCs not in the current Scene; same shape as `npcs`.
   - `categories` — list of `{ key, name, templates, random_encounter_tables }`. Each `templates` entry is `{ id, name, sheet_index, copy_count, spawned }`, where `spawned` is the list of instance rows `{ creature_id, combatant_id, name }` cloned from that template; each `random_encounter_tables` entry is `{ table_id, name }`.
-- The viewer role — must be `dm`. The stub renders nothing for player viewers.
 
 Optional:
 - Current `sheet_index` — when the sidebar is rendered next to a specific Creature's sheet, the matching row is highlighted.

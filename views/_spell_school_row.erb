@@ -1,0 +1,47 @@
+<%#
+  One School's row of the Spells view (SpellPicker.schoolRow): its loose groups,
+  then its Subschool boxes, spans from SpellList.row_layout. [big]: in the pop-up.
+
+  Locals: school, subs, cols, big, texts
+%>
+<%
+  esc  = ->(s) { Rack::Utils.escape_html(s.to_s) }
+  lay  = SpellList.row_layout(subs, cols)
+  open = ->(key) { big ? '' : %( data-open-popup="#{esc.call(key)}") }
+  tile = lambda do |g|
+    img = g[:icon] ? %(<img src="#{esc.call(g[:icon])}" alt="" loading="lazy">) : ''
+    %(<button type="button" class="sp-tile" data-group="#{esc.call(g[:key])}">#{img}<span class="sp-tile-name#{" tier-#{g[:tier]}" if g[:tier]}">#{esc.call(g[:label])}</span></button>)
+  end
+  flow = ->(n, gs) { %(<div class="sp-flow" style="--cols: #{n}">#{gs.map(&tile).join}</div>) }
+  title = lambda do |name, kind|
+    text = texts[name].to_s
+    %(<div class="sp-#{kind}-name">#{esc.call(name)}</div>) + (text.empty? ? '' : %(<div class="sp-box-text">#{esc.call(text)}</div>))
+  end
+%>
+<% if school %>
+<div class="sp-school<%= ' sp-big' if big %>"<%= open.call(school) %>>
+  <%= title.call(school, 'school') %>
+<% end %>
+  <div class="sp-flow" style="--cols: <%= cols %>">
+    <%= lay[:loose].map(&tile).join %>
+    <% lay[:boxes].each do |b| %>
+      <% key = "#{school}/#{b[:name]}" %>
+      <% if b[:wrap] %>
+        <div class="sp-sub sp-wrap-top" style="grid-column: span <%= b[:span] %>"<%= open.call(key) %>>
+          <%= title.call(b[:name], 'sub') %>
+          <%= flow.call(b[:span], b[:groups].first(b[:span])) %>
+        </div>
+        <div class="sp-sub sp-wrap-bottom" style="grid-column: 1 / -1; --notch: <%= b[:start] %>"<%= open.call(key) %>>
+          <%= flow.call(cols, b[:groups].drop(b[:span])) %>
+        </div>
+      <% else %>
+        <div class="sp-sub" style="grid-column: span <%= b[:span] %>"<%= open.call(key) %>>
+          <%= title.call(b[:name], 'sub') %>
+          <%= flow.call(b[:span], b[:groups]) %>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+<% if school %>
+</div>
+<% end %>

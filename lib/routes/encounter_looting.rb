@@ -51,7 +51,7 @@ helpers do
     rows = stacks.each_with_index.map do |stack, i|
       { ref:      i,
         name:     CreatureSheet.item_display_name(stack, cat),
-        icon:     item_icon_web_path(stack.item_type),
+        icon:     stack_icon_web_path(stack),
         quantity: stack.quantity }
     end
     { owner_id: pile_owner_id, rows: rows }
@@ -59,7 +59,7 @@ helpers do
 
   def combat_creature_options
     seen = {}
-    encounter_state.combatants.each do |c|
+    seen_combatants.each do |c|
       next if seen.key?(c[:creature_id])
       acc = Creatures.lookup(c[:creature_id]) rescue nil
       next unless acc

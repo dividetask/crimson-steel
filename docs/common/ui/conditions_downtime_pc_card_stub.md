@@ -14,7 +14,7 @@ A compact card. Cards arrange in a grid three across; each card holds approximat
 
 3. **Mana bar** — a single-segment bar showing `current / max` Mana (Current Mana derived per `conditions_design.md` as `mana_max - mana_spent`).
 
-4. **Toxicity bar** — current Magic Toxicity relative to the Creature's Toxicity Threshold, with a green-to-red rainbow color ramp (green → yellow → orange → red). Threshold is computed by the parent page from the Creature's Charisma and Tier per the *Toxicity Threshold* formula in `conditions_design.md`. When current Magic Toxicity is strictly above the Threshold, the bar carries a visual cue indicating that `positive`-kind Toxicity sources will be blocked.
+4. **Toxicity bar** — current Magic Toxicity relative to the Creature's Toxicity Threshold, with a green-to-red rainbow color ramp (green → yellow → orange → red). Threshold is computed by the parent page from the Creature's Charisma and Tier per the *Toxicity Threshold* formula in `conditions_design.md`. When current Magic Toxicity is at or above the Threshold, the bar carries a visual cue: magic restores nothing to the Creature.
 
 5. **Inline numeric rows** — `Temp HP`, `Moderate Dmg`, `Major Dmg`. Each row appears only when its value is positive. The Moderate Dmg row is tinted red; the Major Dmg row is tinted crimson. Minor HP Damage is **not** surfaced as a row — it is already visible as the light-red segment of the HP bar.
 
@@ -32,7 +32,6 @@ Empty blocks are not rendered — a Creature at full health with no Afflictions,
 
 Required:
 - A Creature ID. The stub reads the Creature record via Creatures' *Look up Creature*, the Conditions State via the Conditions domain (`hp_damage`, `temporary_hit_points`, `mana_spent`, `magic_toxicity`, `effects`, `afflictions`, `ability_damage`), and the Inventory via Equipment's *Get Inventory* against `creature:<id>`.
-- Viewer role — `dm` or `player`.
 
 Optional:
 - `chrome` — boolean, default true. When false, the outer card framing is suppressed so the card can stack inside a parent stub's wrapper.
@@ -41,14 +40,14 @@ Optional:
 
 Clicking a Consumable opens a small inline form:
 
-- Target dropdown — every Creature visible to the viewer.
+- Target dropdown — every Creature.
 - Submit — emits a `consume_item` event carrying the Consumer Owner ID, the Stack reference, and the chosen target Creature ID.
 
 The parent page resolves the event by calling Equipment's *Consume Item* with a caller-computed Toxicity Threshold for the target (read by combining the target's Charisma and Tier through the formula in `conditions_design.md`). Equipment routes Heal, Mana, and Temporary HP effects through Conditions and applies Magic Toxicity per the *Item-Form Toxicity* rules in `equipment_design.md`.
 
 ## DM-only
 
-The DM sees every PC card in a grid. Player viewers see only their own card; the parent page is responsible for filtering. The card itself does not gate on viewer role.
+The DM sees every PC card in a grid.
 
 ## Composition
 

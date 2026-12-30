@@ -1,6 +1,28 @@
 # Timekeeping — Design
 
+@implementation
 Owns calendar and clock calculations: translating timestamps into year/month/day/time-of-day, advancing time across Day and Round rollovers, and computing day-of-week. Pure calculation — Timekeeping holds no state. Callers pass a Timestamp in and receive derived values back.
+
+## The calendar
+
+| Month | Name | Days |
+| --- | --- | --- |
+| 1 | {{Month Names > 0}} | {{Month Lengths > 0}} |
+| 2 | {{Month Names > 1}} | {{Month Lengths > 1}} |
+| 3 | {{Month Names > 2}} | {{Month Lengths > 2}} |
+| 4 | {{Month Names > 3}} | {{Month Lengths > 3}} |
+| 5 | {{Month Names > 4}} | {{Month Lengths > 4}} |
+| 6 | {{Month Names > 5}} | {{Month Lengths > 5}} |
+| 7 | {{Month Names > 6}} | {{Month Lengths > 6}} |
+| 8 | {{Month Names > 7}} | {{Month Lengths > 7}} |
+| 9 | {{Month Names > 8}} | {{Month Lengths > 8}} |
+| 10 | {{Month Names > 9}} | {{Month Lengths > 9}} |
+| 11 | {{Month Names > 10}} | {{Month Lengths > 10}} |
+| 12 | {{Month Names > 11}} | {{Month Lengths > 11}} |
+
+The days of the week, in order: {{Day of Week Names}}. The week runs on from one month and year into the next.
+
+A year whose number divides evenly by {{Leap Year Interval}} is a **leap year**: month {{Leap Month}} has one more day.
 
 ## Common types
 

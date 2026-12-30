@@ -2,7 +2,7 @@
 
 The inventory-management surface shown **below the Character Sheet** on
 the Creature tab (`/character-sheets`). It is keyed to the Creature
-displayed above and lets any viewer move that Creature's gear around
+displayed above and lets the DM move that Creature's gear around
 through the Equipment domain.
 
 See `ui_conventions.md` for shared rules.
@@ -16,10 +16,8 @@ inventory of their own).
 
 ## Viewer
 
-DM + Player. Every viewer may equip, unequip, discard, and claim — there
-is no per-Creature ownership restriction (a player managing the shown
-Creature acts on it directly). The server still refuses to mutate a
-template's inventory.
+The DM, who may equip, unequip, discard, and claim for any Creature. The
+server still refuses to mutate a template's inventory.
 
 ## Sections
 

@@ -102,6 +102,11 @@ module Timekeeping
     cfg.rounds_per_day
   end
 
+  # Rounds in a span of game time, by the Round Length.
+  def rounds_for_minutes(minutes, cfg = config)
+    (minutes * 60 / cfg.round_length).floor
+  end
+
   # Hour of the day (0..23) for a given round_of_day. Used by the
   # Timekeeping Stub's sky region.
   def hour_of_day(round_of_day, cfg = config)

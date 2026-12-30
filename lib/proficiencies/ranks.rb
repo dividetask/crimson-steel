@@ -1,4 +1,7 @@
 require_relative '../creatures/advancement'
+require_relative '../creatures/deities'
+require_relative '../creatures/config'
+require_relative '../creatures/formula'
 
 module Proficiencies
   # Ranks computation per creatures_design.md `Ranks Computation` +
@@ -13,7 +16,9 @@ module Proficiencies
     # Creature gains no ranks from this Class for the given skill key
     # (untrained, or the class doesn't categorize it at all). The
     # input skill_key must not end in `_` (no bare Set Skill keys).
-    def skill_rate(class_key, skill_key, trained:)
+    # A `deity` naming the Skill in its `unaligned_proficiencies`
+    # (deities.yaml) lifts an Opposed rate to Unaligned.
+    def skill_rate(class_key, skill_key, trained:, deity: nil)
       return nil unless trained
 
       cls = Creatures::Advancement.look_up_class(class_key)
@@ -23,12 +28,14 @@ module Proficiencies
       aligned   = cls['aligned_proficiencies']
       unaligned = cls['unaligned_proficiencies']
 
-      return :opposed if matches_any?(skill_key, opposed)
+      if matches_any?(skill_key, opposed)
+        return matches_any?(skill_key, Creatures::Deities.unaligned_skills(deity)) ? :unaligned : :opposed
+      end
 
       if aligned
         # Inclusion form (also the merged form for an Archetype that
         # declares aligned_proficiencies on top of an inverse-form
-        # parent — see creatures_tests.md `game_chess` case).
+        # parent — see creatures_tests.md `game_board` case).
         return matches_any?(skill_key, aligned) ? :aligned : :unaligned
       elsif unaligned
         # Inverse form.
@@ -38,15 +45,12 @@ module Proficiencies
       end
     end
 
-    # Class Level × Proficiency Advancement Rate. Floors apply per
-    # the design.
+    # Class Level through its Proficiency Advancement Rate formula
+    # (creatures_config.yaml); a Skill with no rate gets no ranks.
     def apply_rate(level, rate)
-      case rate
-      when :aligned   then 5 * level / 3
-      when :unaligned then level
-      when :opposed   then 2 * level / 3
-      else 0
-      end
+      formula = Creatures::Config.proficiency_advancement_rates[rate.to_s.capitalize]
+      return 0 unless formula
+      Creatures::Formula.eval(formula, level: level.to_i).to_i
     end
 
     # Convenience: rate × level for one Class's contribution.
