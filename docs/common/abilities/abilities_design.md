@@ -254,7 +254,7 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `polarity` | enum | spell only | One of `positive` (a beneficial Spell: cure, buff, voluntary attunement) or `forced` (a harmful or involuntary one). It signs the damage magnitudes (*Resolve Spell*), and Improved Healing lowers the Magic Toxicity of `positive` Spells only. **Optional** — when omitted it is inferred at resolution time (`forced` when the Spell has `attack_roll: true`, a `damage_type`, or a damage Effect string; `positive` otherwise). Rejected on Talents. |
 | `area` | Area | no | Turns the Ability into AOE. |
 | `properties` | list of string | no | Keys into `Properties`. Shown after the school with the `descriptors`, and defined where the Spell's conditions are: *Enchantment (delusion) [language-dependent]*. |
-| `descriptors` | list of string | spell only | Keys into `Spell Descriptors`. A save against the Spell counts the bonuses whose Modifier Entry names one of them, or the Spell's school. Shown after the school: *Resonance (illusion) [light]*. |
+| `descriptors` | list of string | spell only | Keys into `Spell Descriptors`. A save against the Spell counts the bonuses whose Modifier Entry names one of them, or the Spell's school. Shown after the school: *Resonance (amplification) [light]*. |
 | `former_names` | list of string | spell only | Names the series had before. An Item of an old name (*Potion of Darkvision*) is an Item of this Spell. |
 | `prefix`, `suffix`, `name` | list of string \| null | no | Per-Variant name parts. Parallel to the Variant Axis. |
 | `variant_overrides` | list of (dict \| null) | no | Sparse per-Variant overrides. |

@@ -172,7 +172,7 @@ Rending Chord:
   tier: [0, 1, 2, 3]
   prefix: [Faint, Lesser, Steady, Grand]
   school: resonance
-  subschool: illusion
+  subschool: amplification
   range: Close
   target: "1"
   attack_roll: true
@@ -250,7 +250,7 @@ Light:
   tier: [0, 1, 2, 3]
   prefix: [null, Bright, Greater, Brilliant]
   school: resonance
-  subschool: illusion
+  subschool: amplification
   descriptors: [light]
   items: [orb]
   range: Close
@@ -360,7 +360,7 @@ Sacred Flame:
     - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of radiant energy strikes one creature." }
     - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, description: "A burst of radiant energy strikes one creature and splashes the creatures around it." }
     - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, description: "A ball of radiant energy bursts over the area." }
-    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, description: "Holy fire rains down on the area." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, description: "Holy light rains down on the area." }
   description: "Radiant energy, from a single dart to a burning pyre."
 
 Command:
@@ -1478,7 +1478,7 @@ Spark Shower:
   tier: [0, 1, 2, 3]
   name: [Spark Shower, Shooting Stars, Falling Stars, Starfall]
   school: resonance
-  subschool: illusion
+  subschool: amplification
   descriptors: [light]
   damage_type: radiant
   skills: [druidic, arcana]
@@ -1983,12 +1983,12 @@ Distract:
   description: "Draw a creature's attention away from what matters."
 
 Dazzle:
-  # Drafted for review (Arcane Trickster); real light, so resonance (illusion).
+  # Drafted for review.
   type: spell
   tier: [0, 1, 2, 3]
   name: [Dazzle, Flash, Blinding Flash, Starburst]
   school: resonance
-  subschool: illusion
+  subschool: amplification
   descriptors: [light]
   range: Close
   target: "1"

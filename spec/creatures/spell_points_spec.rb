@@ -38,8 +38,7 @@ RSpec.describe 'Spell versions bought with points', type: :model do
     it 'allows arcana enchantment and illusion spells plus the roguish extras' do
       allowed = points.allowed_series(sel)
       expect(allowed).to include('Phantasm', 'Hideous Laughter', 'Illusion', 'Illusion of Calm', 'Blur', 'Mage Hand', 'Message')
-      expect(allowed).to include('Light')
-      expect(allowed).not_to include('Fire', 'Web', 'Heal')
+      expect(allowed).not_to include('Fire', 'Web', 'Heal', 'Light', 'Dazzle', 'Spark Shower', 'Rending Chord')
     end
 
     it 'spends AP per version and reports missing lower versions' do

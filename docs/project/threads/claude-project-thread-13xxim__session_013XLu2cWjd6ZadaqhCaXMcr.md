@@ -446,3 +446,14 @@ Then: "Bonuses include spell tier bonus as guidance, all competency including fr
 **Done:** listed the four subschools (illusion, dampening, elemental, warding) and their spells. Spark Shower stays in illusion with Light and Dazzle; elemental's text stays. No rule treats radiant as fire. Two texts of Sacred Flame read like it.
 
 **Open:** new wording for those two: "Holy fire rains down on the area." (Sacred Pyre) and "Radiant energy, from a single dart to a burning pyre." (the group).
+
+## 46. Illusion split: the amplification subschool (2026-12-30)
+
+**Said:** break illusion in two, since it holds twice the spells of the others: "there is a difference in finesse and severity between actual illusions and attack spells". On the proposal: "Amplification is perfect. No, don't give them access. They aren't attack mages, but tricksters" (Arcane Tricksters). On Sacred Pyre: "'Holy light rains down on the area.' is good".
+
+**Done:**
+- Resonance (amplification), "Raw light and sound, turned up until they overwhelm.": Light, Dazzle, Spark Shower, Rending Chord. Illusion, now "Fine control of light and sound to deceive the senses.": Illusion, Illusion of Calm, Disguise, Blur. This replaces where entries 44 and 45 put Spark Shower.
+- Arcane Tricksters learn none of the four. No Arcane Trickster in the campaign knew one.
+- Sacred Pyre's new text.
+
+**Open:** a Bard's School Specialization (illusion) no longer covers Rending Chord; no one in the campaign has the feat. The group description of Sacred Flame.
