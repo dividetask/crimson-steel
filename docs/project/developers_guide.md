@@ -338,7 +338,7 @@ Inflicting it again adds potency, keeps the higher tier and does not move the sc
 - A spirit has no record. Its kind, tier and attitude are the DM's.
 - Hearsay rolls its tables once per success, at commit. Only the DM sees what is drawn; players see how many came.
 - A row's `roll:` is followed to the next table. A missing table prints "(no table yet)".
-- Coalesce rolls its casting time only. The DM adds the creature.
+- Coalesce and Summon Mount roll their casting time only. The DM adds the creature and calls for the Handle Animal check that wins a mount over.
 
 ## Time, map and chronicle
 
@@ -449,6 +449,7 @@ The Player's Manual is the rule. Where the code differs, change the code. Remove
 | Wall of Force: where the wall stands, pushing through it, and the penalty on ranged attacks through it | Text; the Game Master draws the wall and rolls its Strength. The app marks only the cage's area | Atlas, `lib/encounter/` |
 | Difficult terrain's double movement, on every spell and Map | Text; the Game Master counts it | Atlas |
 | Shape Stone: the penalty to dodge, Quicksand's Strength save after a failed Dexterity save, sinking past held, and the ground hardening | The app asks the Dexterity save at the cast and the Strength saves on entering and at the end of a turn, and lays held; the rest is text | `encounter_cast_ui.rb` (it reads a Spell's first Save), Conditions |
+| Blink: passing through things, being ethereal, and the attack Flicker answers | Text; Flicker is cast as a reaction, and the Game Master cancels or halves the hit | `encounter_cast_ui.rb`, Conditions |
 | Fear escalating: shaken or frightened again moves one step up (`ladder.escalates`) | Fatigue only (`FATIGUE_TRACK`) | `lib/conditions/instance.rb` |
 | The hearing ladder's penalty on spells with verbal components (`verbal_spell_checks`) | Data; initiative dice are cut, the penalty is not read | The casting check |
 | Falling damage | A method nothing calls, with no bleeding | Same |

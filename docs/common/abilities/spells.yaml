@@ -325,6 +325,25 @@ Shape Stone:
       description: "Turn earth and stone on the ground in the area into quicksand, which is difficult terrain. Creatures in it take a -6 Circumstance (Focus) penalty to dodge. When this is cast, each creature in the area makes a Dexterity save to jump to the nearest square outside. A creature that fails, enters later or ends its turn in the quicksand makes a Strength save. Each failure drags it one step deeper: held, then pinned, then buried and unable to breathe. Breaking free raises it one step. When the spell ends, the ground hardens around anyone still in it, who must be dug out."
   description: "Soften earth and stone beneath your hands, and shape them as a potter shapes clay."
 
+Blink:
+  type: spell
+  tier: [0, 1, 2, 3]
+  name: [Phase, Flicker, Blink, Mass Blink]
+  school: convergence
+  subschool: planar
+  domains: [Travel]
+  skills: [arcana, perform_woodwind]
+  range: Self
+  target: self
+  duration: rank turns
+  variant_overrides:
+    - { duration: 1 round, description: "Each time you use a move action, you can pass through one creature, or one door, grate or wall up to 6\" thick." }
+    # A Scroll takes a main action on its reader's own turn: too late to answer an attack.
+    - { activation_time: reaction, duration: instant, no_scroll: true, description: "You turn ethereal for about a second, just as something is about to hit you." }
+    - { description: "You flicker in and out of the world. As a reaction or move action, you can turn ethereal for about a second, as Flicker or Phase." }
+    - { target: null, area: { shape: circle, size: 2, anchor: caster, zone: false }, duration: rank minutes, description: "You and every willing creature in the area gain the effects of Blink." }
+  description: "Step sideways out of the world, and let walls and blades pass through you like mist."
+
 Foresight:
   type: spell
   tier: [0, 1, 2, 3]
@@ -967,15 +986,21 @@ Mage Hand:
 
 Summon Mount:
   type: spell
-  tier: 1
+  tier: [0, 1, 2, 3]
+  name: [Summon Pack Animal, Summon Mount, Summon Warhorse, Summon Exotic Mount]
   school: convergence
   subschool: calling
-  activation_time: full turn
+  domains: [Travel, Nature]
+  skills: [arcana, druidic]
+  activation_time: 1d10 turns
   range: Close
-  duration: "rank hours"
+  duration: rank hours
   variant_overrides:
-    - { description: "You summon a light horse or a pony (your choice) to serve you as a mount. The steed serves willingly and well. The mount comes with a bit and bridle and a riding saddle." }
-  description: "Summon a horse or pony to serve as your mount."
+    - { duration: "rank*10 minutes", description: "Condense a mule or donkey for a passing nature spirit to inhabit. The spirit controls it, not you. It carries your gear if you win it over with a Handle Animal check. On a failure it refuses, and future attempts might automatically fail depending on DM discretion." }
+    - { description: "As Summon Pack Animal, but a light horse or pony that will carry a rider. Handle Animal checks may be attempted once per rank. Failing requires rerolling the casting duration and waiting for another nature spirit to arrive." }
+    - { description: "As Summon Mount, but a Tier 2 warhorse, with a military saddle and barding." }
+    - { description: "As Summon Warhorse, but a mount of Tier 2 or lower that can fly or swim, such as a griffon or giant eagle. You can call a spirit you have met to inhabit it." }
+  description: "Shape a beast of burden, and hope the spirit that wakes in it cares for your company."
 
 Coalesce:
   type: spell
@@ -1203,18 +1228,26 @@ Omen:
 
 Timely Inspiration:
   type: spell
-  tier: 1
+  tier: [0, 1, 2, 3]
+  name: [Encouraging Word, Timely Inspiration, Rallying Cry, Heroic Inspiration]
   school: enchantment
   subschool: emotion
   activation_time: reaction
   range: Close
   target: "1"
   duration: instant
-  skills: [perform_brass, perform_dance]
+  skills: [perform_brass, perform_dance, perform_sing]
+  # A Scroll takes a main action on its reader's own turn: too late for a check already rolled.
+  no_scroll: true
+  # Tier 1 is offered where an attack on an ally is resolved. The others are
+  # cast as any Reaction Spell, on anyone's turn, since they answer more than attacks.
   reaction_trigger: "ally within range is attacked"
   variant_overrides:
-    - { description: "Aid the outcome of target ally's defense against an attack." }
-  description: "Help an ally within range succeed when they would otherwise fail."
+    - { reaction_trigger: null, description: "Target ally gains a +1 Morale bonus to a check it is making. You can cast this after seeing the roll." }
+    - { description: "As Encouraging Word, but you also aid the check." }
+    - { range: Medium, reaction_trigger: null, description: "As Timely Inspiration, but can target an enemy attack or other hostile effect, granting the bonus to any ally saving or otherwise reacting to it. The bonus is +2. The creature that caused the effect takes a -2 Morale penalty to its roll against them." }
+    - { range: Medium, reaction_trigger: null, duration: rank turns, description: "As Rallying Cry, but the bonus is +3, and those allies keep it on every check for the duration." }
+  description: "A bold note at the right moment can turn a stumble into a triumph."
 
 Web:
   type: spell

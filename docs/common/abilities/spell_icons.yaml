@@ -88,7 +88,7 @@ icons:
   Glamour: hand_mirror.png
   Disguise: split_mask.png
   Phantasm: ghost.png
-  Timely Inspiration: hourglass.png
+  Timely Inspiration: horn.png
   Murderous Command: flaming_skull.png
   Death Knell: dripping_skull.png
   Call of Kali Ma: skeletal_hand.png
@@ -98,6 +98,7 @@ icons:
   Creation: anvil.png
   Wall of Force: light_dome.png
   Shape Stone: stone_hand.png
+  Blink: white_vortex.png
   Grasp: webbed_hand.png
   Latchwork: rune_key.png
   Create Pit: pit.png

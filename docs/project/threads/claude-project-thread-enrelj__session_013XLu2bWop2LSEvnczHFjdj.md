@@ -356,3 +356,58 @@
 - Merged `claude/project-thread-13xxim`, without its builds and logs.
 
 **Open:** no rule says what happens to a creature that cannot breathe; one is suggested to the coordinator. Blink is the last group; Brett is shown it in the project chat.
+
+## 33. Blink settled (2026-12-30, in the project chat)
+
+**Said:** "Do explain ethereal in spell descriptions. T1 Flicker (Reaction, Self, about a second): You turn ethereal for about a second, just as something is about to hit you. That's all. T2 Blink (Main Action, Self, rank turns): You flicker in and out of the world. As a reaction or move action, you can turn ethereal for about a second, as Flicker or Phase. T3 Mass Blink (Main Action, 10' radius around you, rank minutes): You and every willing creature in the area become gains the effects of Blink. Ethereal (new rules entry): You are in an adjacent dimension to the material plane where physics are slightly different. You see the material plane faintly and pass through solid non magical matter and are a spirit while in this place subject to their limitations. You are unaffected by non magical attacks, and magical weapons do half damage. Force damage and effects take full effect. If you return inside something solid, you appear in the nearest open space."
+
+**Read as:** "Do explain" is "Don't explain", since the entry defines it once. The coordinator told Brett so.
+
+**Done:**
+- Blink is in the catalog at Tiers 0 to 3 (Phase, Flicker, Blink, Mass Blink), for Arcana, Woodwind and the Travel domain, in Brett's words with small slips fixed. Phase is as the coordinator last posted it. The icon is the white vortex (Claude's pick).
+- Ethereal is a glossary entry, shown on the spell screen wherever a description says the word.
+- Flicker has no Scroll: reading one is too slow for a reaction. A version can now be marked `no_scroll`, and the store leaves it out.
+- All 16 draft series are settled.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open, reported to the coordinator:** no rule says what a spirit's limitations are; what spells other than force do to an ethereal creature; whether it can attack, cast on or touch the material world; whether two ethereal creatures affect each other normally; whether an enchanted wall stops it at any Tier or only by the ward's Tier.
+
+## 34. Summon Mount and spirits (2026-12-30, in the project chat)
+
+**Said:** "You know these mounts are inhabited by spirits and thus may not serve willingly."
+
+**Done:** the rules on calling, spirits, Handle Animal and Bridled Spirit were looked up for the coordinator, with a suggestion for each Tier. "The steed serves willingly and well" in the catalog contradicts them. Nothing changed yet.
+
+## 35. Summon Mount settled (2026-12-30, in the project chat)
+
+**Said:** Brett wrote all four Tiers, replacing the coordinator's rework:
+- "T0 Summon Pack Animal: rank 10 minutes. Condense a mule or donkey for a passing nature spirit to inhabit. The spirit controls it, not you. It carries your gear if you win it over with a Handle Animal check. On a failure it refuses and future attempts might automatically fail depending on DM discretion."
+- "T1 Summon Mount: rank hours. As Summon Pack Animal, but a light horse or pony that will carry a rider. Handle animal checks may be attempted once per rank. Failing requires rerolling the casting duration and waiting for another nature spirit to arrive."
+- "T2 Summon Warhorse: As Summon Mount, but a tier 2 warhorse, with a military saddle and barding."
+- "T3 Summon Exotic Mount: As Summon Warhorse, but a mount of Tier 2 or lower that can fly or swim, such as a griffon or giant eagle. You can call a spirit you have met to inhabit it."
+
+**Rejected:** the coordinator's offering of something the spirit wants, and its lines on which mounts fight.
+
+**Done:**
+- Summon Mount is in the catalog at Tiers 0 to 3, for Arcana, Druidic and the Travel and Nature domains (the coordinator's pick, told to Brett), with a casting time of 1d10 turns. It replaces the single Tier 1, whose steed "serves willingly and well".
+- A fault this brought out: the Bloodrager picked whole groups, each counted at its lowest Tier. Summon Mount was the last group starting at Tier 1, so a Bloodrager could no longer pick its Tier 1 spell or level up; and picking Blink as a Tier 0 spell gave its Tier 2 version. It now picks single versions, on the server and in the app, as its text says ("a number of tier 0 and tier 1 spells"). No character in the campaign is a Bloodrager.
+- Nothing limits how many mounts a caster can have; Brett's text doesn't.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open:** the *Nature Spirits* table holds fire, water, wind, fungus and tree spirits, and animals are on *Wild Animal Spirits*. Which one "a passing nature spirit" means is asked of the coordinator.
+
+## 36. Timely Inspiration settled (2026-12-30, in the project chat)
+
+**Said, in order:**
+- "I don't want it saying add your successes. This what aid a check means. This spell should grant a +tier bonus on the check for all tiers. It should indicate this can be used after the roll. T1 can aid as well as grant the bonus. T2 should affect multiple allies when they all are affected by the same effect and give the bonus as a penalty to the caster (does it do that already?) T3 is the same but the bonuses persist for rank turns"
+- "T2 Rallying Cry (Medium, instant): As Timely Inspiration, but can target an enemy attack or other hostile effect granting the bonus to any ally saving or otherwise reacting to it. the bonus is +2. The creature that caused the effect takes a -2 Morale penalty to its roll against them."
+- To the coordinator's claim that the penalty would then be -4: "How would the enemy take -4. Penalties don't stack"
+- "Don't give this to clerics. This is just bards"
+
+**Rejected:** the War domain; leaving the penalty line out. Claude had told the coordinator that the line would count the penalty twice, which was wrong: a bonus crosses to the other side with its type kept, and a type never stacks with itself.
+
+**Done:**
+- Timely Inspiration is in the catalog at Tiers 0 to 3 (Encouraging Word, Timely Inspiration, Rallying Cry, Heroic Inspiration), for Perform (Brass), (Dance) and (Sing), with no domain. No Scroll (the coordinator's pick, told to Brett): `no_scroll` now works on a whole spell. The icon is the horn in place of the hourglass (Claude's pick).
+- The app's offer to aid an ally under attack uses the highest version the Bard knows from Tier 1 up. Tiers 0, 2 and 3 can be cast as a reaction on anyone's turn.
+
+**Open, in open_items.md:** the app does not offer it after the roll, on other checks, or add the Morale bonus and penalty.
