@@ -275,7 +275,7 @@ Times are UTC. This file records what was said in the chat: what the author aske
 - "Amplification is perfect." Arcane Tricksters get none of it: "They aren't attack mages, but tricksters". **Rejected:** letting them keep Light and Dazzle.
 - Sacred Pyre: "Holy light rains down on the area." At 18:24, Sacred Flame's group description as suggested.
 
-**Open:** whether Bards can pick Amplification for School Specialization (suggested: yes).
+**Asked of the author:** whether Bards can pick Amplification for School Specialization; answered in entry 34.
 
 ## 31. Speak with Plants (18:12 to 18:29)
 
@@ -287,13 +287,33 @@ Times are UTC. This file records what was said in the chat: what the author aske
 - **Rejected:** a version that names the creatures that passed. Druids and rangers have Survival and are good at it, so the spell must not replace what they can already do. It should be flavored as talking with plants, which is why what they perceive is limited; anything they know needs a justification.
 - **Rejected:** remaking it into a tracking spell. The tracking remark was an observation, not a request: "I think the higher versions should allow more flexibility then tracking."
 
-**Open:** the third version, shown at 18:29, waits for an answer. Plants answer from what they have felt; from Tier 2 they grant favors; suggested name for Tier 2, Plant Allies. Next groups: Summon Mount, Timely Inspiration, Trailsense, Web.
+**Shown:** a third version at 18:29, answered in entry 33. Plants answer from what they have felt, and from Tier 2 they grant favors.
 
 ## 32. Notes for every conversation (18:30)
 
 **Asked:** "The CLAUDE file indicates that each session should make it's own file and keep notes about what is being said. We need to do this for every conversation including project conversations and any threads you spawn that I respond in."
 
 **Done:** this file. The rule is in the project's instructions, so new threads follow it from the start. Each existing thread was asked to bring its own log up to date.
+
+## 33. Speak with Plants approved (18:35)
+
+**Said:**
+- Tiers 2 and 3 may attempt to restrain. Entangle can restrain only because its text says the plants grow: a tree's branches aren't flexible, and grass would hardly be effective. **Rejected:** any line saying the plants cannot restrain.
+- "The current text is fine", except that it should say these spells enable the plants to answer or help and do not compel them, "Worded better then I did though".
+
+**Decided by Claude, not objected to so far:** the wording of the plants' free will ("a voice, not a master"), and keeping the name Plant Witness for Tier 2, since Plant Allies suggests a loyalty the spell doesn't give.
+
+**Open:** Summon Mount is the next group, then Timely Inspiration, Trailsense and Web.
+
+## 34. Bards and Amplification; CLAUDE.md covers projects (18:37)
+
+**Said:**
+- "Why wouldn't bards be able to pick amplification?" The question made sense for Arcane Tricksters, who are restricted to specific schools and were losing spells. Bards are restricted by skill, not by school.
+- "Please make sure the CLAUDE file is updated so that projects take notes as well as sessions."
+
+**Done:**
+- Claude explained that the question was only about the School Specialization feat, which has Bards choose enchantment or illusion. The answer was taken as yes: Amplification joins the feat's choices.
+- CLAUDE.md's *Thread log* section now covers a project's main chat and its threads.
 
 ## Open across entries
 

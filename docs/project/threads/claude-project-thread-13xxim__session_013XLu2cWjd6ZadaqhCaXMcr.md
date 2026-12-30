@@ -491,3 +491,13 @@ The project chat's notes are kept by another thread.
 **Said:** "Why wouldn't bards be able to pick amplification? [...] bards are not restricted by school but rather by skill, so I am unsure why you are asking this". (The question was about the School Specialization feat's own list, not the spells Bards learn.)
 
 **Done:** a Bard's Performance feat offers School Specialization in amplification beside enchantment and illusion.
+
+## 51. Why the Bard's School Specialization is limited (2026-12-30)
+
+**Asked:** "Why is their school specialation feat only allow enchantent or illusion? They couldn't take damepening?"
+
+**Answered:** the limit is in the class's level 2 Performance Feat alone, and is as old as the first abilities docs (commit ab6edf60, 2026-05-27, the author's): "Gain Familiar, Social Spell, Spell Focus (Enchantment), or Spell Focus (Illusion) as a bonus feat." Spell Focus became School Specialization on 2026-12-19. The feat itself takes any school or subschool, and a feat slot earned by Perform ranks already allows dampening.
+
+**Open:** whether the Performance Feat should allow any school (suggested: yes).
+
+Also in this commit, asked by the author in the project chat: CLAUDE.md's *Thread log* covers a project's main chat (from `claude/project-thread-hyr79n`), and that thread's two logs are refreshed.
