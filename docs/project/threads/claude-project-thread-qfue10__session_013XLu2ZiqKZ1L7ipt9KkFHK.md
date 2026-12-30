@@ -36,3 +36,11 @@ The v0.227 APK landed (from `c2529cf6`). Merged into `claude/project-thread-13xx
 **Done:** this file already held entries 1–3; brought up to date.
 
 **Open:** whether Light and Darkness (Tiers 1–3) may say they end "Darkness spells" and "Light spells" in place of "magical darkness" and "magical light". Suggested yes; not answered.
+
+The v0.228 APK landed (from `4b5cc7c2`).
+
+## 5. What Light and Darkness dispel (2026-12-30)
+
+**Said:** the wording is confusing. The spells were never meant to dispel the Magical Darkness light level, but darkness made by magic: a Tier 0 spell that turns normal light dim is dispelled; a wall that blocks the light leaves nothing to dispel.
+
+**Done:** Light and Darkness, Tier 1 and up, now "dispel any lower-Tier magic" they touch that lowers (Light) or raises (Darkness) the light level, in the catalog and in the pending Tiers 4 and 5. Darkness mirrors Light, as before.
