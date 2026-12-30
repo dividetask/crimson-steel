@@ -92,5 +92,9 @@ characters, and a list to its first 100 entries.
 - **The Cleric's deity's favored weapon** is not offered: deities name no
   weapon yet.
 - **A Wizard's spellbook** is not among the starting gear.
+- **The tutorial:** a rules introduction before the Race step, a rundown of the
+  class after the Class step, and a rundown of its spells before the Spells
+  step. Its text is drafted in `creatures/creation_tutorial.yaml`; no screen
+  shows it yet.
 
 The same steps rebuild an existing character, its old choices filled in: [rebuild_characters.md](rebuild_characters.md).
