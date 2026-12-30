@@ -679,3 +679,13 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Done:** merged from `claude/project-thread-enrelj` into this branch and `claude/temp-main`: Wall of Force at Tiers 0 to 3, and the rule for the dice a spell's own Strength rolls. Checked against the text Brett was shown.
 
 **Open:** after the approval the project chat corrected its odds for two full tries in a turn (67% to 74% for the strongest foes) and asked whether the Strengths still suit Brett. If not, they change here.
+
+## 77. Shape Stone and difficult terrain (2026-12-30)
+
+**Said (in the project chat):**
+- "This is circumstances focus as it is very specific. There should be a dex save to jump out … T1 Soften Earth (Close, 20' cubic square … This isnt a dimensional space like create pit and this no one is lifted out when the spell ends".
+- "Difficult terrain is double movement. This spell is awesome. You forgot clerics, I'm sure there is an appropriate domain . Approved".
+
+**Done:** merged from `claude/project-thread-enrelj` into this branch and `claude/temp-main`: Shape Stone at Tiers 0 to 3 (arcana, druidic, Earth domain), difficult terrain at double movement, and "Circumstance (Focus)" for the penalty to dodge and Wall of Force's ranged penalty. Checked against the text Brett was shown.
+
+**Open:** no rule says what happens to a creature that cannot breathe, which Quicksand's last step needs.
