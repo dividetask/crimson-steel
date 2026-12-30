@@ -144,6 +144,14 @@ Tier Hidden For:
 Default Property Position: prefix
 
 # =====================================================================
+# WAND CHARGES
+# =====================================================================
+# The maximum of a Wand nobody has recorded a crafting check for.
+Default Wand Charges: 5
+# The least a crafting check gives.
+Minimum Wand Charges: 1
+
+# =====================================================================
 # ITEM CONSUMPTION
 # =====================================================================
 # Saturation imposed by *Consume Item* on Potions and Oils. Scrolls

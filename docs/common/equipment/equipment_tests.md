@@ -334,6 +334,12 @@ A Tier 0 Potion is `floor(250 × 0.5 / 10 × 2.0) = 25`, a Tier 0 Scroll `floor(
 
 **Item-Only spell exposed via Is Item-Only.** When the Abilities catalog flags `dragon_breath` as `item_only: true`, *Is Item-Only?* returns true. Other spells return false.
 
+**A Wand's charges.** A Tier 1 Wand (4 Mana a charge) with no record holds 5 of 5 charges, 20 Mana. A cast takes 4 and none of the caster's Mana. With 3 Mana stored it cannot be cast from; Minor Recharge (4 Mana) brings it to 7, one charge and 3 toward the next. With a maximum of 3, Basic Recharge twice stores 12, not 19.
+
+**A crafter's check sets the maximum.** A Tier 2 crafter making a Tier 1 Wand rolls with Inherent +2 and Inherent −1. 7 net successes: 7 of 7 charges. −2: 1 of 1.
+
+**A Wand cannot recharge a Wand.** *Basic Recharge* cast through a Wand of Recharge at another Wand is refused, and takes no charge.
+
 **Non-Consumable Item Type is not decremented.** *Consume Item* on a Wand (Category `Item`, not `Consumable`) does not decrement Quantity. Consumable Items (Potions, Oils, Scrolls, Alchemist's fire, Acid jar) decrement by one.
 
 **Alchemist's fire routes its damage Effect through Combat.** *Consume Item* on an `{Alchemist's fire, quantity: 1}` with a fire-damage Effect calls Combat's *Apply Damage* against the target. The Stack is decremented to 0; *Cleanup* removes it.

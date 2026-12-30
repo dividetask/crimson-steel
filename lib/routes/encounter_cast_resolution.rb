@@ -104,6 +104,50 @@ helpers do
     nil
   end
 
+  # "Minor Recharge@wand:4:5": a Spell that restores Mana, cast on a Wand
+  # (equipment_design.md → Wand charges). Returns why it cannot be, or nil.
+  def claim_recharge!(payload)
+    payload.delete('recharge')
+    spell = (payload['spell'] ||= {})
+    m = (spell['name'] || payload['spell_name']).to_s.match(WAND_KEY) or return nil
+    spell['name'] = payload['spell_name'] = m[1]
+    payload['targets'] = []
+    caster = encounter_state.combatant(payload.dig('caster', 'id').to_i) or return 'unknown caster'
+    return 'a wand cannot recharge a wand' if cast_wand(caster[:creature_id], Creatures.lookup(caster[:creature_id]), m[1])
+    wand = rechargeable_wands(caster).find { |w| w[:creature_id].to_s == m[2] && w[:ref] == m[3].to_i } or return 'that wand cannot be recharged'
+    mana = spell_mana_restored(m[1], (CreatureSheet.spell_info(m[1]) || {})[:tier])
+    return "#{m[1]} restores no mana" unless mana.positive?
+    payload['recharge'] = { 'owner' => equipment_owner(wand[:creature_id]), 'ref' => wand[:ref], 'mana' => mana, 'name' => wand[:name] }
+    nil
+  end
+
+  # The Wand this cast takes its charge from, named on the payload; the caster
+  # pays no Mana. Returns why it cannot be cast, or nil.
+  def claim_cast_wand!(payload)
+    payload.delete('wand')
+    return nil if payload['item'] || payload['channel_id'] || payload['finishing']
+    comb = encounter_state.combatant(payload.dig('caster', 'id').to_i) or return nil
+    wand = cast_wand(comb[:creature_id], (Creatures.lookup(comb[:creature_id]) rescue nil), payload.dig('spell', 'name')) or return nil
+    return "#{wand[:name]} is empty" if wand[:charges].zero?
+    payload['spell']['mana_cost'] = 0
+    payload['wand'] = { 'owner' => wand[:owner], 'ref' => wand[:ref], 'name' => wand[:name],
+                        'left' => wand[:charges] - 1, 'max' => wand[:max] }
+    nil
+  end
+
+  # What a committed cast does to a Wand: the charge it took, the Mana it stored.
+  def settle_wands!(payload)
+    if (w = payload['wand']) then Wands.spend!(w['owner'], w['ref']) end
+    if (r = payload['recharge']) then Wands.recharge!(r['owner'], r['ref'], r['mana']) end
+  end
+
+  # The same, as the result block words it.
+  def wand_note(payload)
+    if (w = payload['wand']) then { label: w['name'], value: "1 charge (#{w['left']} of #{w['max']} left)" }
+    elsif (r = payload['recharge']) then { label: r['name'], value: "+#{r['mana']} mana" }
+    end
+  end
+
   # Why the caster's magic is held from this cast (encounter_design.md →
   # Suppressed magic), or nil. A cast it holds counts as a Spell it knows.
   def cast_suppressed_reason(payload)

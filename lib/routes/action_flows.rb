@@ -506,6 +506,7 @@ helpers do
     return false unless f.kind == 'cast'
     name = f.declared['spell'].to_s
     return false if name.empty?
+    return true if name.match?(WAND_KEY)
     base, axis = spell_base_axis(name)
     !item_cast_requires_roll?(base, axis)
   rescue StandardError
@@ -519,16 +520,23 @@ helpers do
     payload = { 'commit' => true, 'spell_name' => name,
                 'caster' => { 'id' => f.actor_id, 'dice' => 0, 'speed' => 0, 'successes' => 0 },
                 'targets' => [{ 'id' => target_id }] }
+    why = claim_recharge!(payload)
+    return why if why
+    on_wand = payload['recharge']
+    name = payload['spell_name']
     enrich_cast_payload!(payload)
+    why = claim_cast_wand!(payload)
+    return why if why
     info = (CreatureSheet.spell_info(name) rescue nil) || {}
     buff = self_buff_effects(info[:base] || name, info[:tier])
     Array(payload['targets']).each { |t| t['effects'] = Array(t['effects']) + buff } unless buff.empty?
     result = encounter_state.resolve_cast_payload(payload)
     return "#{name}: #{result[:error] || 'could not be cast'}" unless result[:committed]
+    settle_wands!(payload)
     grant_defend_reaction!(payload) rescue nil
     encounter_state.spend_combat_pool(f.actor_id, f.declared_pool_cost) if f.declared_pool_cost.positive?
     Conditions.store.persist!
-    on = target_id == f.actor_id ? '' : " on #{flow_names[target_id]}"
+    on = on_wand ? " on #{on_wand['name']}" : target_id == f.actor_id ? '' : " on #{flow_names[target_id]}"
     f.done!("#{f.actor_name} cast #{name}#{on}.", round: encounter_state.round_label)
     nil
   end

@@ -475,9 +475,9 @@ permits is declared on the spell itself, by the `items:` list in
 - **Scroll** — every spell can be made into a Scroll, regardless of `items:`.
   Consuming a Scroll casts its spell once and destroys the Scroll.
 - **Wand** — every spell can be made into a Wand. While a Wand is equipped it
-  adds its `spell` to the wielder's castable list (the wielder casts it as if
-  they knew it, channelling their own Mana); unequipping the Wand removes the
-  spell. A Wand is not consumed by casting and imposes no Magic Toxicity of its own; its Spell's, if it has any, lands as for any cast.
+  adds its `spell` to the wielder's castable list, cast for one of the Wand's
+  charges (*Wand charges*, below) and none of the wielder's Mana; unequipping
+  the Wand removes the spell. A Wand is not consumed by casting and imposes no Magic Toxicity of its own; its Spell's, if it has any, lands as for any cast.
 - **Potion** — permitted only when the spell's `items:` list contains `potion`.
   Anyone may drink a Potion to cast its spell on **themselves** (the drinker is
   the target).
@@ -517,6 +517,35 @@ reaches at least that far. The minimum applies to everything the cast reads
 `rank` for — durations, how long it is held, the creatures and the area it
 reaches — and to nothing else: the casting check keeps the drinker's own Dice
 Cap and Competency. A Scroll has no minimum.
+
+### Wand charges
+
+A Wand stores Mana. One charge is the Mana Cost of its Spell at the Wand's
+Tier, so its charges are `floor(stored Mana / Mana Cost)`.
+
+- **Casting** through it takes one charge. A Wand with less than one cannot be
+  cast from; the wielder's own Mana never makes up the rest. A Long Cast takes
+  its charge as it is begun.
+- **Recharging.** A Spell that restores Mana (*Recharge*) may be cast on a Wand
+  the caster holds or a Player Character with them holds. It costs what it
+  always costs, rolls nothing, adds no Magic Toxicity, and stores the Mana it
+  restores, up to the Wand's maximum; the rest is lost. Mana short of a charge
+  is kept. A Spell cast through a Wand cannot recharge a Wand.
+- **Maximum.** Its crafter makes a check when it is made: every die of their
+  Dice Cap, in the skill they are best at for its Spell (*Casting skill*,
+  above), with their own Inherent bonus and with the Wand's (*Tier Minimum
+  Inherent Bonus* of the Wand's Tier) as an Inherent penalty. The net successes
+  are the maximum number of charges, never below {{Minimum Wand Charges}}. The
+  Wand is made full.
+- A Wand with no recorded check holds {{Default Wand Charges}}, and one with no
+  recorded Mana is full.
+- A spell the wielder also has from a Class is cast as that Class casts it, for
+  their own Mana, and takes no charge.
+- Other Items that grant a Spell (a Ring, a Circlet) have no charges and cost
+  the wearer's own Mana.
+
+The Stack records `max_charges` and `stored_mana`; both are part of its
+identity, so Wands of different charges never merge. Code: `lib/wands.rb`.
 
 **Autogeneration.** These forms are not enumerated in `equipment_config.yaml`.
 The Catalog generates them from the Abilities Spell catalog at load: for each

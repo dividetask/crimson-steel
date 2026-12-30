@@ -1821,7 +1821,7 @@ helpers do
   # Resolve a cast or an Item's Spell as the builder confirmed it
   # (`commit: false` previews it). Returns [status, result].
   def resolve_cast_request(payload)
-    if (gone = claim_channel!(payload) || claim_alt_aim!(payload))
+    if (gone = claim_channel!(payload) || claim_alt_aim!(payload) || claim_recharge!(payload))
       return [422, { ok: false, error: gone }]
     end
     # A Spell cast as a Reaction, out of its caster's turn, needs a caster who
@@ -1847,6 +1847,9 @@ helpers do
     end
     apply_cast_damage_reactions!(payload) if payload['commit'] != false
     enrich_cast_payload!(payload)
+    if (empty = claim_cast_wand!(payload))
+      return [422, { ok: false, error: empty }]
+    end
     down_before = downed_ids
     result = encounter_state.resolve_cast_payload(payload)
     if !result[:committed] && result[:ok] != false && (flow = payload['flow_id'] && action_flows.find(payload['flow_id']))
@@ -1857,7 +1860,8 @@ helpers do
     result = result.merge(ends_conditions: ended) unless ended.empty?
     # An Item cast (Potion / Scroll) costs no Mana — flag it so the result block
     # omits the (always-zero) Mana row on both preview and commit.
-    result = result.merge(consumable: true) if payload['item']
+    result = result.merge(consumable: true) if payload['item'] || payload['wand']
+    if (note = wand_note(payload)) then result = result.merge(wand: note) end
     if result[:rolled_before]
       named = result[:rolled_before].map do |s|
         c = encounter_state.combatant(s[:id])
@@ -1883,6 +1887,7 @@ helpers do
       # A committed Item cast (Potion / Scroll from the Item pane) decrements the
       # Consumable by one — the Cast pipeline applied its Effects / Toxicity; only
       # the Inventory side remains.
+      settle_wands!(payload)
       consumed = (consume_cast_item!(payload) rescue nil)
       result = result.merge(item_consumed: consumed) if consumed
       end_attacked_conditions!(ended)

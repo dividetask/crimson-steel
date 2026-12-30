@@ -84,6 +84,8 @@ module Equipment
     end
 
     def scroll_price_fraction = Float(@data['Scroll Price Fraction'] || 0.5)
+    def default_wand_charges  = Integer(@data['Default Wand Charges'] || 5)
+    def minimum_wand_charges  = Integer(@data['Minimum Wand Charges'] || 1)
     def hardness_per_tier     = Integer(@data['Hardness Per Tier'] || 2)
     def max_held_weapons      = Integer(@data['Max Held Weapons'] || 2)
     # Items a slot holds at once; a slot not listed holds one.
