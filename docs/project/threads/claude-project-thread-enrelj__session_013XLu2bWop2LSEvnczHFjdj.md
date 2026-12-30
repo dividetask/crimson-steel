@@ -341,3 +341,18 @@
 - Merged `claude/project-thread-13xxim`, without its builds and logs.
 
 **Open:** Shape Stone is the next group; Brett is shown it in the project chat.
+
+## 32. Shape Stone settled (2026-12-30, in the project chat)
+
+**Said, in order:**
+- To an earlier version: "This is circumstances focus as it is very specific. There should be a dex save to jump out. T1 Soften Earth (Close, 20' cubic square. As Muddy Ground, but the penalty is -2. Any stone in the area turns into clay that can be dug by hand. This isnt a dimensional space like create pit and this no one is lifted out when the spell ends"
+- To the four Tiers with Quicksand, "Should difficult terrain cost double movement?" and "Should Earth clerics get the group?": "Difficult terrain is double movement. This spell is awesome. You forgot clerics, I'm sure there is an appropriate domain . Approved"
+
+**Done:**
+- Shape Stone is in the catalog at Tiers 0 to 3 (Muddy Ground, Soften Earth, Stone Shape, Quicksand), for Arcana, Druidic and the Earth domain, with the stone hand as its icon (Claude's pick). Tiers 1 and 2 say in their text that the area is a cube, since the app shows an area only as a square.
+- New rule: every square of difficult terrain costs double movement (encounter_design.md).
+- The penalty to dodge, and Wall of Force's on ranged attacks, are written "Circumstance (Focus)". The rules had (focus) for competency alone. It marks how narrow the penalty is; it still stacks as circumstance.
+- For Quicksand the app asks the Dexterity save at the cast, then the Strength save on entering and at the end of a turn. The Game Master calls for the Strength save right after a failed Dexterity save, and for pinned and buried.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open:** no rule says what happens to a creature that cannot breathe; one is suggested to the coordinator. Blink is the last group; Brett is shown it in the project chat.
