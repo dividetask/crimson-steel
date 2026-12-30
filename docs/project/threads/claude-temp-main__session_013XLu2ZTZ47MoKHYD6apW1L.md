@@ -181,3 +181,11 @@ Asked: make the game resolve Blinding Flash's full-round save that lowers the co
 Done: a Condition laid by a Spell whose `target_escape_save` is a full turn action now carries the escape save (`escape` metadata). Break Free offers it as **Save Again (<Condition>)**: the named save at its Dice Cap, no Combat Pool, every Main Action spent; a made save ends the Condition or steps it down its ladder, and the step keeps the escape save (encounter_design.md → Break Free → Save Again). Website panel, tablet option and server flow covered; specs added. The drafts were shown again in full in chat, not added to the catalog.
 
 Open: free end-of-turn escape saves (Confusion, Lingering Confusion, Kali Ma Tier 3) are still the DM's.
+
+## 2026-12-30 — Fear on areas; no condition definitions or creature counts in descriptions
+
+Asked: Trivial Fear's "(-1 Morale on all checks)" redefines a condition; descriptions must not. Don't give the number of creatures as a number: rank-based counts are allowed, an area is better. Fear moves to areas like the other spells, and its higher Tiers deal emotional damage too.
+
+Done: Fear now has real save fields (Wisdom: fail frightened, fumble panicked, success shaken; Trivial: fail shaken). Tiers 0–1 one target; Standard a 10-foot square and Improved a 20-foot radius, both Medium, dealing emotional damage (half on a success, as Cutting Words). Pending Tiers 4–5: 30- and 60-foot radius, Long, panicked/frightened with damage. A spec checks Standard Fear's damage and Conditions.
+
+Open: 21 more spell versions give a number of targets (the attribute spells, Resistance, Magic Vestments, Command, Benign Transposition, Kali Ma, Rending Chord); asked the author how to convert them.

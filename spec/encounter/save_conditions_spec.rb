@@ -126,6 +126,16 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     expect(held[:escape]).to include('action' => 'full turn', 'on_success' => 'step_down')
   end
 
+  it 'deals emotional damage with its Condition, half and the lesser one on a success (Standard Fear)' do
+    failed = cast('Standard Fear', save: 0)
+    expect(failed['applied'].find { |a| a['kind'] == 'damage' }).to include('damage_type' => 'emotional')
+    expect(target_conditions.map { |c| c[:name] }).to eq(['frightened'])
+    @cond['2'].remove_effects_named('frightened')
+    saved = cast('Standard Fear', save: 5)
+    expect(saved['outcome']).to eq('saved_halved')
+    expect(target_conditions.map { |c| c[:name] }).to eq(['shaken'])
+  end
+
   it 'lays nothing on an observer who rolls the Save (Blindspot)' do
     cast('Blindspot', save: 0)
     expect(target_conditions).to eq([])

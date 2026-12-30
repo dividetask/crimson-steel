@@ -1173,7 +1173,6 @@ Confusion:
   description: "Confuse creatures."
 
 Fear:
-  # Draft from wizardly-ride, for review.
   type: spell
   tier: [0, 1, 2, 3, 4, 5]
   prefix: [Trivial, Lesser, Standard, Improved, Advanced, Superior]
@@ -1183,15 +1182,19 @@ Fear:
   range: Close
   target: "1"
   duration: rank turns
+  save:
+    - attribute: wis
+      fail: frightened
+      fumble: panicked
+      success: shaken
   variant_overrides:
-    - { description: "Target creature makes a save or is shaken (-1 Morale on all checks)." }
-    - { description: "Target creature makes a save or is frightened; on a fumble it is panicked, on a success merely shaken." }
-    - { target: "2", description: "Up to 2 target creatures make a save or are frightened; on a fumble panicked, on a success shaken." }
-    - { range: Medium, target: "4", description: "Up to 4 target creatures make a save or are frightened; on a fumble panicked, on a success shaken." }
-    - { range: Medium, target: all, duration: "rank minutes", description: "Every enemy within range makes a save or is panicked; on a success it is frightened." }
-    - { range: Long, target: all, duration: "rank minutes", description: "Every enemy in sight makes a save or is panicked; on a success it is frightened. One that fumbles flees." }
-  description: "Up to 2 target creatures make a save or are frightened; on a fumble panicked, on a success shaken."
-
+    - { save: [{ attribute: wis, fail: shaken, success: "0" }], description: "Target creature makes a save or is shaken." }
+    - { description: "Target creature makes a save or is frightened; on a fumble it is panicked, on a success it is shaken." }
+    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: point }, damage_type: emotional, damage_mod: half, description: "Every creature in the area makes a save or takes emotional damage and is frightened; on a fumble it is panicked, on a success it takes half and is shaken." }
+    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point }, damage_type: emotional, damage_mod: half, description: "Every creature in the area makes a save or takes emotional damage and is frightened; on a fumble it is panicked, on a success it takes half and is shaken." }
+    - { range: Long, target: null, area: { shape: circle, size: 6, anchor: point }, duration: "rank minutes", damage_type: emotional, damage_mod: half, save: [{ attribute: wis, fail: panicked, success: frightened }], description: "Every creature in the area makes a save or takes emotional damage and is panicked; on a success it takes half and is frightened." }
+    - { range: Long, target: null, area: { shape: circle, size: 12, anchor: point }, duration: "rank minutes", damage_type: emotional, damage_mod: half, save: [{ attribute: wis, fail: panicked, success: frightened }], description: "Every creature in the area makes a save or takes emotional damage and is panicked; on a success it takes half and is frightened." }
+  description: "Frighten creatures."
 Latchwork:
   # Drafted for review (Arcane Trickster extra spell).
   type: spell
