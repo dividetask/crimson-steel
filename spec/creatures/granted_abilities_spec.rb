@@ -38,7 +38,9 @@ RSpec.describe 'Creatures granted_abilities', type: :model do
     expect(list).to include('Sacred Flame', 'Spiritual Shield', 'Ward', 'Heal',
                             'Divine Favor', 'Spiritual Weapon', 'Silence', 'Restoration', 'Cleanse')
     # Surgery is cast with Healing only (author, 2026-12-11).
-    expect(list).not_to include('Paralysis', 'Might', 'Surgery')
+    expect(list).not_to include('Might', 'Surgery')
+    # Advanced, and common to every cleric (author, 2026-12-30).
+    expect(Creatures::Deities.candidate_series(cls, [])).to include('Paralysis')
     expect(Creatures::Deities.domain_candidates('Strength')).to eq(['Might'])
   end
 

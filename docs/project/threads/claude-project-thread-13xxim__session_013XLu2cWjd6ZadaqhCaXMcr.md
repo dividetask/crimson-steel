@@ -280,3 +280,14 @@
 - Feats and the Bloodrager's spell list no longer offer advanced spells. The rule already said so.
 
 **Open:** cleric access (Order suggested, then Vengeance), and Hearsay's new wording.
+
+## 29. Clerics get Paralysis; Hearsay's duration (2026-12-30)
+
+**Said:** advanced spells can be common to every cleric. Paralysis is common to all clerics. Hearsay's description was fine as it was: it only needs a duration. Do not add "When the casting time ends".
+
+**Done:**
+- Paralysis is also cast with Invocation, so every cleric may pick it. It stays advanced.
+- Rule recorded: an advanced spell can be common to clerics.
+- Hearsay Tiers 0-2 last rank minutes instead of instant (the length is Claude's pick). Tier 3 keeps rank x 10 minutes, the casting time 3d10 minutes, and no text changed.
+
+**Open:** Illusion of Calm is the next group.

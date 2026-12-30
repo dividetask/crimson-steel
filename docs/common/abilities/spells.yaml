@@ -443,6 +443,7 @@ Paralysis:
   name: [Stiffen, Seize Up, Lesser Paralyze, Paralyze]
   former_names: [Hold Person]
   advanced: true
+  skills: [arcana, invocation]
   school: enchantment
   subschool: compulsion
   range: Close
@@ -756,7 +757,7 @@ Hearsay:
   school: augury
   subschool: communing
   activation_time: 3d10 minutes
-  duration: [instant, instant, instant, "rank*10 minutes"]
+  duration: [rank minutes, rank minutes, rank minutes, "rank*10 minutes"]
   skills: [perform_woodwind, perform_oratory]
   roll_table: [Town Spirits, Spirit Interests]
   description: "Converse with spirits inhabiting a town or larger settlement. Influence them and/or learn what they know."
