@@ -102,3 +102,24 @@ full details of what it is about.
 **Left open:** the author's confirmation on Cleanse, and which spell differed
 between the two screens, if it still happens. The other decisions are with
 other threads.
+
+## 6. Find the NPC spell that wards against teleportation (2026-12-30)
+
+**Asked** (project chat): "Let's talk about the ward subschool. It's kind of
+empty right? I believe I might have discussed a spell for NPCs that wards
+against teleportation. Let's find and review that spell. NPCs will need a
+defence against this fetch spell." A lookup only: no spell was changed.
+
+**Found:**
+- **Warded Walls**, designed and approved by the author on 2026-11-30 in
+  "Spells and abilities finalization", added in `c41cc30c` (v0.107 a) on
+  `claude/wizardly-ride-tbxz4c`. Its teleport block starts at Tier 4 (Dire).
+  It never reached the current catalog: `pc_spells_review.md` section 6 lists
+  it among ride's approved spells and asks whether to import them.
+- **Fetter** (Lesser, Tier 1), known only from its one-line summary in
+  `old_thread_project_summary.md`. Its full text is not in the repository.
+- Warding on `claude/project-thread-13xxim` (v0.240) holds Resist Energy, Ward
+  and Healing Word.
+
+**Left open:** whether Warded Walls comes back, and at which Tier it blocks
+teleportation, since the catalog now stops at Tier 3.
