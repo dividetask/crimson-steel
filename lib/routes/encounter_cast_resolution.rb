@@ -312,6 +312,7 @@ helpers do
       effects += [{ 'kind' => 'modifiers', 'modifiers' => variant['modifiers'],
                     'duration' => variant['duration'] }]
     end
+    effects += [{ 'kind' => 'poison_relief', 'amount' => variant['poison_relief'].to_i }] if variant && variant['poison_relief']
 
     base_name, = spell_base_axis(spell['name']) if spell['name']
     raw_entry = (Abilities.catalog.ability(base_name) rescue nil) || variant || {}

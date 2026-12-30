@@ -157,6 +157,7 @@ module Abilities
       validate_area!(name, a)
       validate_strike!(name, a)
       validate_affliction!(name, a)
+      validate_poison_relief!(name, a)
       validate_trigger!(name, a)
       validate_modifiers!(name, a['modifiers'])
       validate_variant_overrides!(name, a)
@@ -400,6 +401,13 @@ module Abilities
     def validate_affliction!(name, a)
       ([a] + Array(a['variant_overrides']).grep(Hash)).filter_map { |f| f['affliction'] }.each do |af|
         err(name, "unknown affliction #{af.inspect}") unless Conditions::Catalog.shared.affliction?(af.to_s)
+      end
+    end
+
+    # `poison_relief` (abilities_design.md → Poison Relief).
+    def validate_poison_relief!(name, a)
+      ([a] + Array(a['variant_overrides']).grep(Hash)).filter_map { |f| f['poison_relief'] }.each do |n|
+        err(name, 'poison_relief must be a positive integer') unless n.is_a?(Integer) && n.positive?
       end
     end
 

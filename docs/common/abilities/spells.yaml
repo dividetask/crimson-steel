@@ -1185,20 +1185,20 @@ Blind:
 
 Protection from Poison:
   type: spell
-  tier: 2
+  tier: [0, 1, 2, 3]
+  name: [Resist Poison, Ward Poison, Protection from Poison, Purge Poison]
   school: pneumancy
   subschool: healing
+  domains: [Protection]
+  skills: [arcana, druidic, healing]
   range: Touch
   target: "1"
   duration: "rank*10 minutes"
-  skills: [healing, druidic]
-  modifiers:
-    - target: save
-      type: Guidance
-      descriptors: [poison]
-      add: 1
   variant_overrides:
-    - { description: "Grants target creature a +1 Guidance bonus on all saves against poison." }
+    - { modifiers: [{ target: save, type: Guidance, descriptors: [poison], add: 1 }], description: "Target creature gains a +1 Guidance bonus to saves against poison." }
+    - { modifiers: [{ target: save, type: Guidance, descriptors: [poison], add: 2 }], description: "Target creature gains a +2 Guidance bonus to saves against poison." }
+    - { modifiers: [{ target: save, type: Guidance, descriptors: [poison], add: 4 }], description: "Target creature gains a +4 Guidance bonus to saves against poison." }
+    - { range: Self, target: null, area: { shape: circle, size: 2, anchor: caster }, poison_relief: 10, modifiers: [{ target: save, type: Guidance, descriptors: [poison], add: 6 }], description: "You and your allies in the area gain a +6 Guidance bonus to saves against poison. When you cast this, the potency of each poison already affecting them falls by 10." }
   description: "Protect a creature or creatures from poison."
 
 Obscuring Mist:

@@ -81,8 +81,24 @@ RSpec.describe 'A bonus a Spell lays as it is cast', type: :request do
     it 'Protection from Poison counts only against poison' do
       before = save_bonus(%w[poison])
       cast('Protection from Poison')
-      expect(save_bonus(%w[poison]) - before).to eq([['Guidance', 1]])
-      expect(save_bonus([])).not_to include(['Guidance', 1])
+      expect(save_bonus(%w[poison]) - before).to eq([['Guidance', 4]])
+      expect(save_bonus([])).not_to include(['Guidance', 4])
+    end
+
+    it 'Protection from Poison counts on the save against a Spell that poisons' do
+      cast('Ward Poison')
+      specs = ['Poisonous Cloud', 'Mass Stun'].map { |s| area_save(s) }
+      expect(specs[0]).to include(['Guidance', 2])
+      expect(specs[1]).not_to include(['Guidance', 2])
+    end
+
+    it 'Purge Poison is +6, and takes 10 off each poison but nothing off other afflictions' do
+      caster = Conditions.store.instance_for(caster_id.to_s)
+      { 'spider_venom' => 15, 'choking_death' => 8, 'bleeding' => 12 }.each { |n, d| caster.inflict_affliction(n, inflicter_tier: 3, delta: d, current_round: now) }
+      out = cast('Purge Poison')
+      expect(caster.state.afflictions.transform_values { |a| a[:potency] }).to eq('spider_venom' => 5, 'bleeding' => 12)
+      expect(CreatureModifiers.save_modifiers(Creatures.lookup(caster_id), 'con', descriptors: %w[poison])).to include(['Guidance', 6])
+      expect(out[:targets].flat_map { |t| t[:applied] }).to include(kind: 'poison_relief', amount: 10, removed: { 'spider_venom' => 10, 'choking_death' => 8 })
     end
 
     it 'Guarded Sight counts only against the light descriptor' do

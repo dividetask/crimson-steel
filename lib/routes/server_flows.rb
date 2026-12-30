@@ -529,6 +529,7 @@ helpers do
     when 'mana' then "mana +#{a['restored'] || a['amount']}"
     when 'slay' then 'slain'
     when 'affliction' then "#{a['name'].to_s.tr('_', ' ')} #{a['amount'].to_i}#{' as its turn starts' if a['on_turn']}"
+    when 'poison_relief' then "each poison −#{a['amount'].to_i}"
     when 'temp_hp' then "temp HP #{a['amount'].to_i}"
     when 'effect' then "#{a['name']}#{" (#{a['turns'].to_i} #{a['turns'].to_i == 1 ? 'turn' : 'turns'})" if a['turns']}"
     when 'bleed_reduction' then "bleeding −#{(a['removed'] || a['requested']).to_i}"

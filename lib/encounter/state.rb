@@ -3636,6 +3636,16 @@ end
       DamageFeed.affliction(combatant_id, 'Slain')
     end
 
+    # Purge Poison: +amount+ off each poison the Creature carries. Returns what each lost.
+    def relieve_poisons(target_id, inst, amount)
+      poisons = inst.state.afflictions.keys.select { |n| inst.catalog.affliction(n)['category'] == 'poison' }
+      poisons.to_h do |name|
+        removed = inst.reduce_affliction_potency(name, amount)
+        DamageFeed.affliction(target_id, "#{name.to_s.split('_').map(&:capitalize).join(' ')} \u2212#{removed}")
+        [name.to_s, removed]
+      end
+    end
+
     def route_cast_effect(target_id, eff, spell)
       inst = target_conditions(target_id) or return nil
       case eff[:kind].to_s
@@ -3649,6 +3659,8 @@ end
       when 'affliction'
         inflict_affliction_on(target_id, eff[:name], eff[:amount], eff[:tier].to_i) unless eff[:on_turn]
         eff.slice(:kind, :name, :amount, :on_turn)
+      when 'poison_relief'
+        eff.slice(:kind, :amount).merge(removed: relieve_poisons(target_id, inst, eff[:amount].to_i))
       when 'slay'
         slay!(target_id, inst)
         { kind: 'slay' }
@@ -3789,6 +3801,7 @@ end
         when 'modifiers' then { kind: 'modifiers', modifiers: eff[:modifiers] }
         when 'slay' then { kind: 'slay' }
         when 'affliction' then eff.slice(:kind, :name, :amount, :on_turn)
+        when 'poison_relief' then eff.slice(:kind, :amount)
         end
       end.compact
       cast_target_result(t, applied)

@@ -421,3 +421,12 @@ Then: "Bonuses include spell tier bonus as guidance, all competency including fr
 **Done:** a weapon or natural attack that carries a poison inflicts it at the weapon's bleed plus the damage dealt, a held claw (Rend) included. It replaces the listed amount of 5 on Bite (Fangs), whose bleed is 3. A hit that deals no damage gives no poison. Spells keep the rule of entry 41.
 
 **Read as:** the target is poisoned by the same amount even where it cannot bleed, or a fire weapon stops the bleeding.
+
+## 43. Protection from Poison (2026-12-30)
+
+**Said:** on the draft: "Give this arcana too and a domain. No immunity from poison from T3. It can reduce any potency from existing poisons though". On the revision: "T3 poison would be +6". Also "The YAML doesn't say bloodrager right? Bloodragers can learn any non advanced spell a sorcerer can": no spell names a class, and the class's own rule gives Bloodragers those spells at Tiers 0 and 1.
+
+**Done:**
+- Resist Poison, Ward Poison, Protection from Poison and Purge Poison: +1, +2, +4 and +6 Guidance to saves against poison. Arcana, Druidic, Healing; domain Protection. Purge Poison covers the caster and allies within 10 feet and takes 10 potency off each poison they carry (`poison_relief`).
+- A bonus against poison also counts on the save against a spell that poisons, a race's poison resistance included. It counted only on the poison's own saves.
+- Drafts no longer list classes, only skills, domain and the advanced flag.

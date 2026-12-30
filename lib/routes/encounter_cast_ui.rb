@@ -238,7 +238,9 @@ helpers do
   end
 
   # What a save against this Spell is against, for the bonuses that count only then.
-  def save_descriptors(variant) = [variant['school'], *variant['descriptors']].compact
+  def save_descriptors(variant)
+    [variant['school'], *variant['descriptors'], (Conditions::Catalog.shared.affliction(variant['affliction'])['category'] if variant['affliction'])].compact
+  end
 
   # Whether a Spell that kills outright works on this Combatant (abilities_design.md → Slay Block).
   def slayable?(combatant_id, slay)

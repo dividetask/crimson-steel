@@ -262,6 +262,7 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `slay` | Slay Block | no | The Spell kills outright. See *Slay Block*. |
 | `strike` | Strike Block | no | The Spell attacks by itself while it lasts. See *Strike Block*. |
 | `affliction` | string | no | The Affliction the Spell inflicts. See *Affliction Spells*. |
+| `poison_relief` | integer | no | Potency taken off each poison on a target. See *Poison Relief*. |
 | `target_escape_save` | Target Escape Save | no | When present, the Ability's target may spend the indicated action on its own turn to attempt a new save; success ends the effect early. |
 | `grants_equipment` | list of string | no | Equipment IDs the Ability grants to the Creature. Used by the Natural Attack Talent and similar; the granting Class or Race fills in the list. Schema defined here; aggregation and weapon lookup are deferred to the Equipment domain. |
 
@@ -346,6 +347,12 @@ A creature that fails the Save dies, whatever its hit points, Temporary HP or Da
 A Spell with an `affliction` (`../conditions/conditions_afflictions.yaml`) inflicts it on every target, whatever the Spell's Save rolls: the outcome is `afflicted`. Its potency is reckoned as for a strike (*Strike Block*), and its net Successes are the casting check's less the Save's (one below 0 adds to them), at least 0. The Save's `fail` and `success` are `"0"`.
 
 With no Area it is inflicted at the cast (Poisonous Vapors). An Area placed on the Map gives it instead to each creature that starts its turn inside (Poisonous Cloud): `../encounter/encounter_design.md` → *Afflicting Areas*. With no active Map the cast inflicts one dose on the creatures it names, and the Game Master gives the later ones.
+
+A bonus on saves against poison counts on the Save of a Spell whose Affliction is a poison, and on the poison's own saves.
+
+### Poison Relief
+
+A Spell with `poison_relief` takes that much potency off every Affliction of category `poison` its targets carry, once, as it is cast (Purge Poison). A poison at 0 ends.
 
 ### Strike Block
 
