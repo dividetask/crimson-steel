@@ -231,7 +231,7 @@ Detect Magic:
     - { range: Touch, target: object, description: "Detects every stationary magical aura that is not hidden on a creature or object you touch." }
     - { range: 30, description: "Reveals every stationary magical aura within range that is not hidden." }
     - { description: "A spell's aura lingers where it was cast for a number of days equal to its caster's rank. You may attempt to identify the caster's magical signature of any aura you see, whether from a lingering aura, an active spell or a magical object. This requires a spell check. Certain feats possessed by the caster may impose penalties on this check." }
-    - { description: "Detects magical auras within range including moving auras. Hidden auras require a caster check to detect. Lingering auras last a week per rank of the caster." }
+    - { description: "Detects magical auras, including moving auras. Hidden auras require a caster check to detect. You may attempt to identify the caster's magical signature of any aura you see, as Detect Magic Signatures." }
   description: "Detects magical auras."
 
 Light:
@@ -1157,7 +1157,7 @@ Blind:
   duration: permanent
   variant_overrides:
     - { duration: 1 turn, description: "A single target must make a save or gain the blinded condition." }
-    - { duration: rank minutes, save: [{ attribute: wis, fail: clouded_vision, success: "0" }], description: "A single target must make a save or be partially blinded: every creature has partial concealment against it." }
+    - { duration: rank minutes, save: [{ attribute: wis, fail: clouded_vision, success: "0" }], description: "Target creature makes a save or is partially blinded." }
     - { description: "A single target must make a save or gain the blinded condition. The effect is permanent until removed by other means." }
     - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in the area must make a save or gain the blinded condition. The effect is permanent until removed by other means." }
   description: "Permanently blind a creature."
@@ -1356,7 +1356,7 @@ Death Knell:
       success: "0"
   duration: instant
   variant_overrides:
-    - { description: "Restricted necromancy. Touch a helpless creature; it must make a save or be instantly slain, taking major damage equal to twice its maximum hit points. When the spell takes its toll, the caster is restored to full health, healing 99 minor, 99 moderate, and 99 major damage." }
+    - { description: "Target helpless creature must make a save or be instantly slain, taking major damage equal to twice its maximum hit points. When the spell takes its toll, the caster is restored to full health, healing 99 minor, 99 moderate, and 99 major damage." }
   description: "Slay a helpless creature and absorb its life force."
 
 Call of Kali Ma:
@@ -1440,29 +1440,6 @@ Scry:
           success: "0"
       description: "See a remote location as though the light level was Fully Illuminated. May target a creature or a location within range. A targeted creature gets a save to negate the spell unless the caster has a piece of the target's body (hair, blood, etc.). Caster knows if target made a successful save. All senses can see through the scry as though the creature was in the target location as do any other detection spells."
   description: "See a distant place or creature."
-
-Detect Traps:
-  type: spell
-  tier: [0, 1, 2]
-  name: [Detect Traps, Detect Hidden, Pierce the Veil]
-  school: augury
-  subschool: clairvoyance
-  range: Self
-  target: self
-  variant_overrides:
-    - duration: 1 turn
-      modifiers:
-        - { target: perception, type: Guidance, descriptors: [traps], add: 1 }
-      description: "Gain the rogue's trapfinding skill and a +1 Guidance bonus to Perception to notice traps."
-    - duration: rank turns
-      modifiers:
-        - { target: perception, type: Guidance, descriptors: [traps, secret_doors], add: 3 }
-      description: "Gain the rogue's trapfinding skill and a +3 Guidance bonus to Perception to notice traps and secret doors."
-    - duration: rank minutes
-      modifiers:
-        - { target: perception, type: Guidance, descriptors: [traps, secret_doors], add: 5 }
-      description: "Gain the rogue's trapfinding skill and a +5 Guidance bonus to Perception to notice traps and secret doors. Can be dismissed to attempt to dispel an illusion spell of this tier or lower."
-  description: "Notice traps, then secret doors, then illusions."
 
 Trailsense:
   type: spell
@@ -1938,8 +1915,8 @@ Dazzle:
   variant_overrides:
     - { description: "A spark of light before one creature's eyes: it makes a save or is dazzled." }
     - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in the area makes a save or is dazzled." }
-    - { save: [{ attribute: dex, fail: blind, success: dazzled }], duration: "1 turn", description: "Target creature makes a save or is blinded; on a success it is dazzled." }
-    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: target }, save: [{ attribute: dex, fail: blind, success: dazzled }], duration: "1 turn", description: "Every creature in the area makes a save or is blinded; on a success it is dazzled." }
+    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point }, save: [{ attribute: dex, fail: clouded_vision, fumble: blind, success: dazzled }], target_escape_save: { action: full turn, attribute: dex, on_success: step_down }, description: "Every creature in the area is blinded on a fumbled save, partially blinded on a failed one, or dazzled on a success. They can spend a full round action to make a new save to reduce the severity of this condition by one step." }
+    - { range: Long, target: null, area: { shape: circle, size: 6, anchor: point }, save: [{ attribute: dex, fail: blind, success: clouded_vision }], description: "Every creature in the area is blinded on a failed save, or partially blinded on a successful one." }
   description: "A flash of light that spoils a creature's sight."
 
 Diagnose:
@@ -1952,12 +1929,10 @@ Diagnose:
   target: "1"
   duration: rank minutes
   skills: [healing]
-  effect_hash:
-    bonus: "tier * 2"
   variant_overrides:
-    - description: "Identify any non-magical conditions affecting the target and their severity. Treatments against those conditions gain a +{bonus} Guidance bonus."
-    - { range: Close, duration: "rank*10 minutes", description: "Identify any conditions affecting the creature and their severity. Treatments against those conditions gain a +{bonus} Guidance bonus." }
-    - { range: Medium, duration: rank hours, description: "Attempt to scry the source of the conditions affecting the creature. You may make a Lore check to identify its creature type with a +{bonus} Guidance bonus, and treatments against those conditions gain a +{bonus} Guidance bonus." }
+    - description: "Roll a check to identify any non-magical conditions affecting the target and their severity. Treatments against conditions identified by this spell gain a +1 Guidance bonus."
+    - { range: Close, duration: "rank*10 minutes", area: { shape: square, size: 2 }, target: null, description: "Roll a check to identify any afflictions affecting the creatures and their severity. Treatments against afflictions identified by this spell gain a +2 Guidance bonus." }
+    - { range: Medium, duration: rank hours, area: { shape: square, size: 2 }, target: null, description: "Roll a check to identify any afflictions affecting the creatures and their severity. You may make a Lore check to identify its creature type with a +4 Guidance bonus, and treatments against those afflictions gain a +4 Guidance bonus. Additionally you can extract a few drops of blood from any creature and use it to scry on the creature who inflicted this affliction. You are considered to have a piece of the creature who inflicted the affliction for the purposes of the scry spell." }
   description: "Read the conditions affecting a creature."
 
 # Prayer (author, 2026-12-11): any Cleric may pick it (Invocation, no domain).

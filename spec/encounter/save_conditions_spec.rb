@@ -110,13 +110,13 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
   end
 
   it 'lays the success Condition on a target that saves' do
-    cast('Blinding Flash', save: 5) # fail: blind, success: dazzled
-    expect(target_conditions).to eq([{ name: 'dazzled', turns_left: 1 }])
+    cast('Starburst', save: 5) # fail: blind, success: clouded_vision, rank turns
+    expect(target_conditions).to eq([{ name: 'clouded_vision', turns_left: 4 }])
   end
 
   it 'lays the fail Condition, not the success one, on a target that fails' do
-    cast('Blinding Flash', save: 0)
-    expect(target_conditions).to eq([{ name: 'blind', turns_left: 1 }])
+    cast('Starburst', save: 0)
+    expect(target_conditions).to eq([{ name: 'blind', turns_left: 4 }])
   end
 
   it 'lays nothing on an observer who rolls the Save (Blindspot)' do

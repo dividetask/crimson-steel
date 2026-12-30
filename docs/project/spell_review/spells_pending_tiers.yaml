@@ -1249,8 +1249,8 @@ Dazzle:
   variant_overrides:
     - { description: "A spark of light before one creature's eyes: it makes a save or is dazzled." }
     - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in the area makes a save or is dazzled." }
-    - { save: [{ attribute: dex, fail: blind, success: dazzled }], duration: "1 turn", description: "Target creature makes a save or is blinded; on a success it is dazzled." }
-    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: target }, save: [{ attribute: dex, fail: blind, success: dazzled }], duration: "1 turn", description: "Every creature in the area makes a save or is blinded; on a success it is dazzled." }
+    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point }, save: [{ attribute: dex, fail: clouded_vision, fumble: blind, success: dazzled }], target_escape_save: { action: full turn, attribute: dex, on_success: step_down }, description: "Every creature in the area is blinded on a fumbled save, partially blinded on a failed one, or dazzled on a success. They can spend a full round action to make a new save to reduce the severity of this condition by one step." }
+    - { range: Long, target: null, area: { shape: circle, size: 6, anchor: point }, save: [{ attribute: dex, fail: blind, success: clouded_vision }], description: "Every creature in the area is blinded on a failed save, or partially blinded on a successful one." }
     - { range: Medium, target: null, area: { shape: circle, size: 8, anchor: target }, save: [{ attribute: dex, fail: blind, success: dazzled }], description: "Every creature in the area makes a save or is blinded; on a success it is dazzled." }
     - { range: Long, target: all, save: [{ attribute: dex, fail: blind, success: dazzled }], duration: "rank minutes", description: "Every enemy within range makes a save or is blinded; on a success it is dazzled." }
   description: "A flash of light that spoils a creature's sight."

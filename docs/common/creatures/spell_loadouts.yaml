@@ -38,7 +38,6 @@ utility_wizard_spell_loadout:
     - { series: Scry }
     - { series: Locate }
     - { series: Magic Vestments }
-    - { series: Detect Traps }
     - { series: Latchwork }
     - { series: Mage Hand }
     - { series: Benign Transposition }

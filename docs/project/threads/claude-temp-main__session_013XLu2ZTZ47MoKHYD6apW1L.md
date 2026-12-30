@@ -167,3 +167,9 @@ Done:
 - Light and Darkness: text without the radius. An area field made the cast wait for the area to be placed, so they keep the radius in `effect_hash` for now.
 
 Open: how Light and Darkness should show their radius; whether Cleanse Tiers 1–3 should be concentration.
+
+## 2026-12-30 — Every spell needs Tiers 0–3; batch 3 texts
+
+Asked: list the spells without a Tier 0, 1, 2 and 3 version and draft the missing Tiers. Blinding Flash (Medium, 20' burst, rank turns: fumble blind, fail partially blinded, success dazzled, a full-round save steps it down) and Starburst (Long, 30' burst: fail blind, success partially blinded). Death Knell loses "Restricted necromancy" (its skill says it). Remove Detect Traps. Diagnose gets the author's texts (Lesser on a 10-foot area; Standard can scry the inflicter from a drop of blood). Pitch Darkness keeps its emotional damage: it is resonance illusions that must not deal it. Adjust See Magic.
+
+Done: all of the above. "Partially blinded" is the `clouded_vision` Condition. `target_escape_save` gained `on_success: step_down`, which moves the Condition one step down its ladder (the DM applies it). See Magic now detects moving auras and identifies signatures as Detect Magic Signatures; its contradictory "a week per rank" is gone. Detect Traps removed from the catalog, its icon and the loadouts. The 25 groups missing Tiers were listed in chat with drafts; none are in the catalog until the author approves them.
