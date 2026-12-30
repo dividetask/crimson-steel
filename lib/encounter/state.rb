@@ -548,10 +548,7 @@ module Encounter
                          threshold: held[:threshold].to_i, extra_resilience: held[:extra_resilience].to_i)
       bleed = held[:bleed].to_i + held[:damage].to_i
       apply_weapon_bleed(held[:target_id], combatant_id, bleed) if held[:damage].to_i.positive?
-      unless held[:poison_name].to_s.empty?
-        apply_weapon_poison(held[:target_id], combatant_id, held[:poison_name].to_s,
-                            [held[:poison_potency].to_i + held[:damage].to_i, 1].max)
-      end
+      apply_weapon_poison(held[:target_id], combatant_id, held[:poison_name], bleed) if held[:damage].to_i.positive?
       persist!
       out[:severity_map]
     end
@@ -1477,8 +1474,7 @@ end
         math[:rend_first] = rend_held[:damage].to_i if rend_held
         if commit && hit && rend_offer && p[:rend].to_s == 'hold'
           hold_rend!(attacker[:id], target_id: p[:target_id], damage: damage, threshold: threshold, dtype: dtype,
-                     bleed: weapon[:bleed].to_i, poison_name: poison_name,
-                     poison_potency: weapon[:affliction_potency].to_i, extra_resilience: extra_resil)
+                     bleed: weapon[:bleed].to_i, poison_name: poison_name, extra_resilience: extra_resil)
           ench_out = enchantment && apply_enchantment_damage(
             p[:target_id], attacker, enchantment, bonus_dmg, ench_roll, over, commit, reduce: ench_reduce)
           return { ok: true, hit: true, rend_held: true, damage: damage, severity_map: {}, net_dos: net,
@@ -1506,17 +1502,16 @@ end
         math[:bleed] = { weapon: weapon[:bleed].to_i, damage: damage }
         math[:bleed][:immune] = bleed_immune if bleed_immune
         math[:bleed][:no_bleed] = no_bleed if no_bleed
-        # Poison potency = the weapon's Affliction Potency constant + the
-        # damage dealt (the same "constant + damage" shape as Bleed), editable
-        # by the DM. Only weapons carrying an Affliction offer it.
+        # A weapon's poison equals the Bleed of the wound, even where the target
+        # cannot bleed or fire closes it (encounter_design.md → damage).
         poison = if over.key?(:poison)
                    over[:poison].to_i
                  elsif has_poison && weapon[:affliction_by].to_s == 'successes'
                    # A Spell's: its bonuses + net Successes, if it did any damage
                    # (abilities_design.md → Strike Block).
                    damage.positive? ? [weapon[:affliction_potency].to_i + net, 1].max : 0
-                 elsif has_poison
-                   [weapon[:affliction_potency].to_i + damage, 1].max
+                 elsif has_poison && damage.positive?
+                   weapon[:bleed].to_i + damage
                  else
                    0
                  end
@@ -1684,6 +1679,16 @@ end
           burst && !splash ? at_least_half_damage(hit, t, spell, caster, casting_stat) : hit
         else
           cast_save_target(t, caster)
+        end
+      end
+
+      # An Affliction Spell's Save stops nothing: it only lowers the potency.
+      if (af = spell[:affliction])
+        saves = targets.to_h { |t| [t[:id], t[:save]] }
+        resolved = resolved.map do |t|
+          potency = af[:potency].to_i + Cast.affliction_net(caster[:successes], saves[t[:id]])
+          fx = { kind: 'affliction', name: af[:name].to_s, amount: potency, tier: tier, on_turn: (true if af[:on_turn]) }.compact
+          t.merge(outcome: 'afflicted', effects: Array(t[:effects]) + [fx])
         end
       end
 
@@ -2023,14 +2028,19 @@ end
     # Bleed, scheduled to the victim's next turn.
     def apply_weapon_poison(target_id, attacker_id, affliction_name, amount)
       return nil if affliction_name.to_s.empty? || amount.to_i <= 0
-      tc = combatant_creature(attacker_id)
-      tier = (tc&.tier rescue 0) || 0
-      conditions_for(combatant_for(target_id)[:creature_id])
-        .inflict_affliction(affliction_name.to_s, inflicter_tier: tier, delta: amount.to_i,
-                            current_round: bleed_first_resolution_round(target_id))
-      DamageFeed.affliction(target_id, "#{affliction_name.to_s.split('_').map(&:capitalize).join(' ')} #{amount.to_i}")
+      tier = (combatant_creature(attacker_id)&.tier rescue 0) || 0
+      inflict_affliction_on(target_id, affliction_name, amount, tier)
     rescue StandardError
       nil
+    end
+
+    # +amount+ potency of an Affliction, whose first save falls on the
+    # Combatant's next turn. +round+: given in the turn it takes in that Round.
+    def inflict_affliction_on(target_id, name, amount, inflicter_tier, round: nil)
+      conditions_for(combatant_for(target_id)[:creature_id])
+        .inflict_affliction(name.to_s, inflicter_tier: inflicter_tier, delta: amount.to_i,
+                            current_round: round || bleed_first_resolution_round(target_id))
+      DamageFeed.affliction(target_id, "#{name.to_s.split('_').map(&:capitalize).join(' ')} #{amount.to_i}")
     end
 
     # The `current_round` to hand inflict_affliction for a weapon Bleed so
@@ -2277,7 +2287,8 @@ end
       burning = apply_burning(c)
       acid = apply_acid_counter(c)
       lingering = apply_lingering_areas(c, round)
-      { cleared: cleared, burning: burning, acid: acid, lingering: lingering,
+      afflicting = apply_afflicting_areas(c, round)
+      { cleared: cleared, burning: burning, acid: acid, lingering: lingering, afflicting: afflicting,
         regeneration: apply_round_regeneration(c[:creature_id], round) }
     end
 
@@ -2311,7 +2322,8 @@ end
       c[:turn_start] = areas.map do |a|
         reduce = TierMismatch.inherent_damage_reduction(combatant_tier(c[:id]), a[:caster_tier].to_i) +
                  defender_reduction(c[:id])
-        amount = [a[:amount].to_i - reduce, 0].max
+        dealt  = a[:amount].to_i * (doubled_by?(c, a[:double]) ? 2 : 1)
+        amount = [dealt - reduce, 0].max
         type   = a[:damage_type].to_s
         out    = if amount.positive?
                    DamageFeed.from(label: a[:spell].to_s) { apply_damage(c[:id], amount, type, hit: false) }
@@ -2324,8 +2336,31 @@ end
       nil
     end
 
+    def doubled_by?(c, races)
+      return false if Array(races).empty?
+      race = lookup!(c[:creature_id])&.race
+      Array(races).any? { |r| Creatures::Races.descends_from?(race, r) }
+    end
+
+    # A Creature that starts its turn inside an Area that afflicts takes a
+    # dose, after the saves of this turn (encounter_design.md → Afflicting
+    # Areas). The first adds the cast's net Successes against it.
+    def apply_afflicting_areas(c, round)
+      areas = Lingering.afflictions_for(c[:creature_id], round)
+      return nil if areas.empty?
+      doses = areas.map do |a|
+        amount = a[:potency].to_i + a[:nets].delete(c[:id].to_s).to_i
+        DamageFeed.from(label: a[:spell].to_s) { inflict_affliction_on(c[:id], a[:name], amount, a[:caster_tier].to_i, round: round) }
+        { spell: a[:spell].to_s, amount: amount, affliction: a[:name].to_s }
+      end
+      c[:turn_start] = Array(c[:turn_start]) + doses
+      doses
+    rescue StandardError
+      nil
+    end
+
     # What the start of its current turn did to a Combatant by itself: the
-    # damage of the lingering Areas it stood in.
+    # damage and Afflictions of the Areas it stood in.
     def turn_start(combatant_id)
       c = combatant_for(combatant_id)
       c ? Array(c[:turn_start]).map(&:dup) : []
@@ -3608,6 +3643,16 @@ end
       DamageFeed.affliction(combatant_id, 'Slain')
     end
 
+    # Purge Poison: +amount+ off each poison the Creature carries. Returns what each lost.
+    def relieve_poisons(target_id, inst, amount)
+      poisons = inst.state.afflictions.keys.select { |n| inst.catalog.affliction(n)['category'] == 'poison' }
+      poisons.to_h do |name|
+        removed = inst.reduce_affliction_potency(name, amount)
+        DamageFeed.affliction(target_id, "#{name.to_s.split('_').map(&:capitalize).join(' ')} \u2212#{removed}")
+        [name.to_s, removed]
+      end
+    end
+
     def route_cast_effect(target_id, eff, spell)
       inst = target_conditions(target_id) or return nil
       case eff[:kind].to_s
@@ -3618,6 +3663,11 @@ end
                             extra_resilience: eff[:extra_resilience].to_i)
         (@cast_damage_dealt ||= {})[target_id] = out[:severity_map].values.sum
         { kind: 'damage', amount: raw, damage_type: type, severity_map: out[:severity_map] }
+      when 'affliction'
+        inflict_affliction_on(target_id, eff[:name], eff[:amount], eff[:tier].to_i) unless eff[:on_turn]
+        eff.slice(:kind, :name, :amount, :on_turn)
+      when 'poison_relief'
+        eff.slice(:kind, :amount).merge(removed: relieve_poisons(target_id, inst, eff[:amount].to_i))
       when 'slay'
         slay!(target_id, inst)
         { kind: 'slay' }
@@ -3757,6 +3807,8 @@ end
         when 'effect'  then { kind: 'effect', name: eff[:name].to_s, turns: eff[:turns] }.compact
         when 'modifiers' then { kind: 'modifiers', modifiers: eff[:modifiers] }
         when 'slay' then { kind: 'slay' }
+        when 'affliction' then eff.slice(:kind, :name, :amount, :on_turn)
+        when 'poison_relief' then eff.slice(:kind, :amount)
         end
       end.compact
       cast_target_result(t, applied)

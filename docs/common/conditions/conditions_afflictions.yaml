@@ -81,6 +81,14 @@ Afflictions:
       kind: "hit_point_damage"
       severity: "minor"
 
+  # Poisonous Vapors and the clouds after it (spells.yaml → Deadly Cloud).
+  choking_death:
+    category: "poison"
+    effect:
+      kind: "ability_damage"
+      attribute: "con"
+      severity: "minor"
+
   sleep_venom:
     category: "poison"
     effect:

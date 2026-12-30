@@ -645,6 +645,8 @@ The caster knows *Whisper to Spirits* (`roll_table: [Town Spirits, Spirit Intere
 
 **The Dead get no upkeep.** A Dead Combatant that is Burning 3 is passed over without taking the fire damage.
 
+**Afflicting Areas.** Poisonous Cloud (Tier 2), Competency 2, casting attribute 18, caster of Tier 3: 2 + 2 + 3 + 4 = 11 before Successes. Cast with 5 Successes at a Creature that rolls 1 on its Save: nothing yet; it starts its turn inside: choking death 15, first resolved on its next turn. A second turn inside: 11 more. A Creature that walks in after the cast: 11.
+
 **Lingering Areas.** Fireball (Tier 3, `linger: quarter`), casting attribute 18, no Competency, caster of Tier 4 and rank 3, cast in Round 10 on (10, 10): its Zone Effect keeps `floor(18 / 4) + 3 = 7` fire damage, and ends in Round 13.
 
 - A Tier 4 Creature whose Token is at (10, 10) begins its turn: 7 fire damage, and its `turn_start` names Fireball with 7. Beginning a second turn there: 14 in all.
@@ -656,6 +658,8 @@ The caster knows *Whisper to Spirits* (`roll_table: [Town Spirits, Spirit Intere
 - Sacred Pyre keeps radiant damage the same way. Firestorm (Tier 4, no `linger`) keeps none.
 - Fireball cast twice by the same caster: two Zone Effects and two Zones.
 - A Token of size 1 at (13, 10) is inside a radius-4 circle on (10, 10) and one at (14, 10) is not; at (11, 11) it is inside a square of side 4 there and at (12, 10) it is not.
+
+**An Area that spares its caster.** Brilliant Light, casting attribute 20, Competency 2, Tier 3: a human that starts its turn in it takes `floor(20 / 4) + 3 + 2 = 10` radiant damage and a banshee (undead) 20; its caster takes none. Pitch Darkness deals both of them 10 emotional damage.
 
 **Conditions from a Save.** A Cast whose Save has `fail: stunned` and whose `duration` is `1 turn`: a target that fails carries `stunned` with `turns_left = 1`; a target that saves carries nothing. With `fail: [stunned, prone]` the failing target carries both. With `success: dazzled`, the target that saves carries `dazzled`. With a `duration` of `rank minutes` the Condition carries no turn count. With `save_target: observers`, nothing is laid on the one who rolls. A `fail` outcome of `halved` lays nothing.
 

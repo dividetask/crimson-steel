@@ -17,6 +17,8 @@ module Abilities
     PARALLEL_FIELDS = %w[name prefix suffix damage_type target area range duration].freeze
     # An Area's `linger`: the casting attribute's mod its lingering damage adds.
     LINGER_MODS = %w[quarter half].freeze
+    # What an Area's `double` may name. No Race is a demon yet.
+    DOUBLED_RACES = %w[undead demon].freeze
     STRUCTURAL_OVERRIDE_FIELDS = %w[tier aspects prefix suffix name variant_overrides].freeze
     # Toxicity Source Kinds a Spell's polarity may name (owned by
     # Conditions; see conditions_design.md "Toxicity Source Kind").
@@ -156,6 +158,8 @@ module Abilities
       validate_damage!(name, a)
       validate_area!(name, a)
       validate_strike!(name, a)
+      validate_affliction!(name, a)
+      validate_poison_relief!(name, a)
       validate_trigger!(name, a)
       validate_modifiers!(name, a['modifiers'])
       validate_variant_overrides!(name, a)
@@ -392,6 +396,21 @@ module Abilities
         next unless ar.is_a?(Hash) && ar.key?('linger')
         err(name, "unknown area linger #{ar['linger'].inspect}") unless LINGER_MODS.include?(ar['linger'].to_s)
         err(name, 'only a circle or a square Area lingers') unless %w[circle square].include?(ar['shape'].to_s)
+        Array(ar['double']).each { |r| err(name, "unknown area double #{r.inspect}") unless DOUBLED_RACES.include?(r) }
+      end
+    end
+
+    # `affliction` (abilities_design.md → Affliction Spells), the Ability's own or a Variant's.
+    def validate_affliction!(name, a)
+      ([a] + Array(a['variant_overrides']).grep(Hash)).filter_map { |f| f['affliction'] }.each do |af|
+        err(name, "unknown affliction #{af.inspect}") unless Conditions::Catalog.shared.affliction?(af.to_s)
+      end
+    end
+
+    # `poison_relief` (abilities_design.md → Poison Relief).
+    def validate_poison_relief!(name, a)
+      ([a] + Array(a['variant_overrides']).grep(Hash)).filter_map { |f| f['poison_relief'] }.each do |n|
+        err(name, 'poison_relief must be a positive integer') unless n.is_a?(Integer) && n.positive?
       end
     end
 

@@ -26,7 +26,7 @@ RSpec.describe 'SpellDetail glossary terms' do
   it 'defines low-light vision and the light descriptor above Guarded Sight, and marks a light Spell' do
     view = SpellDetail.view(Abilities.lookup('Low Light Vision', axis_index: 2))
     expect(view[:conditions].map { |x| x[:name] }).to include('Low-Light Vision', 'Light Descriptor')
-    expect(SpellDetail.view(Abilities.lookup('Dazzle'))[:school]).to eq('Resonance (illusion) [light]')
+    expect(SpellDetail.view(Abilities.lookup('Dazzle'))[:school]).to eq('Resonance (amplification) [light]')
   end
 
   it 'defines Light Level for a spell that changes it, from the glossary' do

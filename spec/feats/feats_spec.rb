@@ -43,7 +43,8 @@ RSpec.describe Feats do
       expect(described_class.grant_offered(described_class.grant('combat_feat')).map { |o| o[:name] })
         .to include('Greater Cleave', 'Shield Focus', 'Agile')
       expect(described_class.offered('Bard Performance Feats'))
-        .to include({ name: 'School Specialization', choice: 'enchantment' }, { name: 'School Specialization', choice: 'illusion' })
+        .to include({ name: 'School Specialization', choice: 'enchantment' }, { name: 'School Specialization', choice: 'illusion' },
+                    { name: 'School Specialization', choice: 'amplification' })
     end
   end
 
@@ -253,6 +254,7 @@ RSpec.describe Feats do
     it 'holds a list to the Choice it fixes' do
       expect(refused(acc(F.birch), 'performance_feat', 'School Specialization', 'enchantment')).to be_nil
       expect(refused(acc(F.birch), 'performance_feat', 'School Specialization', 'illusion')).to be_nil
+      expect(refused(acc(F.birch), 'performance_feat', 'School Specialization', 'amplification')).to be_nil
       expect(refused(acc(F.birch), 'performance_feat', 'School Specialization', 'resonance')).to match(/only for enchantment or illusion/)
     end
 

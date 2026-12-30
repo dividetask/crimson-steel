@@ -19,7 +19,7 @@ RSpec.describe 'GET /spell-detail — school, advanced and damage', type: :reque
   it 'writes a subschool after its school' do
     expect(detail('Faint Illusion')).to include('Resonance (illusion)')
     expect(detail('Fire Dart')).to include('Resonance (elemental)')
-    expect(detail('Spark Shower')).to include('Resonance (elemental)')
+    expect(detail('Spark Shower')).to include('Resonance (amplification)')
   end
 
   it 'marks an advanced spell or version' do
@@ -60,19 +60,19 @@ RSpec.describe 'GET /spell-detail — school, advanced and damage', type: :reque
   it 'writes the Subschool under its School, as the spell line does' do
     expect(SpellDetail.schools(Abilities.lookup('Dazzle'))).to eq([
       { name: 'Resonance', description: 'Creating, altering or removing light, sound and energy.' },
-      { name: 'Resonance (illusion)', description: 'Subschool of Resonance. Shaping light and sound into sights and noises.' }
+      { name: 'Resonance (amplification)', description: 'Subschool of Resonance. Raw light and sound, turned up until they overwhelm.' }
     ])
   end
 
   it 'gives the spell screen what each School and Subschool covers, by its boxed name' do
     text = PlayerCreation.spell_school_text
     expect(text['Resonance']).to eq('Creating, altering or removing light, sound and energy.')
-    expect(text['Illusion']).to eq('Shaping light and sound into sights and noises.')
+    expect(text['Illusion']).to eq('Fine control of light and sound to deceive the senses.')
   end
 
   it 'gives the spell screen each spell\'s School and Subschool' do
     map = PlayerCreation.spell_schools
-    expect(map['Dazzle']).to eq(school: 'Resonance', subschool: 'Illusion')
+    expect(map['Dazzle']).to eq(school: 'Resonance', subschool: 'Amplification')
     expect(map['Coalesce']).to eq(school: 'Convergence', subschool: 'Calling')
     expect(map['Murderous Command']).to eq(school: 'Enchantment', subschool: 'Compulsion')
     expect(map['Command']).to eq(school: 'Enchantment', subschool: 'Compulsion')

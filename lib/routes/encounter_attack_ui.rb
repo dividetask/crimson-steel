@@ -816,7 +816,7 @@ helpers do
                                                                           spell_name: payload['active_spell_name']) }
       if (affliction = spell_strike_spec(spell)&.dig('affliction'))
         payload['weapon'].merge!('affliction' => affliction, 'affliction_by' => 'successes',
-                                 'affliction_potency' => spell_strike_potency(atk['id'].to_i, spell, affliction, payload['target_id'].to_i))
+                                 'affliction_potency' => spell_strike_potency(atk['id'].to_i, spell, affliction))
       end
       return
     end
@@ -842,7 +842,6 @@ helpers do
     focus += sneak_attack_raise(acc, payload)
     payload['weapon'] = { 'damage_types' => w[:damage_types], 'threshold' => w[:threshold],
                           'bleed' => w[:bleed], 'affliction' => w[:affliction],
-                          'affliction_potency' => w[:affliction_potency],
                           'base_damage' => evaluate_weapon_damage(w[:damage_formula], acc) + power,
                           'base_label' => damage_formula_label(w[:damage_formula]),
                           'bonus_damage' => (mcomp ? mcomp[1].to_i : 0) + focus + w[:enhancement].to_i,
@@ -927,18 +926,21 @@ helpers do
   end
 
   # What an Affliction a Spell's strike inflicts starts from, before the net
-  # Successes (conditions_design.md → Afflictions): a poison's every bonus,
-  # Ascendancy over that target included, and Quarter Mod; any other's Spell
-  # Tier and Competency.
-  def spell_strike_potency(combatant_id, spell_name, affliction, target_id)
-    unless Conditions::Catalog.shared.affliction(affliction)&.dig('category') == 'poison'
-      return spiritual_weapon_base_damage(combatant_id: combatant_id, spell_name: spell_name, damage_mod: 'none')
-    end
+  # Successes.
+  def spell_strike_potency(combatant_id, spell_name, affliction)
     cast = strike_cast(combatant_id, spell_name) or return 0
     competency = cast[:competency] + spell_feat_competency(cast[:caster], cast[:skill], spell_variant_definition(spell_name, cast[:tier]))
-    inherent = [combatant_id, target_id].map { |id| inherent_bonus_of(id) }
-    ascendancy = DiceResolution.ascendancy_modifier([['Inherent', inherent[0]], ['Inherent', -inherent[1]]])
-    cast[:tier].to_i + competency + inherent[0] + (ascendancy ? ascendancy[1] : 0) + (cast[:stat] / 4)
+    spell_affliction_base(affliction, combatant_id: combatant_id, tier: cast[:tier], competency: competency, stat: cast[:stat])
+  end
+
+  # An Affliction's potency before the net Successes (conditions_design.md →
+  # Afflictions): the Spell's Tier + all Competency, and for a poison the
+  # caster's Inherent Bonus + Quarter Mod of the casting attribute too. The
+  # Rolls already carry Ascendancy.
+  def spell_affliction_base(affliction, combatant_id:, tier:, competency:, stat:)
+    base = tier.to_i + competency
+    return base unless Conditions::Catalog.shared.affliction(affliction)&.dig('category') == 'poison'
+    base + inherent_bonus_of(combatant_id) + (stat / 4)
   end
 
   def inherent_bonus_of(combatant_id)

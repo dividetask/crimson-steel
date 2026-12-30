@@ -211,6 +211,25 @@ helpers do
                                  spell_feat_competency(cacc, spell['cast_skill'], spell_variant_definition(spell['name'], spell['tier']))
       spell['cast_competency'] += cast_skill_modifier_total(caster, spell['cast_skill']) if spell['damage_bonus'].to_s == 'skill_total'
     end
+    set_spell_affliction!(payload)
+  end
+
+  # The Affliction the Spell inflicts (abilities_design.md → Affliction
+  # Spells), at its potency before the net Successes. `on_turn`: its Area on
+  # the Map gives it, as each creature starts its turn there.
+  def set_spell_affliction!(payload)
+    spell = payload['spell']
+    spell.delete('affliction')
+    name = (spell_variant_definition(spell['name'], spell['tier']) || {})['affliction'] or return
+    caster_id = payload.dig('caster', 'id')
+    acc  = (Creatures.lookup(combatant_for_id_creature(caster_id)) rescue nil)
+    stat = (acc&.attribute_value((Proficiencies.attribute_for(spell['cast_skill']) || :cha).to_sym) rescue 0).to_i
+    spell['affliction'] = {
+      'name' => name.to_s,
+      'potency' => spell_affliction_base(name, combatant_id: caster_id.to_i, tier: spell['tier'],
+                                               competency: spell['cast_competency'].to_i, stat: stat),
+      'on_turn' => spell['area'].is_a?(Hash) && !Atlas.state.active_map_id.nil?
+    }
   end
 
   # The Magic Toxicity each target of the cast takes (conditions_design.md →
@@ -293,6 +312,7 @@ helpers do
       effects += [{ 'kind' => 'modifiers', 'modifiers' => variant['modifiers'],
                     'duration' => variant['duration'] }]
     end
+    effects += [{ 'kind' => 'poison_relief', 'amount' => variant['poison_relief'].to_i }] if variant && variant['poison_relief']
 
     base_name, = spell_base_axis(spell['name']) if spell['name']
     raw_entry = (Abilities.catalog.ability(base_name) rescue nil) || variant || {}
@@ -612,6 +632,7 @@ helpers do
       triggers: { on_create: area['on_create'], on_enter: area['on_enter'],
                   on_start_of_turn: area['on_start_of_turn'], on_end_of_turn: area['on_end_of_turn'] },
       metadata: { 'caster_id' => caster['id'], 'linger' => lingering_damage(spell, cacc),
+                  'afflict' => zone_affliction(payload, cacc),
                   'suppress' => area['suppress'] }.compact
     )
     { source_id: source_id, atlas_zone_id: zone_id, map_id: map_id,
@@ -624,12 +645,26 @@ helpers do
   def lingering_damage(spell, caster_acc)
     mod = spell.dig('area', 'linger') or return nil
     variant = (spell_variant_definition(spell['name'], spell['tier']) rescue nil) || {}
-    stat = (caster_acc&.attribute_value((spell['casting_attribute'] || 'cha').to_sym) rescue 0).to_i
+    stat = (caster_acc&.attribute_value((spell['casting_attribute'] || Proficiencies.attribute_for(spell['cast_skill']) || 'cha').to_sym) rescue 0).to_i
     { 'spell'       => (variant['name'] || spell['name']).to_s,
       'amount'      => Encounter::Cast.default_spell_damage(casting_stat: stat, tier: spell['tier'], successes: 0,
                                                             competency: spell['cast_competency'].to_i, damage_mod: mod),
-      'damage_type' => (spell['damage_type'] || Array(variant['damage_type']).compact.first || 'force').to_s,
-      'caster_tier' => (caster_acc&.tier rescue 0).to_i }
+      'damage_type' => (spell.dig('area', 'damage_type') || spell['damage_type'] || Array(variant['damage_type']).compact.first || 'force').to_s,
+      'caster_tier' => (caster_acc&.tier rescue 0).to_i,
+      'spares'      => (caster_acc&.id if spell.dig('area', 'spares_caster')),
+      'double'      => spell.dig('area', 'double') }.compact
+  end
+
+  # What an Area that afflicts gives each creature that starts its turn in it
+  # (encounter_design.md → Afflicting Areas): its potency, and for each
+  # creature the cast caught, the net Successes its first dose adds.
+  def zone_affliction(payload, caster_acc)
+    spell = payload['spell']
+    af = spell['affliction'] or return nil
+    cast = payload.dig('caster', 'successes').to_i
+    nets = Array(payload['targets']).to_h { |t| [t['id'].to_s, Encounter::Cast.affliction_net(cast, t['save'])] }
+    { 'spell' => (spell_variant_name(spell['name'], spell['tier']) || spell['name']).to_s, 'name' => af['name'],
+      'potency' => af['potency'], 'caster_tier' => (caster_acc&.tier rescue 0).to_i, 'nets' => nets }
   end
 
   # The Creature ID behind a Combatant ID (for caster lookups).

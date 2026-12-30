@@ -863,7 +863,6 @@ end
       groups: EquipmentTraining.weapon_groups(item_type, wd[:definition] || {}),
       speed: wd[:speed], damage_types: wd[:damage_types], threshold: wd[:threshold],
       bleed: wd[:bleed], damage_formula: wd[:damage_formula], affliction: wd[:affliction],
-      affliction_potency: wd[:affliction_potency],
       enhancement: wd[:enhancement].to_i, enchantment: wd[:enchantment],
       draw: Encounter::Draw.piece(ranged: ranged, natural: natural, tags: wd[:tags], ammo_type: wd[:ammo_type],
                                   item_type: item_type, display_name: wd[:display_name]) }

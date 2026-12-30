@@ -254,13 +254,15 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `polarity` | enum | spell only | One of `positive` (a beneficial Spell: cure, buff, voluntary attunement) or `forced` (a harmful or involuntary one). It signs the damage magnitudes (*Resolve Spell*), and Improved Healing lowers the Magic Toxicity of `positive` Spells only. **Optional** — when omitted it is inferred at resolution time (`forced` when the Spell has `attack_roll: true`, a `damage_type`, or a damage Effect string; `positive` otherwise). Rejected on Talents. |
 | `area` | Area | no | Turns the Ability into AOE. |
 | `properties` | list of string | no | Keys into `Properties`. Shown after the school with the `descriptors`, and defined where the Spell's conditions are: *Enchantment (delusion) [language-dependent]*. |
-| `descriptors` | list of string | spell only | Keys into `Spell Descriptors`. A save against the Spell counts the bonuses whose Modifier Entry names one of them, or the Spell's school. Shown after the school: *Resonance (illusion) [light]*. |
+| `descriptors` | list of string | spell only | Keys into `Spell Descriptors`. A save against the Spell counts the bonuses whose Modifier Entry names one of them, or the Spell's school. Shown after the school: *Resonance (amplification) [light]*. |
 | `former_names` | list of string | spell only | Names the series had before. An Item of an old name (*Potion of Darkvision*) is an Item of this Spell. |
 | `prefix`, `suffix`, `name` | list of string \| null | no | Per-Variant name parts. Parallel to the Variant Axis. |
 | `variant_overrides` | list of (dict \| null) | no | Sparse per-Variant overrides. |
 | `modifiers` | list of Modifier Entry | no | Always-On Modifier read-through. See Operations. |
 | `slay` | Slay Block | no | The Spell kills outright. See *Slay Block*. |
 | `strike` | Strike Block | no | The Spell attacks by itself while it lasts. See *Strike Block*. |
+| `affliction` | string | no | The Affliction the Spell inflicts. See *Affliction Spells*. |
+| `poison_relief` | integer | no | Potency taken off each poison on a target. See *Poison Relief*. |
 | `target_escape_save` | Target Escape Save | no | When present, the Ability's target may spend the indicated action on its own turn to attempt a new save; success ends the effect early. |
 | `grants_equipment` | list of string | no | Equipment IDs the Ability grants to the Creature. Used by the Natural Attack Talent and similar; the granting Class or Race fills in the list. Schema defined here; aggregation and weapon lookup are deferred to the Equipment domain. |
 
@@ -340,13 +342,25 @@ For each Severity from Major down to Minor:
 
 A creature that fails the Save dies, whatever its hit points, Temporary HP or Damage Reduction; a dying creature is given no Save. The caster gains the healing and the `modifiers` once, when at least one creature slain is of the cast Tier or higher. The healing brings no magic toxicity. An Area leaves no Zone.
 
+### Affliction Spells
+
+A Spell with an `affliction` (`../conditions/conditions_afflictions.yaml`) inflicts it on every target, whatever the Spell's Save rolls: the outcome is `afflicted`. Its potency is reckoned as for a strike (*Strike Block*), and its net Successes are the casting check's less the Save's (one below 0 adds to them), at least 0. The Save's `fail` and `success` are `"0"`.
+
+With no Area it is inflicted at the cast (Poisonous Vapors). An Area placed on the Map gives it instead to each creature that starts its turn inside (Poisonous Cloud): `../encounter/encounter_design.md` → *Afflicting Areas*. With no active Map the cast inflicts one dose on the creatures it names, and the Game Master gives the later ones.
+
+A bonus on saves against poison counts on the Save of a Spell whose Affliction is a poison, and on the poison's own saves.
+
+### Poison Relief
+
+A Spell with `poison_relief` takes that much potency off every Affliction of category `poison` its targets carry, once, as it is cast (Purge Poison). A poison at 0 ends.
+
 ### Strike Block
 
 | Field | Type | Description |
 |---|---|---|
 | `against` | list of string | The Conditions that lay a creature open to it: `[held, pinned]`. |
 | `damage_type` | string | What its attacks deal. |
-| `affliction` | string, optional | An Affliction (`../conditions/conditions_afflictions.yaml`) that each hit dealing damage inflicts, at a potency of the caster's bonuses on the attack plus its net Successes; a poison's is the Spell's Tier + all Competency + the caster's Inherent Bonus + its Ascendancy over the target + Quarter Mod of the casting attribute + net Successes. |
+| `affliction` | string, optional | An Affliction (`../conditions/conditions_afflictions.yaml`) that each hit dealing damage inflicts, at a potency of the caster's bonuses on the attack plus its net Successes; a poison's is the Spell's Tier + all Competency + the caster's Inherent Bonus + Quarter Mod of the casting attribute + net Successes. Ascendancy is in the Rolls already. |
 
 On each of its caster's turns while the Spell lasts, the turn it is cast on included, it may make one light attack against each creature in its Area under one of those Conditions (Strangling Vines). It rolls the caster's casting skill as a melee attack and deals the default Spell damage. The attack is a Free action and costs no Combat Pool. Nothing keeps it up: neither damage to its caster nor a caster who cannot act ends it.
 
@@ -395,6 +409,9 @@ Presence of a Channel Block makes a Catalog Ability a Channeled Ability. The Com
 | `suppress` | enum | absent | `silence`, `items`, `spells` or `magic`. The Zone holds the magic of whoever stands in it, each level all the ones before it too (`../encounter/encounter_design.md` → *Suppressed magic*). The Silence series. |
 | `splash` | enum | absent | `bonus`, on a burst (an attack-roll Variant whose Area is anchored on its target) only. The creature aimed at takes a plain hit; every other creature the Area catches takes Bonus Damage alone, saved for half (`../encounter/encounter_design.md` → *A burst*). |
 | `linger` | enum | absent | `quarter` or `half`. The Area keeps hurting: each Creature that starts its turn inside the Zone takes that mod of the casting attribute + the damage bonus, with no roll and no save (`../encounter/encounter_design.md` → *Lingering Areas*). A circle or a square only. |
+| `damage_type` | Damage Type | the Spell's | With `linger`: the type of the lingering damage alone, for a Spell that deals none when cast (Brilliant Light). |
+| `spares_caster` | bool | `false` | With `linger`: the caster takes none of it. |
+| `double` | list of string | absent | With `linger`: Races, or the parents of Races, that take twice the damage. |
 | `foes` | bool | `false` | The Area works only on the caster's foes: a Creature of its side that it catches rolls no Save and nothing is laid on it (Mass Paralyze). |
 | `zone` | bool | `true` | `false`: the Area only says whom the cast catches, and leaves no Zone on the Map for its duration (Calm Crowd). |
 

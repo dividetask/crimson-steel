@@ -313,6 +313,8 @@ export class TurnCast {
     if (a.kind === 'heal') return `heal ${splitText(a.severity_map || a.healed)}`;
     if (a.kind === 'mana') return `mana +${a.restored != null ? a.restored : a.amount}`;
     if (a.kind === 'slay') return 'slain';
+    if (a.kind === 'affliction') return `${esc(String(a.name).replace(/_/g, ' '))} ${num(a.amount)}${a.on_turn ? ' as its turn starts' : ''}`;
+    if (a.kind === 'poison_relief') return `each poison −${num(a.amount)}`;
     if (a.kind === 'temp_hp') return `temp HP ${num(a.amount)}`;
     if (a.kind === 'effect') return esc(a.name) + (a.turns ? ` (${num(a.turns)} ${a.turns === 1 ? 'turn' : 'turns'})` : '');
     if (a.kind === 'bleed_reduction') return `bleeding −${num(a.removed != null ? a.removed : a.requested)}`;

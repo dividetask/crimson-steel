@@ -383,7 +383,7 @@ The Player's Manual is the rule. Where the code differs, change the code. Remove
 | The manual says | The code does | Where |
 | --- | --- | --- |
 | Ability damage kills at more than the death multiple. | Kills at the multiple itself. | `dead?`, `lib/conditions/instance.rb` |
-| A hit that deals no damage is a miss. | Stays a hit and delivers poison. | `resolve_attack_payload`, `lib/encounter/state.rb` |
+| A hit that deals no damage is a miss. | Stays a hit. | `resolve_attack_payload`, `lib/encounter/state.rb` |
 | Halving drops the lost point one severity. | The point is lost. | `halve_severity_map`, `lib/encounter/cast.rb` |
 | Default spell damage adds every bonus on the casting roll. | Adds competency and tier only. Lingering damage too. | `default_spell_damage`, `lib/encounter/cast.rb` |
 | Nothing crosses to or from an assisting roll. | The lead hindering roll's bonuses cross to it, and its own cross back. | `ServerBuilder#propagate`, `propagation.js` |
@@ -436,6 +436,7 @@ The Player's Manual is the rule. Where the code differs, change the code. Remove
 | Zones that act when entered or at the end of a turn | Stored, never run | `lib/atlas.rb`, `lib/encounter/state.rb` |
 | Damage written in a save's outcome (Call of Kali Ma) | Only named effects apply | `encounter_cast_resolution.rb` |
 | Confused | Text; data not read | `lib/encounter/state.rb` |
+| Grudge: the penalty and bonus on attacks, and the Wisdom save before each attack on anyone but its caster | The save when cast; the rest is the DM's | `encounter_attack_ui.rb`, `encounter_cast_ui.rb` |
 | Fear escalating: shaken or frightened again moves one step up (`ladder.escalates`) | Fatigue only (`FATIGUE_TRACK`) | `lib/conditions/instance.rb` |
 | The hearing ladder's penalty on spells with verbal components (`verbal_spell_checks`) | Data; initiative dice are cut, the penalty is not read | The casting check |
 | Falling damage | A method nothing calls, with no bleeding | Same |

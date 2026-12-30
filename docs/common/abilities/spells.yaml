@@ -140,6 +140,28 @@ Mockery:
       description: "Every enemy in the area makes a save or takes emotional damage and is humiliated; on a success it takes half and is flustered."
   description: "Words that wound."
 
+Grudge:
+  type: spell
+  tier: [0, 1, 2, 3]
+  name: [Petty Grudge, Grudge, Seething Feud, Blood Feud]
+  school: enchantment
+  subschool: emotion
+  domains: [Vengeance]
+  skills: [arcana, perform_]
+  range: Close
+  target: "1"
+  items: [orb]
+  save: [{ attribute: wis, fail: "0", success: "0" }]
+  # The save when cast ends the spell. A creature that failed it saves again
+  # each time it attacks someone other than the caster: no field says that yet.
+  duration: rank turns
+  variant_overrides:
+    - { duration: 1 turn, description: "Target creature makes a save or takes a -1 Morale penalty on attacks against creatures other than you and gains a +1 Morale bonus on attacks against you. Each time it then tries to attack a creature other than you, it must make a Wisdom save or lose that attack. Casting an offensive spell that does not include you as a target or in its area counts as such an attack. A spell lost this way is not cast and costs no mana." }
+    - { description: "As Petty Grudge, but it lasts for rank turns." }
+    - { target: null, area: { shape: circle, size: 2, anchor: point, zone: false }, description: "As Grudge, but every creature in the area makes the save, and the penalty and bonus are 2." }
+    - { range: Medium, target: null, area: { shape: circle, size: 6, anchor: point, foes: true, zone: false }, duration: rank minutes, description: "As Seething Feud, but it affects only enemies, the penalty and bonus are 3, and a creature that loses an attack this way cannot attack anyone but you until its next turn." }
+  description: "Turn creatures' anger on you."
+
 Jingle:
   type: spell
   tier: [0, 1, 2, 3]
@@ -172,7 +194,7 @@ Rending Chord:
   tier: [0, 1, 2, 3]
   prefix: [Faint, Lesser, Steady, Grand]
   school: resonance
-  subschool: illusion
+  subschool: amplification
   range: Close
   target: "1"
   attack_roll: true
@@ -250,7 +272,7 @@ Light:
   tier: [0, 1, 2, 3]
   prefix: [null, Bright, Greater, Brilliant]
   school: resonance
-  subschool: illusion
+  subschool: amplification
   descriptors: [light]
   items: [orb]
   range: Close
@@ -263,9 +285,11 @@ Light:
     - range: Touch
       duration: rank*10 minutes
       description: "Raise the light level by 1 step."
-    - description: "Raise the light level by 2 steps. It dispels any Tier 0 magic it touches that lowers the light level."
-    - description: "Raise the light level by 3 steps. It dispels any lower-Tier magic it touches that lowers the light level."
-    - description: "Raise the light level by 3 steps, dispelling any lower-Tier magic it touches that lowers the light level. You ignore its light level. Every creature in it but you takes 2 radiant damage at the start of each of its turns; undead and demons take double."
+    - description: "Raise the light level by 2 steps. It dispels any Tier 0 magic it touches with the darkness descriptor."
+    - description: "Raise the light level by 3 steps. It dispels any lower-Tier magic it touches with the darkness descriptor."
+    - target: null
+      area: { shape: circle, size: 12, anchor: point, linger: quarter, damage_type: radiant, spares_caster: true, double: [undead, demon] }
+      description: "Raise the light level by 3 steps, dispelling any lower-Tier magic it touches with the darkness descriptor. You ignore its light level. Every creature in it but you takes radiant damage at the start of each of its turns; undead and demons take double."
   description: "Illuminate an area with magical light."
 
 Resistance:
@@ -360,8 +384,8 @@ Sacred Flame:
     - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of radiant energy strikes one creature." }
     - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, description: "A burst of radiant energy strikes one creature and splashes the creatures around it." }
     - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, description: "A ball of radiant energy bursts over the area." }
-    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, description: "Holy fire rains down on the area." }
-  description: "Radiant energy, from a single dart to a burning pyre."
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, description: "Holy light rains down on the area." }
+  description: "Radiant energy, from a single dart to a rain of holy light."
 
 Command:
   type: spell
@@ -663,16 +687,26 @@ Illusion of Calm:
 
 Speak with Plants:
   type: spell
-  tier: 1
+  tier: [0, 1, 2, 3]
+  name: [Plant Memory, Speak with Plants, Plant Witness, Forest Whispers]
   school: augury
   subschool: telepathy
-  range: Close
-  target: self
-  duration: "rank minutes"
+  domains: [Nature]
+  range: Self
+  duration: [rank minutes, rank minutes, rank hours, rank hours]
+  # No Zone: at up to a mile it would cover the whole Map.
+  area:
+    - { shape: circle, size: 6, anchor: caster, zone: false }
+    - { shape: circle, size: 20, anchor: caster, zone: false }
+    - { shape: circle, size: 60, anchor: caster, zone: false }
+    - { shape: circle, size: 1056, anchor: caster, zone: false }
   skills: [druidic]
   variant_overrides:
-    - { description: "Surrounding vegetation gains temporary sentience and can recall the events of the last 24 hours. They still retain any other limitations such as lack of sight, but can remember touch, temperature, and the feeling of light. As temporarily sentient plants they can make small movements of their leaves and branches but are not compelled to." }
-  description: "Surrounding vegetation gains temporary sentience and can recall the previous events and answer questions."
+    - { description: "Plants in the area can answer questions about what they felt in the last hour, but are not compelled to. They cannot see or hear, and know only touch, weight, warmth, light and what their roots taste." }
+    - { description: "As Plant Memory, but plants recall the last 24 hours. They can also describe the land their roots and leaves know: water, burrows, disturbed or poisoned soil, and coming weather." }
+    - { description: "As Speak with Plants, but plants recall the last week and can move to help you if they are willing. They can part to let you through, close behind you, cover your tracks, conceal a camp, or rustle to warn you when something approaches." }
+    - { description: "As Plant Witness, but plants recall the last month and can act together as one forest. Willing plants can guide you to anything they have felt, open or close paths across the area, and carry your spoken words to a creature anywhere in it." }
+  description: "Converse with plants, which know only what they have felt. The spell gives them a voice, not a master: each plant decides whether to answer or help."
 
 Entangle:
   type: spell
@@ -962,7 +996,7 @@ Omen:
     - description: "The answer is \"good\", \"bad\" or \"unknown\"."
     - description: "The answer is a single word."
     - description: "The answer is a single sentence."
-    - description: "The answer is instantly understood, but can contain up to 1 question per rank but each question must be related to the course of action. The answer comes from the perspective of your deity, or a deity of your choice. Deities never reveal everything and will always withhold some details and sometimes intentionally mislead you in a minor way. Casting this too often may draw the deity's ire."
+    - description: "You can ask up to 1 question per rank, but each must be related to the course of action. The answers are instantly understood. Deities never reveal everything and will always withhold some details and sometimes intentionally mislead you in a minor way."
   description_prefix: "Ask about a course of action."
   description_end: "The answer comes from the perspective of your deity, or a deity of your choice. Casting this too often may draw the deity's ire."
   description: "Ask your deity whether a course of action is wise."
@@ -1185,20 +1219,20 @@ Blind:
 
 Protection from Poison:
   type: spell
-  tier: 2
+  tier: [0, 1, 2, 3]
+  name: [Resist Poison, Ward Poison, Protection from Poison, Purge Poison]
   school: pneumancy
   subschool: healing
+  domains: [Protection]
+  skills: [arcana, druidic, healing]
   range: Touch
   target: "1"
   duration: "rank*10 minutes"
-  skills: [healing, druidic]
-  modifiers:
-    - target: save
-      type: Guidance
-      descriptors: [poison]
-      add: 1
   variant_overrides:
-    - { description: "Grants target creature a +1 Guidance bonus on all saves against poison." }
+    - { modifiers: [{ target: save, type: Guidance, descriptors: [poison], add: 1 }], description: "Target creature gains a +1 Guidance bonus to saves against poison." }
+    - { modifiers: [{ target: save, type: Guidance, descriptors: [poison], add: 2 }], description: "Target creature gains a +2 Guidance bonus to saves against poison." }
+    - { modifiers: [{ target: save, type: Guidance, descriptors: [poison], add: 4 }], description: "Target creature gains a +4 Guidance bonus to saves against poison." }
+    - { range: Self, target: null, area: { shape: circle, size: 2, anchor: caster }, poison_relief: 10, modifiers: [{ target: save, type: Guidance, descriptors: [poison], add: 6 }], description: "You and your allies in the area gain a +6 Guidance bonus to saves against poison. When you cast this, the potency of each poison already affecting them falls by 10." }
   description: "Protect a creature or creatures from poison."
 
 Obscuring Mist:
@@ -1222,6 +1256,34 @@ Obscuring Mist:
     - area: { shape: circle, size: 4, anchor: point, texture: obscuringmist.png, on_start_of_turn: [{ attribute: con, fail: distracted, fumble: stunned, success: "0", duration: 1 turn }] }
       description: "As Fog Cloud, but the area fills with choking smoke. Each creature that starts its turn in the smoke makes a save or is distracted by coughing until its next turn; on a fumble it is stunned instead. Creatures that do not breathe are unaffected by the choking."
   description: "Fill an area with mist that hides what is in it."
+
+Deadly Cloud:
+  type: spell
+  tier: [0, 1, 2, 3]
+  name: [Nauseating Vapors, Poisonous Vapors, Poisonous Cloud, Deadly Cloud]
+  advanced: true
+  school: convergence
+  subschool: conjuration
+  domains: [Plague]
+  skills: [arcana]
+  range: [Close, Close, Medium, Long]
+  duration: [1 turn, instant, rank turns, rank minutes]
+  save:
+    - { attribute: con, fail: "0", success: "0" }
+  variant_overrides:
+    - save: [{ attribute: con, fail: distracted, success: "0" }]
+      area: { shape: square, size: 1, anchor: point, texture: obscuringmist.png }
+      description: "Foul vapor fills the area. Each creature in it makes a save or is distracted by retching."
+    - target: "1"
+      affliction: choking_death
+      description: "Target creature is inflicted with choking death."
+    - affliction: choking_death
+      area: { shape: square, size: 2, anchor: point, texture: obscuringmist.png }
+      description: "Poisonous vapor fills the area. Creatures that start their turn in the cloud are afflicted with choking death."
+    - affliction: choking_death
+      area: { shape: circle, size: 4, anchor: point, texture: obscuringmist.png }
+      description: "Poisonous vapor fills the area. Creatures that start their turn in the cloud are afflicted with choking death. On each of your turns you can move the cloud 10 feet. Creatures in it have partial concealment."
+  description: "Fill an area with poisonous vapor."
 
 Expeditious Retreat:
   type: spell
@@ -1294,6 +1356,7 @@ Darkness:
   prefix: [null, Deep, Greater, Pitch]
   school: resonance
   subschool: dampening
+  descriptors: [darkness]
   items: [orb]
   range: Close
   target: "1"
@@ -1306,9 +1369,11 @@ Darkness:
     - range: Touch
       duration: rank*10 minutes
       description: "Lower the light level by 1 step."
-    - description: "Lower the light level by 2 steps. It dispels any Tier 0 magic it touches that raises the light level."
-    - description: "Lower the light level by 3 steps. It dispels any lower-Tier magic it touches that raises the light level."
-    - description: "Lower the light level by 3 steps, dispelling any lower-Tier magic it touches that raises the light level. You ignore its light level. Every creature in it but you takes 2 emotional damage at the start of each of its turns."
+    - description: "Lower the light level by 2 steps. It dispels any Tier 0 magic it touches with the light descriptor."
+    - description: "Lower the light level by 3 steps. It dispels any lower-Tier magic it touches with the light descriptor."
+    - target: null
+      area: { shape: circle, size: 12, anchor: point, linger: quarter, damage_type: emotional, spares_caster: true }
+      description: "Lower the light level by 3 steps, dispelling any lower-Tier magic it touches with the light descriptor. You ignore its light level. Every creature in it but you takes emotional damage at the start of each of its turns."
   description: "Suppress light in an area."
 
 Magic Weapon:
@@ -1447,25 +1512,20 @@ Call of Kali Ma:
 
 Spark Shower:
   type: spell
-  tier: [0, 1]
-  name: [Spark Shower, Shooting Stars]
+  tier: [0, 1, 2, 3]
+  name: [Spark Shower, Shooting Stars, Falling Stars, Starfall]
   school: resonance
-  subschool: elemental
+  subschool: amplification
   descriptors: [light]
-  target: ["1", "rank"]
   damage_type: radiant
   skills: [druidic, arcana]
-  save:
-    - attribute: dex
-      fail: blind
-      fumble: blind
-      success: "0"
-  duration: 1 turn
+  save: [{ attribute: dex, fail: blind, success: halved }]
   variant_overrides:
-    - range: Touch
-      description: "A shower of searing motes bursts over the target, dealing radiant damage that scales with the attribute used to cast the spell plus one per success, and blinding it. A save halves the damage and negates the blindness, while a fumble extends it to 1 minute."
-    - range: Medium
-      description: "Streaking motes rain down, each strike dealing radiant damage that scales with the attribute used to cast the spell plus one per success, and blinding the target. A save halves the damage and negates the blindness, while a fumble extends it to 1 minute."
+    - { range: Close, target: "1", save: [{ attribute: dex, fail: dazzled, success: halved }], duration: 1 turn, description: "Searing motes deal radiant damage to target creature. On a failed save it is dazzled." }
+    - { range: Medium, area: { shape: circle, size: 2, anchor: point, zone: false }, duration: 1 turn, description: "Streaking motes deal radiant damage to creatures in the area. On a failed save they are blinded." }
+    - { range: Long, area: { shape: circle, size: 4, anchor: point, zone: false }, duration: rank turns, description: "Streaking motes rain down on the area, dealing radiant damage to creatures in the area. On a failed save they are blinded." }
+    # The smaller motes: `linger` deals the damage, the Game Master calls for the save.
+    - { range: Long, area: { shape: circle, size: 8, anchor: point, linger: quarter, on_start_of_turn: [{ attribute: dex, fail: dazzled, success: "0", duration: 1 round }] }, duration: rank turns, description: "Streaking motes rain down on the area, dealing radiant damage to creatures in the area. On a failed save they are blinded. Additional smaller motes continue to rain down, dealing damage and dazzling creatures for 1 round on a failed save." }
   description: "Searing motes that burn and blind."
 
 Scry:
@@ -1697,7 +1757,7 @@ Illusion:
     - { range: Medium, area: { shape: square, size: 2 }, description: "Create an illusory image: a still or moving picture, a glow, or a scene that hides what is behind it." }
     - { range: Medium, area: { shape: square, size: 4 }, description: "Create an illusory scene that can be seen and heard: convincing figures that move and speak." }
     - { range: Long, area: { shape: square, size: 8 }, channel: { mode: fire, attack_roll: true, retarget: true, description: "The illusion attacks one creature." }, description: "Create an illusion that can be seen, heard and felt. Its force has a Strength equal to your casting attribute: it can block a passage, push or lift. Each concentrate action lets the illusion attack a creature, dealing force damage." }
-  description: "Create real light, sound and, at higher Tiers, force, heat and cold. Concentration up to Greater."
+  description: "Create illusions that can be seen, heard and felt."
 
 Phantasm:
   type: spell
@@ -1960,12 +2020,12 @@ Distract:
   description: "Draw a creature's attention away from what matters."
 
 Dazzle:
-  # Drafted for review (Arcane Trickster); real light, so resonance (illusion).
+  # Drafted for review.
   type: spell
   tier: [0, 1, 2, 3]
   name: [Dazzle, Flash, Blinding Flash, Starburst]
   school: resonance
-  subschool: illusion
+  subschool: amplification
   descriptors: [light]
   range: Close
   target: "1"

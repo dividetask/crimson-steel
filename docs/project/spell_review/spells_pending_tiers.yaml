@@ -210,15 +210,15 @@ Light:
     - range: Touch
       duration: rank*10 minutes
       description: "Raise the light level by 1 step."
-    - description: "Raise the light level by 2 steps. It dispels any Tier 0 magic it touches that lowers the light level."
-    - description: "Raise the light level by 3 steps. It dispels any lower-Tier magic it touches that lowers the light level."
-    - description: "Raise the light level by 3 steps, dispelling any lower-Tier magic it touches that lowers the light level. You ignore its light level. Every creature in it but you takes 2 radiant damage at the start of each of its turns; undead and demons take double."
-    - description: "Raise the light level by 3 steps, dispelling any lower-Tier magic it touches that lowers the light level. You and allies you choose ignore its light level. Every creature in it but you takes 4 radiant damage at the start of each of its turns; undead and demons take double."
+    - description: "Raise the light level by 2 steps. It dispels any Tier 0 magic it touches with the darkness descriptor."
+    - description: "Raise the light level by 3 steps. It dispels any lower-Tier magic it touches with the darkness descriptor."
+    - description: "Raise the light level by 3 steps, dispelling any lower-Tier magic it touches with the darkness descriptor. You ignore its light level. Every creature in it but you takes radiant damage at the start of each of its turns; undead and demons take double."
+    - description: "Raise the light level by 3 steps, dispelling any lower-Tier magic it touches with the darkness descriptor. You and allies you choose ignore its light level. Every creature in it but you takes 4 radiant damage at the start of each of its turns; undead and demons take double."
     - save:
         - attribute: wis
           fail: blind
           success: "0"
-      description: "Raise the light level by 3 steps, dispelling any lower-Tier magic it touches that lowers the light level. You and allies you choose ignore its light level. Every creature in it but you takes 8 radiant damage at the start of each of its turns; undead and demons take double. Each turn, creatures in it that you choose make a save or are blinded."
+      description: "Raise the light level by 3 steps, dispelling any lower-Tier magic it touches with the darkness descriptor. You and allies you choose ignore its light level. Every creature in it but you takes 8 radiant damage at the start of each of its turns; undead and demons take double. Each turn, creatures in it that you choose make a save or are blinded."
   description: "Raise the light level by 1 step."
 
 Resistance:
@@ -734,15 +734,15 @@ Darkness:
     - range: Touch
       duration: rank*10 minutes
       description: "Lower the light level by 1 step."
-    - description: "Lower the light level by 2 steps. It dispels any Tier 0 magic it touches that raises the light level."
-    - description: "Lower the light level by 3 steps. It dispels any lower-Tier magic it touches that raises the light level."
-    - description: "Lower the light level by 3 steps, dispelling any lower-Tier magic it touches that raises the light level. You ignore its light level. Every creature in it but you takes 2 emotional damage at the start of each of its turns."
-    - description: "Lower the light level by 3 steps, dispelling any lower-Tier magic it touches that raises the light level. You and allies you choose ignore its light level. Every creature in it but you takes 4 emotional damage at the start of each of its turns."
+    - description: "Lower the light level by 2 steps. It dispels any Tier 0 magic it touches with the light descriptor."
+    - description: "Lower the light level by 3 steps. It dispels any lower-Tier magic it touches with the light descriptor."
+    - description: "Lower the light level by 3 steps, dispelling any lower-Tier magic it touches with the light descriptor. You ignore its light level. Every creature in it but you takes emotional damage at the start of each of its turns."
+    - description: "Lower the light level by 3 steps, dispelling any lower-Tier magic it touches with the light descriptor. You and allies you choose ignore its light level. Every creature in it but you takes 4 emotional damage at the start of each of its turns."
     - save:
         - attribute: wis
           fail: blind
           success: "0"
-      description: "Lower the light level by 3 steps, dispelling any lower-Tier magic it touches that raises the light level. You and allies you choose ignore its light level. Every creature in it but you takes 8 emotional damage at the start of each of its turns. Each turn, creatures in it that you choose make a save or are blinded."
+      description: "Lower the light level by 3 steps, dispelling any lower-Tier magic it touches with the light descriptor. You and allies you choose ignore its light level. Every creature in it but you takes 8 emotional damage at the start of each of its turns. Each turn, creatures in it that you choose make a save or are blinded."
   description: "Lower the light level by 1 step."
 
 Murderous Command:
@@ -960,7 +960,7 @@ Illusion:
     - { range: Long, area: { shape: square, size: 8 }, channel: { mode: fire, attack_roll: true, retarget: true, description: "The illusion attacks one creature." }, description: "Create an illusion that can be seen, heard and felt. Its force has a Strength equal to your casting attribute: it can block a passage, push or lift. Each concentrate action lets the illusion attack a creature, dealing force damage." }
     - { range: Long, area: { shape: square, size: 16 }, duration: "rank hours", channel: null, description: "Create an illusion that can be seen, heard and felt, with real heat and cold, that holds without your concentration. Its force has a Strength equal to your casting attribute. Once per round one illusion makes a heavy attack, dealing force, fire or cold damage." }
     - { range: Long, area: { shape: square, size: 32 }, duration: permanent, channel: null, description: "Create illusions that can be seen, heard and felt, with real heat and cold, that hold without your concentration. Their force has a Strength equal to your casting attribute. Once per round up to rank illusions each make a heavy attack, dealing force, fire or cold damage. They have Intelligence, Wisdom and Charisma 4, enough to act on simple orders by themselves." }
-  description: "Create real light, sound and, at higher Tiers, force, heat and cold. Concentration up to Greater."
+  description: "Create illusions that can be seen, heard and felt."
 
 Phantasm:
   type: spell

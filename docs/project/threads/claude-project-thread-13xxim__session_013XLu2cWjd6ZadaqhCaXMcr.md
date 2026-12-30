@@ -390,3 +390,138 @@ Then: "Bonuses include spell tier bonus as guidance, all competency including fr
 **Done:** a poison given by a spell has potency = the spell's tier + all Competency + the caster's inherent bonus + ascendancy over the target + Quarter Mod of the casting attribute + net successes. Poisonous Vines, the only one, follows it (it was the spell's tier + Competency + successes). Other afflictions keep their rule.
 
 **Open:** whether the rule also covers natural weapons, which today add a listed amount to the damage dealt. The Deadly Cloud series, the Resonance text, Poison Bite and Ghoul Fever are unapproved.
+
+## 40. How deadly Deadly Cloud is; Illusion's group description (2026-12-30)
+
+**Said:** Tier 0 creatures should die within a turn; then "That is ok if it doesn't kill them within a turn, as long as death is extremely likely after being exposed to the cloud". Minor and moderate Constitution damage are equally deadly; they differ in recovery time. "Tier 2 creatures can have aligned saves, or opposed saves. That greatly changes the numbers." On the Illusion group description "Create illusions that can be seen, heard and felt.": "Yes that is much better".
+
+**Done:**
+- Simulated the draft poison (Constitution save every round, Constitution damage) against the campaign's creatures, Tier 3 caster, no cure, counting that lost Constitution weakens the saves. Dead after 1 / 2 rounds in the cloud: Tier 0 100%; Tier 2 (level 6, Constitution 17) aligned 75 / 100%, opposed 98 / 100%; Tier 3 (level 10, Constitution 19) aligned 0 / 21%, opposed 0 / 81%.
+- Illusion's group description is the approved one, in the catalog and in the pending tiers.
+- Merged the light level answers from `claude/project-thread-qfue10`.
+
+**Open:** approval of the Deadly Cloud series. No line that kills Tier 0 creatures outright is needed.
+
+## 41. Poison rule and the Deadly Cloud series approved (2026-12-30)
+
+**Said:** the 11 successes assumed for the caster were wrong: the casting roll is made against each target's save, and the net successes add to the potency. "Later rounds won't add the casters successes but won't add the save's successes either." After the average damage of each tier against its own tier and one lower: "Ok. Let's approve this for now. I will need to battle test it myself later. Please make a note that all poison rules need heavy testing". Improved Omen's new text: "Use your suggestion"; Illusion's: "Yes put it in".
+
+**Done:**
+- A poison a spell gives: tier + all Competency + inherent bonus + Quarter Mod + net successes against the save or defense, at least 0. Ascendancy is no longer added again; Poisonous Vines follows it. This replaces the potency of entry 39.
+- The Deadly Cloud series (Nauseating Vapors, Poisonous Vapors, Poisonous Cloud, Deadly Cloud): Convergence (conjuration), advanced, Arcana, domain Plague. New poison, choking death. Combat inflicts it, and doses whoever starts a turn in the cloud.
+- The note is issue 11 in [troubleshooting_issues.md](../troubleshooting_issues.md).
+- Improved Omen's description. Illusion's was in already (entry 40).
+
+**Open:** whether spider bites follow the spells' rule. A dose is given after the turn's saves, in the order the turn already has.
+
+## 42. Poison from weapon and natural attacks (2026-12-30)
+
+**Said:** "Weapon attacks, including natural attacks, inflict an equal amount of poison as bleed", answering whether spider bites follow the spells' rule.
+
+**Done:** a weapon or natural attack that carries a poison inflicts it at the weapon's bleed plus the damage dealt, a held claw (Rend) included. It replaces the listed amount of 5 on Bite (Fangs), whose bleed is 3. A hit that deals no damage gives no poison. Spells keep the rule of entry 41.
+
+**Read as:** the target is poisoned by the same amount even where it cannot bleed, or a fire weapon stops the bleeding.
+
+## 43. Protection from Poison (2026-12-30)
+
+**Said:** on the draft: "Give this arcana too and a domain. No immunity from poison from T3. It can reduce any potency from existing poisons though". On the revision: "T3 poison would be +6". Also "The YAML doesn't say bloodrager right? Bloodragers can learn any non advanced spell a sorcerer can": no spell names a class, and the class's own rule gives Bloodragers those spells at Tiers 0 and 1.
+
+**Done:**
+- Resist Poison, Ward Poison, Protection from Poison and Purge Poison: +1, +2, +4 and +6 Guidance to saves against poison. Arcana, Druidic, Healing; domain Protection. Purge Poison covers the caster and allies within 10 feet and takes 10 potency off each poison they carry (`poison_relief`).
+- A bonus against poison also counts on the save against a spell that poisons, a race's poison resistance included. It counted only on the poison's own saves.
+- Drafts no longer list classes, only skills, domain and the advanced flag.
+
+## 44. Spark Shower (2026-12-30)
+
+**Said:** Tier 0 is Close, not Touch, with a lesser blindness; Tiers 2 and 3 were underwhelming. On the revision: "T3 should dazzle on later attacks, still blinding on initial attack", then the wording of Tiers 1 to 3, with "The duration is for the blinded condition" on Tier 2.
+
+**Done:** Spark Shower, Shooting Stars, Falling Stars and Starfall, in the author's words with slips fixed. Radiant damage at Quarter Mod, Dexterity save for half. Tier 0 dazzles, the rest blind; the longer blindness on a fumble is gone. Starfall's Area lingers for Quarter Mod + Bonus Damage each round. Moved from elemental to illusion, where the other spells of real light are, so Arcane Tricksters can learn it.
+
+**Open:** the Dexterity save against Starfall's later dazzle is called by the Game Master, as Smoke Cloud's is. The app does not roll it.
+
+## 45. Resonance's subschools; radiant is light (2026-12-30)
+
+**Said:** "Wait reasonance shouldn't have a light sub school. Tell me the sub school list and spells in them for resonance". Then, on whether Spark Shower goes back to elemental: "Radiant is light damage, not fire."
+
+**Done:** listed the four subschools (illusion, dampening, elemental, warding) and their spells. Spark Shower stays in illusion with Light and Dazzle; elemental's text stays. No rule treats radiant as fire. Two texts of Sacred Flame read like it.
+
+**Open:** new wording for those two: "Holy fire rains down on the area." (Sacred Pyre) and "Radiant energy, from a single dart to a burning pyre." (the group).
+
+## 46. Illusion split: the amplification subschool (2026-12-30)
+
+**Said:** break illusion in two, since it holds twice the spells of the others: "there is a difference in finesse and severity between actual illusions and attack spells". On the proposal: "Amplification is perfect. No, don't give them access. They aren't attack mages, but tricksters" (Arcane Tricksters). On Sacred Pyre: "'Holy light rains down on the area.' is good".
+
+**Done:**
+- Resonance (amplification), "Raw light and sound, turned up until they overwhelm.": Light, Dazzle, Spark Shower, Rending Chord. Illusion, now "Fine control of light and sound to deceive the senses.": Illusion, Illusion of Calm, Disguise, Blur. This replaces where entries 44 and 45 put Spark Shower.
+- Arcane Tricksters learn none of the four. No Arcane Trickster in the campaign knew one.
+- Sacred Pyre's new text.
+
+**Open:** a Bard's School Specialization (illusion) no longer covers Rending Chord; no one in the campaign has the feat. The group description of Sacred Flame.
+
+## 47. Sacred Flame's group description (2026-12-30)
+
+**Said:** "Change Sacred Flame as you suggest". Speak with Plants goes to the Nature domain and is being redesigned in the project chat: each Tier must be worth its mana, and each step up a real gain in power.
+
+**Done:** Sacred Flame's group description is "Radiant energy, from a single dart to a rain of holy light."
+
+**Open:** Speak with Plants. A Bard's School Specialization in amplification.
+
+## 48. This log checked against the thread (2026-12-30)
+
+**Said:** "The CLAUDE file indicates that each session should make it's own file and keep notes about what is being said. We need to do this for every conversation including project conversations and any threads you spawn that I respond in".
+
+**Done:** compared every message the author wrote in this thread with the entries above. Missing were the steps that led to entry 41, all 2026-12-30:
+- A round by round account of one turn in the cloud, and of staying until dead, for four creatures with 15 Constitution: two of Tier 2 and two of Tier 3, an aligned and an opposed save of each. For each round, the potency and how it is reckoned, and the save's successes.
+- "this cloud will not add it's successes to the potency on any round except the first as the caster isn't rolling each turn".
+- "How the hell are they rolling 11 successes?", then a worked example. A caster at +3 Competency, +3 inherent and +3 Guidance is at TN 8 against Tier 3 creatures at +3 across the board, and TN 3 against Tier 2 ones at +2 across the board. The saves reduce the successes to a net 0 and 4. That gives potency 9 + 5 (quarter stat) against Tier 3, and 9 + 5 + 4 against Tier 2.
+- Each version but Tier 0 against a creature of its own Tier and one Tier lower: the average damage after one round of exposure. The answer is what was approved in entry 41.
+
+The project chat's notes are kept by another thread.
+
+## 49. Speak with Plants (2026-12-30)
+
+**Said:** on the draft with 30', 100', 300' and 1 mile: Tiers 2 and 3 may attempt to restrain. Entangle restrains only because its plants grow; a tree's branches aren't flexible and grass would hardly be effective. So no line says plants cannot restrain. "The current text is fine, except we should indicate that these spells do not compel the plants to answer or help, simply enables them to. Worded better then I did though". Earlier: "Definitely nature domain for clerics".
+
+**Done:** Plant Memory, Speak with Plants, Plant Witness and Forest Whispers in the catalog: around the caster, Druidic, domain Nature, augury (telepathy). The wording on not compelling is Claude's. The area leaves no Zone on the Map, since a mile would cover it.
+
+**Open:** what plants know and do is the Game Master's; the app rolls nothing. No spell page shows the size of a spell's area, for any spell.
+
+## 50. Bards and amplification (2026-12-30)
+
+**Said:** "Why wouldn't bards be able to pick amplification? [...] bards are not restricted by school but rather by skill, so I am unsure why you are asking this". (The question was about the School Specialization feat's own list, not the spells Bards learn.)
+
+**Done:** a Bard's Performance feat offers School Specialization in amplification beside enchantment and illusion.
+
+## 51. Why the Bard's School Specialization is limited (2026-12-30)
+
+**Asked:** "Why is their school specialation feat only allow enchantent or illusion? They couldn't take damepening?"
+
+**Answered:** the limit is in the class's level 2 Performance Feat alone, and is as old as the first abilities docs (commit ab6edf60, 2026-05-27, the author's): "Gain Familiar, Social Spell, Spell Focus (Enchantment), or Spell Focus (Illusion) as a bonus feat." Spell Focus became School Specialization on 2026-12-19. The feat itself takes any school or subschool, and a feat slot earned by Perform ranks already allows dampening.
+
+**Open:** whether the Performance Feat should allow any school (suggested: yes).
+
+Also in this commit, asked by the author in the project chat: CLAUDE.md's *Thread log* covers a project's main chat (from `claude/project-thread-hyr79n`), and that thread's two logs are refreshed.
+
+## 52. Approved work goes to temp-main (2026-12-30)
+
+**Said (in another thread):** "When things are approved, you can merge them into temp-main. Once temp-main is good i will start merging it into main".
+
+**Done:** merged this branch into `claude/temp-main` (v0.200 c there), keeping that branch's own APKs and build log. Everything on this branch was approved or asked for. The free saves and the light level wording come with it.
+
+**Open:** the four groups still in drafts (Summon Mount, Timely Inspiration, Trailsense, Web) and the 16 new series are on no branch's catalog.
+
+## 53. Light and Darkness dispel magic, not natural shade (2026-12-30)
+
+**Said (in the light levels thread):** "That wording is confusing. I didn't intend for it to dispel Magical Darkness light levels, but rather darkness effects created magically. So if a tier 0 spell turns normal light to dim, that would be dispelled, but if a wall is blocking light and turning it dim then there is nothing to dispel".
+
+**Done:** merged that thread's new wording for Light and Darkness, Tiers 1 to 3 (and 4 to 5 in the pending tiers).
+
+**Open:** the exact wording is in front of the author in that thread. It goes to `claude/temp-main` once approved.
+
+## 54. Grudge (2026-12-30)
+
+**Said (in the draft series thread):** "Make T3 a 30' radius and only affect enemies. This spell is approved".
+
+**Done:** merged Grudge (Petty Grudge, Grudge, Seething Feud, Blood Feud) from `claude/project-thread-enrelj` into this branch, and Grudge alone into `claude/temp-main`. Its details are in that thread's notes.
+
+**Open:** Light and Darkness's new wording (entry 53) is still not on `claude/temp-main`, waiting for the author's approval.

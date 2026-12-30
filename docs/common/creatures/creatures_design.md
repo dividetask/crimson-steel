@@ -257,7 +257,7 @@ A versatile performer whose songs inspire allies and whose magic sways the crowd
 - **Bardic Inspiration.** As a reaction, spend luck from your performance to reroll another creature’s failed dice.
 - **Jack of All Trades.** In every skill except restricted magic and druidic, you take no untrained penalty, and your prowess counts as if you had at least your class level ÷ {{Floor Ability Level Divisor}} ranks.
 - **Better Lucky Than Good.** Even while unaware, spend mana to make an attack or spell against you roll half its dice.
-- **Performance feat.** A feat slot for Familiar, Social Spell, or School Specialization in enchantment or illusion.
+- **Performance feat.** A feat slot for Familiar, Social Spell, or School Specialization in enchantment, illusion or amplification.
 - **Silver Tongue.** A +{{modifier_abilities.yaml > silver_tongue > modifiers > 0 > add}} competency (general) bonus on persuasion and deception, also when a performance stands in for them.
 - **Unsettling Words.** As a reaction, spend luck from your performance to make another creature reroll its successes.
 - **Versatile Performance.** Choose one perform skill. It stands in for either of the two skills it covers whenever its own prowess is higher: act for disguise and stealth; brass for intimidate and athletics; comedy for deception and larceny; dance for acrobatics and evocation; oratory for persuasion and sense motive; percussion for survival and intimidate; sing for deception and sense motive; string for persuasion and perception; ventriloquism for deception and stealth; woodwind for persuasion and handle animal. You may retrain a skill it covers for another.
