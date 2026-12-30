@@ -476,6 +476,17 @@ Effect Names:
       - kind: flag
         flag: ends_when_attacked
 
+  despondent:
+    description: "Cannot move, and cannot take reactions."
+    mechanics:
+      - kind: set_value
+        target: movement
+        value: 0
+      - kind: flag
+        flag: cannot_run
+      - kind: flag
+        flag: cannot_react
+
   silenced:
     description: "Cannot speak or cast spells that need words."
     mechanics:

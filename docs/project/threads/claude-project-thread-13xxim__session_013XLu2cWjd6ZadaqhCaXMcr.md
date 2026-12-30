@@ -556,3 +556,23 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Said (same list):** "Back a turn only changes whose turn it is, gives them their main actions back and nothing else."
 
 **Done:** merged from `claude/project-thread-bpmc0h` into this branch and `claude/temp-main`.
+
+## 59. Cleanse's Tiers 2 and 3 (2026-12-30)
+
+**Said (in the project chat):** "Yes Cleanse should be concentration for each tier. Let's make T2 clense heal allies in 10'. Let's make T3 allow multiple afflictions. Perhaps each known sickness, poison, or disease affliction". On the wording written from it: "Cleanse is good. Approved".
+
+**Done:** Standard and Improved Cleanse work on the caster and its allies within 10 feet; Improved works against every such affliction the caster knows of. Tiers 0 and 1 are unchanged. The app doesn't apply Cleanse's bonus or its lowering of potency at any Tier: the DM does.
+
+## 60. The attribute spells are druidic (2026-12-30)
+
+**Said (in the project chat):** "Vigor, Wit, and the other related spells are druid spells too".
+
+**Done:** Might, Grace, Vigor, Wit, Insight and Presence are cast with Arcana or Druidic. Not changed, though in the same subschool: Grasp, Low Light Vision and Expeditious Retreat, which raise no attribute.
+
+**Found and fixed:** giving Bards Fear (entry 56) had taken it from Arcana casters, because Fear named no skill and so was Arcana by default. It now names both.
+
+## 61. Despair (2026-12-30)
+
+**Said (in the project chat):** "Let's add another detail to T3 Overwhelming Grief. Do some emotional damage on a failed save. Approved".
+
+**Done:** merged Despair and its despondent condition from `claude/project-thread-enrelj` into this branch and `claude/temp-main`.

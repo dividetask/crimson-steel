@@ -115,7 +115,7 @@ A damaging spell uses the formula in its entry. Without one it deals **default s
 - all your bonuses on the casting roll, penalties included;
 - your net successes: the casting roll’s own for a spell with a save, the check’s for a spell attack.
 
-Round the total down. A successful save halves default spell damage. What is left is reduced like any other damage (Chapter 10).
+Round the total down. A successful save halves default spell damage, unless the spell says otherwise. What is left is reduced like any other damage (Chapter 10).
 
 **Halving.** Halve each severity separately, rounding down. A point lost to rounding drops one severity instead, and a minor point lost is gone.
 
@@ -305,6 +305,7 @@ A Spell's own `tier` in an `add` Formula is the `tier` its Effect Hash reads (*E
 | `duration` | Duration or absent | How long the Conditions this Save lays last. Absent: the Ability's own `duration`. |
 | `above` | mapping or absent | Other results for a target whose score in `attribute` is higher than `score`: `{ attribute, score, <outcome_key>… }`, `fail` required. They replace every result of the Save Spec for that target. The score is the Effective Attribute, Ability Damage taken off (Lesser Paralyze: a Creature whose Wisdom is drained to 10 can be paralyzed). |
 | `attacked_alone` | bool | Default `false`. A Condition this Save lays that ends when its Creature or an ally is attacked (lulled) ends only when the Creature itself is (Calm Crowd). |
+| `damage_on_success` | `none` | A made save takes none of the Spell's default damage, where it otherwise takes half (Overwhelming Grief). |
 | `<outcome_key>` | Effect string | One entry per Save Outcome Key — `fail` (required), `success` (optional), `fumble` (optional). |
 
 An Effect string is one of:
