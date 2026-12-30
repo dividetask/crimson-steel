@@ -47,3 +47,11 @@
 **Done:** all four Tiers are rewritten in the review file and the YAML draft, each beside its original. The penalty and bonus are 1, 1, 2 and 3. There is no save when cast; a Wisdom save comes with each attack on someone other than the caster. A failed save under Blood Feud also stops every such attack until the creature's next turn. Not in the catalog.
 
 **Open:** Grudge's approval, and two suggestions by Claude marked as unanswered in the file: a caster who fails the save keeps the mana, and Clerics of Vengeance get the spell.
+
+## 5. Grudge has a save when cast, and an orb (2026-12-30)
+
+**Said:** "Grudge grants a save when cast. Making the initial save ends the spell. I think an orb of this would be fun. Throw something that breaks against someone and they develop a grudge. Add that option."
+
+**Done:** every Tier starts with a Wisdom save, and a creature that makes it is unaffected. One that fails still saves again at each attack on someone else. Orb is among the items of every Tier. Both are in the review file and the YAML draft, not the catalog.
+
+**Open:** Grudge is language-dependent and an orb says nothing: Claude suggests dropping the tag. Still unanswered from entry 4: the mana of a caster who loses the action, and Clerics of Vengeance.
