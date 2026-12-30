@@ -271,16 +271,11 @@ Resistance:
   target: "1"
   duration: rank minutes
   skills: [perform_brass, perform_comedy, arcana, healing, druidic]
-  effect_hash:
-    bonus: "tier * 2"
-  modifiers:
-    - { target: save, type: Guidance, descriptors: [all], add: "tier * 2" }
   variant_overrides:
-    # Half the bonus of the Tier 1 version for a quarter of its Mana: it lasts turns, not minutes.
-    - { duration: rank turns, description: "Target creature gains a +{bonus} Guidance bonus to all saving throws." }
-    - { description: "Target creature gains a +{bonus} Guidance bonus to all saving throws." }
-    - { range: Self, target: null, area: { shape: circle, size: 2, anchor: caster }, description: "You and every ally in the area gain a +{bonus} Guidance bonus to all saving throws." }
-    - { range: Self, target: null, area: { shape: circle, size: 4, anchor: caster }, duration: rank hours, description: "You and every ally in the area gain a +{bonus} Guidance bonus to all saving throws." }
+    - { duration: rank turns, modifiers: [{ target: save, type: Guidance, descriptors: [all], add: 1 }], description: "Target creature gains a +1 Guidance bonus to all saving throws." }
+    - { modifiers: [{ target: save, type: Guidance, descriptors: [all], add: 1 }], description: "Target creature gains a +1 Guidance bonus to all saving throws." }
+    - { range: Self, target: null, area: { shape: circle, size: 2, anchor: caster }, modifiers: [{ target: save, type: Guidance, descriptors: [all], add: 2 }], description: "You and every ally in the area gain a +2 Guidance bonus to all saving throws." }
+    - { range: Self, target: null, area: { shape: circle, size: 4, anchor: caster }, duration: rank hours, modifiers: [{ target: save, type: Guidance, descriptors: [all], add: 3 }], description: "You and every ally in the area gain a +3 Guidance bonus to all saving throws." }
   description: "Grant a Guidance bonus to all saving throws."
 
 Magic Vestments:
@@ -940,7 +935,7 @@ Timely Inspiration:
   skills: [perform_brass, perform_dance]
   reaction_trigger: "ally within range is attacked"
   variant_overrides:
-    - { description: "When an ally within range is attacked, your casting roll joins its defense as an opposed roll against the attack." }
+    - { description: "Aid the outcome of target ally's defense against an attack." }
   description: "Help an ally within range succeed when they would otherwise fail."
 
 Web:
@@ -1399,8 +1394,8 @@ Death Knell:
         target: helpless
         heal_as: Heal
         modifiers:
-          - { target: attack_checks, type: Morale, add: 2 }
-      description: "Every helpless creature in the area makes a save or is slain and its soul is destroyed; dying creatures get no save. If any creature slain was Tier 3 or higher, you heal once, up to 16 minor and 8 moderate damage, and gain a +2 Morale bonus to attack rolls."
+          - { target: attack_checks, type: Morale, add: 3 }
+      description: "Every helpless creature in the area makes a save or is slain and its soul is destroyed; dying creatures get no save. If any creature slain was Tier 3 or higher, you heal once, up to 16 minor and 8 moderate damage, and gain a +3 Morale bonus to attack rolls."
   description: "Slay a helpless creature and absorb its life force."
 
 Call of Kali Ma:

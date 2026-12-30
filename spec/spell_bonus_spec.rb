@@ -52,17 +52,17 @@ RSpec.describe 'A bonus a Spell lays as it is cast', type: :request do
   end
 
   describe 'Resistance' do
-    it 'is +1 at Tier 0, where Tier counts as a half, and lasts turns' do
+    it 'is +1 at Tier 0 and lasts turns' do
       expect(rank).to be > 1
       cast('Trivial Resistance')
       expect(target.get_modifiers('save', current_round: now)).to eq([['Guidance', 1]])
       expect(lasts_through('save', ['Guidance', 1])).to eq(now + rank - 1)
     end
 
-    it 'is +2 at Tier 1 and lasts minutes: ten times as long' do
+    it 'is +1 at Tier 1 too and lasts minutes: ten times as long' do
       cast('Lesser Resistance')
-      expect(target.get_modifiers('save', current_round: now)).to eq([['Guidance', 2]])
-      expect(lasts_through('save', ['Guidance', 2])).to eq(now + rank * 10 - 1)
+      expect(target.get_modifiers('save', current_round: now)).to eq([['Guidance', 1]])
+      expect(lasts_through('save', ['Guidance', 1])).to eq(now + rank * 10 - 1)
     end
   end
 
@@ -74,8 +74,8 @@ RSpec.describe 'A bonus a Spell lays as it is cast', type: :request do
 
     it 'Resistance counts on every save, one in an Area too' do
       cast('Lesser Resistance')
-      expect(save_bonus([])).to include(['Guidance', 2])
-      expect(area_save('Mass Stun')).to include(['Guidance', 2])
+      expect(save_bonus([])).to include(['Guidance', 1])
+      expect(area_save('Mass Stun')).to include(['Guidance', 1])
     end
 
     it 'Protection from Poison counts only against poison' do

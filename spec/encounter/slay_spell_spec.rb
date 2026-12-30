@@ -125,7 +125,7 @@ RSpec.describe 'A Spell that slays', type: :request do
     resolve('Death Harvest', [saves(@low), fails(@high)], placement: { x: 11, y: 10 })
     expect([@low, @mid, @high, @well].map { |c| dead?(c) }).to eq([false, true, true, false])
     expect(hurt).to eq('minor' => 4, 'moderate' => 2)
-    expect(morale).to eq([['Morale', 2]])
+    expect(morale).to eq([['Morale', 3]])
     expect(Atlas.state.list_zones(map_id: @map_id)).to be_empty
   end
 end

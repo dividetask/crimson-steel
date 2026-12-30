@@ -189,3 +189,19 @@
 - *How big a bonus is* in abilities_design.md states the bonus rule.
 
 **Open:** shorter text for Timely Inspiration, the only other catalog Spell that explains the mechanic; which existing bonuses change under the rule; and whether half-speed climbing at -2 and climb speeds go into the climbing rules, which state only the quarter. Grease is the next group.
+
+## 21. Climbing rules, bonus changes and Grease's text (2026-12-30)
+
+**Said:**
+- Yes to the two climbing rules, the shorter Timely Inspiration text, and the bonus changes to Resistance and Death Harvest.
+- Slick (Tier 0): each creature in the area when the Spell is cast, or taking a main action in it, saves or falls prone.
+- Grease (Tier 1): only a creature targeted directly is greased, never one that falls in the greased area.
+- Oil Spill (Tier 2): coats all creatures, held items and surfaces in the area, with Slick's save.
+- Not sure about Burning Grease (Tier 3).
+
+**Done:**
+- Half-speed climbing at -2 is in the Athletics description; Climb Speed is a glossary term shown on Spells that name it.
+- Resistance is +1, +1, +2, +3. Death Harvest gives +3 to attack rolls. Timely Inspiration reads "Aid the outcome of target ally's defense against an attack."
+- Checked Grease. Cast on a creature, it coats that creature, saved or not. Cast at a point, it greases nobody, but no creature in the area is asked for its save either. It cannot be cast on a held item, and no rule says what a greased item does.
+
+**Open:** Grease is not changed: Tiers 1 and 3 wait for the author.

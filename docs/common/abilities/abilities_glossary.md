@@ -68,6 +68,8 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 **Light Descriptor**: Marks an effect that works through light. Some bonuses count only against such effects.
 
+**Climb Speed**: You climb at this speed, and only need a climb check when the climb is especially hard.
+
 **Low-Light Vision**: See twice as far as a human in dim light.
 
 **Darkvision**: Can see in non-magical darkness as though there were bright light covering an area 5 feet per rank around them. This new sight is limited to black and white shapes and is unable to read flat text. Bright lights within the range of this spell can blind anyone using this spell.
