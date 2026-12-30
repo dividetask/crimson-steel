@@ -500,7 +500,7 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Nothing comes back.** The caster's `paralyzed` is taken off again: it can act, and holds nothing.
 
-**A caster who cannot act casts nothing.** The same caster and the other Combatant are each in the middle of *Faint Hearsay*, on the clock, and carry `casting`. The Game Master lays `paralyzed` on the caster: with that the caster holds no Casting Entry and carries no `casting`; the other Combatant is casting still. `paralyzed` taken off again, the caster is not casting. `stunned` ends no cast by itself. Brought to Dead with nothing posted, *End Channels And Casts Of Those Who Cannot Act* returns the caster's three channels and then its cast. `unconscious` laid outside Combat ends the cast with the channels.
+**A caster who cannot act casts nothing.** The same caster and the other Combatant are each in the middle of *Whisper to Spirits*, on the clock, and carry `casting`. The Game Master lays `paralyzed` on the caster: with that the caster holds no Casting Entry and carries no `casting`; the other Combatant is casting still. `paralyzed` taken off again, the caster is not casting. `stunned` ends no cast by itself. Brought to Dead with nothing posted, *End Channels And Casts Of Those Who Cannot Act* returns the caster's three channels and then its cast. `unconscious` laid outside Combat ends the cast with the channels.
 
 ## Long Cast
 
@@ -516,33 +516,33 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Remove Combatant cancels their Long Casts.** Removed Combatant has one Casting Entry. The source receives *Cancel Long Cast* with `reason: caller`; the entry is dropped.
 
-**A casting time longer than the turn makes a Long Cast.** `3d10 minutes` → `{ unit: minutes, amount: 30, dice: 3d10 }`; `5 minutes` → `{ unit: minutes, amount: 5 }`; `2 turns` → `{ unit: turns, amount: 2 }`; `1d10 turns` → `{ unit: turns, amount: 10, dice: 1d10 }`. `1 turn`, `main` and `full turn` make none. In the Cast builder the Spells read `Faint Hearsay (3d10 minutes)`, `Detect Overt Magic (10 turns)` and `Fire Dart`.
+**A casting time longer than the turn makes a Long Cast.** `3d10 minutes` → `{ unit: minutes, amount: 30, dice: 3d10 }`; `5 minutes` → `{ unit: minutes, amount: 5 }`; `2 turns` → `{ unit: turns, amount: 2 }`; `1d10 turns` → `{ unit: turns, amount: 10, dice: 1d10 }`. `1 turn`, `main` and `full turn` make none. In the Cast builder the Spells read `Whisper to Spirits (3d10 minutes)`, `Detect Overt Magic (10 turns)` and `Fire Dart`.
 
-**A preview rolls nothing.** Previewing *Faint Hearsay* (`3d10 minutes`) returns `sustain.time = { unit: minutes, amount: 30, dice: 3d10 }` and adds no Casting Entry.
+**A preview rolls nothing.** Previewing *Whisper to Spirits* (`3d10 minutes`) returns `sustain.time = { unit: minutes, amount: 30, dice: 3d10 }` and adds no Casting Entry.
 
 **An Item is a Main Action.** `Main Action Minimum = 4`. A *Scroll of Divine Favor* (a Bonus-action Spell) and a *Scroll of Glamour* (a Reaction Spell) each start at 4 dice and are not offered as Reactions; a Potion of a Bonus-action Spell starts at 4 as well. Using one spends one of its user's Main Actions.
 
 **A Scroll takes its Spell's casting time.** In Combat, with a clock, a Character carries a *Scroll of Hearsay* (Tier 0) and a *Scroll of Detect Magic* (Tier 0). Both are offered as casts to begin, reading `3d10 minutes` and `10 turns`.
 
 - A preview of the *Scroll of Hearsay* returns `begun`, leaves the Scroll carried and adds no Casting Entry.
-- Committed, it returns `begun` under the Spell `Faint Hearsay` with no `draws`; the Scroll is gone, the reader holds a Casting Entry `Faint Hearsay` and carries `casting`.
-- Once the time is up the reader's Cast list offers `Faint Hearsay` to finish for 0 Mana, though it does not know the Spell. Finished with 1 Success it returns `finished`, 0 Mana spent and one draw, and the Casting Entry is gone.
+- Committed, it returns `begun` under the Spell `Whisper to Spirits` with no `draws`; the Scroll is gone, the reader holds a Casting Entry `Whisper to Spirits` and carries `casting`.
+- Once the time is up the reader's Cast list offers `Whisper to Spirits` to finish for 0 Mana, though it does not know the Spell. Finished with 1 Success it returns `finished`, 0 Mana spent and one draw, and the Casting Entry is gone.
 - The *Scroll of Detect Magic*, committed, leaves a Casting Entry with `turns_remaining = 9`.
 - A *Scroll of Divine Favor*, committed, returns no `begun` and adds no Casting Entry.
 
-**The casting time is rolled as the cast is begun, and runs on the clock.** With 14,400 Rounds a day (ten to the minute), the current Round 100 of day 0 and the dice coming up 4, 6, 7: committing *Faint Hearsay* returns `begun`, `sustain.time = { unit: minutes, amount: 17, dice: 3d10, rolled: [4, 6, 7] }` and adds a Casting Entry with `ends_on_round = 270` (17 minutes are 170 Rounds), not ready. It reads `Casting Faint Hearsay: 17 minutes (3d10: 4 + 6 + 7), until 00:27`. The entry survives a reload of the Combat State with what was rolled.
+**The casting time is rolled as the cast is begun, and runs on the clock.** With 14,400 Rounds a day (ten to the minute), the current Round 100 of day 0 and the dice coming up 4, 6, 7: committing *Whisper to Spirits* returns `begun`, `sustain.time = { unit: minutes, amount: 17, dice: 3d10, rolled: [4, 6, 7] }` and adds a Casting Entry with `ends_on_round = 270` (17 minutes are 170 Rounds), not ready. It reads `Casting Whisper to Spirits: 17 minutes (3d10: 4 + 6 + 7), until 00:27`. The entry survives a reload of the Combat State with what was rolled.
 
-**Beginning asks for the Spell alone and pays its Mana.** In the Cast builder *Faint Hearsay* rolls no check, its Dice step has one automatic option of 0 dice and its Target step one automatic option. Committing it with 4 dice and a target in the payload returns no targets and a Combat Pool spend of 0 for the caster; the caster's Mana spent is the Spell's Mana Cost.
+**Beginning asks for the Spell alone and pays its Mana.** In the Cast builder *Whisper to Spirits* rolls no check, its Dice step has one automatic option of 0 dice and its Target step one automatic option. Committing it with 4 dice and a target in the payload returns no targets and a Combat Pool spend of 0 for the caster; the caster's Mana spent is the Spell's Mana Cost.
 
-**While casting: no Reactions, no actions.** After that commit *Creature Can React?* is false for the caster and true for another Combatant. In Combat the caster's turn panel reads the cast as `maintained`, with no Maintain, and offers Stop casting and End Turn, and no Attack, Move or Cast; its Combat Tracker row carries a `Casting Faint Hearsay` badge with a `×`.
+**While casting: no Reactions, no actions.** After that commit *Creature Can React?* is false for the caster and true for another Combatant. In Combat the caster's turn panel reads the cast as `maintained`, with no Maintain, and offers Stop casting and End Turn, and no Attack, Move or Cast; its Combat Tracker row carries a `Casting Whisper to Spirits` badge with a `×`.
 
-**The `casting` Condition follows the cast.** Before that commit the caster's Creature carries no `casting`; after it, it does, and another Combatant's does not; once the cast is finished it carries none. It is lifted as well by *Clear Counter* with `casting`, by damage whose Concentration Save fails, and by *Remove Combatant*. With *Faint Hearsay* and *Detect Overt Magic* both under way, cancelling the first leaves it and cancelling the second lifts it. *Remove Condition* with `casting` cancels the cast. The caster's Combat Tracker row shows `Casting Faint Hearsay` and no second `Casting` badge. A Combat State loaded with the cast in it, beside Conditions that hold no `casting`, lays it again on *Sync Casting Conditions*, and on nobody else.
+**The `casting` Condition follows the cast.** Before that commit the caster's Creature carries no `casting`; after it, it does, and another Combatant's does not; once the cast is finished it carries none. It is lifted as well by *Clear Counter* with `casting`, by damage whose Concentration Save fails, and by *Remove Combatant*. With *Whisper to Spirits* and *Detect Overt Magic* both under way, cancelling the first leaves it and cancelling the second lifts it. *Remove Condition* with `casting` cancels the cast. The caster's Combat Tracker row shows `Casting Whisper to Spirits` and no second `Casting` badge. A Combat State loaded with the cast in it, beside Conditions that hold no `casting`, lays it again on *Sync Casting Conditions*, and on nobody else.
 
 **`casting` laid by hand.** With no Long Cast under way, *Add Condition* `casting` with `turns = 2` on the Combatant whose turn it is: *Cast Only?* is true (false for another Combatant), *Creature Can React?* is false, and no Casting Entry exists. Its turn panel reads `Casting: 3 turns left` — the turn it is in is not one of the two — with Stop casting and End Turn, and no Attack, Move or Cast; Stop casting carries the Condition's name and no `kind`. Its Combat Tracker row carries `Casting (3 turns)` with a `×`. *Remove Condition* `casting` gives it its Reactions back. Left alone, *Cast Only?* is still true at the start of its next turn and of the one after, and false at the start of the third.
 
-**A cast on the clock is ready when its Round has come.** At Round 269 the entry is not ready. At Round 270 it is, with nothing left of it; the caster still has no Reactions. It reads `Faint Hearsay: ready to finish`; the Combat Tracker badge reads `Faint Hearsay: ready`.
+**A cast on the clock is ready when its Round has come.** At Round 269 the entry is not ready. At Round 270 it is, with nothing left of it; the caster still has no Reactions. It reads `Whisper to Spirits: ready to finish`; the Combat Tracker badge reads `Whisper to Spirits: ready`.
 
-**Maintaining is offered on the turns after the one a cast is begun in.** In Combat, *Faint Hearsay* is begun and the caster's next turn has come: *Maintain Refusal* is null, and the caster's turn panel offers Maintain, Stop casting and End Turn — no `maintained`, no Attack and no Cast.
+**Maintaining is offered on the turns after the one a cast is begun in.** In Combat, *Whisper to Spirits* is begun and the caster's next turn has come: *Maintain Refusal* is null, and the caster's turn panel offers Maintain, Stop casting and End Turn — no `maintained`, no Attack and no Cast.
 
 **Maintaining takes both Main Actions.** The caster has 2 Main Actions. Maintained, it has 0 and its full round attack is over; the panel reads the cast as `maintained` and offers no Maintain. At the caster's next turn it is casting still, and carries `casting`.
 
@@ -550,17 +550,17 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Maintaining needs every Main Action, once a turn.** With one Main Action spent, *Maintain Refusal* is `needs both Main Actions`, *Maintain Long Cast* changes nothing, the panel's Maintain is disabled and says why, and the cast is gone at the caster's next turn. Once maintained, the refusal is `maintained this turn`; on another Combatant's turn it is `not its turn`; for a Spell the caster is not casting, `not casting Fire Dart`.
 
-**A ready cast is maintained like any other.** At Round 270 the panel reads `Faint Hearsay: ready to finish` and offers Maintain beside `Finish Faint Hearsay`. Maintained, the cast is ready still at the caster's next turn; that turn ended with nothing done, it is gone.
+**A ready cast is maintained like any other.** At Round 270 the panel reads `Whisper to Spirits: ready to finish` and offers Maintain beside `Finish Whisper to Spirits`. Maintained, the cast is ready still at the caster's next turn; that turn ended with nothing done, it is gone.
 
 **A stunned caster cannot maintain.** The caster maintains, and is `stunned` before its turn ends. Its next turn has 0 Main Actions and the refusal is `needs both Main Actions`: the cast is there through that turn, and gone at the one after.
 
 **A cast begun before the fight is owed its caster's first turn in it.** After *End Combat* and *Start Combat*, with the caster's turn begun, *Maintain Refusal* is null and the panel offers Maintain.
 
-**Finishing resolves the Spell, its Mana already paid.** With the cast ready, the Cast builder is titled `… finishes casting` and offers `Faint Hearsay` alone, with the dice of its check — 4, 5 or 6 for a caster whose Dice Cap is 6 — and no target. The caster's turn panel offers `Finish Faint Hearsay`, Stop casting and End Turn, and no Attack or Move. A preview returns `finished` and leaves the entry. Committing it with 4 dice returns `finished`, a Mana spent of 0, a Combat Pool spend of 4 and no `sustain`; the caster's Mana spent is what it was after beginning, the entry is gone and the caster may react again.
+**Finishing resolves the Spell, its Mana already paid.** With the cast ready, the Cast builder is titled `… finishes casting` and offers `Whisper to Spirits` alone, with the dice of its check — 4, 5 or 6 for a caster whose Dice Cap is 6 — and no target. The caster's turn panel offers `Finish Whisper to Spirits`, Stop casting and End Turn, and no Attack or Move. A preview returns `finished` and leaves the entry. Committing it with 4 dice returns `finished`, a Mana spent of 0, a Combat Pool spend of 4 and no `sustain`; the caster's Mana spent is what it was after beginning, the entry is gone and the caster may react again.
 
-**Stopping gives nothing back.** *Clear Counter* with `kind = casting`, `name = "Faint Hearsay"` removes the entry. The caster's Mana spent is more than 0 and the same before and after.
+**Stopping gives nothing back.** *Clear Counter* with `kind = casting`, `name = "Whisper to Spirits"` removes the entry. The caster's Mana spent is more than 0 and the same before and after.
 
-**A recast takes the place of the cast before it.** With the first cast not yet ready (Round 150) and the dice coming up 1, 2, 3, beginning *Faint Hearsay* again leaves one Casting Entry, `ends_on_round = 210`.
+**A recast takes the place of the cast before it.** With the first cast not yet ready (Round 150) and the dice coming up 1, 2, 3, beginning *Whisper to Spirits* again leaves one Casting Entry, `ends_on_round = 210`.
 
 **A cast on the clock goes on through Start Combat and End Combat.** The caster is still casting after each.
 
@@ -572,7 +572,7 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 ## Roll Tables of a Spell
 
-The caster knows *Faint Hearsay* (`roll_table: [Town Spirits, Spirit Interests]`). Every die below is a d10.
+The caster knows *Whisper to Spirits* (`roll_table: [Town Spirits, Spirit Interests]`). Every die below is a d10.
 
 **A draw rolls a table, then the tables its row sends to.** *Town Spirits* on a 5 lands on `Humanoid`, which sends to *Humanoid Spirits*; a 2 there lands on `Baker`. The draw is those two rows.
 
@@ -582,23 +582,23 @@ The caster knows *Faint Hearsay* (`roll_table: [Town Spirits, Spirit Interests]`
 `Town Spirits: Humanoid → Baker · Spirit Interests: Something lost or taken (d10: 5, 2, 3)`. With 1, 10, 5:
 `Town Spirits: Wilderness → Druid → Druid Agenda (no table yet) → Wild Agenda (no table yet) · Spirit Interests: A death it witnessed (d10: 1, 10, 5)`.
 
-**Nothing is rolled as a Long Cast is begun.** Committing *Faint Hearsay* returns `begun` and neither `roll_tables` nor `draws`; the caster has no draws kept.
+**Nothing is rolled as a Long Cast is begun.** Committing *Whisper to Spirits* returns `begun` and neither `roll_tables` nor `draws`; the caster has no draws kept.
 
 **The players are told the count alone.** *Town Spirits* is drawn in `spirit`s. A committed cast with 2 Successes is told as `2 spirits`, one with no Success as `no spirits`; neither the tables' names nor a drawn line reaches a player.
 
 **A preview names the tables.** With the cast ready, a preview with 2 Successes returns `roll_tables = { tables: [Town Spirits, Spirit Interests], times: 2 }` and no `draws`; the caster has no draws kept.
 
-**A committed cast draws once per Success.** With the dice coming up 5, 2, 3 and then 2, 9, 10, committing with 2 Successes returns two `draws`, and the caster's `drawn` is one entry for `Faint Hearsay` with the lines
+**A committed cast draws once per Success.** With the dice coming up 5, 2, 3 and then 2, 9, 10, committing with 2 Successes returns two `draws`, and the caster's `drawn` is one entry for `Whisper to Spirits` with the lines
 `Town Spirits: Humanoid → Baker · Spirit Interests: Something lost or taken (d10: 5, 2, 3)` and
 `Town Spirits: City Animal → Bird spirit · Spirit Interests: Something it could not understand (d10: 2, 9, 10)`. Another Combatant has none. A Combat State reloaded from its file has the same.
 
 **No Success draws nothing.** Committing with 0 Successes returns `roll_tables.times = 0` and `draws = []`; nothing is kept.
 
-**A Critical is kept with the draws.** `Critical Ace Threshold = 3`, `Critical Success Threshold = 4`. Finished with 4 Successes and 3 Aces, the cast returns `critical: true` and the caster's `drawn` entry carries `critical: true`; the Game Master's card reads `Faint Hearsay · Critical`. With 4 Successes and 2 Aces neither does. Begun with 4 Successes and 3 Aces, the cast returns no `critical`.
+**A Critical is kept with the draws.** `Critical Ace Threshold = 3`, `Critical Success Threshold = 4`. Finished with 4 Successes and 3 Aces, the cast returns `critical: true` and the caster's `drawn` entry carries `critical: true`; the Game Master's card reads `Whisper to Spirits · Critical`. With 4 Successes and 2 Aces neither does. Begun with 4 Successes and 3 Aces, the cast returns no `critical`.
 
-**The draws stay until cleared.** The Game Master's Encounter page lists both lines with a Clear button. *Clear Counter* with `kind = drawn`, `name = "Faint Hearsay"` empties them and the page no longer lists them.
+**The draws stay until cleared.** The Game Master's Encounter page lists both lines with a Clear button. *Clear Counter* with `kind = drawn`, `name = "Whisper to Spirits"` empties them and the page no longer lists them.
 
-**A new cast's draws take the place of the last.** Casting *Faint Hearsay* again and finishing it with 1 Success, the dice coming up 7, 7, 7, leaves one entry with the one line
+**A new cast's draws take the place of the last.** Casting *Whisper to Spirits* again and finishing it with 1 Success, the dice coming up 7, 7, 7, leaves one entry with the one line
 `Town Spirits: Humanoid → Sailor · Spirit Interests: Something it badly wanted (d10: 7, 7, 7)`.
 
 **The builder asks for the check and no target.** With the cast ready and a Dice Cap of 6, the Dice step offers 4, 5 and 6 dice and the Target step one automatic option, `none`.

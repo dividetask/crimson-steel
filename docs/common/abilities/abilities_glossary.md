@@ -58,7 +58,7 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 **Area**: The area-of-effect of an Ability. Carries shape, size, and an Area Anchor.
 
-**Bonus Damage**: The Tier + Competency part of a Spell's default damage, with no mod and no successes. A splash deals it (abilities_design.md → *Elemental Ladder*).
+**Bonus Damage**: The Tier + Competency part of a Spell's default damage, with no mod and no successes. A splash deals it (abilities_design.md → *Elemental Ladder*), and it is the N of the Burning a Spell that deals no damage inflicts (Grease Fire).
 
 **Aid the Outcome**: Your casting roll joins a creature's check. It is an assisting roll on a check the creature makes, and a hindering roll on an attack the creature defends against.
 

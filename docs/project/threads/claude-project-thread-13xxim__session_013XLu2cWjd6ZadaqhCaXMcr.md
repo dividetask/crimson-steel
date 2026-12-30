@@ -216,3 +216,19 @@
 - The DM handles the save for a main action taken in the area, greased items and burning.
 
 **Open:** how much Burning N Grease Fire deals (the rule takes N from damage, and the Spell deals none), whether it is already burning when cast, and what a greased item does. Hearsay is the next group.
+
+## 23. How much Grease Fire burns for (2026-12-30)
+
+**Said:** burning from the grease Spells deals bonus damage. That is a rule, not text in the Spell.
+
+**Done:** Bonus Damage was already defined for Spells as Tier + Competency. The burning rule now says that N is the Spell's Bonus Damage when the Spell deals no damage of its own.
+
+**Open:** when Grease Fire ignites, and what a greased item does. Hearsay's Tier 3 was rejected as too weak: it should allow a conversation with the spirits, which cannot be made to spread a rumor. The group waits for new names.
+
+## 24. Hearsay (2026-12-30)
+
+**Said:** Tier 3 must match a 4th or 5th level Pathfinder spell and allow a conversation. The spirits are not under your control. "Tell them something, true or false" belongs to Tier 0 alone. No objection to the new names or the rebuilt Tier 3 when shown them.
+
+**Done:** Whisper to Spirits, Question Spirits, Spirit Murmurs and Converse with Spirits are in the catalog. Converse with Spirits lasts rank x 10 minutes.
+
+**Open:** Hideous Laughter is the next group.

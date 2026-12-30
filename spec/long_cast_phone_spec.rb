@@ -36,7 +36,7 @@ RSpec.describe 'A Long Cast on the phone', type: :request do
     @mine = es.combatants.find { |c| c[:creature_id].to_s == pc[:id].to_s }
     es.set_acting_combatant(@mine[:id])
     es.begin_turn_for(@mine[:id])
-    es.begin_long_cast(@mine[:id], spell_name: 'Faint Hearsay', source: 'spell:Faint Hearsay', spell_tier: 0,
+    es.begin_long_cast(@mine[:id], spell_name: 'Whisper to Spirits', source: 'spell:Whisper to Spirits', spell_tier: 0,
                                    cast_skill: 'perform_oratory', ends_on_round: 270,
                                    time: { unit: 'minutes', amount: 17, dice: '3d10', rolled: [4, 6, 7] })
   end
@@ -69,11 +69,11 @@ RSpec.describe 'A Long Cast on the phone', type: :request do
 
   it 'leaves nothing to do but stop the cast or end the turn' do
     opts = options
-    expect(opts.reject { |o| o['disabled'] }.map { |o| o['key'] }).to contain_exactly('stop_cast:Faint Hearsay', 'end_turn')
-    expect(opts.find { |o| o['key'].start_with?('attack:') }['disabled_reason']).to eq('casting Faint Hearsay')
-    stop = opts.find { |o| o['key'] == 'stop_cast:Faint Hearsay' }
-    expect(stop).to include('label' => 'Stop casting: Faint Hearsay', 'category' => 'free',
-                            'detail' => 'Casting Faint Hearsay: 17 minutes (3d10: 4 + 6 + 7), until 00:27')
+    expect(opts.reject { |o| o['disabled'] }.map { |o| o['key'] }).to contain_exactly('stop_cast:Whisper to Spirits', 'end_turn')
+    expect(opts.find { |o| o['key'].start_with?('attack:') }['disabled_reason']).to eq('casting Whisper to Spirits')
+    stop = opts.find { |o| o['key'] == 'stop_cast:Whisper to Spirits' }
+    expect(stop).to include('label' => 'Stop casting: Whisper to Spirits', 'category' => 'free',
+                            'detail' => 'Casting Whisper to Spirits: 17 minutes (3d10: 4 + 6 + 7), until 00:27')
   end
 
   it 'refuses any other action' do
@@ -81,22 +81,22 @@ RSpec.describe 'A Long Cast on the phone', type: :request do
     post '/api/turn/requests', JSON.generate(key: attack['key'], dice: 4, target_id: es.combatants.last[:id]),
          player_env.merge('CONTENT_TYPE' => 'application/json')
     expect(last_response.status).to eq(422)
-    expect(JSON.parse(last_response.body)['error']).to eq('casting Faint Hearsay')
+    expect(JSON.parse(last_response.body)['error']).to eq('casting Whisper to Spirits')
   end
 
   it 'stops the cast at once, with no approval from the Game Master' do
-    expect(ask('stop_cast:Faint Hearsay')['ok']).to be true
+    expect(ask('stop_cast:Whisper to Spirits')['ok']).to be true
     expect(es.casting?(@mine[:id])).to be false
     expect(PlayerRequests.instance.for_turn(@mine[:id], PlayerRequests.turn_key(es, @mine[:id]))).to eq([])
     keys = options.reject { |o| o['disabled'] }.map { |o| o['key'] }
     expect(keys).to include(a_string_starting_with('attack:'))
-    expect(keys).not_to include('stop_cast:Faint Hearsay')
+    expect(keys).not_to include('stop_cast:Whisper to Spirits')
   end
 
   it 'lifts the casting Condition as it stops the cast' do
     mine = Conditions.store.instance_for(@mine[:creature_id])
     expect(mine.active_effect_names).to include('casting')
-    ask('stop_cast:Faint Hearsay')
+    ask('stop_cast:Whisper to Spirits')
     expect(mine.active_effect_names).not_to include('casting')
   end
 
@@ -111,20 +111,20 @@ RSpec.describe 'A Long Cast on the phone', type: :request do
     it 'offers to maintain the cast, and says what ending the turn would cost' do
       opts = options
       expect(opts.reject { |o| o['disabled'] }.map { |o| o['key'] })
-        .to contain_exactly('maintain_cast:Faint Hearsay', 'stop_cast:Faint Hearsay', 'end_turn')
-      expect(opts.find { |o| o['key'] == 'maintain_cast:Faint Hearsay' })
-        .to include('label' => 'Maintain: Faint Hearsay', 'name' => 'Maintain Faint Hearsay', 'kind' => 'maintain_cast',
+        .to contain_exactly('maintain_cast:Whisper to Spirits', 'stop_cast:Whisper to Spirits', 'end_turn')
+      expect(opts.find { |o| o['key'] == 'maintain_cast:Whisper to Spirits' })
+        .to include('label' => 'Maintain: Whisper to Spirits', 'name' => 'Maintain Whisper to Spirits', 'kind' => 'maintain_cast',
                     'category' => 'main', 'detail' => 'Takes both Main Actions.')
       expect(opts.find { |o| o['key'] == 'end_turn' }['detail'])
-        .to eq('Faint Hearsay is not maintained: it ends with your turn.')
+        .to eq('Whisper to Spirits is not maintained: it ends with your turn.')
     end
 
     it 'maintains it at once for both Main Actions, with no approval from the Game Master' do
-      expect(ask('maintain_cast:Faint Hearsay')['ok']).to be true
+      expect(ask('maintain_cast:Whisper to Spirits')['ok']).to be true
       expect(es.main_actions_remaining(@mine[:id])).to eq(0)
       expect(PlayerRequests.instance.for_turn(@mine[:id], PlayerRequests.turn_key(es, @mine[:id]))).to eq([])
       opts = options
-      expect(opts.map { |o| o['key'] }).not_to include('maintain_cast:Faint Hearsay')
+      expect(opts.map { |o| o['key'] }).not_to include('maintain_cast:Whisper to Spirits')
       expect(opts.find { |o| o['key'] == 'end_turn' }['detail']).to eq('Finish your turn.')
       expect(ask('end_turn')['ok']).to be true
       expect(es.casting?(@mine[:id])).to be true
@@ -137,9 +137,9 @@ RSpec.describe 'A Long Cast on the phone', type: :request do
 
     it 'cannot maintain it once a Main Action is spent' do
       es.spend_main_action(@mine[:id])
-      expect(options.find { |o| o['key'] == 'maintain_cast:Faint Hearsay' })
+      expect(options.find { |o| o['key'] == 'maintain_cast:Whisper to Spirits' })
         .to include('disabled' => true, 'disabled_reason' => 'needs both Main Actions')
-      post '/api/turn/requests', JSON.generate(key: 'maintain_cast:Faint Hearsay'),
+      post '/api/turn/requests', JSON.generate(key: 'maintain_cast:Whisper to Spirits'),
            player_env.merge('CONTENT_TYPE' => 'application/json')
       expect(last_response.status).to eq(422)
       expect(JSON.parse(last_response.body)['error']).to eq('needs both Main Actions')
@@ -149,7 +149,7 @@ RSpec.describe 'A Long Cast on the phone', type: :request do
   describe 'a casting Condition laid by hand' do
     # Laid on its own turn for three turns: the turn it is in is not one of them.
     before do
-      es.cancel_long_cast(@mine[:id], 'Faint Hearsay', reason: 'caller')
+      es.cancel_long_cast(@mine[:id], 'Whisper to Spirits', reason: 'caller')
       es.add_condition(@mine[:id], 'casting', turns: 3)
     end
 
@@ -171,7 +171,7 @@ RSpec.describe 'A Long Cast on the phone', type: :request do
   it 'is stopped on the caster\'s own turn only' do
     other = es.combatants.find { |c| c[:id] != @mine[:id] }
     es.set_acting_combatant(other[:id])
-    expect(options.map { |o| o['key'] }).not_to include('stop_cast:Faint Hearsay')
+    expect(options.map { |o| o['key'] }).not_to include('stop_cast:Whisper to Spirits')
     expect(options.reject { |o| o['disabled'] }).to eq([])
   end
 
@@ -184,28 +184,28 @@ RSpec.describe 'A Long Cast on the phone', type: :request do
     it 'offers to finish the cast, or to stop it' do
       opts = options
       expect(opts.reject { |o| o['disabled'] }.map { |o| o['key'] })
-        .to contain_exactly('cast:Faint Hearsay', 'stop_cast:Faint Hearsay', 'end_turn')
-      finish = opts.find { |o| o['key'] == 'cast:Faint Hearsay' }
-      expect(finish).to include('label' => 'Finish: Faint Hearsay', 'kind' => 'cast', 'mana_cost' => 0, 'target' => 'none')
+        .to contain_exactly('cast:Whisper to Spirits', 'stop_cast:Whisper to Spirits', 'end_turn')
+      finish = opts.find { |o| o['key'] == 'cast:Whisper to Spirits' }
+      expect(finish).to include('label' => 'Finish: Whisper to Spirits', 'kind' => 'cast', 'mana_cost' => 0, 'target' => 'none')
       expect(finish['dice'].map { |d| d['dice'] }).to eq([4, 5, 6])
       expect(finish['detail']).not_to include('takes')
-      expect(opts.find { |o| o['key'].start_with?('attack:') }['disabled_reason']).to eq('casting Faint Hearsay')
+      expect(opts.find { |o| o['key'].start_with?('attack:') }['disabled_reason']).to eq('casting Whisper to Spirits')
     end
 
     it 'finishes it as a cast the Game Master confirms' do
-      out = ask('cast:Faint Hearsay', dice: 4)
+      out = ask('cast:Whisper to Spirits', dice: 4)
       expect(out['ok']).to be(true), out.inspect
       flow = ActionFlows.instance.find(out['flow']['flow_id'])
       expect(flow.target_id).to be_nil
-      expect(dm_commits(flow, 'Faint Hearsay', dice: 4)).to include('finished' => true, 'mana_spent' => 0)
+      expect(dm_commits(flow, 'Whisper to Spirits', dice: 4)).to include('finished' => true, 'mana_spent' => 0)
       expect(es.casting?(@mine[:id])).to be false
-      expect(flow.outcome).to end_with(' cast Faint Hearsay: no spirits.')
+      expect(flow.outcome).to end_with(' cast Whisper to Spirits: no spirits.')
     end
 
     it 'tells the phones how many spirits came, and nothing of what they are' do
-      flow = ActionFlows.instance.find(ask('cast:Faint Hearsay', dice: 4)['flow']['flow_id'])
-      dm_commits(flow, 'Faint Hearsay', dice: 4, successes: 2)
-      expect(flow.outcome).to end_with(' cast Faint Hearsay: 2 spirits.')
+      flow = ActionFlows.instance.find(ask('cast:Whisper to Spirits', dice: 4)['flow']['flow_id'])
+      dm_commits(flow, 'Whisper to Spirits', dice: 4, successes: 2)
+      expect(flow.outcome).to end_with(' cast Whisper to Spirits: 2 spirits.')
       drawn = es.spell_draws(@mine[:id]).first[:lines]
       expect(drawn.size).to eq(2)
       %w[/api/prompts /api/history /api/initiative].each do |path|
@@ -218,8 +218,8 @@ RSpec.describe 'A Long Cast on the phone', type: :request do
     end
 
     it 'shows what they are to the DM alone, on a DM device as on the server' do
-      flow = ActionFlows.instance.find(ask('cast:Faint Hearsay', dice: 4)['flow']['flow_id'])
-      dm_commits(flow, 'Faint Hearsay', dice: 4, successes: 2)
+      flow = ActionFlows.instance.find(ask('cast:Whisper to Spirits', dice: 4)['flow']['flow_id'])
+      dm_commits(flow, 'Whisper to Spirits', dice: 4, successes: 2)
       drawn = es.spell_draws(@mine[:id]).first[:lines].map { |line| CGI.escapeHTML(line) }
       tablet = '41d5075b-aaaa-bbbb-cccc-000000000001'
       DeviceRegistry.instance.create(tablet)
@@ -239,26 +239,26 @@ RSpec.describe 'A Long Cast on the phone', type: :request do
 
   describe 'beginning one' do
     before do
-      es.cancel_long_cast(@mine[:id], 'Faint Hearsay', reason: 'caller')
+      es.cancel_long_cast(@mine[:id], 'Whisper to Spirits', reason: 'caller')
       allow(CreatureSheet).to receive(:spells).and_wrap_original do |original, *args|
-        original.call(*args) + [{ tier: 0, names: ['Faint Hearsay'] }]
+        original.call(*args) + [{ tier: 0, names: ['Whisper to Spirits'] }]
       end
     end
 
     it 'asks for the Spell alone, as a Main Action' do
-      opt = options.find { |o| o['key'] == 'cast:Faint Hearsay' }
-      expect(opt).to include('label' => 'Cast: Faint Hearsay', 'category' => 'main', 'dice' => [],
+      opt = options.find { |o| o['key'] == 'cast:Whisper to Spirits' }
+      expect(opt).to include('label' => 'Cast: Whisper to Spirits', 'category' => 'main', 'dice' => [],
                              'pool_cost' => 0, 'target' => 'self')
       expect(opt['detail']).to include('takes 3d10 minutes: no actions or reactions while casting, then you finish it')
     end
 
     it 'tells every phone the casting time, as it was rolled' do
-      out = ask('cast:Faint Hearsay')
+      out = ask('cast:Whisper to Spirits')
       expect(out['ok']).to be(true), out.inspect
       flow = ActionFlows.instance.find(out['flow']['flow_id'])
-      expect(dm_commits(flow, 'Faint Hearsay', dice: 0)).to include('begun' => true)
-      expect(flow.outcome).to match(/ begins casting Faint Hearsay: \d+ minutes \(3d10: /)
-      expect(es.casting(@mine[:id]).first).to include(spell_name: 'Faint Hearsay', ready: false)
+      expect(dm_commits(flow, 'Whisper to Spirits', dice: 0)).to include('begun' => true)
+      expect(flow.outcome).to match(/ begins casting Whisper to Spirits: \d+ minutes \(3d10: /)
+      expect(es.casting(@mine[:id]).first).to include(spell_name: 'Whisper to Spirits', ready: false)
     end
   end
 end

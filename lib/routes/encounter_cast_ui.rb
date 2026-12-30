@@ -316,7 +316,7 @@ helpers do
 
   # The Long Casts a Combatant is in the middle of, worded for the panels
   # (encounter_design.md → While casting):
-  #   "Casting Faint Hearsay: 17 minutes (3d10: 4 + 6 + 7), until 14:32"
+  #   "Casting Whisper to Spirits: 17 minutes (3d10: 4 + 6 + 7), until 14:32"
   #   "Casting Detect Magic: turn 1 of 2"
   #   "Detect Magic: ready to finish"
   # A `casting` Condition laid by hand has no Spell: its line carries the

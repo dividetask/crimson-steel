@@ -35,7 +35,7 @@ RSpec.describe 'GET /spell-detail — school, advanced and damage', type: :reque
   end
 
   it 'leads Hearsay with its shared text' do
-    expect(detail('Modest Hearsay')).to include('Only works in a town or larger settlement.')
+    expect(detail('Question Spirits')).to include('Only works in a town or larger settlement.')
   end
 
   it 'writes the Subschool under its School, as the spell line does' do

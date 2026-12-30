@@ -730,20 +730,22 @@ Coalesce:
 
 Hearsay:
   type: spell
-  tier: [0, 1, 2]
-  prefix: [Faint, Modest, Full]
+  tier: [0, 1, 2, 3]
+  name: [Whisper to Spirits, Question Spirits, Spirit Murmurs, Converse with Spirits]
   school: augury
   subschool: communing
   activation_time: 3d10 minutes
-  duration: instant
+  duration: [instant, instant, instant, "rank*10 minutes"]
   skills: [perform_woodwind, perform_oratory]
   roll_table: [Town Spirits, Spirit Interests]
   description: "Converse with spirits inhabiting a town or larger settlement. Influence them and/or learn what they know."
   description_prefix: "Only works in a town or larger settlement. Play and speak aloud, then roll a spell check."
   variant_overrides:
     - description: "One tier 0 spirit per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows, and it may improve their attitude toward you or pass among them as a rumor. On a Critical, one spirit also answers one yes-or-no question about what it knows. This can only be cast once per month in the same settlement."
-    - description: "One spirit of tier 1 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each also answers one yes-or-no question about what it knows. This can only be cast once per week in the same settlement."
-    - description: "One spirit of tier 2 or lower per success is drawn to listen. Tell them something, true or false; how it lands depends on each spirit's preferences and what it already knows. Each answers two questions about what it knows with four or fewer words. This can only be cast once per day in the same settlement."
+    - description: "One spirit of tier 1 or lower per success is drawn to listen. Each answers one yes-or-no question about what it knows. This can only be cast once per week in the same settlement."
+    - description: "One spirit of tier 2 or lower per success is drawn to listen. Each answers two questions about what it knows with four or fewer words. This can only be cast once per day in the same settlement."
+    - description: "One spirit of tier 3 or lower per success is drawn to you and stays for the duration. You can converse with them freely, asking as many questions as time allows, and they answer in full. They can describe the people, places and events they have witnessed in the settlement, however long ago, and can be persuaded, bargained with or offended like anyone else. This can only be cast once per day in the same settlement."
+      description_end: "Roll the Town Spirits table, then Spirit Interests, for each spirit drawn. The spirits are not under your control, and are not compelled to speak honestly or accurately."
   description_end: "Roll the Town Spirits table, then Spirit Interests, for each spirit drawn. The spirits are not compelled to speak honestly or accurately."
 
 Lull:
