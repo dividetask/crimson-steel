@@ -100,3 +100,11 @@
 **Said:** Diagnose's bonuses are +1 at Tiers 0 and 1, then + the Tier. Greater Diagnose was too weak: it lasts rank days, and identifying an affliction shows the caster an image of the creature that inflicted it, an estimate drawn from its blood and worded as fantasy.
 
 **Done:** compared every other bonus with that scale and reported the ones that differ; none changed.
+
+## 12. Diagnose approved (2026-12-30)
+
+**Said:** "Perfect" to the revised Diagnose.
+
+**Done:** Tiers 0-3 are in the catalog, with bonuses of +1, +1, +2 and +3. Greater Diagnose is Long, a 20-foot radius and rank days, and shows a likeness of the creature that inflicted the affliction. Removed from the drafts.
+
+**Open:** whether the bonus scale applies to other spells, and what a destroyed soul prevents. Entangle is the next group.

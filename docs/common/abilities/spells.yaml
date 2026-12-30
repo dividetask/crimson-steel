@@ -1959,8 +1959,8 @@ Dazzle:
 
 Diagnose:
   type: spell
-  tier: [0, 1, 2]
-  prefix: [Trivial, Lesser, Standard]
+  tier: [0, 1, 2, 3]
+  prefix: [Trivial, Lesser, Standard, Greater]
   school: augury
   subschool: clairvoyance
   range: Touch
@@ -1969,8 +1969,9 @@ Diagnose:
   skills: [healing]
   variant_overrides:
     - description: "Roll a check to identify any non-magical conditions affecting the target and their severity. Treatments against conditions identified by this spell gain a +1 Guidance bonus."
-    - { range: Close, duration: "rank*10 minutes", area: { shape: square, size: 2 }, target: null, description: "Roll a check to identify any afflictions affecting the creatures and their severity. Treatments against afflictions identified by this spell gain a +2 Guidance bonus." }
-    - { range: Medium, duration: rank hours, area: { shape: square, size: 2 }, target: null, description: "Roll a check to identify any afflictions affecting the creatures and their severity. You may make a Lore check to identify its creature type with a +4 Guidance bonus, and treatments against those afflictions gain a +4 Guidance bonus. Additionally you can extract a few drops of blood from any creature and use it to scry on the creature who inflicted this affliction. You are considered to have a piece of the creature who inflicted the affliction for the purposes of the scry spell." }
+    - { range: Close, duration: "rank*10 minutes", area: { shape: square, size: 2 }, target: null, description: "Roll a check to identify any afflictions affecting the creatures and their severity. Treatments against afflictions identified by this spell gain a +1 Guidance bonus." }
+    - { range: Medium, duration: rank hours, area: { shape: square, size: 2 }, target: null, description: "Roll a check to identify any afflictions affecting the creatures and their severity. You may make a Lore check to identify its creature type with a +2 Guidance bonus, and treatments against those afflictions gain a +2 Guidance bonus. Additionally you can extract a few drops of blood from any creature and use it to scry on the creature who inflicted this affliction. You are considered to have a piece of the creature who inflicted the affliction for the purposes of the scry spell." }
+    - { range: Long, duration: rank days, area: { shape: circle, size: 4 }, target: null, description: "Roll a check to identify any afflictions affecting the creatures, their severity and their source. Treatments against those afflictions gain a +3 Guidance bonus. You can scry on the creature who inflicted an affliction as in Standard Diagnose. When you identify an affliction, the patient's blood also whispers of the one who inflicted it, and its likeness forms in your mind. You see it as its bloodline would have shaped it, not as it truly is: scars, age and disguise leave no mark on the vision." }
   description: "Read the conditions affecting a creature."
 
 # Prayer (author, 2026-12-11): any Cleric may pick it (Invocation, no domain).
