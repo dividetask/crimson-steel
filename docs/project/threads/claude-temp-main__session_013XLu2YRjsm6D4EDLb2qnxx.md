@@ -315,3 +315,17 @@ Illuminated (no shadows: no concealment from the light, only cover hides).
 The spell screen and Compendium show it.
 
 **Open:** the author reviews the draft.
+
+The draft shipped in the v0.197 APK (built from `95dc3d4`, which holds `44a9e3b`).
+
+## 25. The author's light level wording (2026-12-30)
+
+**Asked:** the author gave each step's text: Magical Darkness (light
+magically suppressed; full concealment against all, darkvision included),
+Darkness (full concealment against those without darkvision), Dim (partial
+concealment against creatures further than 10 feet away, unless they have
+darkvision), Normal (normal light), Bright (sunlight; light sensitivity
+dazzles), Fully Illuminated (magical; no shadows).
+
+**Done:** the Light Level glossary entry now says exactly that, in place of
+the draft ("further then" written "further than").
