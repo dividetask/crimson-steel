@@ -86,3 +86,11 @@
 - New condition `asleep`: helpless and unaware until it wakes.
 
 **Open:** Death Knell awaits approval. "No save for a dying creature" needs a new field on a Save Spec; none can say it today.
+
+## 10. Death Knell approved (2026-12-30)
+
+**Said:** approved as shown, and a slain creature's soul is destroyed, in every Tier.
+
+**Done:** Death Rattle, Death Knell, Death Toll and Death Harvest are in the catalog. The server now does what they say (abilities_design.md → *Slay Block*): they work only on helpless (Death Rattle: dying) creatures, the dying get no Save, and the caster is healed by Heal's caps, without toxicity, when a creature of the Spell's Tier or higher was slain.
+
+**Open:** no Spell raises the dead or speaks with them. One monster trait does (killed creatures rise as undead); whether a destroyed soul stops it is the author's to say.

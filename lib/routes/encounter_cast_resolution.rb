@@ -367,6 +367,8 @@ helpers do
       end
     end
 
+    slay_payload!(payload, variant, area_hash) if variant && variant['slay']
+
     if payload['sustain'].nil? && variant && variant['channel']
       sustain = Encounter::Cast.sustain_spec(channel: variant['channel'], reservoir: variant['reservoir'])
       payload['sustain'] = sustain if sustain
@@ -421,6 +423,37 @@ helpers do
     listed = ra.is_a?(Array) ? ra.find { |x| x.is_a?(Hash) } : ra
     return listed if variant.nil? || variant.empty?
     variant['area'] || (raw['aspects'] ? listed : nil)
+  end
+
+  # abilities_design.md → Slay Block: whom the cast kills, and what its caster
+  # gains by it. The dying in its Area roll nothing, so the page names none of them.
+  def slay_payload!(payload, variant, area)
+    slay = variant['slay']
+    spot = payload['placement']
+    targets = Array(payload['targets'])
+    if area.is_a?(Hash) && spot
+      zone  = { shape: area['shape'], size: area['size'], anchor: { x: spot['x'].to_f, y: spot['y'].to_f } }
+      known = targets.map { |t| t['id'].to_i }
+      targets += combatants_in(zone).select { |id| !known.include?(id) && encounter_state.creature_dying?(id) }.map { |id| { 'id' => id } }
+    end
+    targets = targets.select { |t| slayable?(t['id'].to_i, slay) }
+    targets.each do |t|
+      t.delete('save') if encounter_state.creature_dying?(t['id'].to_i)
+      t['effects'] ||= []
+      t['fail_conditions'] = [{ 'kind' => 'slay' }]
+    end
+    payload['targets'] = targets
+    tier = payload['spell']['tier'].to_i
+    caps = (Abilities.catalog.ability(slay['heal_as']) || {})['effect_hash'] || {}
+    heal = %w[minor moderate major].to_h { |k| [k, Array(caps["#{k}_damage"])[tier].to_i] }.select { |_, n| n.positive? }
+    payload['spell']['slay'] = { 'heal' => heal, 'modifiers' => Array(slay['modifiers']), 'duration' => variant['duration'] }
+  end
+
+  # The Combatants whose Token's centre is in an Area placed on the active Map.
+  def combatants_in(zone)
+    map_id = Atlas.state.active_map_id or return []
+    inside = Atlas.state.list_tokens(map_id: map_id).select { |t| Encounter::Lingering.inside?(t, zone) }.map { |t| t[:creature_id].to_s }
+    encounter_state.combatants.select { |c| inside.include?(c[:creature_id].to_s) }.map { |c| c[:id] }
   end
 
   # Those of these Combatants on the other side from the caster's.
@@ -509,6 +542,7 @@ helpers do
     return nil if spell['duration'].to_s.strip == 'instant'
     # A cone is aimed anew each turn: it leaves no Zone.
     return nil if spell['aimed']
+    return nil if spell['slay']
     # So is an Area its channel moves (Grand Rending Chord).
     return nil if moving_area?(spell_variant_definition(spell['name'], spell['tier']), area)
     map_id = Atlas.state.active_map_id

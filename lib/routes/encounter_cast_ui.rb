@@ -63,7 +63,7 @@ helpers do
   # Save only calms (Lull) is not.
   def hostile_variant?(v)
     return false unless v.is_a?(Hash)
-    return true if v['attack_roll'] || Array(v['damage_type']).compact.any?
+    return true if v['attack_roll'] || v['slay'] || Array(v['damage_type']).compact.any?
     save = Array(v['save']).first or return false
     return false unless %w[target area_creatures].include?((save['save_target'] || 'target').to_s)
     laid = Array(save['fail']).map(&:to_s)
@@ -225,6 +225,12 @@ helpers do
 
   # What a save against this Spell is against, for the bonuses that count only then.
   def save_descriptors(variant) = [variant['school'], *variant['descriptors']].compact
+
+  # Whether a Spell that kills outright works on this Combatant (abilities_design.md → Slay Block).
+  def slayable?(combatant_id, slay)
+    return false if encounter_state.creature_dead?(combatant_id)
+    slay['target'].to_s == 'dying' ? encounter_state.creature_dying?(combatant_id) : encounter_state.creature_helpless?(combatant_id)
+  end
 
   # A blessing on its caster and the allies around it (encounter_design.md →
   # A blessing around its caster).
@@ -543,7 +549,7 @@ helpers do
       tier: tier, mana_cost: mana_cost, skill: primary[:skill], skill_options: skopts,
       dice_cap: primary[:dice_cap], competency: primary[:competency],
       damage_type: Array(v['damage_type']).compact.first, school: v['school'],
-      descriptors: save_descriptors(v),
+      descriptors: save_descriptors(v), slay: v['slay'],
       attack_roll: (fills_reservoir ? false : !!v['attack_roll']), save: (fills_reservoir ? nil : Array(v['save']).first),
       # A Touch Spell's attack roll is a melee attack; any other is ranged.
       touch: Array(v['range']).first.to_s.casecmp?('touch'),
@@ -740,6 +746,7 @@ helpers do
         # No Reaction — so no Dodge or Block — while helpless or distracted. A Save is not one.
         no_reactions: !(encounter_state.creature_can_react?(c[:id]) rescue true),
         helpless: (encounter_state.creature_helpless?(c[:id]) rescue false),
+        dying: (encounter_state.creature_dying?(c[:id]) rescue false),
         flatfooted_immune: flatfooted_immune?(tacc),
         against: %w[melee ranged].to_h { |kind| [kind, attacks_against_modifiers(c[:id], kind)] },
         saves: %i[str dex con int wis cha].each_with_object({}) { |a, h| h[a] = roll_inputs_for(tacc, "#{a}_save", attribute_override: a) } }
@@ -931,6 +938,8 @@ helpers do
           [{ value: 'object', key: 'object', group: 'object', label: 'Object',
              summary: 'Object', auto: true,
              patch: { set_excluded: [{ id: 'target', excluded: true }] } }]
+        elsif sp[:slay]
+          combatant_target_opts.select { |o| slayable?(o[:value].to_i, sp[:slay]) }
         elsif sp[:attack_roll] && sp[:multi_max].to_i <= 1
           attack_target_opts
         else
@@ -987,6 +996,9 @@ helpers do
             opts.concat(cast_defense_branch('block', 'Block', t[:block], speed: 0, save: false, pool: t[:pool],
                                             extra_bpl: def_inh, caster_bpl: caster_bpl)) if t[:has_shield]
           end
+        elsif sp[:save] && sp[:slay] && t[:dying]
+          opts << { value: 'none', group: 'none', label: 'No save (dying)', summary: 'No save (dying)', auto: true,
+                    patch: { set_excluded: [{ id: 'target', excluded: true }] } }
         elsif sp[:save]
           attr = sp[:save]['attribute'].to_s
           tacc  = Creatures.lookup(t[:creature_id]) rescue nil

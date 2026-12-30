@@ -1760,6 +1760,7 @@ helpers do
       rolled   = Array(held && held[:saves]).map { |s| s[:id].to_i }
       affected = affected.map(&:to_i) - rolled - [caster_id.to_i]
     end
+    affected = affected.select { |id| slayable?(id.to_i, v['slay']) && !encounter_state.creature_dying?(id.to_i) } if v['slay']
     affected = foes_of(caster_id, affected) if area.is_a?(Hash) && area['foes']
     affected.filter_map do |cid|
       c   = encounter_state.combatant(cid.to_i) or next

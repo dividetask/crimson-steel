@@ -259,6 +259,7 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `prefix`, `suffix`, `name` | list of string \| null | no | Per-Variant name parts. Parallel to the Variant Axis. |
 | `variant_overrides` | list of (dict \| null) | no | Sparse per-Variant overrides. |
 | `modifiers` | list of Modifier Entry | no | Always-On Modifier read-through. See Operations. |
+| `slay` | Slay Block | no | The Spell kills outright. See *Slay Block*. |
 | `target_escape_save` | Target Escape Save | no | When present, the Ability's target may spend the indicated action on its own turn to attempt a new save; success ends the effect early. |
 | `grants_equipment` | list of string | no | Equipment IDs the Ability grants to the Creature. Used by the Natural Attack Talent and similar; the granting Class or Race fills in the list. Schema defined here; aggregation and weapon lookup are deferred to the Equipment domain. |
 
@@ -307,6 +308,7 @@ An Effect string is one of:
 - An Effect Name from `../conditions/conditions_effect_names.yaml`.
 - A damage Formula (per the rules in *Damage Object*).
 - The directive `halved` — the spell's full output is halved per the *Halved Effect* rule below. Useful when a successful save reduces but does not negate the spell's output.
+- The directive `slain` — the creature dies (*Slay Block*).
 - The directive `shock` — the creature gains shock equal to the damage the cast dealt it.
 
 An outcome may list several, e.g. `[halved, hampered]`.
@@ -324,6 +326,16 @@ For each Severity from Major down to Minor:
 - Minor (original 3): halves to 1 with remainder 1. Remainder is below Minor — discarded.
 - Combine: Minor = 1 (halved) + 1 (from Moderate downgrade) = 2. Moderate = 0 (halved) + 1 (from Major downgrade) = 1. Major = 0.
 - Final: 2 Minor, 1 Moderate, 0 Major.
+
+### Slay Block
+
+| Field | Type | Description |
+|---|---|---|
+| `target` | enum | Whom the Spell works on: `helpless` or `dying`. Any other creature is left out. |
+| `heal_as` | string | A Spell whose `effect_hash` caps what the caster heals, at the cast Tier. |
+| `modifiers` | list of Modifier Entry | What the caster gains with the healing, for the Spell's `duration`. |
+
+A creature that fails the Save dies, whatever its hit points, Temporary HP or Damage Reduction; a dying creature is given no Save. The caster gains the healing and the `modifiers` once, when at least one creature slain is of the cast Tier or higher. The healing brings no magic toxicity. An Area leaves no Zone.
 
 ### Target Escape Save
 

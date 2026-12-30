@@ -527,6 +527,7 @@ helpers do
   def server_effect_text(a)
     case a['kind']
     when 'mana' then "mana +#{a['restored'] || a['amount']}"
+    when 'slay' then 'slain'
     when 'temp_hp' then "temp HP #{a['amount'].to_i}"
     when 'effect' then "#{a['name']}#{" (#{a['turns'].to_i} #{a['turns'].to_i == 1 ? 'turn' : 'turns'})" if a['turns']}"
     when 'bleed_reduction' then "bleeding −#{(a['removed'] || a['requested']).to_i}"

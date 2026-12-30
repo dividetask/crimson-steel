@@ -1353,19 +1353,43 @@ Murderous Command:
 
 Death Knell:
   type: spell
-  tier: 1
+  tier: [0, 1, 2, 3]
+  name: [Death Rattle, Death Knell, Death Toll, Death Harvest]
   school: pneumancy
   subschool: soul
+  polarity: forced
   range: Touch
   target: "1"
   skills: [restricted_magic]
   save:
     - attribute: cha
-      fail: "max_hit_points*2 major damage"
+      fail: slain
       success: "0"
+  slay: { target: helpless, heal_as: Heal }
   duration: instant
   variant_overrides:
-    - { description: "Target helpless creature must make a save or be instantly slain, taking major damage equal to twice its maximum hit points. When the spell takes its toll, the caster is restored to full health, healing 99 minor, 99 moderate, and 99 major damage." }
+    - save: null
+      slay: { target: dying, heal_as: Heal }
+      description: "Target dying creature is slain and its soul is destroyed. You heal up to 2 minor damage."
+    - description: "Target helpless creature makes a save or is slain and its soul is destroyed; a dying creature gets no save. If it was slain and was Tier 1 or higher, you heal up to 4 minor and 2 moderate damage."
+    - range: Close
+      duration: rank minutes
+      slay:
+        target: helpless
+        heal_as: Heal
+        modifiers:
+          - { target: attack_checks, type: Morale, add: 2 }
+      description: "Target helpless creature makes a save or is slain and its soul is destroyed; a dying creature gets no save. If it was slain and was Tier 2 or higher, you heal up to 8 minor and 4 moderate damage and gain a +2 Morale bonus to attack rolls."
+    - range: Medium
+      target: null
+      area: { shape: circle, size: 4, anchor: point }
+      duration: rank minutes
+      slay:
+        target: helpless
+        heal_as: Heal
+        modifiers:
+          - { target: attack_checks, type: Morale, add: 2 }
+      description: "Every helpless creature in the area makes a save or is slain and its soul is destroyed; dying creatures get no save. If any creature slain was Tier 3 or higher, you heal once, up to 16 minor and 8 moderate damage, and gain a +2 Morale bonus to attack rolls."
   description: "Slay a helpless creature and absorb its life force."
 
 Call of Kali Ma:

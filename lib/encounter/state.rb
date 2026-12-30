@@ -1702,6 +1702,8 @@ end
         t.merge(effects: reduced)
       end
 
+      resolved += slayer_gains(resolved, caster[:id], spell)
+
       # Buff modifiers: evaluate each spell modifier's amount against the caster
       # (so Magic Weapon's `caster_tier` etc. become concrete) and compute its
       # expiry, once, so both preview and commit apply the same Active Effects.
@@ -3544,6 +3546,25 @@ end
       end
     end
 
+    # What the caster gains by a Spell that slew a creature of its Tier or
+    # higher (abilities_design.md → Slay Block): a target of its own, or none.
+    def slayer_gains(resolved, caster_id, spell)
+      gain = spell[:slay] or return []
+      slain = resolved.select { |t| Array(t[:effects]).any? { |e| e[:kind].to_s == 'slay' } }
+      return [] unless slain.any? { |t| combatant_tier(t[:id]) >= spell[:tier].to_i }
+      fx = [{ kind: 'heal', severity_map: gain[:heal] }]
+      fx << { kind: 'modifiers', modifiers: gain[:modifiers], duration: gain[:duration] } if Array(gain[:modifiers]).any?
+      [{ id: caster_id, outcome: 'hit', effects: fx, defender_pool: nil }]
+    end
+
+    # Major damage enough to be dead of it, past any Temporary Hit Points.
+    def slay!(combatant_id, inst)
+      max = (combatant_creature(combatant_id).max_hit_points rescue 0).to_i
+      inst.state.temporary_hit_points = nil
+      inst.apply_hit_point_damage(major: (inst.catalog.death_multiplier * max).ceil)
+      DamageFeed.affliction(combatant_id, 'Slain')
+    end
+
     def route_cast_effect(target_id, eff, spell)
       inst = target_conditions(target_id) or return nil
       case eff[:kind].to_s
@@ -3554,6 +3575,9 @@ end
                             extra_resilience: eff[:extra_resilience].to_i)
         (@cast_damage_dealt ||= {})[target_id] = out[:severity_map].values.sum
         { kind: 'damage', amount: raw, damage_type: type, severity_map: out[:severity_map] }
+      when 'slay'
+        slay!(target_id, inst)
+        { kind: 'slay' }
       when 'shock'
         amount = (@cast_damage_dealt || {}).delete(target_id).to_i
         inst.state.shock += amount
@@ -3687,6 +3711,7 @@ end
         when 'temp_hp' then { kind: 'temp_hp', amount: eff[:amount].to_i }
         when 'effect'  then { kind: 'effect', name: eff[:name].to_s, turns: eff[:turns] }.compact
         when 'modifiers' then { kind: 'modifiers', modifiers: eff[:modifiers] }
+        when 'slay' then { kind: 'slay' }
         end
       end.compact
       cast_target_result(t, applied)
