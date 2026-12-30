@@ -223,6 +223,16 @@ helpers do
       !Array(variant && variant['save']).empty?
   end
 
+  # A blessing on its caster and the allies around it (encounter_design.md →
+  # A blessing around its caster).
+  def ally_area?(variant, area)
+    area.is_a?(Hash) && area['anchor'].to_s == 'caster' && variant &&
+      (area['allies'] || Array(variant['modifiers']).any?) && Array(variant['save']).empty? && !variant['attack_roll']
+  end
+
+  # Drunk or rubbed on, such a Spell works on that one creature.
+  def one_creature_item?(item) = %w[potion oil].include?((item && (item[:form] || item['form'])).to_s)
+
   def aimed_spell?(name, tier = nil)
     v = (spell_variant_definition(name, tier) rescue nil) or return false
     base, = (spell_base_axis(name) rescue nil)
@@ -250,9 +260,16 @@ helpers do
     return :aim if aimed_cone?(variant, area)
     ch = variant['channel'] || raw['channel'] || {}
     return :upkeep unless ch['mode'].to_s == 'fire'
-    return :attack if ch['attack_roll']
+    return :attack if ch['attack_roll'] || moving_area?(variant, area)
     return :check if (ch['effect_hash'] || {})['bleed_reduction']
     :upkeep
+  end
+
+  # A fire channel that places its Area anew each turn (Grand Rending Chord).
+  def moving_area?(variant, area)
+    ch = (variant && variant['channel']) || {}
+    area.is_a?(Hash) && area['anchor'].to_s != 'caster' && ch['mode'].to_s == 'fire' && !!ch['retarget'] &&
+      Array(variant['save']).any?
   end
 
   # Who has rolled a Save against an aimed Spell, as the panels read it:
@@ -513,7 +530,7 @@ helpers do
     multi_max   = if Array(v['save']).first || v['attack_roll']
                     multi_target_max(v['target'], target_rank)
                   end
-    area = nil unless area.is_a?(Hash)
+    area = nil if !area.is_a?(Hash) || (one_creature_item?(item) && ally_area?(v, area))
     anchor = area && area['anchor'].to_s
     aimed  = aimed_cone?(v, area)
     # A Scroll takes its Spell's casting time when that is longer; a Potion

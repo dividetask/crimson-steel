@@ -69,11 +69,14 @@ RSpec.describe 'A bonus a Spell lays as it is cast', type: :request do
   { 'Might' => :str, 'Grace' => :dex, 'Vigor' => :con, 'Wit' => :int, 'Insight' => :wis, 'Presence' => :cha }.each do |spell, attr|
     describe spell do
       it "lays its Guidance bonus on #{attr}, Tier by Tier" do
-        before = Creatures.lookup(target_id).attribute_value(attr)
-        { "Minor #{spell}" => 1, "Lesser #{spell}" => 2, "Proper #{spell}" => 4 }.each do |version, bonus|
+        # Tier 2 is on its caster and the allies around it (spec/encounter/ally_area_spec.rb).
+        { "Minor #{spell}" => [1, target_id], "Lesser #{spell}" => [2, target_id],
+          "Proper #{spell}" => [4, caster_id] }.each do |version, (bonus, who)|
+          held   = Conditions.store.instance_for(who.to_s)
+          before = Creatures.lookup(who).attribute_value(attr) - held.get_modifiers(attr.to_s, current_round: now).sum(&:last)
           cast(version)
-          expect(target.get_modifiers(attr.to_s, current_round: now)).to eq([['Guidance', bonus]])
-          expect(Creatures.lookup(target_id).attribute_value(attr)).to eq(before + bonus)
+          expect(held.get_modifiers(attr.to_s, current_round: now)).to eq([['Guidance', bonus]])
+          expect(Creatures.lookup(who).attribute_value(attr)).to eq(before + bonus)
         end
       end
 

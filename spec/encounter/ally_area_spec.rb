@@ -1,0 +1,157 @@
+require 'spec_helper'
+require 'rack/test'
+require 'json'
+require 'cgi'
+require 'tmpdir'
+require_relative '../../app'
+
+# encounter_design.md → A blessing around its caster, and an Area its channel
+# moves (Channel a held Spell).
+RSpec.describe 'Spells on an area instead of 2 or 4 targets', type: :request do
+  include Rack::Test::Methods
+  def app = Sinatra::Application
+
+  let(:tmp) { Dir.mktmpdir('ally-area') }
+  after { FileUtils.remove_entry(tmp) if File.exist?(tmp) }
+
+  SPELLS_ON_AREAS = ['Proper Might', 'Greater Might', 'Simple Resistance', 'Improved Resistance', 'Magic Vestments',
+                     'Standard Divine Favor', 'Standard Command', 'Wrath of Kali Ma', 'Grand Rending Chord', 'Steady Rending Chord',
+                     'Greater Darkvision'].freeze
+
+  def creature(id)
+    id = id.to_s
+    obj = Object.new
+    { id: id, tier: 5, total_level: 20, trained_skills: [], max_mana: 200, max_hit_points: 60,
+      tags: (id.start_with?('pc') ? ['player_character'] : []), name: "Creature #{id}",
+      granted_abilities: (id == 'pc1' ? SPELLS_ON_AREAS.map { |n| { name: n, source: 'class:sorcerer' } } : []) }
+      .each { |k, v| obj.define_singleton_method(k) { v } }
+    obj.define_singleton_method(:attribute_value) { |_a| 18 }
+    obj.define_singleton_method(:ranks_for) { |_k| 6 }
+    obj
+  end
+
+  before do
+    allow_any_instance_of(Sinatra::Application).to receive(:dm_host?).and_return(true)
+    allow(Creatures).to receive(:lookup) { |cid| creature(cid) }
+    Atlas.state = Atlas::State.new({}, data_path: File.join(tmp, 'atlas.json'))
+    @map_id = Atlas.state.add_map(name: 'Field', width: 40, height: 40)
+    Atlas.state.set_active_map(@map_id)
+    Conditions.store = Conditions::Store.new({}, data_path: File.join(tmp, 'c.json'))
+    Encounter.state = Encounter::State.new({}, data_path: File.join(tmp, 'e.json'),
+                                               creature_lookup: ->(id) { creature(id) })
+    # The caster, an ally 10 feet off, one 20 feet off, one 30 feet off, and a foe beside it.
+    @caster, @near, @far, @out, @foe = %w[pc1 pc2 pc3 pc4 orc].map { |id| Encounter.state.add_combatant(id) }
+    header 'Host', 'localhost'
+  end
+
+  def place_tokens
+    { @caster => 10, @near => 12, @far => 14, @out => 16, @foe => 9 }.each do |c, x|
+      Atlas.state.place_token(map_id: @map_id, creature_id: c[:creature_id], x: x, y: 10)
+    end
+  end
+
+  def resolve(spell, targets: [{ id: @caster[:id] }], placement: nil, item: nil, commit: true)
+    post '/encounter/resolve_cast', JSON.generate({
+      commit: commit, spell_name: spell, spell: { name: spell, cast_competency: 0 }, item: item,
+      caster: { id: @caster[:id], dice: 4, speed: 0, successes: 3 }, targets: targets, placement: placement
+    }.compact), 'CONTENT_TYPE' => 'application/json'
+    expect(last_response.status).to eq(200), last_response.body
+    JSON.parse(last_response.body)
+  end
+
+  def ids(body) = body['targets'].map { |t| t['id'] }
+  def modifiers(who, key) = Conditions.store.instance_for(who[:creature_id]).get_modifiers(key, current_round: 0)
+
+  def blob
+    get "/encounter/cast_builder?caster_id=#{@caster[:id]}"
+    JSON.parse(CGI.unescapeHTML(last_response.body.match(/data-builder="([^"]*)"/)[1]))
+  end
+
+  def targets_offered(spell) = blob['steps'].find { |s| s['key'] == 'target' }['options_map'][spell]
+
+  describe 'a blessing around its caster' do
+    it 'is on the caster and every ally within 10 feet at Tier 2, never a foe' do
+      place_tokens
+      expect(ids(resolve('Proper Might'))).to contain_exactly(@caster[:id], @near[:id])
+      expect(modifiers(@near, 'str')).to eq([['Guidance', 4]])
+      expect(modifiers(@foe, 'str')).to eq([])
+    end
+
+    it 'reaches 20 feet at Tier 3' do
+      place_tokens
+      expect(ids(resolve('Greater Might'))).to contain_exactly(@caster[:id], @near[:id], @far[:id])
+      expect(ids(resolve('Improved Resistance'))).to contain_exactly(@caster[:id], @near[:id], @far[:id])
+    end
+
+    it 'holds for Resistance, Magic Vestments and Divine Favor alike, and leaves no Zone' do
+      place_tokens
+      ['Simple Resistance', 'Magic Vestments', 'Standard Divine Favor'].each do |spell|
+        expect(ids(resolve(spell))).to contain_exactly(@caster[:id], @near[:id]), spell
+      end
+      expect(Atlas.state.list_zones(map_id: @map_id)).to be_empty
+    end
+
+    it 'holds for Greater Darkvision, which lays no modifiers' do
+      place_tokens
+      expect(ids(resolve('Greater Darkvision'))).to contain_exactly(@caster[:id], @near[:id])
+      expect(Atlas.state.list_zones(map_id: @map_id)).to be_empty
+    end
+
+    it 'is offered on the caster, without asking' do
+      expect(targets_offered('Proper Might')).to match([include('value' => @caster[:id], 'auto' => true)])
+    end
+
+    it 'is on the caster alone when it has no Token on the Map' do
+      expect(ids(resolve('Proper Might'))).to eq([@caster[:id]])
+    end
+
+    it 'as an Oil is on the creature it is rubbed on' do
+      place_tokens
+      body = resolve('Magic Vestments', targets: [{ id: @far[:id] }], commit: false,
+                                        item: { form: 'oil', tier: 2, item_type: 'Oil', ref: 0 })
+      expect(ids(body)).to eq([@far[:id]])
+    end
+  end
+
+  describe 'the Spells against foes' do
+    it 'are placed on the Map' do
+      expect(targets_offered('Standard Command').first['place']).to eq('shape' => 'square', 'size' => 2, 'save' => true)
+      ['Wrath of Kali Ma', 'Grand Rending Chord'].each do |spell|
+        expect(targets_offered(spell).first['place']).to eq('shape' => 'circle', 'size' => 4, 'save' => true)
+      end
+    end
+
+    it 'lay their Conditions on every creature that fails' do
+      hit = [@near, @foe].map { |c| { id: c[:id], save: { successes: 0 } } }
+      { 'Standard Command' => 'compelled', 'Wrath of Kali Ma' => 'paralyzed' }.each do |spell, condition|
+        resolve(spell, targets: hit, placement: { x: 10, y: 10 })['targets'].each do |t|
+          expect(t['applied'].map { |e| e['name'] }).to include(condition)
+        end
+      end
+    end
+
+    it 'Grand Rending Chord halves its slashing damage on a save, and leaves no Zone' do
+      body = resolve('Grand Rending Chord', placement: { x: 10, y: 10 },
+                                            targets: [{ id: @near[:id], save: { successes: 0 } }, { id: @foe[:id], save: { successes: 6 } }])
+      full, half = body['targets'].map { |t| t['applied'].find { |e| e['kind'] == 'damage' }['amount'] }
+      expect(full).to be > 0
+      expect(half).to eq(full / 2)
+      expect(Atlas.state.list_zones(map_id: @map_id)).to be_empty
+    end
+
+    it 'Grand Rending Chord, channeled, is placed again and deals its damage again' do
+      resolve('Grand Rending Chord', placement: { x: 10, y: 10 }, targets: [])
+      key = "channel:#{Encounter.state.combatant(@caster[:id])[:concentration].last[:id]}"
+      expect(targets_offered(key).first['place']).to eq('shape' => 'circle', 'size' => 4, 'save' => true)
+      body = resolve(key, placement: { x: 12, y: 10 }, targets: [{ id: @foe[:id], save: { successes: 0 } }])
+      expect(body['targets'].first['applied'].find { |e| e['kind'] == 'damage' }['amount']).to be > 0
+    end
+
+    it 'Steady Rending Chord, channeled, attacks again' do
+      resolve('Steady Rending Chord', targets: [{ id: @foe[:id], defense: { choice: 'none' } }])
+      key = "channel:#{Encounter.state.combatant(@caster[:id])[:concentration].last[:id]}"
+      body = resolve(key, targets: [{ id: @near[:id], defense: { choice: 'none' } }])
+      expect(body['targets'].first['applied'].find { |e| e['kind'] == 'damage' }['amount']).to be > 0
+    end
+  end
+end

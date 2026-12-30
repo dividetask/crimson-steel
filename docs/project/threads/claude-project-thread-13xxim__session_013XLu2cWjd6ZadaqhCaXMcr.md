@@ -1,0 +1,56 @@
+# Thread log
+
+- **Branch:** `claude/project-thread-13xxim` (started from `claude/temp-main` at v0.199)
+- **Session:** `session_013XLu2cWjd6ZadaqhCaXMcr`
+
+## 1. Take over the four spell sessions (2026-12-30)
+
+**Asked:** finish the spells for the next version of the app: Tiers 0–3, a group description and icons for every spell, and effects that follow the rules. Start with the four earlier sessions (`…2ZTZ47MoKHYD6apW1L`, `…2Z27c28DVKoL3a3Gqv`, `…2ZzyRJWupJUEoWEh7i`, `…2YRjsm6D4EDLb2qnxx`).
+
+**Done:** took stock of the catalog. 26 of 86 groups missed a Tier and Repair's Tiers 1–3 read "TBD"; every group had a description and an icon. The drafts for the missing Tiers, kept only in the old chat, were gathered in the project file `spells/missing_tier_drafts.md` and corrected to the later rules. The author archived the old sessions.
+
+**Open:** approval of those drafts and of the 16 new series (`spells_not_approved.yaml`, Part 5); one icon per group or per version; which branch the work goes to.
+
+## 2. Areas for the Spells with 2 or 4 targets (2026-12-30)
+
+**Asked:** the attribute Spells, Resistance and Magic Vestments: Tier 2 on you and every ally in an area around you, Tier 3 a larger area. Standard Command, Wrath of Kali Ma and Grand Rending Chord: an area, as Fear. Benign and Forced Transposition stay at two targets.
+
+**Done:**
+- Buffs: 10-foot radius at Tier 2, 20-foot at Tier 3. Standard Command: 10-foot square. Wrath of Kali Ma and Grand Rending Chord: 20-foot radius. The set-aside copies in `spells_pending_tiers.yaml` follow.
+- A blessing around its caster now reaches the allies in the area (encounter_design.md → *A blessing around its caster*). Before, it was laid on the caster alone, so Divine Favor's Tiers 2–3 are mended too.
+- Grand Rending Chord asks a Dexterity save for half in place of an attack roll, and its channel places the area again.
+- The channels of Lesser and Steady Rending Chord did nothing; they attack again, as their text says.
+
+**Open:** the pending Tiers 4–5 of Call of Kali Ma still name rank/2 targets.
+
+## 3. Repair to pending; Darkvision (2026-12-30)
+
+**Asked:** Repair is not ready: move it to pending. Darkvision: Tier 0 low-light vision on yourself for rank minutes; Tier 1 low-light vision on a touched creature, under a new name; Greater Darkvision shared by several creatures and not seeing through magical darkness. Always show a group's existing versions beside new ones.
+
+**Done:** Repair left the catalog; its entry is in `spells_pending_tiers.yaml`. The Darkvision draft is updated, not yet in the catalog.
+
+**Open:** the feat Tinker's Touch casts Repair, so it does nothing for now.
+
+## 4. Darkvision keeps its text (2026-12-30)
+
+**Said:** Tier 0 is Fleeting Low Light Vision, Tier 1 Low Light Vision. Darkvision's description was defined on purpose and must not be rewritten.
+
+**Done:** the draft keeps Tier 2 and the group description as they are in the catalog, with the author's names; Tier 3 reads "You and every ally in the area can see as in Darkvision."
+
+**Open:** approval of Tier 3's text and area.
+
+## 5. Darkvision's final text (2026-12-30)
+
+**Said:** group description "Grants low light vision or darkvision"; Tier 2 "Target creature gains darkvision"; Tier 3 Greater Darkvision "Creatures gain darkvision". The former Tier 2 text becomes the glossary's definition of darkvision, with only its opening trimmed (agreed).
+
+**Done:** the four Tiers are in the catalog. **Darkvision** is in abilities_glossary.md and shown above every Spell that names it (`Spell Screen Terms`). Greater Darkvision's 10-foot Area says `allies: true`: it is laid on the caster and the allies in it, and leaves no Zone. A race trait's own key (`low_light_vision`, `darkvision`, `surface_thoughts`) no longer resolves to the Spell of the same name, so an Elf does not cast Low Light Vision and a Doppelganger's trait is not the Spell Surface Thoughts.
+
+**Open:** low-light vision has no glossary entry; the racial `darkvision` (modifier_abilities.yaml) still says "as if it were dim light, up to 60 feet", which differs from the glossary.
+
+## 6. Daze's names (2026-12-30)
+
+**Said:** the Tiers should name the effect, not an adjective: Distract, Stun, Mass Stun. Tier 3 must be a bigger step than a larger area.
+
+**Done:** nothing in the catalog yet.
+
+**Open:** "Distract" is already the Tier 0 Spell of the Distract group, so Tier 0 needs another name ("Daze" suggested); Tier 3's effect.

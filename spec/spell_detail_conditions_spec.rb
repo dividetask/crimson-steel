@@ -23,6 +23,11 @@ RSpec.describe 'SpellDetail conditions' do
 end
 
 RSpec.describe 'SpellDetail glossary terms' do
+  it 'defines darkvision above Darkvision, from the glossary' do
+    c = SpellDetail.view(Abilities.lookup('Darkvision', axis_index: 2))[:conditions]
+    expect(c.find { |x| x[:name] == 'Darkvision' }[:description]).to start_with('Can see in non-magical darkness')
+  end
+
   it 'defines Light Level for a spell that changes it, from the glossary' do
     c = SpellDetail.view(Abilities.lookup('Darkness', axis_index: 1))[:conditions]
     light = c.find { |x| x[:name] == 'Light Level' }

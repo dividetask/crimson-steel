@@ -298,6 +298,11 @@ helpers do
     area_hash = cast_area_of(variant, raw_entry)
     # Aimed at an object, an Area goes where the object is, placed like a point's.
     area_hash = nil if payload['aimed_at'] == 'object' && !payload['placement']
+    if variant && ally_area?(variant, area_hash)
+      # It rides the creatures it blessed: no Zone stays on the Map.
+      payload['targets'] = allies_in_area(payload.dig('caster', 'id'), area_hash).map { |id| { 'id' => id } } unless one_creature_item?(payload['item'])
+      area_hash = nil
+    end
     oe = area_hash.is_a?(Hash) ? Array(area_hash['on_enter']).first : nil
     effects += condition_effects(oe['fail'], nil) if oe
     Array(payload['targets']).each { |t| t['effects'] = effects }
@@ -414,6 +419,25 @@ helpers do
     variant['area'] || (raw['aspects'] ? listed : nil)
   end
 
+  # The caster and the living Combatants of its side — Player Characters or
+  # the rest — whose Token's centre is in the Area around the caster's. The
+  # caster alone when it has no Token on the active Map.
+  def allies_in_area(caster_id, area)
+    caster = encounter_state.combatant(caster_id.to_i) or return []
+    map_id = Atlas.state.active_map_id or return [caster[:id]]
+    tokens = Atlas.state.list_tokens(map_id: map_id)
+    mine   = tokens.find { |t| t[:creature_id].to_s == caster[:creature_id].to_s } or return [caster[:id]]
+    half   = mine[:size].to_f / 2
+    zone   = { shape: area['shape'], size: area['size'], anchor: { x: mine[:x] + half, y: mine[:y] + half } }
+    inside = tokens.select { |t| Encounter::Lingering.inside?(t, zone) }.map { |t| t[:creature_id].to_s }
+    side   = creature_is_pc?(caster[:creature_id])
+    allies = encounter_state.combatants.select do |c|
+      c[:id] != caster[:id] && inside.include?(c[:creature_id].to_s) &&
+        creature_is_pc?(c[:creature_id]) == side && !encounter_state.creature_dead?(c[:id])
+    end
+    [caster[:id]] + allies.map { |c| c[:id] }
+  end
+
   # The other living Combatants within Burst Radius Feet of this one on the
   # active Map, diagonals included (abilities_design.md → Elemental Ladder,
   # burst). None when it has no Token there.
@@ -474,6 +498,8 @@ helpers do
     return nil if spell['duration'].to_s.strip == 'instant'
     # A cone is aimed anew each turn: it leaves no Zone.
     return nil if spell['aimed']
+    # So is an Area its channel moves (Grand Rending Chord).
+    return nil if moving_area?(spell_variant_definition(spell['name'], spell['tier']), area)
     map_id = Atlas.state.active_map_id
     return nil unless map_id
     caster = payload['caster'] || {}
