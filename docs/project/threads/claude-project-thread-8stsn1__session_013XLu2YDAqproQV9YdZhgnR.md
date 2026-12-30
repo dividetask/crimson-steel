@@ -74,3 +74,31 @@ is said, as CLAUDE.md describes: the project conversations too, and any thread
 the author replies in.
 
 **Done:** this file, covering the thread from its start.
+
+## 5. Answers to the open questions; context asked on four (2026-12-30)
+
+**Asked:** (in the project chat, answering a list that held questions 4 to 10
+of entry 1) "Context please. Always give me context": a question carries the
+full details of what it is about.
+
+**Decided:**
+- Question 5: drop Portent.
+- Question 7: Back a Turn only changes whose turn it is and gives that creature
+  its Main Actions back, nothing else. Nothing is put back.
+- Question 9: Standard Spiritual Shield and Lesser Spiritual Weapon replace the
+  old spells in the Simple Combat scenario.
+- Question 4, Cleanse: "Probably" concentration at Tiers 1 to 3; the author
+  asked for the details first.
+
+**Done:** context given on 4 (Cleanse), 6 (Spot Check and Compendium), 8
+(refused heals) and 10 (Suppress Magic and Nullify Magic).
+- Question 8 was wrongly listed as undecided. Nobody refuses a heal: it is
+  magic toxicity stopping one. The manual already says what happens, and the
+  code follows it since v0.159 b. Only whether the Mana and the potion are
+  spent is not spelled out there.
+- Question 10 concerns Tiers 4 and 5 only, which are set aside in
+  `spells_pending_tiers.yaml` and are not in this version.
+
+**Left open:** the author's confirmation on Cleanse, and which spell differed
+between the two screens, if it still happens. The other decisions are with
+other threads.
