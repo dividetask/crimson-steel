@@ -606,3 +606,9 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Done:** merged from `claude/project-thread-ba79lo` into this branch and `claude/temp-main`, with that thread's light levels on their own lines, each name in color.
 
 **Open:** the author's look at the colors.
+
+## 66. Fetch (2026-12-30)
+
+**Said (in the project chat):** gave Snatch's and Plunder's text, and settled that Plunder takes one object in all: "One object is still pretty good as it allows you a look inside. So no, not one per creature".
+
+**Done:** merged Fetch (Fetch, Snatch, Sleight of Space, Plunder) from `claude/project-thread-enrelj` into this branch and `claude/temp-main`. The messages in full are in that thread's notes.

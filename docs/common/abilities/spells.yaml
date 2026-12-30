@@ -185,6 +185,28 @@ Despair:
     - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point, foes: true }, damage_type: emotional, damage_mod: quarter, save: [{ attribute: wis, fail: stunned, success: despondent, damage_on_success: none }], description: "Every enemy in the area makes a save or takes emotional damage and is stunned by grief; on a success it takes no damage and is despondent. At the start of each of its turns, it makes another save to end the grief." }
   description: "Immobilize creatures with grief."
 
+Fetch:
+  type: spell
+  tier: [0, 1, 2, 3]
+  name: [Fetch, Snatch, Sleight of Space, Plunder]
+  school: convergence
+  subschool: translocation
+  skills: [arcana]
+  activation_time: bonus
+  range: Medium
+  # The owner, who rolls the save. An unattended object has none: it is taken
+  # with no save (`alt_target`).
+  target: "1"
+  alt_target: object
+  save: [{ attribute: cha, fail: "0", success: "0" }]
+  duration: instant
+  variant_overrides:
+    - { activation_time: main, range: Close, target: object, alt_target: null, save: null, description: "Target unattended object of up to 1 lb appears in your hand. Attached objects cannot be taken." }
+    - { range: Close, description: "Target object of up to 10 lb appears in your hand. Targeting attended objects grants a save to the owner. Attached objects cannot be taken: anything worn, locked, chained or strapped in place." }
+    - { description: "As Snatch, but the object can be up to 25 lb and can appear in your hand, in a willing creature's hand or in any open space within range. You can leave an object you are holding in its place. An owner that fails its save does not notice the exchange until it next looks at or uses the object." }
+    - { description: "As Sleight of Space, but take one object of up to 25 lb from target creature or container. If the owner fails its save, or the container is unattended, you get a brief glimpse inside and may pick a single item from it." }
+  description: "Reach through space and take what you want."
+
 Foresight:
   type: spell
   tier: [0, 1, 2, 3]

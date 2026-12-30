@@ -27,7 +27,7 @@ RSpec.describe 'A Spell aimed at a creature or a point', type: :request do
     obj.define_singleton_method(:max_hit_points) { 60 }
     obj.define_singleton_method(:tags) { [] }
     obj.define_singleton_method(:name) { "Creature #{id}" }
-    obj.define_singleton_method(:granted_abilities) { id == 't1' ? [{ name: 'Silence', source: 'class:cleric' }] : [] }
+    obj.define_singleton_method(:granted_abilities) { id == 't1' ? [{ name: 'Silence', source: 'class:cleric' }, { name: 'Snatch', source: 'class:wizard' }] : [] }
     obj
   end
 
@@ -63,6 +63,15 @@ RSpec.describe 'A Spell aimed at a creature or a point', type: :request do
     place = step('target')['options_map']["#{silence}@point"]
     expect(place.map { |o| o['value'] }).to eq(['place'])
     expect(place.first['place']['save']).to be(false)
+  end
+
+  it 'lists Snatch at an owner (a Charisma save) and on an unattended object (no roll)' do
+    snatch = spell_keys.find { |k| k.include?('Snatch') && !k.include?('@') }
+    expect(step('defense')['options_map']["#{@one[:id]}|#{snatch}"].map { |o| o['label'] }).to include('Charisma save')
+    object = step('spell')['options'].find { |o| o['value'] == "#{snatch}@object" }
+    expect(object['label']).to include('(on an object)')
+    expect(object.dig('cast', 'roll')).to be(false)
+    expect(step('target')['options_map']["#{snatch}@object"].map { |o| o['value'] }).to eq(['object'])
   end
 
   def resolve(spell, targets:, placement: nil, successes: 3)
