@@ -265,6 +265,25 @@ Recall:
     - { duration: rank days, target: null, area: { shape: circle, size: 4, anchor: caster, zone: false }, description: "Mark the square you stand in. Once in the duration, as a move action, you and every willing creature in the area teleport back to the mark if it is within rank miles. Everyone teleported is then stunned for 1 turn. Making another mark ends the first." }
   description: "Mark a place and teleport back to it."
 
+Creation:
+  type: spell
+  tier: [0, 1, 2, 3]
+  name: [Conjure Trinkets, Conjure Tools, Conjure Equipment, Conjure Structure]
+  school: convergence
+  subschool: conjuration
+  domains: [Artifice]
+  skills: [craft_]
+  activation_time: "1 minute"
+  range: Close
+  target: object
+  duration: rank minutes
+  variant_overrides:
+    - { activation_time: main, description: "Conjure any number of simple objects of cloth, rope or wood, up to 1 lb combined." }
+    - { duration: rank hours, description: "As Conjure Trinkets, but up to 10 lb combined, and of any plant matter." }
+    - { duration: rank days, description: "As Conjure Tools, but up to 100 lb combined, and of any non-magical, non-living matter, including stone and metal but not precious metals or gems." }
+    - { range: Medium, target: null, area: { shape: square, size: 4, anchor: point }, duration: rank days, description: "Conjure a structure of wood, stone or metal in the area, up to 20' tall, such as a bridge, a stair, a wall or a small house. It must stand on solid ground or be anchored to it." }
+  description: "Shape raw magic into whatever you need, for as long as you need it to last."
+
 Foresight:
   type: spell
   tier: [0, 1, 2, 3]

@@ -445,6 +445,7 @@ The Player's Manual is the rule. Where the code differs, change the code. Remove
 | Warded Walls: what the ward blocks, its charge and its unraveling | Text; the Game Master tracks it | Atlas, Timekeeping |
 | The Charisma save for an attended object: Grease (a held item), Improved Silence (at an object) | The spell's other saves; the Game Master rolls this one | `encounter_cast_ui.rb`, `encounter_cast_resolution.rb` |
 | Recall: the mark, the return to it as a move action, and the stun after it | Text; the Game Master moves the Tokens and adds stunned | Atlas, `lib/encounter/state.rb` |
+| Creation: the objects and structures conjured, their weight, and what a structure blocks | Text; the Game Master tracks them. The app marks only the structure's area | Atlas, Equipment |
 | Fear escalating: shaken or frightened again moves one step up (`ladder.escalates`) | Fatigue only (`FATIGUE_TRACK`) | `lib/conditions/instance.rb` |
 | The hearing ladder's penalty on spells with verbal components (`verbal_spell_checks`) | Data; initiative dice are cut, the penalty is not read | The casting check |
 | Falling damage | A method nothing calls, with no bleeding | Same |

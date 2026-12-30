@@ -293,3 +293,15 @@
 - Merged `claude/project-thread-13xxim`, without its builds and logs.
 
 **Open:** whether Wizards should learn Warded Walls and whether their free Ritual Casting should cover craft spells were asked in the project chat and are not answered yet. Creation's text is still being settled there.
+
+## 28. Creation settled (2026-12-30, in the project chat)
+
+**Said:** to the four Tiers and "Is it approved, with 20,000 lb at Tier 3 and metal starting at Tier 2?", "Should Artifice clerics get it?" and "Should it stay Craft only?": "I don't want T3 to use additional weight for objects. That's a lot of weight. Let's just remove that bit and require an additional casting of the lower tier if they want to furnish"
+
+**Done:**
+- Creation is in the catalog at Tiers 0 to 3 (Conjure Trinkets, Tools, Equipment, Structure), as a craft spell, for the Artifice domain, with the anvil as its icon (Claude's pick).
+- Tier 3 no longer conjures objects inside the structure. Its 20,000 lb limit went too, since it was there only for that.
+- The coordinator took the rest as approved, because this was the only change Brett asked for.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open:** Unseen Servant is the next group; Brett is shown it in the project chat.

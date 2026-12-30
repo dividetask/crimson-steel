@@ -749,25 +749,6 @@ Jeer:
 # Pathfinder 1e / 2e spells it draws on.
 # ---------------------------------------------------------------------------
 
-Creation:
-  # From Minor Creation and Major Creation (3.5, PF1) and Creation (5e).
-  type: spell
-  status: draft
-  tier: [0, 1, 2, 3]
-  name: [Petty Creation, Minor Creation, Creation, Major Creation]
-  school: convergence
-  subschool: conjuration
-  activation_time: "1 minutes"
-  range: Close
-  target: object
-  description_end: "It dissolves into residue when the spell ends. Conjured matter is plain and unworked unless you have the Craft to shape it."
-  variant_overrides:
-    - { activation_time: main, duration: rank turns, description: "Conjure one simple object of cloth, rope or wood that fits in one hand, up to 1 lb." }
-    - { duration: rank minutes, description: "Conjure one object of cloth, rope, wood or another plant matter, up to 10 lb." }
-    - { duration: rank hours, description: "Conjure one object of any non-magical, non-living matter, stone and metal included, up to 100 lb." }
-    - { duration: rank hours, description: "Conjure objects of any non-magical, non-living matter filling up to a 10-foot cube. One of them may be a precious metal or gem, which betrays itself as conjured to an Appraise check." }
-  description: "Conjure plain objects that last for a time and then dissolve: from a hand-sized item of cloth or wood up to a 10-foot cube of stone or metal."
-
 Servant:
   # From Unseen Servant (3.5, 5e, PF1, PF2) and Mage's Faithful Hound / Phantom Steed's spirit vessels.
   type: spell
