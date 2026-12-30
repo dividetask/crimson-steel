@@ -1,6 +1,6 @@
 # Thread log
 
-- **Branch:** `claude/project-thread-hyr79n` (from `main`: it holds only logs, so no APK is built from it)
+- **Branch:** `claude/project-thread-hyr79n` (from `main`: it holds only logs and CLAUDE.md, no app, so its builds fail)
 - **Session:** `session_013XLu2bWE6PrFkFwipr8PP8`
 - **Thread:** "Keep notes on project conversations"
 
@@ -29,3 +29,15 @@
 **Done:** the *Thread log* section of CLAUDE.md says every conversation keeps a log: each session, a project's main chat and every thread the author responds in. A new point says how a main chat's log is kept, since the chat has no branch.
 
 **Open:** new threads start from `main`, so the rule reaches them once the author merges the pull request into `main`. `claude/temp-main` and `claude/project-thread-13xxim` have the same section and need the same change.
+
+## 3. Approved work goes to `claude/temp-main` (2026-12-30)
+
+**Asked:** "Is this merged into temp-main". It was not: the CLAUDE.md change was only on this thread's branch, in pull request 5 into `main`.
+
+**Said:** "Yes. When things are approved, you can merge them into temp-main. Once temp-main is good i will start merging it into main." The "Yes" answers whether to push the CLAUDE.md change and the notes there now.
+
+**Done:** both are on `claude/temp-main` as v0.200 a, copied without merging a branch. The spell thread merges the approved spell work there, and its own log with it.
+
+Pull request 5 into `main` was closed unmerged: `main` gets the change with the rest of `claude/temp-main`. The build automation also builds this branch, which has no app, so it fails after each push and commits a build log that must not reach `main`.
+
+**Open:** new threads start from `main`, so until then they read the old CLAUDE.md. In this project the project instructions carry the rule.

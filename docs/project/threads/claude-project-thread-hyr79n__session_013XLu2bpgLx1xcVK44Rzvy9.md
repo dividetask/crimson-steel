@@ -315,6 +315,18 @@ Times are UTC. This file records what was said in the chat: what the author aske
 - Claude explained that the question was only about the School Specialization feat, which has Bards choose enchantment or illusion. The answer was taken as yes: Amplification joins the feat's choices.
 - CLAUDE.md's *Thread log* section now covers a project's main chat and its threads.
 
+## 35. Bards' School Specialization; Speak with Plants' names (18:38 to 18:40)
+
+**Asked:** "Why is their school specialation feat only allow enchantent or illusion? They couldn't take damepening?"
+
+**Said:** after asking for Speak with Plants' names again (Plant Memory, Speak with Plants, Plant Witness, Forest Whispers): "oh, i misread and thought you changed them. That is good." This settles the name Plant Witness, left to the author in entry 33.
+
+**Open:** which subschools the feat offers Bards; the question went to the spell thread.
+
+## 36. Approved work goes to `claude/temp-main` (18:41)
+
+**Said,** in the thread "Keep notes on project conversations": "When things are approved, you can merge them into temp-main. Once temp-main is good i will start merging it into main." This covers every thread of the project.
+
 ## Open across entries
 
-- **Where finished work goes:** merging into `claude/temp-main` was suggested several times, last on a card at 03:01. No answer is recorded in the chat. The work is on `claude/project-thread-13xxim`.
+- None beyond those in the entries. Where finished work goes was settled in entry 36.
