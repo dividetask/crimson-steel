@@ -103,3 +103,11 @@
 **Rule for every series:** a group description is plain, sometimes slightly flowery language, never rules.
 
 **Open:** Foresight's approval, and whether its Tier 3 also helps the caster.
+
+## 11. Tier 1 of Foresight is not much of an upgrade (2026-12-30)
+
+**Said:** (quoting the fields and the old text of the Tier) "I am realizing that making the T1 a bonus action rather then a main action isn't much of an upgrade as they still must use a main actions worth of dice."
+
+**Done:** checked the action rules, which agree. Claude suggested that Quick Glimpse last rank turns instead, so the roll can be made on a quiet turn and held for the announced action. Nothing is changed yet.
+
+**Open:** what Tier 1 gains; Foresight's approval; whether its Tier 3 also helps the caster.
