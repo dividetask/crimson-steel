@@ -29,3 +29,13 @@
 **Done:** the *Thread log* section of CLAUDE.md says every conversation keeps a log: each session, a project's main chat and every thread the author responds in. A new point says how a main chat's log is kept, since the chat has no branch.
 
 **Open:** new threads start from `main`, so the rule reaches them once the author merges the pull request into `main`. `claude/temp-main` and `claude/project-thread-13xxim` have the same section and need the same change.
+
+## 3. Approved work goes to `claude/temp-main` (2026-12-30)
+
+**Asked:** "Is this merged into temp-main". It was not: the CLAUDE.md change was only on this thread's branch, in pull request 5 into `main`.
+
+**Said:** "Yes. When things are approved, you can merge them into temp-main. Once temp-main is good i will start merging it into main." The "Yes" answers whether to push the CLAUDE.md change and the notes there now.
+
+**Done:** both are on `claude/temp-main` as v0.200 a, copied without merging a branch. The spell thread merges the approved spell work there, and its own log with it.
+
+**Open:** pull request 5 into `main` is the author's to merge. New threads start from `main`.
