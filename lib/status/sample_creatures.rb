@@ -408,7 +408,7 @@ module Status
         ],
         spells: [
           { tier: 0, names: ['Light', 'Message', 'Fire Dart', 'Silent Portal'] },
-          { tier: 1, names: ['Hideous Laughter'] }
+          { tier: 1, names: ['Laughing Fit'] }
         ],
         rituals: [], item_spells: [],
         active_effects: [
@@ -417,7 +417,7 @@ module Status
         usable_spells: [
           { name: 'Fire Dart',         casting_time: '1 action', mana_cost: 1, save_tn: nil },
           { name: 'Silent Portal',     casting_time: '1 action', mana_cost: 2, save_tn: 7 },
-          { name: 'Hideous Laughter',  casting_time: '1 action', mana_cost: 3, save_tn: 7 }
+          { name: 'Laughing Fit',      casting_time: '1 action', mana_cost: 3, save_tn: 7 }
         ],
         notes: []
       )

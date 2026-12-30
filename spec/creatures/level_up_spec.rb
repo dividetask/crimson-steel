@@ -129,7 +129,7 @@ RSpec.describe 'Level Up', type: :model do
 
     it 'is refused whole when a purchase breaks a rule' do
       rec = bard
-      buys = [{ learn: 'Bright Light' }, { learn: 'Hideous Laughter' }, { learn: 'Grease' }]
+      buys = [{ learn: 'Bright Light' }, { learn: 'Laughing Fit' }, { learn: 'Grease' }]
       expect(level_up.apply(rec, 'bard', tier_picks: %w[cha dex], purchases: buys))
         .to eq('Grease costs 2 more than there is left.')
       expect(level_up.apply(rec, 'bard', tier_picks: %w[cha dex], purchases: [{ learn: 'Light' }]))

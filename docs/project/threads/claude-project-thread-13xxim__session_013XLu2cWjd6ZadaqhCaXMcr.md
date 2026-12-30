@@ -251,3 +251,32 @@
 **Done:** nothing changed. Hearsay stays in the catalog as entry 24 left it, but that entry took it for approved and it is not.
 
 **Open:** the author's changes to Hearsay, and Hold Person's tiers.
+
+## 27. Daze, Hideous Laughter and Paralysis (2026-12-30)
+
+**Said:** the three groups are to be balanced against each other.
+- Stun alone is underwhelming for Tier 1.
+- Hideous Laughter only distracts at Tier 1, under another name. Tier 2 is Hideous Laughter, and Tier 3 is the same with the laughter spreading to adjacent creatures. It is language-dependent.
+- Hold Person is too potent to have no limit, so its lower paralyzing tiers depend on Wisdom: a creature above 10 is stunned on a failed save and hampered on a made one. Tier 3 works on any creature. "Hold Person" and "Total Paralysis" are not good names: "Maybe Lesser Paralyze and then Paralyze."
+- "All 3 spell groups are approved."
+
+**Done:**
+- Daze: Stun and Mass Stun distract on a made save.
+- Hideous Laughter: Giggles (prone on a fumble), Laughing Fit, Hideous Laughter, Contagious Laughter. Uproar is gone.
+- Paralysis, formerly Hold Person: Stiffen, Seize Up, Lesser Paralyze, Paralyze. Items of the old name still work.
+- A save may give other results to a target above a score (`above`).
+- A spell's properties show after its school, and Language-Dependent is defined with its conditions.
+
+**Decided by Claude, for the author to change:** Wisdom damage counts toward the cutoff; at Tier 2 the stun and the hamper last rank turns with the free save each turn; no other spell gained the language-dependent tag.
+
+**Open:** Lysander and The Fey Host know `hideous_laughter`, which was Tier 1 and is now Tier 2. Whether they keep it or get Laughing Fit is the author's (`data/` is not changed). Hearsay is the next group.
+
+## 28. Who learns Paralysis (2026-12-30)
+
+**Said:** all of the Paralysis line is advanced. Some clerics, if not all, should be offered it: is there a domain that fits? In Hearsay, 3d10 minutes is the time the spirits take to show up, not the spell's duration, and the text uses a duration it does not define.
+
+**Done:**
+- Paralysis is advanced at every tier: Wizards and Sorcerers learn it.
+- Feats and the Bloodrager's spell list no longer offer advanced spells. The rule already said so.
+
+**Open:** cleric access (Order suggested, then Vengeance), and Hearsay's new wording.

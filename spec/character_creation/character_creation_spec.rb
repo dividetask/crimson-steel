@@ -84,13 +84,13 @@ RSpec.describe CharacterCreation, type: :model do
       expect(sel[:budget_by_int].values.uniq).to eq([6]) # 1 * 1 + 5, whatever the Intelligence
       fire = sel[:series].find { |s| s[:series] == 'Fire' }
       expect(fire[:versions].reject { |v| v[:locked] }.map { |v| [v[:name], v[:cost]] }).to eq([['Fire Dart', 1], ['Fire Burst', 2]])
-      # Hold Person is Tier 2: learnable by a Sorcerer, but not at level 1, so it shows locked.
+      # Tiers 2 and up are learnable by a Sorcerer, but not at level 1, so they show locked.
       names = sel[:series].map { |s| s[:series] }
       expect(names).to include('Charm')
       # Arcane spells only: nothing cast with Invocation, Druidic or Perform alone.
       expect(names).not_to include('Heal', 'Entangle', 'Mockery')
-      hold = sel[:series].find { |s| s[:series] == 'Hold Person' }
-      expect(hold[:versions]).to all(include(locked: true))
+      hold = sel[:series].find { |s| s[:series] == 'Paralysis' }
+      expect(hold[:versions].select { |v| v[:locked] }.map { |v| v[:name] }).to eq(['Lesser Paralyze', 'Paralyze'])
     end
 
     it 'gives Bards level^2 / 2 + 4 Spell Points on Perform spells' do

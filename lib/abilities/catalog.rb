@@ -305,6 +305,7 @@ module Abilities
           err(name, "unknown save_target #{st.inspect}")
         end
         err(name, 'save spec must define a fail outcome') unless spec.key?('fail')
+        validate_above!(name, spec['above']) if spec.key?('above')
       end
     end
 
@@ -356,6 +357,14 @@ module Abilities
         end
       end
       strings
+    end
+
+    def validate_above!(name, above)
+      return err(name, 'above must be a mapping') unless above.is_a?(Hash)
+      attr = above['attribute']
+      err(name, "unknown above attribute #{attr.inspect}") if attr == 'none' || !@config.save_attributes.include?(attr)
+      err(name, 'above score must be an integer') unless above['score'].is_a?(Integer)
+      err(name, 'above must define a fail outcome') unless above.key?('fail')
     end
 
     def validate_area!(name, a)

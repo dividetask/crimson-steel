@@ -38,7 +38,7 @@ module Creatures
     def spell_pool(filter)
       filters = Array(filter).map(&:to_s)
       Abilities.catalog.catalog.filter_map do |name, entry|
-        next unless entry['type'] == 'spell'
+        next unless entry['type'] == 'spell' && !entry['advanced']
         skills = Array(entry['skills'])
         skills = ['arcana'] if skills.empty? # catalog default per spells.yaml
         next unless filters.empty? || filters.include?('any') ||

@@ -1267,7 +1267,7 @@ A **Spontaneous Caster** (`spontaneous`) buys only when it levels up, and forget
 
 Either way the version learned must be one the Class can buy: in its pool, not already held, not above its Spell Tier Limit, and not advanced unless the Class learns advanced spells. The points spent afterwards — the cost of every version held — must not exceed the budget. A forgotten or replaced version stops counting first, so a replacement costs the difference between the two versions.
 
-A change that breaks a rule is refused whole, with the reason. A pick the Class's pool does not recognize is neither offered nor touched. The new version is stored under its name in key form (`hideous_laughter`).
+A change that breaks a rule is refused whole, with the reason. A pick the Class's pool does not recognize is neither offered nor touched. The new version is stored under its name in key form (`laughing_fit`).
 
 **Study options** (the Accessor's `spell_study`) are what would be accepted now: the points left, the versions that could be forgotten, and the versions that could be learned, each with its cost and both lists by Tier, then name. A Spontaneous Caster's version appears once outright and once for each lower version it could replace. A version the points cannot cover is left out — for a Spontaneous Caster against the points left, for a Prepared Caster against the points left plus those of the dearest version it could forget without needing it.
 

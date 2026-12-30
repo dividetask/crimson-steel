@@ -110,6 +110,35 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     expect(@cond['2'].free_saves.map { |f| f[:conditions].map { |c| c[:name] } }).to eq([%w[stunned]])
   end
 
+  describe 'other results above a score (`above`: Lesser Paralyze, Wisdom 10)' do
+    def wisdom(n) = allow_any_instance_of(Creatures::Accessor).to receive(:attribute_value).and_wrap_original { |m, a| a.to_s == 'wis' ? n : m.call(a) }
+
+    it 'paralyzes a target at the score, with a free save, and leaves one that saves alone' do
+      wisdom(10)
+      cast('Lesser Paralyze', save: 0)
+      expect(target_conditions).to eq([{ name: 'paralyzed', turns_left: 4 }])
+      expect(@cond['2'].free_saves.size).to eq(1)
+      @cond.delete('2')
+      cast('Lesser Paralyze', save: 5)
+      expect(target_conditions).to eq([])
+    end
+
+    it 'stuns one above it, and hampers it on a made save' do
+      wisdom(11)
+      cast('Lesser Paralyze', save: 0)
+      expect(target_conditions).to eq([{ name: 'stunned', turns_left: 4 }])
+      @cond.delete('2')
+      cast('Lesser Paralyze', save: 5)
+      expect(target_conditions).to eq([{ name: 'hampered', turns_left: 4 }])
+    end
+
+    it 'is not asked by Paralyze' do
+      wisdom(20)
+      cast('Paralyze', save: 0)
+      expect(target_conditions.map { |c| c[:name] }).to eq(%w[paralyzed])
+    end
+  end
+
   it 'lays the success Condition on a target that saves' do
     cast('Starburst', save: 5) # fail: blind, success: clouded_vision, rank turns
     expect(target_conditions).to eq([{ name: 'clouded_vision', turns_left: 4 }])
@@ -181,8 +210,8 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     end
 
     it 'is a plain failure where the Save names no fumble outcome' do
-      expect(cast('Giggles', save: -3)['outcome']).to eq('failed_save')
-      expect(target_conditions).to eq([{ name: 'distracted', turns_left: 1 }])
+      expect(cast('Lingering Confusion', save: -3)['outcome']).to eq('failed_save')
+      expect(target_conditions).to eq([{ name: 'confused', turns_left: 4 }])
     end
 
     it 'takes the place of the Condition the Area lays on entry (Strangling Vines: pinned, not held)' do

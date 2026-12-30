@@ -729,7 +729,7 @@ module CreatureSheet
       out << [t.to_i, vname.to_s, key.to_s, i] if vname && !vname.to_s.strip.empty?
     end
     # The bare catalog key goes last so a Tier variant of the same name
-    # (Hideous Laughter is its series' Tier 1) keeps its own Tier.
+    # (Hideous Laughter is its series' Tier 2) keeps its own Tier.
     out << [base_tier, key.to_s, key.to_s, 0]
   end
 

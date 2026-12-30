@@ -23,8 +23,16 @@ RSpec.describe 'GET /spell-detail — school, advanced and damage', type: :reque
   end
 
   it 'marks an advanced spell or version' do
-    expect(detail('Hold Person')).to include('>Advanced<')
+    expect(detail('Lesser Paralyze')).to include('>Advanced<')
+    expect(detail('Stiffen')).to include('>Advanced<')
     expect(detail('Mage Hand')).not_to include('>Advanced<')
+  end
+
+  it 'marks a language-dependent spell after its school, and says what that means' do
+    laugh = SpellDetail.view(Abilities.lookup('Hideous Laughter', axis_index: 0))
+    expect(laugh[:school]).to eq('Enchantment (delusion) [language-dependent]')
+    expect(laugh[:conditions].find { |c| c[:name] == 'Language-Dependent' }[:description]).to include('share a language')
+    expect(SpellDetail.view(Abilities.lookup('Paralysis', axis_index: 0))[:school]).to eq('Enchantment (compulsion)')
   end
 
   it 'names the mod a default-damage spell adds' do

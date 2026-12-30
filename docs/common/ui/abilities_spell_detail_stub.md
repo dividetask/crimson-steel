@@ -10,7 +10,7 @@ A single panel with these blocks, stacked top to bottom:
 
 1. **Header**
    - Spell name. When a specific Variant was requested, the resolved Variant name (with `prefix` / `suffix` applied). Otherwise the base Catalog Ability name.
-   - School badge — the Spell's `school`, with its `subschool` in parentheses ("Resonance (illusion)").
+   - School badge — the Spell's `school`, with its `subschool` in parentheses ("Resonance (illusion)"), then its `descriptors` and `properties` in brackets ("Enchantment (delusion) [language-dependent]").
    - Tier(s) — a single Tier for single-Tier Spells; a list or range for Tier-axis Variants.
    - **Advanced** badge — for a Spell or Variant marked `advanced: true`.
 2. **Stats table** — Range, Duration, Activation Time, Save. Each value comes from the resolved Catalog Ability. Save lists the target's Save and the Saves its Area asks of whoever enters it or ends a turn in it (Slick has only these). A Spell that deals the default Spell damage adds a **Damage** row naming its casting-attribute mod (`damage_mod`), which no description states.

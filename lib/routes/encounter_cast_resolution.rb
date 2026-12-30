@@ -367,9 +367,16 @@ helpers do
         replaced = condition_effects(oe['fail'], nil).map { |e| e['name'] }
       end
       Array(payload['targets']).each do |t|
-        t['fail_conditions']    = failed unless failed.empty?
-        t['success_conditions'] = saved unless saved.empty?
-        t['fumble_conditions']  = fumbled if fumbled
+        if rolls && above_score?(save_meta['above'], t['id'])
+          own = save_meta['above']
+          t['fail_conditions']    = condition_effects(own['fail'], dur)
+          t['success_conditions'] = condition_effects(own['success'], dur)
+          t['fumble_conditions']  = condition_effects(own['fumble'], dur) if own.key?('fumble')
+        else
+          t['fail_conditions']    = failed unless failed.empty?
+          t['success_conditions'] = saved unless saved.empty?
+          t['fumble_conditions']  = fumbled if fumbled
+        end
         t['fumble_replaces']    = replaced if replaced && !replaced.empty?
         next unless t['save']
         t['save']['on_success'] ||= on_success
@@ -424,6 +431,13 @@ helpers do
         spell['name'] = spell_variant_name(spell['name'], spell['tier']).to_s if item
       end
     end
+  end
+
+  # abilities_design.md → Save Spec, `above`: the score Ability Damage leaves counts.
+  def above_score?(above, combatant_id)
+    return false unless above
+    creature = Creatures.lookup(combatant_for_id_creature(combatant_id)) or return false
+    creature.attribute_value(above['attribute']).to_i > above['score'].to_i
   end
 
   # The Area a cast uses: the cast Tier's own (a Variant Override). A Spell

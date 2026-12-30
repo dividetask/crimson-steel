@@ -436,9 +436,12 @@ Spiritual Weapon:
     - { damage_mod: half, free_attacks: { per_turn: 1, kind: light }, description: "Conjure a floating +2 one-handed weapon of force under your direct control. It attacks with your casting skill and adds half your casting stat to damage in place of Martial and Strength. Once per turn it can make a light attack that you can supplement, and it changes targets as a Main Action." }
     - { damage_mod: half, free_attacks: { per_turn: 2, kind: light }, description: "Conjure a floating +3 one-handed weapon of force under your direct control. It attacks with your casting skill and adds half your casting stat to damage in place of Martial and Strength. Twice per turn it can make a light attack that you can supplement, and it changes targets as a Main Action." }
   description: "Conjure a floating weapon of force under your direct control."
-Hold Person:
+
+Paralysis:
   type: spell
-  tier: 2
+  tier: [0, 1, 2, 3]
+  name: [Stiffen, Seize Up, Lesser Paralyze, Paralyze]
+  former_names: [Hold Person]
   advanced: true
   school: enchantment
   subschool: compulsion
@@ -448,11 +451,28 @@ Hold Person:
     - attribute: wis
       fail: paralyzed
       success: "0"
-  target_escape_save:
-    action: full turn
-    attribute: wis
-  duration: "rank turns"
-  description: "Paralyzes a single creature on a failed save."
+      above: { attribute: wis, score: 10, fail: stunned, success: hampered }
+  target_escape_save: { action: free, attribute: wis }
+  duration: rank turns
+  variant_overrides:
+    - duration: "1 turn"
+      save:
+        - attribute: wis
+          fail: hampered
+          fumble: stunned
+          success: "0"
+      target_escape_save: null
+      description: "Target creature makes a save or is hampered; on a fumble it is stunned."
+    - duration: "1 turn"
+      target_escape_save: null
+      description: "Target creature makes a save or is paralyzed. A creature with a Wisdom higher than 10 is stunned on a failed save, and hampered on a successful one."
+    - description: "Target creature makes a save or is paralyzed. A creature with a Wisdom higher than 10 is stunned on a failed save, and hampered on a successful one. At the start of each of its turns, an affected creature makes another save to end the effect."
+    - save:
+        - attribute: wis
+          fail: paralyzed
+          success: "0"
+      description: "Target creature makes a save or is paralyzed. At the start of each of its turns, it makes another save to end the effect."
+  description: "Lock a creature's muscles so it cannot move."
 
 Silence:
   type: spell
@@ -580,7 +600,7 @@ Muffle:
 Hideous Laughter:
   type: spell
   tier: [0, 1, 2, 3]
-  name: [Giggles, Hideous Laughter, Uproar, Contagious Laughter]
+  name: [Giggles, Laughing Fit, Hideous Laughter, Contagious Laughter]
   school: enchantment
   subschool: delusion
   range: Medium
@@ -600,16 +620,18 @@ Hideous Laughter:
       save:
         - attribute: wis
           fail: distracted
+          fumble: prone
           success: "0"
       target_escape_save: null
-      description: "Target creature makes a save or is distracted."
+      description: "Target creature makes a save or is distracted; on a fumble it falls prone."
+    - save:
+        - attribute: wis
+          fail: distracted
+          success: "0"
+      target_escape_save: { action: free, attribute: wis }
+      description: "Target creature makes a save or is distracted by a laughing fit. At the start of each of its turns, it makes another save to end the fit."
     - description: "Target creature makes a save or falls prone and is effectively stunned by a laughing fit. At the start of each of its turns, it makes another save to end the fit."
-    - target: null
-      area: { shape: square, size: 2, anchor: point }
-      description: "Every creature in the area makes a save or falls prone and is effectively stunned by a laughing fit. At the start of each of its turns, an affected creature makes another save to end the fit."
-    - target: null
-      area: { shape: circle, size: 4, anchor: point }
-      description: "Every creature in the area makes a save or falls prone and is effectively stunned by a laughing fit. At the start of each of its turns, an affected creature makes another save to end the fit. A creature that ends its turn next to a laughing creature makes a save or starts laughing too."
+    - description: "As Hideous Laughter, but the laughter spreads. Each creature adjacent to an affected creature, when the spell is cast or at the end of its own turn, must make a save or be affected too."
   description: "Laughter that creatures cannot hold back."
 
 Illusion of Calm:
@@ -789,8 +811,8 @@ Daze:
         - attribute: wis
           fail: stunned
           fumble: paralyzed
-          success: "0"
-      description: "Target creature makes a save or is stunned; on a fumble it is paralyzed."
+          success: distracted
+      description: "Target creature makes a save or is stunned; on a fumble it is paralyzed, and on a success it is distracted."
     - range: Medium
       target: null
       area: { shape: square, size: 2, anchor: point }
@@ -798,8 +820,8 @@ Daze:
         - attribute: wis
           fail: stunned
           fumble: paralyzed
-          success: "0"
-      description: "Every creature in the area makes a save or is stunned; on a fumble it is paralyzed."
+          success: distracted
+      description: "Every creature in the area makes a save or is stunned; on a fumble it is paralyzed, and on a success it is distracted."
     - range: Long
       target: null
       area: { shape: circle, size: 4, anchor: point, foes: true }

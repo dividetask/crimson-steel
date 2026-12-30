@@ -24,7 +24,8 @@ module SpellDetail
     range = spell['range'].is_a?(Integer) ? "#{spell['range']} ft" : spell['range'].to_s
     school = spell['school'] && spell['school'].to_s.capitalize
     school += " (#{spell['subschool']})" if school && !spell['subschool'].to_s.empty?
-    school += " [#{Array(spell['descriptors']).join(', ')}]" if school && Array(spell['descriptors']).any?
+    marks = Array(spell['descriptors']) + Array(spell['properties']).map { |p| p.tr('_', '-') }
+    school += " [#{marks.join(', ')}]" if school && marks.any?
     # Default Spell damage (encounter_design.md): only Spells that state no
     # damage of their own, so the mod is not in any description.
     default_damage = spell['damage_mod'] || (spell['attack_roll'] && Array(spell['damage_type']).compact.any?)
@@ -98,7 +99,7 @@ module SpellDetail
     text = spell['description'].to_s.downcase
     found += (names.keys - TEXT_ONLY_WORDS).select { |n| text.match?(/\b#{Regexp.escape(n.tr('_', ' '))}\b/) }
     found.uniq.map { |n| { name: titleize(n), description: names.dig(n, 'description').to_s } }
-         .concat(afflictions(spell)).concat(terms(text))
+         .concat(afflictions(spell)).concat(terms(text)).concat(properties(spell))
          .reject { |c| c[:description].empty? }
   rescue StandardError
     []
@@ -126,6 +127,14 @@ module SpellDetail
     Abilities.catalog.config.spell_screen_terms.filter_map do |term, words|
       next unless Array(words).any? { |w| text.match?(/\b#{Regexp.escape(w.to_s.downcase)}\b/) }
 
+      { name: term, description: SheetCards.glossary_entry('abilities', term).to_s }
+    end
+  end
+
+  # What each of its properties means (abilities_glossary.md → Language-Dependent).
+  def properties(spell)
+    Array(spell['properties']).map do |p|
+      term = p.split('_').map(&:capitalize).join('-')
       { name: term, description: SheetCards.glossary_entry('abilities', term).to_s }
     end
   end
