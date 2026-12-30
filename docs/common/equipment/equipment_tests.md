@@ -472,6 +472,24 @@ With `Non-Proficient Armor Penalty` Light −1, Medium −2, Heavy −4, and `No
 
 ---
 
+## Named Items
+
+**Luck on damage, once a Round.** A wearer of `luck_on_damage: 1` damaged twice in a Round holds 1 point; damaged again next Round, 2. Its own next attack offers them; an attack against it does not.
+
+**Attacked penalty.** An attack on a wearer of `attacked_penalty: -1` carries a -1 Circumstance.
+
+**A blocked ranged Spell is reflected.** Fire Dart stopped by the wearer's Block damages its caster. The same Spell dodged damages nobody.
+
+**Named ammunition is its own choice.** A Longbow with Arrows, Poison Arrows and Heart Seeker Arrows is offered three times; committing one uses one of that Stack.
+
+**Ignores Tier.** A Tier 2 archer's Heart Seeker against a Tier 3 target meets no Tier Modifier and no inherent Damage Reduction.
+
+**Critical Modifier 4.** Each Critical on a Heart Seeker's attack dice deals 4.
+
+**Crush.** Crushing the Mirror Marble spends a Main Action and 4 Combat Pool dice, removes one, and gives partial concealment for 3 turns.
+
+**Another name does nothing.** The same Item Type under another name has none of these.
+
 ## Loot Economy
 
 Unless stated otherwise: Max Secondary Properties 1, Death Shatter Range 30, Death Shatter Dice `{1: 4, 2: 6, 3: 8, 4: 10, 5: 12}`, Mana Upkeep Price Fraction 0.125, Mana Upkeep Per Tier `{1: 3, 2: 6, 3: 12, 4: 18, 5: 24}`, Provenance Return Reward 0.1, Sentience Tier 3, Essence Shard Value `{1: 10, 2: 40, 3: 160, 4: 640, 5: 3200}`, Salvage Ratio 0.1, Reaping Minimum Intelligence 6. Long sword Base Price 35; Elemental cost 500; Vicious cost 2000; Oathbound cost 300; Death Shatter cost 750.

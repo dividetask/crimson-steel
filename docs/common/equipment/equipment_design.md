@@ -912,6 +912,23 @@ Stack is removed after the effect is posted; the effect still runs its full
 duration. Activating a Tattoo whose effect is already running on the bearer is
 allowed and stacks per Conditions' normal Bonus Type rules.
 
+### Named Items
+
+@implementation
+What an Item does beyond its Type is listed under `Named Items` in `equipment_config.yaml`, keyed by the Stack's own name (`name_override`). It works only under exactly that name. A worn Item works while equipped; ammunition and a crushed Item work from the Inventory. A bearer whose magic is suppressed gets nothing from any of them.
+
+| Key | Effect |
+|---|---|
+| `luck_on_damage` | The wearer gains that many Luck Points when it takes damage in Combat, once a Round. They reroll dice of the wearer's **own** attack Rolls only, are kept apart from other Luck Points, build up, and last until spent or the Combat ends. |
+| `attacked_penalty` | A Circumstance Penalty on every attack Roll against the wearer. As for any Modifier of the attack, it crosses to the wearer's Defense as a Bonus. |
+| `reflects: ranged_spells` | A Spell with an attack Roll, a range other than Touch and no area that the wearer's **Block** stops strikes its caster instead, with the Block's winning margin as its Successes. A Dodge or a Parry reflects nothing. |
+| `ignores_tier` | The target's higher Tier gives it no Modifier and no inherent Damage Reduction against this ammunition. |
+| `critical_modifier` | The damage of each Critical on the attack dice, in place of the Critical Modifier. Emotional extra dice keep their own. |
+| `affliction` | A hit that wounds carries this poison, as strong as the wound's Bleeding, as any poisoned weapon's does. |
+| `crush` | A Main Action on the bearer's own turn, costing the Main Action Minimum in Combat Pool dice as a Potion does. Lays `condition` on the bearer for `turns` of its own turns and uses one Item up. |
+
+Each Stack of named ammunition is offered as a choice of its own for the weapon that fires it, with the better of the two Enhancements. The attack uses one up whether it hits or misses.
+
 ### Generated Display Name
 
 When `name_override` is null:

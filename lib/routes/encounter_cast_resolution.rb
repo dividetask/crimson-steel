@@ -348,6 +348,15 @@ helpers do
     spell['damage_bonus'] ||= variant['damage_bonus'] if variant && variant['damage_bonus']
     if variant && variant['attack_roll'] && !reservoir_channel
       spell['attack_roll'] = true
+      # Mirror Shield: a ranged Spell its bearer Blocks strikes the caster.
+      reach = Array(variant['range'] || raw_entry['range']).first.to_s
+      unless reach.casecmp?('touch')
+        Array(payload['targets']).each do |t|
+          c = encounter_state.combatant(t['id'].to_i) or next
+          name, what = Equipment::NamedItems.equipped(c[:creature_id], 'reflects')
+          t['reflects'] = name if what.to_s == 'ranged_spells'
+        end
+      end
       # abilities_design.md → Elemental Ladder: an attack roll with an Area
       # around its target is a burst.
       spell['burst'] = true if area_hash.is_a?(Hash) && area_hash['anchor'].to_s == 'target'

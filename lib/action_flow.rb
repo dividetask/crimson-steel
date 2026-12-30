@@ -532,6 +532,7 @@ class ActionFlow
   # +cid+ spent Luck on this action: picked in the builder, or answered on
   # their phone and not yet picked up by it.
   def luck_spent?(cid)
+    # An Item's Luck (`luck:item:<id>`) is spent on one's own attack: no Reaction.
     key = "luck:#{cid}"
     picks = [@choices[key]] + choice_tasks.select { |t| t['step'] == key }.map { |t| t['value'] }
     picks.compact.any? { |v| !v.to_s.end_with?('|none') }
@@ -1051,7 +1052,7 @@ class ActionFlow
       seen[v] = true
       o = grouped[v] || o
       head, dice = v.split('|', 2)
-      dice_n = dice.to_s.match?(/\A\d+\z/) ? dice.to_i : nil
+      dice_n = dice.to_s.match?(/\A\d+\z/) && !o['fixed'] ? dice.to_i : nil
       summary = clean(o['summary'] || o['label'])
       group = (o['group'] || head).to_s
       groups << group unless groups.include?(group)

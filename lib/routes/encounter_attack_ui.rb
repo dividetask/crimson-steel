@@ -223,7 +223,7 @@ helpers do
   # Martial with this weapon: Dexterity, as for every Martial Roll (author,
   # 2026-12-18); one wielded without proficiency takes its penalty.
   def weapon_roll_inputs(acc, w)
-    penalty = acc ? EquipmentTraining.weapon_penalty(acc, w[:item_type]) : 0
+    penalty = acc ? EquipmentTraining.weapon_penalty(acc, w[:base_type] || w[:item_type]) : 0
     roll_inputs_for(acc, 'martial', attribute_override: :dex,
                                     extra_penalty: penalty.zero? ? nil : [penalty, 'Weapon without proficiency'])
   end
@@ -532,13 +532,15 @@ helpers do
     targets.each do |t|
       weapons.each do |w|
         comp = weapon_bpl.call(w)
+        # Heart Seeker Arrows: a higher-Tier target gains nothing from its Tier.
+        shot_tier = w[:ignores_tier] ? [atk_tier.to_i, t[:tier].to_i].max : atk_tier
         atk_tier_none = Encounter::Attack.attacker_tier_bonuses(
-          attacker_tier: atk_tier, defender_tier: t[:tier], tier_advantage: 0,
+          attacker_tier: shot_tier, defender_tier: t[:tier], tier_advantage: 0,
           inherent_table: inh_table, no_defense: true
         )
         def_tier = Encounter::Attack.defender_tier_bonuses(defender_tier: t[:tier], inherent_table: inh_table)
         atk_tier_def = Encounter::Attack.attacker_tier_bonuses(
-          attacker_tier: atk_tier, defender_tier: t[:tier], tier_advantage: 0,
+          attacker_tier: shot_tier, defender_tier: t[:tier], tier_advantage: 0,
           inherent_table: inh_table, no_defense: false
         )
         # What the target's Conditions do to an attack of this kind (prone,
@@ -590,7 +592,9 @@ helpers do
           def_no_prop = b[:key] == 'dodge' ? %w[Competency Prowess Training Focus] : []
           mk = lambda do |dice, label, disabled|
             { value: "#{b[:key]}|#{dice}", group: b[:group], label: label,
-              summary: "#{b[:name]} — #{dice} dice", disabled: disabled,
+              summary: "#{b[:name]} — #{dice} dice#{', free' if b[:free]}", disabled: disabled,
+              # Its dice are not a choice: one button (action_flow.md → Ring of Parry).
+              fixed: b[:free],
               # A parrying weapon's Speed, spent on top of the dice: the phone shows it on its dice picker.
               speed: dspd,
               patch: merge_patch({ set_bpl: [{ id: 'attacker', bonus_penalty_list: atk_branch_bpl },
@@ -716,6 +720,8 @@ helpers do
                             targets: [{ roll_id: 'attacker', label: tracker_name(attacker) },
                                       { roll_id: 'defender', label: 'Defender' },
                                       { roll_id: 'shield', label: 'Ally shield' }]))
+    # Last: only the largest good Luck on a Roll counts, and an ally's comes first.
+    steps.concat(item_luck_steps(attacker))
 
     { title: "#{tracker_name(attacker)} attacks", stub_id: "attack-#{attacker[:id]}",
       rolls: rolls, steps: steps }
@@ -747,6 +753,17 @@ helpers do
       steps << luck_step('dm', nil, 'DM', encounter_state.dm_luck_points.to_i, true, targets)
     end
     steps
+  end
+
+  # Luck an Item gave its wearer (Martha), spent on the wearer's own attack —
+  # unlike any other Luck, which is a Reaction (equipment_design.md → Named Items).
+  def item_luck_steps(attacker)
+    left = attacker[:item_luck].to_i
+    return [] unless left.positive?
+    name = Equipment::NamedItems.equipped(attacker[:creature_id], 'luck_on_damage')&.first or return []
+    step = luck_step("item:#{attacker[:id]}", attacker[:id], name, left, false,
+                     [{ roll_id: 'attacker', label: tracker_name(attacker) }])
+    [step]
   end
 
   def luck_reservoir?(entry)
@@ -847,6 +864,7 @@ helpers do
                           'bonus_damage' => (mcomp ? mcomp[1].to_i : 0) + focus + w[:enhancement].to_i,
                           # Named on the DM's damage card: a Feat's or Sneak Attack's raise is Competency too.
                           'bonus_parts' => { 'competency' => (mcomp ? mcomp[1].to_i : 0) + focus, 'guidance' => w[:enhancement].to_i },
+                          'ignores_tier' => w[:ignores_tier], 'critical_modifier' => w[:critical_modifier],
                           'enchantment' => w[:enchantment] }
   end
 

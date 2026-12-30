@@ -90,7 +90,7 @@
   ready = draw_from && ready_draw_label(draw_from)
   # Draw a sheathed weapon / Sheathe weapons (encounter_design.md → Sheathed
   # and drawn weapons), in the category of the action each takes.
-  weapon_acts = (incapacitated || break_free_only || casting_now.any? || !(wc = encounter_state.combatant(acting[:combatant_id]))) ? [] : weapon_draw_options(wc)
+  weapon_acts = (incapacitated || break_free_only || casting_now.any? || !(wc = encounter_state.combatant(acting[:combatant_id]))) ? [] : weapon_draw_options(wc) + crush_options(wc)
 
   # Special Abilities grouped by their action category (skipped when
   # incapacitated, since none can be used).
@@ -266,7 +266,7 @@
             <form method="post" action="/encounter/draw_weapon" class="ta-draw-form">
               <input type="hidden" name="combatant_id" value="<%= acting[:combatant_id] %>">
               <input type="hidden" name="key" value="<%= Rack::Utils.escape_html(w[:key]) %>">
-              <button type="submit" class="cr-mod-btn cb-opt" title="<%= Rack::Utils.escape_html(w[:detail]) %>"><%= Rack::Utils.escape_html(w[:label]) %></button>
+              <button type="submit" class="cr-mod-btn cb-opt" title="<%= Rack::Utils.escape_html(w[:detail]) %>"<%= ' disabled' if w[:disabled_reason] %>><%= Rack::Utils.escape_html(w[:label]) %></button>
             </form>
           <% end %>
           <% specials_in_cat.each do |opt| %>

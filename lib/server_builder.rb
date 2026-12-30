@@ -448,7 +448,7 @@ class ServerBuilder
     return base.merge('options' => several_state(st)) if several?(st)
     options = (header_options_for(st) + interactive(st)).map do |o|
       { 'value' => o['value'], 'label' => strip(o['label']), 'summary' => strip(o['summary'] || o['label']),
-        'group' => o['group'], 'disabled' => !!o['disabled'], 'speed' => o['speed'].to_i }
+        'group' => o['group'], 'disabled' => !!o['disabled'], 'speed' => o['speed'].to_i, 'fixed' => !!o['fixed'] }
     end
     base.merge('options' => options)
   end

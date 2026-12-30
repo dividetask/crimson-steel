@@ -189,7 +189,7 @@ A save is a free action: it costs no combat pool dice and no reaction. A creatur
 Some classes, like Bards, may gain **luck points** that can be spent in combat. A luck point rerolls one die, as good luck or bad luck (Chapter 2). Spending one as bad luck takes an ability that allows it.
 
 - Declare luck before the dice are thrown: how many points, on which roll, and no more points than the roll has dice.
-- Spending luck is your reaction, so you never spend it on your own actions, saves included.
+- Spending luck is your reaction, so you never spend it on your own actions, saves included. An item may give luck that says otherwise.
 - On each roll only the largest amount of good luck and the largest amount of bad luck count, whoever spends them. The two cancel, and the difference is rerolled.
 - Luck points you hold are lost at the start of your next turn.
 
@@ -1271,7 +1271,7 @@ The expected Round at any moment during Combat is `combat_anchor.round_of_day + 
 - Count the turn off the outgoing Combatant's Effects timed in turns (Conditions' *End Turn* — see *Conditions on a turn*).
 
 **Apply Per-Turn Setup** (called by *Start Turn* on the Combatant whose turn is started, and by *Advance Turn* on every Dead Combatant it passes over on the way):
-- Clear `luck_points`. No Condition keeps them: a Combatant that cannot act, is Dying or is Dead loses its Luck Points when its turn comes round, like any other.
+- Clear `luck_points`. No Condition keeps them: a Combatant that cannot act, is Dying or is Dead loses its Luck Points when its turn comes round, like any other. Luck an Item gives is kept apart and is not cleared (`../equipment/equipment_design.md` → *Named Items*).
 
 **Apply Per-Round Cleanup** (called as part of *Advance Time Tick* when `time_tick` resets to 1):
 - No per-Round Concentration bookkeeping is required under the per-turn channel model. Place for future per-Round housekeeping.

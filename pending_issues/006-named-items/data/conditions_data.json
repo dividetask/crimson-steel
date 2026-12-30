@@ -1,0 +1,18 @@
+{
+  "creatures": {
+    "2": {
+      "hp_damage": {
+        "moderate": 7,
+        "minor": 10
+      },
+      "mana_spent": 4,
+      "magic_toxicity": 17
+    },
+    "4": {
+      "mana_spent": 9
+    },
+    "1": {
+      "mana_spent": 30
+    }
+  }
+}

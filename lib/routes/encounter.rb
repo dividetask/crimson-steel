@@ -281,7 +281,14 @@ helpers do
   def attacks_against_modifiers(combatant_id, kind)
     (encounter_state.modifiers_against(combatant_id, kind) rescue []).map do |type, amount, name|
       [type, amount, condition_label(name).downcase]
-    end
+    end + named_shield_modifiers(combatant_id)
+  end
+
+  # Mirror Shield: the penalty on attacks made against its bearer.
+  def named_shield_modifiers(combatant_id)
+    c = encounter_state.combatant(combatant_id) or return []
+    name, amount = Equipment::NamedItems.equipped(c[:creature_id], 'attacked_penalty')
+    amount ? [['Circumstance', amount.to_i, name]] : []
   end
 
   def condition_reroll_patch(roll_id, attacker_creature_id, target_creature_id = nil)
@@ -459,6 +466,7 @@ helpers do
                   clear: { kind: 'casting', name: e[:spell_name].to_s } }
     end
     badges << { kind: 'luck', label: "Luck: #{combatant[:luck_points]}" } if combatant[:luck_points].to_i.positive?
+    badges << { kind: 'luck', label: "Luck on own attacks: #{combatant[:item_luck]}" } if combatant[:item_luck].to_i.positive?
     # Ammunition or a thrown weapon drawn and held ready (encounter_design.md → Draw).
     (held = ready_draw_label(combatant)) && badges << { kind: 'ready', label: "#{held} ready" }
     if (state.hp_damage[:major] || 0).positive?
@@ -827,9 +835,38 @@ end
     natural = (acc ? CreatureSheet.granted_natural_weapons(acc) : []).map do |name|
       weapon_row(Equipment::Details.weapon_details(Equipment::Stack.from_catalog(name, cat), cat), name)
     end
+    rows += named_ammunition_rows(rows, inv)
     rows += thrown_consumables(inv, cat)
     # Everyone can attack Unarmed (Speed 0) — always offered, never carried.
     rows + natural + [weapon_row(Equipment::Details.weapon_details(Equipment::Stack.normalize('item' => 'Unarmed'), cat), 'Unarmed')]
+  end
+
+  # Each carried stack of named ammunition is a choice of its own with every
+  # weapon that fires it, used up by the attack (equipment_design.md → Named Items).
+  def named_ammunition_rows(rows, inv)
+    bows = rows.select { |w| w[:ammo_type] }
+    return [] if bows.empty?
+    inv.select { |s| s.quantity.to_i.positive? && !s.name_override.to_s.empty? }.flat_map do |s|
+      fx = Equipment::NamedItems.effects_of(s)
+      next [] if fx.empty? || s.tier.zero? # suppressed magic is a mundane Arrow
+      bows.select { |w| w[:ammo_type] == s.item_type }.map do |w|
+        name = s.name_override.to_s
+        w.merge(item_type: "#{w[:item_type]} with #{name}", base_type: w[:item_type], ammo_name: name,
+                display_name: "#{w[:display_name]} with #{name}", enhancement: [w[:enhancement].to_i, s.tier.to_i].max,
+                affliction: fx['affliction'] || w[:affliction], ignores_tier: !!fx['ignores_tier'],
+                critical_modifier: fx['critical_modifier'],
+                draw: w[:draw] && { key: "ammo:#{name}", label: name, thrown: false })
+      end
+    end
+  end
+
+  # One piece of the named ammunition an attack was made with.
+  def use_up_ammunition!(creature_id, weapon_type)
+    w = equipped_weapons(creature_id).find { |x| x[:item_type] == weapon_type.to_s && x[:ammo_name] } or return
+    owner = equipment_owner(creature_id)
+    ref = Equipment.instance.get_inventory(owner).index { |s| s.name_override.to_s == w[:ammo_name] && s.quantity.to_i.positive? } or return
+    Equipment.instance.remove_item(owner, ref, quantity: 1)
+    Equipment.instance.cleanup(owner)
   end
 
   # Carried Consumables thrown as weapons (Alchemist's fire, Acid jar): one
@@ -863,7 +900,7 @@ end
       groups: EquipmentTraining.weapon_groups(item_type, wd[:definition] || {}),
       speed: wd[:speed], damage_types: wd[:damage_types], threshold: wd[:threshold],
       bleed: wd[:bleed], damage_formula: wd[:damage_formula], affliction: wd[:affliction],
-      enhancement: wd[:enhancement].to_i, enchantment: wd[:enchantment],
+      enhancement: wd[:enhancement].to_i, enchantment: wd[:enchantment], ammo_type: (wd[:ammo_type] if ranged),
       draw: Encounter::Draw.piece(ranged: ranged, natural: natural, tags: wd[:tags], ammo_type: wd[:ammo_type],
                                   item_type: item_type, display_name: wd[:display_name]) }
   end
@@ -879,7 +916,7 @@ end
   # (encounter_design.md → Sheathed and drawn weapons). Their actions are
   # config (Draw Weapon Action, Sheathe Weapons Action).
   def weapon_draw_options(combatant)
-    weapons = equipped_weapons(combatant[:creature_id]).reject { |w| w[:natural] || w[:consumable] || w[:item_type] == 'Unarmed' }
+    weapons = equipped_weapons(combatant[:creature_id]).reject { |w| w[:natural] || w[:consumable] || w[:ammo_name] || w[:item_type] == 'Unarmed' }
     draw = Encounter::Config.draw_weapon_action
     out = weapons.select { |w| w[:sheathed] }.uniq { |w| w[:item_type] }.map do |w|
       { key: "draw_weapon:#{w[:item_type]}", label: "Draw #{w[:display_name]}", name: "Draw #{w[:display_name]}",
@@ -904,6 +941,40 @@ end
     return Equipment.instance.sheathe_all(owner).positive? if opt[:kind] == 'sheathe'
     w = equipped_weapons(combatant[:creature_id]).find { |x| x[:sheathed] && "draw_weapon:#{x[:item_type]}" == opt[:key] }
     !!w && !Equipment.instance.set_drawn(owner, w[:stack_ref], true).equal?(Equipment::ERROR)
+  end
+
+  # Items used up by crushing them (Mirror Marble), a Main Action of
+  # Main Action Minimum dice, as a Potion is (equipment_design.md → Named Items).
+  def crush_options(combatant)
+    cost = Encounter::Config.main_action_minimum
+    pool = (encounter_state.combat_pool_remaining(combatant[:id]) rescue 0).to_i
+    fighting = encounter_state.combat_active? && encounter_state.phase == :combat
+    Equipment::NamedItems.carried(combatant[:creature_id]).select { |_, e| e['crush'] }.map do |s, _|
+      name = s.name_override.to_s
+      { key: "crush:#{name}", label: "Crush #{name}", name: "Crush #{name}", kind: 'crush', category: 'main', tier: s.tier.to_i,
+        icon: (stack_icon_web_path(s) rescue nil), detail: "Costs #{cost} Combat Pool dice", description: s.description.to_s,
+        dice: [], pool_cost: cost, mana_cost: 0 }.tap { |o| o[:disabled_reason] = 'not enough Combat Pool' if fighting && pool < cost }
+    end
+  end
+
+  # Crush the option's Item. False when it is not carried, or cannot be paid for.
+  def apply_crush(combatant, opt)
+    es = encounter_state
+    stack, fx = Equipment::NamedItems.carried(combatant[:creature_id]).find { |s, e| e['crush'] && "crush:#{s.name_override}" == opt[:key] }
+    return false if stack.nil? || opt[:disabled_reason]
+    owner = equipment_owner(combatant[:creature_id])
+    ref = Equipment.instance.get_inventory(owner).index { |s| s.name_override == stack.name_override && s.quantity.to_i.positive? }
+    return false if ref.nil?
+    if es.combat_active? && es.phase == :combat
+      return false if es.spend_combat_pool(combatant[:id], opt[:pool_cost]).nil?
+      es.spend_main_action(combatant[:id])
+      es.end_weapon_attacks_only(combatant[:id])
+    end
+    es.add_condition(combatant[:id], fx.dig('crush', 'condition'), turns: fx.dig('crush', 'turns'), source: "item:#{stack.name_override}")
+    Conditions.store.persist!
+    Equipment.instance.remove_item(owner, ref, quantity: 1)
+    Equipment.instance.cleanup(owner)
+    true
   end
 
   # "Arrow" for the piece a Combatant holds ready, or nil.
@@ -1378,6 +1449,9 @@ post '/encounter/draw_weapon' do
   combatant = es.combatant(params[:combatant_id].to_i)
   in_combat = es.combat_active? && es.phase == :combat
   if combatant && (!in_combat || combatant[:id] == es.acting_combatant_id)
+    if (crush = crush_options(combatant).find { |o| o[:key] == params[:key].to_s })
+      apply_crush(combatant, crush)
+    end
     opt = weapon_draw_options(combatant).find { |o| o[:key] == params[:key].to_s }
     if opt && apply_weapon_draw(combatant, opt) && in_combat && opt[:category] == 'main'
       es.spend_main_action(combatant[:id])
@@ -1684,6 +1758,7 @@ helpers do
       if (atk = encounter_state.combatant(attacker_id)) && thrown_consumable?(atk[:creature_id], payload['weapon_type'])
         use_up_thrown!(atk[:creature_id], payload['weapon_type'])
       end
+      use_up_ammunition!(atk[:creature_id], payload['weapon_type']) if atk
       # A spell's free attack (Spiritual Weapon) takes no Main Action.
       encounter_state.spend_main_action(payload.dig('attacker', 'id').to_i) unless payload['free_attack']
       # A spell's strike (Spiritual Weapon) is not a weapon attack: made as a

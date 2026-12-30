@@ -260,13 +260,14 @@ helpers do
       out << { key: "attack:#{w[:item_type]}", label: "Attack: #{w[:display_name]}", name: w[:display_name].to_s,
                kind: 'attack', category: 'main', tier: nil, ranged: !!w[:ranged],
                # The weapon's own icon, for its tile in the app's Mundane section.
-               icon: (item_icon_web_path(w[:item_type]) rescue nil),
+               icon: (item_icon_web_path(w[:base_type] || w[:item_type]) rescue nil),
                skill: api_skill_view('Martial', cap, w[:competency]), speed: speed,
                detail: "Speed #{base}#{" + #{draw} to draw" if draw.positive?} + 1 per die#{held}",
                dice: api_dice_choices(Encounter::Config.main_action_minimum..cap, pool, speed: speed), pool_cost: nil, mana_cost: 0 }
     end
 
     out.concat(weapon_draw_options(combatant))
+    out.concat(crush_options(combatant))
 
     # Draw in advance: a Free Action on the player's own turn, one option per
     # piece that is not in hand. Only one is held ready.
@@ -1107,6 +1108,11 @@ post '/api/turn/requests' do
     api_error(422, 'nothing to draw') unless apply_weapon_draw(mine, opt)
     es.spend_main_action(mine[:id]) if api_in_combat? && opt[:category] == 'main'
     api_json(ok: true, kind: opt[:kind])
+  end
+  # Crushing an Item (Mirror Marble): nothing is rolled, so it is done at once.
+  if opt[:kind] == 'crush'
+    api_error(422, opt[:disabled_reason] || 'cannot use that') unless apply_crush(mine, opt)
+    api_json(ok: true, kind: 'crush')
   end
   if opt[:kind] == 'draw'
     piece = draw_pieces(mine).find { |d| "draw:#{d[:key]}" == opt[:key] }

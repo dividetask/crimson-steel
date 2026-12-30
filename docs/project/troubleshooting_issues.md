@@ -204,6 +204,20 @@ The entries name two version series. Issues 1–8 and T-01 to T-13 were seen on 
   - Weapon and natural attacks that carry a poison, such as spider bites: as much poison as bleeding, the weapon's bleed plus the damage dealt ([encounter_design.md](../common/encounter/encounter_design.md)).
 - **Left to the DM:** creatures that don't breathe, moving Deadly Cloud, the partial concealment in it, and creatures with no Token on the Map.
 
+### 12 — Named Items and the Ring of Parry need testing
+- **Reported:** 2026-12-30
+- **What happened:** "I don't remember ring of parry offering a chance to use it. We need to test this item", and "Add these to testing and review Martha, Mirror Shield, Mirror Marble, Heart Seeker Arrows, Poison Arrows, narn".
+- **Status:** fix pushed, awaiting test (v0.212 b). Narn is open: nothing is written about what it does.
+- **Cause:** the ring was offered, but as a row of ten dice of which only the tenth could be tapped, with nothing saying it was free. It is not offered while Olga's axe is sheathed: a sheathed weapon cannot parry. The five other Items were text only.
+- **Fix:** the ring is one button, "Ring of Parry (Gary Axe) — 10 dice, free". The other Items do what [equipment_design.md](../common/equipment/equipment_design.md) → Named Items says.
+- **To test:** Pending Issues → Named Items and the Ring of Parry.
+- **For the author to confirm**, where the Item's text gives no number:
+  - Martha: 1 Luck a Round when damaged, kept until spent or the Combat ends.
+  - Mirror Shield: attackers take -1; only a Block reflects, and only a ranged Spell with an attack Roll.
+  - Heart Seeker Arrows: "4x" is 4 damage for each Critical instead of 2.
+  - Poison Arrows: moderate Constitution damage, as strong as the Bleeding.
+  - Mirror Marble: a Main Action and 4 dice; partial concealment for 3 turns.
+
 ## Earlier issues (T-01 to T-15)
 
 Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a0` (this file was rewritten in `e638ba7`). No logs were sent with T-01 to T-14.

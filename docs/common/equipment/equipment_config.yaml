@@ -1029,6 +1029,38 @@ Tattoos:
     description: "Three interlocking plates inked over the heart. Each time one is spent the skin hardens like iron for a short time (+1 Guidance to Damage Resilience) and that plate fades."
 
 # =====================================================================
+# NAMED ITEMS
+# =====================================================================
+# What an Item does beyond its Type, by the Stack's own name
+# (equipment_design.md → Named Items). An Item here works only under
+# exactly this name.
+#   luck_on_damage     Luck points gained when damaged in combat, once a
+#                      Round, for the wearer's own attack Rolls
+#   attacked_penalty   Circumstance penalty on attack Rolls made against
+#                      the wearer; it crosses to the wearer's own Block as
+#                      a bonus
+#   reflects           ranged_spells: one the wearer's Block stops strikes
+#                      its caster
+#   ignores_tier       a higher-Tier target gains nothing from its Tier
+#   critical_modifier  damage of each Critical on the attack Roll
+#   affliction         poison the hit carries
+#   crush              Condition laid on whoever crushes it, for `turns`
+#                      of their own turns; the Item is used up
+Named Items:
+  Martha (Footwraps):
+    luck_on_damage: 1
+  Mirror Shield:
+    attacked_penalty: -1
+    reflects: ranged_spells
+  "+3 Heart Seeker Arrows":
+    ignores_tier: true
+    critical_modifier: 4
+  Poison Arrows:
+    affliction: arrow_poison
+  Mirror Marble:
+    crush: { condition: partial_concealment, turns: 3 }
+
+# =====================================================================
 # POISON VIALS
 # =====================================================================
 # Poison Vials are NOT enumerated here. Like the Spell-Form Items

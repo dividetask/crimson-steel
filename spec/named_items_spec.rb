@@ -1,0 +1,252 @@
+require 'spec_helper'
+require 'rack/test'
+require 'tmpdir'
+require_relative '../app'
+
+# equipment_design.md → Named Items, and Ring of Parry, through the tablets' routes.
+RSpec.describe 'Named Items', type: :request do
+  include Rack::Test::Methods
+  def app = Sinatra::Application
+
+  NI_TAB = '0123456789abcdef'.freeze
+  NI_PHONE = 'fedcba9876543210'.freeze
+  let(:tmp) { Dir.mktmpdir('named-items') }
+  let(:tab) { { 'REMOTE_ADDR' => '192.168.1.60', 'HTTP_COOKIE' => "crimson_device_id=#{NI_TAB}" } }
+  let(:phone) { { 'REMOTE_ADDR' => '192.168.1.50', 'HTTP_COOKIE' => "crimson_device_id=#{NI_PHONE}" } }
+  let(:es) { Encounter.state }
+  let(:gear) { {} }
+
+  # Creature 3 (Lira, on the phone) carries only what the example +gear+ says.
+  before do
+    header 'Host', '192.168.1.10:4567'
+    DeviceRegistry.instance_variable_set(:@instance, DeviceRegistry.new(File.join(tmp, 'devices.json')))
+    DiceColors.instance_variable_set(:@instance, DiceColors.new(File.join(tmp, 'dice_colors.json')))
+    PlayerRequests.instance = PlayerRequests.new
+    CheckRequests.instance = CheckRequests.new
+    ActionFlows.instance = ActionFlows.new
+    Conditions.store = Conditions::Store.new({}, data_path: File.join(tmp, 'conditions.json'))
+    Atlas.state = Atlas::State.new({}, data_path: File.join(tmp, 'atlas.json'))
+    Encounter.state = Encounter::State.new({}, data_path: File.join(tmp, 'encounter.json'),
+                                               creature_lookup: ->(id) { Creatures.lookup(id) })
+    @kept = Equipment.instance.get_inventory('creature:3').map(&:to_h)
+    Equipment.instance.get_inventory('creature:3').size.times { Equipment.instance.remove_item('creature:3', 0) and Equipment.instance.cleanup('creature:3') }
+    gear.each { |g| Equipment.instance.add_item('creature:3', g) }
+    es.add_combatant('2003')
+    es.reconcile_pcs(Creatures.player_controlled.map { |c| c[:id] })
+    es.start_combat
+    es.set_phase('combat')
+    DeviceRegistry.instance.touch(NI_TAB)
+    DeviceRegistry.instance.assign_dm(NI_TAB)
+    DeviceRegistry.instance.touch(NI_PHONE)
+    DeviceRegistry.instance.assign_character(NI_PHONE, 3)
+    turn_of(lira)
+  end
+
+  after do
+    Equipment.instance.get_inventory('creature:3').size.times { Equipment.instance.remove_item('creature:3', 0) and Equipment.instance.cleanup('creature:3') }
+    @kept.each { |g| Equipment.instance.add_item('creature:3', g) }
+    DeviceRegistry.reset!
+    DiceColors.reset!
+    FileUtils.remove_entry(tmp) if File.exist?(tmp)
+  end
+
+  def wolf = es.combatants.find { |c| c[:creature_id].to_s == '2003' }
+  def lira = es.combatants.find { |c| c[:creature_id].to_s == '3' }
+  def carried(name) = Equipment.instance.get_inventory('creature:3').select { |s| s.name_override == name }.sum(&:quantity)
+
+  def turn_of(combatant)
+    es.set_acting_combatant(combatant[:id])
+    es.begin_turn_for(combatant[:id])
+  end
+
+  def initiative(env)
+    get '/api/initiative', {}, env
+    JSON.parse(last_response.body)
+  end
+
+  def post_json(path, body, env)
+    post path, JSON.generate(body), env.merge('CONTENT_TYPE' => 'application/json')
+    expect(last_response.status).to eq(200), last_response.body
+    JSON.parse(last_response.body)
+  end
+
+  def option(env, label) = initiative(env)['options'].find { |o| o['label'].include?(label) }
+
+  def ask(env, label, target)
+    o = option(env, label)
+    post_json('/api/turn/requests', { key: o['key'], dice: o['dice'].first['dice'], target_id: target[:id] }, env)
+    ActionFlows.instance.active.last
+  end
+
+  def prompt(env, step) = initiative(env)['prompts'].find { |p| p['step'].start_with?(step) && p['status'] == 'waiting' }
+
+  def answer(env, flow, step, value)
+    pr = prompt(env, step)
+    expect(pr).not_to be_nil, "no #{step}; #{flow.tasks.map { |t| [t['step'], t['status']] }}"
+    post_json("/api/prompts/#{flow.id}/#{pr['task_id']}", { value: value }, env)
+  end
+
+  def roll(env, flow, id, die)
+    t = flow.roll_tasks.find { |x| x['roll']['roll_id'] == id }
+    flow.release(t['id']) if t['needs_release']
+    dice = [die] * t['roll']['dice_count']
+    post_json("/api/prompts/#{flow.id}/#{t['id']}", { roll: { dice: dice, rerolled: [nil] * dice.size, final: dice } }, env)
+  end
+
+  def bite
+    turn_of(wolf)
+    ask(tab, 'Bite', lira)
+  end
+
+  describe 'Ring of Parry' do
+    let(:gear) { [{ item: 'Rapier', equipped: true, drawn: true }, { item: 'Ring of Parry', equipped: true }] }
+
+    it 'is one free button on the phone, offered with an empty Combat Pool, once a day' do
+      es.spend_combat_pool(lira[:id], es.combat_pool_remaining(lira[:id]))
+      f = bite
+      ring = prompt(phone, 'defense')['options'].find { |o| o['value'].start_with?('ringparry') }
+      expect(ring).to include('dice' => nil, 'disabled' => false)
+      expect(ring['summary']).to match(/\ARing of Parry \(Rapier\) .+ dice, free\z/)
+      answer(phone, f, 'defense', ring['value'])
+      roll(tab, f, 'attacker', 2)
+      roll(phone, f, 'defender', 10)
+      # A stopped attack has nothing to approve: it commits by itself.
+      expect(f.status).to eq('done')
+      expect(app.new!.ring_parry_available?('3')).to be(false)
+    end
+  end
+
+  describe 'Martha' do
+    let(:gear) { [{ item: 'Rapier', equipped: true, drawn: true }, { item: 'Boots', name: 'Martha (Footwraps)', equipped: true }] }
+
+    it 'gives one Luck a Round for damage, kept into the wearer\'s turn and spent on their own attack' do
+      es.apply_damage(lira[:id], 3, 'slashing')
+      es.apply_damage(lira[:id], 3, 'slashing')
+      expect(lira[:item_luck]).to eq(1)
+      turn_of(lira)
+      expect(lira[:item_luck]).to eq(1)
+      f = ask(phone, 'Rapier', wolf)
+      post_json("/api/dm/flows/#{f.id}/command", { action: 'approve' }, tab) unless f.server_run?
+      answer(tab, f, 'defense', 'none') if prompt(tab, 'defense')
+      luck = prompt(phone, 'luck:item')
+      expect(luck['luck_remaining']).to eq(1)
+      expect(luck['options'].map { |o| o['value'] }).to eq(["item:#{lira[:id]}|none", "item:#{lira[:id]}|pos|1|attacker"])
+      answer(phone, f, 'luck:item', "item:#{lira[:id]}|pos|1|attacker")
+      expect(f.roll_tasks.find { |t| t['roll']['roll_id'] == 'attacker' }['roll']['positive_reroll']).to eq(1)
+      f.roll_tasks.map { |t| t['roll']['roll_id'] }.each { |id| roll(phone, f, id, 10) }
+      post_json("/api/dm/flows/#{f.id}/command", { action: 'confirm' }, tab) unless f.runner[:commit]
+      post_json("/api/dm/flows/#{f.id}/command", { action: 'commit' }, tab)
+      expect(f.status).to eq('done')
+      expect(lira[:item_luck]).to eq(0)
+    end
+
+    it 'gives nothing for a hit that does no damage, or once the wraps are off' do
+      es.apply_damage(lira[:id], 0, 'slashing')
+      Equipment.instance.unequip_stack('creature:3', 1)
+      es.apply_damage(lira[:id], 3, 'slashing')
+      expect(lira[:item_luck]).to eq(0)
+    end
+  end
+
+  describe 'Mirror Shield' do
+    let(:gear) { [{ item: 'Light wooden shield', tier: 1, name: 'Mirror Shield', equipped: true }] }
+
+    it 'penalizes attacks against its bearer by 1' do
+      expect(app.new!.attacks_against_modifiers(lira[:id], 'melee')).to include(['Circumstance', -1, 'Mirror Shield'])
+      expect(app.new!.attacks_against_modifiers(wolf[:id], 'melee')).to be_empty
+    end
+
+    def cast(defense, reflects: 'Mirror Shield', caster_successes: 2)
+      es.resolve_cast_payload(
+        'commit' => true, 'caster' => { 'id' => wolf[:id], 'dice' => 2, 'successes' => caster_successes },
+        'spell' => { 'name' => 'Fire Dart', 'tier' => 1, 'attack_roll' => true, 'damage_type' => 'fire', 'casting_attribute' => 'wis' },
+        'targets' => [{ 'id' => lira[:id], 'reflects' => reflects, 'defense' => defense, 'effects' => [] }]
+      )[:targets]
+    end
+
+    it 'turns a ranged Spell it Blocks on the caster' do
+      out = cast({ 'choice' => 'block', 'dice' => 2, 'successes' => 30 })
+      expect(out.map { |t| [t[:id], t[:outcome]] }).to eq([[lira[:id], 'reflected'], [wolf[:id], 'hit']])
+      expect(Conditions.store.instance_for('2003').state.hp_damage.values.sum).to be_positive
+      expect(Conditions.store.instance_for(3).state.hp_damage.values.sum).to eq(0)
+    end
+
+    it 'is read from the shield worn, for a Spell at range' do
+      out = app.new!.resolve_cast_request(
+        'commit' => false, 'caster' => { 'id' => wolf[:id], 'dice' => 2, 'successes' => 2 },
+        'spell' => { 'name' => 'Fire Dart', 'tier' => 1, 'cast_skill' => 'arcana' },
+        'targets' => [{ 'id' => lira[:id], 'defense' => { 'choice' => 'block', 'dice' => 2, 'successes' => 30 } }]
+      )[1]
+      expect(out[:targets].map { |t| t[:outcome] }).to eq(%w[reflected hit])
+    end
+
+    it 'turns nothing when the Block fails, the target Dodges, or the shield is another' do
+      expect(cast({ 'choice' => 'block', 'dice' => 2, 'successes' => 0 }).size).to eq(1)
+      expect(cast({ 'choice' => 'dodge', 'dice' => 2, 'successes' => 30 }).size).to eq(1)
+      expect(cast({ 'choice' => 'block', 'dice' => 2, 'successes' => 30 }, reflects: nil).size).to eq(1)
+    end
+  end
+
+  describe 'named arrows' do
+    let(:gear) do
+      [{ item: 'Longbow', tier: 1, equipped: true, drawn: true },
+       { item: 'Arrow', tier: 2, quantity: 5, name: 'Poison Arrows' }, { item: 'Arrow', tier: 3, name: '+3 Heart Seeker Arrows' }]
+    end
+
+    def shoot(weapon, die: 10)
+      f = ask(phone, weapon, wolf)
+      post_json("/api/dm/flows/#{f.id}/command", { action: 'approve' }, tab) unless f.server_run?
+      answer(tab, f, 'defense', 'none') if prompt(tab, 'defense')
+      f.roll_tasks.map { |t| t['roll']['roll_id'] }.each { |id| roll(id == 'defender' ? tab : phone, f, id, die) }
+      post_json("/api/dm/flows/#{f.id}/command", { action: 'confirm' }, tab) unless f.runner[:commit]
+      f
+    end
+
+    it 'are attacks of their own, with the better of the two enhancements' do
+      labels = initiative(phone)['options'].select { |o| o['kind'] == 'attack' }.map { |o| o['label'] }
+      expect(labels).to include(a_string_including('with Poison Arrows'), a_string_including('with +3 Heart Seeker Arrows'))
+      w = app.new!.attack_weapons(lira).to_h { |x| [x[:ammo_name], x[:enhancement]] }
+      expect(w).to include('Poison Arrows' => 2, '+3 Heart Seeker Arrows' => 3)
+    end
+
+    it 'poison the target for moderate Constitution damage, and are used up' do
+      f = shoot('with Poison Arrows')
+      expect(f.runner[:fields].find { |x| x[:key] == 'poison' }).to include(suffix: 'Arrow Poison')
+      post_json("/api/dm/flows/#{f.id}/command", { action: 'commit' }, tab)
+      expect(Conditions.store.instance_for('2003').state.afflictions.keys.map(&:to_s)).to include('arrow_poison')
+      expect(carried('Poison Arrows')).to eq(4)
+    end
+
+    it 'deal 4 a Critical and ignore the target\'s Tier (Heart Seeker)' do
+      hit = { target_id: wolf[:id], commit: false, attack_kind: 'ranged', defense: { choice: 'none' },
+              attacker: { id: lira[:id], dice: 3, speed: 0, successes: 4, faces: [10, 10, 2] } }
+      weapon = { base_damage: 1, bonus_damage: 0, damage_types: ['piercing'], threshold: 5, bleed: 0 }
+      allow(es).to receive(:combatant_tier) { |id| id == wolf[:id] ? 3 : 1 }
+      plain  = es.resolve_attack_payload(hit.merge(weapon: weapon))
+      seeker = es.resolve_attack_payload(hit.merge(weapon: weapon.merge(ignores_tier: true, critical_modifier: 4)))
+      expect(plain[:inherent_dr]).to eq(10)
+      expect(seeker[:inherent_dr]).to eq(0)
+      expect(seeker[:damage_math][:successes]).to eq(plain[:damage_math][:successes] + 4)
+    end
+
+    it 'the last one shot leaves the list' do
+      f = shoot('with +3 Heart Seeker')
+      post_json("/api/dm/flows/#{f.id}/command", { action: 'commit' }, tab)
+      expect(option(phone, 'Heart Seeker')).to be_nil
+    end
+  end
+
+  describe 'Mirror Marble' do
+    let(:gear) { [{ item: 'Trinket', tier: 1, name: 'Mirror Marble' }] }
+
+    it 'is crushed as a Main Action for partial concealment, and is gone' do
+      pool = es.combat_pool_remaining(lira[:id])
+      o = option(phone, 'Crush Mirror Marble')
+      post_json('/api/turn/requests', { key: o['key'] }, phone)
+      expect(es.combat_pool_remaining(lira[:id])).to eq(pool - Encounter::Config.main_action_minimum)
+      expect(app.new!.attack_condition_reroll('2003', '3')).not_to be_nil
+      expect(carried('Mirror Marble')).to eq(0)
+      expect(option(phone, 'Crush Mirror Marble')).to be_nil
+    end
+  end
+end

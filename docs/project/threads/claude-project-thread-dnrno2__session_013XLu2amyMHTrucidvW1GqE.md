@@ -20,3 +20,17 @@
 - Properties still unwritten: Narn, Orin, Alric's Liquor, Gary Axe's beyond +2, Alric's Locket.
 
 **Open:** which items to build, and the unwritten properties, are the author's to decide.
+
+## 2026-12-30 — Test the Ring of Parry; build and test the text-only Items
+
+**Asked:** "I don't remember ring of parry offering a chance to use it. We need to test this item." "Add these to testing and review Martha, Mirror Shield, Mirror Marble, Heart Seeker Arrows, Poison Arrows, narn." Ignore the dagger, Alric's Liquor, Orin, Alric's Locket, Ring of Bound Whimsy, Tempting Gold Coin, Hat of Disguise, Petey and Trailmix Bag. (Wand charges, in the same message, have their own thread.)
+
+**Reading used:** make the written effects of the listed Items work, then put them up for testing.
+
+**Done:**
+
+- Ring of Parry: it was offered, as a row of ten dice with only the last one live. Now one button that says it is free.
+- Martha, Mirror Shield, Mirror Marble, Heart Seeker Arrows and Poison Arrows do what their text says (`Named Items` in `equipment_config.yaml`, keyed by the Item's name; `data/` unchanged).
+- Test set-up `pending_issues/006-named-items`, and issue 12 in [troubleshooting_issues.md](../troubleshooting_issues.md), which lists the numbers chosen where the text gave none.
+
+**Open:** what Narn does (asked), the author's test, and those numbers.

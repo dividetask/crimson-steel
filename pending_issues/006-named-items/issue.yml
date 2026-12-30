@@ -1,0 +1,20 @@
+title: Named Items and the Ring of Parry
+session: session_013XLu2amyMHTrucidvW1GqE
+reference: troubleshooting_issues.md → 12
+test: |
+  Current data, Phase Combat, with Gatehouse Captain Gorbin and The Name-taker
+  against the four PCs. Everyone's main weapon is drawn. Press Start Combat.
+  - Ring of Parry (Olga): attack her with Gorbin's Battleaxe. Her tablet offers
+    one button, "Ring of Parry (Gary Axe) — 10 dice, free", even with an empty
+    Combat Pool, once a Round.
+  - Martha (Olga): once she is damaged she gains a Luck point, one a Round. On
+    her own next attack a Luck step offers it.
+  - Mirror Shield (Stumpy): attacks on him show Mirror Shield, -1. Cast Cold
+    Dart at him from The Name-taker; a Block that stops it strikes the caster.
+  - Mirror Marble (Lysander): Crush Mirror Marble on his turn costs a Main
+    Action and 4 dice, uses the marble up, and gives partial concealment for
+    3 of his turns.
+  - Arrows (Lysander): the attack offers his bow with plain, Poison and Heart
+    Seeker Arrows. Shoot The Name-taker (Tier 3) with a Heart Seeker: his Tier
+    gives him nothing, and each Critical deals 4. A Poison Arrow that wounds
+    leaves Arrow Poison as strong as the Bleeding.
