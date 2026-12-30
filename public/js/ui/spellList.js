@@ -1,6 +1,6 @@
 // The Compendium's Spells view (docs/project/compendium.md → The Spells view):
 // a tap on a group opens its spells in a pop-up; on a School or Subschool,
-// opens it larger. A spell's own popup is app.js's (.cs-spell-link).
+// opens it larger.
 
 const root = document.querySelector('[data-spell-screen]');
 if (root) initSpellScreen(root);
@@ -41,9 +41,6 @@ function initSpellScreen(root) {
   });
 
   document.addEventListener('keydown', (e) => {
-    const card = e.target.closest && e.target.closest('.sp-card');
-    if (card && e.key === 'Enter') { card.click(); return; }
-    // Esc closes a spell's own popup first, when one is open above this one.
-    if (e.key === 'Escape' && !overlay.hidden && !document.querySelector('.ce-modal')) close();
+    if (e.key === 'Escape' && !overlay.hidden) close();
   });
 }

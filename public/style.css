@@ -5490,10 +5490,8 @@ tr.lr-row.lr-flash { animation: lr-flash 0.6s ease 2; }
 .sp-notes p + p { margin-top: 4px; }
 .sp-notes b { color: #6b1f1f; }
 .sp-card {
-  background: #f6f1e7; border-radius: 8px; padding: 10px 12px; cursor: pointer;
-  border: 1px solid transparent;
+  background: #f6f1e7; border-radius: 8px; padding: 10px 12px;
 }
-.sp-card:hover, .sp-card:focus-visible { border-color: #d9c49a; }
 .sp-card-name { font-weight: bold; font-size: 15px; }
 .sp-card-facts { color: #6b1f1f; font-size: 13px; margin-top: 2px; }
 .sp-card-desc { color: #333; font-size: 14px; margin: 4px 0 0; white-space: pre-line; }

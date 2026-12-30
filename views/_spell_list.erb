@@ -30,6 +30,7 @@
       <template data-panel="<%= esc.call(g[:key]) %>">
         <div class="sp-panel">
         <h2 class="sp-panel-name <%= "tier-#{g[:tier]}" if g[:tier] %>"><%= esc.call(g[:label]) %></h2>
+        <% if (school = g[:versions].first[:school]) %><div class="sp-card-facts"><%= esc.call(school) %></div><% end %>
         <% if notes.any? %>
           <div class="sp-notes">
             <% notes.each do |c| %>
@@ -38,11 +39,14 @@
           </div>
         <% end %>
         <% g[:versions].each do |v| %>
-          <div class="sp-card cs-spell-link" role="button" tabindex="0" data-spell-name="<%= esc.call(v[:name]) %>">
+          <div class="sp-card">
             <div class="sp-card-name <%= "tier-#{v[:tier_min]}" if v[:tier_min] %>"><%= esc.call(v[:name]) %></div>
-            <div class="sp-card-facts"><%= esc.call(["Range #{v[:range]}", "Duration #{v[:duration]}", v[:activation], (v[:save] == '—' ? nil : "Save #{v[:save]}")].compact.join(' · ')) %></div>
+            <div class="sp-card-facts"><%= esc.call([("Tier #{v[:tier]}" if v[:tier]), ('Advanced' if v[:advanced]), "Range #{v[:range]}", "Duration #{v[:duration]}", v[:activation], (v[:save] == '—' ? nil : "Save #{v[:save]}")].compact.join(' · ')) %></div>
+            <% if v[:damage] %><div class="sp-card-facts">Damage <%= esc.call(v[:damage]) %></div><% end %>
             <% if v[:skills].any? %><div class="sp-card-facts">Cast with <%= esc.call(v[:skills].join(' or ')) %></div><% end %>
             <% if v[:description] %><p class="sp-card-desc"><%= esc.call(v[:description]) %></p><% end %>
+            <% if v[:channel] %><p class="sp-card-desc"><b>Channeled:</b> <%= esc.call(v[:channel]) %></p><% end %>
+            <% if v[:items].any? %><div class="sp-card-facts">Available as <%= esc.call(v[:items].join(', ')) %></div><% end %>
           </div>
         <% end %>
         </div>
@@ -62,7 +66,6 @@
     <% end %>
   <% end %>
 
-  <%# Not a <dialog>: a spell's own popup (app.js, z-index 1000) opens above it. %>
   <div class="sp-overlay" data-overlay hidden>
     <div class="sp-popup" role="dialog" aria-modal="true">
       <div data-popup-body></div>

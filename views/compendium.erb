@@ -41,8 +41,6 @@
 <% end %>
 
 <% if @view == 'spells' %>
-  <%# app.js opens a spell's popup; spellList.js the group in view and the School pop-up. %>
-  <script type="module" src="<%= asset_path('/app.js') %>"></script>
   <script type="module" src="<%= asset_path('/js/ui/spellList.js') %>"></script>
 <% end %>
 

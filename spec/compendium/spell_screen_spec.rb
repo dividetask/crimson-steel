@@ -53,6 +53,12 @@ RSpec.describe 'Compendium Spells view' do
     expect(visit('/compendium?view=spells').body).to include('Mage Hand Legerdemain (Arcane Trickster)')
   end
 
+  it "shows a version's details in the group pop-up and opens no spell popup" do
+    body = visit('/compendium?view=spells').body
+    expect(body).to include('Tier ')
+    expect(body).not_to include('cs-spell-link')
+  end
+
   it 'keeps the rows for the tablet' do
     page = JSON.parse(visit('/api/compendium?view=spells').body)['page']
     expect(page['spells']).not_to be_empty
