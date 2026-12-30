@@ -638,7 +638,9 @@ What a Spell's direct bonus on a roll is worth, for whoever writes one:
 | The bonus covers | Tier 0 | Tier 1 and up | Tiers 0 to 3 |
 |---|---|---|---|
 | Rolls in general: attack rolls, saves, every use of a Skill | 1 | the Tier | +1, +1, +2, +3 |
-| One specific use of one Skill (climb checks, moving quietly) | 1 | twice the Tier | +1, +2, +4, +6 |
+| One specific use of one Skill (climb checks, moving quietly), or another roll as narrow (dodging, ranged attacks through a wall of force) | 1 | twice the Tier | +1, +2, +4, +6 |
+
+A penalty follows the same scale.
 
 Bonuses to an attribute or to speed are not bonuses on a roll and are not on this scale.
 

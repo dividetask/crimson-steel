@@ -671,3 +671,11 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 - On Unseen Servant: "No throw out that unseen helper spell. It's the wrong school and spirits aren't willingly going to be your maid. Calling creates creatures this spell seems to describes manifesting force which is a different school".
 
 **Done:** merged from `claude/project-thread-enrelj` into this branch and `claude/temp-main`: Creation at Tiers 0 to 3 (craft, Artifice domain), the Sorcerer's spell list tied to the Wizard's, a Wizard's free Ritual Casting for every craft, and Unseen Servant out of the drafts. The project chat told Brett it took the rest of Creation as approved, and Brett raised nothing.
+
+## 76. Wall of Force (2026-12-30)
+
+**Said (in the project chat):** "Group description: Conjures a wall of force blocking passage. Ranged attacks should be double tier. +1 for 0, +2 for 1. Approved".
+
+**Done:** merged from `claude/project-thread-enrelj` into this branch and `claude/temp-main`: Wall of Force at Tiers 0 to 3, and the rule for the dice a spell's own Strength rolls. Checked against the text Brett was shown.
+
+**Open:** after the approval the project chat corrected its odds for two full tries in a turn (67% to 74% for the strongest foes) and asked whether the Strengths still suit Brett. If not, they change here.

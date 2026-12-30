@@ -76,6 +76,8 @@ Defines the vocabulary used by `encounter_design.md` and `encounter_tests.md`. C
 
 **Move**: A Main Action where a Combatant moves to another square.
 
+**Difficult Terrain**: Ground that is hard to cross, such as mud or rubble. Every square of it costs double movement.
+
 **Draw**: Taking a ranged weapon's ammunition, or a thrown weapon, in hand. Done as part of the attack, where its cost is added to the weapon's Speed, or in advance as a Free Action on the Combatant's own turn. *(configurable: Draw Cost)*
 
 **Held Ready**: Ammunition, or a thrown weapon, drawn in advance and not yet used. It stays ready across turns; a Combatant holds only one piece ready.
