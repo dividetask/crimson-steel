@@ -438,3 +438,11 @@ Then: "Bonuses include spell tier bonus as guidance, all competency including fr
 **Done:** Spark Shower, Shooting Stars, Falling Stars and Starfall, in the author's words with slips fixed. Radiant damage at Quarter Mod, Dexterity save for half. Tier 0 dazzles, the rest blind; the longer blindness on a fumble is gone. Starfall's Area lingers for Quarter Mod + Bonus Damage each round. Moved from elemental to illusion, where the other spells of real light are, so Arcane Tricksters can learn it.
 
 **Open:** the Dexterity save against Starfall's later dazzle is called by the Game Master, as Smoke Cloud's is. The app does not roll it.
+
+## 45. Resonance's subschools; radiant is light (2026-12-30)
+
+**Said:** "Wait reasonance shouldn't have a light sub school. Tell me the sub school list and spells in them for resonance". Then, on whether Spark Shower goes back to elemental: "Radiant is light damage, not fire."
+
+**Done:** listed the four subschools (illusion, dampening, elemental, warding) and their spells. Spark Shower stays in illusion with Light and Dazzle; elemental's text stays. No rule treats radiant as fire. Two texts of Sacred Flame read like it.
+
+**Open:** new wording for those two: "Holy fire rains down on the area." (Sacred Pyre) and "Radiant energy, from a single dart to a burning pyre." (the group).
