@@ -130,3 +130,20 @@
 **Done:** Claude agreed: now that fewer dice can be rolled, a bonus action (2 dice at least, not 4, and no main action used) is a real upgrade. The review file has the new actions. A free action can cost no dice, which would give +3 for nothing, so Claude added a floor of 2 dice at Tier 3. "Others" is read as you or an ally.
 
 **Open:** Foresight's approval, with the floor of 2 dice at Tier 3 and the name Premonition.
+
+## 14. Despair, Shield, Resist Energy and Smite (2026-12-30)
+
+**Said:**
+- Despair: "Group description: Immobilize creatures with grief. I think each of these spells should be considered being added to a domain. Any emotion spell should be considered as a bard spell. How does T1 Despair compare to T1 Laughter? Which is more powerful? It sounds like they are nearly identical"
+- Shield: "If you are giving yourself a bonus to defence, as a reaction, then you cannot take a reaction to actually defend. We currently have healing ward, which probably should be moved to the warding school as it doesn't actually heal."
+- Resist Energy: "These spells should grant a saving throw bonus to effects with the specified descriptor (fire, cold, electricity, acid). Additionally fire and cold should give the bonus to heat and cold descriptors. Reducing damage by 1 is pretty mild. Make it 2 for T0, 5 for T1, 10 for T2, 20 for T3. Remove that immunity nonsense. Remember we will eventually have to make T5 versions. If they are already immune at T3 then what possible growth will we have?"
+- "Smite sounds alot like a spell we already have"
+
+**Done:**
+- Review file, Despair: a Bard and a Despair-domain spell with Brett's group description. It inflicts a new condition, despondent (cannot move, cannot take reactions), with a free new save each turn. Claude's earlier draft had a fault: its new save cost a full turn action, which a distracted creature can never take.
+- Review file, Resist Energy: 2, 5, 10 and 20 less damage; save bonuses of +1, +2, +4 and +6 (Claude's numbers, as Protection from Poison has); Tiers 2 and 3 renamed Elemental Ward and Elemental Aegis; Protection domain suggested, in place of Invocation.
+- Catalog: Healing Word moved from pneumancy (healing) to resonance (warding). "Healing ward" is read as Healing Word, since Ward is already a warding spell.
+
+**Rules for every series:** consider a domain for each; consider any emotion spell for Bards; no immunity by Tier 3, so Tiers 4 and 5 have room to grow.
+
+**Open:** approval of Foresight, Despair and Resist Energy; whether to drop Shield (Healing Word and Spiritual Shield cover it) and Smite (close to Divine Favor); whether Fear is a Bard spell too.

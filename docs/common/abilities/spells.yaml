@@ -1173,8 +1173,8 @@ Healing Word:
   type: spell
   tier: [0, 1, 2, 3]
   prefix: [Trivial, Lesser, Standard, Improved]
-  school: pneumancy
-  subschool: healing
+  school: resonance
+  subschool: warding
   polarity: positive
   activation_time: reaction
   range: Close
