@@ -325,6 +325,25 @@ Shape Stone:
       description: "Turn earth and stone on the ground in the area into quicksand, which is difficult terrain. Creatures in it take a -6 Circumstance (Focus) penalty to dodge. When this is cast, each creature in the area makes a Dexterity save to jump to the nearest square outside. A creature that fails, enters later or ends its turn in the quicksand makes a Strength save. Each failure drags it one step deeper: held, then pinned, then buried and unable to breathe. Breaking free raises it one step. When the spell ends, the ground hardens around anyone still in it, who must be dug out."
   description: "Soften earth and stone beneath your hands, and shape them as a potter shapes clay."
 
+Blink:
+  type: spell
+  tier: [0, 1, 2, 3]
+  name: [Phase, Flicker, Blink, Mass Blink]
+  school: convergence
+  subschool: planar
+  domains: [Travel]
+  skills: [arcana, perform_woodwind]
+  range: Self
+  target: self
+  duration: rank turns
+  variant_overrides:
+    - { duration: 1 round, description: "Each time you use a move action, you can pass through one creature, or one door, grate or wall up to 6\" thick." }
+    # A Scroll takes a main action on its reader's own turn: too late to answer an attack.
+    - { activation_time: reaction, duration: instant, no_scroll: true, description: "You turn ethereal for about a second, just as something is about to hit you." }
+    - { description: "You flicker in and out of the world. As a reaction or move action, you can turn ethereal for about a second, as Flicker or Phase." }
+    - { target: null, area: { shape: circle, size: 2, anchor: caster, zone: false }, duration: rank minutes, description: "You and every willing creature in the area gain the effects of Blink." }
+  description: "Step sideways out of the world, and let walls and blades pass through you like mist."
+
 Foresight:
   type: spell
   tier: [0, 1, 2, 3]
