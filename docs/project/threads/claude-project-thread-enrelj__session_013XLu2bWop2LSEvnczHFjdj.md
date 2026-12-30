@@ -55,3 +55,11 @@
 **Done:** every Tier starts with a Wisdom save, and a creature that makes it is unaffected. One that fails still saves again at each attack on someone else. Orb is among the items of every Tier. Both are in the review file and the YAML draft, not the catalog.
 
 **Open:** Grudge is language-dependent and an orb says nothing: Claude suggests dropping the tag. Still unanswered from entry 4: the mana of a caster who loses the action, and Clerics of Vengeance.
+
+## 6. Seething Feud (2026-12-30)
+
+**Said:** "Maybe Seething Feud would be better? We don't need to use Grudge for each version. It is imporant the names sound good."
+
+**Done:** Tier 2 is Seething Feud in the review file and the YAML draft: Petty Grudge, Grudge, Seething Feud, Blood Feud. Offered an alternative with a different noun for each Tier: Petty Spite, Grudge, Seething Hatred, Blood Feud.
+
+**Open:** the author's word on the names, and the three questions on Grudge from entries 4 and 5.
