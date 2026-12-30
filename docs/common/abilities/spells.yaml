@@ -165,6 +165,26 @@ Grudge:
     - { range: Medium, target: null, area: { shape: circle, size: 6, anchor: point, foes: true, zone: false }, duration: rank minutes, description: "As Seething Feud, but it affects only enemies, the penalty and bonus are 3, and a creature that loses an attack this way cannot attack anyone but you until its next turn." }
   description: "Turn creatures' anger on you."
 
+Despair:
+  type: spell
+  tier: [0, 1, 2, 3]
+  name: [Pang of Despair, Despair, Crushing Despair, Overwhelming Grief]
+  school: enchantment
+  subschool: emotion
+  domains: [Despair]
+  skills: [arcana, perform_]
+  range: Close
+  target: "1"
+  save: [{ attribute: wis, fail: despondent, success: "0" }]
+  target_escape_save: { action: free, attribute: wis }
+  duration: rank turns
+  variant_overrides:
+    - { duration: 1 turn, target_escape_save: null, description: "Target creature makes a save or is despondent." }
+    - { description: "Target creature makes a save or is despondent. At the start of each of its turns, it makes another save to end the grief." }
+    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: point }, description: "Every creature in the area makes a save or is despondent. At the start of each of its turns, it makes another save to end the grief." }
+    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point, foes: true }, damage_type: emotional, damage_mod: quarter, save: [{ attribute: wis, fail: stunned, success: despondent, damage_on_success: none }], description: "Every enemy in the area makes a save or takes emotional damage and is stunned by grief; on a success it takes no damage and is despondent. At the start of each of its turns, it makes another save to end the grief." }
+  description: "Immobilize creatures with grief."
+
 Foresight:
   type: spell
   tier: [0, 1, 2, 3]

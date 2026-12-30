@@ -371,6 +371,7 @@ helpers do
     spell['attacked_alone'] = true if save_meta && save_meta['attacked_alone']
     if save_meta
       on_success = spell['default_damage'] ? 'halved' : (%w[half halved].include?(save_meta['success'].to_s) ? 'halved' : 'none')
+      on_success = 'none' if save_meta['damage_on_success'].to_s == 'none'
       # The Conditions the Save itself names (abilities_design.md → Save
       # Spec): `fail` for a target that fails it, `success` for one that makes
       # it. Only where the Spell's targets are the ones who roll: a Save its

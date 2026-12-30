@@ -570,3 +570,9 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Done:** Might, Grace, Vigor, Wit, Insight and Presence are cast with Arcana or Druidic. Not changed, though in the same subschool: Grasp, Low Light Vision and Expeditious Retreat, which raise no attribute.
 
 **Found and fixed:** giving Bards Fear (entry 56) had taken it from Arcana casters, because Fear named no skill and so was Arcana by default. It now names both.
+
+## 61. Despair (2026-12-30)
+
+**Said (in the project chat):** "Let's add another detail to T3 Overwhelming Grief. Do some emotional damage on a failed save. Approved".
+
+**Done:** merged Despair and its despondent condition from `claude/project-thread-enrelj` into this branch and `claude/temp-main`.
