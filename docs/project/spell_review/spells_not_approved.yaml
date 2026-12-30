@@ -3,7 +3,7 @@
 # Part 2: Detect Magic as changed by claude/gallant-heisenberg-w7id8c.
 # Part 3: catalog spells not yet approved.
 # Part 4: drafts proposed on claude/wizardly-allen-y2tj56 (Hideous Laughter's higher Tiers, Rally, Jeer).
-# Part 5: drafts proposed on claude/temp-main (light Subschools; Despair for the Arcane Trickster).
+# Part 5: drafts proposed on claude/temp-main (light Subschools; Grudge and Despair are in the catalog).
 # Catalog spells replaced by a draft in part 1 (left out of part 3):
 #   Mage Hand -> Mage Hand (draft)
 #   Grease -> Grease (draft)
@@ -748,28 +748,6 @@ Jeer:
 # emotion spells for the Arcane Trickster. Each names the D&D 3.5 / 5e /
 # Pathfinder 1e / 2e spells it draws on.
 # ---------------------------------------------------------------------------
-
-Despair:
-  # From Crushing Despair (3.5, PF1) and Overwhelming Grief (PF1).
-  type: spell
-  status: draft
-  tier: [0, 1, 2, 3]
-  name: [Pang of Despair, Despair, Crushing Despair, Overwhelming Grief]
-  school: enchantment
-  subschool: emotion
-  range: Close
-  target: "1"
-  save:
-    - attribute: wis
-      fail: distracted
-      success: "0"
-  duration: rank turns
-  variant_overrides:
-    - { duration: "1 turn", description: "Target creature makes a save or is distracted by grief." }
-    - { description: "Target creature makes a save or is distracted by grief. It repeats the save at the end of each of its turns, ending the effect on a success." }
-    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: point }, description: "Every creature in a 10-foot radius makes a save or is distracted by grief. Each repeats the save at the end of each of its turns, ending the effect on itself on a success." }
-    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point }, save: [{ attribute: wis, fail: distracted, fumble: stunned, success: "0" }], description: "Every enemy in a 20-foot radius makes a save or is distracted by grief; one that fumbles is stunned instead. Each repeats the save at the end of each of its turns, ending the effect on itself on a success." }
-  description: "Grief that leaves creatures distracted: one creature for a moment at first, then for several turns, then everyone in an area."
 
 Anticipate Peril:
   # From Anticipate Peril (PF1), Alarm (5e) and Forewarn (PF2).

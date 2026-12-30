@@ -525,3 +525,34 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Done:** merged Grudge (Petty Grudge, Grudge, Seething Feud, Blood Feud) from `claude/project-thread-enrelj` into this branch, and Grudge alone into `claude/temp-main`. Its details are in that thread's notes.
 
 **Open:** Light and Darkness's new wording (entry 53) is still not on `claude/temp-main`, waiting for the author's approval.
+
+## 55. Area sizes, Healing domain, Simple Combat's spells (2026-12-30)
+
+**Asked (in the project chat's numbered list) and answered:**
+- 10, show each spell's area size on its page, as "Self · 30' radius": "yes".
+- 11, Protection from Poison in the Healing domain as well as Protection: "Yes".
+- 17, Standard Spiritual Shield and Lesser Spiritual Weapon in steps 13 and 14 of the Simple Combat test: "Yes".
+
+**Done:** the size follows the Range everywhere a spell's Range is shown. An area as wide as a named Range reads "Long radius"; one that grows reads "rank*10' radius". The other two as asked. The Simple Combat test itself still waits to be rewritten from step 11.
+
+**Also answered there, done in other threads:** Light and Darkness's descriptors and damage, Foresight, Resist Energy, dropping Shield and Smite, Fear for Bards, and the class feats.
+
+## 56. Foresight, Resist Energy and the class feats (2026-12-30)
+
+**Said (in the project chat's numbered list):** Foresight "Yes approved"; Resist Energy "approved"; Fear for Bards "Yes"; Ritual Casting "should still be offered for Invocation skill as non clerics might learn it". Earlier: "Magic classes should grant feats for their skill, rather then specifying which feats they can take."
+
+**Done:** merged both threads' work into this branch and `claude/temp-main`: Foresight, Resist Energy, Healing Word as a warding spell, the energy descriptors and Fear for Bards from `claude/project-thread-enrelj`; the class feats from `claude/project-thread-qe2hvf`. The details are in those threads' notes.
+
+**Open:** Light and Darkness with their new descriptors, coming from the light levels thread. Despair is not approved yet.
+
+## 57. Light and Darkness approved (2026-12-30)
+
+**Said (same list):** "Give this spell the light descriptor. Give the darkness spells the darkness descriptor then change the text to something like this "Raise the light level by 2 steps. It dispels any Tier 0 magic it touches with the darkness descriptor.". Then it is approved." Brilliant Light and Pitch Darkness deal Starfall's amount.
+
+**Done:** merged from `claude/project-thread-qfue10` into this branch and `claude/temp-main`. Their pages show their radius after the Range, like every other spell's area size.
+
+## 58. Back a Turn (2026-12-30)
+
+**Said (same list):** "Back a turn only changes whose turn it is, gives them their main actions back and nothing else."
+
+**Done:** merged from `claude/project-thread-bpmc0h` into this branch and `claude/temp-main`.

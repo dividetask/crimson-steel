@@ -1,4 +1,5 @@
 require 'abilities'
+require 'atlas'
 require_relative 'conditions/catalog'
 require_relative 'sheet_cards'
 
@@ -21,7 +22,6 @@ module SpellDetail
     # potions, wands, and some classes allow it) rather than a Skill on the
     # list. So it is dropped from the Casting Skills shown here.
     universal = Array((Abilities.catalog.config.universal_casting_skills rescue [])).map(&:to_s)
-    range = spell['range'].is_a?(Integer) ? "#{spell['range']} ft" : spell['range'].to_s
     school = spell['school'] && spell['school'].to_s.capitalize
     school += " (#{spell['subschool']})" if school && !spell['subschool'].to_s.empty?
     marks = Array(spell['descriptors']) + Array(spell['properties']).map { |p| p.tr('_', '-') }
@@ -38,7 +38,7 @@ module SpellDetail
                    end,
       tier_min:    tiers.map(&:to_i).min,
       advanced:    !!spell['advanced'],
-      range:       range.empty? ? '—' : range,
+      range:       range(spell),
       duration:    duration(spell).then { |d| d.empty? ? '—' : d },
       activation:  case spell['activation_time'].to_s
                    when '', 'main' then 'Main Action'
@@ -56,6 +56,36 @@ module SpellDetail
       conditions:  conditions(spell)
     }
   end
+
+  # The Range as every page and tablet shows it, with the size of its Area:
+  # "Self · 30' radius".
+  def range(spell)
+    range = spell['range'].is_a?(Integer) ? "#{spell['range']} ft" : spell['range'].to_s
+    [range, area_size(spell)].compact.reject(&:empty?).join(' · ').then { |t| t.empty? ? '—' : t }
+  end
+
+  AREA_MEASURES = { 'circle' => 'radius' }.freeze
+  FEET_PER_MILE = 5280
+
+  # "10' square", "Long radius" (a named Range), "rank*10' radius" (grows with rank).
+  def area_size(spell)
+    area = spell['area']
+    unless area.is_a?(Hash) && area['size']
+      # Light and Darkness fill a radius around their target, with no Area.
+      lit = spell.dig('effect_hash', 'radius')
+      return lit.is_a?(Integer) ? "#{distance(lit)} radius" : nil
+    end
+
+    feet = Atlas::Config.feet_per_square
+    size = area['size'].to_s
+    size = if size.match?(/\A\d+\z/) then distance(size.to_i * feet)
+           elsif (m = size.match(/\A(?:(\d+)\*)?rank\z/)) then "rank*#{(m[1] || 1).to_i * feet}'"
+           else size
+           end
+    "#{size} #{AREA_MEASURES.fetch(area['shape'], area['shape'])}"
+  end
+
+  def distance(feet) = (feet % FEET_PER_MILE).zero? ? "#{feet / FEET_PER_MILE} mile" : "#{feet}'"
 
   # The Duration as every page and tablet shows it: a Channeled Ability ends
   # with its caster's Concentration, so its `duration` is the longest it lasts.

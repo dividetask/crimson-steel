@@ -177,6 +177,23 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     expect(target_conditions.map { |c| c[:name] }).to eq(['shaken'])
   end
 
+  it 'deals its damage only on a failed save, and stuns or roots (Overwhelming Grief)' do
+    failed = cast('Overwhelming Grief', save: 0)
+    expect(failed['applied'].find { |a| a['kind'] == 'damage' }).to include('damage_type' => 'emotional')
+    expect(target_conditions.map { |c| c[:name] }).to eq(['stunned'])
+    @cond['2'].remove_effects_named('stunned')
+    saved = cast('Overwhelming Grief', save: 5)
+    expect(Array(saved['applied']).select { |a| a['kind'] == 'damage' }).to eq([])
+    expect(target_conditions.map { |c| c[:name] }).to eq(['despondent'])
+  end
+
+  it 'leaves a despondent creature no movement and no reactions (Despair)' do
+    cast('Despair', save: 0)
+    expect(target_conditions.map { |c| c[:name] }).to eq(['despondent'])
+    expect(@cond['2'].adjusted_value('speed', 30)).to eq(0)
+    expect(@cond['2'].flag?('cannot_react')).to be(true)
+  end
+
   it 'lays nothing on an observer who rolls the Save (Blindspot)' do
     cast('Blindspot', save: 0)
     expect(target_conditions).to eq([])

@@ -167,3 +167,15 @@
 - Merged `claude/project-thread-13xxim`, without its builds and logs.
 
 **Open:** Despair, held until Brett has the answer about despondent. Glitterdust is the next group.
+
+## 16. Despair approved (2026-12-30, in the project chat)
+
+**Said:** "Let's add another detail to T3 Overwhelming Grief. Do some emotional damage on a failed save. Approved"
+
+**Done:**
+- Despair is in the catalog, with the cracked mirror as its icon (Claude's pick), for Arcana, any Perform and the Despair domain.
+- The new condition despondent: cannot move, and cannot take reactions. The app applies both.
+- Overwhelming Grief deals emotional damage when the save against the cast is failed, and none when it is made. The amount is the rules' default: Successes + Quarter Mod + Tier + Competency. The later saves that end the grief deal none. The app does this (`damage_on_success: none` on a Save).
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open:** Glitterdust, shown to Brett for approval.

@@ -21,7 +21,7 @@ stood, then a line per creature changed:
   `no request` for what the server does on its own (start-up).
 - **When in the game** — the Phase, the Scene, the Round or *no combat*.
 
-A deleted creature's Conditions going, and a turn taken back (Back a Turn), are
-logged as the changes they make. The server writes it from start-up
+A deleted creature's Conditions going are logged as the changes they make. The
+server writes it from start-up
 (`EffectLog.enabled`, `app.rb`); the specs never do. Code:
 `lib/effect_log.rb`, called from `Conditions::Store#persist!`.

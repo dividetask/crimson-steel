@@ -494,16 +494,14 @@ For a Combatant that does nothing with its turn — one that is incapacitated, m
 
 Inputs: none.
 
-For an *Advance Turn* made by mistake. The Game Master gives the turn back to the Combatant whose turn ended last, so it can go on acting. Nothing any Creature has done is undone.
+For an *Advance Turn* made by mistake. The Game Master gives the turn back to the Combatant whose turn ended last, with its Main Actions, so it can go on acting. Whose turn it is and those Main Actions are all that changes: nothing is undone, neither what any Creature has done nor what the *Advance Turn* did, however soon it is pressed.
 
 **Whose turn.** `ended_turns` lists the Combatants whose turns have ended, oldest first: each *Advance Turn* adds the outgoing Combatant, and only the last {{Turns Kept}} are held. *Back A Turn* gives the turn to the last one listed and takes it off the list, so doing it again goes back one turn more. With the list empty there is no turn to give back.
 
-**Nothing has happened since.** Each turn that ends is kept twice: a copy taken before anything that ending it does, and one taken once all of it is done. A copy holds the whole Combat State; every Creature's Conditions State, and the Zone Effects; each Map's Tokens and Zones; Chronicle's current Timestamp. While all of these are exactly what the last ended turn left, *Back A Turn* takes that *Advance Turn* back whole: the copy from before it is put back, as if the turn had never been ended — what its Per-Turn Cleanup ended is held again, a Time Tick or Round that passed with it has not passed, and nothing is added to `turn_returns`. The last {{Turns Kept}} pairs of copies are held, in memory only: after a restart of the server the turn is given back as below.
-
-**Something has happened since.** Nothing is put back. There is then no turn to give back to a Combatant that is dead (*Creature Is Dead?*), nor to one whose next turn is under way already — it is the Acting Combatant with its turn started, or it waits in `turn_returns` with its turn started — since it is acting as it is. Otherwise:
+**Giving it back.** There is no turn to give back to a Combatant that is dead (*Creature Is Dead?*), nor to one whose next turn is under way already — it is the Acting Combatant with its turn started, or it waits in `turn_returns` with its turn started — since it is acting as it is. Otherwise:
 1. Take the Combatant off `ended_turns`.
 2. Add the Acting Combatant to the end of `turn_returns`, with whether its turn was started (null when nobody was acting).
-3. `acting_combatant_id` = the Combatant given the turn; its `turn_started` = true. Its Combat Pool, its Main Actions and everything else stand as they are: nothing is refilled, and no *Start Turn* is asked.
+3. `acting_combatant_id` = the Combatant given the turn; its `turn_started` = true. Its Main Actions are granted anew: as many as a turn gives it now (*Conditions on a turn*), whatever it had spent. Its Combat Pool and everything else stand as they are: no dice are refilled, a full round attack it had ended stays ended, and no *Start Turn* is asked.
 4. Persist.
 
 What that turn's *Advance Turn* ended stays ended — a Concentration that was not channeled, a cast that was not kept up — and a Time Tick or Round that passed with it has passed.
@@ -1129,8 +1127,8 @@ The upkeep runs before the turn's Main Actions are granted, so an Effect that ha
 
 **Lingering Areas.** An Area whose `linger` is set (`../abilities/abilities_design.md` → *Area*; the Elemental Ladder's Tier 3) keeps hurting for as long as its Zone stands. When the cast is committed, what it deals is fixed and kept with its Zone Effect (`metadata.linger`): the default Spell damage on no Successes — the `linger` mod of the casting attribute + Tier + the casting skill's Competency — with the Spell's Damage Type and its caster's Tier.
 
-- **Who.** Each Creature that starts its turn with its Token inside the Zone on the active Map: the Token's centre within the circle's radius, or within the square. That is how the Map catches Creatures for the cast itself. The caster is no exception. A Creature with no Token takes nothing.
-- **What.** The kept damage, with no roll and no save, less the Tier Mismatch reduction (against the caster's Tier at the cast) and the Creature's own damage reduction, through *Apply Damage* with `hit = false`. Several Areas each deal their own.
+- **Who.** Each Creature that starts its turn with its Token inside the Zone on the active Map: the Token's centre within the circle's radius, or within the square. That is how the Map catches Creatures for the cast itself. The caster is no exception, unless the Area `spares_caster`. A Creature with no Token takes nothing.
+- **What.** The kept damage, doubled for a Race the Area's `double` names, with no roll and no save, less the Tier Mismatch reduction (against the caster's Tier at the cast) and the Creature's own damage reduction, through *Apply Damage* with `hit = false`. Several Areas each deal their own.
 - **How long.** Through the Round the Zone ends in: the caster's turn in that Round takes it off the Map, after the upkeep of that turn (*Area Spells place a Zone*).
 - **Shown.** What the upkeep dealt is kept on the Combatant until its next turn begins (`turn_start`) and is named on its turn panel.
 

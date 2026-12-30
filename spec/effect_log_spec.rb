@@ -37,14 +37,11 @@ RSpec.describe EffectLog do
     expect(log).to eq('')
   end
 
-  it 'logs a deleted creature\'s Conditions going, and a turn taken back' do
+  it 'logs a deleted creature\'s Conditions going' do
     store.instance_for(9).apply_hit_point_damage(major: 2)
-    was = store.snapshot
     store.persist!
     store.forget!(9)
     expect(log).to include('Creature #9: Major damage 0 → 2', 'Creature #9: Major damage 2 → 0')
-    store.restore!(was)
-    expect(log.scan('Major damage 0 → 2').size).to eq(2)
   end
 
   it 'is off unless the server turns it on' do

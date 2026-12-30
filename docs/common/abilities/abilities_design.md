@@ -115,7 +115,7 @@ A damaging spell uses the formula in its entry. Without one it deals **default s
 - all your bonuses on the casting roll, penalties included;
 - your net successes: the casting roll’s own for a spell with a save, the check’s for a spell attack.
 
-Round the total down. A successful save halves default spell damage. What is left is reduced like any other damage (Chapter 10).
+Round the total down. A successful save halves default spell damage, unless the spell says otherwise. What is left is reduced like any other damage (Chapter 10).
 
 **Halving.** Halve each severity separately, rounding down. A point lost to rounding drops one severity instead, and a minor point lost is gone.
 
@@ -305,6 +305,7 @@ A Spell's own `tier` in an `add` Formula is the `tier` its Effect Hash reads (*E
 | `duration` | Duration or absent | How long the Conditions this Save lays last. Absent: the Ability's own `duration`. |
 | `above` | mapping or absent | Other results for a target whose score in `attribute` is higher than `score`: `{ attribute, score, <outcome_key>… }`, `fail` required. They replace every result of the Save Spec for that target. The score is the Effective Attribute, Ability Damage taken off (Lesser Paralyze: a Creature whose Wisdom is drained to 10 can be paralyzed). |
 | `attacked_alone` | bool | Default `false`. A Condition this Save lays that ends when its Creature or an ally is attacked (lulled) ends only when the Creature itself is (Calm Crowd). |
+| `damage_on_success` | `none` | A made save takes none of the Spell's default damage, where it otherwise takes half (Overwhelming Grief). |
 | `<outcome_key>` | Effect string | One entry per Save Outcome Key — `fail` (required), `success` (optional), `fumble` (optional). |
 
 An Effect string is one of:
@@ -409,6 +410,9 @@ Presence of a Channel Block makes a Catalog Ability a Channeled Ability. The Com
 | `suppress` | enum | absent | `silence`, `items`, `spells` or `magic`. The Zone holds the magic of whoever stands in it, each level all the ones before it too (`../encounter/encounter_design.md` → *Suppressed magic*). The Silence series. |
 | `splash` | enum | absent | `bonus`, on a burst (an attack-roll Variant whose Area is anchored on its target) only. The creature aimed at takes a plain hit; every other creature the Area catches takes Bonus Damage alone, saved for half (`../encounter/encounter_design.md` → *A burst*). |
 | `linger` | enum | absent | `quarter` or `half`. The Area keeps hurting: each Creature that starts its turn inside the Zone takes that mod of the casting attribute + the damage bonus, with no roll and no save (`../encounter/encounter_design.md` → *Lingering Areas*). A circle or a square only. |
+| `damage_type` | Damage Type | the Spell's | With `linger`: the type of the lingering damage alone, for a Spell that deals none when cast (Brilliant Light). |
+| `spares_caster` | bool | `false` | With `linger`: the caster takes none of it. |
+| `double` | list of string | absent | With `linger`: Races, or the parents of Races, that take twice the damage. |
 | `foes` | bool | `false` | The Area works only on the caster's foes: a Creature of its side that it catches rolls no Save and nothing is laid on it (Mass Paralyze). |
 | `zone` | bool | `true` | `false`: the Area only says whom the cast catches, and leaves no Zone on the Map for its duration (Calm Crowd). |
 
@@ -700,7 +704,7 @@ A Ritual is the circle drawn out for one cast of a Spell ([abilities_glossary.md
 - The Spell's Tier is no higher than its own.
 - It holds the Feat **Ritual Casting** bound to a Skill the Spell lists ([feats_design.md](../feats/feats_design.md) → *Skill Feats*). The Ritual is cast with that Skill. A Wizard and an Arcane Trickster hold the Feat for `arcana` from level 1.
 
-No Ritual Casting is bound to `invocation`. A Cleric's **Sacred Rites** (level 1, an Ability, not a Feat) is the one way to an Invocation Ritual: every Spell that can be cast with Invocation, no book needed, at or below its Tier.
+A Cleric's **Sacred Rites** (level 1, an Ability, not a Feat) gives it a Ritual for every Spell that can be cast with Invocation, no book needed, at or below its Tier. Anyone else with Invocation takes Ritual Casting for it and needs the book, as with any other Skill.
 
 - **Drawing it** takes the `Ritual` config's `cast_time` for the Spell's Tier, in minutes, and its `gold` for that Tier. The shortest of them is many Rounds: a Ritual is never the work of a turn.
 - **Casting from it** is then one cast of the Spell, at the Spell's own `activation_time`, Mana cost and any other cost it carries. The cast uses the Ritual up.

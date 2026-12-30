@@ -132,15 +132,15 @@ Cases:
 
 **Nothing to go back to before a turn has ended.** A Combat that has just started: *Back A Turn* changes nothing and says there is no turn to go back to.
 
-**An Advance Turn made by mistake is taken back whole.** A has spent 5 Combat Pool dice and one Main Action, and holds a Concentration it has not channeled this turn. *Advance Turn* ends the Concentration and passes the turn to B. Nothing else happens; the Combat is only read. *Back A Turn*: `acting_combatant_id` = A with its turn started, its pool short the same 5 dice, one Main Action left and the Concentration held again; B is as it was before A's turn ended; `ended_turns` and `turn_returns` are empty.
+**Only the turn and the Main Actions change.** A has spent 5 Combat Pool dice and both Main Actions, and holds a Concentration it has not channeled this turn. *Advance Turn* ends the Concentration and passes the turn to B, whose turn starts. *Back A Turn* with nothing else done: `acting_combatant_id` = A, `turn_started` true, both Main Actions left, its pool still short those 5 dice, the Concentration still ended; `turn_returns` = [B, started].
 
-**It is taken back over the end of a Round.** The last Acting Combatant of the last Time Tick ends its turn: the Round and Chronicle's Timestamp move on. *Back A Turn* with nothing else done: both are what they were, and that Combatant acts again.
+**So it is once something has happened.** As above, but B spends 3 dice and A takes damage before *Back A Turn*: A's damage, B's pool, Main Actions and `turn_started` are unchanged; a Token moved since stays where it is.
 
-**Whatever that Advance Turn did is taken back.** A's *Advance Turn* leaves A dead, and nothing else happens. *Back A Turn*: A is the Acting Combatant, with the damage it had before.
+**A Condition that limits Main Actions limits those given back.** A is `distracted` when *Back A Turn* gives it the turn: it has one Main Action.
 
-**An Automate Turn is taken back the same way.** B's turn is automated. *Back A Turn* with nothing else done: B is the Acting Combatant and its turn waits to be started.
+**The end of a Round stays passed.** The last Acting Combatant of the last Time Tick ends its turn: the Round and Chronicle's Timestamp move on. *Back A Turn* leaves both where they are, and that Combatant's next *Advance Turn* does not move them again.
 
-**Once something has happened, nothing is undone.** A has spent 5 Combat Pool dice and one Main Action. *Advance Turn*; B's turn is started, B spends 3 dice, A takes damage. *Back A Turn*: `acting_combatant_id` = A, `turn_started` true, A's pool still short those 5 dice and one Main Action left; A's damage, B's pool and B's `turn_started` are unchanged; `time_tick`, the Round and the Timestamp are unchanged; `turn_returns` = [B, started]. A Token moved since stays where it is.
+**An Automate Turn is given back started.** B's turn is automated. *Back A Turn*: B is the Acting Combatant, its turn started, with its Main Actions; the Saves that landed are not rolled again.
 
 **Ending the turn given back returns to who was up.** A holds two Concentrations, both channeled before its turn ended. After the *Back A Turn* above, A channels one of them again. *Advance Turn*: Conditions' end of turn has run once for A, not twice; both Concentrations are still held, neither marked channeled; `time_tick` and the Round have not moved; `acting_combatant_id` = B, its turn under way with the pool it had; `ended_turns` = [A]; `turn_returns` is empty.
 
@@ -148,7 +148,7 @@ Cases:
 
 **The turn that ended closed the Round.** C, last in the Round, ends its turn; A's turn in the new Round is started and A spends 2 dice. *Back A Turn* gives the turn to C; *Advance Turn* returns it to A with the pool it had: the Round and `elapsed_time_ticks` move neither time. Later in that Round C's own turn waits for *Start Turn* like any new turn.
 
-**Its own next turn is the one waiting.** A Combatant with two turns in a row has ended the first; the second waits to be started, and something else has happened. *Back A Turn*: it acts, its turn started, its Combat Pool as it stands. *Advance Turn*: it is still the Acting Combatant, waiting for *Start Turn* again, and no Time Tick has passed. Once that turn is started there is no turn to give back.
+**Its own next turn is the one waiting.** A Combatant with two turns in a row has ended the first; the second waits to be started. *Back A Turn*: it acts, its turn started, its Main Actions back, its Combat Pool as it stands. *Advance Turn*: it is still the Acting Combatant, waiting for *Start Turn* again, and no Time Tick has passed. Once that turn is started there is no turn to give back.
 
 **One turn a press.** A, then B, end their turns, and C's is started. *Back A Turn* gives the turn to B, a second to A, a third changes nothing. *Advance Turn* then gives it to B, then to C, each with its turn started.
 
@@ -658,6 +658,8 @@ The caster knows *Whisper to Spirits* (`roll_table: [Town Spirits, Spirit Intere
 - Sacred Pyre keeps radiant damage the same way. Firestorm (Tier 4, no `linger`) keeps none.
 - Fireball cast twice by the same caster: two Zone Effects and two Zones.
 - A Token of size 1 at (13, 10) is inside a radius-4 circle on (10, 10) and one at (14, 10) is not; at (11, 11) it is inside a square of side 4 there and at (12, 10) it is not.
+
+**An Area that spares its caster.** Brilliant Light, casting attribute 20, Competency 2, Tier 3: a human that starts its turn in it takes `floor(20 / 4) + 3 + 2 = 10` radiant damage and a banshee (undead) 20; its caster takes none. Pitch Darkness deals both of them 10 emotional damage.
 
 **Conditions from a Save.** A Cast whose Save has `fail: stunned` and whose `duration` is `1 turn`: a target that fails carries `stunned` with `turns_left = 1`; a target that saves carries nothing. With `fail: [stunned, prone]` the failing target carries both. With `success: dazzled`, the target that saves carries `dazzled`. With a `duration` of `rank minutes` the Condition carries no turn count. With `save_target: observers`, nothing is laid on the one who rolls. A `fail` outcome of `halved` lays nothing.
 

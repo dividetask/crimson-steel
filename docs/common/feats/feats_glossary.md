@@ -24,17 +24,17 @@ Defines the vocabulary used by `feats_design.md`. *(configurable)* values come f
 
 **Rank**: In Feat text, as in Spell text, the Ability Rank: your ranks in the Skill used (see Ability Rank in [abilities_glossary.md](../abilities/abilities_glossary.md)). "Rank minutes" is your rank in minutes.
 
-**Magical Feat**: A Feat that changes Spells. A Magical Skill offers it, and so does a Class that gives a casting Feat.
+**Magical Feat**: A Feat that changes Spells. A Magical Skill offers it, and so does a magic Class's Feat Slot, which is one more Slot of its casting Skill.
 
 **Metamagic Feat**: A Magical Feat that changes how a Spell is cast, at the price of a concentration check.
 
 **Ritual Magic Feat**: A Feat for Spells cast as Rituals. The Magical Skills and healing offer them.
 
-**Ritual Casting**: The Ritual Magic Feat that lets its holder cast its Bound Skill's Spells as Rituals. Invocation does not offer it.
+**Ritual Casting**: The Ritual Magic Feat that lets its holder cast its Bound Skill's Spells as Rituals. A Cleric's Sacred Rites does the same for Invocation without a book.
 
 **Magical Skill**: A Skill that casts Spells and earns Magical Feats and Ritual Magic Feats: arcana, restricted magic, evocation, invocation, druidic and each perform skill.
 
-**Bound Skill**: The Skill a held Feat is used with: the Skill whose Slot it was taken from, or the Skill of the Class that gave the Slot. A Feat from a Race Slot has none.
+**Bound Skill**: The Skill a held Feat is used with: the Skill whose Slot it was taken from. A Bard's Class Slot is bound to one trained perform skill, picked when the Feat is taken. A Feat from a Race Slot has none.
 
 **Pending Feat**: A Feat that is written but not yet in play. No Slot offers it.
 
