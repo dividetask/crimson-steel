@@ -346,7 +346,7 @@ A creature that fails the Save dies, whatever its hit points, Temporary HP or Da
 |---|---|---|
 | `against` | list of string | The Conditions that lay a creature open to it: `[held, pinned]`. |
 | `damage_type` | string | What its attacks deal. |
-| `affliction` | string, optional | An Affliction (`../conditions/conditions_afflictions.yaml`) that each hit dealing damage inflicts, at a potency of the caster's bonuses on the attack plus its net Successes. |
+| `affliction` | string, optional | An Affliction (`../conditions/conditions_afflictions.yaml`) that each hit dealing damage inflicts, at a potency of the caster's bonuses on the attack plus its net Successes; a poison's is the Spell's Tier + all Competency + the caster's Inherent Bonus + its Ascendancy over the target + Quarter Mod of the casting attribute + net Successes. |
 
 On each of its caster's turns while the Spell lasts, the turn it is cast on included, it may make one light attack against each creature in its Area under one of those Conditions (Strangling Vines). It rolls the caster's casting skill as a melee attack and deals the default Spell damage. The attack is a Free action and costs no Combat Pool. Nothing keeps it up: neither damage to its caster nor a caster who cannot act ends it.
 

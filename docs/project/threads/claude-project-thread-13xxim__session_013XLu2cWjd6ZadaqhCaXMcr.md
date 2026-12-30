@@ -380,3 +380,13 @@
 - The rule on afflictions is in [conditions_design.md](../../common/conditions/conditions_design.md). Spells are written to it: "is inflicted with", not "makes a save or is poisoned".
 
 **Open:** the new wording of Resonance (elemental), which still names acid. The Deadly Cloud series: Tiers 1 and 2 have the author's text; how deadly a new dose each round is is a question to the author.
+
+## 39. A poison's potency (2026-12-30)
+
+**Said:** "Let's define poisons to inflict bonus+quarter stat affliction potency", "plus successes". Also: creatures don't take poison damage, since poison is an affliction; a poison bite would add to a poison's potency. A bonus of +10 is far above what the characters have.
+
+Then: "Bonuses include spell tier bonus as guidance, all competency including from class or feats", and "I forgot the bonus from creature tier, and ascendancy bonus".
+
+**Done:** a poison given by a spell has potency = the spell's tier + all Competency + the caster's inherent bonus + ascendancy over the target + Quarter Mod of the casting attribute + net successes. Poisonous Vines, the only one, follows it (it was the spell's tier + Competency + successes). Other afflictions keep their rule.
+
+**Open:** whether the rule also covers natural weapons, which today add a listed amount to the damage dealt. The Deadly Cloud series, the Resonance text, Poison Bite and Ghoul Fever are unapproved.

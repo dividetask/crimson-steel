@@ -108,16 +108,26 @@ RSpec.describe 'A Spell that strikes by itself', type: :request do
   describe 'Poisonous Vines' do
     def venom(who) = held(who).state.afflictions.transform_keys(&:to_s)['sleep_venom']
 
-    it 'inflicts sleep venom at its bonuses plus net Successes, adding up' do
+    it 'inflicts sleep venom at its bonuses + Quarter Mod + net Successes, adding up' do
       cast!(POISON)
       strike!(@failed, spell: POISON, commit: false)
-      expect(JSON.parse(last_response.body)).to include('poison' => 3 + 3 + 2)
+      expect(JSON.parse(last_response.body)).to include('poison' => 3 + 3 + 2 + (16 / 4) + 2)
       expect(venom(@failed)).to be_nil
       strike!(@failed, spell: POISON)
-      expect(venom(@failed)[:potency]).to eq(8)
+      expect(venom(@failed)[:potency]).to eq(14)
       Encounter.state.instance_variable_set(:@time_tick, Encounter.state.time_tick.to_i + 1)
       strike!(@failed, spell: POISON)
-      expect(venom(@failed)[:potency]).to eq(16)
+      expect(venom(@failed)[:potency]).to eq(28)
+    end
+
+    it 'counts Ascendancy over the target' do
+      cast!(POISON)
+      potency = -> { helper.send(:spell_strike_potency, @caster[:id], POISON, 'sleep_venom', @failed[:id]) }
+      equal = potency.call
+      allow(Creatures).to receive(:lookup) do |id|
+        creature(id).tap { |c| c.define_singleton_method(:tier) { 1 } if id.to_s == @failed[:creature_id].to_s }
+      end
+      expect(potency.call).to eq(equal + 2)
     end
 
     it 'inflicts none on a hit that deals no damage' do

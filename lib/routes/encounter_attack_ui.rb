@@ -816,7 +816,7 @@ helpers do
                                                                           spell_name: payload['active_spell_name']) }
       if (affliction = spell_strike_spec(spell)&.dig('affliction'))
         payload['weapon'].merge!('affliction' => affliction, 'affliction_by' => 'successes',
-                                 'affliction_potency' => spell_strike_bonuses(atk['id'].to_i, spell))
+                                 'affliction_potency' => spell_strike_potency(atk['id'].to_i, spell, affliction, payload['target_id'].to_i))
       end
       return
     end
@@ -904,24 +904,46 @@ helpers do
   # and damage. Net Successes are added by resolve_attack_payload. 0 when the
   # entry is gone.
   def spiritual_weapon_base_damage(combatant_id:, spell_name:, damage_mod: nil)
-    combatant = encounter_state.combatant(combatant_id) or return 0
+    cast = strike_cast(combatant_id, spell_name) or return 0
+    variant = (spell_variant_definition(spell_name, cast[:tier]) rescue nil) || {}
+    Encounter::Cast.default_spell_damage(casting_stat: cast[:stat], tier: cast[:tier], successes: 0,
+                                         competency: cast[:competency], damage_mod: damage_mod || variant['damage_mod'])
+  end
+
+  # The cast behind a Spell's strikes: its Tier, and its caster's casting stat
+  # and Competency. nil when the entry is gone.
+  def strike_cast(combatant_id, spell_name)
+    combatant = encounter_state.combatant(combatant_id) or return nil
     entry = Array(combatant[:concentration]).find do |e|
       e[:mode].to_s == 'auto' && e[:spell_name].to_s == spell_name.to_s
     end
-    return 0 unless entry
+    return nil unless entry
     acc   = Creatures.lookup(combatant[:creature_id]) rescue nil
     skill = entry[:cast_skill].to_s
     attr  = (Proficiencies.attribute_for(skill) || :cha)
     cstat = (acc&.attribute_value(attr) rescue 0).to_i
     comp  = skill.empty? ? nil : roll_inputs_for(acc, skill)[:competency_modifier]
-    variant = (spell_variant_definition(spell_name, entry[:spell_tier]) rescue nil) || {}
-    Encounter::Cast.default_spell_damage(casting_stat: cstat, tier: entry[:spell_tier], successes: 0,
-                                         competency: comp ? comp[1].to_i : 0, damage_mod: damage_mod || variant['damage_mod'])
+    { tier: entry[:spell_tier], stat: cstat, competency: comp ? comp[1].to_i : 0, caster: acc, skill: skill }
   end
 
-  # The caster's bonuses on a Spell's strike: its damage without the attribute.
-  def spell_strike_bonuses(combatant_id, spell_name)
-    spiritual_weapon_base_damage(combatant_id: combatant_id, spell_name: spell_name, damage_mod: 'none')
+  # What an Affliction a Spell's strike inflicts starts from, before the net
+  # Successes (conditions_design.md → Afflictions): a poison's every bonus,
+  # Ascendancy over that target included, and Quarter Mod; any other's Spell
+  # Tier and Competency.
+  def spell_strike_potency(combatant_id, spell_name, affliction, target_id)
+    unless Conditions::Catalog.shared.affliction(affliction)&.dig('category') == 'poison'
+      return spiritual_weapon_base_damage(combatant_id: combatant_id, spell_name: spell_name, damage_mod: 'none')
+    end
+    cast = strike_cast(combatant_id, spell_name) or return 0
+    competency = cast[:competency] + spell_feat_competency(cast[:caster], cast[:skill], spell_variant_definition(spell_name, cast[:tier]))
+    inherent = [combatant_id, target_id].map { |id| inherent_bonus_of(id) }
+    ascendancy = DiceResolution.ascendancy_modifier([['Inherent', inherent[0]], ['Inherent', -inherent[1]]])
+    cast[:tier].to_i + competency + inherent[0] + (ascendancy ? ascendancy[1] : 0) + (cast[:stat] / 4)
+  end
+
+  def inherent_bonus_of(combatant_id)
+    c = encounter_state.combatant(combatant_id) or return 0
+    Encounter::Attack.inherent_amount(Creatures::Config.tier_minimum_inherent_bonus, (Creatures.lookup(c[:creature_id])&.tier rescue 0).to_i)
   end
 
   POST_ROLL_REACTIONS = {
