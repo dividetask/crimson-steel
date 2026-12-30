@@ -281,14 +281,7 @@ helpers do
   def attacks_against_modifiers(combatant_id, kind)
     (encounter_state.modifiers_against(combatant_id, kind) rescue []).map do |type, amount, name|
       [type, amount, condition_label(name).downcase]
-    end + named_shield_modifiers(combatant_id)
-  end
-
-  # Mirror Shield: the penalty on attacks made against its bearer.
-  def named_shield_modifiers(combatant_id)
-    c = encounter_state.combatant(combatant_id) or return []
-    name, amount = Equipment::NamedItems.equipped(c[:creature_id], 'attacked_penalty')
-    amount ? [['Circumstance', amount.to_i, name]] : []
+    end
   end
 
   def condition_reroll_patch(roll_id, attacker_creature_id, target_creature_id = nil)
@@ -466,7 +459,7 @@ helpers do
                   clear: { kind: 'casting', name: e[:spell_name].to_s } }
     end
     badges << { kind: 'luck', label: "Luck: #{combatant[:luck_points]}" } if combatant[:luck_points].to_i.positive?
-    badges << { kind: 'luck', label: "Luck on own attacks: #{combatant[:item_luck]}" } if combatant[:item_luck].to_i.positive?
+    badges << { kind: 'luck', label: "Luck on own attacks: #{encounter_state.item_luck(combatant)}" } if encounter_state.item_luck(combatant).positive?
     # Ammunition or a thrown weapon drawn and held ready (encounter_design.md → Draw).
     (held = ready_draw_label(combatant)) && badges << { kind: 'ready', label: "#{held} ready" }
     if (state.hp_damage[:major] || 0).positive?

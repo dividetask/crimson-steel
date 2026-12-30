@@ -214,10 +214,12 @@ helpers do
 
   # A Block: Martial with Dexterity. A shield is treated as a weapon: one
   # held without proficiency takes the weapon penalty on its Blocks.
-  def block_inputs(acc)
+  def block_inputs(acc, creature_id)
     penalty = acc ? EquipmentTraining.shield_penalty(acc) : 0
+    name, plus = Equipment::NamedItems.equipped(creature_id, 'enhancement')
     roll_inputs_for(acc, 'martial', attribute_override: :dex,
                                     extra_penalty: penalty.zero? ? nil : [penalty, 'Shield without proficiency'])
+      .merge(shield_bonus: plus ? [['Guidance', plus.to_i, name]] : [])
   end
 
   # Martial with this weapon: Dexterity, as for every Martial Roll (author,
@@ -395,7 +397,7 @@ helpers do
         tier: (tacc&.tier rescue 0) || 0,
         pool: (encounter_state.combat_pool_remaining(c[:id]) rescue 0) || 0,
         martial: (tmartial = roll_inputs_for(tacc, 'martial', attribute_override: :dex)),
-        block:   feat_competency_inputs(block_inputs(tacc), Feats.competency(tacc, 'block')),
+        block:   feat_competency_inputs(block_inputs(tacc, c[:creature_id]), Feats.competency(tacc, 'block')),
         dodge:   roll_inputs_for(tacc, Feats.dodge_proficiency(tacc), attribute_override: :dex),
         parry_weapons: equipped_melee_weapons(c[:creature_id]).map { |w| w.merge(inputs: weapon_check_inputs(tacc, w)) },
         has_shield:    equipped_shield?(c[:creature_id]),
@@ -580,7 +582,7 @@ helpers do
 
         branches.each do |b|
           di    = b[:inputs]
-          dcmp  = (di[:competency_modifier] ? [di[:competency_modifier]] : []) + def_tier
+          dcmp  = (di[:competency_modifier] ? [di[:competency_modifier]] : []) + Array(di[:shield_bonus]) + def_tier
           cap   = di[:dice_cap].to_i
           dspd  = b[:speed]
           # Declaring any Defensive Action (Dodge / Block / Parry / Ring of
@@ -755,10 +757,10 @@ helpers do
     steps
   end
 
-  # Luck an Item gave its wearer (Martha), spent on the wearer's own attack —
+  # Luck an Item gives its wearer (Martha) on each of the wearer's own attacks —
   # unlike any other Luck, which is a Reaction (equipment_design.md → Named Items).
   def item_luck_steps(attacker)
-    left = attacker[:item_luck].to_i
+    left = encounter_state.item_luck(attacker)
     return [] unless left.positive?
     name = Equipment::NamedItems.equipped(attacker[:creature_id], 'luck_on_damage')&.first or return []
     step = luck_step("item:#{attacker[:id]}", attacker[:id], name, left, false,

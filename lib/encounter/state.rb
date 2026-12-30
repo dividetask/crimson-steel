@@ -783,9 +783,7 @@ end
         if sid.nil? || sid.to_s.empty? || sid.to_s == 'dm'
           spend_dm_luck(amt)
         elsif sid.to_s.start_with?('item:')
-          c = combatant_for(sid.to_s.delete_prefix('item:').to_i) or next
-          c[:item_luck] = [c[:item_luck].to_i - amt, 0].max
-          persist!
+          next # on every attack of the Round: nothing to debit
         else
           c = combatant_for(sid.to_i) or next
           if c[:luck_points].to_i.positive?
@@ -1244,17 +1242,19 @@ end
         concentration_notifications: notifications, bleed_reduced: bleed_reduced }
     end
 
-    # Luck an Item gives a wearer who is damaged in Combat, once a Round. It
-    # is kept until spent or the Combat ends (equipment_design.md → Named Items).
+    # Luck an Item gives a wearer damaged in Combat, on each of its own attacks
+    # for the rest of that Round (equipment_design.md → Named Items).
     def gain_item_luck(c)
       return unless combat_active?
-      round = current_abs_round
-      return if c[:item_luck_round] && c[:item_luck_round] == round
       _, amount = Equipment::NamedItems.equipped(c[:creature_id], 'luck_on_damage')
       return unless amount.to_i.positive?
-      c[:item_luck] = c[:item_luck].to_i + amount.to_i
-      c[:item_luck_round] = round
+      c[:item_luck] = amount.to_i
+      c[:item_luck_round] = current_abs_round
       persist!
+    end
+
+    def item_luck(c)
+      combat_active? && c[:item_luck_round] == current_abs_round ? c[:item_luck].to_i : 0
     end
 
     # Whether a Damage Type is one whose unhealed damage shuts down
@@ -1695,14 +1695,17 @@ end
         if burst && t[:save]
           fx = if splash then cast_attack_effects(t, spell.merge(damage_mod: 'none'), 0, casting_stat)
                else cast_attack_effects(t, spell, caster[:successes], casting_stat) end
-          cast_save_target(t.merge(effects: fx), caster)
+          t = t.merge(effects: fx)
+          hit = cast_save_target(t, caster)
+          reflected_spell(hit, t, spell, caster, casting_stat) || hit
         elsif attack_roll
           hit = cast_attack_target(t, spell, caster, casting_stat)
-          back = reflected_spell(hit, t, spell, caster, casting_stat) unless burst
+          back = reflected_spell(hit, t, spell, caster, casting_stat)
           next back if back
           burst && !splash ? at_least_half_damage(hit, t, spell, caster, casting_stat) : hit
         else
-          cast_save_target(t, caster)
+          hit = cast_save_target(t, caster)
+          reflected_spell(hit, t, spell, caster, casting_stat) || hit
         end
       end
 
@@ -1712,6 +1715,7 @@ end
       if (af = spell[:affliction])
         saves = targets.to_h { |t| [t[:id], t[:save]] }
         resolved = resolved.map do |t|
+          next t if t[:outcome] == 'reflected'
           potency = af[:potency].to_i + Cast.affliction_net(caster[:successes], saves[t[:id]])
           fx = { kind: 'affliction', name: af[:name].to_s, amount: potency, tier: tier, on_turn: (true if af[:on_turn]) }.compact
           t.merge(outcome: 'afflicted', effects: Array(t[:effects]) + [fx])
@@ -3455,7 +3459,7 @@ end
     # (Saturation Resistance) but not below `floor`. Returns the totals and
     # each target's own (`targets`). A target that made its Save takes none.
     def cast_toxicity(targets, amount, floor, commit:)
-      landing = targets.reject { |t| t[:outcome].to_s.start_with?('saved') }
+      landing = targets.reject { |t| t[:outcome].to_s.start_with?('saved', 'reflected') }
       rows = amount.to_i.positive? ? landing.map { |t| target_toxicity(t[:id], amount.to_i, floor.to_i, commit) } : []
       { requested: rows.sum { |r| r[:requested].to_i },
         charisma_damage: rows.sum { |r| r[:charisma_damage].to_i },
@@ -3547,15 +3551,21 @@ end
       { id: t[:id], outcome: 'hit', effects: effects, defender_pool: defender_pool, net_dos: net }
     end
 
-    # A ranged attack-roll Spell stopped by a Block with a Mirror Shield: the
-    # caster takes it, with the Successes the Block won by. [the bearer's own
-    # result, the caster's], or nil when nothing is reflected.
+    # A Spell turned on its caster by a Mirror Shield's Critical: a Block, with
+    # the Successes it won by behind the Spell, or a Dexterity save, as if the
+    # caster had failed it. [the bearer's own result, the caster's], or nil.
     def reflected_spell(result, t, spell, caster, casting_stat)
-      return nil unless t[:reflects] && result[:outcome] == 'defended' && t.dig(:defense, :choice).to_s == 'block'
-      return nil if t[:id].to_i == caster[:id].to_i
-      [result.merge(outcome: 'reflected'),
-       { id: caster[:id], outcome: 'hit', defender_pool: nil,
-         effects: cast_attack_effects(t, spell, -result[:net_dos].to_i, casting_stat) }]
+      return nil unless t[:reflects] && t[:id].to_i != caster[:id].to_i
+      effects =
+        if result[:critical]
+          Array(t[:effects]) + Array(t[:fail_conditions])
+        elsif result[:outcome] == 'defended' && t.dig(:defense, :choice).to_s == 'block' &&
+              DiceResolution.critical?(ace_count: t.dig(:defense, :aces), degree_of_success: -result[:net_dos].to_i)
+          cast_attack_effects(t, spell, -result[:net_dos].to_i, casting_stat)
+        end
+      return nil unless effects
+      [result.merge(outcome: 'reflected', critical: true, effects: []),
+       { id: caster[:id], outcome: 'hit', effects: effects, defender_pool: nil }]
     end
 
     # What an attack-roll Spell does to a target with that many Successes

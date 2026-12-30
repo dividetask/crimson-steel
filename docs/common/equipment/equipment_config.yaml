@@ -1034,13 +1034,13 @@ Tattoos:
 # What an Item does beyond its Type, by the Stack's own name
 # (equipment_design.md → Named Items). An Item here works only under
 # exactly this name.
-#   luck_on_damage     Luck points gained when damaged in combat, once a
-#                      Round, for the wearer's own attack Rolls
-#   attacked_penalty   Circumstance penalty on attack Rolls made against
-#                      the wearer; it crosses to the wearer's own Block as
-#                      a bonus
-#   reflects           ranged_spells: one the wearer's Block stops strikes
-#                      its caster
+#   luck_on_damage     Luck on each of the wearer's own attack Rolls for the
+#                      rest of the Round it is damaged in
+#   enhancement        a shield's +X: Guidance on the wearer's Block, which
+#                      crosses to the attack as a penalty
+#   reflects_spells    a Spell the wearer Blocks, or whose Dexterity save it
+#                      makes with the Spell aimed beside it, strikes its
+#                      caster when that Roll is a Critical
 #   ignores_tier       a higher-Tier target gains nothing from its Tier
 #   critical_modifier  damage of each Critical on the attack Roll
 #   affliction         poison the hit carries
@@ -1053,8 +1053,8 @@ Named Items:
   Martha (Footwraps):
     luck_on_damage: 1
   Mirror Shield:
-    attacked_penalty: -1
-    reflects: ranged_spells
+    enhancement: 1
+    reflects_spells: true
   "+3 Heart Seeker Arrows":
     ignores_tier: true
     critical_modifier: 4

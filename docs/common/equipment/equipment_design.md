@@ -921,9 +921,9 @@ What an Item does beyond its Type is listed under `Named Items` in `equipment_co
 
 | Key | Effect |
 |---|---|
-| `luck_on_damage` | The wearer gains that many Luck Points when it takes damage in Combat, once a Round. They reroll dice of the wearer's **own** attack Rolls only, are kept apart from other Luck Points, build up, and last until spent or the Combat ends. |
-| `attacked_penalty` | A Circumstance Penalty on every attack Roll against the wearer. As for any Modifier of the attack, it crosses to the wearer's Defense as a Bonus. |
-| `reflects: ranged_spells` | A Spell with an attack Roll, a range other than Touch and no area that the wearer's **Block** stops strikes its caster instead, with the Block's winning margin as its Successes. A Dodge or a Parry reflects nothing. |
+| `luck_on_damage` | When the wearer takes damage in Combat it has that much Luck on **each** of its own attack Rolls for the rest of that Round. It is no pool: an attack spends none of it. |
+| `enhancement` | A shield's +X: +X Guidance on the wearer's Block. As for any Modifier of a Block, it crosses to the attack as a Penalty. |
+| `reflects_spells` | A Critical (Dice Resolution's *Tell a Critical*) on the wearer's Roll turns a Spell on its caster. The Roll is a **Block** against a Spell with an attack Roll, or a **Dexterity save** against a Spell aimed at the wearer's own space or a square beside it: the point its Area is centered on, or the creature it is aimed at. A cone, or an Area around its caster, is aimed at no square. The wearer takes nothing. The caster rolls nothing: after a Block it is hit with the Block's winning margin as the Spell's Successes, after a save it takes what a failed save would give. Others the Spell caught roll as usual. |
 | `ignores_tier` | The target's higher Tier gives it no Modifier and no inherent Damage Reduction against this ammunition. |
 | `critical_modifier` | The damage of each Critical on the attack dice, in place of the Critical Modifier. Emotional extra dice keep their own. |
 | `affliction` | A hit that wounds carries this poison, as strong as the wound's Bleeding, as any poisoned weapon's does. |

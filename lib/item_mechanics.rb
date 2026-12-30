@@ -30,10 +30,12 @@ module ItemMechanics
     fx = Equipment::NamedItems.effects_of(stack)
     lines = []
     if (n = fx['luck_on_damage'])
-      lines << "When you take damage in combat: #{n} Luck for your own attacks, once a round. Kept until spent or the combat ends."
+      lines << "When you take damage in combat: #{n} Luck on each of your attacks for the rest of the round."
     end
-    lines << "Attacks against you take #{fx['attacked_penalty']} Circumstance." if fx['attacked_penalty']
-    lines << 'A ranged spell attack your Block stops strikes its caster instead.' if fx['reflects'] == 'ranged_spells'
+    lines << "+#{fx['enhancement']} Guidance on your Blocks." if fx['enhancement']
+    if fx['reflects_spells']
+      lines << 'A critical Block against a spell, or a critical Dexterity save against one aimed beside you, reflects it at its caster.'
+    end
     lines << "Ignores a higher-Tier target's advantages." if fx['ignores_tier']
     lines << "Each Critical on the attack deals #{fx['critical_modifier']} damage." if fx['critical_modifier']
     if fx['affliction']

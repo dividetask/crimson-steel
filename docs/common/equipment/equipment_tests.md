@@ -474,11 +474,13 @@ With `Non-Proficient Armor Penalty` Light −1, Medium −2, Heavy −4, and `No
 
 ## Named Items
 
-**Luck on damage, once a Round.** A wearer of `luck_on_damage: 1` damaged twice in a Round holds 1 point; damaged again next Round, 2. Its own next attack offers them; an attack against it does not.
+**Luck for the Round.** A wearer of `luck_on_damage: 1` damaged in a Round has 1 Luck on each of its attacks that Round, however many it makes or however often it is hit. Next Round it has none. An attack against it does not offer it.
 
-**Attacked penalty.** An attack on a wearer of `attacked_penalty: -1` carries a -1 Circumstance.
+**A +1 shield.** The Block of a wearer of `enhancement: 1` carries +1 Guidance; its Dodge does not.
 
-**A blocked ranged Spell is reflected.** Fire Dart stopped by the wearer's Block damages its caster. The same Spell dodged damages nobody.
+**A critical Block reflects.** Fire Dart Blocked with 3 Aces and 4 net Successes hits its caster. With 2 Aces, with 3 net Successes, or Dodged, it does not.
+
+**A critical Dexterity save reflects.** A burst centered one square from the wearer, saved with a Critical, deals its caster the full damage. Centered two squares away, or saved by Constitution, it does not.
 
 **Named ammunition is its own choice.** A Longbow with Arrows, Poison Arrows and Heart Seeker Arrows is offered three times; committing one uses one of that Stack.
 

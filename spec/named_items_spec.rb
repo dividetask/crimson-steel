@@ -119,12 +119,11 @@ RSpec.describe 'Named Items', type: :request do
   describe 'Martha' do
     let(:gear) { [{ item: 'Rapier', equipped: true, drawn: true }, { item: 'Boots', name: 'Martha (Footwraps)', equipped: true }] }
 
-    it 'gives one Luck a Round for damage, kept into the wearer\'s turn and spent on their own attack' do
+    it 'gives one Luck on every attack of the wearer\'s in the Round it is damaged' do
       es.apply_damage(lira[:id], 3, 'slashing')
       es.apply_damage(lira[:id], 3, 'slashing')
-      expect(lira[:item_luck]).to eq(1)
+      expect(es.item_luck(lira)).to eq(1)
       turn_of(lira)
-      expect(lira[:item_luck]).to eq(1)
       f = ask(phone, 'Rapier', wolf)
       post_json("/api/dm/flows/#{f.id}/command", { action: 'approve' }, tab) unless f.server_run?
       answer(tab, f, 'defense', 'none') if prompt(tab, 'defense')
@@ -137,53 +136,94 @@ RSpec.describe 'Named Items', type: :request do
       post_json("/api/dm/flows/#{f.id}/command", { action: 'confirm' }, tab) unless f.runner[:commit]
       post_json("/api/dm/flows/#{f.id}/command", { action: 'commit' }, tab)
       expect(f.status).to eq('done')
-      expect(lira[:item_luck]).to eq(0)
+      expect(es.item_luck(lira)).to eq(1)
+      allow(es).to receive(:current_abs_round).and_return(es.current_abs_round + 1)
+      expect(es.item_luck(lira)).to eq(0)
     end
 
     it 'gives nothing for a hit that does no damage, or once the wraps are off' do
       es.apply_damage(lira[:id], 0, 'slashing')
       Equipment.instance.unequip_stack('creature:3', 1)
       es.apply_damage(lira[:id], 3, 'slashing')
-      expect(lira[:item_luck]).to eq(0)
+      expect(es.item_luck(lira)).to eq(0)
     end
   end
 
   describe 'Mirror Shield' do
     let(:gear) { [{ item: 'Light wooden shield', tier: 1, name: 'Mirror Shield', equipped: true }] }
 
-    it 'penalizes attacks against its bearer by 1' do
-      expect(app.new!.attacks_against_modifiers(lira[:id], 'melee')).to include(['Circumstance', -1, 'Mirror Shield'])
-      expect(app.new!.attacks_against_modifiers(wolf[:id], 'melee')).to be_empty
+    it 'is a +1 shield: Guidance on its bearer\'s Block, no other defense' do
+      map = app.new!.attack_builder_blob(wolf)[:steps].find { |x| x[:key] == 'defense' }[:options_map]
+      opts = map.find { |k, _| k.start_with?("#{lira[:id]}|") }.last
+      bpl = ->(key) { opts.find { |o| o[:value].to_s.start_with?(key) }.dig(:patch, :set_bpl).find { |x| x[:id] == 'defender' }[:bonus_penalty_list] }
+      expect(bpl['block']).to include(['Guidance', 1, 'Mirror Shield'])
+      expect(bpl['dodge'].flatten).not_to include('Mirror Shield')
     end
 
-    def cast(defense, reflects: 'Mirror Shield', caster_successes: 2)
+    def damage(id) = Conditions.store.instance_for(id).state.hp_damage.values.sum
+    def cast(target, spell: {}, caster_successes: 2)
       es.resolve_cast_payload(
         'commit' => true, 'caster' => { 'id' => wolf[:id], 'dice' => 2, 'successes' => caster_successes },
-        'spell' => { 'name' => 'Fire Dart', 'tier' => 1, 'attack_roll' => true, 'damage_type' => 'fire', 'casting_attribute' => 'wis' },
-        'targets' => [{ 'id' => lira[:id], 'reflects' => reflects, 'defense' => defense, 'effects' => [] }]
+        'spell' => { 'name' => 'Fire Dart', 'tier' => 1, 'attack_roll' => true, 'damage_type' => 'fire', 'casting_attribute' => 'wis' }.merge(spell),
+        'targets' => [{ 'id' => lira[:id], 'reflects' => 'Mirror Shield', 'effects' => [] }.merge(target)]
       )[:targets]
     end
+    def defense(choice, successes, aces) = { 'defense' => { 'choice' => choice, 'dice' => 2, 'successes' => successes, 'aces' => aces } }
 
-    it 'turns a ranged Spell it Blocks on the caster' do
-      out = cast({ 'choice' => 'block', 'dice' => 2, 'successes' => 30 })
+    it 'turns a Spell on its caster with a critical Block' do
+      out = cast(defense('block', 30, 3))
       expect(out.map { |t| [t[:id], t[:outcome]] }).to eq([[lira[:id], 'reflected'], [wolf[:id], 'hit']])
-      expect(Conditions.store.instance_for('2003').state.hp_damage.values.sum).to be_positive
-      expect(Conditions.store.instance_for(3).state.hp_damage.values.sum).to eq(0)
+      expect(damage('2003')).to be_positive
+      expect(damage(3)).to eq(0)
     end
 
-    it 'is read from the shield worn, for a Spell at range' do
+    it 'turns nothing on a Block that is no Critical, a Dodge, or with another shield' do
+      expect(cast(defense('block', 30, 2)).size).to eq(1)
+      expect(cast(defense('block', 5, 3)).size).to eq(1)
+      expect(cast(defense('dodge', 30, 3)).size).to eq(1)
+      expect(cast(defense('block', 30, 3).merge('reflects' => nil)).size).to eq(1)
+    end
+
+    it 'turns a saved Spell on its caster in full with a critical save' do
+      spell = { 'attack_roll' => false, 'default_damage' => true }
+      out = cast({ 'save' => { 'successes' => 30, 'aces' => 3, 'on_success' => 'halved' } }, spell: spell)
+      expect(out.map { |t| [t[:id], t[:outcome]] }).to eq([[lira[:id], 'reflected'], [wolf[:id], 'hit']])
+      expect(damage(3)).to eq(0)
+      expect(cast({ 'save' => { 'successes' => 30, 'aces' => 1, 'on_success' => 'halved' } }, spell: spell).size).to eq(1)
+    end
+
+    describe 'which Spells' do
+      let(:ui) { app.new! }
+      def marked(target, spell: {}, save: nil, area: nil, placement: nil)
+        payload = { 'targets' => [{ 'id' => lira[:id] }.merge(target)], 'placement' => placement }
+        ui.mark_reflecting_targets!(payload, spell, save, area)
+        payload['targets'][0].key?('reflects')
+      end
+
+      it 'any with an attack roll; a save only by Dexterity' do
+        expect(marked({}, spell: { 'attack_roll' => true })).to be(true)
+        expect(marked({ 'save' => {} }, save: { 'attribute' => 'dex' })).to be(true)
+        expect(marked({ 'save' => {} }, save: { 'attribute' => 'con' })).to be(false)
+      end
+
+      it 'an Area only when aimed at the bearer\'s space or a square beside it' do
+        allow(ui).to receive(:active_token).and_return({ x: 10, y: 10, size: 1 })
+        area = { 'shape' => 'circle', 'size' => 4 }
+        at = ->(x, y, a = area) { marked({ 'save' => {} }, save: { 'attribute' => 'dex' }, area: a, placement: { 'x' => x, 'y' => y }) }
+        expect([at[10, 10], at[12, 11], at[9, 9]]).to all(be(true))
+        expect([at[13, 10], at[8, 10]]).to all(be(false))
+        expect(at[10, 10, area.merge('shape' => 'cone')]).to be(false)
+        expect(at[10, 10, area.merge('anchor' => 'caster')]).to be(false)
+      end
+    end
+
+    it 'is read from the shield worn, through a whole cast' do
       out = app.new!.resolve_cast_request(
         'commit' => false, 'caster' => { 'id' => wolf[:id], 'dice' => 2, 'successes' => 2 },
         'spell' => { 'name' => 'Fire Dart', 'tier' => 1, 'cast_skill' => 'arcana' },
-        'targets' => [{ 'id' => lira[:id], 'defense' => { 'choice' => 'block', 'dice' => 2, 'successes' => 30 } }]
+        'targets' => [{ 'id' => lira[:id] }.merge(defense('block', 30, 3))]
       )[1]
       expect(out[:targets].map { |t| t[:outcome] }).to eq(%w[reflected hit])
-    end
-
-    it 'turns nothing when the Block fails, the target Dodges, or the shield is another' do
-      expect(cast({ 'choice' => 'block', 'dice' => 2, 'successes' => 0 }).size).to eq(1)
-      expect(cast({ 'choice' => 'dodge', 'dice' => 2, 'successes' => 30 }).size).to eq(1)
-      expect(cast({ 'choice' => 'block', 'dice' => 2, 'successes' => 30 }, reflects: nil).size).to eq(1)
     end
   end
 

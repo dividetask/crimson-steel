@@ -1271,7 +1271,7 @@ The expected Round at any moment during Combat is `combat_anchor.round_of_day + 
 - Count the turn off the outgoing Combatant's Effects timed in turns (Conditions' *End Turn* — see *Conditions on a turn*).
 
 **Apply Per-Turn Setup** (called by *Start Turn* on the Combatant whose turn is started, and by *Advance Turn* on every Dead Combatant it passes over on the way):
-- Clear `luck_points`. No Condition keeps them: a Combatant that cannot act, is Dying or is Dead loses its Luck Points when its turn comes round, like any other. Luck an Item gives is kept apart and is not cleared (`../equipment/equipment_design.md` → *Named Items*).
+- Clear `luck_points`. No Condition keeps them: a Combatant that cannot act, is Dying or is Dead loses its Luck Points when its turn comes round, like any other. Luck an Item gives lasts its own time (`../equipment/equipment_design.md` → *Named Items*).
 
 **Apply Per-Round Cleanup** (called as part of *Advance Time Tick* when `time_tick` resets to 1):
 - No per-Round Concentration bookkeeping is required under the per-turn channel model. Place for future per-Round housekeeping.

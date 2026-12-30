@@ -15,7 +15,7 @@ Either way, everything below happens in the builder — the one on the DM's Enco
 
 - **The builder is in charge.** The steps run in the builder's order.
 - **A player's choice goes to their tablet.** When the builder reaches a step that is another player's choice, that player is asked on their tablet:
-  - the target's **Defense** (No defense, Dodge, Block, Parry, Ring of Parry, Better Lucky Than Good — each with its dice). **Ring of Parry** has no dice to choose: it is one button that names its dice and says it is free, offered once a Round with an empty Combat Pool too, while the wearer has a drawn weapon that can parry;
+  - the target's **Defense** (No defense, Dodge, Block, Parry, Ring of Parry, Better Lucky Than Good — each with its dice). **Ring of Parry** has no dice to choose: it is one button that names its dice and says it is free, offered with an empty Combat Pool too, until its one use of the day is spent, while the wearer has a drawn weapon that can parry;
   - an ally's **Shield** (a Spiritual Shield): whether to interpose it, and with how many dice;
   - each **Luck** source's **Bardic Inspiration** (and Unsettling Words).
 

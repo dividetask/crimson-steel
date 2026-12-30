@@ -45,3 +45,17 @@
 - Searched every branch for the author's own rules for the other five Items: only the item cards in `equipment_data.yaml` have any, and the build follows them. What the cards leave out is listed in issue 12, for the author to supply.
 
 **Open:** those missing rules; the author's test.
+
+## 2026-12-30 — The author's rules for the other Items
+
+**Asked:** "Martha: 1 Luck when Olga is damaged for all attacks that round. Mirror Shield: it's a plus 1 shield. Critical saves versus effects reflect the spell at the caster. This requires the spell to either allow a block reaction or grant a dexterity save while target a square adjacent to stumpy. Heart Seeker Arrows: ignore a higher Tier, and each critical deals 4 damage instead of 2. Poison Arrows: moderate Constitution damage. Mirror Marble: remind me of the wording of this."
+
+**Done:**
+
+- Martha: 1 Luck on each of Olga's attacks for the rest of the Round she is damaged in, in place of a point kept until spent.
+- Mirror Shield: +1 Guidance on Blocks, in place of -1 to all attackers. It reflects on a Critical (3 Aces and 4 net Successes): a Block against a Spell, or a Dexterity save against one aimed at Stumpy's space or a square beside it. The caster gets no save.
+- Both arrows already did this.
+- Mirror Marble's text was quoted to the author; its build is unchanged.
+- Corrected: the Ring of Parry is once a day, not once a Round as this branch's docs said.
+
+**Open:** Mirror Marble; the author's test.

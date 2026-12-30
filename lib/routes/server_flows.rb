@@ -463,7 +463,8 @@ helpers do
     if kind.start_with?('save')
       target['save'] = { 'successes' => own['successes'].to_i, 'aces' => own['crits'].to_i }
     elsif %w[dodge block].include?(kind)
-      target['defense'] = { 'choice' => kind, 'successes' => own['successes'].to_i, 'dice' => own['dice_count'].to_i, 'speed' => own['speed'].to_i }
+      target['defense'] = { 'choice' => kind, 'successes' => own['successes'].to_i, 'aces' => own['crits'].to_i,
+                            'dice' => own['dice_count'].to_i, 'speed' => own['speed'].to_i }
     elsif kind == 'none'
       target['defense'] = { 'choice' => 'none' }
     end
