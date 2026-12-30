@@ -501,3 +501,11 @@ The project chat's notes are kept by another thread.
 **Open:** whether the Performance Feat should allow any school (suggested: yes).
 
 Also in this commit, asked by the author in the project chat: CLAUDE.md's *Thread log* covers a project's main chat (from `claude/project-thread-hyr79n`), and that thread's two logs are refreshed.
+
+## 52. Approved work goes to temp-main (2026-12-30)
+
+**Said (in another thread):** "When things are approved, you can merge them into temp-main. Once temp-main is good i will start merging it into main".
+
+**Done:** merged this branch into `claude/temp-main` (v0.200 c there), keeping that branch's own APKs and build log. Everything on this branch was approved or asked for. The free saves and the light level wording come with it.
+
+**Open:** the four groups still in drafts (Summon Mount, Timely Inspiration, Trailsense, Web) and the 16 new series are on no branch's catalog.
