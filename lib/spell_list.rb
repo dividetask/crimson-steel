@@ -156,7 +156,7 @@ module SpellList
       skills:       skills,
       skills_label: skills.map { |s| titleize(s) }.join(', '),
       save:         saves.empty? ? nil : saves.map(&:upcase).join(' / '),
-      range:        range_label(v['range']),
+      range:        SpellDetail.range(v),
       duration:     SpellDetail.duration(v),
       activation:   activation_label(v['activation_time']),
       icon:         SpellIcons.web_path_or_default(v['name'].to_s.strip, spell)
@@ -170,11 +170,6 @@ module SpellList
 
   def titleize(key)
     key.to_s.tr('_', ' ').split.map { |w| w.empty? ? w : (w[0].upcase + w[1..]) }.join(' ')
-  end
-
-  def range_label(range)
-    return '—' if range.nil?
-    range.is_a?(Integer) ? "#{range} ft" : range.to_s
   end
 
   def activation_label(at)

@@ -41,7 +41,7 @@ Rows are ordered by Tier (lowest first); the Tier is the ordering key and has no
 | School | The Spell's `school`, rendered as a badge; clicking it opens the School description. |
 | Skills | The resolved `skills` list, comma-joined, excluding the Universal Spell Casting Skills (Evocation). |
 | Save | The Save Spec's Save Attribute, or `—` when `save` is empty. |
-| Range | The named Range or feet from the Catalog Ability's `range` field. |
+| Range | The named Range or feet from the Catalog Ability's `range` field, then the size of its Area if it has one: *Self · 30' radius*, *Close · 10' square*. |
 | Duration | The `duration` field as a string. A Channeled Ability's is the longest it can be sustained: *Concentration (max rank turns)*, or *Concentration* alone when it has no maximum. |
 | Activation Time | The resolved Activation Time (Action Alias, Real-Time Alias, turn count, or minutes). |
 

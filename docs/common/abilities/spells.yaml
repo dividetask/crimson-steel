@@ -1221,7 +1221,7 @@ Protection from Poison:
   name: [Resist Poison, Ward Poison, Protection from Poison, Purge Poison]
   school: pneumancy
   subschool: healing
-  domains: [Protection]
+  domains: [Healing, Protection]
   skills: [arcana, druidic, healing]
   range: Touch
   target: "1"

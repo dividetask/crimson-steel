@@ -35,6 +35,18 @@ RSpec.describe 'GET /spell-detail — school, advanced and damage', type: :reque
     expect(SpellDetail.view(Abilities.lookup('Paralysis', axis_index: 0))[:school]).to eq('Enchantment (compulsion)')
   end
 
+  it 'writes the size of a spell\'s area after its range' do
+    range = ->(name, tier) { SpellDetail.view(Abilities.lookup(name, axis_index: tier))[:range] }
+    expect(range.call('Grudge', 3)).to eq("Medium · 30' radius")
+    expect(range.call('Speak with Plants', 3)).to eq('Self · 1 mile radius')
+    expect(range.call('Protection from Poison', 0)).to eq('Touch')
+    area = ->(a) { SpellDetail.range('range' => 'Self', 'area' => a) }
+    expect(area.call('shape' => 'square', 'size' => 2)).to eq("Self · 10' square")
+    expect(area.call('shape' => 'cone', 'size' => 6)).to eq("Self · 30' cone")
+    expect(area.call('shape' => 'circle', 'size' => 'Long')).to eq('Self · Long radius')
+    expect(area.call('shape' => 'circle', 'size' => '2*rank')).to eq("Self · rank*10' radius")
+  end
+
   it 'says when a duration is Concentration, and its longest' do
     duration = ->(name, i) { SpellDetail.view(Abilities.lookup(name, axis_index: i))[:duration] }
     expect(duration.call('Illusion of Calm', 3)).to eq('Concentration (max rank minutes)')

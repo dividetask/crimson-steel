@@ -144,29 +144,29 @@ Scenarios.define 'simple_combat: four Common Orcs', seed_data: 'no_monsters' do
     check wrong.empty?, wrong.map { |where, names| "#{where}: #{names.inspect}" }.join('; ')
   end
 
-  step "Thora's tablet: Cast Standard Shield on Garroth" do
+  step "Thora's tablet: Cast Standard Spiritual Shield on Garroth" do
     garroth = encounter['combatants'].find { _1['name'] == 'Garroth Vask' }
-    j = party['Thora'].request_action(key: 'cast:Standard Shield', target_id: garroth['id'].to_s)
+    j = party['Thora'].request_action(key: 'cast:Standard Spiritual Shield', target_id: garroth['id'].to_s)
     check j['ok'], "request: #{j.inspect}"
-    expect_eq j.dig('flow', 'summary'), 'Standard Shield at Garroth Vask', 'request summary'
-    check !j.dig('flow', 'blocking'), 'Standard Shield rolls nothing, so it does not hold up other requests'
+    expect_eq j.dig('flow', 'summary'), 'Standard Spiritual Shield at Garroth Vask', 'request summary'
+    check !j.dig('flow', 'blocking'), 'Standard Spiritual Shield rolls nothing, so it does not hold up other requests'
   end
 
-  # Spiritual Hammer is Tier 1 and always spends 2 dice: the tablet offers no
+  # Lesser Spiritual Weapon is Tier 1 and always spends 2 dice: the tablet offers no
   # dice choice. Fails until that rule change lands (another thread).
-  step "Thora's tablet: Cast Spiritual Hammer on Common Orc 1 (Tier 1, always 2 dice)", blocking: false do
-    opt = Array(party['Thora'].initiative['options']).find { _1['key'] == 'cast:Spiritual Hammer' }
-    check opt, "Thora's tablet offers Spiritual Hammer"
+  step "Thora's tablet: Cast Lesser Spiritual Weapon on Common Orc 1 (Tier 1, always 2 dice)", blocking: false do
+    opt = Array(party['Thora'].initiative['options']).find { _1['key'] == 'cast:Lesser Spiritual Weapon' }
+    check opt, "Thora's tablet offers Lesser Spiritual Weapon"
     choices = Array(opt['dice']).map { _1['dice'] }
     problems = []
     problems << "Tier #{opt['tier'].inspect}, expected 1" unless opt['tier'] == 1
     problems << "dice choices #{choices.inspect}, expected none or just 2" unless choices.empty? || choices == [2]
-    body = { key: 'cast:Spiritual Hammer', target_id: orcs.first['id'].to_s }
+    body = { key: 'cast:Lesser Spiritual Weapon', target_id: orcs.first['id'].to_s }
     body[:dice] = choices.first if choices.size == 1
     j = party['Thora'].request_action(**body)
     if j['ok']
       problems << "Combat Pool cost #{j.dig('flow', 'pool_cost').inspect}, expected 2" unless j.dig('flow', 'pool_cost') == 2
-      problems << "summary #{j.dig('flow', 'summary').inspect}" unless j.dig('flow', 'summary').to_s.include?('Spiritual Hammer')
+      problems << "summary #{j.dig('flow', 'summary').inspect}" unless j.dig('flow', 'summary').to_s.include?('Lesser Spiritual Weapon')
     else
       problems << "request refused: #{j['error'] || j.inspect}"
     end
@@ -175,7 +175,7 @@ Scenarios.define 'simple_combat: four Common Orcs', seed_data: 'no_monsters' do
 
   step "both requests wait on the DM's Player actions panel", blocking: false do
     html = dm.http.get('/encounter/flows_panel').body
-    ['Standard Shield at Garroth Vask', 'Spiritual Hammer'].each do |s|
+    ['Standard Spiritual Shield at Garroth Vask', 'Lesser Spiritual Weapon'].each do |s|
       check html.include?(s), "Player actions panel shows #{s}"
     end
   end

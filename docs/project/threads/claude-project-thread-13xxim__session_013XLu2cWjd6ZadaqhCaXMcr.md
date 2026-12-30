@@ -525,3 +525,14 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Done:** merged Grudge (Petty Grudge, Grudge, Seething Feud, Blood Feud) from `claude/project-thread-enrelj` into this branch, and Grudge alone into `claude/temp-main`. Its details are in that thread's notes.
 
 **Open:** Light and Darkness's new wording (entry 53) is still not on `claude/temp-main`, waiting for the author's approval.
+
+## 55. Area sizes, Healing domain, Simple Combat's spells (2026-12-30)
+
+**Asked (in the project chat's numbered list) and answered:**
+- 10, show each spell's area size on its page, as "Self · 30' radius": "yes".
+- 11, Protection from Poison in the Healing domain as well as Protection: "Yes".
+- 17, Standard Spiritual Shield and Lesser Spiritual Weapon in steps 13 and 14 of the Simple Combat test: "Yes".
+
+**Done:** the size follows the Range everywhere a spell's Range is shown. An area as wide as a named Range reads "Long radius"; one that grows reads "rank*10' radius". The other two as asked. The Simple Combat test itself still waits to be rewritten from step 11.
+
+**Also answered there, done in other threads:** Light and Darkness's descriptors and damage, Foresight, Resist Energy, dropping Shield and Smite, Fear for Bards, and the class feats.
