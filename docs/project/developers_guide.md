@@ -186,7 +186,7 @@ Resolved in `lib/equipment/details.rb`, from `equipment_config.yaml`.
 | State | Kept in | Survives a restart |
 | --- | --- | --- |
 | `Encounter::State`: combatants, initiative, dice spent, channels, long casts | `data/encounter_data.json` | Yes |
-| `ActionFlows` (actions in progress, history), `PlayerRequests`, `TurnUndo` | Memory | No. An action in progress has spent nothing yet. |
+| `ActionFlows` (actions in progress, history), `PlayerRequests` | Memory | No. An action in progress has spent nothing yet. |
 
 `time_tick` says whether combat is running; `phase` only picks the DM's view. Pool size, unaware, helpless and whether a creature can act are derived.
 

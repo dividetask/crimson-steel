@@ -67,27 +67,22 @@ helpers do
     encounter_state.end_channels_and_casts_of_those_who_cannot_act
   end
 
-  # The turn Back a Turn gives back: { combatant_id, name }, or nil. An End
-  # Turn nothing has followed can be taken back even when it left its creature
-  # with no turn to be given (dead by its own End Turn).
+  # The turn Back a Turn gives back: { combatant_id, name }, or nil.
   def back_turn_view
     es = encounter_state
     return nil unless es.combat_active?
-    last = es.ended_turns.last or return nil
-    id = es.back_turn_to || (TurnUndo.untouched? ? last : nil)
-    c = id && es.combatant(id) or return nil
+    id = es.back_turn_to or return nil
+    c = es.combatant(id) or return nil
     { combatant_id: id, name: tracker_name(c) }
   end
 
   # Back a Turn (encounter_design.md → Back A Turn). Returns why not, or nil.
   def back_turn!
     es = encounter_state
-    unless TurnUndo.take_back!
-      up = es.acting_combatant_id
-      es.back_turn or return 'no turn to go back to'
-      # A request belongs to the turn it was asked in (lib/player_requests.rb).
-      PlayerRequests.instance.for_turn(up, nil) if up
-    end
+    up = es.acting_combatant_id
+    es.back_turn or return 'no turn to go back to'
+    # A request belongs to the turn it was asked in (lib/player_requests.rb).
+    PlayerRequests.instance.for_turn(up, nil) if up
     action_flows.clear_table!
     nil
   end

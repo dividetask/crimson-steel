@@ -731,18 +731,14 @@ helpers do
   end
 
   # A turn ended before it was started is started first (Encounter::State#advance_turn).
-  # +kept+: the fight before this End Turn did anything, when the caller
-  # took it earlier (encounter_design.md → Back A Turn).
-  def end_turn!(kept = TurnUndo.open!)
+  def end_turn!
     id = encounter_state.acting_combatant_id
     unstarted = id && !encounter_state.turn_started?(id)
     roll_due_saves_of!(id) if unstarted
     new_id = encounter_state.advance_turn
     begin_turn_side_effects!(id) if unstarted
-    # Part of the End Turn, so Back a Turn still takes it back whole.
     auto_start_turn!
     Conditions.store.persist!
-    TurnUndo.close!(kept)
     new_id
   end
 

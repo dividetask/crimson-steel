@@ -1299,10 +1299,8 @@ end
 # instant they are taken, so nothing extra is replayed here.
 post '/encounter/end_turn' do
   require_dm!
-  # Before the saves: they are part of what this End Turn does.
-  kept = TurnUndo.open!
   roll_due_saves!
-  end_turn!(kept) if encounter_state.combat_active?
+  end_turn! if encounter_state.combat_active?
   action_flows.clear_table!
   redirect back || '/encounter'
 end

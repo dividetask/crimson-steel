@@ -109,16 +109,6 @@ module Encounter
 
     # ---------- Snapshot / persistence ----------
 
-    # The whole state as it would be saved, to take back later (TurnUndo).
-    def snapshot = JSON.parse(JSON.generate(to_h))
-
-    # Go back to what +snapshot+ returned. The collaborators stay as they are.
-    def restore!(raw)
-      load_raw(raw)
-      persist!
-      self
-    end
-
     def to_h
       {
         'combatants'           => @combatants.map { |c| stringify_combatant(c) },
@@ -1042,9 +1032,10 @@ end
       (creature_dead?(id) rescue false) ? nil : id
     end
 
-    # The turn goes back to that Combatant as it stands now: nothing is
-    # refilled, started or undone. Who was up waits, and has the turn again
-    # when this one ends (advance_turn). Returns the Combat ID, or nil.
+    # The turn goes back to that Combatant with its Main Actions granted anew:
+    # nothing else is refilled, started or undone. Who was up waits, and has
+    # the turn again when this one ends (advance_turn). Returns the Combat ID,
+    # or nil.
     def back_turn
       id = back_turn_to or return nil
       @ended_turns.pop
@@ -1052,7 +1043,9 @@ end
       # Pushed with nobody up too: it is what marks the turn as given back.
       @turn_returns << { id: up && up[:id], started: !up.nil? && up[:turn_started] != false }
       @acting_combatant_id = id
-      combatant_for(id)[:turn_started] = true
+      c = combatant_for(id)
+      c[:turn_started] = true
+      c[:main_actions_remaining] = main_actions_for(c[:creature_id])
       persist!
       id
     end
