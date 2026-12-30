@@ -138,6 +138,7 @@ RSpec.describe Equipment::Catalog do
     it 'autogenerates Potion forms only for eligible spells (incl. the new ones)' do
       expect(catalog.item_type('Potion of Heal')).not_to be_nil
       expect(catalog.item_type('Potion of Recharge')).not_to be_nil
+      expect(catalog.item_type('Oil of Recharge')).not_to be_nil
       expect(catalog.item_type('Potion of Expeditious Retreat')).not_to be_nil
       expect(catalog.item_type('Potion of Grease')).to be_nil
     end
