@@ -26,3 +26,13 @@ The v0.226 APK landed (from `686d171a`).
 **Done:** renamed in the glossary, the light sensitivity trait, Scry's Tiers 2 and 3, the config terms, docs and spec. Magical Darkness and Magically Illuminated each say "Only an effect of Tier 3 or higher creates it."
 
 **Open:** the rewording of how Light and Darkness end each other (entry 2) is still unanswered.
+
+The v0.227 APK landed (from `c2529cf6`). Merged into `claude/project-thread-13xxim` as `bf25f63c`.
+
+## 4. Notes for every conversation (2026-12-30)
+
+**Said:** in the project chat: every conversation keeps its own notes file as CLAUDE.md describes, project conversations and spawned threads the author responds in included.
+
+**Done:** this file already held entries 1–3; brought up to date.
+
+**Open:** whether Light and Darkness (Tiers 1–3) may say they end "Darkness spells" and "Light spells" in place of "magical darkness" and "magical light". Suggested yes; not answered.
