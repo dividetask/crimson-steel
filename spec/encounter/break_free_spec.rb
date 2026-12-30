@@ -100,15 +100,15 @@ RSpec.describe 'Break Free' do
     end
   end
 
-  it 'leaves a pinned Creature held, and a frozen one hampered' do
+  it 'leaves a pinned Creature held, and a frozen one free' do
     s, a, b = pair
     s.add_condition(a, 'pinned')
     expect(s.break_free(a, successes: 2, dice: minimum)).to include(freed: true, condition: 'pinned', leaves: 'held')
     expect(names('1')).to eq(['held'])
     s.add_condition(b, 'frozen')
     s.begin_turn_for(b)
-    expect(s.break_free(b, successes: 2, dice: minimum)).to include(freed: true, condition: 'frozen', leaves: 'hampered')
-    expect(names('2')).to eq(['hampered'])
+    expect(s.break_free(b, successes: 2, dice: minimum)).to include(freed: true, condition: 'frozen', leaves: nil)
+    expect(names('2')).to eq([])
     expect(s.break_free_condition(b)).to be_nil
   end
 

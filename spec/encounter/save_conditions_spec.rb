@@ -66,8 +66,8 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
 
     it 'freezes a creature in place that fails against Ice Storm, and hampers one that saves' do
       cast('Ice Storm', save: 0)
-      expect(names).to eq(['frozen_in_place'])
-      @cond['2'].remove_condition('frozen_in_place') rescue nil
+      expect(names).to eq(['partially_frozen'])
+      @cond['2'].remove_condition('partially_frozen') rescue nil
       @cond.delete('2')
       cast('Ice Storm', save: 5)
       expect(names).to eq(['hampered'])

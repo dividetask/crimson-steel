@@ -213,8 +213,6 @@ Bloodrager Spellcasting:
 
 Trapfinding:
   type: talent
-  effects:
-    - "trapfinding"
   description: "Passively sense certain magical auras from traps and illusions, and gain a +1 Competency (Training) bonus to perception against them. This increases by 1 at level 5 and every 5 class levels afterwards."
   modifiers:
     - target: skill

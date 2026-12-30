@@ -260,6 +260,8 @@ One `Conditions::State` per creature, in `data/conditions_data.json`.
 
 Current hit points, current mana, dying, dead, helpless and the effects of an attribute at zero are derived. Never store them.
 
+`conditions_effect_names.yaml` has two sections. **Effect Names** are the conditions; **Trackers** (an ability running, a pit, a believed illusion) are applied and shown the same way, but `Catalog#condition_names` leaves them out of the DM's condition list and the spell screen's definitions.
+
 ### Durations
 
 | Field | Ends |
@@ -433,7 +435,9 @@ The Player's Manual is the rule. Where the code differs, change the code. Remove
 | Putting out burning | The DM removes it | Same |
 | Zones that act when entered or at the end of a turn | Stored, never run | `lib/atlas.rb`, `lib/encounter/state.rb` |
 | Damage written in a save's outcome (Call of Kali Ma, Death Knell) | Only named effects apply | `encounter_cast_resolution.rb` |
-| Confused; deafened's luck on initiative | Text; data not read | `lib/encounter/state.rb` |
+| Confused | Text; data not read | `lib/encounter/state.rb` |
+| Fear escalating: shaken or frightened again moves one step up (`ladder.escalates`) | Fatigue only (`FATIGUE_TRACK`) | `lib/conditions/instance.rb` |
+| The hearing ladder's penalty on spells with verbal components (`verbal_spell_checks`) | Data; initiative dice are cut, the penalty is not read | The casting check |
 | Falling damage | A method nothing calls, with no bleeding | Same |
 | Slow recovery | The rates | `rest_night!` |
 | Nudges and providence on the server | JavaScript only | `ActionFlow.apply_rerolls`, `DiceRules.kt` |

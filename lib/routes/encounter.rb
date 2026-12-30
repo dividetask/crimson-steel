@@ -510,7 +510,7 @@ helpers do
     rolls.max_by(&:first)&.last
   end
 
-  # A Condition broken by an attribute alone (frozen_in_place: a pure
+  # A Condition broken by an attribute alone (partially_frozen: a pure
   # Strength check): that attribute, no skill ranks, with the Creature's own
   # Condition Modifiers on it.
   def break_free_attribute_roll(combatant, acc, attr)
@@ -588,7 +588,7 @@ helpers do
 
   # The Conditions the DM can lay from the Combat Tracker: [name, label].
   def condition_options
-    Conditions.store.catalog.effect_names.keys
+    Conditions.store.catalog.condition_names.keys
               .reject { |n| engine_stamped_condition?(n) }
               .sort.map { |n| [n, condition_label(n)] }
   rescue StandardError

@@ -11,12 +11,16 @@ module Conditions
   class Catalog
     DEFAULT_DIR = File.expand_path('../../docs/common/conditions', __dir__)
 
-    attr_reader :config, :afflictions, :effect_names
+    attr_reader :config, :afflictions, :effect_names, :trackers
 
-    def initialize(config: {}, afflictions: {}, effect_names: {})
+    # +effect_names+ holds every name that can be applied, Trackers included;
+    # +trackers+ names those that are not Conditions
+    # (conditions_effect_names.yaml → Trackers).
+    def initialize(config: {}, afflictions: {}, effect_names: {}, trackers: {})
       @config = config
       @afflictions = afflictions
-      @effect_names = effect_names
+      @trackers = trackers
+      @effect_names = effect_names.merge(trackers)
     end
 
     def self.load(dir = DEFAULT_DIR)
@@ -26,7 +30,8 @@ module Conditions
       new(
         config: config,
         afflictions: afflictions_doc['Afflictions'] || {},
-        effect_names: effect_names_doc['Effect Names'] || {}
+        effect_names: effect_names_doc['Effect Names'] || {},
+        trackers: effect_names_doc['Trackers'] || {}
       )
     end
 
@@ -138,6 +143,15 @@ module Conditions
 
     def effect_name?(name)
       @effect_names.key?(name.to_s)
+    end
+
+    def tracker?(name)
+      @trackers.key?(name.to_s)
+    end
+
+    # The Effect Names that are Conditions: name => entry.
+    def condition_names
+      @effect_names.reject { |n, _| tracker?(n) }
     end
 
     private

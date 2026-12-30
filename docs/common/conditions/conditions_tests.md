@@ -215,7 +215,7 @@ With `charisma = 5`, `tier = 2` the Toxicity Threshold is `floor(5 × 2) = 10`.
 
 ## Break Free Conditions
 
-**Only Effects the catalog marks.** A Creature carrying `prone` and `held` lists `held`, leaving nothing. One carrying `frozen` lists it, leaving `hampered`; `pinned` leaves `held`.
+**Only Effects the catalog marks.** A Creature carrying `prone` and `held` lists `held`, leaving nothing. One carrying `frozen` lists it, leaving nothing; `pinned` leaves `held`.
 
 **The one that leaves no other action comes first.** A Creature carrying `held` and `pinned` lists `pinned`, then `held`.
 

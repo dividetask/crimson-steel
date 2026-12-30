@@ -45,9 +45,12 @@ module Encounter
     end
 
     # Dice count = floor(Initiative Attribute / Initiative Divisor).
+    # Hearing Conditions reduce the count (conditions_effect_names.yaml →
+    # ringing_ears, muffled_hearing, deafened).
     def dice_count_for(creature)
       attr = creature.attribute_value(Config.initiative_attribute)
-      attr / Config.initiative_divisor
+      count = attr / Config.initiative_divisor
+      creature.respond_to?(:condition_adjusted) ? creature.condition_adjusted(:initiative_dice, count) : count
     end
 
     # Roll a fresh set of `count` dice. Overridable for tests via the

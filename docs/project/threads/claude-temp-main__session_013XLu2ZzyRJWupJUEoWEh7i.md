@@ -78,3 +78,57 @@ into the catalog.
   and radius rules added.
 
 All still drafts in `spells_not_approved.yaml`, Part 5.
+
+The v0.187 APK landed (from `d2826d1`).
+
+## 5. Conditions the drafts use (2026-12-29)
+
+**Asked:** list the conditions the drafted spells use, with descriptions.
+
+**Done:** listed distracted, shaken, stunned, frightened, dazzled, blind
+and held, and the effects that are not conditions (ethereal, surprised,
+outlined, difficult terrain, banished).
+
+## 6. All conditions, grouped by ladder (2026-12-29)
+
+**Asked:** list every condition, grouping ladders.
+
+**Done:** listed them: six ladders (fear, losing actions, sight,
+concealment, mind control, fatigue) and the rest.
+
+## 7. Restructure the conditions (2026-12-30)
+
+**Asked:** sight ladder dazzled → clouded vision (was partially_blind) →
+blind; charm off the mind-control ladder, compelled is "Forced to obey a
+command"; descriptions in one format, no ladder text ("Fatigue track
+stage 1 of 3"); ladders don't escalate unless the author says so (shaken
+and fatigue do); a hearing ladder like sight, each step cutting initiative
+dice 25 / 50 / 75% and giving -1 / -2 / -3 Circumstance on spells with
+verbal components, no reroll; unseen redefined (the author's text);
+frozen_in_place becomes a cold ladder chilled → partially frozen → frozen
+(the author's text); things the app tracks are not conditions (Trackers);
+cursed is an affliction and trapfinding an ability, in neither; no new
+conditions made up (none were in this thread; greased and frozen_in_place
+came from other threads: greased stays, frozen_in_place is reworked);
+charm ladder won over → charmed → enthralled; mind control compelled →
+dominated; flustered and confused stay apart; conditions name no spell or
+ability; frenzy ladder hyped / frenzied / berserk, +2 / +4 / +6 damage and
+-1 / -2 / -3 on attacks, all Competency (Focus).
+
+**Done:**
+- `conditions_effect_names.yaml`: Effect Names (43 conditions) and a new
+  Trackers section (regenerating, unaware, casting, believes_illusion,
+  in_pit, rage, martial_devotion, strength_devotion, shielded, ward,
+  spiritual_weapon). `escalates: true` on fear and fatigue. Cursed and
+  trapfinding removed; the Trapfinding talent and Detect Traps no longer
+  apply a trapfinding effect (nothing read its flag).
+- Hearing ladder named ringing ears → muffled hearing → deafened.
+  Initiative dice now read it (`Initiative.dice_count_for`); the verbal
+  spell penalty is data only, listed in developers_guide.md → Rules not
+  built yet, as is fear escalating.
+- frozen_in_place → partially_frozen in the cold spells (same effect: held
+  by ice, Strength check to break free). Frozen keeps "break free only, no
+  reactions"; breaking free now ends it instead of leaving it hampered.
+- The DM's condition list and the spell screen's definitions leave out
+  Trackers (`Catalog#condition_names`).
+- conditions_design.md player tables follow the new ladders and names.

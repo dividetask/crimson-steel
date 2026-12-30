@@ -59,8 +59,8 @@ Cold:
   variant_overrides:
     - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of frost strikes one creature." }
     - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: full, success: halved, fumble: hampered, duration: 1 turn }], description: "A burst of frost strikes one creature and splashes the creatures around it." }
-    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: hampered, success: halved, fumble: frozen_in_place, duration: 1 turn }], description: "A ball of frost bursts over the area." }
-    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: frozen_in_place, success: [halved, hampered], duration: 1 turn }], description: "Ice rains down on the area." }
+    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: hampered, success: halved, fumble: partially_frozen, duration: 1 turn }], description: "A ball of frost bursts over the area." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: partially_frozen, success: [halved, hampered], duration: 1 turn }], description: "Ice rains down on the area." }
   description: "Cold, from a single dart to an ice storm."
 
 Heal:
@@ -1157,7 +1157,7 @@ Blind:
   duration: permanent
   variant_overrides:
     - { duration: 1 turn, description: "A single target must make a save or gain the blinded condition." }
-    - { duration: rank minutes, save: [{ attribute: wis, fail: partially_blind, success: "0" }], description: "A single target must make a save or be partially blinded: every creature has partial concealment against it." }
+    - { duration: rank minutes, save: [{ attribute: wis, fail: clouded_vision, success: "0" }], description: "A single target must make a save or be partially blinded: every creature has partial concealment against it." }
     - { description: "A single target must make a save or gain the blinded condition. The effect is permanent until removed by other means." }
     - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in the area must make a save or gain the blinded condition. The effect is permanent until removed by other means." }
   description: "Permanently blind a creature."
@@ -1449,8 +1449,6 @@ Detect Traps:
   subschool: clairvoyance
   range: Self
   target: self
-  effects:
-    - trapfinding
   variant_overrides:
     - duration: 1 turn
       modifiers:

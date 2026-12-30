@@ -84,7 +84,7 @@ module SpellDetail
   # The conditions the Spell inflicts, each with what it does: those its data
   # names (a Save's result, an Area's), then those its description names.
   def conditions(spell)
-    names = Conditions::Catalog.shared.effect_names
+    names = Conditions::Catalog.shared.condition_names
     found = []
     walk = lambda do |o|
       case o

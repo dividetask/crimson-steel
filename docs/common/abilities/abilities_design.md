@@ -545,7 +545,7 @@ Every elemental attack Spell (one per damage type) shares this ladder. The ladde
 
 | Element | Tier 1 | Tier 2 | Tier 3 |
 |---|---|---|---|
-| Cold | `hampered` on a fumble | `hampered` on a fail, `frozen_in_place` on a fumble | `frozen_in_place` on a fail, `hampered` on a success |
+| Cold | `hampered` on a fumble | `hampered` on a fail, `partially_frozen` on a fumble | `partially_frozen` on a fail, `hampered` on a success |
 | Electricity | `shock` on a fumble | `shock` on a fail; `shock` and `stunned` on a fumble | `shock` and `stunned` on a fail, `shock` on a success |
 
 Their conditions last 1 round (the Save Spec's `duration`). Fire, Acid and Sacred Flame add nothing beyond their damage type.

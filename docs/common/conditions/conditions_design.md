@@ -106,12 +106,18 @@ A **condition** is a named state. It lasts as long as its cause says.
 @player
 | Condition | Effect |
 | --- | --- |
-| blind | You cannot see: every creature has full concealment against you, and sight-based perception fails. |
 | dazzled | {{conditions_effect_names.yaml > Effect Names > dazzled > mechanics > 0 > amount}} circumstance on attack rolls and Wisdom-based skill checks. |
-| deafened | {{conditions_effect_names.yaml > Effect Names > deafened > mechanics > 0 > amount}} luck on initiative; {{conditions_effect_names.yaml > Effect Names > deafened > mechanics > 1 > amount}} circumstance on casting checks for spells that need words. |
+| clouded vision | Every creature has partial concealment against you. |
+| blind | You cannot see: every creature has full concealment against you, and sight-based perception fails. |
+| ringing ears | Initiative dice multiplied by {{conditions_effect_names.yaml > Effect Names > ringing_ears > mechanics > 0 > factor}}; {{conditions_effect_names.yaml > Effect Names > ringing_ears > mechanics > 1 > amount}} circumstance on casting checks for spells that need words. |
+| muffled hearing | Initiative dice multiplied by {{conditions_effect_names.yaml > Effect Names > muffled_hearing > mechanics > 0 > factor}}; {{conditions_effect_names.yaml > Effect Names > muffled_hearing > mechanics > 1 > amount}} circumstance on casting checks for spells that need words. |
+| deafened | You cannot hear. Initiative dice multiplied by {{conditions_effect_names.yaml > Effect Names > deafened > mechanics > 0 > factor}}; {{conditions_effect_names.yaml > Effect Names > deafened > mechanics > 1 > amount}} circumstance on casting checks for spells that need words. |
 | silenced | You cannot speak, or cast spells that need words. |
 | partial concealment | Every ace on an attack or sight-based check against you, or made through the concealment, is rerolled. |
 | full concealment | Every success on an attack or sight-based check against you, or made through the concealment, is rerolled. |
+| unseen | Observers who cannot see you give you full concealment and are flatfooted against you. |
+
+Dazzled, clouded vision and blind are one ladder, from least to most severe; so are ringing ears, muffled hearing and deafened, and partial and full concealment.
 
 ### Fear and the mind
 
@@ -124,12 +130,18 @@ A **condition** is a named state. It lasts as long as its cause says.
 | flustered | {{conditions_effect_names.yaml > Effect Names > flustered > mechanics > 0 > amount}} circumstance on every check. |
 | guileless | {{conditions_effect_names.yaml > Effect Names > guileless > mechanics > 0 > amount}} circumstance on every check, and your bonuses to deception do not count. A lie prepared beforehand and told unchanged is rolled as if you were not guileless. |
 | confused | {{conditions_effect_names.yaml > Effect Names > confused > mechanics > 0 > text}} |
-| charmed | You treat the caster as a trusted ally. |
-| dominated | You obey the caster’s commands. |
 | won over | You act one step friendlier toward the creature that won you over. |
+| charmed | You treat the creature that charmed you as a trusted ally. |
+| enthralled | You want to do whatever the creature that enthralled you requests. |
+| compelled | You are forced to obey a command. |
+| dominated | You obey the commands of the creature that dominates you. |
 | lulled | You take no aggressive action. It ends when a hostile action is aimed at you or an ally. |
 | challenged | You may attack only your challenger, who deals you extra damage. It ends if the challenger is out of range. |
-| frenzied | +{{conditions_effect_names.yaml > Effect Names > frenzied > mechanics > 0 > amount}} morale on damage; {{conditions_effect_names.yaml > Effect Names > frenzied > mechanics > 1 > amount}} competency (focus) on attacks and checks. |
+| hyped | +{{conditions_effect_names.yaml > Effect Names > hyped > mechanics > 0 > amount}} competency (focus) on damage; {{conditions_effect_names.yaml > Effect Names > hyped > mechanics > 1 > amount}} on attacks. |
+| frenzied | +{{conditions_effect_names.yaml > Effect Names > frenzied > mechanics > 0 > amount}} competency (focus) on damage; {{conditions_effect_names.yaml > Effect Names > frenzied > mechanics > 1 > amount}} on attacks. |
+| berserk | +{{conditions_effect_names.yaml > Effect Names > berserk > mechanics > 0 > amount}} competency (focus) on damage; {{conditions_effect_names.yaml > Effect Names > berserk > mechanics > 1 > amount}} on attacks. |
+
+Ladders, from least to most severe: shaken, frightened, panicked; won over, charmed, enthralled; compelled, dominated; hyped, frenzied, berserk. Fear escalates, as fatigue does: becoming shaken or frightened again while already under it moves you one step up. The other ladders do not escalate.
 
 ### Body and action
 
@@ -144,9 +156,13 @@ A **condition** is a named state. It lasts as long as its cause says.
 | hampered | Your speed is multiplied by {{conditions_effect_names.yaml > Effect Names > hampered > mechanics > 0 > factor}}, and you cannot run. |
 | held | You cannot move. {{conditions_effect_names.yaml > Effect Names > held > mechanics > 1 > amount}} circumstance on Strength and Dexterity checks; attacks against you gain +{{conditions_effect_names.yaml > Effect Names > held > mechanics > 2 > amount}} circumstance. |
 | pinned | You can do nothing but break free. |
-| frozen | You can do nothing but break free. |
+| chilled | Hampered by extreme cold. |
+| partially frozen | Partly encased in ice: held by extreme cold. |
+| frozen | Encased in ice: helpless and held. You can do nothing but break free. |
 
-**Breaking free.** A held, pinned or frozen creature may spend a main action on an athletics or acrobatics check, whichever is better for it, without held’s own penalty. It needs {{Break Free Successes}} net successes. Breaking free of held ends it. Breaking free of pinned leaves you {{conditions_effect_names.yaml > Effect Names > pinned > break_free > leaves}}, and of frozen {{conditions_effect_names.yaml > Effect Names > frozen > break_free > leaves}}, for as long as the condition had left to run. A condition whose `break_free` names a `check` attribute is broken by that attribute's check instead, with no skill: frozen in place by a Strength check.
+Chilled, partially frozen and frozen are one ladder, from least to most severe.
+
+**Breaking free.** A held, pinned or frozen creature may spend a main action on an athletics or acrobatics check, whichever is better for it, without held’s own penalty. It needs {{Break Free Successes}} net successes. Breaking free of held ends it. Breaking free of frozen ends it. Breaking free of pinned leaves you {{conditions_effect_names.yaml > Effect Names > pinned > break_free > leaves}}, for as long as the condition had left to run. A condition whose `break_free` names a `check` attribute is broken by that attribute's check instead, with no skill: partially frozen by a Strength check.
 
 ### Fatigue
 

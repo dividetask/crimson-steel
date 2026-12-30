@@ -1309,10 +1309,10 @@ Cold:
   variant_overrides:
     - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of frost strikes one creature." }
     - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: full, success: halved, fumble: hampered, duration: 1 turn }], description: "A burst of frost strikes one creature and splashes the creatures around it." }
-    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: hampered, success: halved, fumble: frozen_in_place, duration: 1 turn }], description: "A ball of frost bursts over the area." }
-    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: frozen_in_place, success: [halved, hampered], duration: 1 turn }], description: "Ice rains down on the area." }
-    - { range: Long, target: null, area: { shape: circle, size: 8, anchor: target }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: frozen_in_place, success: [halved, hampered], duration: 1 turn }], description: "A storm of frost engulfs the area, striking again each round." }
-    - { range: Long, target: all, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: frozen_in_place, success: [halved, hampered], duration: 1 turn }], description: "Ice strikes every enemy in range, again each round." }
+    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: hampered, success: halved, fumble: partially_frozen, duration: 1 turn }], description: "A ball of frost bursts over the area." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: partially_frozen, success: [halved, hampered], duration: 1 turn }], description: "Ice rains down on the area." }
+    - { range: Long, target: null, area: { shape: circle, size: 8, anchor: target }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: partially_frozen, success: [halved, hampered], duration: 1 turn }], description: "A storm of frost engulfs the area, striking again each round." }
+    - { range: Long, target: all, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: partially_frozen, success: [halved, hampered], duration: 1 turn }], description: "Ice strikes every enemy in range, again each round." }
   description: "Cold, from a single dart to an ice storm."
 
 Electricity:
