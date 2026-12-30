@@ -1,0 +1,30 @@
+require 'spec_helper'
+require_relative '../../app'
+
+# conditions_design.md → Magic Toxicity: a Spell's own saturation, a Potion's
+# on top, Improved Healing off a Spell its holder casts.
+RSpec.describe 'Magic Toxicity of a cast' do
+  let(:app) { Sinatra::Application.new! }
+
+  def toxicity(spell, item: nil, improved: false)
+    payload = { 'spell' => spell, 'caster' => { 'id' => 1 } }
+    allow(app).to receive(:improved_healing?).and_return(improved)
+    app.send(:set_cast_toxicity!, payload, item)
+    payload['spell'].values_at('toxicity', 'toxicity_minimum')
+  end
+
+  it "is the Spell's own saturation, never below its minimum" do
+    expect(toxicity({ 'name' => 'Heal', 'tier' => 2 })).to eq([10, 4])
+    expect(toxicity({ 'name' => 'Heal', 'tier' => 0 })).to eq([2, 1])
+  end
+
+  it 'is nothing for a Spell with none' do
+    expect(toxicity({ 'name' => 'Ward', 'tier' => 1 })).to eq([0, 0])
+  end
+
+  it "takes Improved Healing's Tier × 2 off, never below 1, and not off a Potion" do
+    expect(toxicity({ 'name' => 'Heal', 'tier' => 2, 'polarity' => 'positive' }, improved: true)).to eq([6, 4])
+    expect(toxicity({ 'name' => 'Heal', 'tier' => 0, 'polarity' => 'positive' }, improved: true)).to eq([1, 1])
+    expect(toxicity({ 'name' => 'Heal', 'tier' => 2 }, item: [4, 2], improved: true)).to eq([14, 6])
+  end
+end

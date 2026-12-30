@@ -1,13 +1,256 @@
+@chapter 9 Equipment
+
 # Equipment — Design
 
+@implementation
 Sole owner of inventory data — Items a Creature carries or wears, plus the Currency, Gem, Shop, Loot Table, Ground Pile, and Loot Archive state that surround inventory mutation. Other domains read or mutate items only through the public entry points listed below; the underlying YAML files are not touched directly.
 
 Sibling domains:
 
 - **Conditions** receives the Active Effects Equipment posts on equip/unequip. Equipment writes only into the `equipment:` Source ID Namespace and uses Conditions' *Apply Effect* / *Remove Effects by Prefix* to reconcile.
 - **Combat** triggers *Collect Combat Loot* at *End Combat* and queries item details during Severity Calculation.
-- **Creatures** owns Creature identity, the Slot-uniqueness rule at equip time, and the storage of Creature Inventories. Equipment reads Creature Inventories through a Creature accessor.
+- **Creatures** owns Creature identity. Equipment owns the Slot rules, the one-Slot-one-Item rule at equip time among them, and stores every Inventory, a Creature's included, under its Owner ID.
 - **Abilities** owns the spell catalog. Equipment looks up spells stored in or inscribed into items at *Consume Item* time.
+
+## Starting equipment
+
+@player
+Take one suit of armor, one shield, one melee weapon and one ranged weapon from the non-magical items your class is proficient with, or go without any of them (Proficiency). A ranged weapon that uses ammunition comes with {{character_creation.yaml > Starting Gear > ammunition}} of it. A Bard also takes one instrument: a lute, drums, a flute or a harp.
+
+Every new character also receives:
+
+| Item | Quantity |
+| --- | --- |
+| Backpack | 1 |
+| Pouch | 1 |
+| Bedroll | 1 |
+| Rations | {{character_creation.yaml > Starting Gear > everyone > 3 > quantity}} |
+| Gold | {{character_creation.yaml > Starting Gear > everyone > 4 > quantity}} |
+
+A Rogue also receives thieves’ tools; a Barbarian or a Fighter, a whetstone.
+
+## Money
+
+@player
+Prices are in gold.
+
+{{table: Currency | columns: symbol=Written, value_in_gold=Value in gold | label: Coin}}
+
+A gem is worth its own value in gold.
+
+## Weapons
+
+@player
+A weapon has four figures:
+
+- **Base damage** is a formula built on your Strength. Successes rolled on your check are added to this to calculate damage.
+- **Speed** is the number of combat pool dice an attack costs on top of the dice you throw. Heavy weapons have a high speed cost, while light weapons have none.
+- **Threshold** determines how much damage is needed to increase the severity of the wound. The damage is sorted into minor, moderate and major damage. A lower threshold makes more of the hit moderate and major.
+- **Bleed** is added to a hit’s damage to give the potency of the bleeding it causes (Chapter 11).
+
+Chapter 10 puts them to use. A weapon’s **category** gives its base damage and speed:
+
+{{table: Weapon Categories | columns: base_damage=Base damage, speed=Speed | label: Category}}
+
+A **tag** can replace them. If several tags do, the first listed wins.
+
+{{table: Weapon Tags | columns: damage_formula=Base damage, speed=Speed, description=What it is | label: Tag}}
+
+Its **damage type** gives its bleed and threshold. A weapon with two damage types takes the higher bleed and the lower threshold.
+
+{{table: Damage Type Defaults | columns: bleed=Bleed, threshold=Threshold | label: Damage type}}
+
+A figure in a weapon’s own entry replaces the one from its category, tags or damage type.
+
+{{table: Weapons | columns: category=Category, proficiency=Proficiency, damage_type=Damage type, tags=Tags, ammo_type=Fires, affliction=Injects, base_price=Price in gold, base_damage=Own base damage, speed=Own speed, threshold=Own threshold | label: Weapon}}
+
+Ammunition is sold by the bundle:
+
+{{table: Ammunition | columns: bundle_size=In a bundle, base_price=Bundle price in gold, used_by=Fired by | label: Ammunition}}
+
+**Natural weapons**, such as bites, claws and the unarmed attack every creature has, are part of the creature. One that injects a poison also inflicts the affliction it names (Chapter 10).
+
+## Armor and shields
+
+@player
+Armor protects in two ways:
+
+- **Damage reduction** is subtracted from each hit. Armor, spell effects and class abilities grant damage reduction.
+- **Damage resilience** is added to the attacker’s threshold, reducing the severity of wounds. Your damage resilience is equal to your tier plus any bonuses from magical armor, spell effects or class abilities like a barbarian’s rage.
+
+Magical armor gives its category’s resilience increment for each of its tiers.
+
+{{table: Armor Category Defaults | columns: damage_reduction=Damage reduction, resilience_increment=Resilience increment | label: Category}}
+
+A **shield** lets you block (Chapter 10). The table below marks **metal armor**.
+
+{{table: Armor | columns: category=Category, material=Material, metal=Metal armor, base_price=Price in gold | label: Armor}}
+
+## Proficiency
+
+@player
+You are **proficient** with the armor and weapons your classes list (Chapter 6), plus any proficiency from race, feats, or class ability.
+
+Without proficiency:
+
+- **Armor** gives a circumstance penalty on every check and save you make while wearing it, dodges included: {{Non-Proficient Armor Penalty > Light}} for light armor, {{Non-Proficient Armor Penalty > Medium}} for medium and {{Non-Proficient Armor Penalty > Heavy}} for heavy.
+- **A weapon** gives a {{Non-Proficient Weapon Penalty}} competency (general) penalty on its attacks and parries, and **a shield** the same penalty on its blocks.
+
+A feat can make you proficient with a whole **weapon group**:
+
+{{table: Weapon Groups | columns: weapons=Weapons | label: Weapon group}}
+
+## Wearing and wielding
+
+@player
+A worn item fills a slot: {{Slots}}. Each slot except the bag holds one item, or {{Slot Capacity > finger}} for finger. Armor fills the body slot.
+
+An item does its work only while it is equipped.
+
+## Magical gear
+
+@player
+Each magical weapon or armor can have one magical property and one secondary property.
+
+A magical weapon gives a guidance bonus equal to its tier on its attack rolls, the same amount as bonus damage, and as many **extra dice** on each attack. Extra dice are thrown at the attack’s TN, and their successes are added to the attack’s. They cost no combat pool and do not count against your dice cap.
+
+### Magic weapon properties
+
+@player
+A weapon’s property is its **enchantment**, which gives the weapon’s magic a damage type:
+
+- The bonuses added to the attack’s damage become damage of that type (Chapter 10).
+- The extra dice add no physical damage. When the attack hits, each success on them deals 1 damage of that type, and each ace {{Critical Modifier}}, unless its damage type gives aces another value (Chapter 10).
+- That damage is a wound of its own, apart from the weapon’s physical damage (Chapter 10). Every reduction comes off the physical damage first, and only what is left of it comes off this damage.
+
+| Property | The weapon is called | Minimum tier | Cost in gold | Goes on | What it does |
+| --- | --- | --- | --- | --- | --- |
+| Elemental | Flaming, Corrosive, Shocking or Freezing | {{Weapon Properties > Elemental > min_tier}} | {{Weapon Properties > Elemental > cost}} | melee, ranged, ammunition | Fire, acid, electricity or cold damage, one element per weapon. |
+| Emotional | Wrathful | {{Weapon Properties > Emotional > min_tier}} | {{Weapon Properties > Emotional > cost}} | melee, ranged, ammunition | Emotional damage. |
+| Radiant | Radiant | {{Weapon Properties > Radiant > min_tier}} | {{Weapon Properties > Radiant > cost}} | melee, ranged, ammunition | Radiant damage. |
+| Subdual | Merciful | {{Weapon Properties > Subdual > min_tier}} | {{Weapon Properties > Subdual > cost}} | melee, ranged, ammunition | No damage: each point it would deal inflicts {{Weapon Properties > Subdual > flavor > amount}} shock instead. The weapon’s threshold is {{Weapon Properties > Subdual > weapon_modifiers > threshold_delta}} higher. |
+| Glory | Glorious | {{Weapon Properties > Glory > min_tier}} | {{Weapon Properties > Glory > cost}} | melee, ranged | Damage of the weapon’s own type. The extra dice are thrown only against a target of a higher tier than yours, and you throw {{Weapon Properties > Glory > flavor > multiplier}} times as many. |
+| Vicious | Vicious | {{Weapon Properties > Vicious > min_tier}} | {{Weapon Properties > Vicious > cost}} | melee | Demonic damage, all of it major. Every flop on any die of the attack deals {{Weapon Properties > Vicious > flavor > self_damage_per_one > amount}} minor damage to the wielder. |
+
+### Magic armor properties
+
+@player
+| Property | The armor is called | Minimum tier | Cost in gold | Goes on | What it does |
+| --- | --- | --- | --- | --- | --- |
+| Fortification | Fortified | {{Armor Properties > Fortification > min_tier}} | {{Armor Properties > Fortification > cost}} | body armor | A +{{Armor Properties > Fortification > effects > 0 > amount}} guidance bonus to your damage resilience. Sneak attack damage against you is reduced by {{Armor Properties > Fortification > sneak_attack_reduction}}. |
+| Elemental Resistance | Fireproof, Acidproof, Grounded or Coldproof | {{Armor Properties > Elemental Resistance > min_tier}} | {{Armor Properties > Elemental Resistance > cost}} | body armor or shield | Takes {{Armor Properties > Elemental Resistance > damage_resistance > amount}} off every hit of its one element. |
+
+### Secondary properties
+
+@player
+{{table: Secondary Properties | columns: min_tier=Minimum tier, cost=Cost in gold, description=What it does | label: Secondary property}}
+
+### Attribute and save items
+
+@player
+These worn items give a guidance bonus while equipped. A bigger bonus needs a higher-tier item. A bonus to an attribute raises your effective attribute (Chapter 4).
+
+{{table: Items | columns: slot=Slot, guidance_attribute=Raises, guidance_bonus..=Bonus | label: Item}}
+
+## Spell items
+
+@player
+A spell can be put into an item, and anyone can then use it (Chapter 12). The spell list gives the forms each spell comes in.
+
+{{table: Item Forms | label: Form | value: What it is}}
+
+## Alchemical items
+
+@player
+An alchemical item needs no magic. It is thrown like a weapon and used up. A **poison vial** holds doses of one poison (Chapter 11).
+
+{{table: Consumables | columns: base_price=Price in gold | label: Alchemical item}}
+
+## Tattoos and unique items
+
+@player
+A **tattoo** is permanent and always in effect. It takes a place of its own, apart from your worn items, and each place holds one tattoo: {{Tattoo Slots}}. An ability a tattoo grants at a set level never grows with you.
+
+{{table: Tattoos | columns: slot=Place, grants=Grants, guidance_attribute=Raises, base_price=Price in gold | label: Tattoo}}
+
+A **unique item** is one of a kind and is never for sale. While worn it grants an ability, a spell or an effect of its own.
+
+## Prices
+
+@player
+| Item | Price |
+| --- | --- |
+| Weapon, armor or other gear | base price + tier surcharge + the cost of each property |
+| Attribute or save item | tier surcharge + bonus surcharge |
+| Ammunition, a bundle | base price + (tier surcharge + property cost) × bundle size ÷ {{Magical Ammunition Divisor}} |
+| Other consumable | base price + (tier surcharge + property cost) ÷ {{Consumable Surcharge Divisor}} |
+
+- A potion, oil, orb, scroll or alchemical item costs {{Innately Usable Price Multiplier}} times the result.
+- A potion, oil or orb of a spell has no base price and takes the spell’s tier. A scroll costs {{Scroll Price Fraction}} of that potion’s price. A wand is gear: its base price plus the tier surcharge of its spell’s tier.
+- A tier 0 potion, oil, orb, scroll or wand takes the tier 1 surcharge times {{Tier Zero Value}}.
+
+What a merchant pays you for an item is up to the DM.
+
+{{table: Default Tier Surcharge | label: Tier | value: Tier surcharge in gold}}
+
+{{table: Default Bonus Surcharge | label: Bonus | value: Bonus surcharge in gold}}
+
+*Example.* A +1 Flaming Long sword costs 35 (long sword) + 250 (tier 1) + 500 (elemental) = 785 gold. A tier 2 potion costs 1,000 (tier 2) ÷ 10 × 2 = 200 gold, and a scroll of the same spell costs 100.
+
+## Ordinary gear
+
+@player
+{{table: Misc Items | columns: slot=Slot, base_price=Price in gold | label: Item}}
+
+## For the DM — shops
+
+@implementation
+A **Specific Shop** is a named place whose stock and gold persist; trade changes them until you **refresh** the shop:
+
+1. For every line of stock, coins included, roll a d{{Die Size}}. On the lower half of its faces the line is gone. On the upper half it stays, but only part of it: roll percentile dice and keep that percentage of its Quantity, rounded up.
+2. Roll the shop's Loot Table and add the result.
+
+A **Generic Shop** — an alchemist, a smith — has no stock until the party walks in, and then stocks by the size of the settlement. Each entry in its list has a minimum population, below which it is not carried, and a Quantity of a base amount plus a further amount per thousand inhabitants. Its gold, for buying from the party, is a base amount plus one that grows with the square root of the population. The stock stands for the rest of the **Game Day**.
+
+The Game Day is a count of days this chapter keeps for itself, apart from the calendar: the DM moves it on by one when a day has passed. Generic Shops go by it.
+
+Either kind of shop buys only what its gold can cover.
+
+## For the DM — loot tables
+
+@implementation
+A **Loot Table** is a list of rows, read top to bottom, saying what a creature carries, a chest holds or a shop stocks. A row is one of four kinds:
+
+| Row | What you do |
+|---|---|
+| **Guaranteed** | The Items are always there. |
+| **Independent Chance** | Roll against the row's chance; on a success the Items are there. |
+| **Weighted Choice** | Roll once and take one option from the row's list. |
+| **Gated Weighted Choice** | Roll against the row's chance; on a success make a Weighted Choice. |
+
+With real dice, read a chance as a percentage and roll percentile dice — two d{{Die Size}}s, one for tens and one for ones, a double zero counting as 100. A roll at or under the chance succeeds. For a Weighted Choice, roll once and walk down the options adding up their chances: the first whose running total reaches your roll is yours, and a roll above the total means nothing drops.
+
+A row can remember its result under a name, and a later row can demand a particular result before it is rolled at all — that is how arrows go only to the goblin that rolled a bow. A Quantity may be a dice expression, a row marked as equipped is gear in use rather than merely carried, an option may point to another list to roll on, and a row may call for a random magical Item.
+
+## For the DM — random magical items
+
+@implementation
+A row calling for a magical Item gives a recipe: the kind of gear (melee weapon, ranged weapon, ammunition, any armor, or body armor only), the Tiers allowed, and a weighted list of Properties. In order:
+
+1. **Tier.** Choose among the allowed Tiers, by weight if the recipe gives weights, evenly if not.
+2. **Item.** Choose a piece of gear of that kind the same way.
+3. **Property.** Strike every Property whose minimum Tier is above the Tier rolled, or that cannot go on this kind of gear, and choose from the rest by weight. "None" is always allowed — a Tier with no Property — and is the result when nothing else survives.
+4. **Kind.** If the Property comes in several kinds, as Elemental does, choose one evenly.
+5. **Secondary Property.** If the recipe lists Secondary Properties, choose one from them the same way, striking those the Tier or the kind of gear rules out. "None" adds nothing.
+
+The Item never has more than one Property, and one Secondary Property beside it at most. To choose by weight, turn each weight into its share of the total, as a percentage, and roll percentile dice down the list as for a Weighted Choice.
+
+## For the DM — loot after a fight
+
+@implementation
+When a fight ends, everything carried by the creatures that were not on the party's side — coins included — goes into one **Ground Pile** where the fight took place, along with whatever each creature's Loot Table adds. Allies keep what is theirs. Then divide the pile: each line goes to a character, to the Party's stash, or stays put. An emptied pile is gone; one left behind lies there until you clear it.
+
+For a record of the haul, open a **Loot Archive** entry for the pile: a list of everything found, with room beside each Item for who claimed it. A claim moves the Item from the pile to the claimant, and each Item can be claimed once. Closing the entry clears whatever is left on the pile; the record stays.
 
 ## Common types
 
@@ -28,6 +271,14 @@ Sibling domains:
 | `gem_name` | string or null | null | Optional Gem name (e.g. `"ruby"`). Identity field for Gems. |
 | `guidance_bonus` | integer or null | null | Per-Stack Guidance Bonus. Required when the Item Type lists `guidance_bonus`. Identity field for guidance Items. |
 | `restock_target` | integer or null | null | When non-null, the Quantity the Restock Operation brings the Stack to. |
+| `sworn_to` | string or null | null | Oathbound only: the Creature ID the item is sworn to. See *Oathbound*. |
+| `oath_holder` | string or null | null | Oathbound only: free-text name of who may re-swear the item (the lord or company that commissioned it). |
+| `mana_upkeep` | boolean | false | The item is Mana-Bound. Identity field. See *Mana-Bound Items*. |
+| `upkeep_paid_day` | integer or null | null | Mana-Bound only: the Game Day the upkeep was last paid. |
+| `provenance` | string or null | null | Free-text name of the rightful owner. Non-null means the item carries a Provenance Mark. Identity field. |
+| `trusted_by` | list of string | `[]` | Semi-Sentient only: Creature IDs the item trusts. Set by the DM. |
+| `charges_used` | integer | 0 | Charge Tattoos only: charges spent so far. |
+| `remnant_at` | timestamp or null | null | Set when a magic Weapon or Armor is destroyed: the Stack is a remnant. See *Essence Shards*. Identity field. |
 
 ### Item Type catalog entry
 
@@ -96,6 +347,8 @@ The dict passed to *Generate Magical Item* and embedded in Inline Magical Rows:
 | `tier` | list of integer | required | Allowed Tiers. |
 | `tier_weights` | map of integer → number | uniform | Optional per-Tier weight. |
 | `properties_weighted` | map of name → number | required | Property→weight. The reserved name `none` yields a tiered but propertyless item. |
+| `secondary_weighted` | map of name → number | `{none: 1}` | Optional. Secondary Property→weight, rolled after the primary Property. `none` yields no Secondary Property. |
+| `mana_upkeep_chance` | number | 0 | Optional. Chance in `[0, 1)` that the generated item is Mana-Bound. |
 | `items_weighted` | map of Item Type → number | uniform | Optional per-Item-Type weight inside the chosen Category. |
 
 ### Loot Roll Row
@@ -165,7 +418,7 @@ Delayed cleanup lets "spend last copper, immediately gain one" stay on the same 
 
 Inputs: `owner_id`, Stack reference.
 
-Behavior: Flip the Stack's `equipped` flag. Because `equipped` is part of Stack Identity, this may split the Stack (equipped copy peels off as a new Stack of Quantity 1; the remainder keeps the original index). After the flip, call *Reconcile Loadout* for the Owner.
+Behavior: Flip the Stack's `equipped` flag. Because `equipped` is part of Stack Identity, this may split the Stack (equipped copy peels off as a new Stack of Quantity 1; the remainder keeps the original index). After the flip, call *Reconcile Loadout* for the Owner. Without a Two Handed weapon, at most {{Max Held Weapons}} weapons are equipped; natural weapons are not counted.
 
 Returns: the resulting equipped (or unequipped) Stack.
 
@@ -197,7 +450,7 @@ Returns a dict with: `category`, `item_type`, `definition` (the catalog block), 
 
 Input: a Stack with `category == Weapon`.
 
-Returns *Get Item Details* extended with: `damage_formula` (per-weapon override → first Tag with `damage_formula` → Category default), `damage_types` (list), `bleed` (max over the Damage Types' defaults, or per-weapon override), `threshold` (min over the Damage Types' defaults, or per-weapon override, plus the sum of every equipped Property's `weapon_modifiers.threshold_delta`; `null` when explicitly null on the Weapon), `tags` (list), `ammo_type` (string or null), `affliction` (the key of a Conditions Affliction the weapon injects on a hit — e.g. a spider's `spider_venom` Bite — or `null`; Combat offers a Poison input alongside Damage / Bleed when present), `damage_riders` (the resolved `damage_rider` of every magical Property on the Stack — sentinel Damage Types `from_subtype` / `from_weapon` already resolved to a concrete type — for Combat to roll at attack time), `tier_advantage` (summed `tier_advantage.amount` across the Stack's Properties — the Glory Tier bump; 0 for a mundane weapon).
+Returns *Get Item Details* extended with: `damage_formula` (per-weapon override → first Tag with `damage_formula` → Category default), `damage_types` (list), `bleed` (max over the Damage Types' defaults, or per-weapon override), `threshold` (min over the Damage Types' defaults, or per-weapon override, plus the sum of every equipped Property's `weapon_modifiers.threshold_delta`; `null` when explicitly null on the Weapon), `tags` (list), `ammo_type` (string or null), `affliction` (the key of a Conditions Affliction the weapon injects on a hit — e.g. a spider's `spider_venom` Bite — or `null`; Combat offers a Poison input alongside Damage / Bleed when present), `enhancement` (the weapon's +X — its Tier; 0 for a natural weapon) and `enchantment` (its one `flavor`, resolved — see *Enhancement and Enchantment*).
 
 A Weapon's `base_damage` is its **damage field** — the amount the weapon adds to an attack; `base_damage: 0` (e.g. the Bola) means the Weapon contributes no extra damage, not that the attack deals nothing. Two further per-weapon catalog fields are **declarative** (surfaced for Combat but not yet acted on): `range_feet` (a thrown Weapon's range in feet) and `on_hit_save` (a `{ attribute, fail, success }` save the target makes when hit — the Bola's Dexterity-save-or-`prone`).
 
@@ -205,7 +458,7 @@ A Weapon's `base_damage` is its **damage field** — the amount the weapon adds 
 
 Input: a Stack with `category == Armor`.
 
-Returns *Get Item Details* extended with: `damage_reduction`, `material`, `base_hardness`, `effective_hardness` (`base + 2 × tier`), `hit_points_formula`, `thickness`, `resilience_increment`, `resilience` (`tier × increment`; 0 for Shields and Armor with null increment), `is_metal_armor` (the catalog entry's `metal` flag; default false).
+Returns *Get Item Details* extended with: `damage_reduction`, `material`, `base_hardness`, `effective_hardness` (`base + Hardness Per Tier × tier`), `hit_points_formula`, `thickness`, `resilience_increment`, `resilience` (`tier × increment`; 0 for Shields and Armor with null increment), `is_metal_armor` (the catalog entry's `metal` flag; default false).
 
 ### Is Item-Only?
 
@@ -224,7 +477,7 @@ permits is declared on the spell itself, by the `items:` list in
 - **Wand** — every spell can be made into a Wand. While a Wand is equipped it
   adds its `spell` to the wielder's castable list (the wielder casts it as if
   they knew it, channelling their own Mana); unequipping the Wand removes the
-  spell. A Wand is not consumed by casting and imposes no Magic Toxicity.
+  spell. A Wand is not consumed by casting and imposes no Magic Toxicity of its own; its Spell's, if it has any, lands as for any cast.
 - **Potion** — permitted only when the spell's `items:` list contains `potion`.
   Anyone may drink a Potion to cast its spell on **themselves** (the drinker is
   the target).
@@ -239,9 +492,31 @@ list can still be a Scroll or Wand but never a Potion or Oil.
 
 **Casting skill.** When a spell is cast from an item — drinking a Potion,
 throwing/applying an Oil, reading a Scroll, or casting through a Wand — the
-casting check uses the skill defined on the spell (or evocation): the spell's
-`skills:` list in `abilities/spells.yaml`. The consumer need not be a caster;
-the item supplies the spell and the spell supplies the skill.
+casting check uses a skill defined on the spell (or a Universal Spell Casting
+Skill, {{Universal Spell Casting Skills}}): the spell's
+`skills:` list in `abilities/spells.yaml`, a family of skills (`perform_`)
+standing for each of its skills the user has trained. The consumer need not be
+a caster; the item supplies the spell and the spell supplies the skill.
+
+An item's spell is always cast with the one of those skills its user is best
+at, whatever the item — a Potion, a Scroll, a Wand, a Ring; nobody picks. Best
+is the highest bonus — the Competency the skill's roll carries, so an untrained
+skill counts its Non-Proficiency Penalty — then the highest Prowess; of equals,
+the one the spell lists first, with the Universal Spell Casting Skills last. Dice Cap is not weighed: a
+skill with the higher bonus is taken even where it rolls fewer dice. Whatever a
+page sends in its place is dropped. The skill decides the casting check, the
+spell's `rank`, and the skill its channel is rolled with afterwards. A spell
+its user also has from a Class is cast as that Class casts it
+([creatures_design.md](../creatures/creatures_design.md) → *Casting Skill*).
+
+**Rank.** `rank` in a spell cast from an item is its user's ranks in that
+skill, as for any cast. A **Potion**'s is never below *Potion Minimum Rank*
+({{Potion Minimum Rank}}, a Formula of the Potion's Tier; Tier 0 counts as
+{{Tier Zero Value}} and the result is rounded down): whoever drinks it, the spell lasts and
+reaches at least that far. The minimum applies to everything the cast reads
+`rank` for — durations, how long it is held, the creatures and the area it
+reaches — and to nothing else: the casting check keeps the drinker's own Dice
+Cap and Competency. A Scroll has no minimum.
 
 **Autogeneration.** These forms are not enumerated in `equipment_config.yaml`.
 The Catalog generates them from the Abilities Spell catalog at load: for each
@@ -251,8 +526,7 @@ Spell it synthesizes the Item Types named `Scroll of <Spell>`, `Wand of
 `spell` and `tier`. Scroll / Potion / Oil are `Consumable` and `innately_usable`
 (anyone may use them); a Wand is a held `Item` (`slot: hands`) flagged
 `grants_spell`. A handwritten catalog entry of the same name always wins over
-the generated one. (Generated forms currently price through the standard Unit
-Price formula from their Tier; a per-form price model is not yet defined.)
+the generated one. Generated forms are priced by *Unit Price formula by Category* → *Item Forms*.
 
 ### Poison Vials
 
@@ -318,7 +592,7 @@ Behavior:
 2. Iterate the table's `rolls` list in order. For each Row:
    - Evaluate `when` against the current Roll Variables; skip if any pair mismatches.
    - Resolve the Row by its shape (Guaranteed / Independent Chance / Weighted Choice / Gated Weighted Choice).
-   - If the Row publishes via `as`, store the resulting `key:` in Roll Variables. A skipped Row does not publish.
+   - If the Row publishes via `as`, store the resulting `key:` in Roll Variables. A skipped Row does not publish. A variable the caller seeded with a list matches when the list holds the expected value.
 3. Collect every produced Item Stack in order.
 
 Returns: the list of produced Item Stacks. Persistence is the caller's responsibility — *Roll Loot Table* does not place the Stacks anywhere.
@@ -332,7 +606,9 @@ Behavior:
 2. Pick an Item Type from the catalog matching `category`, weighted by `items_weighted` (uniform default).
 3. Pick a Property from `properties_weighted` filtered by `min_tier ≤ picked_tier` AND `applies_to includes category`. The reserved name `none` always passes the filter and yields a propertyless item.
 4. If the Property has `has_subtype: true`, pick a Subtype uniformly from the Property's `subtypes`.
-5. Build the Stack: Quantity 1, Tier as picked, Properties = `[picked]` (or empty if `none`), `equipped` per the constraint (default false).
+5. Pick a Secondary Property from `secondary_weighted`, filtered the same way. `none` adds nothing.
+6. Draw `u ∈ [0, 1)`; the item is Mana-Bound when `u < mana_upkeep_chance`.
+7. Build the Stack: Quantity 1, Tier as picked, Properties = `[picked]` (or empty if `none`) followed by the Secondary Property if any, `mana_upkeep` per step 6, `equipped` per the constraint (default false).
 
 Returns: the generated Item Stack.
 
@@ -363,13 +639,13 @@ Returns: the destination Stack.
 
 ### Distribute Loot Pile
 
-Inputs: `pile_owner_id` (a Ground Pile), `assignments` (a list of `{stack_ref, target_owner_id}` — `target_owner_id` is `null` for "leave on pile", `"party"` for the General Sell Pile, `"character:<id>"` for a specific PC, or `"skip"` to mark the Stack as ignored and leave it on the pile).
+Inputs: `pile_owner_id` (a Ground Pile), `assignments` (a list of `{stack_ref, target_owner_id}` — `target_owner_id` is `null` for "leave on pile", `"party"` for the General Sell Pile, `"creature:<id>"` for a specific PC, or `"skip"` to mark the Stack as ignored and leave it on the pile).
 
 Behavior:
 1. For each assignment, look up the Stack on the source pile by `stack_ref` (index or identity match).
 2. Resolve the target:
    - `"party"` → *Transfer Stack* into the Party Owner.
-   - `"character:<id>"` → *Transfer Stack* into that Owner's Inventory.
+   - `"creature:<id>"` → *Transfer Stack* into that Owner's Inventory.
    - `"skip"` / `null` → leave the Stack on the pile (no transfer).
 3. After all transfers, if the pile is empty, call *Cleanup* to remove the Ground Pile Owner entirely.
 
@@ -414,7 +690,7 @@ Returns: the Restock Cost paid, or an error sentinel.
 Input: `shop_id`.
 
 Behavior:
-1. For each Stack in the Shop's Inventory: roll a d2. On 1, remove the Stack entirely. On 2, set its Quantity to a uniform random integer in `[1, current Quantity]`. Currency Stacks are treated the same way.
+1. For each Stack in the Shop's Inventory, Currency Stacks included: roll a d`Die Size` (d{{Die Size}}). On a result `≤ floor(Die Size / 2)`, remove the Stack entirely. Otherwise roll percentile dice (a uniform integer `p` in `[1, 100]`) and set its Quantity to `ceil(current Quantity × p / 100)`, which is never below 1.
 2. *Roll Loot Table* against the Shop's `shop_template`.
 3. *Add Item* each rolled Stack into the Shop (Stack Identity governs merging).
 4. *Cleanup* the Shop.
@@ -475,14 +751,24 @@ Two Stacks match for *Stack Merge* iff **every** identity field is equal under t
 
 | Category | Formula |
 |---|---|
-| Weapon, Armor | `Base Price + Tier Surcharge[tier] + sum(Property.cost)` |
+| Weapon, Armor | `Base Price + Magic Portion + sum(Secondary Property.cost)`, where `Magic Portion = Tier Surcharge[tier] + primary Property.cost`. When `mana_upkeep` is true, `Magic Portion = floor(Magic Portion × Mana Upkeep Price Fraction)`. |
+| Essence Shard | `Essence Shard Value[tier]` |
+| Charge Tattoo | `Base Price` |
 | Guidance Item | `Default Tier Surcharge[tier] + Default Bonus Surcharge[guidance_bonus]` (no Base Price; per-Item `tier_surcharge` not used for guidance Items) |
 | Ammunition | `(Base Price / bundle_size) + (Tier Surcharge[tier] + sum(Property.cost)) / Magical Ammunition Divisor` |
 | Non-ammo Consumable | `Base Price + (Tier Surcharge[tier] + sum(Property.cost)) / Consumable Surcharge Divisor` |
 | Currency | `value_in_gold` |
 | Gem | `value_in_gold` |
 
-Tier 0 contributes 0 surcharge. Tier Surcharge is the Per-Item map when the Item Type declares one; otherwise the Default. When `innately_usable: true`, the final formula result is multiplied by *Innately Usable Price Multiplier*.
+**Item Forms.** A generated Item Form has no Property, and the Tier is its Spell's. `Form Surcharge[tier]` is `Tier Surcharge[tier]`, and `Tier Surcharge[1] × Tier Zero Value` at Tier 0.
+
+| Form | Formula |
+|---|---|
+| Potion, Oil | `floor(Form Surcharge[tier] / Consumable Surcharge Divisor × Innately Usable Price Multiplier)` |
+| Scroll | `floor(Potion price × Scroll Price Fraction)`, from the unrounded Potion price |
+| Wand | `floor(Base Price + Form Surcharge[tier])`; a Wand is not `innately_usable` |
+
+For every other Item, Tier 0 contributes 0 surcharge. Tier Surcharge is the Per-Item map when the Item Type declares one; otherwise the Default. When `innately_usable: true`, the final formula result is multiplied by *Innately Usable Price Multiplier*.
 
 ### Property Effects
 
@@ -490,38 +776,13 @@ A Property catalog entry may declare any combination of three effect-shape field
 
 **`effects:`** — Static on-equip Active Effects. Each entry uses the same fields Conditions consumes (`target_key`, `bonus_type`, `amount`, optional `ends_on_round`, optional `metadata`). At *Reconcile Loadout* time, every equipped Stack's Property effects are posted to Conditions with `source_id = equipment:<owner_id>:<stable_stack_key>:<effect_index>`. Subtyped Properties may declare per-Subtype Effects; the Subtype on the Stack picks which list is posted. Each `bonus_type` value must name an entry in the canonical Bonus Types List in `abilities/abilities_config.yaml`. Equipment does not validate the name itself — Modifiers / Conditions reject unknown names downstream.
 
-**`damage_rider:`** — Per-hit dice the weapon adds when an attack lands. Read by Combat during attack resolution. Schema:
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `dice` | non-neg int | required | Number of extra dice rolled when the attack hits. Not rolled to determine attack success — only when the attack has already landed. |
-| `on_success` | dict | required | What each rider die that comes up Success contributes. See below. |
-| `on_failure` | dict | null | What each rider die that comes up Failure (value 1) does. Optional. See below. |
-
-`on_success` dict:
-- `kind`: `damage` or `named_effect`.
-- For `damage`: `damage_type` is either a literal Damage Type name (`radiant`, `emotional`) or the sentinel `from_subtype` (use the Stack's Subtype as the Damage Type) or `from_weapon` (use the wielded weapon's normal Damage Type). `amount` is the damage per Success (default 1). Optional `severity` (`minor` / `moderate` / `major`) forces the Severity of the rider damage rather than deriving it from the Damage Type — Vicious uses `major` so every Success lands as Major damage.
-- For `named_effect`: `name` is the Effect Name from Conditions' catalog (e.g. `shock`). `amount` is the magnitude per Success (e.g. 2).
-
-The rider damage is applied as its **own** Severity Calculation, separate from the weapon's base damage — fire damage from a Flaming weapon buckets independently of the slashing damage the blade deals.
-
-`on_failure` dict (optional):
-- `kind`: `self_damage` is the only case in current data.
-- For `self_damage`: `severity` (`minor`, `moderate`, `major`) and `amount` per rider die that came up a Failure (a `1`). Optional `minimum` adds a flat floor applied once whenever the attack hits (even with zero `1`s) — Vicious deals `minimum: 1` plus `amount: 1` per `1` rolled to the wielder.
+**`flavor:`** — The weapon's enchantment. See *Enhancement and Enchantment* below.
 
 **`weapon_modifiers:`** — Per-weapon stat adjustments the Property applies. Schema:
 
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `threshold_delta` | integer | 0 | Added to the weapon's Threshold (for damage-bucketing rules in Combat). |
-
-**`tier_advantage:`** — A weapon-attack-only modifier (the Glory Property) that treats the wielder as that many Tiers higher when attacking a higher-Tier opponent, shrinking the Tier gap Combat applies before the per-step damage reduction. Single-target weapon attacks only — never a spell or area effect. Schema:
-
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `amount` | non-neg integer | required | Tiers added to the wielder's effective Tier for the attack's Tier-gap math. |
-
-*Get Weapon Details* surfaces the summed `tier_advantage` across the Stack's Properties; Combat reads it at attack time (it is not posted to Conditions).
 
 **`damage_resistance:`** — Incoming-damage filter the Property applies when the wearer is hit by damage of a matching type. Schema:
 
@@ -532,7 +793,79 @@ The rider damage is applied as its **own** Severity Calculation, separate from t
 
 Combat consults `damage_resistance` during the Severity Calculation pipeline: for each equipped Property whose `damage_type` matches the incoming attack's type, subtract `amount` from the raw damage (clamped at zero) before bucketing.
 
-`damage_rider`, `weapon_modifiers`, and `damage_resistance` are not posted to Conditions as Active Effects — they are consumed by Combat at attack / damage time. Equipment's role is to surface them through *Get Item Details*; Combat reads the relevant Property entries when building the attacker's Roll or resolving incoming damage.
+### Enhancement and Enchantment
+
+A weapon's **+X** is its Tier. A weapon holds **at most one enchantment** — one Property that declares a `flavor:`; a second is refused (*Property limit*), a Secondary Property aside.
+
+- **+X (any weapon).** +X Guidance on the attack Roll (it lowers the TN) and +X bonus damage. The attack also rolls **X extra dice**, at the attack's TN. They are free: no Combat Pool, not limited by the Dice Cap, and they never get the attack's Starting Value. Their Successes count toward the attack.
+- **Untyped weapon.** The extra dice are plain: their Successes add physical damage like any other.
+- **Typed weapon (an enchantment).** The extra dice are **flavored**. All the bonus damage (Competency + the +X) converts to the flavor's Damage Type. A flavored die's Successes count toward the attack but add **no** physical damage; instead, when the attack hits, each flavored die that rolled a Success deals 1 damage of the flavor's type (an Ace deals the type's critical value, 2 by default). A +0 typed weapon rolls no extra dice; it only converts the bonus damage. Damage Reduction, Inherent damage reduction and a Reaction's reduction come off the physical damage first; what is left of them comes off the flavored damage, floored at 0.
+
+The typed damage is its **own** Severity Calculation, separate from the weapon's physical damage.
+
+**`flavor:`** schema:
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `damage_type` | string | — | A Damage Type, or the sentinel `from_subtype` (the Stack's Subtype) or `from_weapon` (the weapon's own type). |
+| `effect` / `amount` | string / int | — | Instead of damage: a Conditions effect applied per point of typed damage. Merciful: `shock`, {{Weapon Properties > Subdual > flavor > amount}} — {{Weapon Properties > Subdual > flavor > amount}} Shock per point. |
+| `severity` | string | derived | Forces the typed damage into one Severity bucket. Vicious: `major`. |
+| `multiplier` | int | 1 | Multiplies the flavored dice's damage. Glorious: {{Weapon Properties > Glory > flavor > multiplier}}. |
+| `only_vs_higher_tier` | bool | false | The extra dice are rolled only against a higher-Tier target. Glorious. |
+| `self_damage_per_one` | dict | — | `{ severity, amount }` dealt to the wielder for every 1 rolled on any die of the attack. Vicious: {{Weapon Properties > Vicious > flavor > self_damage_per_one > amount}} {{Weapon Properties > Vicious > flavor > self_damage_per_one > severity}}. |
+
+| Enchantment | Type | Notes |
+|---|---|---|
+| Flaming / Corrosive / Shocking / Freezing | fire / acid / electricity / cold | `from_subtype` |
+| Wrathful | emotional | |
+| Radiant | radiant | Also what Divine Favor makes a weapon. |
+| Merciful (Subdual) | {{Weapon Properties > Subdual > flavor > amount}} Shock per point | Keeps its `threshold_delta`. |
+| Vicious | demonic, forced Major | {{Weapon Properties > Vicious > flavor > self_damage_per_one > amount}} {{Weapon Properties > Vicious > flavor > self_damage_per_one > severity}} to the wielder per 1 rolled. |
+| Glorious | the weapon's own type, ×{{Weapon Properties > Glory > flavor > multiplier}} | Extra dice only against a higher-Tier target. |
+
+**Divine Favor** (War) and **Glorious Weapon** (Glory) put a `radiant_weapon` / `glorious_weapon` modifier of their Tier on the wielder: their weapons become +N Radiant / Glorious weapons, N = the spell's Tier or the weapon's own +X, whichever is higher, superseding the weapon's enchantment. With both, the higher Tier wins.
+
+**Magic Weapon** (Artifice) puts a `weapon_guidance` modifier on the wielder: each weapon it holds is a +N weapon in every way, extra dice included, N = the spell's bonus or the weapon's own +X, whichever is higher. The weapon keeps its enchantment. Natural weapons gain nothing.
+
+*Get Weapon Details* surfaces `enhancement` (the +X; 0 for a natural weapon) and `enchantment` (the resolved `flavor`, sentinels expanded, or null).
+
+`flavor`, `weapon_modifiers`, and `damage_resistance` are not posted to Conditions as Active Effects — they are consumed by Combat at attack / damage time. Equipment's role is to surface them through *Get Item Details*; Combat reads the relevant Property entries when building the attacker's Roll or resolving incoming damage.
+
+### Armor and Weapon Proficiency
+
+A Creature is **proficient** with the Armor categories and the weapons its Classes list ([class_descriptions.yaml](../creatures/class_descriptions.yaml): `armor_proficiencies`, `weapon_proficiencies`; an archetype without an entry reads its parent Class's). The lists of all of its Classes count together.
+
+- **Armor.** An entry is an Armor category (`Light`, `Medium`, `Heavy`, `Shield`), or `{category, metal: false}` for that category's non-metal Armor only. Clothing needs no proficiency.
+- **Weapons.** An entry is a weapon's `proficiency` (`simple`, `martial`) or the name of one weapon. A natural weapon needs no proficiency. The Race's `weapon_proficiencies` ([creatures_race.yaml](../creatures/creatures_race.yaml), joined down its chain) and a Cleric's deity's `weapon_proficiencies` ([deities.yaml](../creatures/deities.yaml), the deity in any Class's `choices.deity`) count with the Classes' lists.
+- **No list.** A Creature with no Class, or with a Class that has no entry (a monster's Class, an NPC Class), is proficient with everything.
+
+Feats add to it ([feats_design.md](../feats/feats_design.md) → *Effects*): each `armor_proficiency` step adds the next of Light, Medium, Heavy after the last category the Classes give in full; a `weapon_proficiency` Feat adds the weapons of its Choice, a weapon group or one weapon.
+
+**Without proficiency**:
+
+- A Creature wearing Armor it is not proficient with takes `Non-Proficient Armor Penalty` for that Armor's category as a Circumstance penalty on **every check and every Saving Throw**, the Dodge included, for as long as it wears it; of several such Armors the worst counts.
+- An attack or parry made with a weapon the Creature is not proficient with takes the `{{Non-Proficient Weapon Penalty}}` as a Competency (Training) penalty.
+- A shield is treated as a weapon: a Block made with one the Creature is not proficient with takes the `{{Non-Proficient Weapon Penalty}}` as a Competency (Training) penalty (`EquipmentTraining.shield_penalty`). A shield puts no penalty on any other roll. The weapon's bonus damage is the attack's Competency, so it falls with it.
+
+The weapon penalty is a Competency (Training) penalty, as Proficiencies' Non-Proficiency Penalty is: of the two only the worst counts. The Armor penalty is a Circumstance penalty and adds as well. All are summed with the roll's Prowess and Focus bonuses into the one Competency Modifier ([proficiencies_design.md](../proficiencies/proficiencies_design.md) → *Non-Proficiency Penalty*). The Armor penalty also falls on Saving Throws.
+
+### Weapon groups
+
+`Weapon Groups` in `equipment_config.yaml` names the groups the Feats choose from. A weapon belongs to every group that lists it in `weapons`, whose `tag` it carries, or — for a `natural: true` group — when it is a natural weapon. A weapon may be in several groups, or in none.
+
+| Group | Weapons |
+|---|---|
+| Axes | Hand axe, Battleaxe, Great axe, Greataxe |
+| Heavy Blades | Great sword, Falchion |
+| Light Blades | Dagger, Short sword, Long sword, Rapier |
+| Bows | Longbow, Short bow, Shortbow, Crossbow, Hand crossbow |
+| Flails | Whip |
+| Hammers | Mace, Warhammer, Club |
+| Monk Weapons | Unarmed, Quarterstaff |
+| Natural | every natural weapon |
+| Polearms | none yet |
+| Spears | Spear, Javelin |
+| Thrown Weapons | Sling, and every `thrown` weapon (Hand axe, Javelin, Net, Bola) |
 
 ### Stable Stack Key
 
@@ -558,7 +891,26 @@ Abilities in its `grants` list. Tattoos differ from worn Items in three ways:
   Abilities are always active.
 - **Permanent.** A Tattoo cannot be removed or unequipped. *Equip Stack* and
   *Unequip Stack* are errors on a Tattoo; it is conferred (and its Abilities
-  granted) for as long as the Creature carries it.
+  granted) for as long as the Creature carries it. The one exception is a
+  spent Charge Tattoo (below), which fades.
+
+#### Charge Tattoos
+
+@implementation
+Catalog `subtype: Charged` with `charges` (integer ≥ 1) and
+`activation_time: free`. The effect is one of:
+
+- `effects` — Active Effects posted to Conditions for {{Charge Tattoo Duration}}
+  turns, `source_id = equipment:<owner_id>:<stable_stack_key>:charge:<n>`.
+- `grants_property` — `{name, subtype}` of a Weapon Property added to the
+  bearer's currently held weapon for the duration. It does not count against
+  that weapon's Property limit.
+- `spell` — the named spell, cast at the Tattoo's Tier with no Mana cost.
+
+Activating increments `charges_used`. When `charges_used = charges`, the Tattoo
+Stack is removed after the effect is posted; the effect still runs its full
+duration. Activating a Tattoo whose effect is already running on the bearer is
+allowed and stacks per Conditions' normal Bonus Type rules.
 
 ### Generated Display Name
 
@@ -571,20 +923,22 @@ When `name_override` is null:
 - `tier_prefix`: substituted from *Tier Prefix Format* with `{tier}`. Omitted for Tier 0 and for Item Types whose Category appears in *Tier Hidden For*.
 - `property_prefixes` / `property_suffixes`: each Property's Display block declares a `word` and an optional `position` (`prefix` or `suffix`; default = *Default Property Position*). For subtyped Properties, the Display block is keyed by Subtype.
 - Properties apply in `properties` order. Prefix Properties stack left-to-right ahead of the Item Type; Suffix Properties stack right-to-left after it.
+- A Mana-Bound Stack puts *Mana Upkeep Display Word* first, ahead of the `tier_prefix`.
 
 ### Item-Form Toxicity
 
-Imposed at step 4 of *Consume Item*. Only **Potions** and **Oils** route through this step; Scrolls and Wands impose no Equipment-side saturation (Wands channel Mana from themselves; Scrolls do not load saturation at all — both are the Abilities domain's concern).
+Imposed at step 4 of *Consume Item*. Only **Potions** and **Oils** route through this step. A Scroll or a Wand is cast, so its Spell's own toxicity lands on its targets as for any cast (Encounter → the cast's Magic Toxicity).
 
 For Potions and Oils, given the item's Tier `T`, the target Creature's Tier `target_tier`, and the caller-supplied `saturation_reducer`:
 
 1. Read `base = Consumable Saturation.Base[T]` and `minimum = Consumable Saturation.Minimum[T]`.
 2. When `target_tier < T`, multiply both `base` and `minimum` by *Lower Tier Multiplier*.
-3. `saturation_cost = max(base − saturation_reducer, minimum)`.
+3. Add the Spell's own toxicity: its `effect_hash.saturation` to `base` and its `effect_hash.minimum_saturation` to `minimum` (both floored; none when the Spell has none). A healing Potion so imposes the Potion's toxicity and the healing Spell's, added.
+4. `saturation_cost = max(base − saturation_reducer, minimum)`.
 
-The saturation is keyed entirely off the *item's* Tier; the spell's own `effect_saturation` (if any) is not consulted at this step. The `saturation_reducer` argument exists so caller abilities (e.g. a "tolerance" trait on the consumer) can lower the imposed cost without bypassing the per-Tier floor.
+The `saturation_reducer` argument is the drinker's own (Saturation Resistance): it lowers the cost without going under the floor. A caster's reductions (Improved Healing) do not apply to a Potion.
 
-Equipment calls Conditions' *Apply Magic Toxicity* with the computed `saturation_cost` and `Toxicity Source Kind = positive` for cure / buff effects and `Toxicity Source Kind = forced` for damage effects. The classification follows the spell's polarity, read from the Abilities catalog.
+Equipment calls Conditions' *Apply Magic Toxicity* with the computed `saturation_cost`.
 
 ### Loot Roll Row resolution
 
@@ -623,11 +977,181 @@ Creature Owners write through the Creature accessor's `source_file_for` reply.
 
 Multi-file overlays (`loot-arc1.yaml`, `loot-arc2.yaml`, etc.) are supported by reading every matching `loot*.yaml`. Writes go back to whichever file the Owner came from.
 
+## Loot Economy
+
+@implementation
+**Not built, so not in the player's book.** No code reads this section. Until one does, its player passages are marked `@implementation`: under each heading below, the passage before the second marker is the player's. The sentences the rest of the chapter needs back with it are listed in [loot_economy.md](../../project/loot_economy.md) → *Hidden from players*. The Property limit is a live rule, and players read it under *Magical gear*.
+
+@implementation
+Magic gear is worth a fortune on paper, but the people who own it take steps to
+keep it from being stolen and sold. Looted magic is almost always worth far more
+in your hands than at a merchant's counter.
+
+@implementation
+The rules below are what make that true. Each surfaces through *Get Item
+Details* as two extra fields: `dormant` (boolean — the item's magic does not
+work for this bearer right now) and `dormant_reasons` (list of `oathbound`,
+`upkeep_unpaid`). A dormant item works as a mundane item of its type: no Tier
+bonuses, no Property effects, riders or resistances.
+
+### Property limit
+
+@implementation
+A weapon or piece of armor carries **one** enchantment. A few special
+enchantments — **Secondary Properties** such as Oathbound and Death Shatter —
+can sit alongside it, but never more than {{Max Secondary Properties}}.
+
+@implementation
+A Weapon or Armor Stack holds at most one primary Property (any entry of
+`Weapon Properties` / `Armor Properties`) plus at most
+{{Max Secondary Properties}} entries of `Secondary Properties`. *Add Item* and every Property
+mutation reject a Stack that breaks either limit. Secondary Property cost is
+flat — never scaled by Tier — and is never reduced by Mana-Bound pricing.
+Charge Tattoo `grants_property` effects are temporary and ignore the limit.
+
+### Oathbound
+
+@implementation
+An **Oathbound** item is sworn to one bearer. In anyone else's hands it is
+dormant — a plain sword, a plain breastplate. Lords and mercenary companies swear
+their soldiers' gear so that a dead or deserting guard leaves nothing worth
+stealing. Only the oath's holder (the lord or company that commissioned it) can
+swear the item to someone new. Otherwise the only use a thief has for it is to
+break it down into Essence Shards.
+
+@implementation
+Secondary Property `Oathbound`. The Stack records `sworn_to` (Creature ID) and
+`oath_holder`. When the Stack's owner is not `creature:<sworn_to>`, the item is
+dormant with reason `oathbound`. Re-swearing sets `sworn_to`; it is a DM action
+in the tooling, never something a player does alone. *Unit Price* is unchanged
+by dormancy — the price is what the item costs to commission.
+
+### Death Shatter
+
+@implementation
+A **Vengeful** item carries a Death Shatter enchantment. If its bearer dies
+while wielding or carrying it, the item bursts. Whoever landed the killing blow
+takes force damage if they were within {{Death Shatter Range}} feet. The item
+is destroyed. Archers and spellcasters at a distance are safe; the soldier who
+cut the bearer down is not.
+
+@implementation
+Secondary Property `Death Shatter`. Trigger: the bearer becomes Dead while the
+Stack is in their Inventory (equipped or not). Combat resolves it:
+
+1. Identify the Creature that dealt the killing blow. If none, or it is farther
+   than {{Death Shatter Range}} feet from the bearer, skip to step 4.
+2. Roll `Death Shatter Dice[tier]` dice. Each Success is 1 Major force damage.
+3. The killer makes a one-sided Dexterity save carrying the item's Tier as its
+   Inherent Penalty, the way an Affliction save carries the inflicter's. On a
+   success, the damage is `floor(damage / 2)`.
+4. Remove the Stack. It never reaches *Collect Combat Loot*.
+
+### Mana-Bound Items
+
+@implementation
+A **Mana-Bound** item is a cheap enchantment: it costs a fraction of the normal
+price, but it is magical only on days its bearer feeds it Mana — a hefty
+amount that grows with its Tier (*Mana Upkeep Per Tier*). Skip a day and it is a mundane
+item until you pay again. Guards who never cast spells barely notice the cost;
+an adventurer who needs that Mana for a fight usually can't afford it.
+
+@implementation
+Stack field `mana_upkeep: true`. Paying the upkeep spends `Mana Upkeep Per
+Tier[tier]` Mana through Conditions and sets `upkeep_paid_day` to the current
+Game Day. The item is dormant with reason `upkeep_unpaid` whenever
+`upkeep_paid_day` is not the current Game Day. Paying a second time on the same
+Game Day is rejected. Pricing per *Unit Price formula by Category*.
+
+### Provenance Marks
+
+@implementation
+Registered gear carries a **Provenance Mark** — a sigil in its aura naming its
+rightful owner. Every merchant spots one at a glance, and even the weakest Detect
+Magic reveals it. Honest merchants won't buy marked goods and may report you for
+trying. Returning the item to its owner earns a reward — a
+small share (*Provenance Return Reward*) of its value, far less than it is worth, but
+legal. Carrying or using marked gear openly risks being caught with stolen
+property.
+
+@implementation
+Stack field `provenance` (the rightful owner's name). Shops refuse to buy a
+Stack with non-null `provenance`; the store UI shows the mark to the DM.
+Return reward = `floor(Unit Price × Provenance Return Reward)`, paid by the DM.
+Detect Magic Tier 0 reveals the mark on a held item. Getting caught is DM
+judgment; no mechanic rolls for it.
+
+### Semi-Sentient Weapons
+
+@implementation
+At Tier {{Sentience Tier}} and above, a weapon's magic is dense enough to give it
+a will of its own. It chooses whom it serves. In the hands of someone it doesn't
+trust, every bonus it would give becomes a penalty of the same size. Earning its
+trust is up to you and the DM — and good luck selling a blade that fights its
+buyer.
+
+@implementation
+Applies to every Weapon Stack with `tier ≥ Sentience Tier`. The bearer is
+trusted when their Creature ID is in `trusted_by` (DM-edited). For an untrusted
+bearer, every bonus the weapon contributes — Tier-derived bonuses and every
+`effects` amount — is applied with its sign flipped; `damage_rider`,
+`tier_advantage` and `weapon_modifiers` do not apply. A weapon that is also
+dormant gives neither bonus nor penalty.
+
+### Essence Shards
+
+@implementation
+**Essence Shards** are splinters of condensed magic, a crafting component for
+enchanting. Each has a Tier. You get them three ways:
+
+- **Sunder Enchantment** breaks a magic item down. The item becomes mundane, and
+  you recover shards worth only a small share (*Salvage Ratio*) of its
+  enchantment's value.
+  This works even on Oathbound and dormant gear, and on the remnants of a magic
+  weapon or armor destroyed in the last {{Lingering Essence Window}} minutes —
+  so breaking an enemy's sword in the fight doesn't waste it.
+- **Condense Essence** draws them from the world, but only at a Place of Power
+  during its Confluence, over hours of channeling, and it eats reagents worth
+  more than the shards.
+- **Reap Essence** tears them out of a slain sentient creature. From Tier
+  {{Reaping Corpse Minimum Tier}} it also works on the corpse of one that died in
+  the last {{Lingering Essence Window}} minutes. It is forbidden magic: a crime
+  everywhere, it stains the caster's aura, and its shards carry a taint any good
+  diviner can see.
+
+@implementation
+Item Type `Essence shard` (catalog `essence_shard: true`, `tier: [1..5]`).
+Unit Price = `Essence Shard Value[tier]`.
+
+*Sunder Enchantment* yield, for an item of Tier `T`:
+`shards = floor((Tier Surcharge[T] + sum(every Property.cost)) × Salvage Ratio / Essence Shard Value[T])`,
+added as `Essence shard` Tier `T`. The source Stack's Tier becomes 0 and its
+Properties, `mana_upkeep` and `sworn_to` are cleared. `provenance` stays — the
+steel is still stolen.
+
+**Remnants.** When a magic Weapon or Armor Stack is destroyed by anything other
+than Death Shatter or Sunder Enchantment, it is not deleted: it becomes a
+remnant (`remnant_at` set to the Timekeeping time of destruction). A remnant has
+no use and no price except as a *Sunder Enchantment* target, which yields as
+above while `now − remnant_at ≤ Lingering Essence Window` minutes. Sundering a
+remnant removes it. A remnant past the window is removed at the next *Cleanup*.
+
+*Reap Essence* yield: shards of the victim's Tier (minimum 1), quantity
+`floor(victim Intelligence / 2)`. The victim must have Intelligence ≥
+{{Reaping Minimum Intelligence}}. From spell Tier
+{{Reaping Corpse Minimum Tier}}, the target may instead be a corpse whose death was within Lingering
+Essence Window minutes; the yield is the same. Reaped shards carry `provenance: "reaped"`,
+which makes them Stack-distinct from clean shards and unsellable to honest
+Shops.
+
+*Condense Essence* yield: DM-set. The Place of Power and its Confluence are
+campaign data, not Equipment rules.
+
 ## Cross-domain interactions
 
 - **Conditions.** Equipment posts Active Effects via Conditions' *Apply Effect* and clears them via *Remove Effects by Prefix*. The `equipment:` Source ID Namespace is Equipment-exclusive — no other domain writes into it. Equipment never reads Effects back; *Reconcile Loadout* is the sole reconciliation primitive.
 - **Combat.** Combat calls *Collect Combat Loot* at *End Combat*. Combat reads *Get Weapon Details* during attack-resolution (damage formula, Damage Types, Bleed, Threshold) and *Get Armor Details* during Severity Calculation (Damage Reduction, Resilience, Metal Armor classification).
-- **Creatures.** The Creature accessor is the sole path to Creature Inventories. Equipment never persists Creature Inventories itself. The one-Slot-one-Item rule at equip time belongs to Creatures.
+- **Creatures.** Equipment persists Creature Inventories itself, keyed by Owner ID, and owns the one-Slot-one-Item rule at equip time. From Creatures it reads only what a Creature is: its ID, Tier and proficiencies.
 - **Abilities.** Spell catalogs (Effects, Effect Saturation, polarity, `item_only`) are owned by Abilities. Equipment passes spell names through opaquely and lets Abilities raise when a name does not match.
 - **Modifiers / Abilities.** Property catalog entries declare Bonus Types by name. Equipment passes them through to Conditions; the canonical list lives in `abilities/abilities_config.yaml` under `Bonus Types List`. The mundane portion of armor is conventionally `Circumstance`; magical enhancements (a +N item) are `Guidance`. Per-Property catalog entries may declare additional Bonus Types as needed.
 
@@ -655,6 +1179,7 @@ Multi-file overlays (`loot-arc1.yaml`, `loot-arc2.yaml`, etc.) are supported by 
 - Item Consumption: spell lookup, Effect routing, per-form Magic Toxicity, Saturation Gate, Quantity decrement.
 - Inscribed Spells: storage, add/remove on books, identity matching.
 - Metal Armor classification (per-Item-Type `metal: true`; consumed by Combat via *Get Armor Details*).
+- Loot Economy state: Property limit, Oathbound, Mana-Bound upkeep, Provenance Marks, Semi-Sentient trust, Charge Tattoo charges, Essence Shard pricing and Sunder yield. Combat owns resolving Death Shatter.
 
 ### Not owned
 
@@ -676,3 +1201,7 @@ Multi-file overlays (`loot-arc1.yaml`, `loot-arc2.yaml`, etc.) are supported by 
 - **Cross-config validation** (`tier_hidden_for` Categories real, Material names declared, etc.).
 - **Migration if a future Property is named `none`.** The reserved key in `properties_weighted` collides.
 - **Combat-driven Durability Damage.** The counter is stored; nothing currently writes it.
+- **Removing a Provenance Mark.** Not designed.
+- **Crafting.** Essence Shards are priced but the rules that spend them are not designed.
+- **Tattoo removal.** A spell is planned; it will have its own drawbacks.
+- **Selling price.** Shops buy at DM judgment; there is no sell-price formula.

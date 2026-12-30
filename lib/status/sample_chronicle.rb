@@ -2,9 +2,6 @@ module Status
   # Sample Chronicle Entries for the Chronicle sub-view of the Status
   # page. Intentionally divorced from the live example Campaign in
   # chronicle_data.example.json so reviewers don't confuse the two.
-  # The Status sub-view renders the same five Entries twice — once
-  # under the DM viewer role, once under a player viewer (Bryn,
-  # Creature id 2) — so the role differences are easy to compare.
   module SampleChronicle
     module_function
 

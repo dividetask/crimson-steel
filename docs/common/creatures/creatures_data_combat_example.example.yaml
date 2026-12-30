@@ -37,3 +37,59 @@ characters:
       classes:
         rogue: 1
     spawned_from: 302
+
+  - id: 2901
+    name: Goblin C
+    metadata:
+      creature_token: "/images/icons/Collection/Goblins- Goblinoids/goblin archer.png"
+    group: enemy
+    tags: [category:general_red_tier]
+    race: goblin
+    tier: 0
+    attributes: { str: 8, dex: 14, con: 18, int: 9, wis: 8, cha: 8 }
+    advancement:
+      classes:
+        rogue: 3
+    spawned_from: 302
+
+  - id: 2902
+    name: Goblin D
+    metadata:
+      creature_token: "/images/icons/Collection/Goblins- Goblinoids/goblin attacker.png"
+    group: enemy
+    tags: [category:general_red_tier]
+    race: goblin
+    tier: 1
+    attributes: { str: 8, dex: 14, con: 14, int: 9, wis: 8, cha: 8 }
+    advancement:
+      classes:
+        rogue: 4
+    spawned_from: 302
+
+  - id: 2903
+    name: Goblin E
+    metadata:
+      creature_token: "/images/icons/Collection/Goblins- Goblinoids/goblin battle tactician.png"
+    group: enemy
+    tags: [category:general_red_tier]
+    race: goblin
+    tier: 2
+    attributes: { str: 8, dex: 14, con: 14, int: 9, wis: 8, cha: 8 }
+    advancement:
+      classes:
+        rogue: 6
+    spawned_from: 302
+
+  - id: 2904
+    name: Goblin F
+    metadata:
+      creature_token: "/images/icons/Collection/Goblins- Goblinoids/goblin alchemist.png"
+    group: enemy
+    tags: [category:general_red_tier]
+    race: goblin
+    tier: 3
+    attributes: { str: 8, dex: 14, con: 14, int: 9, wis: 8, cha: 8 }
+    advancement:
+      classes:
+        rogue: 9
+    spawned_from: 302

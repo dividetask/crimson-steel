@@ -1,0 +1,827 @@
+# Bestiary — Creature Templates
+#
+# Loaded via the standard creatures_data_*.example.{yaml,json} glob.
+# Each template's `tags` include `enemy_template` plus a
+# `category:<key>` tag; the Character Sheets page's Roster Sidebar
+# groups templates and encounter tables under that category
+# (template_categories.yaml), whatever file they are in.
+
+name: Bestiary
+
+characters:
+
+  # ---------------------------------------------------------------------------
+  # Tier 0 — category:general_red_tier
+  # ---------------------------------------------------------------------------
+
+  - id: 310
+    name: Kobold
+    metadata:
+      creature_token: "/images/icons/Collection/Kobolds/kobold with knife.png"
+    group: enemy
+    tags: [enemy_template, category:general_red_tier]
+    race: kobold
+    tier: 0
+    attributes: { str: 9, dex: 13, con: 10, int: 10, wis: 10, cha: 8 }
+    advancement:
+      classes:
+        warrior:
+          level: 1
+          skills: [athletics, perception]
+    equipment_table: kobold_loadout
+
+  - id: 311
+    name: Kobold Slinger
+    metadata:
+      creature_token: "/images/icons/Collection/Kobolds/kobold rogue.png"
+    group: enemy
+    tags: [enemy_template, category:general_red_tier]
+    race: kobold
+    tier: 0
+    attributes: { str: 8, dex: 15, con: 10, int: 10, wis: 11, cha: 8 }
+    advancement:
+      classes:
+        rogue:
+          level: 1
+          skills: [acrobatics, perception, stealth]
+    equipment_table: kobold_slinger_loadout
+
+  - id: 312
+    name: Bandit
+    metadata:
+      creature_token: "/images/icons/Collection/Humans/Humans Male/frowning bearded man.png"
+    group: enemy
+    tags: [enemy_template, category:general_red_tier]
+    race: human
+    tier: 0
+    attributes: { str: 12, dex: 13, con: 12, int: 10, wis: 10, cha: 9 }
+    advancement:
+      classes:
+        rogue:
+          level: 1
+          skills: [athletics, intimidate, perception, stealth]
+    equipment_table: bandit_loadout
+
+  - id: 313
+    name: Skeleton
+    metadata:
+      creature_token: "/images/icons/Collection/Undead misc/Skeletons/skeleton knight.png"
+    group: enemy
+    tags: [enemy_template, category:general_red_tier]
+    race: undead
+    tier: 0
+    attributes: { str: 10, dex: 14, con: 10, int: 6, wis: 10, cha: 5 }
+    advancement:
+      classes:
+        warrior: 1
+    equipment_table: skeleton_loadout
+
+  - id: 314
+    name: Zombie
+    metadata:
+      creature_token: "/images/icons/Collection/Undead misc/zombie 1.png"
+    group: enemy
+    tags: [enemy_template, category:general_red_tier]
+    race: undead
+    tier: 0
+    attributes: { str: 13, dex: 6, con: 16, int: 3, wis: 6, cha: 5 }
+    advancement:
+      classes:
+        warrior: 2
+
+  - id: 315
+    name: Giant Rat
+    metadata:
+      creature_token: "/images/icons/Collection/Beasts/Rodents/rat.png"
+    group: enemy
+    tags: [enemy_template, category:general_red_tier]
+    race: small_beast
+    tier: 0
+    attributes: { str: 10, dex: 11, con: 12, int: 2, wis: 12, cha: 4 }
+    advancement:
+      classes:
+        feral: 2
+
+  - id: 316
+    name: Town Guard
+    metadata:
+      creature_token: "/images/icons/Collection/Warriors, Fighters, Rogues, Rangers e.t.c/guard with halberd 2.png"
+    group: enemy
+    tags: [enemy_template, category:general_red_tier]
+    race: human
+    tier: 0
+    attributes: { str: 13, dex: 12, con: 12, int: 10, wis: 11, cha: 10 }
+    advancement:
+      classes:
+        warrior:
+          level: 1
+          skills: [athletics, intimidate, perception]
+    equipment_table: town_guard_equipment
+
+  - id: 317
+    name: Goblin Shaman
+    metadata:
+      creature_token: "/images/icons/Collection/Goblins- Goblinoids/goblin shaman.png"
+    group: enemy
+    tags: [enemy_template, category:general_red_tier]
+    race: goblin
+    tier: 0
+    attributes: { str: 8, dex: 12, con: 10, int: 10, wis: 14, cha: 10 }
+    advancement:
+      classes:
+        cleric: 1
+    equipment_table: goblin_shaman_loadout
+    spell_loadout: shaman_cleric_spell_loadout
+
+  - id: 318
+    name: Wild Boar
+    metadata:
+      creature_token: "/images/icons/Collection/Beasts/Miscellaneous Beasts/feral boar.png"
+    group: enemy
+    tags: [enemy_template, category:general_red_tier]
+    race: medium_beast
+    tier: 0
+    attributes: { str: 13, dex: 10, con: 13, int: 2, wis: 13, cha: 4 }
+    advancement:
+      classes:
+        feral: 3
+
+  - id: 319
+    name: Apprentice Wizard
+    metadata:
+      creature_token: "/images/icons/Collection/Spellcasters varied/young mage apprentice.png"
+    group: enemy
+    tags: [enemy_template, category:general_red_tier]
+    race: human
+    tier: 0
+    attributes: { str: 9, dex: 12, con: 11, int: 15, wis: 12, cha: 10 }
+    advancement:
+      classes:
+        wizard:
+          level: 2
+          skills: [arcana, lore_history, investigation]
+    equipment_table: wizard_loadout
+    spell_loadout: apprentice_wizard_spell_loadout
+
+  - id: 320
+    name: Wild Sorcerer
+    metadata:
+      creature_token: "/images/icons/Collection/Spellcasters varied/sorcerer in whirlwind.png"
+    group: enemy
+    tags: [enemy_template, category:general_red_tier]
+    race: human
+    tier: 0
+    attributes: { str: 9, dex: 12, con: 12, int: 10, wis: 10, cha: 15 }
+    advancement:
+      classes:
+        sorcerer:
+          level: 2
+          skills: [arcana, deception, intimidate, persuasion]
+    equipment_table: sorcerer_loadout
+    spell_loadout: wild_sorcerer_spell_loadout
+
+  - id: 321
+    name: Wandering Minstrel
+    metadata:
+      creature_token: "/images/icons/Collection/Elves and Half-Elves/half-elf bard.png"
+    group: enemy
+    tags: [enemy_template, category:general_red_tier]
+    race: half_elf
+    tier: 0
+    attributes: { str: 10, dex: 13, con: 11, int: 11, wis: 10, cha: 15 }
+    advancement:
+      classes:
+        bard:
+          level: 2
+          skills: [deception, perception, persuasion, perform_sing, perform_string]
+    equipment_table: bard_loadout
+    spell_loadout: minstrel_bard_spell_loadout
+
+  # ---------------------------------------------------------------------------
+  # Tier 1 — category:general_orange_tier
+  # ---------------------------------------------------------------------------
+
+  - id: 403
+    name: Hobgoblin Soldier
+    metadata:
+      creature_token: "/images/icons/Collection/Goblins- Goblinoids/hobgoblin warrior.png"
+    group: enemy
+    tags: [enemy_template, category:general_orange_tier]
+    race: hobgoblin
+    tier: 1
+    attributes: { str: 12, dex: 12, con: 12, int: 10, wis: 10, cha: 9 }
+    advancement:
+      classes:
+        fighter:
+          level: 2
+          skills: [athletics, intimidate, perception]
+    equipment_table: soldier_loadout
+
+  - id: 404
+    name: Hobgoblin Captain
+    metadata:
+      creature_token: "/images/icons/Collection/Goblins- Goblinoids/hobgoblin red-eyed.png"
+    group: enemy
+    tags: [enemy_template, category:general_orange_tier]
+    race: hobgoblin
+    tier: 1
+    attributes: { str: 14, dex: 12, con: 13, int: 12, wis: 11, cha: 12 }
+    advancement:
+      classes:
+        fighter:
+          level: 4
+          skills: [athletics, intimidate, perception, sense_motive]
+    equipment_table: soldier_loadout
+
+  - id: 405
+    name: Bandit Captain
+    metadata:
+      creature_token: "/images/icons/Collection/Warriors, Fighters, Rogues, Rangers e.t.c/duelist with 2 swords.png"
+    group: enemy
+    tags: [enemy_template, category:general_orange_tier]
+    race: human
+    tier: 1
+    attributes: { str: 12, dex: 15, con: 12, int: 12, wis: 11, cha: 13 }
+    advancement:
+      classes:
+        rogue:
+          level: 4
+          skills: [acrobatics, deception, intimidate, perception, stealth]
+    equipment_table: bandit_captain_loadout
+
+  - id: 406
+    name: Orc Berserker
+    metadata:
+      creature_token: "/images/icons/Collection/Orcs and Half-Orcs/orc berserker.png"
+    group: enemy
+    tags: [enemy_template, category:general_orange_tier]
+    race: orc
+    tier: 1
+    attributes: { str: 12, dex: 12, con: 12, int: 8, wis: 10, cha: 8 }
+    advancement:
+      classes:
+        barbarian:
+          level: 3
+          skills: [athletics, intimidate, survival]
+    equipment_table: orc_berserker_loadout
+
+  - id: 407
+    name: Ghoul
+    metadata:
+      creature_token: "/images/icons/Collection/Undead misc/ghoul.png"
+    group: enemy
+    tags: [enemy_template, category:general_orange_tier]
+    race: undead
+    tier: 1
+    attributes: { str: 12, dex: 14, con: 10, int: 7, wis: 10, cha: 6 }
+    advancement:
+      classes:
+        feral: 4
+
+  - id: 408
+    name: Black Bear
+    metadata:
+      creature_token: "/images/icons/Collection/Beasts/Bears/bear 1.png"
+    group: enemy
+    tags: [enemy_template, category:general_orange_tier]
+    race: large_beast
+    tier: 1
+    attributes: { str: 12, dex: 10, con: 12, int: 2, wis: 12, cha: 6 }
+    advancement:
+      classes:
+        feral: 4
+
+  - id: 409
+    name: Giant Spider
+    metadata:
+      creature_token: "/images/icons/Collection/Beasts/Aranae and other Arthropods/feral giant spider.png"
+    group: enemy
+    tags: [enemy_template, category:general_orange_tier]
+    race: spider
+    tier: 1
+    attributes: { str: 13, dex: 15, con: 12, int: 2, wis: 11, cha: 4 }
+    advancement:
+      classes:
+        feral: 6
+
+  - id: 411
+    name: Kobold Trapmaster
+    metadata:
+      creature_token: "/images/icons/Collection/Kobolds/kobold assassin.png"
+    group: enemy
+    tags: [enemy_template, category:general_orange_tier]
+    race: kobold
+    tier: 1
+    attributes: { str: 8, dex: 15, con: 10, int: 14, wis: 11, cha: 8 }
+    advancement:
+      classes:
+        rogue:
+          level: 4
+          skills: [acrobatics, craft_traps, perception, larceny, stealth]
+    equipment_table: kobold_trapmaster_loadout
+
+  - id: 412
+    name: Swamp Druid
+    metadata:
+      creature_token: "/images/icons/Collection/Spellcasters varied/Druids/death druid.png"
+    group: enemy
+    tags: [enemy_template, category:general_orange_tier]
+    race: human
+    tier: 1
+    attributes: { str: 10, dex: 12, con: 12, int: 11, wis: 15, cha: 10 }
+    advancement:
+      classes:
+        druid:
+          level: 3
+          skills: [druidic, handle_animal, healing, survival, perception]
+    equipment_table: druid_loadout
+
+  - id: 413
+    name: Court Mage
+    metadata:
+      creature_token: "/images/icons/Collection/Spellcasters varied/mage with tome.png"
+    group: enemy
+    tags: [enemy_template, category:general_orange_tier]
+    race: human
+    tier: 1
+    attributes: { str: 9, dex: 12, con: 12, int: 16, wis: 13, cha: 11 }
+    advancement:
+      classes:
+        wizard:
+          level: 4
+          skills: [arcana, lore_history, investigation, lore_nobility]
+    equipment_table: wizard_loadout
+    spell_loadout: utility_wizard_spell_loadout
+
+  - id: 414
+    name: Illusionist
+    metadata:
+      creature_token: "/images/icons/Collection/Gnomes/gnome wizard.png"
+    group: enemy
+    tags: [enemy_template, category:general_orange_tier]
+    race: forest_gnome
+    tier: 1
+    attributes: { str: 8, dex: 14, con: 12, int: 16, wis: 12, cha: 12 }
+    advancement:
+      classes:
+        wizard:
+          level: 4
+          skills: [arcana, lore_history, investigation]
+    equipment_table: wizard_loadout
+    spell_loadout: illusionist_wizard_spell_loadout
+
+  - id: 415
+    name: Storm Sorcerer
+    metadata:
+      creature_token: "/images/icons/Collection/Spellcasters varied/Artificers, Electromancers, scientific casters/electromancer 1.png"
+    group: enemy
+    tags: [enemy_template, category:general_orange_tier]
+    race: human
+    tier: 1
+    attributes: { str: 9, dex: 13, con: 13, int: 10, wis: 11, cha: 16 }
+    advancement:
+      classes:
+        sorcerer:
+          level: 4
+          skills: [arcana, deception, intimidate, persuasion]
+    equipment_table: sorcerer_loadout
+    spell_loadout: storm_sorcerer_spell_loadout
+
+  - id: 416
+    name: Court Bard
+    metadata:
+      creature_token: "/images/icons/Collection/Elves and Half-Elves/elvish bard.png"
+    group: enemy
+    tags: [enemy_template, category:general_orange_tier]
+    race: high_elf
+    tier: 1
+    attributes: { str: 9, dex: 14, con: 11, int: 12, wis: 11, cha: 16 }
+    advancement:
+      classes:
+        bard:
+          level: 5
+          skills: [deception, perception, persuasion, perform_sing, perform_string]
+    equipment_table: bard_loadout
+    spell_loadout: court_bard_spell_loadout
+
+  # ---------------------------------------------------------------------------
+  # Tier 2 — category:general_yellow_tier
+  # ---------------------------------------------------------------------------
+
+  - id: 503
+    name: Oni
+    metadata:
+      creature_token: "/images/icons/Collection/Miscellaneous Monsters/Cyclops/enraged horned cyclops.png"
+    group: enemy
+    tags: [enemy_template, category:general_yellow_tier]
+    race: oni
+    tier: 2
+    attributes: { str: 12, dex: 11, con: 12, int: 12, wis: 12, cha: 13 }
+    advancement:
+      tier_attribute_advancement: [str, cha]
+      classes:
+        fighter:
+          level: 6
+          skills: [athletics, deception, intimidate, perception]
+    equipment_table: oni_loadout
+
+  - id: 504
+    name: Medusa
+    metadata:
+      creature_token: "/images/icons/Collection/Miscellaneous Monsters/Medusas/medusa with sword.png"
+    group: enemy
+    tags: [enemy_template, category:general_yellow_tier]
+    race: medusa
+    tier: 2
+    attributes: { str: 10, dex: 15, con: 12, int: 12, wis: 13, cha: 14 }
+    advancement:
+      tier_attribute_advancement: [dex, cha]
+      classes:
+        rogue:
+          level: 6
+          skills: [acrobatics, deception, perception, stealth, sense_motive]
+    equipment_table: medusa_loadout
+
+  - id: 505
+    name: Doppelganger
+    metadata:
+      creature_token: "/images/icons/Collection/Spellcasters varied/shadow figure.png"
+    group: enemy
+    tags: [enemy_template, category:general_yellow_tier]
+    race: doppelganger
+    tier: 2
+    attributes: { str: 9, dex: 13, con: 11, int: 11, wis: 11, cha: 11 }
+    advancement:
+      tier_attribute_advancement: [dex, cha]
+      classes:
+        rogue:
+          level: 5
+          skills: [deception, disguise, perception, sense_motive, stealth]
+    equipment_table: doppelganger_loadout
+
+  - id: 506
+    name: Hobgoblin Warlord
+    metadata:
+      creature_token: "/images/icons/Collection/Goblins- Goblinoids/hobgoblin vengeful.png"
+    group: enemy
+    tags: [enemy_template, category:general_yellow_tier]
+    race: hobgoblin
+    tier: 2
+    attributes: { str: 15, dex: 12, con: 14, int: 12, wis: 12, cha: 14 }
+    advancement:
+      tier_attribute_advancement: [str, con]
+      classes:
+        fighter:
+          level: 7
+          skills: [athletics, intimidate, perception, handle_animal, sense_motive]
+    equipment_table: soldier_loadout
+
+  - id: 507
+    name: Ogre Chieftain
+    metadata:
+      creature_token: "/images/icons/Collection/Giants/giant king.png"
+    group: enemy
+    tags: [enemy_template, category:general_yellow_tier]
+    race: ogre
+    tier: 2
+    attributes: { str: 12, dex: 8, con: 12, int: 7, wis: 9, cha: 9 }
+    advancement:
+      tier_attribute_advancement: [str, con]
+      classes:
+        barbarian:
+          level: 6
+          skills: [athletics, intimidate, survival]
+    equipment_table: ogre_chieftain_loadout
+
+  - id: 508
+    name: Wight
+    metadata:
+      creature_token: "/images/icons/Collection/Undead misc/Revenants/undead knight token.png"
+    group: enemy
+    tags: [enemy_template, category:general_yellow_tier]
+    race: undead
+    tier: 2
+    attributes: { str: 14, dex: 13, con: 14, int: 10, wis: 12, cha: 14 }
+    advancement:
+      tier_attribute_advancement: [str, cha]
+      classes:
+        fighter:
+          level: 6
+          skills: [athletics, intimidate, perception, stealth]
+    equipment_table: wight_loadout
+
+  - id: 510
+    name: War Priest
+    metadata:
+      creature_token: "/images/icons/Collection/Humans/Humans Male/priest with beard.png"
+    group: enemy
+    tags: [enemy_template, category:general_yellow_tier]
+    race: human
+    tier: 2
+    attributes: { str: 13, dex: 10, con: 13, int: 11, wis: 16, cha: 13 }
+    advancement:
+      tier_attribute_advancement: [wis, con]
+      classes:
+        cleric:
+          level: 6
+          skills: [healing, invocation, lore_religion, sense_motive]
+    equipment_table: priest_loadout
+    spell_loadout: war_priest_spell_loadout
+
+  - id: 511
+    name: Knight
+    metadata:
+      creature_token: "/images/icons/Collection/Warriors, Fighters, Rogues, Rangers e.t.c/knight of the silver order.png"
+    group: enemy
+    tags: [enemy_template, category:general_yellow_tier]
+    race: human
+    tier: 2
+    attributes: { str: 15, dex: 10, con: 14, int: 10, wis: 12, cha: 13 }
+    advancement:
+      tier_attribute_advancement: [str, con]
+      classes:
+        fighter:
+          level: 7
+          skills: [athletics, intimidate, lore_nobility, handle_animal]
+    equipment_table: soldier_loadout
+
+  - id: 512
+    name: Orc War Chief
+    metadata:
+      creature_token: "/images/icons/Collection/Orcs and Half-Orcs/orc warlord.png"
+    group: enemy
+    tags: [enemy_template, category:general_yellow_tier]
+    race: orc
+    tier: 2
+    attributes: { str: 13, dex: 11, con: 12, int: 10, wis: 11, cha: 12 }
+    advancement:
+      tier_attribute_advancement: [str, cha]
+      classes:
+        fighter:
+          level: 6
+          skills: [athletics, intimidate, perception, survival]
+    equipment_table: orc_war_chief_loadout
+
+  - id: 513
+    name: Battle Mage
+    metadata:
+      creature_token: "/images/icons/Collection/Spellcasters varied/determined mage.png"
+    group: enemy
+    tags: [enemy_template, category:general_yellow_tier]
+    race: human
+    tier: 2
+    attributes: { str: 10, dex: 13, con: 14, int: 17, wis: 12, cha: 11 }
+    advancement:
+      tier_attribute_advancement: [int, con]
+      classes:
+        wizard:
+          level: 7
+          skills: [arcana, lore_history, investigation]
+    equipment_table: wizard_loadout
+    spell_loadout: battle_wizard_spell_loadout
+
+  - id: 514
+    name: Enchanter
+    metadata:
+      creature_token: "/images/icons/Collection/Elves and Half-Elves/elf sorcerer.png"
+    group: enemy
+    tags: [enemy_template, category:general_yellow_tier]
+    race: high_elf
+    tier: 2
+    attributes: { str: 9, dex: 13, con: 12, int: 12, wis: 12, cha: 17 }
+    advancement:
+      tier_attribute_advancement: [cha, dex]
+      classes:
+        sorcerer:
+          level: 6
+          skills: [arcana, deception, intimidate, persuasion]
+    equipment_table: sorcerer_loadout
+    spell_loadout: enchanter_sorcerer_spell_loadout
+
+  # ---------------------------------------------------------------------------
+  # Tier 3 — category:general_green_tier
+  # ---------------------------------------------------------------------------
+
+  - id: 601
+    name: Troll Elder
+    metadata:
+      creature_token: "/images/icons/Collection/Miscellaneous Monsters/Trolls/troll warrior.png"
+    group: enemy
+    tags: [enemy_template, category:general_green_tier]
+    race: troll
+    tier: 3
+    attributes: { str: 14, dex: 12, con: 16, int: 8, wis: 10, cha: 7 }
+    advancement:
+      tier_attribute_advancement: [str, con, str, con]
+      classes:
+        barbarian:
+          level: 10
+          skills: [athletics, intimidate, perception, survival]
+    equipment_table: troll_elder_loadout
+
+  - id: 602
+    name: Oni Warlord
+    metadata:
+      creature_token: "/images/icons/Collection/Miscellaneous Monsters/Cyclops/cyclops 2.png"
+    group: enemy
+    tags: [enemy_template, category:general_green_tier]
+    race: oni
+    tier: 3
+    attributes: { str: 13, dex: 12, con: 13, int: 13, wis: 12, cha: 14 }
+    advancement:
+      tier_attribute_advancement: [str, cha, str, con]
+      classes:
+        fighter:
+          level: 10
+          skills: [athletics, deception, intimidate, perception, sense_motive]
+    equipment_table: oni_warlord_loadout
+
+  - id: 603
+    name: Medusa Matriarch
+    metadata:
+      creature_token: "/images/icons/Collection/Miscellaneous Monsters/Medusas/medusa horror.png"
+    group: enemy
+    tags: [enemy_template, category:general_green_tier]
+    race: medusa
+    tier: 3
+    attributes: { str: 10, dex: 16, con: 13, int: 13, wis: 14, cha: 16 }
+    advancement:
+      tier_attribute_advancement: [dex, cha, dex, cha]
+      classes:
+        rogue:
+          level: 10
+          skills: [acrobatics, deception, intimidate, perception, sense_motive, stealth]
+    equipment_table: medusa_matriarch_loadout
+
+  - id: 604
+    name: Hill Giant
+    metadata:
+      creature_token: "/images/icons/Collection/Giants/hill giant.png"
+    group: enemy
+    tags: [enemy_template, category:general_green_tier]
+    race: giant
+    tier: 3
+    attributes: { str: 21, dex: 8, con: 19, int: 6, wis: 9, cha: 7 }
+    advancement:
+      tier_attribute_advancement: [str, con, str, con]
+      classes:
+        warrior:
+          level: 10
+          skills: [athletics, intimidate, perception]
+    equipment_table: hill_giant_loadout
+
+  - id: 605
+    name: Vampire Spawn
+    metadata:
+      creature_token: "/images/icons/Collection/Vampires/vampire spawn 2.png"
+    group: enemy
+    tags: [enemy_template, category:general_green_tier]
+    race: undead
+    tier: 3
+    attributes: { str: 14, dex: 16, con: 14, int: 11, wis: 12, cha: 14 }
+    advancement:
+      tier_attribute_advancement: [str, dex, dex, cha]
+      classes:
+        rogue:
+          level: 9
+          skills: [acrobatics, athletics, deception, perception, stealth]
+    equipment_table: vampire_spawn_loadout
+
+  - id: 606
+    name: Grave Knight
+    metadata:
+      creature_token: "/images/icons/Collection/Undead misc/Revenants/revenant death knight.png"
+    group: enemy
+    tags: [enemy_template, category:general_green_tier]
+    race: undead
+    tier: 3
+    attributes: { str: 17, dex: 11, con: 15, int: 11, wis: 12, cha: 14 }
+    advancement:
+      tier_attribute_advancement: [str, con, str, cha]
+      classes:
+        fighter:
+          level: 11
+          skills: [athletics, intimidate, perception, handle_animal]
+    equipment_table: grave_knight_loadout
+
+  - id: 607
+    name: Archdruid
+    metadata:
+      creature_token: "/images/icons/Collection/Spellcasters varied/Druids/Ugrathiel druid.png"
+    group: enemy
+    tags: [enemy_template, category:general_green_tier]
+    race: human
+    tier: 3
+    attributes: { str: 10, dex: 12, con: 13, int: 12, wis: 18, cha: 12 }
+    advancement:
+      tier_attribute_advancement: [wis, con, wis, dex]
+      classes:
+        druid:
+          level: 10
+          skills: [druidic, handle_animal, healing, survival, perception, lore_religion]
+    equipment_table: archdruid_loadout
+
+  - id: 608
+    name: Sidhe Knight
+    metadata:
+      creature_token: "/images/icons/Collection/Elves and Half-Elves/elf pale knight.png"
+    group: enemy
+    tags: [enemy_template, category:general_green_tier]
+    race: sidhe
+    tier: 3
+    attributes: { str: 14, dex: 15, con: 13, int: 12, wis: 12, cha: 15 }
+    advancement:
+      tier_attribute_advancement: [str, dex, dex, cha]
+      classes:
+        fighter:
+          level: 10
+          skills: [acrobatics, athletics, lore_nobility, perception, handle_animal]
+    equipment_table: sidhe_knight_loadout
+
+  - id: 609
+    name: Doppelganger Mastermind
+    metadata:
+      creature_token: "/images/icons/Collection/Spellcasters varied/masked mage.png"
+    group: enemy
+    tags: [enemy_template, category:general_green_tier]
+    race: doppelganger
+    tier: 3
+    attributes: { str: 9, dex: 14, con: 11, int: 13, wis: 12, cha: 13 }
+    advancement:
+      tier_attribute_advancement: [dex, cha, int, cha]
+      classes:
+        rogue:
+          level: 10
+          skills: [deception, disguise, investigation, perception, sense_motive, stealth]
+    equipment_table: doppelganger_mastermind_loadout
+
+  - id: 610
+    name: Assassin
+    metadata:
+      creature_token: "/images/icons/Collection/Warriors, Fighters, Rogues, Rangers e.t.c/pale assassin.png"
+    group: enemy
+    tags: [enemy_template, category:general_green_tier]
+    race: human
+    tier: 3
+    attributes: { str: 12, dex: 18, con: 13, int: 13, wis: 12, cha: 11 }
+    advancement:
+      tier_attribute_advancement: [dex, con, dex, wis]
+      classes:
+        rogue:
+          level: 11
+          skills: [acrobatics, deception, disguise, perception, larceny, stealth]
+    equipment_table: assassin_loadout
+
+  - id: 611
+    name: Dread Priest
+    metadata:
+      creature_token: "/images/icons/Collection/Spellcasters varied/Necromancers/necromancer 1.png"
+    group: enemy
+    tags: [enemy_template, category:general_green_tier]
+    race: human
+    tier: 3
+    attributes: { str: 11, dex: 11, con: 14, int: 13, wis: 18, cha: 14 }
+    advancement:
+      tier_attribute_advancement: [wis, con, wis, cha]
+      classes:
+        cleric:
+          level: 10
+          skills: [healing, invocation, lore_religion, restricted_magic, sense_motive]
+    equipment_table: dread_priest_loadout
+    spell_loadout: dread_priest_spell_loadout
+
+  - id: 612
+    name: Archmage
+    metadata:
+      creature_token: "/images/icons/Collection/Spellcasters varied/wizard of Ioun.png"
+    group: enemy
+    tags: [enemy_template, category:general_green_tier]
+    race: human
+    tier: 3
+    attributes: { str: 9, dex: 13, con: 13, int: 18, wis: 15, cha: 12 }
+    advancement:
+      tier_attribute_advancement: [int, con, int, wis]
+      classes:
+        wizard:
+          level: 10
+          skills: [arcana, lore_history, investigation, lore_planes]
+    equipment_table: archmage_loadout
+    spell_loadout: archmage_spell_loadout
+
+  - id: 613
+    name: Pyromancer
+    metadata:
+      creature_token: "/images/icons/Collection/Spellcasters varied/Fire Casters/pyromancer.png"
+    group: enemy
+    tags: [enemy_template, category:general_green_tier]
+    race: human
+    tier: 3
+    attributes: { str: 10, dex: 13, con: 14, int: 12, wis: 12, cha: 18 }
+    advancement:
+      tier_attribute_advancement: [cha, con, cha, dex]
+      classes:
+        sorcerer:
+          level: 10
+          skills: [arcana, deception, intimidate, persuasion]
+    equipment_table: pyromancer_loadout
+    spell_loadout: pyromancer_sorcerer_spell_loadout

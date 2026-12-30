@@ -10,8 +10,11 @@ RSpec.describe 'Encounter::State combat mode' do
   let(:data_path) { File.join(tmpdir, 'encounter_data.json') }
   after { FileUtils.remove_entry(tmpdir) if File.exist?(tmpdir) }
 
-  # Minimal Creature double. martial ranks 4, wis 12, tier 0 → Combat
-  # Pool budget 20 → pool 14.
+  # The default Creature double's pool, worked out from the config so these
+  # specs survive a retune.
+  def full_pool = Encounter::CombatPool.buy(Encounter::CombatPool.budget(martial_ranks: 4, attribute: 12, tier: 0))
+
+  # Minimal Creature double: martial ranks 4, wis 12, tier 0.
   def creature(tier: 0, wis: 12, martial: 4, max_hp: 20, tags: [])
     obj = Object.new
     obj.define_singleton_method(:tier) { tier }
@@ -36,15 +39,15 @@ RSpec.describe 'Encounter::State combat mode' do
     it 'Get returns the computed pool size' do
       s = state
       c = s.add_combatant('101')
-      expect(s.get_combat_pool(c[:id])).to eq(14)
+      expect(s.get_combat_pool(c[:id])).to eq(full_pool)
     end
 
     it 'Spend increments combat_pool_spent and refuses overdraft' do
       s = state
       c = s.add_combatant('101')
-      expect(s.spend_combat_pool(c[:id], 3)).to eq(11)  # 14 - 3
+      expect(s.spend_combat_pool(c[:id], 3)).to eq(full_pool - 3)
       expect(s.spend_combat_pool(c[:id], 100)).to be_nil # overdraft refused
-      expect(s.combat_pool_remaining(c[:id])).to eq(11)
+      expect(s.combat_pool_remaining(c[:id])).to eq(full_pool - 3)
     end
 
     it 'Reset zeroes the spend' do
@@ -52,7 +55,7 @@ RSpec.describe 'Encounter::State combat mode' do
       c = s.add_combatant('101')
       s.spend_combat_pool(c[:id], 5)
       s.reset_combat_pool(c[:id])
-      expect(s.combat_pool_remaining(c[:id])).to eq(14)
+      expect(s.combat_pool_remaining(c[:id])).to eq(full_pool)
     end
   end
 
@@ -66,7 +69,7 @@ RSpec.describe 'Encounter::State combat mode' do
       obj
     end
 
-    it 'adds class level to the max pool only while raging' do
+    it 'adds class level to the max pool only while raging during a full round attack' do
       raging = { on: false }
       cond = Object.new
       cond.define_singleton_method(:active_effect_names) { |current_round: nil| raging[:on] ? ['rage'] : [] }
@@ -76,10 +79,56 @@ RSpec.describe 'Encounter::State combat mode' do
                                conditions_for: ->(_id) { cond },
                                current_timestamp_fn: -> { { day_index: 0, round_of_day: 0 } })
       c = s.add_combatant('9')
-      base = Encounter::CombatPool.size_for(crit) # martial 4, wis 12, tier 2 → 14
+      base = Encounter::CombatPool.size_for(crit)
       expect(s.get_combat_pool(c[:id])).to eq(base)
       raging[:on] = true
+      expect(s.get_combat_pool(c[:id])).to eq(base) # not on a full round attack yet
+      s.send(:combatant_for, c[:id])[:weapon_attacks_only] = true # the turn began
       expect(s.get_combat_pool(c[:id])).to eq(base + 4)
+      s.end_weapon_attacks_only(c[:id]) # a Move / Cast / Item
+      expect(s.get_combat_pool(c[:id])).to eq(base)
+    end
+
+    it 'leaves only weapon attacks once those extra dice are spent' do
+      cond = Object.new
+      cond.define_singleton_method(:active_effect_names) { |current_round: nil| ['rage'] }
+      crit = reckless_creature
+      s = Encounter::State.new({}, data_path: data_path,
+                               creature_lookup: ->(_id) { crit },
+                               conditions_for: ->(_id) { cond },
+                               current_timestamp_fn: -> { { day_index: 0, round_of_day: 0 } })
+      c = s.add_combatant('9')
+      s.send(:combatant_for, c[:id])[:weapon_attacks_only] = true
+      base = Encounter::CombatPool.size_for(crit)
+      s.spend_combat_pool(c[:id], base)
+      expect(s.full_round_dice_spent?(c[:id])).to be(false)
+      s.spend_combat_pool(c[:id], 1)
+      expect(s.full_round_dice_spent?(c[:id])).to be(true)
+    end
+  end
+
+  describe 'Full round attack (weapon_attacks_only)' do
+    it 'is set when a turn begins and ended by a Move' do
+      s = state
+      c = s.add_combatant('101')
+      expect(s.weapon_attacks_only?(c[:id])).to be(false)
+      s.begin_turn_for(c[:id])
+      expect(s.weapon_attacks_only?(c[:id])).to be(true)
+      s.apply_move(c[:id])
+      expect(s.weapon_attacks_only?(c[:id])).to be(false)
+      s.begin_turn_for(c[:id])
+      expect(s.weapon_attacks_only?(c[:id])).to be(true)
+    end
+
+    it "is kept by a Move when the Creature has Pounce" do
+      tiger = creature
+      tiger.define_singleton_method(:has_ability) { |n| n == "pounce" }
+      s = state(creatures: { "390" => tiger })
+      c = s.add_combatant("390")
+      s.begin_turn_for(c[:id])
+      s.apply_move(c[:id])
+      expect(s.weapon_attacks_only?(c[:id])).to be(true)
+      expect(s.main_actions_remaining(c[:id])).to eq(1)
     end
   end
 
@@ -89,7 +138,7 @@ RSpec.describe 'Encounter::State combat mode' do
       c = s.add_combatant('101')
       out = s.set_value_spend(c[:id], dice_cap: 7, preroll_count: 4)
       expect(out).to eq(dice_count: 3, preroll: 4)
-      expect(s.combat_pool_remaining(c[:id])).to eq(10) # 14 - 4 (ratio 1)
+      expect(s.combat_pool_remaining(c[:id])).to eq(full_pool - 4) # ratio 1
     end
 
     it 'refuses a preroll exceeding the Dice Cap' do
@@ -193,7 +242,7 @@ RSpec.describe 'Encounter::State combat mode' do
       s = state
       c = s.add_combatant('101')
       s.begin_concentration(c[:id], spell_name: 'Bless', source: 'spells:bless',
-                            spell_tier: 1, cast_skill: 'religion', mode: 'fire',
+                            spell_tier: 1, cast_skill: 'lore_religion', mode: 'fire',
                             reservoir_reset: 'per_turn')
       out = s.apply_damage(c[:id], 4, 'fire', save_resolver: ->(_) { false })
       expect(out[:concentration_notifications]).to include(hash_including(kind: :concentration_ended, spell_name: 'Bless'))

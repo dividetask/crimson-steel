@@ -5,6 +5,15 @@
 # upstream callers reference Effect Names by name; Conditions raises
 # at APPLY_NAMED_EFFECT time when a name is not in this catalog.
 #
+# Two sections, same entry format:
+#   Effect Names: the Conditions a creature can suffer. A description
+#                 says what the Condition does, and names no spell or
+#                 ability.
+#   Trackers:     what the app tracks on a creature that is not a
+#                 Condition (an ability running, a pit, an illusion
+#                 believed). Applied and shown like a Condition, but not
+#                 offered as one.
+#
 # Each entry has:
 #   description: free-form text for display.
 #   mechanics:   list of Effect Mechanics. Empty = mechanics owned by
@@ -15,6 +24,10 @@
 #     amount: <signed int | formula>, applies_to: [<scope tags>], notes: "..." }
 #       Stored as an Active Effect; surfaced by GET_MODIFIERS. A
 #       positive `amount` is a Bonus, a negative `amount` is a Penalty.
+#       Combat applies the ones scoped `attacks_against`,
+#       `melee_attacks_against` and `ranged_attacks_against` to attack
+#       rolls aimed at the Creature, as the attacker's Bonus or Penalty
+#       (encounter_design.md → Attacks against a Condition).
 #       `amount` may be a formula string referencing fields of the
 #       applied Active Effect's `metadata` (e.g. `"1 + level / 3"`
 #       reads metadata.level). The consuming domain evaluates.
@@ -23,13 +36,47 @@
 #       Reroll Operation. Luck/Insight effects live here, not under
 #       `modifier`. `amount` carries direction (positive = advantageous,
 #       negative = disadvantageous); both fields are optional.
+#       Combat applies the ones scoped `attack_checks` (the Creature's
+#       own attack rolls) and `attacks_against` (attack rolls aimed at
+#       it) by itself: scope `criticals` rerolls every Ace, any other
+#       scope every Success (encounter_design.md → Rerolls from
+#       Conditions). Other scope tags are the Game Master's.
 #   { kind: "nudge", applies_to: [<scope tags>],
 #     amount: <signed int>, notes: "..." }
 #       Value Adjustment (Insight). Sign on `amount` carries direction.
 #   { kind: "set_value", target: "<derived>", value: <int|formula> }
 #   { kind: "scale_value", target: "<derived>", factor: <number> }
+#       Read through Conditions.adjust_value for the targets str, dex,
+#       con, int, wis, cha, speed (also written movement), combat_pool
+#       (also written combat_dice) and initiative_dice. scale_value keeps `factor` of the
+#       value: the reduction is rounded down (factor 0.75 on 15 →
+#       15 - floor(3.75) = 12). set_value wins over scale_value.
 #   { kind: "flag", flag: "<name>" }
+#       Encounter reads cannot_act (the turn is passed over), helpless
+#       (attacks against it gain the Helpless Bonus),
+#       no_main_actions and single_main_action (the Main Actions a turn
+#       grants), cannot_react (no Reaction, so no Parry, Block or
+#       Dodge), break_free_only (the only action left is Break Free),
+#       cast_only (no action but to finish or stop a cast),
+#       no_aggressive_actions (no attack and no hostile Spell) and
+#       ends_when_attacked (the Effect ends when a hostile action is
+#       aimed at its Creature or at one of its allies).
+#       See encounter_design.md, "Conditions on a turn", "Long Cast"
+#       and "No aggressive actions".
 #   { kind: "display", text: "<rule for the DM>" }
+#
+# An Effect whose rule needs a number carries it in the applied Effect's
+# `metadata`, named under the entry's own `metadata:` key (Burning N).
+#
+# An Effect a Creature can break free of carries `break_free:` — empty
+# when breaking free simply ends it, `{ leaves: <name> }` when it leaves
+# another Effect in its place (encounter_design.md, "Break Free").
+#
+# Any Effect may carry `ladder: { less_severe: <name>, more_severe: <name> }`
+# naming the neighbouring rungs of a related series (shaken, frightened,
+# panicked). Absent keys mean that end of the ladder. `escalates: true`
+# means suffering the Condition again while under it moves it one rung up
+# (shaken, the fatigue track); without it, a ladder only orders severity.
 #
 # `modifier_type` values are drawn from the Modifiers domain's Bonus
 # Types List. Scope tags, target names, and flag names are
@@ -37,67 +84,112 @@
 
 Effect Names:
 
-  regenerating:
-    description: "Each turn the creature mends minor damage equal to its tier plus 1 moderate, and 1 major each hour. Suppressed while it carries unhealed acid or fire damage (which still heals normally)."
-    mechanics:
-      - kind: display
-        text: "Regeneration: tier minor + 1 moderate per turn, 1 major/hour; stops while unhealed acid or fire damage remains."
-
-  blind:
-    description: "The target cannot see; all sight-based perception fails."
-    mechanics:
-      - kind: reroll
-        scope: successes_and_criticals
-
+  # ---- Sight: dazzled → clouded_vision → blind ----
   dazzled:
-    description: "The target suffers a minor penalty to sight-based checks."
+    description: "The target suffers a minor penalty to attack rolls and Wisdom-based skill checks."
+    ladder: { more_severe: clouded_vision }
     mechanics:
       - kind: modifier
         modifier_type: Circumstance
         amount: -1
-        applies_to: [dex_checks, wis_checks, casting_checks]
+        applies_to: [attack_checks, wis_skill_checks]
+        notes: "Attack checks include attack rolls made with spells."
 
-  deafened:
+  clouded_vision:
+    description: "The target's sight is clouded: every creature has partial concealment against it."
+    ladder: { less_severe: dazzled, more_severe: blind }
     mechanics:
+      - kind: display
+        text: "All creatures have partial concealment against the target."
+      - kind: reroll
+        scope: criticals
+        applies_to: [attack_checks]
+        notes: "Partial concealment against whatever it attacks, attack rolls made with spells included."
+
+  blind:
+    description: "The target cannot see: every creature has full concealment against it."
+    ladder: { less_severe: clouded_vision }
+    mechanics:
+      - kind: display
+        text: "All creatures have full concealment against the target."
       - kind: reroll
         scope: successes_and_criticals
-        applies_to: [initiative]
+        applies_to: [attack_checks]
+        notes: "Full concealment against whatever it attacks, attack rolls made with spells included. Blind Fight makes it partial concealment. Sight-based Perception fails outright: the DM's call."
+
+  # ---- Hearing: ringing_ears → muffled_hearing → deafened ----
+  # Initiative dice fall as fatigue lowers Strength: 25%, 50%, 75%.
+  ringing_ears:
+    description: "The target's initiative dice are reduced by 25%, and it takes a -1 Circumstance penalty on checks to cast spells with verbal components."
+    ladder: { more_severe: muffled_hearing }
+    mechanics:
+      - kind: scale_value
+        target: initiative_dice
+        factor: 0.75
+      - kind: modifier
+        modifier_type: Circumstance
         amount: -1
+        applies_to: [verbal_spell_checks]
+
+  muffled_hearing:
+    description: "The target's initiative dice are reduced by 50%, and it takes a -2 Circumstance penalty on checks to cast spells with verbal components."
+    ladder: { less_severe: ringing_ears, more_severe: deafened }
+    mechanics:
+      - kind: scale_value
+        target: initiative_dice
+        factor: 0.5
       - kind: modifier
         modifier_type: Circumstance
         amount: -2
         applies_to: [verbal_spell_checks]
 
+  deafened:
+    description: "The target cannot hear. Its initiative dice are reduced by 75%, and it takes a -3 Circumstance penalty on checks to cast spells with verbal components."
+    ladder: { less_severe: muffled_hearing }
+    mechanics:
+      - kind: scale_value
+        target: initiative_dice
+        factor: 0.25
+      - kind: modifier
+        modifier_type: Circumstance
+        amount: -3
+        applies_to: [verbal_spell_checks]
+
+  # ---- Losing actions: distracted → stunned → paralyzed ----
+  distracted:
+    description: "The target is distracted: it may take only one Main Action on its turn instead of two, and cannot take reactions."
+    ladder: { more_severe: stunned }
+    mechanics:
+      - kind: flag
+        flag: single_main_action
+      - kind: flag
+        flag: cannot_react
+
   stunned:
-    description: "The target loses its next turn."
+    description: "The target loses its turn and cannot take reactions."
+    ladder: { less_severe: distracted, more_severe: paralyzed }
     mechanics:
       - kind: set_value
         target: combat_dice
         value: 0
+      - kind: flag
+        flag: no_main_actions
+      - kind: flag
+        flag: cannot_react
 
   paralyzed:
+    description: "Cannot move or act. Helpless: it has no defense, and attacks against it gain the Helpless bonus."
+    ladder: { less_severe: stunned }
     mechanics:
       - kind: flag
         flag: cannot_act
-      - kind: modifier
-        modifier_type: Circumstance
-        amount: 2
-        applies_to: [attacks_against]
+      - kind: flag
+        flag: helpless
 
-  prone:
-    mechanics:
-      - kind: modifier
-        modifier_type: Circumstance
-        amount: -2
-        applies_to: [ranged_attacks_against]
-      - kind: modifier
-        modifier_type: Circumstance
-        amount: 2
-        applies_to: [melee_attacks_against]
-
-  # Fear ladder: (-1) shaken, (-2, must flee) frightened, (-3, must flee, drop held items) panicked
+  # ---- Fear: shaken → frightened → panicked (escalates) ----
   shaken:
     description: "The target is shaken, suffering a -1 Morale penalty on all checks."
+    ladder: { more_severe: frightened, escalates: true }
     mechanics:
       - kind: modifier
         modifier_type: Morale
@@ -106,6 +198,7 @@ Effect Names:
 
   frightened:
     description: "The target is frightened, suffering a -2 Morale penalty on all checks and must flee from the source of the effect."
+    ladder: { less_severe: shaken, more_severe: panicked, escalates: true }
     mechanics:
       - kind: modifier
         modifier_type: Morale
@@ -114,51 +207,81 @@ Effect Names:
 
   panicked:
     description: "The target is panicked, suffering a -3 Morale penalty on all checks, must flee from the source of the effect, and must drop anything held in its hands."
+    ladder: { less_severe: frightened, escalates: true }
     mechanics:
       - kind: modifier
         modifier_type: Morale
         amount: -3
         applies_to: [attack_checks, ability_checks, spell_checks]
 
-  flustered:
-    description: "The target is rattled and distracted, suffering a penalty to its rolls until the condition ends."
+  # ---- Fatigue: winded → tired → exhausted (escalates) ----
+  # lib/conditions/instance.rb FATIGUE_TRACK. Gaining fatigue moves up one
+  # stage (or straight to the stage applied, if higher); gaining it while
+  # exhausted adds unconscious. Each stage's duration comes from the Effect
+  # that grants it.
+  winded:
+    description: "Strength, Combat Pool and speed reduced by 25%."
+    ladder: { more_severe: tired, escalates: true }
     mechanics:
-      - kind: modifier
-        modifier_type: Circumstance
-        amount: -2
-        applies_to: [attack_checks, ability_checks, spell_checks]
-
-  confused:
-    description: "The target acts unpredictably for the duration."
-    mechanics:
-      - kind: display
-        text: "All attacks and abilities the confused creature uses are made against a random eligible target."
-
-  charmed:
-    description: "The target treats the caster as a trusted ally."
-    mechanics:
-      - kind: display
-
-  silenced:
-    mechanics:
+      - kind: scale_value
+        target: str
+        factor: 0.75
+      - kind: scale_value
+        target: combat_pool
+        factor: 0.75
+      - kind: scale_value
+        target: speed
+        factor: 0.75
       - kind: flag
-        flag: cannot_speak
-      - kind: flag
-        flag: cannot_cast_verbal
+        flag: fatigued
 
-  entangled:
+  tired:
+    description: "Strength, Combat Pool and speed reduced by 50%."
+    ladder: { less_severe: winded, more_severe: exhausted, escalates: true }
     mechanics:
-      - kind: modifier
-        modifier_type: Circumstance
-        amount: -2
-        applies_to: [str_checks, dex_checks]
+      - kind: scale_value
+        target: str
+        factor: 0.5
+      - kind: scale_value
+        target: combat_pool
+        factor: 0.5
+      - kind: scale_value
+        target: speed
+        factor: 0.5
+      - kind: flag
+        flag: fatigued
+
+  exhausted:
+    description: "Strength, Combat Pool and speed reduced by 75%. Gaining fatigue again leaves it unconscious."
+    ladder: { less_severe: tired, escalates: true }
+    mechanics:
+      - kind: scale_value
+        target: str
+        factor: 0.25
+      - kind: scale_value
+        target: combat_pool
+        factor: 0.25
+      - kind: scale_value
+        target: speed
+        factor: 0.25
+      - kind: flag
+        flag: fatigued
+
+  # ---- Cold: chilled → partially_frozen → frozen ----
+  chilled:
+    description: "Target gains the hampered condition due to extreme cold."
+    ladder: { more_severe: partially_frozen }
+    mechanics:
       - kind: scale_value
         target: movement
         factor: 0.5
       - kind: flag
         flag: cannot_run
 
-  restrained:
+  partially_frozen:
+    description: "Target is partially encased in ice. It gains the held condition due to extreme cold. Breaking free ends this condition."
+    ladder: { less_severe: chilled, more_severe: frozen }
+    break_free: { check: str }
     mechanics:
       - kind: set_value
         target: movement
@@ -174,40 +297,342 @@ Effect Names:
       - kind: flag
         flag: cannot_run
 
-  believes_illusion:
-    description: "The target perceives the illusion as real."
+  frozen:
+    description: "Target is encased in ice. It gains the helpless and held condition due to extreme cold. Breaking free ends this condition."
+    ladder: { less_severe: partially_frozen }
+    break_free: {}
+    mechanics:
+      - kind: set_value
+        target: movement
+        value: 0
+      - kind: flag
+        flag: cannot_run
+      - kind: flag
+        flag: break_free_only
+      - kind: flag
+        flag: cannot_react
+      - kind: flag
+        flag: helpless
+
+  # ---- Concealment: partial_concealment → full_concealment ----
+  partial_concealment:
+    description: "Sight to the target is partly blocked: critical successes on attacks and sight-based checks against it, or made through it, are rerolled."
+    ladder: { more_severe: full_concealment }
+    mechanics:
+      - kind: reroll
+        scope: criticals
+        applies_to: [attacks_against, sight_checks_against]
+
+  full_concealment:
+    description: "Sight to the target is fully blocked: every success on attacks and sight-based checks against it, or made through it, is rerolled."
+    ladder: { less_severe: partial_concealment }
+    mechanics:
+      - kind: reroll
+        scope: successes_and_criticals
+        applies_to: [attacks_against, sight_checks_against]
+
+  # ---- Charm: won_over → charmed → enthralled ----
+  won_over:
+    description: "The target acts one step friendlier toward the creature that won it over."
+    ladder: { more_severe: charmed }
     mechanics:
       - kind: display
 
+  charmed:
+    description: "The target treats the creature that charmed it as a trusted ally."
+    ladder: { less_severe: won_over, more_severe: enthralled }
+    mechanics:
+      - kind: display
+
+  enthralled:
+    description: "The target wants to do whatever the creature that enthralled it requests."
+    ladder: { less_severe: charmed }
+    mechanics:
+      - kind: display
+        text: "Wants to do whatever its enthraller requests. Resolved by the DM."
+
+  # ---- Mind Control: compelled → dominated ----
   compelled:
+    description: "Forced to obey a command."
+    ladder: { more_severe: dominated }
     mechanics:
       - kind: display
 
-  laughing_fit:
-    description: "The target convulses with helpless laughter — prone and unable to act on their next turn."
+  dominated:
+    description: "The target obeys the commands of the creature that dominates it."
+    ladder: { less_severe: compelled }
+    mechanics:
+      - kind: display
+        text: "Obeys its dominator. Resolved by the DM."
+
+  # ---- Frenzy: hyped → frenzied → berserk ----
+  hyped:
+    description: "A +2 Competency (Focus) bonus on damage and a -1 Competency (Focus) penalty on attacks."
+    ladder: { more_severe: frenzied }
+    mechanics:
+      - kind: modifier
+        modifier_type: Focus
+        amount: 2
+        applies_to: [damage]
+      - kind: modifier
+        modifier_type: Focus
+        amount: -1
+        applies_to: [attack]
+
+  frenzied:
+    description: "A +4 Competency (Focus) bonus on damage and a -2 Competency (Focus) penalty on attacks."
+    ladder: { less_severe: hyped, more_severe: berserk }
+    mechanics:
+      - kind: modifier
+        modifier_type: Focus
+        amount: 4
+        applies_to: [damage]
+      - kind: modifier
+        modifier_type: Focus
+        amount: -2
+        applies_to: [attack]
+
+  berserk:
+    description: "A +6 Competency (Focus) bonus on damage and a -3 Competency (Focus) penalty on attacks."
+    ladder: { less_severe: frenzied }
+    mechanics:
+      - kind: modifier
+        modifier_type: Focus
+        amount: 6
+        applies_to: [damage]
+      - kind: modifier
+        modifier_type: Focus
+        amount: -3
+        applies_to: [attack]
+
+  # ---- No ladder ----
+  prone:
+    description: "Lying on the ground: melee attacks against it gain a bonus, ranged attacks against it take a penalty."
     mechanics:
       - kind: modifier
         modifier_type: Circumstance
         amount: -2
         applies_to: [ranged_attacks_against]
-        notes: "Does not apply when the attacker has higher ground than the prone target."
       - kind: modifier
         modifier_type: Circumstance
         amount: 2
         applies_to: [melee_attacks_against]
+
+  flustered:
+    description: "A -1 Morale penalty on actions."
+    ladder: { more_severe: rattled }
+    mechanics:
+      - kind: modifier
+        modifier_type: Morale
+        amount: -1
+        applies_to: [attack_checks, ability_checks, spell_checks]
+
+  rattled:
+    description: "A -2 Morale penalty on actions."
+    ladder: { less_severe: flustered, more_severe: humiliated }
+    mechanics:
+      - kind: modifier
+        modifier_type: Morale
+        amount: -2
+        applies_to: [attack_checks, ability_checks, spell_checks]
+
+  humiliated:
+    description: "A -3 Morale penalty on actions."
+    ladder: { less_severe: rattled }
+    mechanics:
+      - kind: modifier
+        modifier_type: Morale
+        amount: -3
+        applies_to: [attack_checks, ability_checks, spell_checks]
+
+  confused:
+    description: "The target acts unpredictably and cannot take reactions. At the start of its turn it rolls a d10: 1-3 it attacks the nearest creature, 4-5 it attacks itself, 6-7 it moves in a random direction, 8 it does nothing, 9-10 it acts normally."
+    mechanics:
+      - kind: display
+        text: "No reactions. d10 each turn: 1-3 attack nearest, 4-5 attack self, 6-7 move randomly, 8 nothing, 9-10 act normally."
+
+  burning:
+    description: "The target is on fire and takes N fire damage at the start of each of its turns, written Burning N (Burning 3 deals 3). N is typically one quarter of the damage taken from the effect that set it alight; from a spell that deals no damage, N is the spell's Bonus Damage. It ends when the target makes a Dexterity save (a Main Action) or submerges itself in water."
+    metadata: { burning: "N, required: the damage per turn" }
+    mechanics:
+      - kind: display
+        text: "Burning N: N fire damage at the start of each turn. Ends on a Dexterity save (Main Action) or submersion in water."
+
+  guileless:
+    description: "Inventing lies is extremely difficult and slow. Lies prepared in advance can still be told with ease, but only without any adjustment, and are rolled as though this condition were not in effect. Bonuses to Deception are suppressed, and the target takes a -2 Circumstance penalty on all checks."
+    mechanics:
+      - kind: modifier
+        modifier_type: Circumstance
+        amount: -2
+        applies_to: [attack_checks, ability_checks, spell_checks]
+      - kind: display
+        text: "Bonuses to Deception are suppressed; a lie prepared in advance and told unchanged is rolled without this condition."
+
+  lulled:
+    description: "The target is calm: it takes no aggressive action. A hostile action aimed at it or at one of its allies ends this."
+    mechanics:
+      - kind: flag
+        flag: no_aggressive_actions
+      - kind: flag
+        flag: ends_when_attacked
+
+  despondent:
+    description: "Cannot move, and cannot take reactions."
+    mechanics:
       - kind: set_value
-        target: combat_dice
+        target: movement
         value: 0
+      - kind: flag
+        flag: cannot_run
+      - kind: flag
+        flag: cannot_react
+
+  silenced:
+    description: "Cannot speak or cast spells that need words."
+    mechanics:
+      - kind: flag
+        flag: cannot_speak
+      - kind: flag
+        flag: cannot_cast_verbal
+
+  hampered:
+    description: "Half speed and cannot run."
+    mechanics:
+      - kind: scale_value
+        target: movement
+        factor: 0.5
+      - kind: flag
+        flag: cannot_run
+
+  greased:
+    description: "Coated in grease: a -2 Circumstance penalty on Athletics checks and a +2 Circumstance bonus on Acrobatics checks. A greased item: its holder takes a -2 Circumstance penalty on checks to keep hold of it, and each action using the item requires a Dexterity save to avoid dropping it."
+    mechanics:
+      - kind: display
+        text: "-2 Circumstance on Athletics checks, +2 Circumstance on Acrobatics checks. A greased item: -2 Circumstance on checks to keep hold of it; each action using it requires a Dexterity save to avoid dropping it."
+
+  held:
+    description: "Cannot move. An Athletics check as a Main Action breaks free."
+    break_free: {}
+    mechanics:
+      - kind: set_value
+        target: movement
+        value: 0
+      - kind: modifier
+        modifier_type: Circumstance
+        amount: -2
+        applies_to: [str_checks, dex_checks]
+      - kind: modifier
+        modifier_type: Circumstance
+        amount: 2
+        applies_to: [melee_attacks_against, ranged_attacks_against]
+      - kind: flag
+        flag: cannot_run
+
+  pinned:
+    description: "Cannot act except to break free with an Athletics check as a Main Action; breaking free leaves it held. Helpless."
+    break_free: { leaves: held }
+    mechanics:
+      - kind: set_value
+        target: movement
+        value: 0
+      - kind: flag
+        flag: cannot_run
+      - kind: flag
+        flag: break_free_only
+      - kind: flag
+        flag: cannot_react
+      - kind: flag
+        flag: helpless
+
+  # Not on the fatigue track.
+  unconscious:
+    description: "Helpless and unaware. Strength, Dexterity, Wisdom, Intelligence and Combat Pool are 0."
+    mechanics:
+      - kind: flag
+        flag: cannot_act
+      - kind: flag
+        flag: helpless
+      - kind: flag
+        flag: unaware
+      - kind: set_value
+        target: str
+        value: 0
+      - kind: set_value
+        target: dex
+        value: 0
+      - kind: set_value
+        target: wis
+        value: 0
+      - kind: set_value
+        target: int
+        value: 0
+      - kind: set_value
+        target: combat_pool
+        value: 0
+
+  asleep:
+    description: "Helpless and unaware until it wakes."
+    mechanics:
+      - kind: flag
+        flag: cannot_act
+      - kind: flag
+        flag: helpless
+      - kind: flag
+        flag: unaware
+
+  unseen:
+    description: "The creature is unseen by one or more observers and has full concealment against them. Those observers are also flatfooted against it."
+    mechanics:
+      - kind: flag
+        flag: unseen
+      - kind: display
+        text: "Full concealment against each observer that cannot see it, and those observers are flatfooted against it."
+
+  challenged:
+    description: "The target must attack only the creature that challenged it, which deals bonus damage to it."
+    mechanics:
+      - kind: display
+        text: "Must attack only its challenger. Ends if the challenger is out of range."
+
+  jingled:
+    description: "A tune is stuck in the target's head: a Circumstance penalty to its reactions and Perception checks, and at higher Tiers to Intelligence saves and concentration checks."
+    mechanics:
+      - kind: display
+        text: "Penalty to reactions and Perception (and, by Tier, Intelligence saves and concentration)."
+
+# Not Conditions: what the app tracks on a creature. Applied, shown and
+# ended like an Effect Name, but never offered or defined as a Condition.
+Trackers:
+
+  regenerating:
+    description: "Each turn the creature mends minor damage equal to its tier plus 1, 1 moderate every 5 turns, and 1 major every hour. Suppressed while it carries unhealed acid or fire damage (which still heals normally)."
+    mechanics:
+      - kind: display
+        text: "Regeneration: tier + 1 minor per turn, 1 moderate every 5 turns, 1 major every hour; stops while unhealed acid or fire damage remains."
+
+  unaware:
+    description: "The target has yet to act in combat."
+    mechanics:
+      - kind: flag
+        flag: unaware
+
+  casting:
+    description: "In the middle of a casting time longer than one turn. The caster takes no action but to maintain the cast, to finish it once its time is up, or to stop it, and has no reactions. A Long Cast is maintained each turn with both Main Actions, or it ends with the turn. Damage forces a Concentration save, and a failed one loses the cast."
+    mechanics:
+      - kind: flag
+        flag: cast_only
+      - kind: flag
+        flag: cannot_react
+
+  believes_illusion:
+    description: "The target perceives the illusion as real."
+    mechanics:
+      - kind: display
 
   in_pit:
     mechanics:
       - kind: display
-        text: "Escape: Main Action Athletics check. Each Success moves the target one 5-foot square up the pit wall. Each Fumble drops the target to the bottom and triggers Combat's *Apply Falling Damage* against the pit's `depth × 5` feet, using the metadata's `falling_modifier`. The check carries a Guidance Penalty (the metadata's `penalty`, typically the spell's tier). On entry, the target also takes falling damage for the full depth. Metadata: `depth` (in 5-foot squares), `penalty` (Athletics Guidance Penalty), `falling_modifier` (per-10-feet damage adjustment — 0 for a normal pit, 1 for spiked, etc.)."
-
-  trapfinding:
-    mechanics:
-      - kind: flag
-        flag: detects_magical_traps_and_illusions
+        text: "Escape: Main Action Athletics check to climb. Each check moves the target a quarter of its speed up the pit wall. Each Fumble drops the target to the bottom and triggers Combat's *Apply Falling Damage* against the pit's `depth × 5` feet, using the metadata's `falling_modifier`. The check carries a Guidance Penalty (the metadata's `penalty`, typically the spell's tier). On entry, the target also takes falling damage for the full depth. Metadata: `depth` (in 5-foot squares), `penalty` (Athletics Guidance Penalty), `falling_modifier` (per-10-feet damage adjustment — 0 for a normal pit, 1 for spiked, etc.)."
 
   rage:
     mechanics:
@@ -225,7 +650,7 @@ Effect Names:
   martial_devotion:
     mechanics:
       - kind: modifier
-        modifier_type: Competency
+        modifier_type: Training
         amount: "1 + level / 4"
         applies_to: [attack]
       - kind: flag
@@ -244,29 +669,6 @@ Effect Names:
       - kind: flag
         flag: strength_devotion
 
-
-  unaware:
-    description: "The target has yet to act in combat."
-    mechanics:
-      - kind: flag
-        flag: unaware
-
-  blindspot:
-    description: "The creature is invisible to one or more observers; an affected observer cannot see it and treats it as unseen."
-    mechanics:
-      - kind: flag
-        flag: unseen
-      - kind: display
-        text: "The creature is unseen by each observer that failed its save. The DM adjudicates the consequences of invisibility (attacks against the unseen creature, the creature's own attacks, Perception to locate it, etc.)."
-
-  blurred:
-    description: "The creature's form is blurred; Critical Successes rolled on attacks against it are rerolled, blunting decisive blows."
-    mechanics:
-      - kind: reroll
-        scope: criticals
-        applies_to: [attacks_against]
-        amount: -1
-
   shielded:
     description: "An incorporeal floating shield hovers beside the creature. Its caster controls it, spending Reservoir dice as a reaction to interpose it and block an attack made against this creature."
     mechanics:
@@ -280,7 +682,7 @@ Effect Names:
         text: "Has temporary hit points from Ward; they and this condition fade together when the spell expires."
 
   spiritual_weapon:
-    description: "A floating spiritual weapon hovers under the creature's control, striking once each turn."
+    description: "A floating spiritual weapon hovers under the creature's control, ready to strike when the creature channels it."
     mechanics:
       - kind: display
-        text: "Each turn the spiritual weapon makes one free attack (Reservoir dice). It fades when its time runs out."
+        text: "As a Main Action the creature may channel the weapon to attack, spending its own Combat Pool dice. It fades when its time runs out."

@@ -13,6 +13,7 @@
 #         type: string           # Bonus Type Name
 #         descriptors: [...]     # optional scope tags
 #         add: number | formula  # value; may reference `level`, `tier`
+#     passive: true              # optional: always on, never the Spell of the same name
 #
 # Entries marked "modifiers-pending" have no clean numeric/Modifier-shape
 # yet and only carry a description. They still belong to the Always-On
@@ -41,21 +42,37 @@ weapon_training:
   description: "+1 attack bonus with all weapons in a chosen category, increasing by +1 every 4 levels."
   modifiers:
     - target: attack
-      type: Competency
+      type: Training
       descriptors: [chosen_weapon_category]
+      add: "1 + level / 4"
+
+casting_training:
+  description: "+1 bonus on checks with your casting skill, increasing by +1 every 4 levels."
+  modifiers:
+    - target: skill
+      type: Training
+      descriptors: [casting_skill]
       add: "1 + level / 4"
 
 armor_training:
   description: "+1 to damage reduction and resilience while wearing armor, increasing by +1 every 4 levels."
   modifiers:
     - target: damage_reduction
-      type: Competency
+      type: Training
       descriptors: [wearing_armor]
       add: "1 + level / 4"
     - target: damage_resilience
-      type: Competency
+      type: Training
       descriptors: [wearing_armor]
       add: "1 + level / 4"
+
+# The Fighter's two, at half the class level and added to any Fighter
+# levels (creatures_design.md → Bard). Not applied by the engine yet.
+lesser_weapon_training:
+  description: "You gain Weapon Training as a fighter of half your level. These levels stack with any fighter levels you have for determining the benefits of the ability."
+
+lesser_armor_training:
+  description: "You gain Armor Training as a fighter of half your level. These levels stack with any fighter levels you have for determining the benefits of the ability."
 
 natural_armor:
   description: "Grants a variable bonus to damage reduction. The exact amount is set by the granting Class or Race."
@@ -98,10 +115,10 @@ scaled_hide:
 # --- Skill / save modifiers --------------------------------------------
 
 silver_tongue:
-  description: "You gain a +1 competency bonus to persuasion and deception checks. This bonus applies when using versatile performance."
+  description: "You gain a +1 Competency (Training) bonus to persuasion and deception checks. This bonus applies when using versatile performance."
   modifiers:
     - target: skill
-      type: Competency
+      type: Training
       descriptors: [persuasion, deception]
       add: 1
 
@@ -144,19 +161,24 @@ far_sight:
 # --- Passive sensory / flag-style (modifiers-pending) -------------------
 
 see_injury:
-  description: "You can see injuries, afflictions, magical saturation, and the life energy flowing through all creatures including the negative life energy of undead. The range of this ability starts at 10 feet and increases by 5 feet every two levels. All creatures can attempt to hide this aura from you and automatically attempt to do so whenever they make a stealth check. This will allow you to make a heal check to identify the details of an affliction affecting a creature within range. This ability does not work if you are blinded."
+  description: "You can see injuries, afflictions, magic toxicity, and the life energy flowing through all creatures including the negative life energy of undead. The range of this ability starts at 10 feet and increases by 5 feet every two levels. All creatures can attempt to hide this aura from you and automatically attempt to do so whenever they make a stealth check. This will allow you to make a heal check to identify the details of an affliction affecting a creature within range. This ability does not work if you are blinded."
 
 darkvision:
-  description: "See in darkness as if it were dim light, up to 60 feet."
+  description: "You have darkvision."
+  passive: true
 
 low_light_vision:
-  description: "See twice as far as a human in dim light."
+  description: "You have low-light vision."
+  passive: true
 
 frost_breath:
   description: "Once per encounter the creature can exhale a 30-foot cone of freezing air, dealing cold damage to everything caught in it (a Dexterity save halves the damage)."
 
 spit_acid:
   description: "Once per encounter the creature can spit a stream of acid at a target, dealing 10 acid damage plus its successes on the attack (a Dexterity save halves the damage)."
+
+pounce:
+  description: "Moving does not end the creature's full round attack: after a charge it can keep making weapon attacks for as long as its Combat Pool can pay for them."
 
 keen_smell:
   description: "Keen sense of smell grants a bonus on Perception checks that rely on scent, and lets the creature track by smell."
@@ -165,19 +187,19 @@ pack_tactics:
   description: "The creature fights as a coordinated pack: it strikes with greater accuracy against any enemy that has one of the creature's allies adjacent to it."
 
 trip_bite:
-  description: "On a successful bite the creature can attempt to knock a Large or smaller target prone (the target resists with a Strength save)."
+  description: "On a successful bite the creature can attempt to knock a Large or smaller target prone (the target makes a Strength save)."
 
 false_appearance:
   description: "While it remains motionless the creature is indistinguishable from an ordinary object — a cloaker looks like a dark leather cloak — until it moves or attacks. Creatures may make an Intelligence check to notice the inconsistency, as with an illusion."
 
 moan:
-  description: "The creature emits a subsonic moan. Each creature within 30 feet that can hear it must make a Wisdom save or be unnerved — frightened while the moan continues and briefly after. Allies of the moaning creature are unaffected."
+  description: "The creature emits a subsonic moan. Each creature within 30 feet that can hear it must make a Wisdom save or be frightened while the moan continues and briefly after. Allies of the moaning creature are unaffected."
 
 phantasms:
   description: "The creature weaves illusory duplicates of itself (the cloaker's shadow shift). Attacks against it may strike a phantasm instead, obscuring which shape is real."
 
 engulf:
-  description: "The creature can wrap itself around a Medium or smaller target it hits, enveloping and grappling it. An engulfed victim is blinded, restrained, and unable to breathe until it escapes with a Strength save."
+  description: "The creature can wrap itself around a Medium or smaller target it hits, enveloping and grappling it. An engulfed victim is blinded, held, and unable to breathe until it escapes with a Strength save."
 
 damage_transfer:
   description: "While it has a victim engulfed, the creature transfers half of any damage it takes to that victim instead of suffering it itself."
@@ -195,7 +217,7 @@ borrowed_talent:
   description: "Gain the class abilities of a stored Persona, at a class level equal to the lower of half your character level or the Persona's own class level."
 
 light_sensitivity:
-  description: "Dazzled in bright light such as sunlight: takes a penalty on attack rolls and sight-based Perception checks while brightly illuminated."
+  description: "You are dazzled in bright light, and blinded where it is magically illuminated."
 
 uncanny_dodge:
   description: "You can enter a rage even if surprised. You are always considered to be dodging an attack even if you are unaware or do not have any dice to spend. You must be capable of moving, and some abilities negate this ability."
@@ -212,27 +234,15 @@ ghoul_stench:
 # --- Skill substitution / training rules (modifiers-pending) ------------
 
 jack_of_all_trades:
-  description: "You are considered trained with all skills and can act as though you have a number of ranks equal to half your level on skill checks without ranks except for restricted skills."
+  description: "In every skill except restricted magic and druidic, you take no untrained penalty, and your prowess counts as if you had at least half your class level in ranks."
 
 versatile_performance:
-  description: "Choose one type of Perform skill and gain the ability to make performance checks with that skill in place of the performance's associated skills. If you are already trained in the associated skills you may retrain for free. The types of Perform and their associated skills are: Act (Deception, Disguise), Comedy (Deception, Intimidate), Dance (Acrobatics, Use Magic Device), Keyboard Instruments (Persuasion, Intimidate), Oratory (Persuasion, Sense Motive), Percussion (Handle Animal, Intimidate), Sing (Deception, Sense Motive), String (Deception, Persuasion), and Wind (Persuasion, Handle Animal)."
+  description: "Choose one type of Perform skill and gain the ability to make performance checks with that skill in place of the performance's associated skills. If you are already trained in the associated skills you may retrain for free. The types of Perform and their associated skills are: Act (Disguise, Stealth), Brass (Intimidate, Athletics), Comedy (Deception, Larceny), Dance (Acrobatics, Evocation), Oratory (Persuasion, Sense Motive), Percussion (Nature, Intimidate), Sing (Deception, Sense Motive), String (Persuasion, Perception), Ventriloquism (Deception, Stealth), and Woodwind (Persuasion, Nature)."
 
 armor_proficiency_light:
   description: "Gain proficiency with light armor."
 
-# --- Feat slot grants (modifiers-pending) -------------------------------
+# --- Classes still being written -----------------------------------------
 
-bonus_feat:
-  description: "Choose any 1st-level feat."
-
-bonus_racial_feat_halfling:
-  description: "Choose any halfling feat."
-
-bonus_racial_feat_gnome:
-  description: "Choose any gnome feat."
-
-performance_feat:
-  description: "Choose a single feat from the Magical Performance Feat list."
-
-combat_feat:
-  description: "Gain a combat feat as a bonus."
+pending_abilities:
+  description: "This class is not yet complete and additional abilities will be added."

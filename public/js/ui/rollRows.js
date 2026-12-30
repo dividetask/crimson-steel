@@ -39,6 +39,23 @@ export class RollRows {
     RollRows.reflowRowspan(group);
   }
 
+  // The Reroll badge row of a Roll from its config: a Condition's reroll
+  // ("−all": every Success; "−Aces": every Ace) and Luck ("−2 +3", penalty
+  // then bonus). No reroll, no row.
+  static syncRerollRow(group, cfg) {
+    const parts = [];
+    const why = [];
+    const cond = cfg.condition_reroll;
+    const neg = cfg.negative_reroll ? cfg.negative_reroll.count : 0;
+    const pos = cfg.positive_reroll ? cfg.positive_reroll.count : 0;
+    if (cond) { parts.push(cond.scope === 'successes' ? '−all' : '−Aces'); why.push(cond.label); }
+    // Every Success is rerolled already: a Luck penalty adds nothing.
+    if (neg && !(cond && cond.scope === 'successes')) parts.push('−' + neg);
+    if (pos) parts.push('+' + pos);
+    if (neg || pos) why.push('Luck');
+    RollRows.setModRow(group, '.row-reroll', 0, parts.join(' '), why.join(', '));
+  }
+
   // Re-span the Roll's `.row-initial` cells across every row in the group.
   static reflowRowspan(group) {
     const n = group.querySelectorAll('tr').length;

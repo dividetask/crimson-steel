@@ -8,11 +8,10 @@ require 'equipment'
 # `potion` / `oil` offer those. A multi-Tier Spell is bought at a chosen Tier.
 #
 # Pricing (see equipment_design.md → Consumable): a Potion/Oil costs the full
-# Consumable price; a Scroll costs half that. Tier 0 has no Tier Surcharge (the
+# Consumable price; a Scroll costs Scroll Price Fraction of that. Tier 0 has no Tier Surcharge (the
 # raw formula yields 0), so — per the project's "Tier 0 is treated as 0.5"
 # rule — a Tier-0 Consumable costs half the Tier-1 price rather than nothing.
 module StoreSpellItems
-  SCROLL_FACTOR = 0.5   # a Scroll is half the price of the Potion / Oil.
   FORMS = %w[scroll potion oil].freeze
 
   module_function
@@ -75,14 +74,14 @@ module StoreSpellItems
 
   def price_for(spell, form, tier, catalog)
     full = full_consumable_price(spell, tier, catalog)
-    form == 'scroll' ? (full * SCROLL_FACTOR) : full
+    form == 'scroll' ? (full * catalog.scroll_price_fraction) : full
   end
 
   # The full (Potion / Oil) Consumable price for a Spell at a Tier. Tier 0 has
   # no surcharge, so it is priced as half the Tier-1 price (Tier 0 = 0.5).
   def full_consumable_price(spell, tier, catalog)
     if tier.to_i <= 0
-      catalog_price("Scroll of #{spell}", 1, catalog) * 0.5
+      catalog_price("Scroll of #{spell}", 1, catalog) * Creatures::Config.tier_zero_value
     else
       catalog_price("Scroll of #{spell}", tier, catalog)
     end

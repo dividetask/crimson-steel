@@ -23,14 +23,15 @@
   end
 
   config = { tn: roll[:tn], dice_count: roll[:dice_count],
-             die_size: roll[:die_size], starting_value: sv }
+             die_size: roll[:die_size], starting_value: sv,
+             fumble_threshold: roll[:fumble_threshold] }
   # base_tn + bonus_penalty_list travel with the roll so the Log page can show
   # the TN math; ranks so the Log can show how trained the Skill was.
   meta   = { creature_id: creature_id, creature_name: roll[:creature_name],
              roll_name: roll[:roll_name], ranks: roll[:ranks].to_i,
              base_tn: roll[:base_tn], bonus_penalty_list: roll[:bonus_penalty_list] }
 %>
-<span class="compact-roll" data-config='<%= config.to_json %>' data-meta='<%= meta.to_json %>'>
+<span class="compact-roll" data-config='<%= Rack::Utils.escape_html(config.to_json) %>' data-meta='<%= Rack::Utils.escape_html(meta.to_json) %>'>
   <span class="compact-roll-param">TN <%= roll[:tn] %></span>
   <span class="compact-roll-dice"><span class="dice-placeholder">[ <%= starting_squares %>&mdash; ]</span></span>
   <span class="compact-roll-result"></span>

@@ -14,11 +14,9 @@ A two-region card:
 ## Parameters
 
 Required:
-- Viewer role — `dm` or `player`. Determines which toolbar affordances appear and whether hidden Tokens render.
 
 Optional:
 - Map ID — the Map to render. When omitted, the stub renders the Active Map. When the Active Map is null and no Map ID is supplied, the canvas displays an empty-state message (`No active map`).
-- Viewing Creature ID — used for visibility filtering of Tokens and for the *Move Token* affordance (a player viewer may move only Tokens whose `owner_id` matches).
 - `chrome` — boolean, default true. When false, the toolbar is suppressed and the canvas fills the card.
 - Combat roster — optional list of Creature IDs that are Combatants in the active Combat. When supplied, the stub may visually distinguish Tokens whose `creature_id` is in the roster (see *Token rendering* below). The stub does not call Combat directly; the parent supplies the list.
 
@@ -44,6 +42,8 @@ Icon precedence:
 
 When the parent supplies a Combat roster, Tokens whose `creature_id` is in the roster are outlined with a Combatant ring. Tokens whose `creature_id` matches the active Combat's `acting_combatant_id` (the parent supplies this separately) get a thicker, animated ring.
 
+A Combatant taken out by damage — Dying, Dead, or an attribute at 0 that leaves it unable to act (`Encounter::State#down_from_damage?`) — is crossed out with a red X over its Token, on the DM's page and on the tablets' map, so players see who is left to target.
+
 When a Token's referenced Creature does not exist (deleted from the Creatures domain), the icon falls back to a neutral `?` marker. (If a Creature's `creature_token` path fails to load, the icon also falls back to the `?` marker.)
 
 ## Hover behavior
@@ -54,10 +54,7 @@ On touch devices where hover is not available, a tap-to-pin variant displays the
 
 ## Drag-and-drop
 
-A Token may be dragged to a new position. The drag updates the Token's visual position locally during the drag and commits via Atlas's *Move Token* on release. Dragging is gated by viewer role and ownership:
-
-- DM viewer: may drag every Token.
-- Player viewer: may drag only Tokens whose `owner_id` matches the Viewing Creature ID.
+A Token may be dragged to a new position. The drag updates the Token's visual position locally during the drag and commits via Atlas's *Move Token* on release. The DM may drag every Token. A Token moved by its owner is planned, not built (`atlas_design.md`).
 
 Dragging is suppressed entirely when `chrome = false`.
 
@@ -67,7 +64,7 @@ The DM-only *Place Token* affordance opens a picker of the active Combatants. Ch
 
 ### Placing a spell area
 
-A Cast's "Place on the map" option (an area Spell, per `turn_action_stub.md` → Cast) **arms area placement**: the next press on the canvas drops the spell's footprint at that cell, snapped to the Grid. Unlike a Token, the footprint is **not yet committed** — it is a local, dashed preview that lives only in the canvas until the cast is committed, and the caster may **re-aim it** by dragging the footprint to a new cell. Both the initial drop and each subsequent move recompute which Combatant Tokens the footprint catches and report them to the cast panel (via `cast:area-placed`), so the affected creatures — and their Saving Throws — update to match wherever the effect currently sits. Nothing is persisted to the Map until the cast is committed; re-aiming before that point is free.
+A Cast's "Place on the map" option (an area Spell, per `turn_action_stub.md` → Cast) **arms area placement**: the next press on the canvas drops the spell's footprint at that cell, snapped to the Grid. Unlike a Token, the footprint is **not yet committed** — it is a local, dashed preview that lives only in the canvas until the cast is committed, and the caster may **re-aim it** by dragging the footprint to a new cell. Both the initial drop and each subsequent move recompute which Combatant Tokens the footprint catches and report them to the cast panel (via `cast:area-placed`), so the affected creatures — and their Saving Throws — update to match wherever the effect currently sits. Nothing is persisted to the Map until the cast is committed; re-aiming before that point is free. Re-opening the cast's Target step, or a step before it, takes the footprint off the canvas.
 
 ## Drawing tools
 
@@ -80,9 +77,9 @@ The toolbar carries a group of drawing tools that create Atlas **Annotations** (
 
 In Select mode the DM can manage any text note (including DM Notes): **drag** it to move it (commits *Edit Annotation* with new points), or **click** it to open an inline editor — **Save** the new text (committing *Edit Annotation*; an emptied note is deleted), or **Delete** it (committing *Remove Annotation*). Players cannot edit or move notes.
 
-Each tool commits through Atlas's *Add Annotation* with the current viewer's role as the Annotation's `author`; the canvas then renders shape and text Annotations beneath the Token layer, while **arrows render on top of everything** — above tokens and fog — since they are transient pointers used to indicate a spot. Snapping is applied client-side before the call — Atlas itself stores the supplied points verbatim (it neither snaps nor clamps).
+Each tool commits through Atlas's *Add Annotation* with `dm` as the Annotation's `author`; the canvas then renders shape and text Annotations beneath the Token layer, while **arrows render on top of everything** — above tokens and fog — since they are transient pointers used to indicate a spot. Snapping is applied client-side before the call — Atlas itself stores the supplied points verbatim (it neither snaps nor clamps).
 
-A **Clear Drawings** affordance removes Annotations via *Clear Annotations On Map*. For the DM it clears every Annotation on the Map; for a player it clears only their own (scoped by `author`). Clear Drawings never touches Terrain.
+A **Clear Drawings** affordance removes every Annotation on the Map via *Clear Annotations On Map*. Clear Drawings never touches Terrain.
 
 ## Terrain
 
@@ -103,25 +100,22 @@ Beside the Terrain group (DM only) is a **Fog** group that conceals part of the 
 - **Clear Fog** — removes all fog on the Map via *Clear Fog On Map*, revealing the whole Map to players again.
 - **Fog: Shown / Hidden** — a DM-only toggle that shows or hides the fog overlay in **the DM's own view** (the cross-hatch can obscure the map when the DM is working). It changes nothing about the fog data or the player view — players still see the fog. The preference is sticky (persisted in the browser) and never applies to a player viewer. Any fog adjustment automatically switches this back to *Shown*, so the DM always sees the fog they are editing — otherwise, with the overlay toggled off, the change lands in a hidden layer and looks like nothing happened. This covers selecting either fog brush (**Hide** or **Reveal**), drawing or erasing fog, **Clear Fog**, and editing or deleting a fog region from the **Elements** panel.
 
-Fog renders as the same **grey diagonal cross-hatch** with a dashed border for both viewers; only the base differs:
+Fog renders as the same **grey diagonal cross-hatch** with a dashed border on the DM's page and in the players' view; only the base differs:
 
 - **DM** — the cross-hatch is **translucent**, so the DM sees the concealed area through it and knows at a glance what the players cannot (unless the DM has toggled the overlay off in their view).
-- **Player** — the same cross-hatch is **opaque**, drawn on top of everything, so the map image, terrain, and any token beneath it are hidden. A token whose center sits under fog is also dropped from the player's snapshot server-side (its position never reaches the browser), so revealing the fog is the only way a player learns what was there.
+- **The players' view** (the tablets' map) — the same cross-hatch is **opaque**, drawn on top of everything, so the map image, terrain, and any token beneath it are hidden. A token whose center sits under fog is also dropped from the player's snapshot server-side (its position never reaches the tablet), so revealing the fog is the only way a player learns what was there.
 
 Fog is permanent map structure like Terrain: only the DM may paint, reveal, or clear it, **Clear Drawings does not remove it**, and it cascades with the Map on *Delete Map*.
 
 ### Role gating
 
-The drawing tools obey the viewer role:
+The toolbar is the DM's: the **Arrow** tool (with a color swatch that sets the new Annotation's color), the **Shape** tool (rect / ellipse), the **Text** and **DM Note** tools, and the **Terrain** brushes and **Erase** tool; plus *Clear Drawings*. The DM may also edit / move / delete text notes in Select mode.
 
-- **DM** — the **Arrow** tool (with a color swatch that sets the new Annotation's color), the **Shape** tool (rect / ellipse), the **Text** and **DM Note** tools, and the **Terrain** brushes and **Erase** tool; plus *Clear Drawings* (clears all). The DM may also edit / move / delete text notes in Select mode.
-- **Player** — four fixed-color **arrow** buttons instead of a generic Arrow tool, each drawing an `arrow` of a preset color: **Attack** (red), **Move** (blue), **Sneak** (purple), **Careful** (yellow). Players also get *Clear Drawings* scoped to their own arrows. The Shape, Text, DM Note, and Terrain tools (and the color swatch) are not offered to players.
-
-Atlas itself does not enforce this (it records whatever it is given); the stub is the gate, refusing to surface the Shape / Text / DM Note / Terrain / Erase tools to a player and tagging every player-drawn Annotation with `author = player`. The server endpoints back this up: the Terrain endpoints (*Add Terrain*, *Erase Terrain Box*, *Clear Terrain*) require the DM, *Edit Annotation* applies the same authorship gate as removal, and a `dm_only` Annotation is stripped from any player snapshot.
+Atlas itself does not enforce this (it records whatever it is given). The server endpoints do: every drawing, Terrain and Fog endpoint requires the DM, and a `dm_only` Annotation is stripped from any player snapshot.
 
 ### Player arrows are transient
 
-Player arrows are momentary tactical suggestions, not durable map state. **Whenever the DM makes any change to the Map** — moving or placing a Token, drawing, switching or editing the Map, clearing Tokens, and so on — every player-drawn Annotation on the Active Map is removed (the host calls *Clear Annotations On Map* scoped to `author = player` on each DM mutation). DM-drawn Annotations persist until the DM clears them. This keeps the map readable: a player points somewhere, the DM acts, and the suggestion clears itself.
+Player arrows are momentary tactical suggestions, not durable map state. **Whenever the DM makes any change to the Map** — moving or placing a Token, drawing, switching or editing the Map, clearing Tokens, and so on — every Annotation with `author = player` on the Active Map is removed (the host calls *Clear Annotations On Map* scoped to `author = player` on each DM mutation). DM-drawn Annotations persist until the DM clears them. This keeps the map readable: a player points somewhere, the DM acts, and the suggestion clears itself.
 
 ## Elements panel
 
@@ -135,15 +129,16 @@ The panel is built from the render snapshot and refreshes after every edit, dele
 
 ## Visibility filtering
 
-- DM viewer: every Token on the rendered Map is shown, regardless of `hidden`.
-- Player viewer: Tokens with `hidden = true` are not shown. Tokens with `hidden = false` are shown regardless of `owner_id`. Additionally, a Token whose center lies under a **Fog** region is not shown (see *Fog of war*).
+- The DM's page: every Token on the rendered Map is shown, regardless of `hidden`.
+- The players' snapshot: Tokens with `hidden = true` are not shown. Tokens with `hidden = false` are shown regardless of `owner_id`. Additionally, a Token whose center lies under a **Fog** region is not shown (see *Fog of war*).
 
-The stub does the filtering itself for performance reasons; the parent does not need to pre-filter the Token list.
+The server filters the players' snapshot; the DM's page is never filtered.
 
 ## Map picker
 
 The Map picker dropdown in the toolbar lists Maps from Atlas's *List Maps*:
 
+- **No map** first: picking it clears the Active Map (*Set Active Map* to null), so nobody sees a map. It is selected while there is none.
 - Default section: every Map with `archived = false`. The Active Map is marked.
 - *Archived* section: every Map with `archived = true`. Collapsed by default. Selecting an archived Map opens it in view-only mode — *Set Active Map* is unavailable until the Map is unarchived. (DM-only affordances *Unarchive Map* and *Delete Map* remain.)
 - *New Map* affordance: visible only to the DM. Opens an Add Map dialog.

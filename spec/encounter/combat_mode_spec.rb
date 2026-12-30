@@ -7,13 +7,13 @@ RSpec.describe 'Encounter combat-mode operations' do
   describe Encounter::CombatPool do
     it 'computes the Budget' do
       # martial 4, attribute 12, tier 0 (Turns Per Round[0] = 1):
-      # floor(((4 * 2) + 12) / 1) = 20
-      expect(described_class.budget(martial_ranks: 4, attribute: 12, tier: 0)).to eq(20)
+      # floor(((4 * Combat Pool Martial Multiplier) + 12) / 1)
+      expect(described_class.budget(martial_ranks: 4, attribute: 12, tier: 0)).to eq((4 * Encounter::Config.combat_pool_martial_multiplier) + 12)
     end
 
     it 'buys the largest pool whose tiered cost fits the Budget' do
-      # Per the design's closed form, cost(11)=10 <= 10 < cost(12)=12.
-      expect(described_class.buy(10)).to eq(11)
+      # Per the design's closed form, cost(12)=9 <= 10 < cost(13)=11.
+      expect(described_class.buy(10)).to eq(12)
     end
 
     it 'guarantees at least Combat Pool Step points' do
@@ -149,6 +149,7 @@ RSpec.describe 'Encounter combat-mode operations' do
       s.start_combat
       s.set_initiative(a[:id], '9'); s.set_initiative(b[:id], '7')
       s.set_acting_combatant(a[:id])
+      s.advance_turn # on to b, still Round 1
       s.advance_turn # tpr 1 → wraps the tick and bumps the Round
       expect(s.round_number).to be >= 2
       expect(s.unaware?(a[:id])).to be false

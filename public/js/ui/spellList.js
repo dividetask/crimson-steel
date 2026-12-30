@@ -1,54 +1,46 @@
-// Compendium Spell List filters (docs/common/ui/abilities_spell_list_stub.md).
-// Purely local filtering of the rendered rows by School / Tier / Skill; the
-// Spell list never refetches. Clicking a Spell name opens its detail popup
-// (handled by app.js's .cs-spell-link delegation).
+// The Compendium's Spells view (docs/project/compendium.md → The Spells view):
+// a tap on a group opens its spells in a pop-up; on a School or Subschool,
+// opens it larger.
 
-const root = document.querySelector('[data-spell-list]');
-if (root) initSpellList(root);
+const root = document.querySelector('[data-spell-screen]');
+if (root) initSpellScreen(root);
 
-function initSpellList(root) {
-  const selects = {
-    school: root.querySelector('[data-filter="school"]'),
-    tier: root.querySelector('[data-filter="tier"]'),
-    skill: root.querySelector('[data-filter="skill"]'),
-  };
-  const clearBtn = root.querySelector('[data-filter-clear]');
-  const rows = Array.from(root.querySelectorAll('.spell-row'));
-  const tierHeaders = Array.from(root.querySelectorAll('.spell-tier-row'));
-  const emptyMsg = root.querySelector('[data-empty]');
+function initSpellScreen(root) {
+  const overlay = root.querySelector('[data-overlay]');
+  const body = root.querySelector('[data-popup-body]');
 
-  function apply() {
-    const school = selects.school.value;
-    const tier = selects.tier.value;
-    const skill = selects.skill.value;
-    let shown = 0;
-    const visibleTiers = new Set();
-    rows.forEach((row) => {
-      const tiers = (row.dataset.tiers || '').split(',').filter(Boolean);
-      const skills = (row.dataset.skills || '').split(',').filter(Boolean);
-      const match =
-        (!school || row.dataset.school === school) &&
-        (!tier || tiers.includes(tier)) &&
-        (!skill || skills.includes(skill));
-      row.hidden = !match;
-      if (match) {
-        shown += 1;
-        tiers.forEach((t) => visibleTiers.add(t));
-      }
-    });
-    // A Tier heading shows only while at least one of its spells is visible.
-    tierHeaders.forEach((header) => {
-      header.hidden = !visibleTiers.has(header.dataset.tierHeader);
-    });
-    if (emptyMsg) emptyMsg.hidden = shown !== 0;
+  const template = (attr, key) =>
+    Array.from(root.querySelectorAll(`template[${attr}]`)).find((t) => t.getAttribute(attr) === key);
+
+  function show(tpl) {
+    if (!tpl) return;
+    body.replaceChildren(tpl.content.cloneNode(true));
+    overlay.hidden = false;
+    overlay.scrollTop = 0;
+    document.body.classList.add('ce-modal-open');
   }
 
-  Object.values(selects).forEach((sel) => sel && sel.addEventListener('change', apply));
-  if (clearBtn) {
-    clearBtn.addEventListener('click', () => {
-      Object.values(selects).forEach((sel) => { if (sel) sel.value = ''; });
-      apply();
-    });
+  function close() {
+    overlay.hidden = true;
+    body.replaceChildren();
+    document.body.classList.remove('ce-modal-open');
   }
-  apply();
+
+  function openGroup(key) {
+    root.querySelectorAll('.sp-groups-box .sp-tile').forEach((t) => t.classList.toggle('is-focused', t.dataset.group === key));
+    show(template('data-panel', key));
+  }
+
+  root.addEventListener('click', (e) => {
+    const tile = e.target.closest('.sp-tile');
+    if (tile) { openGroup(tile.dataset.group); return; }
+    if (e.target.closest('[data-popup-close]') || e.target === overlay) { close(); return; }
+    if (e.target.closest('.sp-popup')) return;
+    const box = e.target.closest('[data-open-popup]');
+    if (box) show(template('data-popup', box.dataset.openPopup));
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !overlay.hidden) close();
+  });
 }
