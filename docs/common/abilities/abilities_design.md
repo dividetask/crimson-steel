@@ -106,6 +106,22 @@ Some spells let the target **shake them off**: on its turn it spends the action 
 
 *Example.* Mira, a tier 1 Wizard, casts a tier 1 spell that calls for a Wisdom save. She pays {{Mana Cost Per Tier > 1}} mana and throws 8 dice with arcana, with competency +1, inherent +1 and guidance +1 for the spell’s tier. The guard throws his Wisdom save, 7 dice, with competency +1 and inherent +1. From a base TN of 8, the bonuses cross: Mira rolls at TN 7 and the guard at TN 9. Mira nets 2 successes and the guard 1. The check’s net successes are 1 − 2 = −1, so the guard fails his save.
 
+### Personal auras
+
+@player
+Every creature’s magic surrounds it as an **aura**, reaching about a foot past its body. It is the same aura whose color shows the creature’s tier (Chapter 1), and it is a defense: a spell that is not made to pass through it stops there.
+
+- **Creatures.** A spell that targets a creature, or catches it in an area, is made to pass through. The creature resists it as the spell’s entry says.
+- **Objects.** An object a creature wears, holds or carries is **attended**, and the creature’s aura covers all of it. Any other object is **unattended**, even one lying at the creature’s feet, unless a spell says otherwise. A spell reaches an attended object only if its entry says so, or if the creature lets it through, as you would for an ally’s spell on your sword.
+- **Resisting.** Resisting a spell with your aura is a Charisma save.
+- **Finding.** An aura does not stop a spell that only finds or senses objects.
+- **Being noticed.** Some spells can pass through an aura, but not unnoticed. Their entries say when the creature feels the intrusion.
+
+Only a creature’s aura protects. The aura of an object or a spell shows that magic is there and stops nothing. Hiding your aura keeps others from seeing it, and it protects you as before.
+
+@implementation
+No code reads whether an object is attended: the DM rules on it.
+
 ### Spell damage
 
 @player

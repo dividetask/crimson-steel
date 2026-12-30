@@ -768,24 +768,6 @@ Creation:
     - { duration: rank hours, description: "Conjure objects of any non-magical, non-living matter filling up to a 10-foot cube. One of them may be a precious metal or gem, which betrays itself as conjured to an Appraise check." }
   description: "Conjure plain objects that last for a time and then dissolve: from a hand-sized item of cloth or wood up to a 10-foot cube of stone or metal."
 
-Recall:
-  # From Dimension Door (3.5, 5e, PF1), Word of Recall (3.5, 5e, PF1) and Teleport (PF2).
-  type: spell
-  status: draft
-  tier: [0, 1, 2, 3]
-  name: [Return, Recall, Waypoint, Word of Recall]
-  school: convergence
-  subschool: translocation
-  range: Self
-  target: self
-  description_prefix: "Mark the square you stand in."
-  variant_overrides:
-    - { duration: rank turns, description: "Once in the duration, as a move action, you teleport back to the mark if it is within Close range." }
-    - { duration: rank minutes, description: "Once in the duration, as a bonus action, you teleport back to the mark if it is within Long range." }
-    - { duration: rank days, description: "Once in the duration, as a Main Action, you and up to rank willing creatures touching you teleport back to the mark if it is within rank miles." }
-    - { duration: permanent, description: "The mark lasts until you make another. Once, as a Main Action, you and up to rank willing creatures touching you teleport back to it from anywhere on the same plane; the spell then ends." }
-  description: "Mark a place and teleport back to it: across a room at first, then across miles with companions, then from anywhere on the plane."
-
 Servant:
   # From Unseen Servant (3.5, 5e, PF1, PF2) and Mage's Faithful Hound / Phantom Steed's spirit vessels.
   type: spell
