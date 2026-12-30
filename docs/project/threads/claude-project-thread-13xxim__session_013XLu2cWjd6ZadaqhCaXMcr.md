@@ -120,3 +120,14 @@
 **Done:** checked the afflictions. `sleep_venom` already exists as Charisma damage; proposed changing it to Wisdom. No Spell in the catalog inflicts an affliction today, so none breaks the potency rule, and the server has no way for a Spell to inflict one yet. Nothing changed.
 
 **Open:** Entangle's Tiers 2 and 3, and the sleeping poison, wait for approval.
+
+## 14. Entangle needs plants; Tiers 0-2 in the catalog (2026-12-30)
+
+**Said:** the plants are already there: the Spell makes them grow and change, and fails without them, so nothing bursts from the ground. Group description: "Existing plant life grows and animates to slow, hold or strangle creatures." No line about failing is needed.
+
+**Done:**
+- Grasping Weeds, Entangle and Strangling Vines are in the catalog. Every creature in the area is hampered, saved or not.
+- New Strike Block: Strangling Vines makes one free light attack a turn against each held or pinned creature in its area, for default Spell damage, with the caster's casting skill. It needs no Concentration.
+- Scrolls of Entangle in the loot tables say Tier 1, so they don't become Grasping Weeds.
+
+**Open:** Poisonous Vines (Tier 3) waits for two answers: whether sleep venom changes to Wisdom damage everywhere, and whether every damaging hit adds poison.

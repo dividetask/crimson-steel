@@ -308,7 +308,7 @@ helpers do
       payload['targets'] = Array(payload['targets']).select { |t| foes.include?(t['id']) }
     end
     oe = area_hash.is_a?(Hash) ? Array(area_hash['on_enter']).first : nil
-    effects += condition_effects(oe['fail'], nil) if oe
+    effects += condition_effects(oe['fail'], oe['duration']) if oe
     Array(payload['targets']).each { |t| t['effects'] = effects }
 
     if area_hash.is_a?(Hash)
@@ -351,7 +351,7 @@ helpers do
       failed  = rolls ? condition_effects(save_meta['fail'], dur) : []
       saved   = rolls ? condition_effects(save_meta['success'], dur) : []
       # A fumbled Save lays what `fumble` names in place of `fail` — the
-      # Area's own `on_enter` likewise (Entangle: held, not hampered).
+      # Area's own `on_enter` likewise (Strangling Vines: pinned, not held).
       fumbled = rolls && save_meta.key?('fumble') ? condition_effects(save_meta['fumble'], dur) : nil
       if fumbled && oe && oe.key?('fumble')
         fumbled += condition_effects(oe['fumble'], nil).reject { |e| fumbled.any? { |f| f['name'] == e['name'] } }
@@ -372,6 +372,9 @@ helpers do
     if payload['sustain'].nil? && variant && variant['channel']
       sustain = Encounter::Cast.sustain_spec(channel: variant['channel'], reservoir: variant['reservoir'])
       payload['sustain'] = sustain if sustain
+    end
+    if payload['sustain'].nil? && variant && variant['strike']
+      payload['sustain'] = { 'kind' => 'concentration', 'mode' => 'auto', 'reservoir_reset' => 'persistent', 'unbroken' => true }
     end
     # A cone its caster aims (encounter_design.md → An aimed cone): each
     # creature rolls one Save per cast.

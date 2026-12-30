@@ -97,7 +97,7 @@ get '/encounter' do
           # Auto strike (Spiritual Weapon) → Attack; reservoir channel (Shield of
           # Faith) → Refill; a Spell that retargets (channel.retarget) or defends
           # a target (Shield of Faith / Standard Spiritual Shield) → Retarget.
-          can_strike: e[:mode].to_s == 'auto',
+          can_strike: e[:mode].to_s == 'auto', unbroken: e[:unbroken],
           can_refill: (e[:mode].to_s == 'reservoir'),
           # A cone its caster aims is aimed again from its channel (encounter_design.md → An aimed cone).
           can_aim: (aimed = aimed_spell?(e[:spell_name].to_s, ch && ch[:tier])),
@@ -1626,6 +1626,10 @@ helpers do
       c = encounter_state.combatant(attacker_id)
       return [422, { ok: false, error: "#{c ? tracker_name(c) : 'That Combatant'} is #{calm}" }]
     end
+    strike = payload['active_spell_name'].to_s
+    if !strike.empty? && spell_strike_spec(strike) && !spell_strike_targets(attacker_id, strike).include?(payload['target_id'].to_i)
+      return [422, { ok: false, error: "#{strike} cannot strike that target now" }]
+    end
     apply_attack_damage_reactions!(payload) if payload['commit'] != false
     enrich_attack_payload!(payload)
     down_before = downed_ids
@@ -1676,7 +1680,7 @@ helpers do
       # An Active Spells strike remembers the target it just struck, so a weapon
       # that had no target set (a fresh / seeded one) stops re-asking on later
       # strikes; Retarget is how the DM changes it thereafter.
-      if payload['active_spell_name'] && payload['target_id']
+      if payload['active_spell_name'] && payload['target_id'] && !spell_strike_spec(payload['active_spell_name'])
         encounter_state.set_concentration_target(payload.dig('attacker', 'id').to_i,
                                                  payload['active_spell_name'].to_s, payload['target_id'].to_i)
       end

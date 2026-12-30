@@ -650,34 +650,24 @@ Speak with Plants:
 
 Entangle:
   type: spell
-  tier: 1
+  tier: [0, 1, 2]
+  name: [Grasping Weeds, Entangle, Strangling Vines]
   school: transmutation
   subschool: alteration
-  range: Long
-  area:
-    shape: circle
-    size: 8
-    texture: entangle.png
-    on_enter:
-      - attribute: str
-        fail: hampered
-        fumble: held
-        success: "0"
-    on_end_of_turn:
-      - attribute: str
-        fail: hampered
-        fumble: held
-        success: "0"
-  save:
-    - attribute: str
-      fail: hampered
-      fumble: held
-      success: "0"
-  duration: "rank minutes"
+  range: [Close, Long, Long]
+  save: [{ attribute: str, fail: [hampered, held], success: hampered }]
+  duration: ["1 turn", "rank minutes", "rank minutes"]
   skills: [druidic]
   variant_overrides:
-    - { description: "Plant life grows and animates creating difficult terrain in the area. Spent dice are used each turn on your turn to make athletics checks against targets in effect." }
-  description: "Plant life grows and animates creating difficult terrain that tries to slow or restrain."
+    - area: { shape: square, size: 2, texture: entangle.png, on_enter: [{ attribute: str, fail: [hampered, held], success: hampered, duration: 1 turn }], on_end_of_turn: [{ attribute: str, fail: [hampered, held], success: hampered, duration: 1 turn }] }
+      description: "Plant life animates and grabs at the feet of creatures in the area. Every creature in the area is hampered and must make a save or be held."
+    - area: { shape: circle, size: 8, texture: entangle.png, on_enter: [{ attribute: str, fail: [hampered, held], success: hampered, duration: rank minutes }], on_end_of_turn: [{ attribute: str, fail: [hampered, held], success: hampered, duration: rank minutes }] }
+      description: "Plant life grows, animates and grabs at the feet of creatures in the area. Every creature in the area is hampered and must make a save or be held."
+    - area: { shape: circle, size: 8, texture: entangle.png, on_enter: [{ attribute: str, fail: [hampered, held], fumble: [hampered, pinned], success: hampered, duration: rank minutes }], on_end_of_turn: [{ attribute: str, fail: [hampered, held], fumble: [hampered, pinned], success: hampered, duration: rank minutes }] }
+      save: [{ attribute: str, fail: [hampered, held], fumble: [hampered, pinned], success: hampered }]
+      strike: { against: [held, pinned], damage_type: bludgeoning }
+      description: "Plant life grows, animates and grabs at the feet of creatures in the area. Every creature in the area is hampered and must make a save or be held; on a fumble it is pinned. On each of your turns, the plants make a light attack against every held or pinned creature, dealing bludgeoning damage."
+  description: "Existing plant life grows and animates to slow, hold or strangle creatures."
 
 Mage Hand:
   type: spell

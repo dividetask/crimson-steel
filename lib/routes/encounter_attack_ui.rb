@@ -40,7 +40,7 @@ helpers do
       name = e[:spell_name].to_s
       guard = grants.find { |g| g[:spell_name].to_s == name }
       row = { spell_name: name, reservoir: e[:reservoir], mode: e[:mode].to_s,
-              target_id: e[:target_id], defends: guard && guard[:defends],
+              target_id: e[:target_id], defends: guard && guard[:defends], unbroken: !!e[:unbroken],
               free_note: free_uses_note(combatant[:id], name, guard ? :block : :attack) }
       if hand_channeled?(e)
         row[:channel] = { id: e[:id], key: "channel:#{e[:id]}", tier: e[:spell_tier], name: held_cast_name(e),
@@ -124,9 +124,35 @@ helpers do
     nil
   end
 
+  # What a Spell strikes with by itself (abilities_design.md → Strike Block), or nil.
+  def spell_strike_spec(spell_name)
+    info = CreatureSheet.spell_info(spell_name.to_s) or return nil
+    (Abilities.lookup(info[:base] || info[:name], axis_index: info[:axis].to_i) || {})['strike']
+  rescue StandardError
+    nil
+  end
+
+  # Whom it may still strike this turn: each creature under one of its
+  # Conditions, inside its Zone when it has one on the active Map, once.
+  def spell_strike_targets(combatant_id, spell_name)
+    spec  = spell_strike_spec(spell_name) or return []
+    entry = active_spell_strikes(encounter_state.combatant(combatant_id) || {}).find { |e| e[:spell_name].to_s == spell_name.to_s } or return []
+    zones = Array(entry[:zones]).filter_map do |src|
+      ze = Conditions.store.zone_effect(source_id: src)
+      ze && ze[:atlas_zone_id] && Atlas.state.get_zone(ze[:atlas_zone_id])
+    end
+    inside = zones.flat_map { |z| combatants_in(z) } if zones.any? && zones.all? { |z| z[:map_id] == Atlas.state.active_map_id }
+    struck = encounter_state.free_struck(combatant_id, spell_name)
+    encounter_state.combatants.map { |c| c[:id] }.select do |id|
+      next false if struck.include?(id) || encounter_state.creature_dead?(id) || (inside && !inside.include?(id))
+      (encounter_state.condition_names(id) & Array(spec['against'])).any?
+    end
+  end
+
   # Free attacks / blocks still available this round (Float::INFINITY for
   # "every attack"), 0 when the spell grants none.
   def free_uses_left(combatant_id, spell_name, kind)
+    return spell_strike_targets(combatant_id, spell_name).length if kind == :attack && spell_strike_spec(spell_name)
     spec = spell_free_spec(spell_name, kind) or return 0
     # Attacks are counted per the caster's turn, blocks per round (author, 2026-12-17).
     per = spec['per_turn'] || spec['per_round']
@@ -137,6 +163,7 @@ helpers do
   # The dice a free attack or block rolls at no cost: a light one the Main
   # Action Minimum, a heavy one the caster's Dice Cap.
   def free_use_dice(spell_name, kind, dice_cap)
+    return Encounter::Config.main_action_minimum if kind == :attack && spell_strike_spec(spell_name)
     spec = spell_free_spec(spell_name, kind) or return 0
     spec['kind'].to_s == 'heavy' ? dice_cap.to_i : Encounter::Config.main_action_minimum
   end
@@ -330,8 +357,11 @@ helpers do
         strike_in    = strike_skill.empty? ? {} : roll_inputs_for(acc, strike_skill)
         free = (free_uses_left(attacker[:id], sw[:spell_name], :attack) - free_asked).positive? ?
                  free_use_dice(sw[:spell_name], :attack, strike_in[:dice_cap]) : 0
+        own = spell_strike_spec(sw[:spell_name])
+        # It makes light attacks alone.
+        strike_in = strike_in.merge(dice_cap: [strike_in[:dice_cap].to_i, Encounter::Config.main_action_minimum].min) if own
         weapons << { item_type: 'spiritual_weapon', display_name: sw[:spell_name].to_s, ranged: false,
-                     speed: 0, damage_types: ['force'], threshold: 0, bleed: 0, base_damage: 0,
+                     speed: 0, damage_types: [own ? own['damage_type'] : 'force'], threshold: 0, bleed: 0, base_damage: 0,
                      dice_cap: strike_in[:dice_cap].to_i, competency: strike_in[:competency_modifier],
                      guidance: sw[:spell_tier].to_i, free_dice: free }
       end
@@ -364,6 +394,11 @@ helpers do
         abilities: ((tacc&.granted_abilities rescue nil) || []).map { |g| g[:name] },
         mana_left: combatant_mana_left(c[:creature_id], tacc),
         raging:    creature_raging?(c[:creature_id]) }
+    end
+
+    if active_spells && strikes.length == 1 && spell_strike_spec(strikes.first[:spell_name])
+      strikable = spell_strike_targets(attacker[:id], strikes.first[:spell_name])
+      targets = targets.select { |t| strikable.include?(t[:id]) }
     end
 
     # A blind attacker's reroll, whoever the target (the Target step adds the
@@ -418,7 +453,7 @@ helpers do
     enemy_targets = enemy_targets.reject { |t| encounter_state.creature_dying?(t[:id]) rescue false }
     enemy_targets = order_targets_by_distance(attacker, enemy_targets)
     header_targets = enemy_targets.first(5)
-    all_target_opts = target_options(encounter_state.combatants.reject { |c| c[:id] == attacker[:id] },
+    all_target_opts = target_options(encounter_state.combatants.reject { |c| c[:id] == attacker[:id] || (strikable && !strikable.include?(c[:id])) },
                                      roll_id: 'defender',
                                      attack: { roll_ids: %w[attacker enchant], creature_id: attacker[:creature_id] })
     aimed = strike_target_id && all_target_opts.find { |o| o[:value] == strike_target_id }
@@ -767,7 +802,7 @@ helpers do
         payload['free_attack'] = { 'dice' => [free_use_dice(spell, :attack, cap), atk['dice'].to_i].min }
       end
       payload['attacker'] = atk
-      payload['weapon'] = { 'damage_types' => ['force'], 'threshold' => 0, 'bleed' => 0,
+      payload['weapon'] = { 'damage_types' => [spell_strike_spec(spell)&.fetch('damage_type') || 'force'], 'threshold' => 0, 'bleed' => 0,
                             'base_damage' => spiritual_weapon_base_damage(combatant_id: atk['id'].to_i,
                                                                           spell_name: payload['active_spell_name']) }
       return

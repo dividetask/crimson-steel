@@ -260,6 +260,7 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `variant_overrides` | list of (dict \| null) | no | Sparse per-Variant overrides. |
 | `modifiers` | list of Modifier Entry | no | Always-On Modifier read-through. See Operations. |
 | `slay` | Slay Block | no | The Spell kills outright. See *Slay Block*. |
+| `strike` | Strike Block | no | The Spell attacks by itself while it lasts. See *Strike Block*. |
 | `target_escape_save` | Target Escape Save | no | When present, the Ability's target may spend the indicated action on its own turn to attempt a new save; success ends the effect early. |
 | `grants_equipment` | list of string | no | Equipment IDs the Ability grants to the Creature. Used by the Natural Attack Talent and similar; the granting Class or Race fills in the list. Schema defined here; aggregation and weapon lookup are deferred to the Equipment domain. |
 
@@ -337,6 +338,15 @@ For each Severity from Major down to Minor:
 
 A creature that fails the Save dies, whatever its hit points, Temporary HP or Damage Reduction; a dying creature is given no Save. The caster gains the healing and the `modifiers` once, when at least one creature slain is of the cast Tier or higher. The healing brings no magic toxicity. An Area leaves no Zone.
 
+### Strike Block
+
+| Field | Type | Description |
+|---|---|---|
+| `against` | list of string | The Conditions that lay a creature open to it: `[held, pinned]`. |
+| `damage_type` | string | What its attacks deal. |
+
+On each of its caster's turns while the Spell lasts, the turn it is cast on included, it may make one light attack against each creature in its Area under one of those Conditions (Strangling Vines). It rolls the caster's casting skill as a melee attack and deals the default Spell damage. The attack is a Free action and costs no Combat Pool. Nothing keeps it up: neither damage to its caster nor a caster who cannot act ends it.
+
 ### Target Escape Save
 
 | Field | Type | Description |
@@ -374,7 +384,7 @@ Presence of a Channel Block makes a Catalog Ability a Channeled Ability. The Com
 | `shape` | enum | required | `line`, `cone`, `square`, `circle`. *(configurable)* |
 | `size` | non-neg int, Formula or named Range | required | In 5-foot squares. Never feet. May be a Formula string (e.g. `"rank"`, `"8*rank"`) resolved against `rank` and floored at cast time, the same way `range` and `target` scale. A named Range (`Close`, `Medium`, `Long`) is that Range's distance at the caster's rank, in squares: a Spell cast by touch can reach creatures out to Long with `range: Touch` and an Area of `size: Long`. |
 | `anchor` | enum | `point` | Where the area is centered. `point` (caster designates a point at cast time), `target` (centered on and moves with the Ability's named target), `caster` (centered on and moves with the caster). |
-| `on_enter` | Save Block | null | Save Block applied to any Creature that enters the Zone after cast. Becomes the `on_enter` trigger of the Conditions Zone Effect when the spell creates a Zone. |
+| `on_enter` | Save Block | null | Save Block applied to any Creature that enters the Zone after cast. Its `duration` is how long what it lays lasts. Becomes the `on_enter` trigger of the Conditions Zone Effect when the spell creates a Zone. |
 | `on_end_of_turn` | Save Block | null | Save Block applied to any Creature that ends a turn inside the Zone. Becomes the `on_end_of_turn` trigger of the Conditions Zone Effect. |
 | `suppress` | enum | absent | `silence`, `items`, `spells` or `magic`. The Zone holds the magic of whoever stands in it, each level all the ones before it too (`../encounter/encounter_design.md` → *Suppressed magic*). The Silence series. |
 | `splash` | enum | absent | `bonus`, on a burst (an attack-roll Variant whose Area is anchored on its target) only. The creature aimed at takes a plain hit; every other creature the Area catches takes Bonus Damage alone, saved for half (`../encounter/encounter_design.md` → *A burst*). |

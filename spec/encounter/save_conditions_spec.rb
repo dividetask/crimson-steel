@@ -173,15 +173,20 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
       expect(target_conditions).to eq([{ name: 'distracted', turns_left: 1 }])
     end
 
-    it 'takes the place of the Condition the Area lays on entry (Entangle: held, not hampered)' do
-      cast('Entangle', save: -2)
-      expect(target_conditions.map { |c| c[:name] }).to eq(['held'])
+    it 'takes the place of the Condition the Area lays on entry (Strangling Vines: pinned, not held)' do
+      cast('Strangling Vines', save: -2)
+      expect(target_conditions.map { |c| c[:name] }).to contain_exactly('hampered', 'pinned')
     end
 
     it 'leaves the entry Condition on a plain failure' do
       cast('Entangle', save: 0)
-      expect(target_conditions.map { |c| c[:name] }.uniq).to eq(['hampered'])
+      expect(target_conditions.map { |c| c[:name] }).to contain_exactly('hampered', 'held')
     end
+  end
+
+  it 'hampers a creature that saves against Entangle' do
+    cast('Entangle', save: 5)
+    expect(target_conditions.map { |c| c[:name] }).to eq(['hampered'])
   end
 
   it 'previews the Condition without laying it' do

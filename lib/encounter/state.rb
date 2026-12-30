@@ -1364,7 +1364,7 @@ end
       end
       inspiration.each { |x| spend_reaction_mana(x[:id], x[:mana_cost].to_i) } if commit
       if commit
-        record_free_use!(attacker[:id], p[:active_spell_name], :attack) if free_atk.positive?
+        record_free_use!(attacker[:id], p[:active_spell_name], :attack, target_id: p[:target_id]) if free_atk.positive?
         record_free_use!(shield[:id], shield[:spell_name], :block) if shield[:id] && shield[:free_dice].to_i.positive?
       end
       pool_spends = apply_pool_override(pool_spends, over[:pool_spends])
@@ -2052,9 +2052,16 @@ end
       e && e[:free_round] == free_use_stamp(kind) ? e[:free_used].to_i : 0
     end
 
-    def record_free_use!(combatant_id, spell_name, kind)
+    # Whom a Spell's free attacks have struck this turn (Strike Block: each once).
+    def free_struck(combatant_id, spell_name)
+      e = free_use_holder(combatant_id, spell_name, :attack)
+      e && e[:free_round] == free_use_stamp(:attack) ? Array(e[:free_struck]) : []
+    end
+
+    def record_free_use!(combatant_id, spell_name, kind, target_id: nil)
       e = free_use_holder(combatant_id, spell_name, kind) or return
       stamp = free_use_stamp(kind)
+      e[:free_struck] = (e[:free_round] == stamp ? Array(e[:free_struck]) : []) | [target_id.to_i] if target_id
       e[:free_used] = (e[:free_round] == stamp ? e[:free_used].to_i : 0) + 1
       e[:free_round] = stamp
     end
@@ -2771,6 +2778,12 @@ end
       false
     end
 
+    # The names of the Conditions a Combatant's Creature carries.
+    def condition_names(combatant_id)
+      c = combatant_for(combatant_id) or return []
+      conditions_for(c[:creature_id]).active_conditions.map { |x| x[:name].to_s }
+    end
+
     def creature_dead?(combatant_id)
       creature = combatant_creature(combatant_id)
       return false unless creature
@@ -2798,7 +2811,7 @@ end
 
     def begin_concentration(combatant_id, spell_name:, source:, spell_tier:, cast_skill:,
                             mode:, reservoir_reset:, initial_reservoir: 0, expires_on_round: nil,
-                            id: nil, targets: nil, zones: nil, oversaturated: nil)
+                            id: nil, targets: nil, zones: nil, oversaturated: nil, unbroken: false)
       c = find!(combatant_id)
       entry = {
         id: id || take_cast_id,
@@ -2810,6 +2823,7 @@ end
       entry[:targets] = Array(targets).map(&:to_i).uniq unless targets.nil?
       entry[:zones]   = Array(zones).map(&:to_s) unless zones.nil?
       entry[:oversaturated] = oversaturated.map(&:to_i) if oversaturated&.any?
+      entry[:unbroken] = true if unbroken
       c[:concentration] << entry
       persist!
       entry.dup
@@ -2977,7 +2991,8 @@ end
     # A Combatant that cannot act channels nothing and casts nothing (author,
     # 2026-12-08; encounter_design.md → Concentration enforcement → Cannot
     # act): every Concentration Entry it holds ends at once, whatever its
-    # mode, and every Long Cast it is in the middle of. Returns what ended.
+    # mode, and every Long Cast it is in the middle of. A Spell that strikes
+    # by itself (abilities_design.md → Strike Block) goes on. Returns what ended.
     def end_channels_and_casts_of_those_who_cannot_act
       ended = @combatants.flat_map do |c|
         next [] if (c[:concentration].empty? && c[:casting].empty?) || (creature_can_act?(c[:id]) rescue true)
@@ -3249,11 +3264,12 @@ end
     end
 
     def end_all_channels(c)
-      ended = c[:concentration].map do |e|
+      stays, ends = c[:concentration].partition { |e| e[:unbroken] }
+      ended = ends.map do |e|
         clear_spell_traces(c[:id], e)
         { combatant_id: c[:id], spell_name: e[:spell_name], source: e[:source], id: e[:id] }
       end
-      c[:concentration].clear
+      c[:concentration].replace(stays)
       ended
     end
 
@@ -3280,7 +3296,7 @@ end
         # Timed channels are not true Concentration — taking damage never breaks
         # them. Spiritual Weapon (auto mode) is the exception: it needs
         # Concentration as well as running out after its duration.
-        next if e[:expires_on_round] && e[:mode].to_s != 'auto'
+        next if e[:unbroken] || (e[:expires_on_round] && e[:mode].to_s != 'auto')
         penalty = e[:spell_tier] + damage_dealt
         passed = save_resolver.call(spell_name: e[:spell_name], cast_skill: e[:cast_skill],
                                     penalty: penalty, kind: :concentration)
@@ -3738,7 +3754,8 @@ end
         entry = begin_concentration(caster_id, **common, mode: (s[:mode] || 'maintain').to_s,
                                     reservoir_reset: (s[:reservoir_reset] || 'per_turn').to_s,
                                     initial_reservoir: initial, expires_on_round: exp,
-                                    id: id, targets: targets, zones: [], oversaturated: oversaturated)
+                                    id: id, targets: targets, zones: [], oversaturated: oversaturated,
+                                    unbroken: s[:unbroken])
         # Spiritual Weapon shows a condition on the caster that fades when the
         # weapon's time runs out.
         if exp && spell[:name].to_s.match?(/Spiritual Weapon\z/)

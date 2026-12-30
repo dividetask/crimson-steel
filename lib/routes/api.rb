@@ -422,7 +422,7 @@ helpers do
       # Ending a Spell takes no action; only a Refill does (turn_action_stub.md → Active Spells).
       # A strike Spell's attack is its "(channel)", so this one only ends it.
       refill = e[:mode].to_s == 'reservoir'
-      name = strike ? "End: #{e[:spell_name]}" : "#{e[:spell_name]} (conc)"
+      name = strike ? "End: #{e[:spell_name]}" : "#{e[:spell_name]} (#{e[:unbroken] ? 'active' : 'conc'})"
       out << { key: "active:#{e[:spell_name]}", label: strike ? name : "#{name.delete_suffix(')')}#{e[:free_note]})", name: name,
                kind: 'active_spell', category: 'free', tile_spell: e[:spell_name].to_s,
                detail: "Ends this Spell.#{' The DM refills it.' if refill}",
@@ -514,6 +514,8 @@ helpers do
       ri    = skill.empty? ? {} : roll_inputs_for(acc, skill)
       cap   = ri[:dice_cap].to_i
       min   = Encounter::Config.main_action_minimum
+      own   = spell_strike_spec(name)
+      cap   = [cap, min].min if own
       frees = free_uses_left(combatant[:id], name, :attack) - free_attacks_asked(combatant[:id], name)
       free  = frees.positive? ? free_use_dice(name, :attack, cap) : 0
       aim   = sw[:target_id] && es.combatant(sw[:target_id])
@@ -522,6 +524,7 @@ helpers do
                else
                  'Main Action: 1 Combat Pool die per die'
                end]
+      parts = ["Free attack: #{min} dice"] if own
       parts << "aimed at #{tracker_name(aim)}" if aim
       # Activated like a channeled Spell (author, 2026-12-17) and named so; +spell+
       # is the Spell it strikes with. A tile of its own on the tablets (android_app.md → Spells).
@@ -539,6 +542,8 @@ helpers do
       # A weapon already aimed strikes its target: the picker offers no one else,
       # and the app picks it by itself (android_app.md → Spells).
       opt[:not_targets] = seen_combatants(keep: combatant[:id]).map { |c| c[:id] } - [aim[:id]] if aim
+      opt[:not_targets] = seen_combatants(keep: combatant[:id]).map { |c| c[:id] } - spell_strike_targets(combatant[:id], name) if own
+      opt[:disabled_reason] = 'Nothing left to strike this turn' if own && !frees.positive?
       opt[:disabled_reason] = "Dice Cap #{cap} is below the #{min}-dice minimum" if cap < min
       # No weapon attack, so a full round attack does not carry it past the Main Actions.
       left = (es.main_actions_remaining(combatant[:id]) rescue nil)

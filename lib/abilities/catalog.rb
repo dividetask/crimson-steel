@@ -155,6 +155,7 @@ module Abilities
       validate_saves!(name, a)
       validate_damage!(name, a)
       validate_area!(name, a)
+      validate_strike!(name, a)
       validate_trigger!(name, a)
       validate_modifiers!(name, a['modifiers'])
       validate_variant_overrides!(name, a)
@@ -382,6 +383,15 @@ module Abilities
         next unless ar.is_a?(Hash) && ar.key?('linger')
         err(name, "unknown area linger #{ar['linger'].inspect}") unless LINGER_MODS.include?(ar['linger'].to_s)
         err(name, 'only a circle or a square Area lingers') unless %w[circle square].include?(ar['shape'].to_s)
+      end
+    end
+
+    # `strike` (abilities_design.md → Strike Block), the Ability's own or a Variant's.
+    def validate_strike!(name, a)
+      ([a] + Array(a['variant_overrides']).grep(Hash)).filter_map { |f| f['strike'] }.each do |st|
+        next err(name, 'strike must be a mapping') unless st.is_a?(Hash)
+        err(name, 'strike requires a list of Conditions in `against`') if Array(st['against']).empty?
+        err(name, "unknown strike damage_type #{st['damage_type'].inspect}") unless @config.damage_type?(st['damage_type'])
       end
     end
 

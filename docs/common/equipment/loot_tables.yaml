@@ -806,7 +806,7 @@ loot_tables:
       - chance: 0.4
         item: { item: Potion of Heal, tier: 1 }
       - chance: 0.3
-        item: { item: Scroll of Entangle }
+        item: { item: Scroll of Entangle, tier: 1 }
       - item: { item: Silver, quantity: "2d6" }
 
   # --- General Tier 2 (Yellow) -------------------------------------------
@@ -913,7 +913,7 @@ loot_tables:
       - { equipped: true, item: { item: Hide armor } }
       - { equipped: true, item: { item: Quarterstaff, name: "Living-wood staff" } }
       - item: { item: Potion of Heal, tier: 2, quantity: "1d2" }
-      - item: { item: Scroll of Entangle }
+      - item: { item: Scroll of Entangle, tier: 1 }
       - item: { item: Gold, quantity: "4d6" }
       - chance: 0.4
         options: tier_three_magical_melee
