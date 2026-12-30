@@ -71,3 +71,11 @@
 **Done:** every Tier of Grudge is cast with Arcana or any Perform, in the review file and the YAML draft.
 
 **Open:** which Perform skills, if not all; whether Despair, the other emotion draft, should be a Bard spell too; and the names and three questions of entries 4 to 6.
+
+## 8. Grudge's three questions answered (2026-12-30)
+
+**Said:** "1. Yes you can drop language dependent 2. No, they don't cast the spell so no lost mana 3. Yes" (Clerics of Vengeance get it).
+
+**Done:** in the review file and the YAML draft, Grudge is no longer language-dependent, Clerics of Vengeance may pick it, and Petty Grudge adds: "A spell lost this way is not cast and costs no mana."
+
+**Open:** Grudge's approval; whether Despair is a Bard spell too; the domains of Despair, Recall, Creation and Shape Stone; and questions 2 and 3 of entry 1.
