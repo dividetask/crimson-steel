@@ -1014,6 +1014,56 @@ def escape_condition(c, esc)
     escape: esc, only: false }
 end
 
+    # ===== Free Saves =====
+    # The saves against lasting Spells the Creature makes at the start of each
+    # of its turns, at no cost: the `target_escape_save` with `action: free`
+    # (encounter_design.md → Free Saves). One per Spell, whatever number of
+    # Conditions it laid that the save ends: [{ key:, source:, attribute:, spell:, descriptors:,
+    # caster_tier:, conditions: [{ name:, leaves:, turns_left: }], escape: }].
+    FREE_SAVE_PREFIX = 'free_save_'.freeze
+
+    def free_saves(current_round: nil)
+      found = {}
+      (@state.named_effect_mechanics + @state.effects).each do |e|
+        next if current_round && e[:ends_on_round] && e[:ends_on_round] <= current_round
+        md  = (e[:metadata] || {}).transform_keys(&:to_s)
+        esc = md['escape']
+        next unless esc.is_a?(Hash)
+        esc = esc.transform_keys(&:to_s)
+        next unless esc['action'].to_s == 'free'
+        name   = (e[:effect_name] || md['effect_name']).to_s
+        next if esc['ends'] && !Array(esc['ends']).include?(name)
+        source = e[:source_id].to_s.sub(/:#{Regexp.escape(name)}:\d+\z/, '')
+        save = found[source] ||= {
+          key: FREE_SAVE_PREFIX + source.downcase.gsub(/[^a-z0-9]+/, '_'), source: source,
+          attribute: (esc['attribute'] || 'wis').to_s, spell: esc['spell'], descriptors: Array(esc['descriptors']),
+          caster_tier: esc['caster_tier'], escape: esc, conditions: []
+        }
+        next if save[:conditions].any? { |c| c[:name] == name }
+        save[:conditions] << escape_condition({ name: name, turns_left: e[:turns_left] }, esc)
+                             .slice(:name, :leaves, :turns_left)
+      end
+      found.values
+    end
+
+    # A made Free Save ends everything its Spell laid (or what the save's
+    # `ends` names: Hideous Laughter's stun, not its fall), or steps it down;
+    # another Spell's Condition of the same name stays.
+    def end_free_save(key)
+      save = free_saves.find { |s| s[:key] == key.to_s } or return nil
+      if save[:escape]['ends']
+        save[:conditions].each { |c| remove_effects_by_prefix("#{save[:source]}:#{c[:name]}:") }
+      else
+        remove_effects_by_prefix("#{save[:source]}:")
+      end
+      save[:conditions].each do |c|
+        next unless c[:leaves]
+        apply_named_effect(c[:leaves], source_id: "#{save[:source]}:#{c[:leaves]}", turns: c[:turns_left],
+                                       metadata: { 'escape' => save[:escape] })
+      end
+      save
+    end
+
     # ===== Burning =====
     # The fire damage Burning deals at the start of each of the Creature's
     # turns: the N its Effect carries (`metadata.burning`). Several fires burn

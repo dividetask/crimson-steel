@@ -341,7 +341,12 @@ helpers do
     end
 
     save_meta = variant && Array(variant['save']).first
-    spell['escape'] = variant['target_escape_save'].merge('descriptors' => save_descriptors(variant)) if variant && variant['target_escape_save']
+    if variant && variant['target_escape_save']
+      caster = (Creatures.lookup(combatant_for_id_creature(payload.dig('caster', 'id'))) rescue nil)
+      spell['escape'] = variant['target_escape_save'].merge(
+        'spell' => spell['name'].to_s, 'descriptors' => save_descriptors(variant), 'caster_tier' => caster&.tier
+      ).compact
+    end
     save_meta = placed_save(area_hash) if payload['aimed_at']
     if save_meta
       on_success = spell['default_damage'] ? 'halved' : (%w[half halved].include?(save_meta['success'].to_s) ? 'halved' : 'none')
@@ -693,13 +698,13 @@ helpers do
     new_id
   end
 
-  # A turn with no Affliction save due starts by itself: Start Turn is only
+  # A turn with no Affliction save or Free Save due starts by itself: Start Turn is only
   # for a turn whose saves are rolled first (author, 2026-12-18).
   def auto_start_turn!
     es = encounter_state
     return false unless es.combat_active?
     c = es.combatant(es.acting_combatant_id) or return false
-    return false if es.turn_started?(c[:id]) || start_of_turn_saves(c).any?
+    return false if es.turn_started?(c[:id]) || turn_saves_due(c).any?
     start_turn!
   end
 

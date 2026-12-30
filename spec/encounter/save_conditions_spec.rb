@@ -107,6 +107,7 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     cast('Hideous Laughter', save: 0) # fail: [stunned, prone], duration: rank turns
     expect(target_conditions.map { |c| c[:name] }).to eq(%w[stunned prone])
     expect(target_conditions.map { |c| c[:turns_left] }.uniq).to eq([4]) # rank = casting Skill ranks
+    expect(@cond['2'].free_saves.map { |f| f[:conditions].map { |c| c[:name] } }).to eq([%w[stunned]])
   end
 
   it 'lays the success Condition on a target that saves' do
@@ -117,6 +118,17 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
   it 'lays the fail Condition, not the success one, on a target that fails' do
     cast('Starburst', save: 0)
     expect(target_conditions).to eq([{ name: 'blind', turns_left: 4 }])
+  end
+
+  it 'marks the Conditions of a Spell with a free escape save, with its caster\'s Tier (Confusion, Call of Kali Ma)' do
+    { 'Lingering Confusion' => %w[wis confused], 'Call of Kali Ma' => %w[con paralyzed] }.each do |spell, (attr, cond)|
+      @cond.delete('2')
+      cast(spell, save: 0)
+      save = @cond['2'].free_saves.first
+      expect(save).to include(attribute: attr, spell: spell, caster_tier: Integer)
+      expect(save[:conditions].map { |c| c[:name] }).to eq([cond])
+      expect(@cond['2'].break_free_conditions).to eq([])
+    end
   end
 
   it 'marks the Conditions of a Spell with a full-turn escape save (Blinding Flash)' do

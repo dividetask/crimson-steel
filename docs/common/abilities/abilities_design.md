@@ -100,7 +100,7 @@ Some spells are not affected by their roll, and thus the roll is skipped. They s
 @player
 **Save.** The target saves with the attribute the spell names, and your casting roll hinders it (Chapter 3). If the save succeeds, the target takes the spell’s *success* result, and otherwise its *fail* result. If the check fumbles and the spell lists a *fumble* result, the target takes that instead. Effects listed outside the save apply either way.
 
-Some spells let the target **shake them off**: on its turn it spends the action the spell names to save again, as an individual check, and a success ends the effect.
+Some spells let the target **shake them off**: on its turn it spends the action the spell names to save again, as an individual check, and a success ends the effect. When that action is a free action, the save is rolled at the start of the turn, with the saves against afflictions.
 
 **Attack roll.** The spell is a spell attack (Chapter 10). It can be dodged or blocked, but not parried. The strike of a Spiritual Weapon is a melee attack, and can be parried.
 
@@ -354,7 +354,8 @@ On each of its caster's turns while the Spell lasts, the turn it is cast on incl
 |---|---|---|
 | `action` | string | Activation Time string for the action the target spends on its own turn. |
 | `attribute` | enum | Save attribute the target re-rolls. One of `str`, `dex`, `con`, `int`, `wis`, `cha`. |
-| `on_success` | enum | `end` (default): a made save ends the effect. `step_down`: it moves the Spell's Condition one step down its ladder (blind → clouded vision → dazzled → none). A full turn action save is offered as *Save Again* (`../encounter/encounter_design.md` → *Break Free → Save Again*). |
+| `ends` | list of Effect Name | Free saves only: the Conditions a made save ends, of those the Spell laid; the others stay (Hideous Laughter: `[stunned]`, its target stays prone). All of them when absent. |
+| `on_success` | enum | `end` (default): a made save ends the effect. `step_down`: it moves the Spell's Condition one step down its ladder (blind → clouded vision → dazzled → none). A full turn action save is offered as *Save Again* (`../encounter/encounter_design.md` → *Break Free → Save Again*); a free one is rolled with the Affliction Saves before the turn starts (→ *Free Saves*). |
 
 Resolution is caller-side: Combat presents the option to the target on its turn, whatever the effect takes away from that turn, and it is then the only action the turn offers a target that cannot otherwise act (`../encounter/encounter_design.md` → *A Creature that cannot act is skipped, not passed over*). On success, the effect ends.
 

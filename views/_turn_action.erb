@@ -140,7 +140,11 @@
           <% save_rows.each do |r| %>
             <div class="ta-save-row" data-affliction="<%= h r[:name] %>">
               <span class="ta-save-name"><%= h r[:label] %></span>
-              <% if r[:rolled] %>
+              <% if r[:rolled] && r[:free] %>
+                <select name="amount[<%= h r[:name] %>]" aria-label="Result">
+                  <% [1, 0].each do |n| %><option value="<%= n %>"<%= ' selected' if r[:amount].to_i == n %>><%= h free_save_result_text(r[:free], stays: n == 1) %></option><% end %>
+                </select>
+              <% elsif r[:rolled] %>
                 <label class="ta-save-field"><input type="number" min="0" name="amount[<%= h r[:name] %>]" value="<%= r[:amount] %>"> <%= h r[:amount_label] %></label>
                 <label class="ta-save-field">Potency <%= r[:potency] %> &rarr; <input type="number" min="0" name="potency[<%= h r[:name] %>]" value="<%= r[:new_potency] %>"></label>
               <% else %>

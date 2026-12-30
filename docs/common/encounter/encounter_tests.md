@@ -440,6 +440,8 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Shock shortens the next turn.** A Creature with a Combat Pool of 8 and 3 Shock starts its turn: 5 dice remain and its Shock is 0. With 11 Shock: no dice remain and 3 Shock stays; at its next *Start Turn* 5 dice remain and its Shock is 0. A Creature with no Shock starts with all 8.
 
+**A Free Save is rolled with the Afflictions.** A Creature is confused by Lingering Confusion and bleeding. Its turn waits with two Saves due: Constitution against Bleeding, Wisdom against the Spell. At 2 Successes on the Wisdom Save, *Start Turn* ends the confusion; at 1 it stays, and the Save is due again at the start of its next turn.
+
 **The Acid Counter bites at the start of a turn.** A Creature with an Acid Counter of 7 starts its turn: the counter is 3, it has taken 3 Minor damage, and it has an elemental wound of 3. At its next *Start Turn* the counter is 1 and it has taken 1 more. A counter of 1 becomes 0 and deals nothing. The tick is not acid damage through *Apply Damage*: the counter is not raised by it.
 
 **Cold inflicts Shock.** Defender takes 4 cold damage. Conditions receives `APPLY_HIT_POINT_DAMAGE {minor: 4}` and a Shock apply of 4.
@@ -637,7 +639,7 @@ The caster knows *Whisper to Spirits* (`roll_table: [Town Spirits, Spirit Intere
 
 **The turn of a Creature that cannot act still counts.** Order A, B, C; B carries `paralyzed` for 1 turn, laid while A is acting. *Advance Turn* from A skips B, which cannot act: B's turn is started and ended in that step, C is acting and B's `paralyzed` is gone. On the next Round, *Advance Turn* from A lands on B.
 
-**A skipped Creature with something to do is not skipped.** B is `paralyzed` and Bleeding: *Advance Turn* from A stops on B, whose turn waits on its Bleeding save and offers no action. B is `stunned` by Hideous Laughter: the turn stops on B and offers its escape save, a Full Turn Action, and nothing else.
+**A skipped Creature with something to do is not skipped.** B is `paralyzed` and Bleeding: *Advance Turn* from A stops on B, whose turn waits on its Bleeding save and offers no action. B is `stunned` and `prone` from Hideous Laughter: the turn stops on B and waits on its Free Save. Made, B is `prone` alone and has its Main Actions.
 
 **A turn whose upkeep frees the Creature is its own.** B is Dying and has `regeneration`. *Advance Turn* from A lands on B; *Start Turn* runs B's upkeep once, and when the mending leaves B no longer Dying, B has its Main Actions.
 

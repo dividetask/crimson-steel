@@ -442,12 +442,12 @@ Acting Combatants is an internal computation, not a public entry point — calle
 
 Inputs: a Combat ID.
 
-A turn starts by itself as it passes to a Combatant — at the top of the order when Combat starts, through *Advance Turn*, or when the Game Master names the Acting Combatant by hand — unless the Combatant owes an Affliction Save this Round. Then the turn waits: its Combat Pool is left as it was, it has no Main Actions, and nothing is offered to it until every Save is handled (*Saves at the start of a turn*). No Save is rolled before the Game Master has set its modifiers. The Game Master then starts the turn. Naming the Combatant that is already acting changes nothing.
+A turn starts by itself as it passes to a Combatant — at the top of the order when Combat starts, through *Advance Turn*, or when the Game Master names the Acting Combatant by hand — unless the Combatant owes an Affliction Save this Round or a Free Save. Then the turn waits: its Combat Pool is left as it was, it has no Main Actions, and nothing is offered to it until every Save is handled (*Saves at the start of a turn*). No Save is rolled before the Game Master has set its modifiers. The Game Master then starts the turn. Naming the Combatant that is already acting changes nothing.
 
 **Once a turn.** What the start of a turn does happens once for each turn. When the Game Master steps back to a Combatant that has already acted in this Time Tick (`started_tick`), its turn goes on as it was left — its Combat Pool and Main Actions as they stood — and nothing asks for *Start Turn*. A Combatant that has not acted yet in this Time Tick has its turn started, by itself or after its Saves as above, however the turn reached it. So has one that was passed over in this Time Tick and is then given the turn, but its upkeep is not run again (`upkeep_tick`). The same holds for the end of a turn (*Advance Turn*, step 1).
 
 Behavior, for the Acting Combatant whose turn has not been started (anyone else: nothing happens):
-1. Land each Affliction Save the Combatant owes this Round (*Saves at the start of a turn*): the ones rolled beforehand as the Game Master left them, the rest rolled now. Empty `turn_saves`. Set `turn_started = true` and `started_tick`.
+1. Land each Affliction Save and Free Save the Combatant owes this Round (*Saves at the start of a turn*): the ones rolled beforehand as the Game Master left them, the rest rolled now. Empty `turn_saves`. Set `turn_started = true` and `started_tick`.
 2. Refill the Combat Pool (`combat_pool_spent = 0`).
 3. *Apply Per-Turn Setup*: the Luck Points end here.
 4. Reset `committed_this_turn` on its Casting Entries.
@@ -470,6 +470,17 @@ While a turn waits to be started, the Game Master is shown each Affliction Save 
 - A roll is forgotten when the turn passes to another Combatant before it was started. A turn given back meanwhile (*Back A Turn*) is not that: the rolls are kept.
 
 **Old states.** A Combat saved before this rule has no `turn_started`: its turns count as started.
+
+#### Free Saves
+
+A Condition laid by a Spell whose `target_escape_save` is a free action (Confusion) is saved against at the start of each of its Creature's turns, along with the Afflictions and under the same rules: who rolls it, the Game Master's approval, and landing when the turn starts.
+
+- **Due** at the start of every turn the Creature takes while the Condition lasts, the first being its next turn after the cast. Each is made once a turn. Outside Combat none is rolled.
+- **One Save per Spell**, however many Conditions the Spell laid.
+- **The Roll** is the named Save at its Dice Cap, with the modifiers of an Affliction's Save: the Creature's own and its Inherent Bonus, less the caster's Inherent Bonus. The casting check does not oppose it, and there is no Potency.
+- **A made Save** reaches the Default Success Threshold and ends every Condition the Spell laid, or those its `ends` names (`on_success: step_down`: moves each one step down its ladder). Otherwise they stay. The Game Master may change which of the two it is until the turn starts.
+- It is kept in `turn_saves` under `free_save_<source>`: `amount` 1 when the Conditions stay, 0 when they end, and no `potency`.
+- Damage a Spell repeats until the Save is made is dealt by the Game Master.
 
 ### Automate Turn
 
@@ -612,7 +623,7 @@ A Condition laid by a Spell whose `target_escape_save` has a full turn action (B
 - **A full turn action.** It is refused unless every Main Action of the turn is still unspent. It spends all of them and ends the full round attack, whether or not the save is made.
 - **A made save** reaches the Default Success Threshold. It ends the Condition, or, with `on_success: step_down`, lays the next less severe step of the Condition's ladder for the turns it had left (blind → clouded vision → dazzled → none). The step keeps the escape save, so the Creature can save against it on a later turn.
 
-A free action escape save (`action: free`) is not offered here.
+A free action escape save (`action: free`) is not offered here: it is a Free Save, rolled before the turn starts (*Saves at the start of a turn*).
 
 ### Can Move?
 
@@ -1134,7 +1145,7 @@ A second cast of the same Spell by the same caster places a Zone of its own; the
 
 `no_main_actions` wins when both apply. A turn that begins with fewer than `MAIN_ACTIONS_PER_TURN` Main Actions has no full round attack (`weapon_attacks_only` starts `false`).
 
-A stunned Creature keeps its place in the order: its turn comes up with no Main Actions and an empty Combat Pool (the Condition sets its Combat Pool to nothing, which *Get Combat Pool* reads through Conditions' *Adjust Value*). A Target Escape Save is offered whatever the Condition takes away: Hideous Laughter leaves a stunned Creature its Full Round check and nothing else. A Creature whose Condition carries `cannot_act` (paralyzed, unconscious) is skipped (*A Creature that cannot act is skipped, not passed over*, above); the Dead are passed over.
+A stunned Creature keeps its place in the order: its turn comes up with no Main Actions and an empty Combat Pool (the Condition sets its Combat Pool to nothing, which *Get Combat Pool* reads through Conditions' *Adjust Value*). A Target Escape Save is offered whatever the Condition takes away: a stunned Creature still makes a full turn one (*Break Free → Save Again*), and a free one (Hideous Laughter) is rolled before the turn starts, so a Creature that makes it has its whole turn. A Creature whose Condition carries `cannot_act` (paralyzed, unconscious) is skipped (*A Creature that cannot act is skipped, not passed over*, above); the Dead are passed over.
 
 **No reactions.** *Creature Can React?* closes every Reaction to a Combatant that cannot act, whose Condition carries `cannot_react` (distracted, frozen, pinned, casting), or that is in the middle of a Long Cast (*Long Cast → While casting*) — see *Defensive Actions → No reactions*.
 

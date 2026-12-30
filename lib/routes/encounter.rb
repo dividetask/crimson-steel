@@ -674,6 +674,30 @@ end
     end
   end
 
+  # The Free Saves due (encounter_design.md → Saves at the start of a turn),
+  # shaped as #start_of_turn_saves shapes an Affliction's, with no Potency.
+  def free_turn_saves(combatant)
+    saves = encounter_state.free_saves_due(combatant[:id])
+    return [] if saves.empty?
+    acc  = Creatures.lookup(combatant[:creature_id]) rescue nil
+    tier = (acc&.tier rescue 0) || 0
+    saves.map do |f|
+      ri   = roll_inputs_for(acc, "#{f[:attribute]}_save", attribute_override: f[:attribute].to_sym)
+      mods = [ri[:competency_modifier]].compact
+      mods += CreatureModifiers.save_modifiers(acc, f[:attribute], descriptors: f[:descriptors]) if acc
+      { creature: { id: combatant[:creature_id], name: tracker_name(combatant), tier: tier },
+        # A Condition laid before casts noted their caster's Tier saves as against an equal.
+        affliction: { name: f[:key], potency: 0, inflicter_tier: (f[:caster_tier] || tier).to_i },
+        free: f, save_dice: ri[:dice_cap].to_i, save_modifiers: mods, die_size: DiceResolution.config.die_size,
+        potency_divisor: 0 }
+    end
+  end
+
+  # Every save rolled before the Combatant's turn starts.
+  def turn_saves_due(combatant)
+    combatant ? start_of_turn_saves(combatant) + free_turn_saves(combatant) : []
+  end
+
   def downtime_cards
     rows = encounter_state.combatants.filter_map do |c|
       acc = Creatures.lookup(c[:creature_id]) rescue nil

@@ -232,3 +232,22 @@
 **Done:** Whisper to Spirits, Question Spirits, Spirit Murmurs and Converse with Spirits are in the catalog. Converse with Spirits lasts rank x 10 minutes.
 
 **Open:** Hideous Laughter is the next group.
+
+## 25. Hideous Laughter and free saves (2026-12-30)
+
+**Said:** prone goes back in, and the full round save becomes a free save at the start of the creature's turn. "Good. Approved" to all four tiers, shown with the question whether a creature that saves is still prone (suggested: yes).
+
+**Done:**
+- Merged `claude/project-thread-y7ug8k` (free saves rolled with the Afflictions). Its APKs and build log were left out.
+- A free save may name the conditions it ends (`ends`). Hideous Laughter's ends the stun and leaves the creature prone.
+- Giggles, Hideous Laughter, Uproar and Contagious Laughter are in the catalog. Laughter spreading to a neighbor is the DM's to handle.
+
+**Open:** Hold Person is the next group.
+
+## 26. Hearsay is not finished; Hold Person (2026-12-30)
+
+**Said:** "You are going to go back to the Hearsay spell right? I did say I wasn't done with it." Hold Person is to be compared with Daze for balance. Stiffen (its Tier 0) is too weak and should probably stun on a failed save.
+
+**Done:** nothing changed. Hearsay stays in the catalog as entry 24 left it, but that entry took it for approved and it is not.
+
+**Open:** the author's changes to Hearsay, and Hold Person's tiers.

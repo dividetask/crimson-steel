@@ -69,6 +69,8 @@ A row not rolled yet reads `<Affliction>` — `<Attribute> save · N dice @ TN T
 
 A row for a Player Character with a tablet carries, until the DM approves the player's Roll, a fudge dropdown, a **Circumstance** box and **Approve `<name>`'s roll**; after that it reads *Waiting for `<name>` to roll*. Its **Roll for `<name>`** rolls it without dice instead.
 
+A Free Save (`encounter_design.md` → *Free Saves*) has a row of its own among them, `<Conditions> (<Spell>)`, with no Potency. Once rolled it shows one dropdown: *Confused stays* or *Confused ends*.
+
 A rolled row shows what the save will do, in two number boxes the DM may change: the effect (`3 minor damage`, `2 minor Dexterity damage`, `1 Paralyzed (0: none)`) and `Potency P → Q`. Nothing has been applied yet.
 
 Under the rows:

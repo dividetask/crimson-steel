@@ -579,8 +579,8 @@ Muffle:
 
 Hideous Laughter:
   type: spell
-  tier: [0, 1, 2]
-  name: [Giggles, Hideous Laughter, Uproar]
+  tier: [0, 1, 2, 3]
+  name: [Giggles, Hideous Laughter, Uproar, Contagious Laughter]
   school: enchantment
   subschool: delusion
   range: Medium
@@ -590,9 +590,8 @@ Hideous Laughter:
     - attribute: wis
       fail: [stunned, prone]
       success: "0"
-  target_escape_save:
-    action: full turn
-    attribute: wis
+  # A made save ends the fit; the creature is still on the ground.
+  target_escape_save: { action: free, attribute: wis, ends: [stunned] }
   duration: rank turns
   skills: [arcana, perform_]
   variant_overrides:
@@ -604,14 +603,14 @@ Hideous Laughter:
           success: "0"
       target_escape_save: null
       description: "Target creature makes a save or is distracted."
-    - description: "Target creature makes a save or is stunned and prone in a laughing fit. At the start of each of its turns it may spend a full round action to save again and end it."
+    - description: "Target creature makes a save or falls prone and is effectively stunned by a laughing fit. At the start of each of its turns, it makes another save to end the fit."
     - target: null
-      area:
-        shape: square
-        size: 2
-        anchor: point
-      description: "Every creature in the area makes a save or is stunned and prone in a laughing fit."
-  description: "Laughter that leaves its targets helpless."
+      area: { shape: square, size: 2, anchor: point }
+      description: "Every creature in the area makes a save or falls prone and is effectively stunned by a laughing fit. At the start of each of its turns, an affected creature makes another save to end the fit."
+    - target: null
+      area: { shape: circle, size: 4, anchor: point }
+      description: "Every creature in the area makes a save or falls prone and is effectively stunned by a laughing fit. At the start of each of its turns, an affected creature makes another save to end the fit. A creature that ends its turn next to a laughing creature makes a save or starts laughing too."
+  description: "Laughter that creatures cannot hold back."
 
 Illusion of Calm:
   # Tier 2 drafted for review.
@@ -1860,8 +1859,8 @@ Confusion:
   duration: rank turns
   variant_overrides:
     - { duration: 1 turn, description: "Target creature makes a save or is confused." }
-    - { target_escape_save: { action: free, attribute: wis }, description: "Target creature makes a save or is confused. At the end of each turn they gain another save to end the condition." }
-    - { target_escape_save: { action: free, attribute: wis }, range: Medium, target: null, area: { shape: square, size: 2, anchor: target }, description: "Creatures in the spell effect make a save or are confused. At the end of each turn they gain another save to end the condition." }
+    - { target_escape_save: { action: free, attribute: wis }, description: "Target creature makes a save or is confused. At the start of each of its turns it saves again, ending the condition on a success." }
+    - { target_escape_save: { action: free, attribute: wis }, range: Medium, target: null, area: { shape: square, size: 2, anchor: target }, description: "Creatures in the spell effect make a save or are confused. At the start of each of its turns a creature saves again, ending the condition on a success." }
     - { range: Medium, target: null, area: { shape: circle, size: 8, anchor: target }, description: "Creatures in the spell effect make a save or are confused." }
   description: "Confuse creatures."
 
