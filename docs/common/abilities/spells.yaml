@@ -962,7 +962,7 @@ Omen:
     - description: "The answer is \"good\", \"bad\" or \"unknown\"."
     - description: "The answer is a single word."
     - description: "The answer is a single sentence."
-    - description: "The answer is instantly understood, but can contain up to 1 question per rank but each question must be related to the course of action. The answer comes from the perspective of your deity, or a deity of your choice. Deities never reveal everything and will always withhold some details and sometimes intentionally mislead you in a minor way. Casting this too often may draw the deity's ire."
+    - description: "You can ask up to 1 question per rank, but each must be related to the course of action. The answers are instantly understood. Deities never reveal everything and will always withhold some details and sometimes intentionally mislead you in a minor way."
   description_prefix: "Ask about a course of action."
   description_end: "The answer comes from the perspective of your deity, or a deity of your choice. Casting this too often may draw the deity's ire."
   description: "Ask your deity whether a course of action is wise."
@@ -1222,6 +1222,34 @@ Obscuring Mist:
     - area: { shape: circle, size: 4, anchor: point, texture: obscuringmist.png, on_start_of_turn: [{ attribute: con, fail: distracted, fumble: stunned, success: "0", duration: 1 turn }] }
       description: "As Fog Cloud, but the area fills with choking smoke. Each creature that starts its turn in the smoke makes a save or is distracted by coughing until its next turn; on a fumble it is stunned instead. Creatures that do not breathe are unaffected by the choking."
   description: "Fill an area with mist that hides what is in it."
+
+Deadly Cloud:
+  type: spell
+  tier: [0, 1, 2, 3]
+  name: [Nauseating Vapors, Poisonous Vapors, Poisonous Cloud, Deadly Cloud]
+  advanced: true
+  school: convergence
+  subschool: conjuration
+  domains: [Plague]
+  skills: [arcana]
+  range: [Close, Close, Medium, Long]
+  duration: [1 turn, instant, rank turns, rank minutes]
+  save:
+    - { attribute: con, fail: "0", success: "0" }
+  variant_overrides:
+    - save: [{ attribute: con, fail: distracted, success: "0" }]
+      area: { shape: square, size: 1, anchor: point, texture: obscuringmist.png }
+      description: "Foul vapor fills the area. Each creature in it makes a save or is distracted by retching."
+    - target: "1"
+      affliction: choking_death
+      description: "Target creature is inflicted with choking death."
+    - affliction: choking_death
+      area: { shape: square, size: 2, anchor: point, texture: obscuringmist.png }
+      description: "Poisonous vapor fills the area. Creatures that start their turn in the cloud are afflicted with choking death."
+    - affliction: choking_death
+      area: { shape: circle, size: 4, anchor: point, texture: obscuringmist.png }
+      description: "Poisonous vapor fills the area. Creatures that start their turn in the cloud are afflicted with choking death. On each of your turns you can move the cloud 10 feet. Creatures in it have partial concealment."
+  description: "Fill an area with poisonous vapor."
 
 Expeditious Retreat:
   type: spell

@@ -120,16 +120,6 @@ RSpec.describe 'A Spell that strikes by itself', type: :request do
       expect(venom(@failed)[:potency]).to eq(28)
     end
 
-    it 'counts Ascendancy over the target' do
-      cast!(POISON)
-      potency = -> { helper.send(:spell_strike_potency, @caster[:id], POISON, 'sleep_venom', @failed[:id]) }
-      equal = potency.call
-      allow(Creatures).to receive(:lookup) do |id|
-        creature(id).tap { |c| c.define_singleton_method(:tier) { 1 } if id.to_s == @failed[:creature_id].to_s }
-      end
-      expect(potency.call).to eq(equal + 2)
-    end
-
     it 'inflicts none on a hit that deals no damage' do
       cast!(POISON)
       strike!(@failed, spell: POISON, override: { damage: 0 })

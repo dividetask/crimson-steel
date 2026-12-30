@@ -401,3 +401,15 @@ Then: "Bonuses include spell tier bonus as guidance, all competency including fr
 - Merged the light level answers from `claude/project-thread-qfue10`.
 
 **Open:** approval of the Deadly Cloud series. No line that kills Tier 0 creatures outright is needed.
+
+## 41. Poison rule and the Deadly Cloud series approved (2026-12-30)
+
+**Said:** the 11 successes assumed for the caster were wrong: the casting roll is made against each target's save, and the net successes add to the potency. "Later rounds won't add the casters successes but won't add the save's successes either." After the average damage of each tier against its own tier and one lower: "Ok. Let's approve this for now. I will need to battle test it myself later. Please make a note that all poison rules need heavy testing". Improved Omen's new text: "Use your suggestion"; Illusion's: "Yes put it in".
+
+**Done:**
+- A poison a spell gives: tier + all Competency + inherent bonus + Quarter Mod + net successes against the save or defense, at least 0. Ascendancy is no longer added again; Poisonous Vines follows it. This replaces the potency of entry 39.
+- The Deadly Cloud series (Nauseating Vapors, Poisonous Vapors, Poisonous Cloud, Deadly Cloud): Convergence (conjuration), advanced, Arcana, domain Plague. New poison, choking death. Combat inflicts it, and doses whoever starts a turn in the cloud.
+- The note is issue 11 in [troubleshooting_issues.md](../troubleshooting_issues.md).
+- Improved Omen's description. Illusion's was in already (entry 40).
+
+**Open:** whether spider bites follow the spells' rule. A dose is given after the turn's saves, in the order the turn already has.

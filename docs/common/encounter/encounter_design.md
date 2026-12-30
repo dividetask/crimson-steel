@@ -59,7 +59,7 @@ At the start of your turn, in this order:
 1. Roll the save for each affliction that has come due (Chapter 11).
 2. Your combat pool refills.
 3. Effects on you that run out this round end.
-4. You take what is due: your acid counter, burning, a lingering area you stand in, then regeneration (Chapters 11 and 12).
+4. You take what is due: your acid counter, burning, a lingering or poisonous area you stand in, then regeneration (Chapters 11 and 12).
 5. Shock you carry comes out of your combat pool, one die per point (Chapter 11).
 
 Then you take your actions, in any order.
@@ -1135,6 +1135,12 @@ The upkeep runs before the turn's Main Actions are granted, so an Effect that ha
 - **Shown.** What the upkeep dealt is kept on the Combatant until its next turn begins (`turn_start`) and is named on its turn panel.
 
 A second cast of the same Spell by the same caster places a Zone of its own; the first runs its course.
+
+**Afflicting Areas.** An Area of an Affliction Spell (`../abilities/abilities_design.md` → *Affliction Spells*) gives its Affliction to each Creature that starts its turn inside its Zone, as *Lingering Areas* finds them. The potency without Successes is fixed at the cast and kept with the Zone Effect (`metadata.afflict`), with the net Successes of the cast against each Creature it caught.
+
+- **The first dose** of a Creature the cast caught adds its net Successes. Every later dose, and any dose of a Creature that walked in after the cast, does not.
+- **Order.** The turn's saves are rolled before the upkeep, so a dose is resisted from the Creature's next turn on.
+- **Shown** in `turn_start`, as a lingering Area's damage is.
 
 **Main Actions.** A turn grants `MAIN_ACTIONS_PER_TURN` Main Actions unless one of the Creature's Conditions carries a flag that says otherwise:
 

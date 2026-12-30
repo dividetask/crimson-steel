@@ -261,6 +261,7 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `modifiers` | list of Modifier Entry | no | Always-On Modifier read-through. See Operations. |
 | `slay` | Slay Block | no | The Spell kills outright. See *Slay Block*. |
 | `strike` | Strike Block | no | The Spell attacks by itself while it lasts. See *Strike Block*. |
+| `affliction` | string | no | The Affliction the Spell inflicts. See *Affliction Spells*. |
 | `target_escape_save` | Target Escape Save | no | When present, the Ability's target may spend the indicated action on its own turn to attempt a new save; success ends the effect early. |
 | `grants_equipment` | list of string | no | Equipment IDs the Ability grants to the Creature. Used by the Natural Attack Talent and similar; the granting Class or Race fills in the list. Schema defined here; aggregation and weapon lookup are deferred to the Equipment domain. |
 
@@ -340,13 +341,19 @@ For each Severity from Major down to Minor:
 
 A creature that fails the Save dies, whatever its hit points, Temporary HP or Damage Reduction; a dying creature is given no Save. The caster gains the healing and the `modifiers` once, when at least one creature slain is of the cast Tier or higher. The healing brings no magic toxicity. An Area leaves no Zone.
 
+### Affliction Spells
+
+A Spell with an `affliction` (`../conditions/conditions_afflictions.yaml`) inflicts it on every target, whatever the Spell's Save rolls: the outcome is `afflicted`. Its potency is reckoned as for a strike (*Strike Block*), and its net Successes are the casting check's less the Save's (one below 0 adds to them), at least 0. The Save's `fail` and `success` are `"0"`.
+
+With no Area it is inflicted at the cast (Poisonous Vapors). An Area placed on the Map gives it instead to each creature that starts its turn inside (Poisonous Cloud): `../encounter/encounter_design.md` → *Afflicting Areas*. With no active Map the cast inflicts one dose on the creatures it names, and the Game Master gives the later ones.
+
 ### Strike Block
 
 | Field | Type | Description |
 |---|---|---|
 | `against` | list of string | The Conditions that lay a creature open to it: `[held, pinned]`. |
 | `damage_type` | string | What its attacks deal. |
-| `affliction` | string, optional | An Affliction (`../conditions/conditions_afflictions.yaml`) that each hit dealing damage inflicts, at a potency of the caster's bonuses on the attack plus its net Successes; a poison's is the Spell's Tier + all Competency + the caster's Inherent Bonus + its Ascendancy over the target + Quarter Mod of the casting attribute + net Successes. |
+| `affliction` | string, optional | An Affliction (`../conditions/conditions_afflictions.yaml`) that each hit dealing damage inflicts, at a potency of the caster's bonuses on the attack plus its net Successes; a poison's is the Spell's Tier + all Competency + the caster's Inherent Bonus + Quarter Mod of the casting attribute + net Successes. Ascendancy is in the Rolls already. |
 
 On each of its caster's turns while the Spell lasts, the turn it is cast on included, it may make one light attack against each creature in its Area under one of those Conditions (Strangling Vines). It rolls the caster's casting skill as a melee attack and deals the default Spell damage. The attack is a Free action and costs no Combat Pool. Nothing keeps it up: neither damage to its caster nor a caster who cannot act ends it.
 

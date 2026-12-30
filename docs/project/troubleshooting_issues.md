@@ -192,6 +192,17 @@ The entries name two version series. Issues 1–8 and T-01 to T-13 were seen on 
   - A tablet picks what it plays, and a Character is on one device: a tablet with a new id takes its Character back by picking it, which leaves the old row unassigned for **Remove unassigned devices**.
   - To get it: server update, then build and install the APK. The tablets' old rows (the ids from before v0.101) are still listed until removed.
 
+### 11 — All poison rules need heavy testing
+- **Reported:** 2026-12-30
+- **What happened:** the author approved the poison rules and the Deadly Cloud series for now, and will battle test them: "Please make a note that all poison rules need heavy testing".
+- **Status:** built in v0.228, awaiting the author's test.
+- **To test:**
+  - Potency of a poison a spell gives ([conditions_design.md](../common/conditions/conditions_design.md) → Afflictions): Poisonous Vines, Poisonous Vapors, Poisonous Cloud, Deadly Cloud.
+  - Doses that add up each round in a cloud, and the poison's own save each round.
+  - How deadly it is. Simulated, no cure, middle values of the campaign's creatures, one round of exposure: about 1 Constitution lost by a creature of the spell's Tier; 50 to 99% dead one Tier lower.
+  - Spider bites (5 + the damage dealt), which keep their own rule, and whether they should follow the spells' rule.
+- **Left to the DM:** creatures that don't breathe, moving Deadly Cloud, the partial concealment in it, and creatures with no Token on the Map.
+
 ## Earlier issues (T-01 to T-15)
 
 Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a0` (this file was rewritten in `e638ba7`). No logs were sent with T-01 to T-14.

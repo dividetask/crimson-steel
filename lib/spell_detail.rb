@@ -113,9 +113,9 @@ module SpellDetail
     []
   end
 
-  # The Affliction its attacks inflict (abilities_design.md → Strike Block), read from its rule.
+  # The Affliction it or its attacks inflict (abilities_design.md → Affliction Spells, Strike Block), read from its rule.
   def afflictions(spell)
-    name = spell.dig('strike', 'affliction') or return []
+    name = spell['affliction'] || spell.dig('strike', 'affliction') or return []
     rule = Conditions::Catalog.shared.affliction(name) or return []
     fx = rule['effect'] || {}
     harm = case fx['kind']
