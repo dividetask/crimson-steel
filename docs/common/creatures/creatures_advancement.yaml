@@ -152,7 +152,7 @@ Classes:
       - evocation
     spell_selection:
       mode: tiered_count
-      filter: arcana
+      filter: [arcana, craft_]
       tiers: [0, 1]
       by_level:
         "1": [0, 0]
@@ -486,9 +486,9 @@ Classes:
       mode: spontaneous
       budget: "level * level + 5"
       costs: [1, 2, 4, 8, 16, 32]
-      # Arcane spells only. An Archetype that opens more declares its own
-      # spell_selection (a wider `filter`, or `extra_spells`).
-      filter: arcana
+      # An Archetype that opens more declares its own spell_selection (a
+      # wider `filter`, or `extra_spells`).
+      filter: [arcana, craft_]
       advanced: true
     aligned_proficiencies:
       - arcana

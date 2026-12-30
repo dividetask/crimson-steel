@@ -230,11 +230,11 @@ Rage awakens innate magic.
 - **Martial:** unaligned.
 - **Skills:** evocation is unaligned.
 - **Mana per level:** {{creatures_advancement.yaml > Classes > bloodrager > mana_per_level}}.
-- **Spells:** arcane spells of tier 0 and 1, cast with evocation.
+- **Spells:** arcana and craft spells of tier 0 and 1, cast with evocation.
 
 {{chart: class table | class: bloodrager | levels: 3-5}}
 
-- **Bloodrager Spellcasting.** You know a number of tier 0 and tier 1 arcane spells that grows with your level, and cast them while raging.
+- **Bloodrager Spellcasting.** You know a number of tier 0 and tier 1 spells that grows with your level, and cast them while raging.
 - **Pending Abilities.** {{modifier_abilities.yaml > pending_abilities > description}}
 
 ## Bard
@@ -539,7 +539,7 @@ An innate arcane caster whose power flows from bloodline, not books.
 - **Mana per level:** {{creatures_advancement.yaml > Classes > sorcerer > mana_per_level}}.
 - **Armor:** none.
 - **Weapons:** simple.
-- **Spells:** you are a spontaneous caster of arcane spells, advanced ones included, cast with evocation.
+- **Spells:** you are a spontaneous caster of arcana and craft spells, advanced ones included. You cast them all with evocation and need no training in a craft: you will things into being without understanding how they are made.
 
 {{chart: class table | class: sorcerer | levels: 1-5}}
 

@@ -650,3 +650,9 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Said (in the project chat):** "Recharging a wall needs oil not a potion. How does a wall drink a potion?"
 
 **Done:** merged from `claude/project-thread-enrelj` into this branch and `claude/temp-main`: Recharge comes as an oil as well as a potion, which still restores a creature's mana.
+
+## 73. Wizards get craft spells (2026-12-30)
+
+**Said (in the project chat), about Creation:** "Creation sounds like craft not arcana. We should indicate wizards get craft and arcana spells."
+
+**Done:** merged from `claude/project-thread-enrelj` into this branch and `claude/temp-main`: a Wizard studies arcana and craft spells and casts them all with arcana. Creation itself is still being settled.
