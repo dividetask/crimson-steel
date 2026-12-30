@@ -756,8 +756,8 @@ module CreatureSheet
     spell = stack.stored_spell || defn['spell']
     return base unless spell
     vname = spell_variant_name(spell, stack.tier)
-    return base if vname.to_s == spell.to_s || vname.to_s.empty?
-    base.sub(/#{Regexp.escape(spell.to_s)}\s*\z/, vname)
+    return base if (vname.to_s == spell.to_s && !defn['former_name']) || vname.to_s.empty?
+    base.sub(/#{Regexp.escape((defn['former_name'] || spell).to_s)}\s*\z/, vname)
   end
 
   def inventory(accessor)

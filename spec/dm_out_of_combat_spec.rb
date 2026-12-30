@@ -193,7 +193,7 @@ RSpec.describe 'DM Page — out-of-combat actions', type: :request do
       # Pure classification of the eligibility gate the routes share.
       expect(helper.send(:group_item_eligible?, 'Blur')).to be true       # active-effect buff
       expect(helper.send(:group_item_eligible?, 'Blindspot', 2)).to be true # invisibility (observer save)
-      expect(helper.send(:group_item_eligible?, 'Darkvision')).to be true # utility, no effect hash
+      expect(helper.send(:group_item_eligible?, 'Low Light Vision')).to be true # utility, no effect hash
       expect(helper.send(:group_item_eligible?, 'Heal')).to be false      # healing (channel check)
       expect(helper.send(:group_item_eligible?, 'Ward')).to be false      # temp HP (healing-adjacent)
     end

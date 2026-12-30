@@ -64,6 +64,8 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 **Light Level**: How lit a place is, on the scale Magical Darkness, Darkness, Dim, Normal, Bright, Fully Illuminated. A *step* is one place on that scale. *Magical Darkness:* complete and total darkness. Light is magically suppressed in the area. Every creature inside has full concealment against all creatures, including those with darkvision. *Darkness:* complete and total darkness. Every creature inside has full concealment against all creatures without darkvision. *Dim:* every creature inside has partial concealment against all creatures further than 10 feet away, unless they have darkvision. *Normal:* normal light. *Bright:* sunlight. Creatures with light sensitivity are dazzled. *Fully Illuminated:* completely illuminated through a magical effect. There are no shadows.
 
+**Light Descriptor**: Marks an effect that works through light. Some bonuses count only against such effects.
+
 **Low-Light Vision**: See twice as far as a human in dim light.
 
 **Darkvision**: Can see in non-magical darkness as though there were bright light covering an area 5 feet per rank around them. This new sight is limited to black and white shapes and is unable to read flat text. Bright lights within the range of this spell can blind anyone using this spell.

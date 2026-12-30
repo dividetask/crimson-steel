@@ -540,6 +540,16 @@ Effect Names:
         target: combat_pool
         value: 0
 
+  asleep:
+    description: "Helpless and unaware until it wakes."
+    mechanics:
+      - kind: flag
+        flag: cannot_act
+      - kind: flag
+        flag: helpless
+      - kind: flag
+        flag: unaware
+
   unseen:
     description: "The creature is unseen by one or more observers and has full concealment against them. Those observers are also flatfooted against it."
     mechanics:

@@ -339,7 +339,7 @@ module Status
         },
         item_descriptions: [],
         abilities: [
-          { name: 'Darkvision',         description: 'No description yet.' },
+          { name: 'Low Light Vision',   description: 'No description yet.' },
           { name: 'Dwarven Resilience', description: 'No description yet.' },
           { name: 'Stonecunning',       description: 'No description yet.' },
           { name: 'Weapon Training',    description: 'No description yet.' },

@@ -24,6 +24,7 @@ module SpellDetail
     range = spell['range'].is_a?(Integer) ? "#{spell['range']} ft" : spell['range'].to_s
     school = spell['school'] && spell['school'].to_s.capitalize
     school += " (#{spell['subschool']})" if school && !spell['subschool'].to_s.empty?
+    school += " [#{Array(spell['descriptors']).join(', ')}]" if school && Array(spell['descriptors']).any?
     # Default Spell damage (encounter_design.md): only Spells that state no
     # damage of their own, so the mod is not in any description.
     default_damage = spell['damage_mod'] || (spell['attack_roll'] && Array(spell['damage_type']).compact.any?)

@@ -331,7 +331,9 @@ The caster has 4 ranks in the Skill it casts with, and a minute is 10 Rounds.
 
 **Tier 0 counts as a half.** Trivial Resistance (`tier * 2`, `rank turns`) lays a +1 Guidance bonus on its target's saves, for 4 Rounds. Lesser Resistance (`rank minutes`) lays +2, for 40 Rounds.
 
-**A blessing around its caster.** The caster's Token is at 10,10; an ally's is 2 squares off, another's 4, another's 6, and a foe's is beside it. Proper Might (10-foot radius) is on the caster and the first ally; Greater Might (20-foot) on the second too; neither on the foe, and no Zone is placed. With no Token for the caster, it is on the caster alone. An Oil of Magic Vestments is on the creature it is rubbed on. Greater Darkvision, whose Area says `allies`, is on the caster and the first ally, and places no Zone.
+**A blessing around its caster.** The caster's Token is at 10,10; an ally's is 2 squares off, another's 4, another's 6, and a foe's is beside it. Proper Might (10-foot radius) is on the caster and the first ally; Greater Might (20-foot) on the second too; neither on the foe, and no Zone is placed. With no Token for the caster, it is on the caster alone. An Oil of Magic Vestments is on the creature it is rubbed on. Mass Guarded Sight is on the caster and the first ally, and places no Zone.
+
+**A Spell's save bonus.** With Lesser Resistance on it (+2 Guidance on every save), a creature's Save against a Spell carries +2 Guidance, aimed at it alone or in an Area. With Guarded Sight (+2 Circumstance against the light descriptor) its Save against Dazzle or Flash carries +2 Circumstance; against Stun it does not.
 
 **An Area for foes only.** Mass Paralyze, placed over an ally and a foe of its caster, asks the foe alone for a Save and paralyzes it; the ally is untouched. A foe that makes its Save is distracted.
 

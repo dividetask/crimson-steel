@@ -74,3 +74,15 @@
 **Done:** both series redrafted in the project file `spells/missing_tier_drafts.md` for approval; the catalog still holds the older Tiers.
 
 **Open:** no light descriptor exists in the rules yet, so which Spells carry it is the author's to say; the Tier at which Death Knell stops granting a save (Tier 2 proposed); four Potions of Darkvision in `data/equipment_data.yaml`.
+
+## 9. Low Light Vision approved; helpless and sleeping; Death Knell's saves (2026-12-30)
+
+**Said:** Low Light Vision is approved. Helpless includes sleeping. Death Harvest should grant the same bonus as Death Toll. Only dying creatures are denied a save, in every Tier.
+
+**Done:**
+- The Darkvision series is now Low Light Vision (Fleeting Low Light Vision, Low Light Vision, Guarded Sight, Mass Guarded Sight). An Item of its old name works as one of the new series (`former_names`), so `data/` is untouched.
+- Spells carry `descriptors`; Light, Dazzle, Spark Shower and Sacred Flame have `light`, shown after the school.
+- A Spell's bonus on saves was laid but no save counted it. Resistance, Protection from Poison and Guarded Sight now count, and a save in an Area counts every save bonus a creature has (its Items' too).
+- New condition `asleep`: helpless and unaware until it wakes.
+
+**Open:** Death Knell awaits approval. "No save for a dying creature" needs a new field on a Save Spec; none can say it today.

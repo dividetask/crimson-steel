@@ -128,7 +128,7 @@ An attack gains a circumstance bonus against a target that is not ready:
 | --- | --- | --- |
 | flatfooted | It declares no defense against the attack. | +{{Flatfooted Bonus > amount}} |
 | unaware | It is unaware of you. | +{{Unaware Bonus > amount}} |
-| helpless | It cannot act, or is paralyzed, unconscious, frozen or pinned. | +{{Helpless Bonus > amount}} |
+| helpless | It cannot act, or is asleep, paralyzed, unconscious, frozen or pinned. | +{{Helpless Bonus > amount}} |
 
 A spell resisted by a save gains none of them.
 
@@ -838,7 +838,7 @@ Behavior: resolution is client-side (the JS Dice/Check engine) and comes back to
 | The Variant has | The cast is aimed at |
 |---|---|
 | a Save and a cone anchored on its caster | the creatures its cone catches — *An aimed cone*, below |
-| `target: self`, or an Area anchored on its caster | the caster, without asking; an Area's Zone is anchored on the caster's Token — but one that lays `modifiers`, or whose Area says `allies`, is on its allies too: *A blessing around its caster*, below |
+| `target: self`, or an Area anchored on its caster | the caster, without asking; an Area's Zone is anchored on the caster's Token — but one that lays `modifiers` is on its allies too: *A blessing around its caster*, below |
 | an attack roll and an Area anchored on its target | one creature — *A burst*, below |
 | `alt_target` and an Area anchored on its target | one creature, which rolls the Save; a failed Save lays its Effects and the Zone follows that creature, a made Save negates the Spell and no Zone is placed — *Aimed at a creature or a point*, below |
 | any other Area | a point on the Map; the creatures its footprint catches roll the Save |
@@ -852,7 +852,7 @@ An Area Spell whose `duration` is `instant` is over when it resolves and leaves 
 
 **Aimed at a creature or a point.** A Spell with `alt_target` (`../abilities/abilities_design.md` → Ability Schema; Silence) is offered twice in the Cast list: as itself, aimed at a creature (the table above), and as *\<Spell\> (at a point)* — or *(on an object)* — keyed `<Spell>@point` / `<Spell>@object`. That second cast has no Save and rolls nothing: its caster pays its Mana and the Action Minimum in Combat Pool dice; at a point its Area is placed on the Map and the creatures it catches roll nothing. On an object a Spell with an Area is placed the same way, where the object is, and the DM drags that Zone by its center handle to follow the object (`POST /atlas/move_zone`, DM only, a point-anchored Zone only); one with no Area places no Zone. A Spell whose `alt_target` lists both is offered three times. *Cast* reads the key itself (`claim_alt_aim!`) and refuses it for a Spell without that `alt_target`.
 
-**A blessing around its caster.** A Variant with an Area anchored on its caster, no Save or attack roll, and either `modifiers` or `allies: true` on the Area (Proper Might, Simple Resistance, Magic Vestments, Standard Divine Favor; Greater Darkvision by its flag) lays its Effects, as it is cast, on the caster and on every living ally whose Token's centre is in the Area. An ally is a Combatant of the caster's side: the Player Characters, or everyone else. The bonus rides those creatures for the Spell's `duration` wherever they go, one that comes near later gains nothing, and no Zone stays on the Map. With no Token on the active Map, the caster alone is blessed. A Potion or an Oil of it works on the one creature it is used on.
+**A blessing around its caster.** A Variant with `modifiers`, an Area anchored on its caster and no Save or attack roll (Proper Might, Simple Resistance, Magic Vestments, Standard Divine Favor, Mass Guarded Sight) lays them, as it is cast, on the caster and on every living ally whose Token's centre is in the Area. An ally is a Combatant of the caster's side: the Player Characters, or everyone else. The bonus rides those creatures for the Spell's `duration` wherever they go, one that comes near later gains nothing, and no Zone stays on the Map. With no Token on the active Map, the caster alone is blessed. A Potion or an Oil of it works on the one creature it is used on.
 
 **Suppressed magic.** A Zone whose Area carries `suppress` (`../abilities/abilities_design.md` → Area; the Silence series) holds the magic of every creature whose Token stands in it, read from where the Token is **now**: walking in holds it, walking out frees it, and a Zone that follows a creature holds it wherever it goes. The `silenced` Condition (Trivial Gag, Gag) holds like `silence`, wherever the creature stands. The strongest Zone a creature is in counts (`Encounter::MagicSuppression`):
 

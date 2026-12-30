@@ -223,11 +223,14 @@ helpers do
       !Array(variant && variant['save']).empty?
   end
 
+  # What a save against this Spell is against, for the bonuses that count only then.
+  def save_descriptors(variant) = [variant['school'], *variant['descriptors']].compact
+
   # A blessing on its caster and the allies around it (encounter_design.md →
   # A blessing around its caster).
   def ally_area?(variant, area)
-    area.is_a?(Hash) && area['anchor'].to_s == 'caster' && variant &&
-      (area['allies'] || Array(variant['modifiers']).any?) && Array(variant['save']).empty? && !variant['attack_roll']
+    area.is_a?(Hash) && area['anchor'].to_s == 'caster' && Array(variant && variant['modifiers']).any? &&
+      Array(variant['save']).empty? && !variant['attack_roll']
   end
 
   # Drunk or rubbed on, such a Spell works on that one creature.
@@ -540,6 +543,7 @@ helpers do
       tier: tier, mana_cost: mana_cost, skill: primary[:skill], skill_options: skopts,
       dice_cap: primary[:dice_cap], competency: primary[:competency],
       damage_type: Array(v['damage_type']).compact.first, school: v['school'],
+      descriptors: save_descriptors(v),
       attack_roll: (fills_reservoir ? false : !!v['attack_roll']), save: (fills_reservoir ? nil : Array(v['save']).first),
       # A Touch Spell's attack roll is a melee attack; any other is ranged.
       touch: Array(v['range']).first.to_s.casecmp?('touch'),
@@ -986,7 +990,7 @@ helpers do
         elsif sp[:save]
           attr = sp[:save]['attribute'].to_s
           tacc  = Creatures.lookup(t[:creature_id]) rescue nil
-          extra = tacc ? CreatureModifiers.save_modifiers(tacc, attr, descriptors: [sp[:school]].compact) : []
+          extra = tacc ? CreatureModifiers.save_modifiers(tacc, attr, descriptors: sp[:descriptors]) : []
           opts.concat(cast_defense_branch("save:#{attr}", "#{attr_label(attr)} save",
                                           t[:saves][attr.to_sym] || t[:dodge], speed: 0, save: true,
                                           pool: t[:pool], extra_bpl: extra + def_inh, caster_bpl: caster_bpl))

@@ -244,6 +244,7 @@ Light:
   prefix: [null, Bright, Greater, Brilliant]
   school: resonance
   subschool: illusion
+  descriptors: [light]
   items: [orb]
   range: Close
   target: "1"
@@ -347,6 +348,7 @@ Sacred Flame:
   name: [Sacred Dart, Sacred Burst, Sacred Orb, Sacred Pyre]
   school: pneumancy
   subschool: smiting
+  descriptors: [light]
   skills: [invocation]
   damage_type: radiant
   save: [{ attribute: dex, fail: full, success: halved }]
@@ -1075,10 +1077,11 @@ Wisp:
     - { description: "A puff of mist fills the area. Line of sight into or through it suffers partial concealment." }
   description: "A puff of mist that partly hides what is behind it."
 
-Darkvision:
+Low Light Vision:
   type: spell
   tier: [0, 1, 2, 3]
-  name: [Fleeting Low Light Vision, Low Light Vision, Darkvision, Greater Darkvision]
+  name: [Fleeting Low Light Vision, Low Light Vision, Guarded Sight, Mass Guarded Sight]
+  former_names: [Darkvision]
   school: transmutation
   subschool: enhancement
   range: Touch
@@ -1092,13 +1095,17 @@ Darkvision:
       duration: rank minutes
       description: "You gain low-light vision."
     - description: "Target creature gains low-light vision."
-    - description: "Target creature gains darkvision."
+    - modifiers:
+        - { target: save, type: Circumstance, descriptors: [light], add: 2 }
+      description: "Target creature gains low-light vision and a +2 Circumstance bonus on saves against effects with the light descriptor."
     - range: Self
       target: null
-      area: { shape: circle, size: 2, anchor: caster, allies: true }
+      area: { shape: circle, size: 2, anchor: caster }
       duration: rank hours
-      description: "Creatures gain darkvision."
-  description: "Grants low light vision or darkvision."
+      modifiers:
+        - { target: save, type: Circumstance, descriptors: [light], add: 3 }
+      description: "You and every ally in the area gain low-light vision and a +3 Circumstance bonus on saves against effects with the light descriptor."
+  description: "Grants low-light vision."
 
 Benign Transposition:
   # Tier names drafted for review.
@@ -1396,6 +1403,7 @@ Spark Shower:
   name: [Spark Shower, Shooting Stars]
   school: resonance
   subschool: elemental
+  descriptors: [light]
   target: ["1", "rank"]
   damage_type: radiant
   skills: [druidic, arcana]
@@ -1910,6 +1918,7 @@ Dazzle:
   name: [Dazzle, Flash, Blinding Flash, Starburst]
   school: resonance
   subschool: illusion
+  descriptors: [light]
   range: Close
   target: "1"
   save:

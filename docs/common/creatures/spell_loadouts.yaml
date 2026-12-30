@@ -94,7 +94,7 @@ archmage_spell_loadout:
     - { series: Web }
     - { series: Magic Weapon }
     - { series: Blur }
-    - { series: Darkvision }
+    - { series: Low Light Vision }
     - { series: Benign Transposition }
     - { series: Create Pit }
 

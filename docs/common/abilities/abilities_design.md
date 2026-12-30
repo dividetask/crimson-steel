@@ -254,6 +254,8 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `polarity` | enum | spell only | One of `positive` (a beneficial Spell: cure, buff, voluntary attunement) or `forced` (a harmful or involuntary one). It signs the damage magnitudes (*Resolve Spell*), and Improved Healing lowers the Magic Toxicity of `positive` Spells only. **Optional** — when omitted it is inferred at resolution time (`forced` when the Spell has `attack_roll: true`, a `damage_type`, or a damage Effect string; `positive` otherwise). Rejected on Talents. |
 | `area` | Area | no | Turns the Ability into AOE. |
 | `properties` | list of string | no | Keys into `Properties`. |
+| `descriptors` | list of string | spell only | Keys into `Spell Descriptors`. A save against the Spell counts the bonuses whose Modifier Entry names one of them, or the Spell's school. Shown after the school: *Resonance (illusion) [light]*. |
+| `former_names` | list of string | spell only | Names the series had before. An Item of an old name (*Potion of Darkvision*) is an Item of this Spell. |
 | `prefix`, `suffix`, `name` | list of string \| null | no | Per-Variant name parts. Parallel to the Variant Axis. |
 | `variant_overrides` | list of (dict \| null) | no | Sparse per-Variant overrides. |
 | `modifiers` | list of Modifier Entry | no | Always-On Modifier read-through. See Operations. |
@@ -282,7 +284,7 @@ Field on a Catalog Ability or on an entry in `modifier_abilities.yaml`. Shape:
 |---|---|---|
 | `target` | string | What the bonus applies to (`speed`, `attack`, `perception`, etc.). The target vocabulary is owned by the consuming domain (Combat, Equipment, etc.) — Abilities does not police it. |
 | `type` | string | Bonus Type Name — must name an entry in the `Bonus Types List` config. Validated by Abilities at load time. |
-| `descriptors` | list of string | Optional scope tags. Free-form. |
+| `descriptors` | list of string | Optional scope tags. On a `save`: the bonus counts only against an Affliction of that category, or a Spell of that school or with that descriptor. |
 | `add` | signed number or Formula | Value to apply. May be a Formula of `level` / `tier` / `caster_tier`. Abilities returns Formulas verbatim; consumers evaluate. |
 
 The Abilities module validates `type` against the `Bonus Types List` and returns the Modifier Entry verbatim. Aggregation across Abilities, type-stacking rules, and Formula evaluation against the Creature's level happen in Creatures and Combat.
@@ -366,7 +368,6 @@ Presence of a Channel Block makes a Catalog Ability a Channeled Ability. The Com
 | `splash` | enum | absent | `bonus`, on a burst (an attack-roll Variant whose Area is anchored on its target) only. The creature aimed at takes a plain hit; every other creature the Area catches takes Bonus Damage alone, saved for half (`../encounter/encounter_design.md` → *A burst*). |
 | `linger` | enum | absent | `quarter` or `half`. The Area keeps hurting: each Creature that starts its turn inside the Zone takes that mod of the casting attribute + the damage bonus, with no roll and no save (`../encounter/encounter_design.md` → *Lingering Areas*). A circle or a square only. |
 | `foes` | bool | `false` | The Area works only on the caster's foes: a Creature of its side that it catches rolls no Save and nothing is laid on it (Mass Paralyze). |
-| `allies` | bool | `false` | On an Area anchored on its caster: the Spell is laid on the caster and the allies in the Area as it is cast, and no Zone stays (`../encounter/encounter_design.md` → *A blessing around its caster*). A Variant with `modifiers` does so without it. |
 
 The top-level `save:` block on a spell with an `area:` doubles as the Zone's `on_create` trigger — fired on cast for every Creature already inside the Zone. The spell-domain casting routine calls Conditions' *Create Zone Effect* with the three triggers (on_create from the top-level save, on_enter, on_end_of_turn) and the area geometry; Atlas and Conditions own the Zone's lifecycle from there.
 

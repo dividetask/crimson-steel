@@ -152,6 +152,7 @@ Ladders, from least to most severe: shaken, frightened, panicked; won over, char
 | stunned | No main actions, no reactions, and an empty combat pool. |
 | paralyzed | You cannot move or act. |
 | unconscious | You cannot act and are unaware. Your Strength, Dexterity, Intelligence, Wisdom and combat pool are {{conditions_effect_names.yaml > Effect Names > unconscious > mechanics > 3 > value}}. |
+| asleep | You are helpless and unaware until you wake. |
 | prone | Melee attacks against you gain +{{conditions_effect_names.yaml > Effect Names > prone > mechanics > 1 > amount}} circumstance; ranged attacks against you take {{conditions_effect_names.yaml > Effect Names > prone > mechanics > 0 > amount}}. |
 | hampered | Your speed is multiplied by {{conditions_effect_names.yaml > Effect Names > hampered > mechanics > 0 > factor}}, and you cannot run. |
 | held | You cannot move. {{conditions_effect_names.yaml > Effect Names > held > mechanics > 1 > amount}} circumstance on Strength and Dexterity checks; attacks against you gain +{{conditions_effect_names.yaml > Effect Names > held > mechanics > 2 > amount}} circumstance. |
@@ -891,7 +892,7 @@ Returns the `modifier` Mechanics that apply to an attack roll made against the C
 
 Inputs: as *Creature Can Act?*.
 
-True when *Creature Can Act?* is false, or when the Creature carries an Effect flagged `helpless` (unconscious, paralyzed, frozen, pinned), applied or brought by an attribute at zero. A frozen or pinned Creature is Helpless though it can still act to break free.
+True when *Creature Can Act?* is false, or when the Creature carries an Effect flagged `helpless` (asleep, unconscious, paralyzed, frozen, pinned), applied or brought by an attribute at zero. A frozen or pinned Creature is Helpless though it can still act to break free.
 
 ## Responsibilities
 

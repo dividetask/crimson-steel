@@ -494,7 +494,7 @@ helpers do
   def break_free_roll(combatant)
     acc = (Creatures.lookup(combatant[:creature_id]) rescue nil) or return nil
     held = encounter_state.break_free_condition(combatant[:id]) || {}
-    return escape_save_roll(combatant, acc, held[:save].to_s) if held[:save]
+    return escape_save_roll(combatant, acc, held[:save].to_s, held.dig(:escape, 'descriptors')) if held[:save]
     check = held[:check]
     return break_free_attribute_roll(combatant, acc, check.to_s) if check
     rolls = BREAK_FREE_SKILLS.filter_map.with_index do |skill, i|
@@ -533,9 +533,9 @@ helpers do
 
 # Save Again (encounter_design.md → Break Free → Save Again): the Saving
 # Throw at its Dice Cap, with the Creature's own save Modifiers.
-def escape_save_roll(combatant, acc, attr)
+def escape_save_roll(combatant, acc, attr, descriptors = nil)
   ri   = roll_inputs_for(acc, "#{attr}_save", attribute_override: attr.to_sym)
-  bpl  = [ri[:competency_modifier]].compact + CreatureModifiers.save_modifiers(acc, attr)
+  bpl  = [ri[:competency_modifier]].compact + CreatureModifiers.save_modifiers(acc, attr, descriptors: descriptors)
   tn   = DiceResolution.compute_target_number(bpl)
   cfg  = DiceResolution.config
   { id: 'break_free', side: 'supporting', creature_name: tracker_name(combatant),
@@ -1766,6 +1766,7 @@ helpers do
       acc = Creatures.lookup(c[:creature_id]) rescue nil
       ri  = attr ? roll_inputs_for(acc, "#{attr}_save", attribute_override: attr.to_sym) : {}
       bpl = ri[:competency_modifier] ? [ri[:competency_modifier]] : []
+      bpl += CreatureModifiers.save_modifiers(acc, attr, descriptors: save_descriptors(v)) if acc && attr
       # Each caught creature's Inherent Tier Bonus rides its Save Roll — the
       # Inherent crossing is what Check Resolution derives Ascendancy from.
       bpl += Encounter::Attack.defender_tier_bonuses(defender_tier: ((acc&.tier rescue nil) || 0), inherent_table: inh_table)

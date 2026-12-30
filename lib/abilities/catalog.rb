@@ -149,6 +149,7 @@ module Abilities
       validate_skills!(name, a)
       validate_items!(name, a, talent)
       validate_properties!(name, a)
+      validate_descriptors!(name, a)
       validate_activation!(name, a)
       validate_range!(name, a)
       validate_saves!(name, a)
@@ -238,6 +239,12 @@ module Abilities
       return unless props
       props.each do |p|
         err(name, "unknown property #{p.inspect}") unless @config.properties.key?(p)
+      end
+    end
+
+    def validate_descriptors!(name, a)
+      Array(a['descriptors']).each do |d|
+        err(name, "unknown descriptor #{d.inspect}") unless @config.spell_descriptors.key?(d)
       end
     end
 

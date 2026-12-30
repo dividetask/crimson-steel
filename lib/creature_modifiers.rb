@@ -52,7 +52,8 @@ module CreatureModifiers
     applicable = raw_save_entries(accessor, attr).select do |en|
       !en[:conditional] || (en[:descriptors] & ctx).any?
     end
-    stack_pairs(applicable.map { |en| [en[:type], en[:amount]] })
+    held = ctx.flat_map { |d| condition_attribute_pairs(accessor, d) } # a Spell's bonus against that alone
+    stack_pairs(applicable.map { |en| [en[:type], en[:amount]] } + held)
   end
 
   def save_bonus_tokens(accessor, attr)
@@ -102,6 +103,9 @@ module CreatureModifiers
       d = Array(m['descriptors']).map(&:to_s)
       conditional = !(d.empty? || d.include?('all'))
       entries << { type: m['type'].to_s, amount: amt, conditional: conditional, descriptors: d }
+    end
+    condition_attribute_pairs(accessor, 'save').each do |type, amount|
+      entries << { type: type, amount: amount, conditional: false, descriptors: [] }
     end
     entries
   end

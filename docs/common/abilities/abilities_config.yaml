@@ -100,6 +100,11 @@ Save Outcome Keys:
 Properties:
   language_dependent: "The Ability relies on the target understanding the caster's words; targets that do not share a language with the caster are unaffected."
 
+# Allowed `descriptors` on Spells: what an effect is made of, for the bonuses
+# that count only against it (a Modifier Entry's `descriptors`).
+Spell Descriptors:
+  light: "The Spell works through light."
+
 # Spell Schools (Spells only; Talents have no school).
 Spell Schools:
   augury: "Knowing what the senses cannot reach: far, hidden or past things, other minds, spirits and gods, and what is to come."
@@ -207,5 +212,6 @@ Bonus Types List:
 # spell's conditions, when its description uses any of these words.
 Spell Screen Terms:
   Light Level: [light level, magical darkness, magical light, darkness, dim light, bright light, fully illuminated]
+  Light Descriptor: [light descriptor]
   Low-Light Vision: [low-light vision, low light vision]
   Darkvision: [darkvision]

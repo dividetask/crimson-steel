@@ -243,6 +243,9 @@ module Equipment
         forms["Wand of #{spell}"]   = wand_form(spell, tier)
         forms["Potion of #{spell}"] = consumable_form(spell, tier) if items.include?('potion')
         forms["Oil of #{spell}"]    = consumable_form(spell, tier) if items.include?('oil')
+        Array(sp['former_names']).each do |old|
+          forms.select { |k, _| k.end_with?(" of #{spell}") }.each { |k, d| forms[k.delete_suffix(spell) + old] ||= d.merge('former_name' => old) }
+        end
       end
       forms
     end

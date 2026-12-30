@@ -66,6 +66,39 @@ RSpec.describe 'A bonus a Spell lays as it is cast', type: :request do
     end
   end
 
+  describe 'on the saves it is for' do
+    def save_bonus(descriptors) = CreatureModifiers.save_modifiers(Creatures.lookup(target_id), 'dex', descriptors: descriptors)
+    def area_save(spell)
+      helpers.send(:cast_area_roll_specs, caster_id: @caster[:id], spell_key: spell, affected_ids: [@target[:id]]).first[:bonus_penalty_list]
+    end
+
+    it 'Resistance counts on every save, one in an Area too' do
+      cast('Lesser Resistance')
+      expect(save_bonus([])).to include(['Guidance', 2])
+      expect(area_save('Mass Stun')).to include(['Guidance', 2])
+    end
+
+    it 'Protection from Poison counts only against poison' do
+      before = save_bonus(%w[poison])
+      cast('Protection from Poison')
+      expect(save_bonus(%w[poison]) - before).to eq([['Guidance', 1]])
+      expect(save_bonus([])).not_to include(['Guidance', 1])
+    end
+
+    it 'Guarded Sight counts only against the light descriptor' do
+      cast('Guarded Sight')
+      expect(save_bonus(%w[resonance light])).to include(['Circumstance', 2])
+      expect(save_bonus(%w[enchantment])).not_to include(['Circumstance', 2])
+      expect(area_save('Flash')).to include(['Circumstance', 2])
+      expect(area_save('Mass Stun')).not_to include(['Circumstance', 2])
+    end
+  end
+
+  it 'a Potion of Darkvision, by its old name, is one of Guarded Sight' do
+    stack = Equipment::Stack.normalize('item' => 'Potion of Darkvision', 'tier' => 2)
+    expect(CreatureSheet.item_display_name(stack, Equipment.catalog)).to eq('Potion of Guarded Sight')
+  end
+
   { 'Might' => :str, 'Grace' => :dex, 'Vigor' => :con, 'Wit' => :int, 'Insight' => :wis, 'Presence' => :cha }.each do |spell, attr|
     describe spell do
       it "lays its Guidance bonus on #{attr}, Tier by Tier" do
