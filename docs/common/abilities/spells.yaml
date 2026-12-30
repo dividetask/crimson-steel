@@ -1204,7 +1204,7 @@ Protection from Poison:
 Obscuring Mist:
   type: spell
   tier: [0, 1, 2, 3]
-  name: [Wisp, Obscuring Mist, Fog Cloud, Smothering Fog]
+  name: [Wisp, Obscuring Mist, Fog Cloud, Smoke Cloud]
   former_names: [Wisp]
   school: resonance
   subschool: elemental

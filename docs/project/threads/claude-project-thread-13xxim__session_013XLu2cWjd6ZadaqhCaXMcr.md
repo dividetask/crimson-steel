@@ -362,3 +362,11 @@
 - Flustered, rattled and humiliated are worded as a penalty on actions.
 
 **Open:** the author's word on the name Smothering Fog and on Tempest, both suggested by Claude. The Cloudkill series is a draft.
+
+## 37. Smoke Cloud (2026-12-30)
+
+**Said:** "Tempest is right for Obscuring Mist. Smothering isn't good either. Smoke Cloud maybe." Of the schools: "Resonance isn't right. This should be conjuration. Resonance should be restricted to simple elements such as fire, water, or electricity", perhaps not acid; it shouldn't make air, but can move it.
+
+**Done:** Obscuring Mist's Tier 3 is Smoke Cloud.
+
+**Open:** the new wording of Resonance, and which spells move to conjuration (Obscuring Mist, Acid). The Deadly Cloud series is a draft: advanced, clerics of Plague, not Druids, potency rising each round in the cloud.
