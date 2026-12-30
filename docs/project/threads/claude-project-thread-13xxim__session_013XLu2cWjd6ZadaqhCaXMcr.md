@@ -536,3 +536,11 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Done:** the size follows the Range everywhere a spell's Range is shown. An area as wide as a named Range reads "Long radius"; one that grows reads "rank*10' radius". The other two as asked. The Simple Combat test itself still waits to be rewritten from step 11.
 
 **Also answered there, done in other threads:** Light and Darkness's descriptors and damage, Foresight, Resist Energy, dropping Shield and Smite, Fear for Bards, and the class feats.
+
+## 56. Foresight, Resist Energy and the class feats (2026-12-30)
+
+**Said (in the project chat's numbered list):** Foresight "Yes approved"; Resist Energy "approved"; Fear for Bards "Yes"; Ritual Casting "should still be offered for Invocation skill as non clerics might learn it". Earlier: "Magic classes should grant feats for their skill, rather then specifying which feats they can take."
+
+**Done:** merged both threads' work into this branch and `claude/temp-main`: Foresight, Resist Energy, Healing Word as a warding spell, the energy descriptors and Fear for Bards from `claude/project-thread-enrelj`; the class feats from `claude/project-thread-qe2hvf`. The details are in those threads' notes.
+
+**Open:** Light and Darkness with their new descriptors, coming from the light levels thread. Despair is not approved yet.

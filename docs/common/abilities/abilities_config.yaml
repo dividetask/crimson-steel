@@ -104,6 +104,10 @@ Properties:
 # that count only against it (a Modifier Entry's `descriptors`).
 Spell Descriptors:
   light: "The Spell works through light."
+  acid: "The Spell works through acid."
+  cold: "The Spell works through cold."
+  electricity: "The Spell works through electricity."
+  fire: "The Spell works through fire or heat."
 
 # Spell Schools (Spells only; Talents have no school).
 Spell Schools:
