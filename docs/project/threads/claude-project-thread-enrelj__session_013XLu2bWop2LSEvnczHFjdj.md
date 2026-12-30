@@ -254,3 +254,11 @@
 - Merged `claude/project-thread-13xxim`, without its builds and logs.
 
 **Open:** Recall is the next group; Brett is shown it in the project chat.
+
+## 24. Recall settled (2026-12-30, in the project chat)
+
+**Said:** "T0 Step Back: Close range, rank turns, you only. T1 Recall: Medium range, rank minutes, you only. T2 Waypoint: Long range, rank hours, you and willing creatures within 10'. T3 Word of Recall: rank miles, rank days, you and willing creatures within 20'. It should stun you. Travel clerics should get it"
+
+**Done:** Recall is in the catalog with those ranges, durations and areas, for Arcana and the Travel domain, with the portal as its icon (Claude's pick). At every Tier the return is a move action, and everyone teleported is stunned for 1 turn. The Game Master moves the Tokens and adds the stun. Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open:** Creation is the next group; Brett is shown it in the project chat.
