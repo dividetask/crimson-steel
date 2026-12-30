@@ -338,7 +338,7 @@ Inflicting it again adds potency, keeps the higher tier and does not move the sc
 - A spirit has no record. Its kind, tier and attitude are the DM's.
 - Hearsay rolls its tables once per success, at commit. Only the DM sees what is drawn; players see how many came.
 - A row's `roll:` is followed to the next table. A missing table prints "(no table yet)".
-- Coalesce rolls its casting time only. The DM adds the creature.
+- Coalesce and Summon Mount roll their casting time only. The DM adds the creature and calls for the Handle Animal check that wins a mount over.
 
 ## Time, map and chronicle
 

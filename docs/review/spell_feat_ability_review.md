@@ -105,8 +105,8 @@ by line; spell balance, beyond a spell that is plainly dominated or duplicated.
 16. Protection from Poison (Tier 2, +1 Guidance against poison) is weaker than
     Trivial Resistance (Tier 0, +1 Guidance to all saves) and does not stack
     with it. Keep it?
-17. Summon Mount is the only `calling` spell and has a fixed casting time, so
-    Spirit Trapper and Bridled Spirit change nothing today. Acceptable for now?
+17. Settled: Summon Mount and Coalesce are `calling` spells that take 1d10
+    turns, so Spirit Trapper and Bridled Spirit work on both.
 
 ### Clean
 

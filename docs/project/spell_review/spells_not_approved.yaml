@@ -494,16 +494,6 @@ Speak with Plants:
   skills: [nature]
   description: "Surrounding vegetation gains temporary sentience and can recall the events of the last 24 hours. They still retain any other limitations such as lack of sight, but can remember touch, temperature, and the feeling of light. As temporarily sentient plants they can make small movements of their leaves and branches but are not compelled to."
 
-Summon Mount:
-  type: spell
-  tier: 1
-  school: convergence
-  subschool: calling
-  activation_time: full turn
-  range: Close
-  duration: "rank hours"
-  description: "You summon a light horse or a pony (your choice) to serve you as a mount. The steed serves willingly and well. The mount comes with a bit and bridle and a riding saddle."
-
 Darkvision:
   type: spell
   tier: 2
