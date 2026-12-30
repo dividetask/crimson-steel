@@ -200,7 +200,7 @@ The entries name two version series. Issues 1–8 and T-01 to T-13 were seen on 
   - Potency of a poison a spell gives ([conditions_design.md](../common/conditions/conditions_design.md) → Afflictions): Poisonous Vines, Poisonous Vapors, Poisonous Cloud, Deadly Cloud.
   - Doses that add up each round in a cloud, and the poison's own save each round.
   - How deadly it is. Simulated, no cure, middle values of the campaign's creatures, one round of exposure: about 1 Constitution lost by a creature of the spell's Tier; 50 to 99% dead one Tier lower.
-  - Spider bites (5 + the damage dealt), which keep their own rule, and whether they should follow the spells' rule.
+  - Weapon and natural attacks that carry a poison, such as spider bites: as much poison as bleeding, the weapon's bleed plus the damage dealt ([encounter_design.md](../common/encounter/encounter_design.md)).
 - **Left to the DM:** creatures that don't breathe, moving Deadly Cloud, the partial concealment in it, and creatures with no Token on the Map.
 
 ## Earlier issues (T-01 to T-15)

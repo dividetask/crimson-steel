@@ -50,10 +50,7 @@ module Equipment
         ammo_type: defn['ammo_type'],
         # Affliction (e.g. a venom) the weapon injects on a hit — Combat
         # offers a poison input alongside damage / bleed when present.
-        # `affliction_potency` is the Bleed-style constant added to the
-        # damage dealt to form the injected Potency.
         affliction: defn['affliction'],
-        affliction_potency: defn['affliction_potency'],
         enhancement: enhancement(stack, defn),
         enchantment: enchantment(stack, types, catalog)
       )

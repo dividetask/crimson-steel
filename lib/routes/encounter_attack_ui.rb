@@ -842,7 +842,6 @@ helpers do
     focus += sneak_attack_raise(acc, payload)
     payload['weapon'] = { 'damage_types' => w[:damage_types], 'threshold' => w[:threshold],
                           'bleed' => w[:bleed], 'affliction' => w[:affliction],
-                          'affliction_potency' => w[:affliction_potency],
                           'base_damage' => evaluate_weapon_damage(w[:damage_formula], acc) + power,
                           'base_label' => damage_formula_label(w[:damage_formula]),
                           'bonus_damage' => (mcomp ? mcomp[1].to_i : 0) + focus + w[:enhancement].to_i,

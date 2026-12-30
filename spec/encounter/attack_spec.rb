@@ -312,21 +312,36 @@ RSpec.describe 'Encounter::State#resolve_attack_payload (weapon-aware)' do
     expect(cond.state.afflictions['bleeding'][:potency]).to eq(4)
   end
 
-  it 'inflicts the weapon Affliction (poison): potency = Affliction Potency constant + damage' do
+  it 'inflicts the weapon Affliction (poison): as much as it bleeds' do
     cond = build_instance # catalog-backed, so spider_venom resolves
     s = state(cond)
     atk = s.add_combatant('1'); tgt = s.add_combatant('2')
     out = s.resolve_attack_payload(
       target_id: tgt[:id], attack_kind: 'melee',
-      weapon: { damage_types: ['piercing'], threshold: 0, base_damage: 1, bleed: 0,
-                affliction: 'spider_venom', affliction_potency: 5 },
+      weapon: { damage_types: ['piercing'], threshold: 0, base_damage: 1, bleed: 5,
+                affliction: 'spider_venom' },
       attacker: { id: atk[:id], dice: 4, speed: 0, successes: 3 },
       defense:  { choice: 'none' }, allies: []
     )
     expect(out[:poison_name]).to eq('Spider Venom')
     expect(out[:damage]).to eq(4)  # base 1 + net 3
-    expect(out[:poison]).to eq(9)  # affliction_potency 5 + damage 4
+    expect(out[:bleed]).to eq(9)   # weapon Bleed 5 + damage 4
+    expect(out[:poison]).to eq(9)
     expect(cond.state.afflictions['spider_venom'][:potency]).to eq(9)
+  end
+
+  it 'a hit that deals no damage delivers no poison' do
+    cond = build_instance
+    s = state(cond)
+    atk = s.add_combatant('1'); tgt = s.add_combatant('2')
+    out = s.resolve_attack_payload(
+      target_id: tgt[:id], attack_kind: 'melee',
+      weapon: { damage_types: ['piercing'], threshold: 0, base_damage: -5, bleed: 5, affliction: 'spider_venom' },
+      attacker: { id: atk[:id], dice: 4, speed: 0, successes: 3 },
+      defense:  { choice: 'none' }, allies: []
+    )
+    expect(out[:poison]).to eq(0)
+    expect(cond.state.afflictions).not_to have_key('spider_venom')
   end
 
   it 'honors a DM poison override' do

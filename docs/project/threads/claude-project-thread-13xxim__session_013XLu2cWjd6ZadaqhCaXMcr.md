@@ -413,3 +413,11 @@ Then: "Bonuses include spell tier bonus as guidance, all competency including fr
 - Improved Omen's description. Illusion's was in already (entry 40).
 
 **Open:** whether spider bites follow the spells' rule. A dose is given after the turn's saves, in the order the turn already has.
+
+## 42. Poison from weapon and natural attacks (2026-12-30)
+
+**Said:** "Weapon attacks, including natural attacks, inflict an equal amount of poison as bleed", answering whether spider bites follow the spells' rule.
+
+**Done:** a weapon or natural attack that carries a poison inflicts it at the weapon's bleed plus the damage dealt, a held claw (Rend) included. It replaces the listed amount of 5 on Bite (Fangs), whose bleed is 3. A hit that deals no damage gives no poison. Spells keep the rule of entry 41.
+
+**Read as:** the target is poisoned by the same amount even where it cannot bleed, or a fire weapon stops the bleeding.

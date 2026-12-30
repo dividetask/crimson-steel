@@ -68,7 +68,7 @@ Ammunition is sold by the bundle:
 
 {{table: Ammunition | columns: bundle_size=In a bundle, base_price=Bundle price in gold, used_by=Fired by | label: Ammunition}}
 
-**Natural weapons**, such as bites, claws and the unarmed attack every creature has, are part of the creature. One that injects a poison also inflicts the affliction it names, at a potency of the listed amount plus the damage dealt.
+**Natural weapons**, such as bites, claws and the unarmed attack every creature has, are part of the creature. One that injects a poison also inflicts the affliction it names (Chapter 10).
 
 ## Armor and shields
 

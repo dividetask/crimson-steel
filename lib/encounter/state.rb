@@ -548,10 +548,7 @@ module Encounter
                          threshold: held[:threshold].to_i, extra_resilience: held[:extra_resilience].to_i)
       bleed = held[:bleed].to_i + held[:damage].to_i
       apply_weapon_bleed(held[:target_id], combatant_id, bleed) if held[:damage].to_i.positive?
-      unless held[:poison_name].to_s.empty?
-        apply_weapon_poison(held[:target_id], combatant_id, held[:poison_name].to_s,
-                            [held[:poison_potency].to_i + held[:damage].to_i, 1].max)
-      end
+      apply_weapon_poison(held[:target_id], combatant_id, held[:poison_name], bleed) if held[:damage].to_i.positive?
       persist!
       out[:severity_map]
     end
@@ -1477,8 +1474,7 @@ end
         math[:rend_first] = rend_held[:damage].to_i if rend_held
         if commit && hit && rend_offer && p[:rend].to_s == 'hold'
           hold_rend!(attacker[:id], target_id: p[:target_id], damage: damage, threshold: threshold, dtype: dtype,
-                     bleed: weapon[:bleed].to_i, poison_name: poison_name,
-                     poison_potency: weapon[:affliction_potency].to_i, extra_resilience: extra_resil)
+                     bleed: weapon[:bleed].to_i, poison_name: poison_name, extra_resilience: extra_resil)
           ench_out = enchantment && apply_enchantment_damage(
             p[:target_id], attacker, enchantment, bonus_dmg, ench_roll, over, commit, reduce: ench_reduce)
           return { ok: true, hit: true, rend_held: true, damage: damage, severity_map: {}, net_dos: net,
@@ -1506,17 +1502,16 @@ end
         math[:bleed] = { weapon: weapon[:bleed].to_i, damage: damage }
         math[:bleed][:immune] = bleed_immune if bleed_immune
         math[:bleed][:no_bleed] = no_bleed if no_bleed
-        # Poison potency = the weapon's Affliction Potency constant + the
-        # damage dealt (the same "constant + damage" shape as Bleed), editable
-        # by the DM. Only weapons carrying an Affliction offer it.
+        # A weapon's poison equals the Bleed of the wound, even where the target
+        # cannot bleed or fire closes it (encounter_design.md → damage).
         poison = if over.key?(:poison)
                    over[:poison].to_i
                  elsif has_poison && weapon[:affliction_by].to_s == 'successes'
                    # A Spell's: its bonuses + net Successes, if it did any damage
                    # (abilities_design.md → Strike Block).
                    damage.positive? ? [weapon[:affliction_potency].to_i + net, 1].max : 0
-                 elsif has_poison
-                   [weapon[:affliction_potency].to_i + damage, 1].max
+                 elsif has_poison && damage.positive?
+                   weapon[:bleed].to_i + damage
                  else
                    0
                  end

@@ -383,7 +383,7 @@ The Player's Manual is the rule. Where the code differs, change the code. Remove
 | The manual says | The code does | Where |
 | --- | --- | --- |
 | Ability damage kills at more than the death multiple. | Kills at the multiple itself. | `dead?`, `lib/conditions/instance.rb` |
-| A hit that deals no damage is a miss. | Stays a hit and delivers poison. | `resolve_attack_payload`, `lib/encounter/state.rb` |
+| A hit that deals no damage is a miss. | Stays a hit. | `resolve_attack_payload`, `lib/encounter/state.rb` |
 | Halving drops the lost point one severity. | The point is lost. | `halve_severity_map`, `lib/encounter/cast.rb` |
 | Default spell damage adds every bonus on the casting roll. | Adds competency and tier only. Lingering damage too. | `default_spell_damage`, `lib/encounter/cast.rb` |
 | Nothing crosses to or from an assisting roll. | The lead hindering roll's bonuses cross to it, and its own cross back. | `ServerBuilder#propagate`, `propagation.js` |
