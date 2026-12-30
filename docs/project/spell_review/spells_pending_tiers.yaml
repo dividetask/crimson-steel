@@ -1454,8 +1454,8 @@ Call to Hand:
 # defense against Fetch. In review since 2026-12-30, not approved (thread
 # session_013XLu2bWop2LSEvnczHFjdj).
 # Open: the mana a ward uses is high for a shop (about 1,600 a day at Tier 1).
-# To settle before the catalog: a casting time is written in minutes
-# ("60 minutes"), and craft has no masonry or glasswork yet (skills.yaml).
+# To settle before the catalog: craft has no masonry or glasswork yet
+# (skills.yaml).
 Warded Walls:
   type: spell
   status: draft
@@ -1463,7 +1463,7 @@ Warded Walls:
   name: [Spirit Ward, Warded Walls, Warded Hall, Sanctum, Dire Warded Walls, Legendary Warded Walls]
   school: resonance
   subschool: warding
-  activation_time: 1 hour
+  activation_time: 60 minutes
   range: Touch
   duration: permanent, while charged
   # Learned mostly by NPCs.
@@ -1473,7 +1473,7 @@ Warded Walls:
   upkeep: [1 mana per sq ft per day, 1 mana per sq ft per day, 1 mana per sq ft per day, 1 mana per 5 sq ft per day]
   charge: [1 day, 1 week, 1 month, 1 season]
   variant_overrides:
-    - description: "Enchant up to rank*100 square feet of walls, floors, ceilings, doors or windows built with the craft. Free spirits of Tier 0 cannot pass through them; spirits already inside stay inside. An opening is a gap unless it is filled by a closed warded door or window. The ward stops when its charge runs out, and casting this again refills it."
+    - description: "Enchant up to rank*100 square feet of walls, floors, ceilings, doors or windows built with the craft. Free spirits of Tier 0 cannot pass through them; spirits already inside stay inside. An opening is a gap unless it is filled by a closed warded door or window. The Recharge spell refills it, and the ward stops working when the charge runs out."
     - description: "As Spirit Ward, but it stops spirits of Tier 1 or lower, and nothing can be teleported across it by a spell of Tier 1 or lower."
     - description: "As Warded Walls, but for spirits and spells of Tier 2 or lower."
     - description: "As Warded Hall, but for Tier 3 or lower, and open warded doors and windows still hold. Spells of Tier 3 or lower cannot look in from outside. You know when the ward blocks a spirit or a spell."
