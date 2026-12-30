@@ -296,6 +296,14 @@ Given a Damage Object from a Spell `Scorching Ray` with:
 
 ---
 
+## Spells with a Strength
+
+**A Spell's Strength rolls all its dice.** Strength 12, 16, 20 and 24 (prowess 1, 3, 5 and 7) throw 7, 9, 6 and 8 dice, the last two at competency +1, with the caster's Inherent Bonus.
+
+**A Spell that names another check uses that.** Mage Hand's bull rush is the caster's casting skill check, whatever the hand's Strength.
+
+---
+
 ## Is a Spell Item-Only?
 
 **Returns the `item_only` flag.** `ITEM_ONLY?("Dragon Breath")` returns true for a Spell with `item_only: true`; a Spell without the flag returns false.

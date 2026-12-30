@@ -324,3 +324,20 @@
 **Done:** All four Tiers are out of the drafts and the review file, since the reasons apply to every one. The rules to keep: calling creates creatures, manifesting force belongs to another school, and spirits do no chores willingly.
 
 **Open:** Wall of Force is the next group; Brett is shown it in the project chat.
+
+## 31. Wall of Force settled (2026-12-30, in the project chat)
+
+**Said, in order:**
+- To a draft that let nothing physical through: "That's not how force works. You gave it a strength score. Think of this as a pushing effect. You can push through and doing so doesn't break the spell"
+- To a rewrite with Strength 8/12/16/24, a 5' Tier 0 for 1 turn and a penalty on ranged attacks: "This is advanced. Protection domain sounds good. Make T0 concentration rank turns. 1 turn us lack luster. 5' square is really going to limit it's effectiveness. 10' is better even for T0. T1 no concentration is a good upgrade. I don't know what this penalty is but it should probably be removed. I'm concerned about the strength scores. You'll need to run numbers to see if they are actually effective"
+- To the rewrite with Strength 12/16/20/24 and its odds: "Group description: Conjures a wall of force blocking passage. Ranged attacks should be double tier. +1 for 0, +2 for 1. Approved"
+
+**Numbers:** the exact chance to push through on one Main Action, with every die, for a creature of the caster's Tier. Strength 10: 26/21/16/11% at Tiers 0 to 3. A strong fighter (17/17/21/24): 38/32/29/31%. The strongest in the bestiary (18/25/30/33): 42/49/46/47%. With the draft's Strengths and 6 dice, 12 and 16 rolled the same and Tier 0 let the fighter through 62% of the time.
+
+**Done:**
+- Wall of Force is in the catalog at Tiers 0 to 3 (Force Pane, Force Barrier, Wall of Force, Force Cage), advanced, for the Protection domain, with the light dome as its icon (Claude's pick).
+- The ranged penalty is -1, -2, -4 and -6. Brett wrote "+1" and "+2", read as its size.
+- A new rule, *Spells with a Strength* (abilities_design.md): the spell rolls every die its Strength gives it and adds the caster's inherent bonus. Mage Hand's maneuvers still use the casting skill.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open:** Shape Stone is the next group; Brett is shown it in the project chat.
