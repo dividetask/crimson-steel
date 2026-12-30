@@ -1475,25 +1475,20 @@ Call of Kali Ma:
 
 Spark Shower:
   type: spell
-  tier: [0, 1]
-  name: [Spark Shower, Shooting Stars]
+  tier: [0, 1, 2, 3]
+  name: [Spark Shower, Shooting Stars, Falling Stars, Starfall]
   school: resonance
-  subschool: elemental
+  subschool: illusion
   descriptors: [light]
-  target: ["1", "rank"]
   damage_type: radiant
   skills: [druidic, arcana]
-  save:
-    - attribute: dex
-      fail: blind
-      fumble: blind
-      success: "0"
-  duration: 1 turn
+  save: [{ attribute: dex, fail: blind, success: halved }]
   variant_overrides:
-    - range: Touch
-      description: "A shower of searing motes bursts over the target, dealing radiant damage that scales with the attribute used to cast the spell plus one per success, and blinding it. A save halves the damage and negates the blindness, while a fumble extends it to 1 minute."
-    - range: Medium
-      description: "Streaking motes rain down, each strike dealing radiant damage that scales with the attribute used to cast the spell plus one per success, and blinding the target. A save halves the damage and negates the blindness, while a fumble extends it to 1 minute."
+    - { range: Close, target: "1", save: [{ attribute: dex, fail: dazzled, success: halved }], duration: 1 turn, description: "Searing motes deal radiant damage to target creature. On a failed save it is dazzled." }
+    - { range: Medium, area: { shape: circle, size: 2, anchor: point, zone: false }, duration: 1 turn, description: "Streaking motes deal radiant damage to creatures in the area. On a failed save they are blinded." }
+    - { range: Long, area: { shape: circle, size: 4, anchor: point, zone: false }, duration: rank turns, description: "Streaking motes rain down on the area, dealing radiant damage to creatures in the area. On a failed save they are blinded." }
+    # The smaller motes: `linger` deals the damage, the Game Master calls for the save.
+    - { range: Long, area: { shape: circle, size: 8, anchor: point, linger: quarter, on_start_of_turn: [{ attribute: dex, fail: dazzled, success: "0", duration: 1 round }] }, duration: rank turns, description: "Streaking motes rain down on the area, dealing radiant damage to creatures in the area. On a failed save they are blinded. Additional smaller motes continue to rain down, dealing damage and dazzling creatures for 1 round on a failed save." }
   description: "Searing motes that burn and blind."
 
 Scry:

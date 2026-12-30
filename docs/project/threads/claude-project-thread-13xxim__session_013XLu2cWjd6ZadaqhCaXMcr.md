@@ -430,3 +430,11 @@ Then: "Bonuses include spell tier bonus as guidance, all competency including fr
 - Resist Poison, Ward Poison, Protection from Poison and Purge Poison: +1, +2, +4 and +6 Guidance to saves against poison. Arcana, Druidic, Healing; domain Protection. Purge Poison covers the caster and allies within 10 feet and takes 10 potency off each poison they carry (`poison_relief`).
 - A bonus against poison also counts on the save against a spell that poisons, a race's poison resistance included. It counted only on the poison's own saves.
 - Drafts no longer list classes, only skills, domain and the advanced flag.
+
+## 44. Spark Shower (2026-12-30)
+
+**Said:** Tier 0 is Close, not Touch, with a lesser blindness; Tiers 2 and 3 were underwhelming. On the revision: "T3 should dazzle on later attacks, still blinding on initial attack", then the wording of Tiers 1 to 3, with "The duration is for the blinded condition" on Tier 2.
+
+**Done:** Spark Shower, Shooting Stars, Falling Stars and Starfall, in the author's words with slips fixed. Radiant damage at Quarter Mod, Dexterity save for half. Tier 0 dazzles, the rest blind; the longer blindness on a fumble is gone. Starfall's Area lingers for Quarter Mod + Bonus Damage each round. Moved from elemental to illusion, where the other spells of real light are, so Arcane Tricksters can learn it.
+
+**Open:** the Dexterity save against Starfall's later dazzle is called by the Game Master, as Smoke Cloud's is. The app does not roll it.

@@ -19,7 +19,7 @@ RSpec.describe 'GET /spell-detail — school, advanced and damage', type: :reque
   it 'writes a subschool after its school' do
     expect(detail('Faint Illusion')).to include('Resonance (illusion)')
     expect(detail('Fire Dart')).to include('Resonance (elemental)')
-    expect(detail('Spark Shower')).to include('Resonance (elemental)')
+    expect(detail('Spark Shower')).to include('Resonance (illusion)')
   end
 
   it 'marks an advanced spell or version' do
