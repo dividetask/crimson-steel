@@ -15,6 +15,7 @@ Acid:
   name: [Acid Dart, Acid Burst, Acid Ball, Acid Rain]
   school: convergence
   subschool: conjuration
+  descriptors: [acid]
   damage_type: acid
   skills: [arcana, druidic]
   save: [{ attribute: dex, fail: full, success: halved }]
@@ -33,6 +34,7 @@ Electricity:
   name: [Electricity Dart, Lightning Burst, Ball Lightning, Thunderstorm]
   school: resonance
   subschool: elemental
+  descriptors: [electricity]
   damage_type: electricity
   skills: [arcana, druidic]
   save: [{ attribute: dex, fail: full, success: halved }]
@@ -51,6 +53,7 @@ Cold:
   name: [Cold Dart, Frost Burst, Ice Ball, Ice Storm]
   school: resonance
   subschool: elemental
+  descriptors: [cold]
   damage_type: cold
   skills: [arcana, druidic]
   save: [{ attribute: dex, fail: full, success: halved }]
@@ -161,6 +164,43 @@ Grudge:
     - { target: null, area: { shape: circle, size: 2, anchor: point, zone: false }, description: "As Grudge, but every creature in the area makes the save, and the penalty and bonus are 2." }
     - { range: Medium, target: null, area: { shape: circle, size: 6, anchor: point, foes: true, zone: false }, duration: rank minutes, description: "As Seething Feud, but it affects only enemies, the penalty and bonus are 3, and a creature that loses an attack this way cannot attack anyone but you until its next turn." }
   description: "Turn creatures' anger on you."
+
+Foresight:
+  type: spell
+  tier: [0, 1, 2, 3]
+  name: [Glimpse, Premonition, Precognition, Foresight]
+  school: augury
+  subschool: foresight
+  skills: [arcana]
+  range: Self
+  target: self
+  duration: 1 turn
+  variant_overrides:
+    - { description: "Announce your next action as part of rolling this spell. You may roll fewer dice than you plan to spend on that action. If you take the announced action then you may either keep the dice rolled and roll only the rest, or roll all of its dice anew. You must still spend dice on the next action as normal. Any dice rerolled or otherwise modified on this check cannot be modified again." }
+    - { activation_time: bonus, description: "Announce your next action as part of rolling this spell. You may roll fewer dice than you plan to spend on that action. If you take the announced action then you gain a +1 Guidance bonus on the roll, and you may either keep the dice rolled and roll only the rest, or roll all of its dice anew. You must still spend dice on the next action as normal. Any dice rerolled or otherwise modified on this check cannot be modified again." }
+    - { activation_time: bonus, duration: rank turns, description: "Announce your next action as part of rolling this spell. You may roll fewer dice than you plan to spend on that action. If you take the announced action then you gain a +2 Guidance bonus on the roll, and you may either keep the dice rolled and roll only the rest, or roll all of its dice anew. You must still spend dice on the next action as normal. Any dice rerolled or otherwise modified on this check cannot be modified again. Until the spell ends you can use it again as a bonus action, spending and rolling dice each time." }
+    - { activation_time: bonus, range: Close, target: "1", duration: rank turns, description: "You or an ally in Close range announces its next action as part of you rolling this spell. Roll at least 2 dice; you may roll fewer than that creature plans to spend on the action. If the creature takes the announced action then it gains a +3 Guidance bonus on the roll, and it may either keep the dice you rolled and roll only the rest, or roll all of its dice anew. It must still spend dice on the next action as normal. Any dice rerolled or otherwise modified on this check cannot be modified again. Until the spell ends you can use it again as a free action, spending and rolling dice each time." }
+  description: "Glimpse the moment before it comes, and meet it already knowing how it unfolds."
+
+Resist Energy:
+  type: spell
+  tier: [0, 1, 2, 3]
+  name: [Endure Elements, Resist Energy, Elemental Ward, Elemental Aegis]
+  school: resonance
+  subschool: warding
+  polarity: positive
+  domains: [Protection]
+  skills: [arcana, druidic]
+  range: Touch
+  target: "1"
+  duration: rank minutes
+  description_prefix: "Choose acid, cold, electricity or fire. Choosing fire also covers heat."
+  variant_overrides:
+    - { duration: rank hours, description: "Target creature takes 2 less damage from the chosen energy each time it is dealt, and gains a +1 Guidance bonus on saves against effects with its descriptor." }
+    - { description: "Target creature takes 5 less damage from the chosen energy each time it is dealt, and gains a +2 Guidance bonus on saves against effects with its descriptor." }
+    - { range: Self, target: null, area: { shape: circle, size: 2, anchor: caster }, description: "You and every ally in the area take 10 less damage from the chosen energy each time it is dealt, and gain a +4 Guidance bonus on saves against effects with its descriptor." }
+    - { range: Self, target: null, area: { shape: circle, size: 4, anchor: caster }, description: "You and every ally in the area take 20 less damage from the chosen energy each time it is dealt, and gain a +6 Guidance bonus on saves against effects with its descriptor." }
+  description: "Shelter creatures from the fury of the elements."
 
 Jingle:
   type: spell
@@ -1720,6 +1760,7 @@ Fire:
   name: [Fire Dart, Fire Burst, Fireball, Rain of Fire]
   school: resonance
   subschool: elemental
+  descriptors: [fire]
   damage_type: fire
   skills: [arcana, druidic]
   save: [{ attribute: dex, fail: full, success: halved }]
@@ -1962,6 +2003,7 @@ Fear:
   school: enchantment
   subschool: emotion
   domains: [Death]
+  skills: [perform_]
   range: Close
   target: "1"
   duration: rank turns

@@ -147,3 +147,23 @@
 **Rules for every series:** consider a domain for each; consider any emotion spell for Bards; no immunity by Tier 3, so Tiers 4 and 5 have room to grow.
 
 **Open:** approval of Foresight, Despair and Resist Energy; whether to drop Shield (Healing Word and Spiritual Shield cover it) and Smite (close to Divine Favor); whether Fear is a Bard spell too.
+
+## 15. Foresight and Resist Energy approved (2026-12-30, in the project chat)
+
+**Said,** to a numbered list of open questions:
+- Foresight: "Yes approved."
+- Despair: "Whats the difference between stunned and despondent?"
+- Resist Energy: "approved"
+- Drop Shield and Smite: "Yes"
+- Give Bards Fear: "Yes"
+- Drop Portent, which overlaps Foresight: "Yes"
+- On another question: "Context please. Always give me context"
+
+**Done:**
+- Foresight and Resist Energy are in the catalog, with the winged eye and the dome shield as icons (Claude's picks). Their effects are the DM's for now (developers_guide.md → *Combat and magic*).
+- The Acid, Cold, Electricity and Fire spells carry their descriptor, so that Resist Energy's save bonus has something to count against.
+- Fear is a Bard spell too, and stays in the Death domain.
+- Shield, Smite and Portent are out of the drafts.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open:** Despair, held until Brett has the answer about despondent. Glitterdust is the next group.
