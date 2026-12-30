@@ -246,6 +246,25 @@ Warded Walls:
     - description: "As Warded Hall, but up to rank*5,000 square feet and for Tier 3 or lower. It covers openings of any size, including open doors and windows. Spells of Tier 3 or lower cannot look in from outside. You know when the ward blocks a spirit or a spell. A charge lasts 1 season, and it unravels after 1 year dormant."
   description: "Bind protection into the walls of a home, a shop or a castle."
 
+Recall:
+  type: spell
+  tier: [0, 1, 2, 3]
+  name: [Step Back, Recall, Waypoint, Word of Recall]
+  school: convergence
+  subschool: translocation
+  domains: [Travel]
+  skills: [arcana]
+  range: Self
+  target: self
+  duration: rank turns
+  # The Area is who comes along on the return, not a place on the Map.
+  variant_overrides:
+    - { description: "Mark the square you stand in. Once in the duration, as a move action, you teleport back to the mark if it is within Close range. You are then stunned for 1 turn." }
+    - { duration: rank minutes, description: "Mark the square you stand in. Once in the duration, as a move action, you teleport back to the mark if it is within Medium range. You are then stunned for 1 turn." }
+    - { duration: rank hours, target: null, area: { shape: circle, size: 2, anchor: caster, zone: false }, description: "Mark the square you stand in. Once in the duration, as a move action, you and every willing creature in the area teleport back to the mark if it is within Long range. Everyone teleported is then stunned for 1 turn." }
+    - { duration: rank days, target: null, area: { shape: circle, size: 4, anchor: caster, zone: false }, description: "Mark the square you stand in. Once in the duration, as a move action, you and every willing creature in the area teleport back to the mark if it is within rank miles. Everyone teleported is then stunned for 1 turn. Making another mark ends the first." }
+  description: "Mark a place and teleport back to it."
+
 Foresight:
   type: spell
   tier: [0, 1, 2, 3]
