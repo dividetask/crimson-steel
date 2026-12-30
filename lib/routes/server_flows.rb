@@ -456,7 +456,7 @@ helpers do
       { 'id' => x['id'].delete_prefix('save-').to_i, 'save' => { 'successes' => x['successes'], 'aces' => x['crits'].to_i } }
     end
     picked = choices['target'].to_s
-    return saves if ['', 'none', 'multi', 'place'].include?(picked)
+    return saves if ['', 'none', 'multi', 'place', 'around'].include?(picked)
     own = rolls.find { |x| x['id'] == 'target' } || {}
     kind = choices['defense'].to_s.split('|').first.to_s
     target = { 'id' => choices['target'] }
@@ -527,6 +527,9 @@ helpers do
   def server_effect_text(a)
     case a['kind']
     when 'mana' then "mana +#{a['restored'] || a['amount']}"
+    when 'slay' then 'slain'
+    when 'affliction' then "#{a['name'].to_s.tr('_', ' ')} #{a['amount'].to_i}#{' as its turn starts' if a['on_turn']}"
+    when 'poison_relief' then "each poison −#{a['amount'].to_i}"
     when 'temp_hp' then "temp HP #{a['amount'].to_i}"
     when 'effect' then "#{a['name']}#{" (#{a['turns'].to_i} #{a['turns'].to_i == 1 ? 'turn' : 'turns'})" if a['turns']}"
     when 'bleed_reduction' then "bleeding −#{(a['removed'] || a['requested']).to_i}"

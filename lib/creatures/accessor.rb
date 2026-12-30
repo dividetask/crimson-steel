@@ -475,7 +475,7 @@ module Creatures
     # The unconditional Aggregated Modifiers on +target+, stacked per Bonus
     # Type (creatures_design.md → Aggregated Modifier Application to Speed).
     # +active_effects+: with what the Creature's Active Effects add to it (a
-    # cast Expeditious Retreat), stacked together with them.
+    # cast Personal Retreat), stacked together with them.
     def stacked_modifiers(target, active_effects: false)
       pairs = aggregated_modifiers(target: target).select { |m| m[:descriptors].empty? }
                                                   .map { |m| [m[:type], m[:amount]] }

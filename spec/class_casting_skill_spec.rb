@@ -152,6 +152,13 @@ RSpec.describe 'The Skill a class casts with', type: :request do
       expect(helpers.send(:known_spell_castables, barbarian, 20, 99)).to be_empty
     end
 
+    it 'has no Spell from a race trait that is always on, but has the Spell a race casts' do
+      expect(CreatureSheet.spell_info('low_light_vision')).to be_nil
+      expect(CreatureSheet.spell_info('darkvision')).to be_nil
+      expect(CreatureSheet.spell_info('Low Light Vision')).to include(tier: 1, base: 'Low Light Vision')
+      expect(CreatureSheet.spell_info('surface_thoughts')).to include(base: 'Surface Thoughts')
+    end
+
     it 'has none of the Spells its class picked until the class gives the ability' do
       rec = Marshal.load(Marshal.dump(accessor('Veyl Aetheris').record))
       expect(CreatureSheet.spells(Creatures::Accessor.new(rec))).not_to be_empty

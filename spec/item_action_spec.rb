@@ -143,10 +143,10 @@ RSpec.describe 'A Potion or a Scroll', type: :request do
 
     it 'begins a Long Cast and is used up as it begins' do
       out = use('Scroll of Hearsay')
-      expect(out).to include('begun' => true, 'spell' => 'Faint Hearsay', 'item_consumed' => a_kind_of(String))
+      expect(out).to include('begun' => true, 'spell' => 'Whisper to Spirits', 'item_consumed' => a_kind_of(String))
       expect(out).not_to include('draws')
       expect(carried).not_to include('Scroll of Hearsay')
-      expect(es.casting(@mine[:id]).map { |e| e[:spell_name] }).to eq(['Faint Hearsay'])
+      expect(es.casting(@mine[:id]).map { |e| e[:spell_name] }).to eq(['Whisper to Spirits'])
       expect(Conditions.store.instance_for(@mine[:creature_id]).active_effect_names).to include('casting')
     end
 
@@ -161,9 +161,9 @@ RSpec.describe 'A Potion or a Scroll', type: :request do
       @round = 100 + (30 * 60 / 6) + 1
       acc = Creatures.lookup(pc[:id])
       ready = helpers.send(:spell_castables, @mine, acc, 20, 0).find { |sp| sp[:finishing] }
-      expect(ready).to include(name: 'Faint Hearsay', mana_cost: 0, affordable: true)
+      expect(ready).to include(name: 'Whisper to Spirits', mana_cost: 0, affordable: true)
       post '/encounter/resolve_cast', JSON.generate(
-        commit: true, spell_name: 'Faint Hearsay', spell: { name: 'Faint Hearsay' },
+        commit: true, spell_name: 'Whisper to Spirits', spell: { name: 'Whisper to Spirits' },
         caster: { id: @mine[:id], dice: main_min, speed: 0, successes: 1 }, targets: []
       ), dm_env
       out = JSON.parse(last_response.body)

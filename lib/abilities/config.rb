@@ -43,6 +43,7 @@ module Abilities
     def save_attributes;        @data['Save Attributes List'] || [];      end
     def save_outcome_keys;      @data['Save Outcome Keys'] || [];         end
     def properties;             @data['Properties'] || {};                end
+    def spell_descriptors;      @data['Spell Descriptors'] || {};         end
     def spell_schools;          @data['Spell Schools'] || {};             end
     def spell_screen_terms;     @data['Spell Screen Terms'] || {};        end
     def spell_subschools;       @data['Spell Subschools'] || {};          end

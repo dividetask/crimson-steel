@@ -6,14 +6,14 @@ require 'tmpdir'
 require_relative '../../app'
 
 # encounter_design.md → No aggressive actions: cases in encounter_tests.md → No aggressive actions.
-RSpec.describe 'Lull: no aggressive actions', type: :request do
+RSpec.describe 'Calm: no aggressive actions', type: :request do
   include Rack::Test::Methods
   def app = Sinatra::Application
 
   let(:tmp) { Dir.mktmpdir('lull') }
   after { FileUtils.remove_entry(tmp) if File.exist?(tmp) }
 
-  LULL_KNOWN = ['Fleeting Lull', 'Lull Creature', 'Fire Dart', 'Divine Favor', 'Trivial Daze'].freeze
+  LULL_KNOWN = ['Fleeting Calm', 'Calm Creature', 'Fire Dart', 'Divine Favor', 'Daze'].freeze
   LULL_REASON = 'lulled: no aggressive actions'.freeze
 
   # c1 is a Player Character; c2 and c3 are the other side.
@@ -87,7 +87,7 @@ RSpec.describe 'Lull: no aggressive actions', type: :request do
 
   describe 'the Save' do
     it 'failed, lays Lulled for the Spell\'s turns' do
-      out = cast('Fleeting Lull')
+      out = cast('Fleeting Calm')
       expect(out['ok']).not_to be(false), out.inspect
       expect(lulled?(@orc)).to be(true)
       held = Conditions.store.instance_for('c2').active_conditions.find { |c| c[:name].to_s == 'lulled' }
@@ -95,13 +95,13 @@ RSpec.describe 'Lull: no aggressive actions', type: :request do
     end
 
     it 'lasts "rank turns" from the Lesser Spell, as any Spell\'s Condition does' do
-      cast('Lull Creature')
+      cast('Calm Creature')
       held = Conditions.store.instance_for('c2').active_conditions.find { |c| c[:name].to_s == 'lulled' }
       expect(held[:turns_left]).to eq(creature('c1').ranks_for('arcana'))
     end
 
     it 'made, lays nothing' do
-      cast('Fleeting Lull', saved: true)
+      cast('Fleeting Calm', saved: true)
       expect(lulled?(@orc)).to be(false)
     end
   end
@@ -123,13 +123,13 @@ RSpec.describe 'Lull: no aggressive actions', type: :request do
       expect(last_response.status).to eq(422)
       expect(out['error']).to eq("Creature c2 is #{LULL_REASON}")
       # A Save its target rolls is aggressive too.
-      cast('Trivial Daze', by: @orc, at: @bard, commit: false)
+      cast('Daze', by: @orc, at: @bard, commit: false)
       expect(last_response.status).to eq(422)
     end
 
     it 'still casts a Spell that harms nobody, and one that calms' do
       expect(cast('Divine Favor', by: @orc, at: @orc)['ok']).not_to be(false)
-      expect(cast('Fleeting Lull', by: @orc, at: @bard)['ok']).not_to be(false)
+      expect(cast('Fleeting Calm', by: @orc, at: @bard)['ok']).not_to be(false)
       expect(lulled?(@orc)).to be(true)
     end
 
@@ -137,7 +137,7 @@ RSpec.describe 'Lull: no aggressive actions', type: :request do
       opts = spell_options(@orc)
       dart = opts.find { |o| o['value'] == 'Fire Dart' }
       expect(dart).to include('disabled' => true, 'title' => LULL_REASON)
-      calm = opts.find { |o| o['value'] == 'Fleeting Lull' }
+      calm = opts.find { |o| o['value'] == 'Fleeting Calm' }
       expect(calm['disabled']).to be(false)
       expect(calm).not_to have_key('title')
       expect(last_response.body).to include(%(title="#{LULL_REASON}" disabled>Fire Dart</button>))
@@ -163,7 +163,7 @@ RSpec.describe 'Lull: no aggressive actions', type: :request do
       es.add_condition(@wolf[:id], 'lulled', turns: 2)
     end
 
-    it 'aimed at a lulled creature ends the Lull of its whole side, hit or miss' do
+    it 'aimed at a lulled creature ends the Calm of its whole side, hit or miss' do
       seen = attack(by: @bard, at: @wolf, commit: false)
       expect(seen['ends_conditions']).to eq([{ 'condition' => 'lulled', 'label' => 'Lulled',
                                                'ids' => [@orc[:id], @wolf[:id]],
@@ -188,9 +188,17 @@ RSpec.describe 'Lull: no aggressive actions', type: :request do
       expect(lulled?(@wolf)).to be(true)
     end
 
-    it 'is not another Lull, nor a Spell that harms nobody' do
+    it 'aimed at an ally leaves what Calm Crowd laid; aimed at the creature, it ends' do
+      [@orc, @wolf].each { |c| es.remove_condition(c[:id], 'lulled') }
+      [@orc, @wolf].each { |c| cast('Calm Crowd', at: c) }
+      expect([lulled?(@orc), lulled?(@wolf)]).to eq([true, true])
+      expect(attack(by: @bard, at: @wolf)['ends_conditions'].first['names']).to eq(['Creature c3'])
+      expect([lulled?(@orc), lulled?(@wolf)]).to eq([true, false])
+    end
+
+    it 'is not another Calm, nor a Spell that harms nobody' do
       es.remove_condition(@orc[:id], 'lulled')
-      out = cast('Fleeting Lull', at: @orc)
+      out = cast('Fleeting Calm', at: @orc)
       expect(out).not_to have_key('ends_conditions')
       expect([lulled?(@orc), lulled?(@wolf)]).to eq([true, true])
       cast('Divine Favor', at: @wolf)

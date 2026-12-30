@@ -31,7 +31,7 @@ Sibling domains:
 | Attack roll | The spell is a spell attack, answered with a defense instead of a save. |
 | Damage type | The type of its damage (Chapter 10). |
 
-An **advanced** spell can be learned only from classes that allow it and never from feats. A **language-dependent** spell does nothing to a target that cannot understand you, and a **willing** spell does nothing to a creature that refuses it.
+An **advanced** spell can be learned only from classes that allow it and never from feats; clerics may learn those cast with invocation. A **language-dependent** spell does nothing to a target that cannot understand you, and a **willing** spell does nothing to a creature that refuses it.
 
 **Components.** Unless its entry says otherwise, a spell needs words and gestures: you cannot cast it if you cannot speak, or cannot move your hands freely.
 
@@ -100,7 +100,7 @@ Some spells are not affected by their roll, and thus the roll is skipped. They s
 @player
 **Save.** The target saves with the attribute the spell names, and your casting roll hinders it (Chapter 3). If the save succeeds, the target takes the spell’s *success* result, and otherwise its *fail* result. If the check fumbles and the spell lists a *fumble* result, the target takes that instead. Effects listed outside the save apply either way.
 
-Some spells let the target **shake them off**: on its turn it spends the action the spell names to save again, as an individual check, and a success ends the effect.
+Some spells let the target **shake them off**: on its turn it spends the action the spell names to save again, as an individual check, and a success ends the effect. When that action is a free action, the save is rolled at the start of the turn, with the saves against afflictions.
 
 **Attack roll.** The spell is a spell attack (Chapter 10). It can be dodged or blocked, but not parried. The strike of a Spiritual Weapon is a melee attack, and can be parried.
 
@@ -224,7 +224,7 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `activation_time` | string | no | Action Alias, Real-Time Alias, `"<N> turns"`, `"<N> minutes"`, or a random time such as `"3d10 minutes"`. **Default `main`** when omitted on a Spell or Talent without a `trigger`. |
 | `range` | string or int, or a list of them | no* | A named Range (e.g. `Close`), a bare integer in feet, or an inline per-rank Formula declared on the Spell (e.g. `"50*rank"`). A list is parallel to the Variant Axis: one range per Variant. *Optional when `trigger` is present.* |
 | `target` | string | no | `"self"`, `"object"`, an integer string, or a Formula. **Optional.** A Spell with an `area` and no `target` affects every creature in the area. A Spell with both `target` and `area` uses the named target as the area's anchor (when the Area's `anchor` is `target`). A Spell with `target` only and no `area` directly names creatures or an object. |
-| `alt_target` | `point` / `object`, or a list of both | no | The Spell may be aimed at a creature (its `target`, with its `save`) **or** at a point (its `area` placed on the Map) or an object. Aimed at a point or an object it has no Save and rolls nothing: its caster pays its Mana and the Action Minimum in Combat Pool dice, and its Area catches whoever is in it with no Save. On an object, its Area is placed where the object is, and the DM moves it with the object (Improved Silence). `null` on a Variant Override takes it away (Gag). |
+| `alt_target` | `point` / `object`, or a list of both | no | The Spell may be aimed at a creature (its `target`, with its `save`) **or** at a point (its `area` placed on the Map) or an object. Aimed at a point or an object it has no Save and rolls nothing: its caster pays its Mana and the Action Minimum in Combat Pool dice, and its Area catches whoever is in it with no Save, unless the Area has an `on_create` Save (Grease). On an object, its Area is placed where the object is, and the DM moves it with the object (Improved Silence). `null` on a Variant Override takes it away (Gag). |
 | `requires_willing` | bool | no | Default `false`. When `true`, the Ability only affects willing targets; unwilling targets are unaffected even if no save is offered. Implicit `true` for `target: self`. |
 | `save` | list of Save Spec | no | **Default `[]`** (no save) when omitted. |
 | `attack_roll` | bool | no | Default `false`. |
@@ -239,7 +239,7 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `effect_hash` | dict | no | Named values referenced from `description` and Effect strings. |
 | `channel` | Channel Block | no | Presence makes the Ability a Channeled Ability. |
 | `prerequisite` | string | no | Catalog Ability name of a lower-Tier Spell this Spell is based upon. The prerequisite Spell must sometimes be learned before this one can be. |
-| `advanced` | bool | spell only | Default `false`. An advanced Spell is learned only by a Class whose `spell_selection` declares `advanced: true` (see `creatures_advancement.yaml`). Set in a Variant Override, it marks that version alone. |
+| `advanced` | bool | spell only | Default `false`. An advanced Spell is learned only by a Class whose `spell_selection` declares `advanced: true` (see `creatures_advancement.yaml`). Set in a Variant Override, it marks that version alone. A Cleric's pool does not read it: an advanced Spell cast with Invocation is common to every Cleric like any other (Paralysis), and one listed for a domain is that domain's. |
 | `inherits_from` | string | no | Catalog Ability name of a parent Ability whose fields seed this entry's defaults. The Abilities module resolves a child by starting with the parent's resolved Ability, then shallow-overriding with the child's declared fields. Used for talent families. |
 | `mana_cost` | integer | no | Default `0`. Mana spent on activation (Talents only — Spells use the per-Tier Mana Cost table in `abilities_config.yaml`). |
 | `required_condition` | string | no | Names a Condition the user must currently hold for this Ability to be available. Combat surfaces the Ability only when the Creature has the named Condition active. Example: `rage` for talents that only function while raging. |
@@ -253,10 +253,16 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `item_only` | bool | spell only | Default `false`. Suppresses universal item form appending. Rejected on Talents. |
 | `polarity` | enum | spell only | One of `positive` (a beneficial Spell: cure, buff, voluntary attunement) or `forced` (a harmful or involuntary one). It signs the damage magnitudes (*Resolve Spell*), and Improved Healing lowers the Magic Toxicity of `positive` Spells only. **Optional** — when omitted it is inferred at resolution time (`forced` when the Spell has `attack_roll: true`, a `damage_type`, or a damage Effect string; `positive` otherwise). Rejected on Talents. |
 | `area` | Area | no | Turns the Ability into AOE. |
-| `properties` | list of string | no | Keys into `Properties`. |
+| `properties` | list of string | no | Keys into `Properties`. Shown after the school with the `descriptors`, and defined where the Spell's conditions are: *Enchantment (delusion) [language-dependent]*. |
+| `descriptors` | list of string | spell only | Keys into `Spell Descriptors`. A save against the Spell counts the bonuses whose Modifier Entry names one of them, or the Spell's school. Shown after the school: *Resonance (amplification) [light]*. |
+| `former_names` | list of string | spell only | Names the series had before. An Item of an old name (*Potion of Darkvision*) is an Item of this Spell. |
 | `prefix`, `suffix`, `name` | list of string \| null | no | Per-Variant name parts. Parallel to the Variant Axis. |
 | `variant_overrides` | list of (dict \| null) | no | Sparse per-Variant overrides. |
 | `modifiers` | list of Modifier Entry | no | Always-On Modifier read-through. See Operations. |
+| `slay` | Slay Block | no | The Spell kills outright. See *Slay Block*. |
+| `strike` | Strike Block | no | The Spell attacks by itself while it lasts. See *Strike Block*. |
+| `affliction` | string | no | The Affliction the Spell inflicts. See *Affliction Spells*. |
+| `poison_relief` | integer | no | Potency taken off each poison on a target. See *Poison Relief*. |
 | `target_escape_save` | Target Escape Save | no | When present, the Ability's target may spend the indicated action on its own turn to attempt a new save; success ends the effect early. |
 | `grants_equipment` | list of string | no | Equipment IDs the Ability grants to the Creature. Used by the Natural Attack Talent and similar; the granting Class or Race fills in the list. Schema defined here; aggregation and weapon lookup are deferred to the Equipment domain. |
 
@@ -282,7 +288,7 @@ Field on a Catalog Ability or on an entry in `modifier_abilities.yaml`. Shape:
 |---|---|---|
 | `target` | string | What the bonus applies to (`speed`, `attack`, `perception`, etc.). The target vocabulary is owned by the consuming domain (Combat, Equipment, etc.) — Abilities does not police it. |
 | `type` | string | Bonus Type Name — must name an entry in the `Bonus Types List` config. Validated by Abilities at load time. |
-| `descriptors` | list of string | Optional scope tags. Free-form. |
+| `descriptors` | list of string | Optional scope tags. On a `save`: the bonus counts only against an Affliction of that category, or a Spell of that school or with that descriptor. |
 | `add` | signed number or Formula | Value to apply. May be a Formula of `level` / `tier` / `caster_tier`. Abilities returns Formulas verbatim; consumers evaluate. |
 
 The Abilities module validates `type` against the `Bonus Types List` and returns the Modifier Entry verbatim. Aggregation across Abilities, type-stacking rules, and Formula evaluation against the Creature's level happen in Creatures and Combat.
@@ -297,6 +303,8 @@ A Spell's own `tier` in an `add` Formula is the `tier` its Effect Hash reads (*E
 | `condition` | enum or absent | `on_fail` or `on_fumble`. Absent means unconditional. |
 | `save_target` | enum | Who rolls the save. Default `target` (the Ability's named target). Other values: `observers` (creatures who perceive the effect), `area_creatures` (every creature in the Ability's `area`), `caster` (the caster rolls). |
 | `duration` | Duration or absent | How long the Conditions this Save lays last. Absent: the Ability's own `duration`. |
+| `above` | mapping or absent | Other results for a target whose score in `attribute` is higher than `score`: `{ attribute, score, <outcome_key>… }`, `fail` required. They replace every result of the Save Spec for that target. The score is the Effective Attribute, Ability Damage taken off (Lesser Paralyze: a Creature whose Wisdom is drained to 10 can be paralyzed). |
+| `attacked_alone` | bool | Default `false`. A Condition this Save lays that ends when its Creature or an ally is attacked (lulled) ends only when the Creature itself is (Calm Crowd). |
 | `<outcome_key>` | Effect string | One entry per Save Outcome Key — `fail` (required), `success` (optional), `fumble` (optional). |
 
 An Effect string is one of:
@@ -305,6 +313,7 @@ An Effect string is one of:
 - An Effect Name from `../conditions/conditions_effect_names.yaml`.
 - A damage Formula (per the rules in *Damage Object*).
 - The directive `halved` — the spell's full output is halved per the *Halved Effect* rule below. Useful when a successful save reduces but does not negate the spell's output.
+- The directive `slain` — the creature dies (*Slay Block*).
 - The directive `shock` — the creature gains shock equal to the damage the cast dealt it.
 
 An outcome may list several, e.g. `[halved, hampered]`.
@@ -323,13 +332,46 @@ For each Severity from Major down to Minor:
 - Combine: Minor = 1 (halved) + 1 (from Moderate downgrade) = 2. Moderate = 0 (halved) + 1 (from Major downgrade) = 1. Major = 0.
 - Final: 2 Minor, 1 Moderate, 0 Major.
 
+### Slay Block
+
+| Field | Type | Description |
+|---|---|---|
+| `target` | enum | Whom the Spell works on: `helpless` or `dying`. Any other creature is left out. |
+| `heal_as` | string | A Spell whose `effect_hash` caps what the caster heals, at the cast Tier. |
+| `modifiers` | list of Modifier Entry | What the caster gains with the healing, for the Spell's `duration`. |
+
+A creature that fails the Save dies, whatever its hit points, Temporary HP or Damage Reduction; a dying creature is given no Save. The caster gains the healing and the `modifiers` once, when at least one creature slain is of the cast Tier or higher. The healing brings no magic toxicity. An Area leaves no Zone.
+
+### Affliction Spells
+
+A Spell with an `affliction` (`../conditions/conditions_afflictions.yaml`) inflicts it on every target, whatever the Spell's Save rolls: the outcome is `afflicted`. Its potency is reckoned as for a strike (*Strike Block*), and its net Successes are the casting check's less the Save's (one below 0 adds to them), at least 0. The Save's `fail` and `success` are `"0"`.
+
+With no Area it is inflicted at the cast (Poisonous Vapors). An Area placed on the Map gives it instead to each creature that starts its turn inside (Poisonous Cloud): `../encounter/encounter_design.md` → *Afflicting Areas*. With no active Map the cast inflicts one dose on the creatures it names, and the Game Master gives the later ones.
+
+A bonus on saves against poison counts on the Save of a Spell whose Affliction is a poison, and on the poison's own saves.
+
+### Poison Relief
+
+A Spell with `poison_relief` takes that much potency off every Affliction of category `poison` its targets carry, once, as it is cast (Purge Poison). A poison at 0 ends.
+
+### Strike Block
+
+| Field | Type | Description |
+|---|---|---|
+| `against` | list of string | The Conditions that lay a creature open to it: `[held, pinned]`. |
+| `damage_type` | string | What its attacks deal. |
+| `affliction` | string, optional | An Affliction (`../conditions/conditions_afflictions.yaml`) that each hit dealing damage inflicts, at a potency of the caster's bonuses on the attack plus its net Successes; a poison's is the Spell's Tier + all Competency + the caster's Inherent Bonus + Quarter Mod of the casting attribute + net Successes. Ascendancy is in the Rolls already. |
+
+On each of its caster's turns while the Spell lasts, the turn it is cast on included, it may make one light attack against each creature in its Area under one of those Conditions (Strangling Vines). It rolls the caster's casting skill as a melee attack and deals the default Spell damage. The attack is a Free action and costs no Combat Pool. Nothing keeps it up: neither damage to its caster nor a caster who cannot act ends it.
+
 ### Target Escape Save
 
 | Field | Type | Description |
 |---|---|---|
 | `action` | string | Activation Time string for the action the target spends on its own turn. |
 | `attribute` | enum | Save attribute the target re-rolls. One of `str`, `dex`, `con`, `int`, `wis`, `cha`. |
-| `on_success` | enum | `end` (default): a made save ends the effect. `step_down`: it moves the Spell's Condition one step down its ladder (blind → clouded vision → dazzled → none). A full turn action save is offered as *Save Again* (`../encounter/encounter_design.md` → *Break Free → Save Again*). |
+| `ends` | list of Effect Name | Free saves only: the Conditions a made save ends, of those the Spell laid; the others stay (Hideous Laughter: `[stunned]`, its target stays prone). All of them when absent. |
+| `on_success` | enum | `end` (default): a made save ends the effect. `step_down`: it moves the Spell's Condition one step down its ladder (blind → clouded vision → dazzled → none). A full turn action save is offered as *Save Again* (`../encounter/encounter_design.md` → *Break Free → Save Again*); a free one is rolled with the Affliction Saves before the turn starts (→ *Free Saves*). |
 
 Resolution is caller-side: Combat presents the option to the target on its turn, whatever the effect takes away from that turn, and it is then the only action the turn offers a target that cannot otherwise act (`../encounter/encounter_design.md` → *A Creature that cannot act is skipped, not passed over*). On success, the effect ends.
 
@@ -360,13 +402,17 @@ Presence of a Channel Block makes a Catalog Ability a Channeled Ability. The Com
 | `shape` | enum | required | `line`, `cone`, `square`, `circle`. *(configurable)* |
 | `size` | non-neg int, Formula or named Range | required | In 5-foot squares. Never feet. May be a Formula string (e.g. `"rank"`, `"8*rank"`) resolved against `rank` and floored at cast time, the same way `range` and `target` scale. A named Range (`Close`, `Medium`, `Long`) is that Range's distance at the caster's rank, in squares: a Spell cast by touch can reach creatures out to Long with `range: Touch` and an Area of `size: Long`. |
 | `anchor` | enum | `point` | Where the area is centered. `point` (caster designates a point at cast time), `target` (centered on and moves with the Ability's named target), `caster` (centered on and moves with the caster). |
-| `on_enter` | Save Block | null | Save Block applied to any Creature that enters the Zone after cast. Becomes the `on_enter` trigger of the Conditions Zone Effect when the spell creates a Zone. |
+| `on_create` | Save Block | null | On an `alt_target` Spell: the Save asked of each Creature in the Area when it is placed at a point, in place of the Spell's own `save`, which is for the creature it is aimed at (Grease coats that creature and nobody in the Area). |
+| `on_enter` | Save Block | null | Save Block applied to any Creature that enters the Zone after cast. Its `duration` is how long what it lays lasts. Becomes the `on_enter` trigger of the Conditions Zone Effect when the spell creates a Zone. |
+| `on_start_of_turn` | Save Block | null | Save Block for any Creature that starts a turn inside the Zone (Smoke Cloud). The Game Master calls for it. |
 | `on_end_of_turn` | Save Block | null | Save Block applied to any Creature that ends a turn inside the Zone. Becomes the `on_end_of_turn` trigger of the Conditions Zone Effect. |
 | `suppress` | enum | absent | `silence`, `items`, `spells` or `magic`. The Zone holds the magic of whoever stands in it, each level all the ones before it too (`../encounter/encounter_design.md` → *Suppressed magic*). The Silence series. |
 | `splash` | enum | absent | `bonus`, on a burst (an attack-roll Variant whose Area is anchored on its target) only. The creature aimed at takes a plain hit; every other creature the Area catches takes Bonus Damage alone, saved for half (`../encounter/encounter_design.md` → *A burst*). |
 | `linger` | enum | absent | `quarter` or `half`. The Area keeps hurting: each Creature that starts its turn inside the Zone takes that mod of the casting attribute + the damage bonus, with no roll and no save (`../encounter/encounter_design.md` → *Lingering Areas*). A circle or a square only. |
+| `foes` | bool | `false` | The Area works only on the caster's foes: a Creature of its side that it catches rolls no Save and nothing is laid on it (Mass Paralyze). |
+| `zone` | bool | `true` | `false`: the Area only says whom the cast catches, and leaves no Zone on the Map for its duration (Calm Crowd). |
 
-The top-level `save:` block on a spell with an `area:` doubles as the Zone's `on_create` trigger — fired on cast for every Creature already inside the Zone. The spell-domain casting routine calls Conditions' *Create Zone Effect* with the three triggers (on_create from the top-level save, on_enter, on_end_of_turn) and the area geometry; Atlas and Conditions own the Zone's lifecycle from there.
+The top-level `save:` block on a spell with an `area:` doubles as the Zone's `on_create` trigger — fired on cast for every Creature already inside the Zone. The spell-domain casting routine calls Conditions' *Create Zone Effect* with the triggers (on_create from the top-level save, on_enter, on_start_of_turn, on_end_of_turn) and the area geometry; Atlas and Conditions own the Zone's lifecycle from there.
 
 ### Trigger Spec
 
@@ -554,6 +600,19 @@ Their conditions last 1 round (the Save Spec's `duration`). Fire, Acid and Sacre
 **In the catalog.** A burst is a Variant with `attack_roll: true` and an Area whose `anchor` is `target`; Tier 1's carries `splash: bonus`. A Variant with an Area and no `target` is placed by its caster (Tiers 2 to 4). A Variant with `target: all` reaches every creature in range (Tier 5). Combat resolves the damage and the saves from those fields (`../encounter/encounter_design.md` → *Attack / Cast / Use Item* → *A burst*). Tier 3's *After the cast* is the Area's `linger: quarter`, which Combat applies (`../encounter/encounter_design.md` → *Lingering Areas*); the Tier 4 and Tier 5 rows of that column are applied by the DM.
 
 *Source: the author's rulings on `claude/wizardly-allen-y2tj56`, 2026-12-02, written up on `claude/wizardly-ride-tbxz4c`.*
+
+### How big a bonus is
+
+What a Spell's direct bonus on a roll is worth, for whoever writes one:
+
+| The bonus covers | Tier 0 | Tier 1 and up | Tiers 0 to 3 |
+|---|---|---|---|
+| Rolls in general: attack rolls, saves, every use of a Skill | 1 | the Tier | +1, +1, +2, +3 |
+| One specific use of one Skill (climb checks, moving quietly) | 1 | twice the Tier | +1, +2, +4, +6 |
+
+Bonuses to an attribute or to speed are not bonuses on a roll and are not on this scale.
+
+*Source: the author, 2026-12-30.*
 
 ## Operations
 

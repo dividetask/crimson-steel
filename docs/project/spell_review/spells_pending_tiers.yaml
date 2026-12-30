@@ -16,6 +16,8 @@
 #   spell_study_spec (versions learned later): an Arcane Trickster's Sift
 #     opens Tiers 4 and 5 at levels 16 and 30.
 # Spells with only Tiers 4-5 left the catalog whole: Reshape.
+# Repair left it whole on 2026-12-30: the author is not ready for it. Its icon
+# was anvil.png, and the feat Tinker's Touch casts it.
 
 Heal:
   type: spell
@@ -116,9 +118,12 @@ Rending Chord:
       channel: { mode: fire, apply_on_cast: true, retarget: true, description: "Repeat the spell against any foe within range." }
       description: "Concentrate on striking chords at target foe; you may change targets each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +4, and the target's armor takes a quarter of the damage dealt as Durability Damage."
     - range: Medium
-      target: "2"
-      channel: { mode: fire, apply_on_cast: true, retarget: true, description: "Repeat the spell against any two foes within range." }
-      description: "Concentrate on striking chords at two target foes; you may change targets each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +6, and the target's armor takes half of the damage dealt as Durability Damage."
+      target: null
+      area: { shape: circle, size: 4, anchor: point }
+      attack_roll: false
+      save: [{ attribute: dex, fail: full, success: halved }]
+      channel: { mode: fire, apply_on_cast: true, retarget: true, description: "Repeat the spell, moving the area anywhere within range." }
+      description: "Concentrate on striking chords at every creature in the area; you may move the area each turn. Each makes a save or takes slashing damage by Spiritual Weapon's formula +6, and half on a success. Its armor takes half of the damage dealt as Durability Damage."
     - range: Medium
       target: null
       area: { shape: circle, size: 6, anchor: target }
@@ -234,8 +239,8 @@ Resistance:
     # Half the bonus of the Tier 1 version for a quarter of its Mana: it lasts turns, not minutes.
     - { duration: rank turns, description: "Target creature gains a +{bonus} Guidance bonus to all saving throws." }
     - { description: "Target creature gains a +{bonus} Guidance bonus to all saving throws." }
-    - { range: Close, target: "2", description: "Up to 2 target creatures gain a +{bonus} Guidance bonus to all saving throws." }
-    - { range: Close, target: "4", duration: rank hours, description: "Up to 4 target creatures gain a +{bonus} Guidance bonus to all saving throws." }
+    - { range: Self, target: null, area: { shape: circle, size: 2, anchor: caster }, description: "You and every ally in the area gain a +{bonus} Guidance bonus to all saving throws." }
+    - { range: Self, target: null, area: { shape: circle, size: 4, anchor: caster }, duration: rank hours, description: "You and every ally in the area gain a +{bonus} Guidance bonus to all saving throws." }
     - { range: Close, target: all, duration: rank hours, description: "Every ally within range gains a +{bonus} Guidance bonus to all saving throws." }
     - { range: Close, target: all, duration: 24 hours, description: "Every ally within range gains a +{bonus} Guidance bonus to all saving throws. If you choose only one creature, the bonus is permanent." }
   description: "Grant a Guidance bonus to all saving throws."
@@ -247,8 +252,7 @@ Magic Vestments:
   school: transmutation
   subschool: imbuing
   skills: [arcana, invocation]
-  range: Close
-  target: "2"
+  range: Self
   duration: rank minutes
   items: [oil]
   modifiers:
@@ -265,16 +269,19 @@ Magic Vestments:
       target: "1"
       modifiers: [{ target: damage_reduction, type: Guidance, add: 1 }]
       description: "Target creature's armor or clothing becomes +1 armor."
-    - description: "The armor or clothing of up to 2 target creatures becomes +2 armor."
-    - target: "4"
+    - area: { shape: circle, size: 2, anchor: caster }
+      description: "The armor or clothing of you and every ally in the area becomes +2 armor."
+    - area: { shape: circle, size: 4, anchor: caster }
       duration: 1 hour
       modifiers: [{ target: damage_reduction, type: Guidance, add: 3 }]
-      description: "The armor or clothing of up to 4 willing target creatures becomes +3 armor. It also gains one armor property of your choice it qualifies for, replacing any it already has."
-    - target: all
+      description: "The armor or clothing of you and every ally in the area becomes +3 armor. It also gains one armor property of your choice it qualifies for, replacing any it already has."
+    - range: Close
+      target: all
       duration: 24 hours
       modifiers: [{ target: damage_reduction, type: Guidance, add: 4 }]
       description: "The armor or clothing of every willing ally within range becomes +4 armor. It also gains one armor property of your choice it qualifies for, replacing any it already has."
-    - target: all
+    - range: Close
+      target: all
       duration: 24 hours
       modifiers: [{ target: damage_reduction, type: Guidance, add: 5 }]
       description: "The armor or clothing of every willing ally within range becomes +5 armor, or one set of armor or clothing of a willing creature within range does permanently. It also gains one armor property of your choice it qualifies for, replacing any it already has."
@@ -340,7 +347,7 @@ Command:
   variant_overrides:
     - { description: "Target creature is unable to move upon a failed save." }
     - { description: "Target creature is compelled to obey one of the following commands upon a failed save: drop (held items), approach, flee, or stay." }
-    - { target: "2", duration: "2 turns", description: "Target creatures are compelled to obey one of the following commands upon a failed save: drop (held items), approach, flee, stay, or grovel (fall prone)." }
+    - { target: null, area: { shape: square, size: 2, anchor: point }, duration: "2 turns", description: "Creatures in the spell effect are compelled to obey one of the following commands upon a failed save: drop (held items), approach, flee, stay, or grovel (fall prone)." }
     - { area: { shape: circle, size: 6, anchor: target }, duration: "2 turns", description: "Creatures in the spell effect are compelled to obey one of the following commands upon a failed save: drop (held items), approach, flee, stay, or grovel (fall prone)." }
     - { target: all, duration: "3 turns", description: "Every enemy is compelled to obey one of the following commands upon a failed save: drop (held items), approach, flee, stay, or grovel (fall prone)." }
     - { target: all, duration: "rank turns", properties: null, description: "Every enemy is compelled to obey any one-word command upon a failed save." }
@@ -905,8 +912,8 @@ Might:
   variant_overrides:
     - { modifiers: [{ target: str, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus to Strength." }
     - { modifiers: [{ target: str, type: Guidance, add: 2 }], description: "Target creature gains a +2 Guidance bonus to Strength." }
-    - { range: Close, target: "2", modifiers: [{ target: str, type: Guidance, add: 4 }], description: "Up to 2 target creatures gain a +4 Guidance bonus to Strength, and deal damage as if one size larger." }
-    - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: str, type: Guidance, add: 6 }], description: "Up to 4 target creatures gain a +6 Guidance bonus to Strength, and deal damage as if one size larger." }
+    - { range: Self, target: null, area: { shape: circle, size: 2, anchor: caster }, modifiers: [{ target: str, type: Guidance, add: 4 }], description: "You and every ally in the area gain a +4 Guidance bonus to Strength, and deal damage as if one size larger." }
+    - { range: Self, target: null, area: { shape: circle, size: 4, anchor: caster }, duration: rank hours, modifiers: [{ target: str, type: Guidance, add: 6 }], description: "You and every ally in the area gain a +6 Guidance bonus to Strength, and deal damage as if one size larger." }
     - { range: Close, target: all, duration: rank hours, modifiers: [{ target: str, type: Guidance, add: 8 }], description: "Every ally within range gains a +8 Guidance bonus to Strength, and deals damage as if one size larger." }
     - { range: Close, target: all, duration: 24 hours, modifiers: [{ target: str, type: Guidance, add: 10 }], description: "Every ally within range gains a +10 Guidance bonus to Strength and deals damage as if two sizes larger. If you choose only one creature, the bonus is permanent." }
   description: "Grant a Guidance bonus to Strength."
@@ -953,7 +960,7 @@ Illusion:
     - { range: Long, area: { shape: square, size: 8 }, channel: { mode: fire, attack_roll: true, retarget: true, description: "The illusion attacks one creature." }, description: "Create an illusion that can be seen, heard and felt. Its force has a Strength equal to your casting attribute: it can block a passage, push or lift. Each concentrate action lets the illusion attack a creature, dealing force damage." }
     - { range: Long, area: { shape: square, size: 16 }, duration: "rank hours", channel: null, description: "Create an illusion that can be seen, heard and felt, with real heat and cold, that holds without your concentration. Its force has a Strength equal to your casting attribute. Once per round one illusion makes a heavy attack, dealing force, fire or cold damage." }
     - { range: Long, area: { shape: square, size: 32 }, duration: permanent, channel: null, description: "Create illusions that can be seen, heard and felt, with real heat and cold, that hold without your concentration. Their force has a Strength equal to your casting attribute. Once per round up to rank illusions each make a heavy attack, dealing force, fire or cold damage. They have Intelligence, Wisdom and Charisma 4, enough to act on simple orders by themselves." }
-  description: "Create real light, sound and, at higher Tiers, force, heat and cold. Concentration up to Greater."
+  description: "Create illusions that can be seen, heard and felt."
 
 Phantasm:
   type: spell
@@ -1025,8 +1032,8 @@ Grace:
   variant_overrides:
     - { modifiers: [{ target: dex, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus to Dexterity." }
     - { modifiers: [{ target: dex, type: Guidance, add: 2 }], description: "Target creature gains a +2 Guidance bonus to Dexterity." }
-    - { range: Close, target: "2", modifiers: [{ target: dex, type: Guidance, add: 4 }], description: "Up to 2 target creatures gain a +4 Guidance bonus to Dexterity." }
-    - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: dex, type: Guidance, add: 6 }], description: "Up to 4 target creatures gain a +6 Guidance bonus to Dexterity." }
+    - { range: Self, target: null, area: { shape: circle, size: 2, anchor: caster }, modifiers: [{ target: dex, type: Guidance, add: 4 }], description: "You and every ally in the area gain a +4 Guidance bonus to Dexterity." }
+    - { range: Self, target: null, area: { shape: circle, size: 4, anchor: caster }, duration: rank hours, modifiers: [{ target: dex, type: Guidance, add: 6 }], description: "You and every ally in the area gain a +6 Guidance bonus to Dexterity." }
     - { range: Close, target: all, duration: rank hours, modifiers: [{ target: dex, type: Guidance, add: 8 }], description: "Every ally within range gains a +8 Guidance bonus to Dexterity." }
     - { range: Close, target: all, duration: 24 hours, modifiers: [{ target: dex, type: Guidance, add: 10 }], description: "Every ally within range gains a +10 Guidance bonus to Dexterity. If you choose only one creature, the bonus is permanent." }
   description: "Grant a Guidance bonus to Dexterity."
@@ -1043,8 +1050,8 @@ Vigor:
   variant_overrides:
     - { modifiers: [{ target: con, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus to Constitution." }
     - { modifiers: [{ target: con, type: Guidance, add: 2 }], description: "Target creature gains a +2 Guidance bonus to Constitution." }
-    - { range: Close, target: "2", modifiers: [{ target: con, type: Guidance, add: 4 }], description: "Up to 2 target creatures gain a +4 Guidance bonus to Constitution." }
-    - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: con, type: Guidance, add: 6 }], description: "Up to 4 target creatures gain a +6 Guidance bonus to Constitution." }
+    - { range: Self, target: null, area: { shape: circle, size: 2, anchor: caster }, modifiers: [{ target: con, type: Guidance, add: 4 }], description: "You and every ally in the area gain a +4 Guidance bonus to Constitution." }
+    - { range: Self, target: null, area: { shape: circle, size: 4, anchor: caster }, duration: rank hours, modifiers: [{ target: con, type: Guidance, add: 6 }], description: "You and every ally in the area gain a +6 Guidance bonus to Constitution." }
     - { range: Close, target: all, duration: rank hours, modifiers: [{ target: con, type: Guidance, add: 8 }], description: "Every ally within range gains a +8 Guidance bonus to Constitution." }
     - { range: Close, target: all, duration: 24 hours, modifiers: [{ target: con, type: Guidance, add: 10 }], description: "Every ally within range gains a +10 Guidance bonus to Constitution. If you choose only one creature, the bonus is permanent." }
   description: "Grant a Guidance bonus to Constitution."
@@ -1061,8 +1068,8 @@ Wit:
   variant_overrides:
     - { modifiers: [{ target: int, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus to Intelligence." }
     - { modifiers: [{ target: int, type: Guidance, add: 2 }], description: "Target creature gains a +2 Guidance bonus to Intelligence." }
-    - { range: Close, target: "2", modifiers: [{ target: int, type: Guidance, add: 4 }], description: "Up to 2 target creatures gain a +4 Guidance bonus to Intelligence." }
-    - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: int, type: Guidance, add: 6 }], description: "Up to 4 target creatures gain a +6 Guidance bonus to Intelligence." }
+    - { range: Self, target: null, area: { shape: circle, size: 2, anchor: caster }, modifiers: [{ target: int, type: Guidance, add: 4 }], description: "You and every ally in the area gain a +4 Guidance bonus to Intelligence." }
+    - { range: Self, target: null, area: { shape: circle, size: 4, anchor: caster }, duration: rank hours, modifiers: [{ target: int, type: Guidance, add: 6 }], description: "You and every ally in the area gain a +6 Guidance bonus to Intelligence." }
     - { range: Close, target: all, duration: rank hours, modifiers: [{ target: int, type: Guidance, add: 8 }], description: "Every ally within range gains a +8 Guidance bonus to Intelligence." }
     - { range: Close, target: all, duration: 24 hours, modifiers: [{ target: int, type: Guidance, add: 10 }], description: "Every ally within range gains a +10 Guidance bonus to Intelligence. If you choose only one creature, the bonus is permanent." }
   description: "Grant a Guidance bonus to Intelligence."
@@ -1079,8 +1086,8 @@ Insight:
   variant_overrides:
     - { modifiers: [{ target: wis, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus to Wisdom." }
     - { modifiers: [{ target: wis, type: Guidance, add: 2 }], description: "Target creature gains a +2 Guidance bonus to Wisdom." }
-    - { range: Close, target: "2", modifiers: [{ target: wis, type: Guidance, add: 4 }], description: "Up to 2 target creatures gain a +4 Guidance bonus to Wisdom." }
-    - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: wis, type: Guidance, add: 6 }], description: "Up to 4 target creatures gain a +6 Guidance bonus to Wisdom." }
+    - { range: Self, target: null, area: { shape: circle, size: 2, anchor: caster }, modifiers: [{ target: wis, type: Guidance, add: 4 }], description: "You and every ally in the area gain a +4 Guidance bonus to Wisdom." }
+    - { range: Self, target: null, area: { shape: circle, size: 4, anchor: caster }, duration: rank hours, modifiers: [{ target: wis, type: Guidance, add: 6 }], description: "You and every ally in the area gain a +6 Guidance bonus to Wisdom." }
     - { range: Close, target: all, duration: rank hours, modifiers: [{ target: wis, type: Guidance, add: 8 }], description: "Every ally within range gains a +8 Guidance bonus to Wisdom." }
     - { range: Close, target: all, duration: 24 hours, modifiers: [{ target: wis, type: Guidance, add: 10 }], description: "Every ally within range gains a +10 Guidance bonus to Wisdom. If you choose only one creature, the bonus is permanent." }
   description: "Grant a Guidance bonus to Wisdom."
@@ -1097,8 +1104,8 @@ Presence:
   variant_overrides:
     - { modifiers: [{ target: cha, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus to Charisma." }
     - { modifiers: [{ target: cha, type: Guidance, add: 2 }], description: "Target creature gains a +2 Guidance bonus to Charisma." }
-    - { range: Close, target: "2", modifiers: [{ target: cha, type: Guidance, add: 4 }], description: "Up to 2 target creatures gain a +4 Guidance bonus to Charisma." }
-    - { range: Close, target: "4", duration: rank hours, modifiers: [{ target: cha, type: Guidance, add: 6 }], description: "Up to 4 target creatures gain a +6 Guidance bonus to Charisma." }
+    - { range: Self, target: null, area: { shape: circle, size: 2, anchor: caster }, modifiers: [{ target: cha, type: Guidance, add: 4 }], description: "You and every ally in the area gain a +4 Guidance bonus to Charisma." }
+    - { range: Self, target: null, area: { shape: circle, size: 4, anchor: caster }, duration: rank hours, modifiers: [{ target: cha, type: Guidance, add: 6 }], description: "You and every ally in the area gain a +6 Guidance bonus to Charisma." }
     - { range: Close, target: all, duration: rank hours, modifiers: [{ target: cha, type: Guidance, add: 8 }], description: "Every ally within range gains a +8 Guidance bonus to Charisma." }
     - { range: Close, target: all, duration: 24 hours, modifiers: [{ target: cha, type: Guidance, add: 10 }], description: "Every ally within range gains a +10 Guidance bonus to Charisma. If you choose only one creature, the bonus is permanent." }
   description: "Grant a Guidance bonus to Charisma."
@@ -1364,7 +1371,7 @@ Call of Kali Ma:
     - { range: Close, save: [{ attribute: con, fail: "1 major damage", success: "0" }], target_escape_save: null, channel: null, duration: instant, description: "Remotely squeeze and damage the target's heart." }
     - { range: Close, save: [{ attribute: con, fail: "1 major damage", success: "0" }], description: "While concentrating squeeze and damage the target's heart until they make a successful save." }
     - { description: "While concentrating squeeze and damage the target's heart and paralyze them until they make a successful save." }
-    - { range: Long, target: "2", save: [{ attribute: con, fail: ["tier + competency major damage", paralyzed], success: "0" }], target_escape_save: { action: free, attribute: con }, channel: null, duration: rank turns, description: "Each round each target is paralyzed with pain as their heart is crushed until they make a successful save." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: point }, save: [{ attribute: con, fail: ["tier + competency major damage", paralyzed], success: "0" }], target_escape_save: { action: free, attribute: con }, channel: null, duration: rank turns, description: "Each round every creature in the area is paralyzed with pain as its heart is crushed, until it makes a successful save." }
     - { range: Long, target: "rank/2", save: [{ attribute: con, fail: ["tier + competency major damage", paralyzed], success: "0" }], target_escape_save: { action: free, attribute: con }, channel: null, duration: rank turns, description: "Each round each target is paralyzed with pain as their heart is crushed until they make a successful save." }
     - { range: Long, target: "rank/2", save: [{ attribute: con, fail: ["tier + competency major damage", paralyzed], success: "0" }], target_escape_save: { action: free, attribute: con }, channel: null, duration: rank turns, description: "Each round each target is paralyzed with pain as their heart is crushed until they make a successful save. A heart crushed to 0 hit points stops." }
   description: "Crush a target's heart."

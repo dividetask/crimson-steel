@@ -65,17 +65,17 @@ icons:
   Web: cobweb.png
   Light: lantern.png
   Darkness: crescent_moon.png
-  Darkvision: cat_eye.png
+  Low Light Vision: cat_eye.png
   Dazzle: sparkle.png
   Blindspot: shadow.png
   Obscuring Mist: smoke_cloud.png
-  Wisp: gust_of_wind.png
+  Deadly Cloud: smoke_skull.png
   Muffle: feather.png
   Command: crossed_chains.png
-  Hold Person: padlock.png
+  Paralysis: padlock.png
   Presence: crown.png
   Insight: scales.png
-  Lull: sleeping_moon.png
+  Calm: sleeping_moon.png
   Daze: spiral.png
   Confusion: tornado.png
   Fear: snarling_wolf.png
@@ -89,7 +89,6 @@ icons:
   Mage Hand: spectral_hand.png
   Grasp: webbed_hand.png
   Latchwork: rune_key.png
-  Repair: anvil.png
   Create Pit: pit.png
   Create Spiked Pit: pit.png
   Slick: puddle.png

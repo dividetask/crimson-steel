@@ -60,10 +60,10 @@ helpers do
 
   # An aggressive Spell (encounter_design.md → No aggressive actions): it
   # rolls to hit, deals damage, or makes its targets roll a Save. One whose
-  # Save only calms (Lull) is not.
+  # Save only calms (Calm) is not.
   def hostile_variant?(v)
     return false unless v.is_a?(Hash)
-    return true if v['attack_roll'] || Array(v['damage_type']).compact.any?
+    return true if v['attack_roll'] || v['slay'] || Array(v['damage_type']).compact.any?
     save = Array(v['save']).first or return false
     return false unless %w[target area_creatures].include?((save['save_target'] || 'target').to_s)
     laid = Array(save['fail']).map(&:to_s)
@@ -92,10 +92,11 @@ helpers do
   def attacked_conditions(target_ids)
     sides = Array(target_ids).filter_map { |id| encounter_state.combatant(id.to_i) }
                              .map { |t| creature_is_pc?(t[:creature_id]) }.uniq
+    aimed = Array(target_ids).map(&:to_i)
     found = {}
     encounter_state.combatants.each do |c|
       next unless sides.include?(creature_is_pc?(c[:creature_id]))
-      encounter_state.attacked_conditions(c[:id]).each do |n|
+      encounter_state.attacked_conditions(c[:id], ally: !aimed.include?(c[:id])).each do |n|
         e = (found[n] ||= { condition: n, label: condition_label(n), ids: [], names: [] })
         e[:ids] << c[:id]
         e[:names] << tracker_name(c)
@@ -142,19 +143,24 @@ helpers do
 
   # A Spell aimed at a creature or a point / an object (abilities_design.md →
   # `alt_target`): one more entry in the Cast list for each, "Silence (at a
-  # point)", with no Save and no roll — the Action Minimum is spent. On an
+  # point)", with no Save and no roll — the Action Minimum is spent — unless its
+  # Area has a Save of its own (`on_create`: Grease). On an
   # object its Area is placed where the object is, like a point's, and the
   # DM moves it with the object (encounter_design.md → Aimed at a creature or a point).
   def alt_aim_castables(sp)
     return [] if Array(sp[:alt_aim]).empty? || sp[:channeling] || sp[:finishing] || sp[:begins]
     sp[:alt_aim].map do |alt|
+      save = placed_save(sp[:area])
       sp.merge(key: "#{sp[:key]}@#{alt}", display: "#{sp[:display]} (#{ALT_AIM_LABELS[alt]})",
-               requires_roll: false, save: nil, attack_roll: false, burst: false, multi_max: nil,
+               requires_roll: !!save, save: save, attack_roll: false, burst: false, multi_max: nil,
                creature_area: false, alt_aim: nil, aimed_at: alt,
-               skill_options: [Array(sp[:skill_options]).first].compact,
+               skill_options: save ? sp[:skill_options] : [Array(sp[:skill_options]).first].compact,
                area: sp[:area], object_target: alt == 'object' && !sp[:area])
     end
   end
+
+  # The Save an `alt_target` Spell's Area asks of those in it when it is placed.
+  def placed_save(area) = area.is_a?(Hash) ? Array(area['on_create']).first : nil
 
   def alt_aims(variant)
     Array(variant && variant['alt_target']).map(&:to_s).select { |a| ALT_AIM_LABELS.key?(a) }
@@ -223,6 +229,35 @@ helpers do
       !Array(variant && variant['save']).empty?
   end
 
+  # An Area around its caster whose creatures roll the Save (encounter_design.md
+  # → A Save around its caster). A Save its observers roll later is not one.
+  def around_caster?(variant, area)
+    save = Array(variant && variant['save']).first
+    area.is_a?(Hash) && area['anchor'].to_s == 'caster' && area['shape'].to_s != 'cone' && !!save &&
+      %w[target area_creatures].include?((save['save_target'] || 'target').to_s)
+  end
+
+  # What a save against this Spell is against, for the bonuses that count only then.
+  def save_descriptors(variant)
+    [variant['school'], *variant['descriptors'], (Conditions::Catalog.shared.affliction(variant['affliction'])['category'] if variant['affliction'])].compact
+  end
+
+  # Whether a Spell that kills outright works on this Combatant (abilities_design.md → Slay Block).
+  def slayable?(combatant_id, slay)
+    return false if encounter_state.creature_dead?(combatant_id)
+    slay['target'].to_s == 'dying' ? encounter_state.creature_dying?(combatant_id) : encounter_state.creature_helpless?(combatant_id)
+  end
+
+  # A blessing on its caster and the allies around it (encounter_design.md →
+  # A blessing around its caster).
+  def ally_area?(variant, area)
+    area.is_a?(Hash) && area['anchor'].to_s == 'caster' && Array(variant && variant['modifiers']).any? &&
+      Array(variant['save']).empty? && !variant['attack_roll']
+  end
+
+  # Drunk or rubbed on, such a Spell works on that one creature.
+  def one_creature_item?(item) = %w[potion oil].include?((item && (item[:form] || item['form'])).to_s)
+
   def aimed_spell?(name, tier = nil)
     v = (spell_variant_definition(name, tier) rescue nil) or return false
     base, = (spell_base_axis(name) rescue nil)
@@ -250,9 +285,16 @@ helpers do
     return :aim if aimed_cone?(variant, area)
     ch = variant['channel'] || raw['channel'] || {}
     return :upkeep unless ch['mode'].to_s == 'fire'
-    return :attack if ch['attack_roll']
+    return :attack if ch['attack_roll'] || moving_area?(variant, area)
     return :check if (ch['effect_hash'] || {})['bleed_reduction']
     :upkeep
+  end
+
+  # A fire channel that places its Area anew each turn (Grand Rending Chord).
+  def moving_area?(variant, area)
+    ch = (variant && variant['channel']) || {}
+    area.is_a?(Hash) && area['anchor'].to_s != 'caster' && ch['mode'].to_s == 'fire' && !!ch['retarget'] &&
+      Array(variant['save']).any?
   end
 
   # Who has rolled a Save against an aimed Spell, as the panels read it:
@@ -277,7 +319,7 @@ helpers do
 
   # The Long Casts a Combatant is in the middle of, worded for the panels
   # (encounter_design.md → While casting):
-  #   "Casting Faint Hearsay: 17 minutes (3d10: 4 + 6 + 7), until 14:32"
+  #   "Casting Whisper to Spirits: 17 minutes (3d10: 4 + 6 + 7), until 14:32"
   #   "Casting Detect Magic: turn 1 of 2"
   #   "Detect Magic: ready to finish"
   # A `casting` Condition laid by hand has no Spell: its line carries the
@@ -513,9 +555,10 @@ helpers do
     multi_max   = if Array(v['save']).first || v['attack_roll']
                     multi_target_max(v['target'], target_rank)
                   end
-    area = nil unless area.is_a?(Hash)
+    area = nil if !area.is_a?(Hash) || (one_creature_item?(item) && ally_area?(v, area))
     anchor = area && area['anchor'].to_s
     aimed  = aimed_cone?(v, area)
+    around = !fills_reservoir && around_caster?(v, area)
     # A Scroll takes its Spell's casting time when that is longer; a Potion
     # never does (encounter_design.md → Long Cast).
     long_time = item && item[:form].to_s != 'scroll' ? nil : Encounter::Cast.long_cast_time(act)
@@ -523,6 +566,7 @@ helpers do
       tier: tier, mana_cost: mana_cost, skill: primary[:skill], skill_options: skopts,
       dice_cap: primary[:dice_cap], competency: primary[:competency],
       damage_type: Array(v['damage_type']).compact.first, school: v['school'],
+      descriptors: save_descriptors(v), slay: v['slay'],
       attack_roll: (fills_reservoir ? false : !!v['attack_roll']), save: (fills_reservoir ? nil : Array(v['save']).first),
       # A Touch Spell's attack roll is a melee attack; any other is ranged.
       touch: Array(v['range']).first.to_s.casecmp?('touch'),
@@ -539,8 +583,8 @@ helpers do
       affordable: mana_left.nil? || mana_cost <= mana_left,
       # An Area anchored on its caster is cast on the caster: its Zone follows them.
       # A cone is the exception: its caster aims it at the creatures it catches.
-      item: item, self_only: self_only || v['target'].to_s == 'self' || (anchor == 'caster' && !aimed),
-      aimed: aimed,
+      item: item, self_only: self_only || v['target'].to_s == 'self' || (anchor == 'caster' && !aimed && !around),
+      aimed: aimed, around: around,
       # Cast as a Reaction (encounter_design.md → A Reaction Spell); one that
       # names its own trigger is offered where that trigger is resolved.
       reaction: reacts && !item, own_trigger: !v['reaction_trigger'].to_s.empty?,
@@ -719,6 +763,7 @@ helpers do
         # No Reaction — so no Dodge or Block — while helpless or distracted. A Save is not one.
         no_reactions: !(encounter_state.creature_can_react?(c[:id]) rescue true),
         helpless: (encounter_state.creature_helpless?(c[:id]) rescue false),
+        dying: (encounter_state.creature_dying?(c[:id]) rescue false),
         flatfooted_immune: flatfooted_immune?(tacc),
         against: %w[melee ranged].to_h { |kind| [kind, attacks_against_modifiers(c[:id], kind)] },
         saves: %i[str dex con int wis cha].each_with_object({}) { |a, h| h[a] = roll_inputs_for(tacc, "#{a}_save", attribute_override: a) } }
@@ -893,6 +938,18 @@ helpers do
             rolled = Array(held && held[:saves]).map { |s| s[:id].to_i }
             target_options(aim_by_hand.reject { |c| rolled.include?(c[:id]) }, roll_id: 'target', self_id: caster[:id])
           end
+        elsif sp[:around]
+          # encounter_design.md → A Save around its caster.
+          if aim_on_map
+            near  = creatures_around(caster[:id], sp[:area])
+            near  = foes_of(caster[:id], near) if sp[:area]['foes']
+            near  = near.filter_map { |id| encounter_state.combatant(id) }
+            names = near.empty? ? 'no creatures' : near.map { |c| tracker_name(c) }.join(', ')
+            [{ value: 'around', key: 'around', group: 'around', label: "Every creature in the area: #{names}", summary: names,
+               caught: near.map { |c| { combatant_id: c[:id], label: tracker_name(c) } } }]
+          else
+            target_options(aim_by_hand, roll_id: 'target', self_id: caster[:id])
+          end
         elsif sp[:creature_area]
           combatant_target_opts
         elsif sp[:area] && !sp[:burst]
@@ -910,6 +967,8 @@ helpers do
           [{ value: 'object', key: 'object', group: 'object', label: 'Object',
              summary: 'Object', auto: true,
              patch: { set_excluded: [{ id: 'target', excluded: true }] } }]
+        elsif sp[:slay]
+          combatant_target_opts.select { |o| slayable?(o[:value].to_i, sp[:slay]) }
         elsif sp[:attack_roll] && sp[:multi_max].to_i <= 1
           attack_target_opts
         else
@@ -917,7 +976,7 @@ helpers do
         end
     end
     multi_map = spells.each_with_object({}) { |sp, h| h[sp[:key]] = sp[:multi_max] if sp[:multi_max] }
-    spells.each { |sp| multi_map[sp[:key]] = MULTI_TARGET_ALL if sp[:aimed] && !aim_on_map }
+    spells.each { |sp| multi_map[sp[:key]] = MULTI_TARGET_ALL if (sp[:aimed] || sp[:around]) && !aim_on_map }
     target_step = { key: 'target', label: 'Target', options_by: %w[spell], options_map: target_map,
                     multi_by: %w[spell], multi_map: multi_map }
 
@@ -966,10 +1025,13 @@ helpers do
             opts.concat(cast_defense_branch('block', 'Block', t[:block], speed: 0, save: false, pool: t[:pool],
                                             extra_bpl: def_inh, caster_bpl: caster_bpl)) if t[:has_shield]
           end
+        elsif sp[:save] && sp[:slay] && t[:dying]
+          opts << { value: 'none', group: 'none', label: 'No save (dying)', summary: 'No save (dying)', auto: true,
+                    patch: { set_excluded: [{ id: 'target', excluded: true }] } }
         elsif sp[:save]
           attr = sp[:save]['attribute'].to_s
           tacc  = Creatures.lookup(t[:creature_id]) rescue nil
-          extra = tacc ? CreatureModifiers.save_modifiers(tacc, attr, descriptors: [sp[:school]].compact) : []
+          extra = tacc ? CreatureModifiers.save_modifiers(tacc, attr, descriptors: sp[:descriptors]) : []
           opts.concat(cast_defense_branch("save:#{attr}", "#{attr_label(attr)} save",
                                           t[:saves][attr.to_sym] || t[:dodge], speed: 0, save: true,
                                           pool: t[:pool], extra_bpl: extra + def_inh, caster_bpl: caster_bpl))
@@ -977,7 +1039,7 @@ helpers do
         defense_map["#{t[:id]}|#{sp[:key]}"] = opts
       end
     end
-    spells.select { |sp| sp[:area] && !sp[:burst] && !sp[:self_only] && !sp[:creature_area] }.each do |sp|
+    spells.select { |sp| sp[:area] && !sp[:burst] && !sp[:self_only] && !sp[:creature_area] && !sp[:around] }.each do |sp|
       defense_map["place|#{sp[:key]}"] = [
         { value: 'area', key: 'area', group: 'area', label: 'Resolve in the area',
           summary: 'Apply to the creatures in the footprint',

@@ -69,11 +69,10 @@ RSpec.describe 'Abilities.lookup' do
   end
 
   it 'takes a range and a duration given per Variant' do
-    expect((0..2).map { |i| Abilities.lookup('Glamour', axis_index: i)['range'] }).to eq(%w[Close Close Long])
+    expect((0..3).map { |i| Abilities.lookup('Glamour', axis_index: i)['range'] }).to eq(%w[Close Self Self Self])
     expect((0..3).map { |i| Abilities.lookup('Locate', axis_index: i)['range'] }).to eq([100, 500, 5280, 52_800])
     expect((0..3).map { |i| Abilities.lookup('Locate', axis_index: i)['duration'] })
       .to eq(['rank minutes', 'rank minutes', 'rank*10 minutes', 'rank hours'])
-    expect(Abilities.resolve_range(Abilities.lookup('Glamour', axis_index: 2), rank: 4)).to be > Abilities.resolve_range(Abilities.lookup('Glamour', axis_index: 0), rank: 4)
   end
 
   it 'names an inheriting Ability by its own key, not its parent\'s' do

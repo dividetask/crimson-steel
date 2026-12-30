@@ -329,26 +329,36 @@ The caster knows *Mage Hand* (`maintain`; its channel is upkeep) and *Heal Petty
 
 The caster has 4 ranks in the Skill it casts with, and a minute is 10 Rounds.
 
-**Tier 0 counts as a half.** Trivial Resistance (`tier * 2`, `rank turns`) lays a +1 Guidance bonus on its target's saves, for 4 Rounds. Lesser Resistance (`rank minutes`) lays +2, for 40 Rounds.
+**A bonus lasts as its Spell does.** Trivial Resistance (`rank turns`) lays a +1 Guidance bonus on its target's saves, for 4 Rounds. Lesser Resistance (`rank minutes`) lays +1, for 40 Rounds.
 
-**A bonus written out is laid as written.** Minor Grace lays a +1 Guidance bonus on its target's Dexterity, Lesser Grace +2, Proper Grace +4, and the target's Dexterity reads that much higher each time: bonuses of one Type do not add up. Might, Vigor, Wit, Insight and Presence do the same for Strength, Constitution, Intelligence, Wisdom and Charisma.
+**A blessing around its caster.** The caster's Token is at 10,10; an ally's is 2 squares off, another's 4, another's 6, and a foe's is beside it. Proper Might (10-foot radius) is on the caster and the first ally; Greater Might (20-foot) on the second too; neither on the foe, and no Zone is placed. With no Token for the caster, it is on the caster alone. An Oil of Magic Vestments is on the creature it is rubbed on. Mass Guarded Sight is on the caster and the first ally, and places no Zone.
+
+**A Spell that slays.** Death Knell on a paralyzed Tier 1 creature that fails its Save: it is dead, and its caster heals up to 4 minor and 2 moderate damage with no toxicity; on a made Save nothing happens. A dying creature is offered no Save. A creature that is not helpless is not offered as a target. Death Toll on a Tier 1 creature kills it and gives its caster nothing; on a Tier 2 creature its caster also gains +2 Morale on attack rolls. Death Harvest kills every dying creature in its Area without a Save, heals its caster once and leaves no Zone.
+
+**A Spell's save bonus.** With Lesser Resistance on it (+1 Guidance on every save), a creature's Save against a Spell carries +1 Guidance, aimed at it alone or in an Area. With Guarded Sight (+2 Circumstance against the light descriptor) its Save against Dazzle or Flash carries +2 Circumstance; against Stun it does not.
+
+**An Area for foes only.** Mass Paralyze, placed over an ally and a foe of its caster, asks the foe alone for a Save and paralyzes it; the ally is untouched. A foe that makes its Save is distracted.
+
+**An Area its channel moves.** Grand Rending Chord is placed on the Map, halves its damage on a Dexterity save and leaves no Zone; its channel is placed again and deals its damage again.
+
+**A bonus written out is laid as written.** Minor Grace lays a +1 Guidance bonus on its target's Dexterity, Lesser Grace +2, Proper Grace +4 on its caster's, and that Dexterity reads that much higher each time: bonuses of one Type do not add up. Might, Vigor, Wit, Insight and Presence do the same for Strength, Constitution, Intelligence, Wisdom and Charisma.
 
 ### A Reaction Spell
 
-`Main Action Minimum = 4`, `Bonus Action Minimum = 2`, `Reaction Action Minimum = 2`. The Bard knows *Faint Glamour* and *Trivial Grasp* (Reactions), *Lesser Healing Word* (a Reaction that names its own trigger), *Divine Favor* (a Bonus Action) and *Fire Dart* (a Main Action); its Dice Cap is 6. The Orc and the Wolf are the other Combatants. Combat is running.
+`Main Action Minimum = 4`, `Bonus Action Minimum = 2`, `Reaction Action Minimum = 2`. The Bard knows *Targeted Glamour* and *Grasp* (Reactions), *Lesser Healing Word* (a Reaction that names its own trigger), *Divine Favor* (a Bonus Action) and *Fire Dart* (a Main Action); its Dice Cap is 6. The Orc and the Wolf are the other Combatants. Combat is running.
 
-**In its caster's own list.** On the Bard's turn its Spells name `Faint Glamour (reaction)`. The dice offered are 2 to 6 for Faint Glamour, 2 for Trivial Grasp (it rolls nothing) and 4 to 6 for Fire Dart.
+**In its caster's own list.** On the Bard's turn its Spells name `Targeted Glamour (reaction)`. The dice offered are 2 to 6 for Targeted Glamour, 2 for Grasp (it rolls nothing) and 4 to 6 for Fire Dart.
 
 **A cast's action.** On the Bard's turn, with 2 Main Actions and its full round attack:
 
-- Faint Glamour committed: 2 Main Actions left, the full round attack stands.
+- Targeted Glamour committed: 2 Main Actions left, the full round attack stands.
 - Divine Favor committed: 2 Main Actions left.
 - Fire Dart committed: 1 Main Action left, the full round attack is over.
 
 **On another Combatant's turn.** On the Orc's turn:
 
-- The Bard's Reaction Spells are Faint Glamour and Trivial Grasp, and no other — not Lesser Healing Word, not Fire Dart. Faint Glamour's dice start at 2.
-- Faint Glamour committed with 3 dice at the Orc: the Bard's Combat Pool is 3 lower and its Mana spent is the Spell's Mana; the Bard's Main Actions and the Orc's are what they were, and the Orc's full round attack stands.
+- The Bard's Reaction Spells are Targeted Glamour and Grasp, and no other — not Lesser Healing Word, not Fire Dart. Targeted Glamour's dice start at 2.
+- Targeted Glamour committed with 3 dice at the Orc: the Bard's Combat Pool is 3 lower and its Mana spent is the Spell's Mana; the Bard's Main Actions and the Orc's are what they were, and the Orc's full round attack stands.
 - With the Bard distracted the same cast is refused — `<the Bard's name> cannot react` — and nothing is spent.
 
 **Who can react.** On the Orc's turn the Bard is the one Combatant who can react with a Spell. Distracted, it is not; nor is it on its own turn.
@@ -430,6 +440,8 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Shock shortens the next turn.** A Creature with a Combat Pool of 8 and 3 Shock starts its turn: 5 dice remain and its Shock is 0. With 11 Shock: no dice remain and 3 Shock stays; at its next *Start Turn* 5 dice remain and its Shock is 0. A Creature with no Shock starts with all 8.
 
+**A Free Save is rolled with the Afflictions.** A Creature is confused by Lingering Confusion and bleeding. Its turn waits with two Saves due: Constitution against Bleeding, Wisdom against the Spell. At 2 Successes on the Wisdom Save, *Start Turn* ends the confusion; at 1 it stays, and the Save is due again at the start of its next turn.
+
 **The Acid Counter bites at the start of a turn.** A Creature with an Acid Counter of 7 starts its turn: the counter is 3, it has taken 3 Minor damage, and it has an elemental wound of 3. At its next *Start Turn* the counter is 1 and it has taken 1 more. A counter of 1 becomes 0 and deals nothing. The tick is not acid damage through *Apply Damage*: the counter is not raised by it.
 
 **Cold inflicts Shock.** Defender takes 4 cold damage. Conditions receives `APPLY_HIT_POINT_DAMAGE {minor: 4}` and a Shock apply of 4.
@@ -490,7 +502,7 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Nothing comes back.** The caster's `paralyzed` is taken off again: it can act, and holds nothing.
 
-**A caster who cannot act casts nothing.** The same caster and the other Combatant are each in the middle of *Faint Hearsay*, on the clock, and carry `casting`. The Game Master lays `paralyzed` on the caster: with that the caster holds no Casting Entry and carries no `casting`; the other Combatant is casting still. `paralyzed` taken off again, the caster is not casting. `stunned` ends no cast by itself. Brought to Dead with nothing posted, *End Channels And Casts Of Those Who Cannot Act* returns the caster's three channels and then its cast. `unconscious` laid outside Combat ends the cast with the channels.
+**A caster who cannot act casts nothing.** The same caster and the other Combatant are each in the middle of *Whisper to Spirits*, on the clock, and carry `casting`. The Game Master lays `paralyzed` on the caster: with that the caster holds no Casting Entry and carries no `casting`; the other Combatant is casting still. `paralyzed` taken off again, the caster is not casting. `stunned` ends no cast by itself. Brought to Dead with nothing posted, *End Channels And Casts Of Those Who Cannot Act* returns the caster's three channels and then its cast. `unconscious` laid outside Combat ends the cast with the channels.
 
 ## Long Cast
 
@@ -506,33 +518,33 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Remove Combatant cancels their Long Casts.** Removed Combatant has one Casting Entry. The source receives *Cancel Long Cast* with `reason: caller`; the entry is dropped.
 
-**A casting time longer than the turn makes a Long Cast.** `3d10 minutes` → `{ unit: minutes, amount: 30, dice: 3d10 }`; `5 minutes` → `{ unit: minutes, amount: 5 }`; `2 turns` → `{ unit: turns, amount: 2 }`; `1d10 turns` → `{ unit: turns, amount: 10, dice: 1d10 }`. `1 turn`, `main` and `full turn` make none. In the Cast builder the Spells read `Faint Hearsay (3d10 minutes)`, `Detect Overt Magic (10 turns)` and `Fire Dart`.
+**A casting time longer than the turn makes a Long Cast.** `3d10 minutes` → `{ unit: minutes, amount: 30, dice: 3d10 }`; `5 minutes` → `{ unit: minutes, amount: 5 }`; `2 turns` → `{ unit: turns, amount: 2 }`; `1d10 turns` → `{ unit: turns, amount: 10, dice: 1d10 }`. `1 turn`, `main` and `full turn` make none. In the Cast builder the Spells read `Whisper to Spirits (3d10 minutes)`, `Detect Overt Magic (10 turns)` and `Fire Dart`.
 
-**A preview rolls nothing.** Previewing *Faint Hearsay* (`3d10 minutes`) returns `sustain.time = { unit: minutes, amount: 30, dice: 3d10 }` and adds no Casting Entry.
+**A preview rolls nothing.** Previewing *Whisper to Spirits* (`3d10 minutes`) returns `sustain.time = { unit: minutes, amount: 30, dice: 3d10 }` and adds no Casting Entry.
 
 **An Item is a Main Action.** `Main Action Minimum = 4`. A *Scroll of Divine Favor* (a Bonus-action Spell) and a *Scroll of Glamour* (a Reaction Spell) each start at 4 dice and are not offered as Reactions; a Potion of a Bonus-action Spell starts at 4 as well. Using one spends one of its user's Main Actions.
 
 **A Scroll takes its Spell's casting time.** In Combat, with a clock, a Character carries a *Scroll of Hearsay* (Tier 0) and a *Scroll of Detect Magic* (Tier 0). Both are offered as casts to begin, reading `3d10 minutes` and `10 turns`.
 
 - A preview of the *Scroll of Hearsay* returns `begun`, leaves the Scroll carried and adds no Casting Entry.
-- Committed, it returns `begun` under the Spell `Faint Hearsay` with no `draws`; the Scroll is gone, the reader holds a Casting Entry `Faint Hearsay` and carries `casting`.
-- Once the time is up the reader's Cast list offers `Faint Hearsay` to finish for 0 Mana, though it does not know the Spell. Finished with 1 Success it returns `finished`, 0 Mana spent and one draw, and the Casting Entry is gone.
+- Committed, it returns `begun` under the Spell `Whisper to Spirits` with no `draws`; the Scroll is gone, the reader holds a Casting Entry `Whisper to Spirits` and carries `casting`.
+- Once the time is up the reader's Cast list offers `Whisper to Spirits` to finish for 0 Mana, though it does not know the Spell. Finished with 1 Success it returns `finished`, 0 Mana spent and one draw, and the Casting Entry is gone.
 - The *Scroll of Detect Magic*, committed, leaves a Casting Entry with `turns_remaining = 9`.
 - A *Scroll of Divine Favor*, committed, returns no `begun` and adds no Casting Entry.
 
-**The casting time is rolled as the cast is begun, and runs on the clock.** With 14,400 Rounds a day (ten to the minute), the current Round 100 of day 0 and the dice coming up 4, 6, 7: committing *Faint Hearsay* returns `begun`, `sustain.time = { unit: minutes, amount: 17, dice: 3d10, rolled: [4, 6, 7] }` and adds a Casting Entry with `ends_on_round = 270` (17 minutes are 170 Rounds), not ready. It reads `Casting Faint Hearsay: 17 minutes (3d10: 4 + 6 + 7), until 00:27`. The entry survives a reload of the Combat State with what was rolled.
+**The casting time is rolled as the cast is begun, and runs on the clock.** With 14,400 Rounds a day (ten to the minute), the current Round 100 of day 0 and the dice coming up 4, 6, 7: committing *Whisper to Spirits* returns `begun`, `sustain.time = { unit: minutes, amount: 17, dice: 3d10, rolled: [4, 6, 7] }` and adds a Casting Entry with `ends_on_round = 270` (17 minutes are 170 Rounds), not ready. It reads `Casting Whisper to Spirits: 17 minutes (3d10: 4 + 6 + 7), until 00:27`. The entry survives a reload of the Combat State with what was rolled.
 
-**Beginning asks for the Spell alone and pays its Mana.** In the Cast builder *Faint Hearsay* rolls no check, its Dice step has one automatic option of 0 dice and its Target step one automatic option. Committing it with 4 dice and a target in the payload returns no targets and a Combat Pool spend of 0 for the caster; the caster's Mana spent is the Spell's Mana Cost.
+**Beginning asks for the Spell alone and pays its Mana.** In the Cast builder *Whisper to Spirits* rolls no check, its Dice step has one automatic option of 0 dice and its Target step one automatic option. Committing it with 4 dice and a target in the payload returns no targets and a Combat Pool spend of 0 for the caster; the caster's Mana spent is the Spell's Mana Cost.
 
-**While casting: no Reactions, no actions.** After that commit *Creature Can React?* is false for the caster and true for another Combatant. In Combat the caster's turn panel reads the cast as `maintained`, with no Maintain, and offers Stop casting and End Turn, and no Attack, Move or Cast; its Combat Tracker row carries a `Casting Faint Hearsay` badge with a `×`.
+**While casting: no Reactions, no actions.** After that commit *Creature Can React?* is false for the caster and true for another Combatant. In Combat the caster's turn panel reads the cast as `maintained`, with no Maintain, and offers Stop casting and End Turn, and no Attack, Move or Cast; its Combat Tracker row carries a `Casting Whisper to Spirits` badge with a `×`.
 
-**The `casting` Condition follows the cast.** Before that commit the caster's Creature carries no `casting`; after it, it does, and another Combatant's does not; once the cast is finished it carries none. It is lifted as well by *Clear Counter* with `casting`, by damage whose Concentration Save fails, and by *Remove Combatant*. With *Faint Hearsay* and *Detect Overt Magic* both under way, cancelling the first leaves it and cancelling the second lifts it. *Remove Condition* with `casting` cancels the cast. The caster's Combat Tracker row shows `Casting Faint Hearsay` and no second `Casting` badge. A Combat State loaded with the cast in it, beside Conditions that hold no `casting`, lays it again on *Sync Casting Conditions*, and on nobody else.
+**The `casting` Condition follows the cast.** Before that commit the caster's Creature carries no `casting`; after it, it does, and another Combatant's does not; once the cast is finished it carries none. It is lifted as well by *Clear Counter* with `casting`, by damage whose Concentration Save fails, and by *Remove Combatant*. With *Whisper to Spirits* and *Detect Overt Magic* both under way, cancelling the first leaves it and cancelling the second lifts it. *Remove Condition* with `casting` cancels the cast. The caster's Combat Tracker row shows `Casting Whisper to Spirits` and no second `Casting` badge. A Combat State loaded with the cast in it, beside Conditions that hold no `casting`, lays it again on *Sync Casting Conditions*, and on nobody else.
 
 **`casting` laid by hand.** With no Long Cast under way, *Add Condition* `casting` with `turns = 2` on the Combatant whose turn it is: *Cast Only?* is true (false for another Combatant), *Creature Can React?* is false, and no Casting Entry exists. Its turn panel reads `Casting: 3 turns left` — the turn it is in is not one of the two — with Stop casting and End Turn, and no Attack, Move or Cast; Stop casting carries the Condition's name and no `kind`. Its Combat Tracker row carries `Casting (3 turns)` with a `×`. *Remove Condition* `casting` gives it its Reactions back. Left alone, *Cast Only?* is still true at the start of its next turn and of the one after, and false at the start of the third.
 
-**A cast on the clock is ready when its Round has come.** At Round 269 the entry is not ready. At Round 270 it is, with nothing left of it; the caster still has no Reactions. It reads `Faint Hearsay: ready to finish`; the Combat Tracker badge reads `Faint Hearsay: ready`.
+**A cast on the clock is ready when its Round has come.** At Round 269 the entry is not ready. At Round 270 it is, with nothing left of it; the caster still has no Reactions. It reads `Whisper to Spirits: ready to finish`; the Combat Tracker badge reads `Whisper to Spirits: ready`.
 
-**Maintaining is offered on the turns after the one a cast is begun in.** In Combat, *Faint Hearsay* is begun and the caster's next turn has come: *Maintain Refusal* is null, and the caster's turn panel offers Maintain, Stop casting and End Turn — no `maintained`, no Attack and no Cast.
+**Maintaining is offered on the turns after the one a cast is begun in.** In Combat, *Whisper to Spirits* is begun and the caster's next turn has come: *Maintain Refusal* is null, and the caster's turn panel offers Maintain, Stop casting and End Turn — no `maintained`, no Attack and no Cast.
 
 **Maintaining takes both Main Actions.** The caster has 2 Main Actions. Maintained, it has 0 and its full round attack is over; the panel reads the cast as `maintained` and offers no Maintain. At the caster's next turn it is casting still, and carries `casting`.
 
@@ -540,17 +552,17 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Maintaining needs every Main Action, once a turn.** With one Main Action spent, *Maintain Refusal* is `needs both Main Actions`, *Maintain Long Cast* changes nothing, the panel's Maintain is disabled and says why, and the cast is gone at the caster's next turn. Once maintained, the refusal is `maintained this turn`; on another Combatant's turn it is `not its turn`; for a Spell the caster is not casting, `not casting Fire Dart`.
 
-**A ready cast is maintained like any other.** At Round 270 the panel reads `Faint Hearsay: ready to finish` and offers Maintain beside `Finish Faint Hearsay`. Maintained, the cast is ready still at the caster's next turn; that turn ended with nothing done, it is gone.
+**A ready cast is maintained like any other.** At Round 270 the panel reads `Whisper to Spirits: ready to finish` and offers Maintain beside `Finish Whisper to Spirits`. Maintained, the cast is ready still at the caster's next turn; that turn ended with nothing done, it is gone.
 
 **A stunned caster cannot maintain.** The caster maintains, and is `stunned` before its turn ends. Its next turn has 0 Main Actions and the refusal is `needs both Main Actions`: the cast is there through that turn, and gone at the one after.
 
 **A cast begun before the fight is owed its caster's first turn in it.** After *End Combat* and *Start Combat*, with the caster's turn begun, *Maintain Refusal* is null and the panel offers Maintain.
 
-**Finishing resolves the Spell, its Mana already paid.** With the cast ready, the Cast builder is titled `… finishes casting` and offers `Faint Hearsay` alone, with the dice of its check — 4, 5 or 6 for a caster whose Dice Cap is 6 — and no target. The caster's turn panel offers `Finish Faint Hearsay`, Stop casting and End Turn, and no Attack or Move. A preview returns `finished` and leaves the entry. Committing it with 4 dice returns `finished`, a Mana spent of 0, a Combat Pool spend of 4 and no `sustain`; the caster's Mana spent is what it was after beginning, the entry is gone and the caster may react again.
+**Finishing resolves the Spell, its Mana already paid.** With the cast ready, the Cast builder is titled `… finishes casting` and offers `Whisper to Spirits` alone, with the dice of its check — 4, 5 or 6 for a caster whose Dice Cap is 6 — and no target. The caster's turn panel offers `Finish Whisper to Spirits`, Stop casting and End Turn, and no Attack or Move. A preview returns `finished` and leaves the entry. Committing it with 4 dice returns `finished`, a Mana spent of 0, a Combat Pool spend of 4 and no `sustain`; the caster's Mana spent is what it was after beginning, the entry is gone and the caster may react again.
 
-**Stopping gives nothing back.** *Clear Counter* with `kind = casting`, `name = "Faint Hearsay"` removes the entry. The caster's Mana spent is more than 0 and the same before and after.
+**Stopping gives nothing back.** *Clear Counter* with `kind = casting`, `name = "Whisper to Spirits"` removes the entry. The caster's Mana spent is more than 0 and the same before and after.
 
-**A recast takes the place of the cast before it.** With the first cast not yet ready (Round 150) and the dice coming up 1, 2, 3, beginning *Faint Hearsay* again leaves one Casting Entry, `ends_on_round = 210`.
+**A recast takes the place of the cast before it.** With the first cast not yet ready (Round 150) and the dice coming up 1, 2, 3, beginning *Whisper to Spirits* again leaves one Casting Entry, `ends_on_round = 210`.
 
 **A cast on the clock goes on through Start Combat and End Combat.** The caster is still casting after each.
 
@@ -562,7 +574,7 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 ## Roll Tables of a Spell
 
-The caster knows *Faint Hearsay* (`roll_table: [Town Spirits, Spirit Interests]`). Every die below is a d10.
+The caster knows *Whisper to Spirits* (`roll_table: [Town Spirits, Spirit Interests]`). Every die below is a d10.
 
 **A draw rolls a table, then the tables its row sends to.** *Town Spirits* on a 5 lands on `Humanoid`, which sends to *Humanoid Spirits*; a 2 there lands on `Baker`. The draw is those two rows.
 
@@ -572,23 +584,23 @@ The caster knows *Faint Hearsay* (`roll_table: [Town Spirits, Spirit Interests]`
 `Town Spirits: Humanoid → Baker · Spirit Interests: Something lost or taken (d10: 5, 2, 3)`. With 1, 10, 5:
 `Town Spirits: Wilderness → Druid → Druid Agenda (no table yet) → Wild Agenda (no table yet) · Spirit Interests: A death it witnessed (d10: 1, 10, 5)`.
 
-**Nothing is rolled as a Long Cast is begun.** Committing *Faint Hearsay* returns `begun` and neither `roll_tables` nor `draws`; the caster has no draws kept.
+**Nothing is rolled as a Long Cast is begun.** Committing *Whisper to Spirits* returns `begun` and neither `roll_tables` nor `draws`; the caster has no draws kept.
 
 **The players are told the count alone.** *Town Spirits* is drawn in `spirit`s. A committed cast with 2 Successes is told as `2 spirits`, one with no Success as `no spirits`; neither the tables' names nor a drawn line reaches a player.
 
 **A preview names the tables.** With the cast ready, a preview with 2 Successes returns `roll_tables = { tables: [Town Spirits, Spirit Interests], times: 2 }` and no `draws`; the caster has no draws kept.
 
-**A committed cast draws once per Success.** With the dice coming up 5, 2, 3 and then 2, 9, 10, committing with 2 Successes returns two `draws`, and the caster's `drawn` is one entry for `Faint Hearsay` with the lines
+**A committed cast draws once per Success.** With the dice coming up 5, 2, 3 and then 2, 9, 10, committing with 2 Successes returns two `draws`, and the caster's `drawn` is one entry for `Whisper to Spirits` with the lines
 `Town Spirits: Humanoid → Baker · Spirit Interests: Something lost or taken (d10: 5, 2, 3)` and
 `Town Spirits: City Animal → Bird spirit · Spirit Interests: Something it could not understand (d10: 2, 9, 10)`. Another Combatant has none. A Combat State reloaded from its file has the same.
 
 **No Success draws nothing.** Committing with 0 Successes returns `roll_tables.times = 0` and `draws = []`; nothing is kept.
 
-**A Critical is kept with the draws.** `Critical Ace Threshold = 3`, `Critical Success Threshold = 4`. Finished with 4 Successes and 3 Aces, the cast returns `critical: true` and the caster's `drawn` entry carries `critical: true`; the Game Master's card reads `Faint Hearsay · Critical`. With 4 Successes and 2 Aces neither does. Begun with 4 Successes and 3 Aces, the cast returns no `critical`.
+**A Critical is kept with the draws.** `Critical Ace Threshold = 3`, `Critical Success Threshold = 4`. Finished with 4 Successes and 3 Aces, the cast returns `critical: true` and the caster's `drawn` entry carries `critical: true`; the Game Master's card reads `Whisper to Spirits · Critical`. With 4 Successes and 2 Aces neither does. Begun with 4 Successes and 3 Aces, the cast returns no `critical`.
 
-**The draws stay until cleared.** The Game Master's Encounter page lists both lines with a Clear button. *Clear Counter* with `kind = drawn`, `name = "Faint Hearsay"` empties them and the page no longer lists them.
+**The draws stay until cleared.** The Game Master's Encounter page lists both lines with a Clear button. *Clear Counter* with `kind = drawn`, `name = "Whisper to Spirits"` empties them and the page no longer lists them.
 
-**A new cast's draws take the place of the last.** Casting *Faint Hearsay* again and finishing it with 1 Success, the dice coming up 7, 7, 7, leaves one entry with the one line
+**A new cast's draws take the place of the last.** Casting *Whisper to Spirits* again and finishing it with 1 Success, the dice coming up 7, 7, 7, leaves one entry with the one line
 `Town Spirits: Humanoid → Sailor · Spirit Interests: Something it badly wanted (d10: 7, 7, 7)`.
 
 **The builder asks for the check and no target.** With the cast ready and a Dice Cap of 6, the Dice step offers 4, 5 and 6 dice and the Target step one automatic option, `none`.
@@ -627,11 +639,13 @@ The caster knows *Faint Hearsay* (`roll_table: [Town Spirits, Spirit Interests]`
 
 **The turn of a Creature that cannot act still counts.** Order A, B, C; B carries `paralyzed` for 1 turn, laid while A is acting. *Advance Turn* from A skips B, which cannot act: B's turn is started and ended in that step, C is acting and B's `paralyzed` is gone. On the next Round, *Advance Turn* from A lands on B.
 
-**A skipped Creature with something to do is not skipped.** B is `paralyzed` and Bleeding: *Advance Turn* from A stops on B, whose turn waits on its Bleeding save and offers no action. B is `stunned` by Hideous Laughter: the turn stops on B and offers its escape save, a Full Turn Action, and nothing else.
+**A skipped Creature with something to do is not skipped.** B is `paralyzed` and Bleeding: *Advance Turn* from A stops on B, whose turn waits on its Bleeding save and offers no action. B is `stunned` and `prone` from Hideous Laughter: the turn stops on B and waits on its Free Save. Made, B is `prone` alone and has its Main Actions.
 
 **A turn whose upkeep frees the Creature is its own.** B is Dying and has `regeneration`. *Advance Turn* from A lands on B; *Start Turn* runs B's upkeep once, and when the mending leaves B no longer Dying, B has its Main Actions.
 
 **The Dead get no upkeep.** A Dead Combatant that is Burning 3 is passed over without taking the fire damage.
+
+**Afflicting Areas.** Poisonous Cloud (Tier 2), Competency 2, casting attribute 18, caster of Tier 3: 2 + 2 + 3 + 4 = 11 before Successes. Cast with 5 Successes at a Creature that rolls 1 on its Save: nothing yet; it starts its turn inside: choking death 15, first resolved on its next turn. A second turn inside: 11 more. A Creature that walks in after the cast: 11.
 
 **Lingering Areas.** Fireball (Tier 3, `linger: quarter`), casting attribute 18, no Competency, caster of Tier 4 and rank 3, cast in Round 10 on (10, 10): its Zone Effect keeps `floor(18 / 4) + 3 = 7` fire damage, and ends in Round 13.
 
@@ -652,7 +666,7 @@ The caster knows *Faint Hearsay* (`roll_table: [Town Spirits, Spirit Interests]`
 - The target rolls 3, 0, or −1: `failed_save`, it carries `distracted`.
 - The target rolls −2: `fumbled_save`, it carries `stunned` and not `distracted`.
 - The same Save with no `fumble`, rolled at −3: `failed_save`, `distracted`.
-- A Spell whose Save and whose Area's `on_enter` both read `fail: hampered`, `fumble: held`: the target that rolls −2 carries `held` and not `hampered`; the one that rolls 0 carries `hampered`.
+- A Spell whose Save and whose Area's `on_enter` both read `fail: [hampered, held]`, `fumble: [hampered, pinned]`, `success: hampered` (Strangling Vines): the target that rolls −2 carries `hampered` and `pinned`, not `held`; the one that rolls 0 `hampered` and `held`; the one that saves `hampered` alone.
 
 **Add / Remove Condition.** *Add Condition* `burning` with `amount = 3`: the Creature is Burning 3. Again with `amount = 5`: Burning 5, one Effect (same Source ID `dm:burning`). *Add Condition* with a name the catalog does not hold returns false and lays nothing. *Remove Condition* `burning` removes it, and removes a `stunned` laid by a Cast just the same.
 
@@ -662,11 +676,11 @@ The caster knows *Faint Hearsay* (`roll_table: [Town Spirits, Spirit Interests]`
 
 **Break free only.** A frozen or pinned Creature is offered only Break Free and has no Reaction; a held one keeps its other actions and its Reactions.
 
-**No aggressive actions.** The Bard is a Player Character; the Orc and the Wolf are not. Every one of them knows *Fleeting Lull* (a Wisdom save, `fail: lulled`, `1 turn`), *Fire Dart* (an attack roll), *Daze* (a Save its target rolls) and *Divine Favor* (neither).
+**No aggressive actions.** The Bard is a Player Character; the Orc and the Wolf are not. Every one of them knows *Fleeting Calm* (a Wisdom save, `fail: lulled`, `1 turn`), *Fire Dart* (an attack roll), *Daze* (a Save its target rolls) and *Divine Favor* (neither).
 
-- The Bard casts Fleeting Lull at the Orc. The Orc fails: it carries `lulled` with `turns_left = 1`. The Orc saves: it carries nothing.
-- The lulled Orc's attack on the Bard is refused, previewed or committed — `<the Orc's name> is lulled: no aggressive actions` — and so are its Fire Dart and its Daze. Its Divine Favor on itself is cast, and so is its Fleeting Lull at the Bard; it is still lulled after both.
-- Its Cast list holds Fire Dart back with that reason and leaves Fleeting Lull open.
+- The Bard casts Fleeting Calm at the Orc. The Orc fails: it carries `lulled` with `turns_left = 1`. The Orc saves: it carries nothing.
+- The lulled Orc's attack on the Bard is refused, previewed or committed — `<the Orc's name> is lulled: no aggressive actions` — and so are its Fire Dart and its Daze. Its Divine Favor on itself is cast, and so is its Fleeting Calm at the Bard; it is still lulled after both.
+- Its Cast list holds Fire Dart back with that reason and leaves Fleeting Calm open.
 - With `lulled` removed by the Game Master, its attack goes through.
 
 **Ended by a hostile action.** The Orc and the Wolf are both lulled.
@@ -674,7 +688,7 @@ The caster knows *Faint Hearsay* (`roll_table: [Town Spirits, Spirit Interests]`
 - The Bard's attack on the Wolf, previewed: it names `lulled` on the Orc and the Wolf as what it ends, and both still carry it. Committed, hit or miss: neither does.
 - The Bard's Fire Dart at the Orc, committed: neither carries it.
 - With only the Wolf lulled, the Orc's attack on the Bard ends nothing: the Bard is not the Wolf's ally.
-- With only the Wolf lulled, the Bard's Fleeting Lull at the Orc ends nothing, and the Orc is lulled too; nor does the Bard's Divine Favor on the Wolf.
+- With only the Wolf lulled, the Bard's Fleeting Calm at the Orc ends nothing, and the Orc is lulled too; nor does the Bard's Divine Favor on the Wolf.
 
 **Clear Counter.** A Creature with 3 Shock, an Acid Counter of 4, `bleeding` at Potency 2, 1 Minor and 2 Major damage. *Clear Counter* `shock`: Shock is 0 and nothing else changes. `pain`: the Acid Counter is 0 and no damage is dealt. `affliction` `bleeding`: no Affliction is active. `major`: the Major damage is gone and the 1 Minor stays. *Clear Counter* with an unknown `kind`, or `affliction` for one that is not active, returns false and changes nothing.
 

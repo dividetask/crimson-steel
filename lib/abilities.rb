@@ -201,5 +201,6 @@ end
 require_relative 'abilities/formula'
 require_relative 'abilities/config'
 require_relative 'abilities/effect'
+require_relative 'conditions/catalog'
 require_relative 'abilities/catalog'
 require_relative 'abilities/resolver'

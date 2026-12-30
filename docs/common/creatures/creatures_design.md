@@ -74,7 +74,7 @@ Your **race** is what you were born as. It gives you your **size**, your base **
 - Dwarven feat, one of:
   - {{feat_lists.yaml > Feat Lists > Dwarven Feats > feats}}
 - Poison resistance: {{modifier_abilities.yaml > poison_resistance > description}}
-- Low-light vision: {{modifier_abilities.yaml > low_light_vision > description}}
+- Low-light vision.
 - Choose one dwarven subrace: hill or mountain.
 
 **Hill Dwarf**
@@ -100,7 +100,7 @@ Your **race** is what you were born as. It gives you your **size**, your base **
 - Elven feat, one of:
   - {{feat_lists.yaml > Feat Lists > Elven Feats > feats}}
 - Enchantment resistance: {{modifier_abilities.yaml > enchantment_resistance > description}}
-- Low-light vision: {{modifier_abilities.yaml > low_light_vision > description}}
+- Low-light vision.
 - Elven weapons: you are proficient with {{creatures_race.yaml > elf > weapon_proficiencies}}.
 - Choose one elven subrace: high or wood.
 
@@ -125,7 +125,7 @@ Your **race** is what you were born as. It gives you your **size**, your base **
 
 - Small, speed {{creatures_race.yaml > gnome > speed}} ft.
 - One gnomish feat.
-- Low-light vision: {{modifier_abilities.yaml > low_light_vision > description}}
+- Low-light vision.
 - Choose one gnomish subrace: forest or rock.
 
 **Forest Gnome**
@@ -257,7 +257,7 @@ A versatile performer whose songs inspire allies and whose magic sways the crowd
 - **Bardic Inspiration.** As a reaction, spend luck from your performance to reroll another creature’s failed dice.
 - **Jack of All Trades.** In every skill except restricted magic and druidic, you take no untrained penalty, and your prowess counts as if you had at least your class level ÷ {{Floor Ability Level Divisor}} ranks.
 - **Better Lucky Than Good.** Even while unaware, spend mana to make an attack or spell against you roll half its dice.
-- **Performance feat.** A feat slot for Familiar, Social Spell, or School Specialization in enchantment or illusion.
+- **Performance feat.** A feat slot for Familiar, Social Spell, or School Specialization in enchantment, illusion or amplification.
 - **Silver Tongue.** A +{{modifier_abilities.yaml > silver_tongue > modifiers > 0 > add}} competency (general) bonus on persuasion and deception, also when a performance stands in for them.
 - **Unsettling Words.** As a reaction, spend luck from your performance to make another creature reroll its successes.
 - **Versatile Performance.** Choose one perform skill. It stands in for either of the two skills it covers whenever its own prowess is higher: act for disguise and stealth; brass for intimidate and athletics; comedy for deception and larceny; dance for acrobatics and evocation; oratory for persuasion and sense motive; percussion for survival and intimidate; sing for deception and sense motive; string for persuasion and perception; ventriloquism for deception and stealth; woodwind for persuasion and handle animal. You may retrain a skill it covers for another.
@@ -1267,7 +1267,7 @@ A **Spontaneous Caster** (`spontaneous`) buys only when it levels up, and forget
 
 Either way the version learned must be one the Class can buy: in its pool, not already held, not above its Spell Tier Limit, and not advanced unless the Class learns advanced spells. The points spent afterwards — the cost of every version held — must not exceed the budget. A forgotten or replaced version stops counting first, so a replacement costs the difference between the two versions.
 
-A change that breaks a rule is refused whole, with the reason. A pick the Class's pool does not recognize is neither offered nor touched. The new version is stored under its name in key form (`hideous_laughter`).
+A change that breaks a rule is refused whole, with the reason. A pick the Class's pool does not recognize is neither offered nor touched. The new version is stored under its name in key form (`laughing_fit`).
 
 **Study options** (the Accessor's `spell_study`) are what would be accepted now: the points left, the versions that could be forgotten, and the versions that could be learned, each with its cost and both lists by Tier, then name. A Spontaneous Caster's version appears once outright and once for each lower version it could replace. A version the points cannot cover is left out — for a Spontaneous Caster against the points left, for a Prepared Caster against the points left plus those of the dearest version it could forget without needing it.
 

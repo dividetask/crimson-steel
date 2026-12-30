@@ -151,7 +151,7 @@ modifiers:
 
 **Looking up a name that exists in no catalog returns an empty list.** This is distinct from null — `GET_ABILITY_MODIFIERS` always returns a list.
 
-**Resistance is weaker and shorter at Tier 0.** Resistance carries `{target: save, type: Guidance, add: "tier * 2"}` at every Tier. Its Tier 0 version (Trivial Resistance) reads a `duration` of `rank turns` and names a +1 Guidance bonus; its Tier 1 version (Lesser Resistance), `rank minutes` and +2.
+**Resistance is shorter at Tier 0.** Resistance names a Guidance bonus on all saves of +1, +1, +2 and +3 at Tiers 0 to 3. Its Tier 0 version (Trivial Resistance) reads a `duration` of `rank turns`; its Tier 1 version (Lesser Resistance), `rank minutes`.
 
 **Each attribute Spell lays the bonus its text names.** Might, Grace, Vigor, Wit, Insight and Presence each carry one Modifier Entry on their attribute (`str`, `dex`, `con`, `int`, `wis`, `cha`), of type `Guidance`: +1, +2, +4, +6, +8 and +10 at Tiers 0 to 5. The version's description names the same amount.
 

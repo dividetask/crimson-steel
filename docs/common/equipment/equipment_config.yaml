@@ -297,7 +297,6 @@ Weapons:
     speed: 2
     natural: true
     affliction: spider_venom
-    affliction_potency: 5   # injected Potency = this + damage dealt
     base_price: 0
   Bite (Jaws):
     category: One Handed

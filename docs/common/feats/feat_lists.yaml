@@ -61,6 +61,7 @@ Feat Lists:
       - Social Spell
       - {feat: School Specialization, choice: enchantment}
       - {feat: School Specialization, choice: illusion}
+      - {feat: School Specialization, choice: amplification}
 
 Feat Grants:
   # Skill thresholds: one Slot per Skill Ranks Per Feat ranks.

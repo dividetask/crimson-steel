@@ -414,13 +414,17 @@ module CreatureSheet
     # the higher to-hit. Dodge is not a weapon attack, so it is excluded.
     cond    = conditions_for(accessor.id)
     atk_mod = cond ? (condition_modifier_total(cond, 'attack') rescue 0) : 0
+    imbued  = CreatureModifiers.imbued_guidance(accessor.id)
     rows = equipped_weapons(accessor).map do |w|
       ri, groups = weapon_roll_inputs(accessor, w)
       attack = competency_bonus(ri) + Feats.competency(accessor, 'weapon_attack', weapon_groups: groups)
       damage = weapon_damage(w, accessor)
       damage += Feats.competency(accessor, 'weapon_damage', weapon_groups: groups) if damage
+      # What a Spell adds to the weapon, past the +X it already has.
+      added  = w.dig(:definition, 'natural') ? 0 : [imbued - w[:enhancement].to_i, 0].max
+      damage += added if damage
       { name: w[:display_name], speed: w[:speed], roll: "#{ri[:dice_cap]}d",
-        attack_bonus: attack + atk_mod, dmg_bonus: damage,
+        attack_bonus: attack + atk_mod + added, dmg_bonus: damage,
         bleed: w[:bleed], mt: w[:threshold], notes: Array(w[:damage_types]).join('/') }
     end
     dodge = roll_inputs(accessor, Feats.dodge_proficiency(accessor), :dex)
@@ -663,8 +667,12 @@ module CreatureSheet
   # Sound") or are **constructed from `prefix` / `suffix` arrays** the way the
   # Abilities resolver builds them ("Lesser Ward" = prefix "Lesser" + "Ward";
   # "Heal Petty Wounds" = "Heal" + suffix "Petty Wounds"). Matching is
-  # case-insensitive and treats `_` as a space.
+  # case-insensitive and treats `_` as a space. A `passive` trait
+  # (modifier_abilities.yaml) is not the spell of its name: a Dwarf's
+  # low_light_vision is not Low Light Vision.
   def spell_info(key)
+    return nil if (Abilities.catalog.modifier_ability(key) || {})['passive']
+
     norm = ->(s) { s.to_s.tr('_', ' ').downcase.strip }
     [key.to_s, titleize_ability(key)].each do |form|
       hit = spell_index[norm.call(form)]
@@ -725,7 +733,7 @@ module CreatureSheet
       out << [t.to_i, vname.to_s, key.to_s, i] if vname && !vname.to_s.strip.empty?
     end
     # The bare catalog key goes last so a Tier variant of the same name
-    # (Hideous Laughter is its series' Tier 1) keeps its own Tier.
+    # (Hideous Laughter is its series' Tier 2) keeps its own Tier.
     out << [base_tier, key.to_s, key.to_s, 0]
   end
 
@@ -752,8 +760,8 @@ module CreatureSheet
     spell = stack.stored_spell || defn['spell']
     return base unless spell
     vname = spell_variant_name(spell, stack.tier)
-    return base if vname.to_s == spell.to_s || vname.to_s.empty?
-    base.sub(/#{Regexp.escape(spell.to_s)}\s*\z/, vname)
+    return base if (vname.to_s == spell.to_s && !defn['former_name']) || vname.to_s.empty?
+    base.sub(/#{Regexp.escape((defn['former_name'] || spell).to_s)}\s*\z/, vname)
   end
 
   def inventory(accessor)

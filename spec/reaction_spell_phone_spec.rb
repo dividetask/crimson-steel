@@ -10,7 +10,7 @@ RSpec.describe 'A Reaction Spell on the phone', type: :request do
   include Rack::Test::Methods
   def app = Sinatra::Application
 
-  GLAMOUR_KEY = 'cast:Faint Glamour'.freeze
+  GLAMOUR_KEY = 'cast:Targeted Glamour'.freeze
 
   let(:tmp) { Dir.mktmpdir('reaction-spell-phone') }
   # A caster trained in the Skill these Spells list (Arcana).
@@ -33,7 +33,7 @@ RSpec.describe 'A Reaction Spell on the phone', type: :request do
     mine_id = pc[:id].to_s
     allow(CreatureSheet).to receive(:spells).and_wrap_original do |original, acc, *rest|
       known = original.call(acc, *rest)
-      acc.respond_to?(:id) && acc.id.to_s == mine_id ? known + [{ tier: 0, names: ['Faint Glamour'] }] : known
+      acc.respond_to?(:id) && acc.id.to_s == mine_id ? known + [{ tier: 0, names: ['Targeted Glamour'] }] : known
     end
     allow_any_instance_of(Sinatra::Application).to receive(:roll_inputs_for).and_return(dice_cap: 6, competency_modifier: nil)
     get '/api/hello', {}, player_env
@@ -76,7 +76,7 @@ RSpec.describe 'A Reaction Spell on the phone', type: :request do
   end
 
   it 'is a Reaction on its caster\'s own turn, asked for from the Cast list' do
-    expect(option).to include('label' => 'Cast: Faint Glamour', 'category' => 'reaction', 'target' => 'creature')
+    expect(option).to include('label' => 'Cast: Targeted Glamour', 'category' => 'reaction', 'target' => 'creature')
     expect(option['dice'].first).to include('dice' => Encounter::Config.reaction_action_minimum)
     flow = flow_of(ask)
     expect(flow.blob[:title]).not_to end_with(' reacts')
@@ -97,7 +97,7 @@ RSpec.describe 'A Reaction Spell on the phone', type: :request do
       expect(flow.category).to eq('reaction')
       expect(flow.blob[:title]).to end_with(' reacts')
       expect(flow.prefill).to include(reaction: true, actor_id: @mine[:id])
-      expect(flow.prefill[:choices].first(3)).to eq([['spell', 'Faint Glamour'], ['dice', 'Faint Glamour|arcana|2'], ['target', @other[:id].to_s]])
+      expect(flow.prefill[:choices].first(3)).to eq([['spell', 'Targeted Glamour'], ['dice', 'Targeted Glamour|arcana|2'], ['target', @other[:id].to_s]])
     end
 
     it 'runs on the server at once, listed on the DM\'s page as on the DM tablet' do
@@ -114,11 +114,11 @@ RSpec.describe 'A Reaction Spell on the phone', type: :request do
       left = es.main_actions_remaining(@mine[:id])
       theirs = es.main_actions_remaining(@other[:id])
       post '/encounter/resolve_cast', JSON.generate(
-        commit: true, flow_id: flow.id, spell_name: 'Faint Glamour', spell: { name: 'Faint Glamour' },
+        commit: true, flow_id: flow.id, spell_name: 'Targeted Glamour', spell: { name: 'Targeted Glamour' },
         caster: { id: @mine[:id], dice: 2, speed: 0, successes: 1 }, targets: [{ id: @other[:id], save: { successes: 0 } }]
       ), dm_env.merge('CONTENT_TYPE' => 'application/json')
       expect(JSON.parse(last_response.body)['ok']).not_to be(false), last_response.body
-      expect(flow.outcome).to end_with(' cast Faint Glamour on ' + flow.name_of(@other[:id]) + '.')
+      expect(flow.outcome).to end_with(' cast Targeted Glamour on ' + flow.name_of(@other[:id]) + '.')
       expect(es.main_actions_remaining(@mine[:id])).to eq(left)
       expect(es.main_actions_remaining(@other[:id])).to eq(theirs)
     end

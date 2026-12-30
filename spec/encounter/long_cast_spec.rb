@@ -14,7 +14,7 @@ RSpec.describe 'A Long Cast', type: :request do
   let(:tmp) { Dir.mktmpdir('long-cast') }
   after { FileUtils.remove_entry(tmp) if File.exist?(tmp) }
 
-  LONG_CAST_KNOWN = ['Faint Hearsay', 'Detect Overt Magic', 'Fire Dart'].freeze
+  LONG_CAST_KNOWN = ['Whisper to Spirits', 'Detect Overt Magic', 'Fire Dart'].freeze
 
   def creature(id)
     id = id.to_s
@@ -124,28 +124,28 @@ RSpec.describe 'A Long Cast', type: :request do
 
     it 'is named on the Spell in the Cast builder' do
       labels = step(builder, 'spell')['options'].map { |o| o['label'] }
-      expect(labels).to include('Faint Hearsay (3d10 minutes)', 'Detect Overt Magic (10 turns)', 'Fire Dart')
+      expect(labels).to include('Whisper to Spirits (3d10 minutes)', 'Detect Overt Magic (10 turns)', 'Fire Dart')
     end
 
     it 'is not rolled by a preview' do
-      out = cast('Faint Hearsay', commit: false)
-      expect(out['sustain']).to eq('kind' => 'long_cast', 'spell_name' => 'Faint Hearsay',
+      out = cast('Whisper to Spirits', commit: false)
+      expect(out['sustain']).to eq('kind' => 'long_cast', 'spell_name' => 'Whisper to Spirits',
                                    'time' => { 'unit' => 'minutes', 'amount' => 30, 'dice' => '3d10' })
       expect(es.casting(@caster[:id])).to eq([])
       expect(@dice).to eq([4, 6, 7])
     end
 
     it 'is rolled as the cast is begun, and runs on the clock' do
-      out = cast('Faint Hearsay')
+      out = cast('Whisper to Spirits')
       expect(out['sustain']['time']).to eq('unit' => 'minutes', 'amount' => 17, 'dice' => '3d10', 'rolled' => [4, 6, 7])
       entry = es.casting(@caster[:id]).first
       # 17 minutes are 170 Rounds.
-      expect(entry).to include(spell_name: 'Faint Hearsay', ends_on_round: 270, left: 170, left_unit: 'rounds', ready: false)
-      expect(lines).to eq(['Casting Faint Hearsay: 17 minutes (3d10: 4 + 6 + 7), until 00:27'])
+      expect(entry).to include(spell_name: 'Whisper to Spirits', ends_on_round: 270, left: 170, left_unit: 'rounds', ready: false)
+      expect(lines).to eq(['Casting Whisper to Spirits: 17 minutes (3d10: 4 + 6 + 7), until 00:27'])
     end
 
     it 'survives a restart with what was rolled' do
-      cast('Faint Hearsay')
+      cast('Whisper to Spirits')
       again = Encounter::State.new(JSON.parse(File.read(File.join(tmp, 'e.json'))), data_path: File.join(tmp, 'e2.json'),
                                    creature_lookup: ->(id) { creature(id) },
                                    current_timestamp_fn: -> { { day_index: 0, round_of_day: @round } }, rounds_per_day: 14_400)
@@ -156,15 +156,15 @@ RSpec.describe 'A Long Cast', type: :request do
   describe 'beginning the cast' do
     it 'asks for nothing but the Spell: no dice, no target' do
       blob = builder
-      hearsay = step(blob, 'spell')['options'].find { |o| o['value'] == 'Faint Hearsay' }
+      hearsay = step(blob, 'spell')['options'].find { |o| o['value'] == 'Whisper to Spirits' }
       expect(hearsay['cast']).to include('roll' => false)
-      dice = step(blob, 'dice')['options_map']['Faint Hearsay']
+      dice = step(blob, 'dice')['options_map']['Whisper to Spirits']
       expect(dice.map { |o| [o['key'], o['auto']] }).to eq([[0, true]])
-      expect(step(blob, 'target')['options_map']['Faint Hearsay'].map { |o| o['auto'] }).to eq([true])
+      expect(step(blob, 'target')['options_map']['Whisper to Spirits'].map { |o| o['auto'] }).to eq([true])
     end
 
     it 'pays the Mana, and spends no dice and touches no target' do
-      out = cast('Faint Hearsay', targets: [{ id: @other[:id] }])
+      out = cast('Whisper to Spirits', targets: [{ id: @other[:id] }])
       expect(out).to include('begun' => true, 'targets' => [])
       expect(out['pool_spends']).to eq([{ 'id' => @caster[:id], 'amount' => 0 }])
       expect(out['mana_spent']).to be > 0
@@ -175,54 +175,54 @@ RSpec.describe 'A Long Cast', type: :request do
   describe 'while casting' do
     it 'closes Reactions' do
       expect(es.creature_can_react?(@caster[:id])).to be true
-      cast('Faint Hearsay')
+      cast('Whisper to Spirits')
       expect(es.creature_can_react?(@caster[:id])).to be false
       expect(es.creature_can_react?(@other[:id])).to be true
     end
 
     it 'leaves the turn panel nothing but Stop casting and End Turn, on the turn it is begun in' do
       in_combat
-      cast('Faint Hearsay')
-      expect(panel).to include('Casting Faint Hearsay: 17 minutes (3d10: 4 + 6 + 7), until 00:27', 'Stop casting',
+      cast('Whisper to Spirits')
+      expect(panel).to include('Casting Whisper to Spirits: 17 minutes (3d10: 4 + 6 + 7), until 00:27', 'Stop casting',
                                'data-ta-action="end_turn"', 'class="ta-cast-kept">maintained<')
       expect(panel).not_to include('data-ta-action="attack"', 'data-ta-action="cast"', 'data-ta-action="move"', MAINTAIN)
     end
 
     it 'shows on the tracker as a badge whose × stops it' do
       in_combat
-      cast('Faint Hearsay')
-      expect(page).to include('Casting Faint Hearsay<form method="post" action="/encounter/conditions/remove"')
+      cast('Whisper to Spirits')
+      expect(page).to include('Casting Whisper to Spirits<form method="post" action="/encounter/conditions/remove"')
     end
 
     it 'is ready when its Round has come, and holds its caster until it is finished' do
-      cast('Faint Hearsay')
+      cast('Whisper to Spirits')
       @round = 269
       expect(es.casting(@caster[:id]).first[:ready]).to be false
       @round = 270
       expect(es.casting(@caster[:id]).first).to include(ready: true, left: 0)
       expect(es.creature_can_react?(@caster[:id])).to be false
-      expect(lines).to eq(['Faint Hearsay: ready to finish'])
+      expect(lines).to eq(['Whisper to Spirits: ready to finish'])
     end
 
     it 'is stopped by the Game Master: the Spell\'s Mana is not given back' do
-      cast('Faint Hearsay')
+      cast('Whisper to Spirits')
       spent = mana_spent
       expect(spent).to be > 0
-      post '/encounter/conditions/remove', combatant_id: @caster[:id], kind: 'casting', name: 'Faint Hearsay'
+      post '/encounter/conditions/remove', combatant_id: @caster[:id], kind: 'casting', name: 'Whisper to Spirits'
       expect(es.casting?(@caster[:id])).to be false
       expect(mana_spent).to eq(spent)
     end
 
     it 'gives way to a second cast of its Spell, begun before its time is up' do
-      cast('Faint Hearsay')
+      cast('Whisper to Spirits')
       @round = 150
       @dice.push(1, 2, 3)
-      cast('Faint Hearsay')
+      cast('Whisper to Spirits')
       expect(es.combatant(@caster[:id])[:casting].map { |e| e[:ends_on_round] }).to eq([210])
     end
 
     it 'goes on into a fight, and through its end' do
-      cast('Faint Hearsay')
+      cast('Whisper to Spirits')
       es.start_combat
       expect(es.casting?(@caster[:id])).to be true
       es.end_combat
@@ -234,21 +234,21 @@ RSpec.describe 'A Long Cast', type: :request do
   describe 'maintaining the cast' do
     before do
       in_combat
-      cast('Faint Hearsay')
+      cast('Whisper to Spirits')
       next_turn
     end
 
     def conditions_of(combatant) = Conditions.store.instance_for(combatant[:creature_id]).active_effect_names
 
     it 'is offered on the turns after the one it was begun in' do
-      expect(es.maintain_refusal(@caster[:id], 'Faint Hearsay')).to be_nil
+      expect(es.maintain_refusal(@caster[:id], 'Whisper to Spirits')).to be_nil
       expect(panel).to include(MAINTAIN, '>Maintain</button>', 'Stop casting', 'data-ta-action="end_turn"')
       expect(panel).not_to include('ta-cast-kept', 'data-ta-action="attack"', 'data-ta-action="cast"')
     end
 
     it 'takes both Main Actions, and keeps the cast through the end of the turn' do
       expect(es.main_actions_remaining(@caster[:id])).to eq(2)
-      post '/encounter/long_cast/maintain', combatant_id: @caster[:id], kind: 'casting', name: 'Faint Hearsay'
+      post '/encounter/long_cast/maintain', combatant_id: @caster[:id], kind: 'casting', name: 'Whisper to Spirits'
       expect(last_response.status).to eq(302)
       expect(es.main_actions_remaining(@caster[:id])).to eq(0)
       expect(es.weapon_attacks_only?(@caster[:id])).to be false
@@ -268,37 +268,37 @@ RSpec.describe 'A Long Cast', type: :request do
 
     it 'is refused once a Main Action is spent, and a second time in a turn' do
       es.spend_main_action(@caster[:id])
-      expect(es.maintain_refusal(@caster[:id], 'Faint Hearsay')).to eq('needs both Main Actions')
-      expect(es.maintain_long_cast(@caster[:id], 'Faint Hearsay')).to be_nil
+      expect(es.maintain_refusal(@caster[:id], 'Whisper to Spirits')).to eq('needs both Main Actions')
+      expect(es.maintain_long_cast(@caster[:id], 'Whisper to Spirits')).to be_nil
       expect(panel).to match(/#{Regexp.escape(MAINTAIN)}[^>]* disabled\s+title="Needs both Main Actions"/)
       next_turn
       expect(es.casting?(@caster[:id])).to be false
     end
 
     it 'is given once a turn, by the caster whose turn it is' do
-      expect(es.maintain_long_cast(@caster[:id], 'Faint Hearsay')).to include(spell_name: 'Faint Hearsay')
-      expect(es.maintain_refusal(@caster[:id], 'Faint Hearsay')).to eq('maintained this turn')
+      expect(es.maintain_long_cast(@caster[:id], 'Whisper to Spirits')).to include(spell_name: 'Whisper to Spirits')
+      expect(es.maintain_refusal(@caster[:id], 'Whisper to Spirits')).to eq('maintained this turn')
       es.advance_turn
       expect(es.acting_combatant_id).to eq(@other[:id])
-      expect(es.maintain_refusal(@caster[:id], 'Faint Hearsay')).to eq('not its turn')
+      expect(es.maintain_refusal(@caster[:id], 'Whisper to Spirits')).to eq('not its turn')
       expect(es.maintain_refusal(@caster[:id], 'Fire Dart')).to eq('not casting Fire Dart')
     end
 
     it 'is what a cast that is ready needs as well, until it is finished' do
       @round = 270
-      expect(panel).to include('Faint Hearsay: ready to finish', MAINTAIN, 'data-ta-action="cast">Finish Faint Hearsay<')
-      next_turn(maintain: 'Faint Hearsay')
-      expect(es.long_cast_ready?(@caster[:id], 'Faint Hearsay')).to be true
+      expect(panel).to include('Whisper to Spirits: ready to finish', MAINTAIN, 'data-ta-action="cast">Finish Whisper to Spirits<')
+      next_turn(maintain: 'Whisper to Spirits')
+      expect(es.long_cast_ready?(@caster[:id], 'Whisper to Spirits')).to be true
       next_turn
       expect(es.casting?(@caster[:id])).to be false
     end
 
     it 'is beyond a caster left no Main Actions: stunned, the cast ends with its turn' do
       post '/encounter/conditions/add', combatant_id: @caster[:id], name: 'stunned'
-      next_turn(maintain: 'Faint Hearsay')
+      next_turn(maintain: 'Whisper to Spirits')
       expect(es.casting?(@caster[:id])).to be true
       expect(es.main_actions_remaining(@caster[:id])).to eq(0)
-      expect(es.maintain_refusal(@caster[:id], 'Faint Hearsay')).to eq('needs both Main Actions')
+      expect(es.maintain_refusal(@caster[:id], 'Whisper to Spirits')).to eq('needs both Main Actions')
       next_turn
       expect(es.casting?(@caster[:id])).to be false
     end
@@ -308,14 +308,14 @@ RSpec.describe 'A Long Cast', type: :request do
       es.start_combat
       es.set_acting_combatant(@caster[:id])
       es.begin_turn_for(@caster[:id])
-      expect(es.maintain_refusal(@caster[:id], 'Faint Hearsay')).to be_nil
+      expect(es.maintain_refusal(@caster[:id], 'Whisper to Spirits')).to be_nil
       expect(panel).to include(MAINTAIN)
     end
   end
 
   describe 'finishing the cast' do
     before do
-      cast('Faint Hearsay')
+      cast('Whisper to Spirits')
       @begun = mana_spent
       @round = 270
     end
@@ -325,14 +325,14 @@ RSpec.describe 'A Long Cast', type: :request do
       blob = builder
       expect(blob['title']).to include('finishes casting')
       spells = step(blob, 'spell')['options'].reject { |o| o['kind'] == 'info' }
-      expect(spells.map { |o| o['label'] }).to eq(['Faint Hearsay'])
-      counts = step(blob, 'dice')['options_map']['Faint Hearsay'].reject { |o| o['kind'] }.map { |o| o['value'].split('|').last.to_i }
+      expect(spells.map { |o| o['label'] }).to eq(['Whisper to Spirits'])
+      counts = step(blob, 'dice')['options_map']['Whisper to Spirits'].reject { |o| o['kind'] }.map { |o| o['value'].split('|').last.to_i }
       expect(counts.uniq.sort).to eq([4, 5, 6])
-      expect(step(blob, 'target')['options_map']['Faint Hearsay'].map { |o| o['value'] }).to eq(['none'])
+      expect(step(blob, 'target')['options_map']['Whisper to Spirits'].map { |o| o['value'] }).to eq(['none'])
     end
 
     it 'resolves the Spell as any cast is, its Mana already paid' do
-      out = cast('Faint Hearsay')
+      out = cast('Whisper to Spirits')
       expect(out).to include('finished' => true, 'mana_spent' => 0, 'sustain' => nil)
       expect(out['pool_spends']).to eq([{ 'id' => @caster[:id], 'amount' => 4 }])
       expect(mana_spent).to eq(@begun)
@@ -341,21 +341,21 @@ RSpec.describe 'A Long Cast', type: :request do
     end
 
     it 'is not done by a preview' do
-      expect(cast('Faint Hearsay', commit: false)).to include('finished' => true, 'committed' => false)
-      expect(es.long_cast_ready?(@caster[:id], 'Faint Hearsay')).to be true
+      expect(cast('Whisper to Spirits', commit: false)).to include('finished' => true, 'committed' => false)
+      expect(es.long_cast_ready?(@caster[:id], 'Whisper to Spirits')).to be true
     end
 
     it 'is the one action the turn panel offers, beside stopping' do
       in_combat
       panel = page[%r{<section class="turn-action".*?</section>}m]
-      expect(panel).to include('Faint Hearsay: ready to finish', 'Stop casting',
-                               'data-ta-action="cast">Finish Faint Hearsay<', 'data-ta-action="end_turn"')
+      expect(panel).to include('Whisper to Spirits: ready to finish', 'Stop casting',
+                               'data-ta-action="cast">Finish Whisper to Spirits<', 'data-ta-action="end_turn"')
       expect(panel).not_to include('data-ta-action="attack"', 'data-ta-action="move"')
     end
 
     it 'shows on the tracker as ready' do
       in_combat
-      expect(page).to include('Faint Hearsay: ready<form method="post" action="/encounter/conditions/remove"')
+      expect(page).to include('Whisper to Spirits: ready<form method="post" action="/encounter/conditions/remove"')
     end
   end
 
@@ -420,22 +420,22 @@ RSpec.describe 'A Long Cast', type: :request do
 
     it 'is laid as the cast is begun and lifted as it is finished' do
       expect(conditions_of(@caster)).not_to include('casting')
-      cast('Faint Hearsay')
+      cast('Whisper to Spirits')
       expect(conditions_of(@caster)).to include('casting')
       expect(conditions_of(@other)).not_to include('casting')
       @round = 270
-      expect(cast('Faint Hearsay')).to include('finished' => true)
+      expect(cast('Whisper to Spirits')).to include('finished' => true)
       expect(conditions_of(@caster)).not_to include('casting')
     end
 
     it 'is lifted as the cast is stopped' do
-      cast('Faint Hearsay')
-      post '/encounter/conditions/remove', combatant_id: @caster[:id], kind: 'casting', name: 'Faint Hearsay'
+      cast('Whisper to Spirits')
+      post '/encounter/conditions/remove', combatant_id: @caster[:id], kind: 'casting', name: 'Whisper to Spirits'
       expect(conditions_of(@caster)).not_to include('casting')
     end
 
     it 'is lifted when damage breaks the cast' do
-      cast('Faint Hearsay')
+      cast('Whisper to Spirits')
       es.apply_damage(@caster[:id], 6, 'slashing', save_resolver: ->(_) { false })
       expect(es.casting?(@caster[:id])).to be false
       expect(conditions_of(@caster)).not_to include('casting')
@@ -443,37 +443,37 @@ RSpec.describe 'A Long Cast', type: :request do
 
     it 'stays until the last of two casts is over' do
       in_combat
-      cast('Faint Hearsay')
+      cast('Whisper to Spirits')
       cast('Detect Overt Magic')
-      es.cancel_long_cast(@caster[:id], 'Faint Hearsay', reason: 'caller')
+      es.cancel_long_cast(@caster[:id], 'Whisper to Spirits', reason: 'caller')
       expect(conditions_of(@caster)).to include('casting')
       es.cancel_long_cast(@caster[:id], 'Detect Overt Magic', reason: 'caller')
       expect(conditions_of(@caster)).not_to include('casting')
     end
 
     it 'stops the casts it stands for when the Game Master takes it off' do
-      cast('Faint Hearsay')
+      cast('Whisper to Spirits')
       post '/encounter/conditions/remove', combatant_id: @caster[:id], name: 'casting'
       expect(es.casting?(@caster[:id])).to be false
       expect(conditions_of(@caster)).not_to include('casting')
     end
 
     it 'goes with a Combatant taken out of the Encounter' do
-      cast('Faint Hearsay')
+      cast('Whisper to Spirits')
       es.remove_combatant(@caster[:id])
       expect(conditions_of(@caster)).not_to include('casting')
     end
 
     it 'shows on the tracker once: the cast\'s own badge stands for it' do
       in_combat
-      cast('Faint Hearsay')
+      cast('Whisper to Spirits')
       body = page
-      expect(body).to include('Casting Faint Hearsay<form')
+      expect(body).to include('Casting Whisper to Spirits<form')
       expect(body).not_to include('Casting<form')
     end
 
     it 'is laid again on a state loaded with a cast in it' do
-      cast('Faint Hearsay')
+      cast('Whisper to Spirits')
       Conditions.store = Conditions::Store.new({}, data_path: File.join(tmp, 'c2.json'))
       loaded = Encounter::State.load(data_path: File.join(tmp, 'e.json'), creature_lookup: ->(id) { creature(id) })
       expect(conditions_of(@caster)).not_to include('casting')

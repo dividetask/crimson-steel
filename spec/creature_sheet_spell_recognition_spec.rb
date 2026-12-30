@@ -37,7 +37,7 @@ RSpec.describe 'CreatureSheet spell recognition' do
       # So the Abilities domain (which keys only by catalog name) can resolve it.
       expect(CreatureSheet.spell_info('Lesser Spiritual Shield')).to include(base: 'Spiritual Shield', axis: 1)
       expect(CreatureSheet.spell_info('Trivial Spiritual Shield')).to include(base: 'Spiritual Shield', axis: 0)
-      expect(CreatureSheet.spell_info('Hold Person')).to include(base: 'Hold Person', axis: 0)
+      expect(CreatureSheet.spell_info('Lesser Paralyze')).to include(base: 'Paralysis', axis: 2)
     end
 
     it 'returns nil for non-spell Talents (they stay under Abilities)' do

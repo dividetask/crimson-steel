@@ -149,11 +149,15 @@ module Abilities
       validate_skills!(name, a)
       validate_items!(name, a, talent)
       validate_properties!(name, a)
+      validate_descriptors!(name, a)
       validate_activation!(name, a)
       validate_range!(name, a)
       validate_saves!(name, a)
       validate_damage!(name, a)
       validate_area!(name, a)
+      validate_strike!(name, a)
+      validate_affliction!(name, a)
+      validate_poison_relief!(name, a)
       validate_trigger!(name, a)
       validate_modifiers!(name, a['modifiers'])
       validate_variant_overrides!(name, a)
@@ -241,6 +245,12 @@ module Abilities
       end
     end
 
+    def validate_descriptors!(name, a)
+      Array(a['descriptors']).each do |d|
+        err(name, "unknown descriptor #{d.inspect}") unless @config.spell_descriptors.key?(d)
+      end
+    end
+
     def validate_activation!(name, a)
       at = a['activation_time']
       return if at.nil?
@@ -277,7 +287,7 @@ module Abilities
       areas = area.is_a?(Array) ? area : [area]
       areas.each do |ar|
         next unless ar.is_a?(Hash)
-        %w[on_enter on_end_of_turn].each do |key|
+        %w[on_create on_enter on_start_of_turn on_end_of_turn].each do |key|
           Array(ar[key]).each { |spec| yield spec }
         end
       end
@@ -297,6 +307,7 @@ module Abilities
           err(name, "unknown save_target #{st.inspect}")
         end
         err(name, 'save spec must define a fail outcome') unless spec.key?('fail')
+        validate_above!(name, spec['above']) if spec.key?('above')
       end
     end
 
@@ -350,6 +361,14 @@ module Abilities
       strings
     end
 
+    def validate_above!(name, above)
+      return err(name, 'above must be a mapping') unless above.is_a?(Hash)
+      attr = above['attribute']
+      err(name, "unknown above attribute #{attr.inspect}") if attr == 'none' || !@config.save_attributes.include?(attr)
+      err(name, 'above score must be an integer') unless above['score'].is_a?(Integer)
+      err(name, 'above must define a fail outcome') unless above.key?('fail')
+    end
+
     def validate_area!(name, a)
       validate_linger!(name, a)
       area = a['area']
@@ -375,6 +394,32 @@ module Abilities
         next unless ar.is_a?(Hash) && ar.key?('linger')
         err(name, "unknown area linger #{ar['linger'].inspect}") unless LINGER_MODS.include?(ar['linger'].to_s)
         err(name, 'only a circle or a square Area lingers') unless %w[circle square].include?(ar['shape'].to_s)
+      end
+    end
+
+    # `affliction` (abilities_design.md → Affliction Spells), the Ability's own or a Variant's.
+    def validate_affliction!(name, a)
+      ([a] + Array(a['variant_overrides']).grep(Hash)).filter_map { |f| f['affliction'] }.each do |af|
+        err(name, "unknown affliction #{af.inspect}") unless Conditions::Catalog.shared.affliction?(af.to_s)
+      end
+    end
+
+    # `poison_relief` (abilities_design.md → Poison Relief).
+    def validate_poison_relief!(name, a)
+      ([a] + Array(a['variant_overrides']).grep(Hash)).filter_map { |f| f['poison_relief'] }.each do |n|
+        err(name, 'poison_relief must be a positive integer') unless n.is_a?(Integer) && n.positive?
+      end
+    end
+
+    # `strike` (abilities_design.md → Strike Block), the Ability's own or a Variant's.
+    def validate_strike!(name, a)
+      ([a] + Array(a['variant_overrides']).grep(Hash)).filter_map { |f| f['strike'] }.each do |st|
+        next err(name, 'strike must be a mapping') unless st.is_a?(Hash)
+        err(name, 'strike requires a list of Conditions in `against`') if Array(st['against']).empty?
+        if st['affliction'] && !Conditions::Catalog.shared.affliction?(st['affliction'].to_s)
+          err(name, "unknown strike affliction #{st['affliction'].inspect}")
+        end
+        err(name, "unknown strike damage_type #{st['damage_type'].inspect}") unless @config.damage_type?(st['damage_type'])
       end
     end
 

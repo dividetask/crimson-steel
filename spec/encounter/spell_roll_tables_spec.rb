@@ -62,7 +62,7 @@ RSpec.describe 'Roll Tables of a Spell', type: :request do
       obj.define_singleton_method(:tags) { [] }
       obj.define_singleton_method(:name) { "Creature #{id}" }
       obj.define_singleton_method(:granted_abilities) do
-        id == 'c1' ? [{ name: 'Faint Hearsay', source: 'class:bard' }] : []
+        id == 'c1' ? [{ name: 'Whisper to Spirits', source: 'class:bard' }] : []
       end
       obj
     end
@@ -87,7 +87,7 @@ RSpec.describe 'Roll Tables of a Spell', type: :request do
 
     def cast(successes: 2, commit: true, aces: 0)
       post '/encounter/resolve_cast', JSON.generate(
-        commit: commit, spell_name: 'Faint Hearsay', spell: { name: 'Faint Hearsay' },
+        commit: commit, spell_name: 'Whisper to Spirits', spell: { name: 'Whisper to Spirits' },
         caster: { id: @caster[:id], dice: 4, speed: 0, successes: successes, aces: aces }, targets: []
       ), 'CONTENT_TYPE' => 'application/json'
       expect(last_response.status).to eq(200), last_response.body
@@ -121,9 +121,9 @@ RSpec.describe 'Roll Tables of a Spell', type: :request do
       cast
       @round = 270
       blob = builder
-      counts = step(blob, 'dice')['options_map']['Faint Hearsay'].reject { |o| o['kind'] }.map { |o| o['value'].split('|').last.to_i }
+      counts = step(blob, 'dice')['options_map']['Whisper to Spirits'].reject { |o| o['kind'] }.map { |o| o['value'].split('|').last.to_i }
       expect(counts.uniq.sort).to eq([4, 5, 6])
-      expect(step(blob, 'target')['options_map']['Faint Hearsay']).to match([a_hash_including('value' => 'none', 'auto' => true)])
+      expect(step(blob, 'target')['options_map']['Whisper to Spirits']).to match([a_hash_including('value' => 'none', 'auto' => true)])
     end
 
     it 'names the tables in a preview, and rolls none' do
@@ -136,7 +136,7 @@ RSpec.describe 'Roll Tables of a Spell', type: :request do
     it 'rolls them once per Success as the cast is committed, and keeps the draws on the caster' do
       out = finish
       expect(out['draws'].map { |d| d['text'] }).to eq([BAKER, BIRD])
-      expect(es.spell_draws(@caster[:id])).to eq([{ spell_name: 'Faint Hearsay', lines: [BAKER, BIRD] }])
+      expect(es.spell_draws(@caster[:id])).to eq([{ spell_name: 'Whisper to Spirits', lines: [BAKER, BIRD] }])
       expect(es.spell_draws(@other[:id])).to eq([])
     end
 
@@ -150,7 +150,7 @@ RSpec.describe 'Roll Tables of a Spell', type: :request do
     it 'keeps the draws over a restart' do
       finish
       again = Encounter::State.load(data_path: File.join(tmp, 'e.json'), creature_lookup: ->(id) { creature(id) })
-      expect(again.spell_draws(@caster[:id])).to eq([{ spell_name: 'Faint Hearsay', lines: [BAKER, BIRD] }])
+      expect(again.spell_draws(@caster[:id])).to eq([{ spell_name: 'Whisper to Spirits', lines: [BAKER, BIRD] }])
     end
 
     it 'shows them to the Game Master until they are cleared' do
@@ -165,7 +165,7 @@ RSpec.describe 'Roll Tables of a Spell', type: :request do
       body = last_response.body.force_encoding('UTF-8')
       expect(body).to include(CGI.escapeHTML(BAKER), CGI.escapeHTML(BIRD), 'name="kind" value="drawn"')
 
-      post '/encounter/conditions/remove', combatant_id: @caster[:id], kind: 'drawn', name: 'Faint Hearsay'
+      post '/encounter/conditions/remove', combatant_id: @caster[:id], kind: 'drawn', name: 'Whisper to Spirits'
       expect(es.spell_draws(@caster[:id])).to eq([])
       get '/encounter'
       expect(last_response.body).not_to include('name="kind" value="drawn"')
@@ -188,14 +188,14 @@ RSpec.describe 'Roll Tables of a Spell', type: :request do
         out = finish(successes: need, aces: aces)
         expect(out['critical']).to be true
         expect(es.spell_draws(@caster[:id]).first).to include(critical: true)
-        expect(draw_cards).to include('Faint Hearsay · Critical')
+        expect(draw_cards).to include('Whisper to Spirits · Critical')
       end
 
       it 'is none short of the Aces' do
         out = finish(successes: need, aces: aces - 1)
         expect(out).not_to include('critical')
         expect(es.spell_draws(@caster[:id]).first).not_to include(:critical)
-        expect(draw_cards).to include('— Faint Hearsay').and(satisfy { |b| !b.include?('· Critical') })
+        expect(draw_cards).to include('— Whisper to Spirits').and(satisfy { |b| !b.include?('· Critical') })
       end
 
       it 'is none as the cast is only begun' do
@@ -213,7 +213,7 @@ RSpec.describe 'Roll Tables of a Spell', type: :request do
         @round = 300
         cast(successes: 1)
         expect(es.spell_draws(@caster[:id])).to eq(
-          [{ spell_name: 'Faint Hearsay',
+          [{ spell_name: 'Whisper to Spirits',
              lines: ['Town Spirits: Humanoid → Sailor · Spirit Interests: Something it badly wanted (d10: 7, 7, 7)'] }]
         )
       end

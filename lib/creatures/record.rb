@@ -20,10 +20,12 @@ module Creatures
     # Feat Grants renamed since a Feat could be saved with them.
     RENAMED_GRANTS = { 'base_attack_bonus_feat' => 'martial_feat' }.freeze
     # Spell versions renamed since a Class Entry could hold them.
-    RENAMED_SPELLS = { 'trivial_lull' => 'fleeting_lull', 'lesser_lull' => 'lull_creature',
-                       'standard_lull' => 'lull_group', 'faint_phantasm' => 'fleeting_sound',
+    RENAMED_SPELLS = { 'trivial_lull' => 'fleeting_calm', 'lesser_lull' => 'calm_creature',
+                       'standard_lull' => 'calm_group', 'fleeting_lull' => 'fleeting_calm',
+                       'lull_creature' => 'calm_creature', 'lull_group' => 'calm_group',
+                       'hold_person' => 'lesser_paralyze', 'faint_phantasm' => 'fleeting_sound',
                        'lesser_phantasm' => 'phantasmal_speech', 'true_phantasm' => 'phantasm',
-                       'greater_phantasm' => 'terrifying_phantasm' }.freeze
+                       'greater_phantasm' => 'terrifying_phantasm', 'cutting_words' => 'ridicule' }.freeze
 
     # Returns a normalized record (symbol-keyed, integer-typed).
     # Raises ArgumentError when validation fails, with a message

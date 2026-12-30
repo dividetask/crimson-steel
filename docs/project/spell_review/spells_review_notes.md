@@ -177,7 +177,7 @@ Files: `spells_approved.yaml` (56) · `spells_not_approved.yaml` (Mage Hand firs
 - **Quarter Mod / Half Mod:** attribute ÷ 4 / ÷ 2, rounded down (`damage_mod` on spells; weapons too).
 - **Hampered / Held / Pinned / Frozen:** see the conditions.
 - **Oversaturated:** past the Toxicity Threshold.
-- **Light Level:** Magical Darkness · Darkness · Dim · Normal · Bright · Fully Illuminated.
+- **Light Level:** Magical Darkness · Darkness · Dim · Normal · Bright · Magically Illuminated.
 - **Elemental Ladder:** in the abilities design.
 
 ---
