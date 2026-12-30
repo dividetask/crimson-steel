@@ -805,6 +805,10 @@ helpers do
       payload['weapon'] = { 'damage_types' => [spell_strike_spec(spell)&.fetch('damage_type') || 'force'], 'threshold' => 0, 'bleed' => 0,
                             'base_damage' => spiritual_weapon_base_damage(combatant_id: atk['id'].to_i,
                                                                           spell_name: payload['active_spell_name']) }
+      if (affliction = spell_strike_spec(spell)&.dig('affliction'))
+        payload['weapon'].merge!('affliction' => affliction, 'affliction_by' => 'successes',
+                                 'affliction_potency' => spell_strike_bonuses(atk['id'].to_i, spell))
+      end
       return
     end
     combatant = encounter_state.combatant(atk['id'].to_i) or return
@@ -889,7 +893,7 @@ helpers do
   # + the Spell's Tier + the casting Skill's Competency, which rides both roll
   # and damage. Net Successes are added by resolve_attack_payload. 0 when the
   # entry is gone.
-  def spiritual_weapon_base_damage(combatant_id:, spell_name:)
+  def spiritual_weapon_base_damage(combatant_id:, spell_name:, damage_mod: nil)
     combatant = encounter_state.combatant(combatant_id) or return 0
     entry = Array(combatant[:concentration]).find do |e|
       e[:mode].to_s == 'auto' && e[:spell_name].to_s == spell_name.to_s
@@ -902,7 +906,12 @@ helpers do
     comp  = skill.empty? ? nil : roll_inputs_for(acc, skill)[:competency_modifier]
     variant = (spell_variant_definition(spell_name, entry[:spell_tier]) rescue nil) || {}
     Encounter::Cast.default_spell_damage(casting_stat: cstat, tier: entry[:spell_tier], successes: 0,
-                                         competency: comp ? comp[1].to_i : 0, damage_mod: variant['damage_mod'])
+                                         competency: comp ? comp[1].to_i : 0, damage_mod: damage_mod || variant['damage_mod'])
+  end
+
+  # The caster's bonuses on a Spell's strike: its damage without the attribute.
+  def spell_strike_bonuses(combatant_id, spell_name)
+    spiritual_weapon_base_damage(combatant_id: combatant_id, spell_name: spell_name, damage_mod: 'none')
   end
 
   POST_ROLL_REACTIONS = {

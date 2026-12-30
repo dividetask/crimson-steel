@@ -11,6 +11,7 @@ RSpec.describe 'A Spell that strikes by itself', type: :request do
   def app = Sinatra::Application
 
   VINES = 'Strangling Vines'.freeze
+  POISON = 'Poisonous Vines'.freeze
 
   let(:tmp) { Dir.mktmpdir('strike') }
   after { FileUtils.remove_entry(tmp) if File.exist?(tmp) }
@@ -19,7 +20,7 @@ RSpec.describe 'A Spell that strikes by itself', type: :request do
     obj = Object.new
     { id: id.to_s, tier: 2, total_level: 6, trained_skills: [], max_mana: 200, max_hit_points: 80,
       tags: (id.to_s == 'pc1' ? ['player_character'] : []), name: "Creature #{id}",
-      granted_abilities: (id.to_s == 'pc1' ? [{ name: VINES, source: 'class:druid' }] : []) }
+      granted_abilities: (id.to_s == 'pc1' ? [VINES, POISON].map { |n| { name: n, source: 'class:druid' } } : []) }
       .each { |k, v| obj.define_singleton_method(k) { v } }
     obj.define_singleton_method(:attribute_value) { |_a| 16 }
     obj.define_singleton_method(:ranks_for) { |_k| 6 }
@@ -51,18 +52,18 @@ RSpec.describe 'A Spell that strikes by itself', type: :request do
   def helper = Sinatra::Application.new!
   def spent = Encounter.state.combatant(@caster[:id])[:combat_pool_spent].to_i
 
-  def cast!
+  def cast!(spell = VINES)
     post '/encounter/resolve_cast', JSON.generate(
-      commit: true, spell_name: VINES, spell: { name: VINES, cast_competency: 3 },
+      commit: true, spell_name: spell, spell: { name: spell, cast_competency: 3 },
       caster: { id: @caster[:id], dice: 4, speed: 0, successes: 2 }, placement: { x: 31, y: 30 },
       targets: [[@failed, 0], [@fumbled, -2], [@saved, 6]].map { |c, n| { id: c[:id], save: { successes: n } } }
     ), 'CONTENT_TYPE' => 'application/json'
     expect(last_response.status).to eq(200), last_response.body
   end
 
-  def strike!(who)
+  def strike!(who, spell: VINES, commit: true, override: nil)
     post '/encounter/resolve_attack', JSON.generate(
-      weapon_type: 'spiritual_weapon', active_spell_name: VINES, target_id: who[:id], commit: true,
+      weapon_type: 'spiritual_weapon', active_spell_name: spell, target_id: who[:id], commit: commit, override: override,
       attacker: { id: @caster[:id], dice: 4, speed: 0, successes: 2 }, defense: { choice: 'none' }
     ), 'CONTENT_TYPE' => 'application/json'
     last_response.status
@@ -102,6 +103,34 @@ RSpec.describe 'A Spell that strikes by itself', type: :request do
     payload = { 'weapon_type' => 'spiritual_weapon', 'active_spell_name' => VINES, 'attacker' => { 'id' => @caster[:id], 'dice' => 4 } }
     helper.send(:enrich_attack_payload!, payload)
     expect(payload['weapon']['damage_types']).to eq(['bludgeoning'])
+  end
+
+  describe 'Poisonous Vines' do
+    def venom(who) = held(who).state.afflictions.transform_keys(&:to_s)['sleep_venom']
+
+    it 'inflicts sleep venom at its bonuses plus net Successes, adding up' do
+      cast!(POISON)
+      strike!(@failed, spell: POISON, commit: false)
+      expect(JSON.parse(last_response.body)).to include('poison' => 3 + 3 + 2)
+      expect(venom(@failed)).to be_nil
+      strike!(@failed, spell: POISON)
+      expect(venom(@failed)[:potency]).to eq(8)
+      Encounter.state.instance_variable_set(:@time_tick, Encounter.state.time_tick.to_i + 1)
+      strike!(@failed, spell: POISON)
+      expect(venom(@failed)[:potency]).to eq(16)
+    end
+
+    it 'inflicts none on a hit that deals no damage' do
+      cast!(POISON)
+      strike!(@failed, spell: POISON, override: { damage: 0 })
+      expect(venom(@failed)).to be_nil
+    end
+
+    it 'deals Wisdom damage, and says so on the Spell' do
+      expect(Conditions::Catalog.shared.affliction('sleep_venom')['effect']).to include('attribute' => 'wis', 'severity' => 'minor')
+      row = SpellDetail.view(Abilities.lookup('Entangle', axis_index: 3))[:conditions].find { |c| c[:name] == 'Sleep Venom' }
+      expect(row[:description]).to eq('Poison. Constitution save every round. Minor Wisdom damage.')
+    end
   end
 
   it 'needs no Concentration: neither damage nor a caster who cannot act ends it' do

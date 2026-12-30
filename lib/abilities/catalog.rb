@@ -391,6 +391,9 @@ module Abilities
       ([a] + Array(a['variant_overrides']).grep(Hash)).filter_map { |f| f['strike'] }.each do |st|
         next err(name, 'strike must be a mapping') unless st.is_a?(Hash)
         err(name, 'strike requires a list of Conditions in `against`') if Array(st['against']).empty?
+        if st['affliction'] && !Conditions::Catalog.shared.affliction?(st['affliction'].to_s)
+          err(name, "unknown strike affliction #{st['affliction'].inspect}")
+        end
         err(name, "unknown strike damage_type #{st['damage_type'].inspect}") unless @config.damage_type?(st['damage_type'])
       end
     end

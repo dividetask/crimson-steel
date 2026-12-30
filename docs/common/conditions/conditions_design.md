@@ -67,6 +67,8 @@ A Creature that saved against a Spell takes none of its toxicity: the caller doe
 @player
 An **affliction** is an ongoing harm such as bleeding, a poison, a disease or a curse. Each has a **potency**, its strength. An affliction you already carry adds the new potency to its own.
 
+A spell that inflicts an affliction gives it a potency equal to your bonuses on the roll plus your net successes.
+
 An affliction resolves once every round or once every day, as its entry says. In combat, one that is due resolves at the start of your first turn of the round. If time is skipped, it resolves once for each interval that passed. When it resolves:
 
 1. **Save.** Make the save it names, at a competency (focus) penalty of 1 for every {{Potency Divisor}} potency. The creature that inflicted it counts for ascendancy (Chapter 3); of several, the one of the highest tier.
@@ -80,7 +82,7 @@ An affliction resolves once every round or once every day, as its entry says. In
 | bleeding | bleed | Constitution | every round | Minor damage. Each net success takes your tier off its potency, and a failed save does not raise it. |
 | common venom | poison | Constitution | every round | Minor damage. |
 | spider venom, Krithrak spider venom | poison | Constitution | every round | Minor Dexterity damage. |
-| sleep venom | poison | Constitution | every round | Minor Charisma damage. |
+| sleep venom | poison | Constitution | every round | Minor Wisdom damage. |
 | ghoul paralysis | curse | Wisdom | every round | Paralyzed for {{conditions_afflictions.yaml > Afflictions > ghoul_paralysis > effect > duration_rounds}} round. |
 | sleeping sickness | disease | Constitution | every day | Moderate Charisma damage. Net successes do not lower its potency. |
 | ghoul fever | disease | Constitution | every day | Moderate Constitution damage. |

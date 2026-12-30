@@ -1511,6 +1511,10 @@ end
         # by the DM. Only weapons carrying an Affliction offer it.
         poison = if over.key?(:poison)
                    over[:poison].to_i
+                 elsif has_poison && weapon[:affliction_by].to_s == 'successes'
+                   # A Spell's: its bonuses + net Successes, if it did any damage
+                   # (abilities_design.md → Strike Block).
+                   damage.positive? ? [weapon[:affliction_potency].to_i + net, 1].max : 0
                  elsif has_poison
                    [weapon[:affliction_potency].to_i + damage, 1].max
                  else

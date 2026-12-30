@@ -85,7 +85,7 @@ Afflictions:
     category: "poison"
     effect:
       kind: "ability_damage"
-      attribute: "cha"
+      attribute: "wis"
       severity: "minor"
 
   sleeping_sickness:

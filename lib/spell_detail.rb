@@ -98,11 +98,28 @@ module SpellDetail
     text = spell['description'].to_s.downcase
     found += (names.keys - TEXT_ONLY_WORDS).select { |n| text.match?(/\b#{Regexp.escape(n.tr('_', ' '))}\b/) }
     found.uniq.map { |n| { name: titleize(n), description: names.dig(n, 'description').to_s } }
-         .concat(terms(text))
+         .concat(afflictions(spell)).concat(terms(text))
          .reject { |c| c[:description].empty? }
   rescue StandardError
     []
   end
+
+  # The Affliction its attacks inflict (abilities_design.md → Strike Block), read from its rule.
+  def afflictions(spell)
+    name = spell.dig('strike', 'affliction') or return []
+    rule = Conditions::Catalog.shared.affliction(name) or return []
+    fx = rule['effect'] || {}
+    harm = case fx['kind']
+           when 'ability_damage'   then "#{fx['severity']} #{ATTRIBUTE_NAMES[fx['attribute'].to_s]} damage"
+           when 'hit_point_damage' then "#{fx['severity']} damage"
+           else fx['name'].to_s.tr('_', ' ')
+           end
+    save = ATTRIBUTE_NAMES[(rule['save'] || 'con').to_s]
+    [{ name: titleize(name), description: "#{titleize(rule['category'] || 'other')}. #{save} save every #{rule['save_frequency'] || 'round'}. #{harm.sub(/\A./, &:upcase)}." }]
+  end
+
+  ATTRIBUTE_NAMES = { 'str' => 'Strength', 'dex' => 'Dexterity', 'con' => 'Constitution',
+                      'int' => 'Intelligence', 'wis' => 'Wisdom', 'cha' => 'Charisma' }.freeze
 
   # The glossary terms its description uses (abilities_config.yaml → Spell Screen Terms): Light Level.
   def terms(text)

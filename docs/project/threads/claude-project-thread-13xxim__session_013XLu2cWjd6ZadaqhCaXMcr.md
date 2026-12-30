@@ -131,3 +131,14 @@
 - Scrolls of Entangle in the loot tables say Tier 1, so they don't become Grasping Weeds.
 
 **Open:** Poisonous Vines (Tier 3) waits for two answers: whether sleep venom changes to Wisdom damage everywhere, and whether every damaging hit adds poison.
+
+## 15. Poisonous Vines and sleep venom (2026-12-30)
+
+**Said:** "Yes" to sleep venom dealing Wisdom damage everywhere and to every damaging hit adding poison. Many more afflictions need defining, and other creatures will use this one.
+
+**Done:**
+- `sleep_venom` deals minor Wisdom damage.
+- Poisonous Vines (Tier 3) is in the catalog, which completes Entangle.
+- A Strike Block may name any affliction. Each hit that deals damage inflicts it at the caster's bonuses plus net successes. The Spell's screen describes the affliction from its rule.
+
+**Open:** whether bleeding from Spell attacks keeps the weapon rule. The other afflictions are not defined yet. Expeditious Excavation is the next group.
