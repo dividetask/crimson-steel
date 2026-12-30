@@ -37,7 +37,7 @@ A Skill gives one Slot per 5 ranks.
 | Healing | Ritual Magic Feats | Rituals cast with Healing |
 | Every Skill | Skill Feats: Skill Specialization, Methodical, Multidisciplinary | that Skill |
 
-The Ritual Magic Feats are Spend Thrift and Memorized Rituals. Combat Feats (Extended Health and every Feat under *Martial Feats* below but the six above) come only from a Class's Combat Feat. Saturation Resistance is on no list yet.
+The Ritual Magic Feats are Spend Thrift, Ritual Casting and Memorized Rituals. Combat Feats (Extended Health and every Feat under *Martial Feats* below but the six above) come only from a Class's Combat Feat. Saturation Resistance is on no list yet.
 
 ### Classes
 

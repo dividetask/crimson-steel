@@ -148,6 +148,11 @@ RSpec.describe Feats do
       expect(described_class.active?(acc(fighter), feat('Weapon Specialization', 'martial_feat', 'Axes'))).to be(false)
     end
 
+    it 'offers Ritual Casting for Invocation to a Creature that is no Cleric' do
+      wizard = acc(F.record(race: 'human', classes: F.normalize_classes(wizard: { level: 12, skills: %w[invocation] })))
+      expect(described_class.refused(wizard, 'invocation_feat', 'Ritual Casting')).to be_nil
+    end
+
     it 'offers a Healing Slot the Ritual Magic Feats' do
       healer = acc(F.korth.merge(classes: F.normalize_classes(cleric: { level: 6, skills: %w[invocation healing] })))
       slot = described_class.pickable_slots(healer).find { |s| s[:grant] == 'healing_feat' }

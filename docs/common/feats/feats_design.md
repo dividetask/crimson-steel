@@ -111,7 +111,7 @@ Every held Feat has a **Bound Skill**, or none. A Feat taken from a Skill Grant'
 
 A Creature has a row of Slots for each Skill one Skill Grant binds to: a Set Skill's Grant has one for each instance trained. The Skill is recorded with the held Feat whenever the Grant alone does not say it.
 
-The Magical Skills all offer the Magical Feats and the Ritual Magic Feats; of the two, healing offers the Ritual Magic Feats alone. Each offers the Skill Feats as every Skill does. A Ritual Magic Feat (`skill: ritual`) works only on Spells cast as Rituals with its Bound Skill. `invocation_feat` leaves Ritual Casting out (`except`). A Feat a Class gives outright is held from that Class Level with the Bound Skill the Class names, and takes no Slot. A Skill's own Feats are added to its list as they are written (invocation and evocation are to have some).
+The Magical Skills all offer the Magical Feats and the Ritual Magic Feats; of the two, healing offers the Ritual Magic Feats alone. Each offers the Skill Feats as every Skill does. A Ritual Magic Feat (`skill: ritual`) works only on Spells cast as Rituals with its Bound Skill. A Feat a Class gives outright is held from that Class Level with the Bound Skill the Class names, and takes no Slot. A Skill's own Feats are added to its list as they are written (invocation and evocation are to have some).
 
 A Temporary Feat is added for the duration of the granting effect and removed when it ends. Its Feat Choice is stored on the Creature against the effect so a later re-grant reuses it.
 

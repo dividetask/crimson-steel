@@ -30,7 +30,7 @@ Defines the vocabulary used by `feats_design.md`. *(configurable)* values come f
 
 **Ritual Magic Feat**: A Feat for Spells cast as Rituals. The Magical Skills and healing offer them.
 
-**Ritual Casting**: The Ritual Magic Feat that lets its holder cast its Bound Skill's Spells as Rituals. Invocation does not offer it.
+**Ritual Casting**: The Ritual Magic Feat that lets its holder cast its Bound Skill's Spells as Rituals. A Cleric's Sacred Rites does the same for Invocation without a book.
 
 **Magical Skill**: A Skill that casts Spells and earns Magical Feats and Ritual Magic Feats: arcana, restricted magic, evocation, invocation, druidic and each perform skill.
 

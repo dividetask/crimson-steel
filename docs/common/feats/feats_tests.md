@@ -17,9 +17,9 @@ Tests use the values in `feats_config.yaml`:
 
 **A Skill list.** `Magical Feats` offers every Feat whose `skill` is `magical`, `Martial Feats` every Feat whose `skill` is `martial`. `Ritual Magic Feats` offers Spend Thrift, Ritual Casting and Memorized Rituals.
 
-**Several lists.** Each Magical Skill Grant (`arcana_feat`, `restricted_magic_feat`, `evocation_feat`, `invocation_feat`, `druidic_feat`, `perform_feat`) names `Magical Feats`, `Ritual Magic Feats` and `Skill Feats`; `healing_feat` names `Ritual Magic Feats` and `Skill Feats`. `invocation_feat` leaves out Ritual Casting: a Cleric's open Invocation Slot offers Spend Thrift and Memorized Rituals, not Ritual Casting.
+**Several lists.** Each Magical Skill Grant (`arcana_feat`, `restricted_magic_feat`, `evocation_feat`, `invocation_feat`, `druidic_feat`, `perform_feat`) names `Magical Feats`, `Ritual Magic Feats` and `Skill Feats`; `healing_feat` names `Ritual Magic Feats` and `Skill Feats`. A Wizard trained in `invocation` takes Ritual Casting from `invocation_feat`.
 
-**A magic Class's Feat.** `performance_feat` offers exactly what `perform_feat` offers, `casting_feat` exactly what `invocation_feat` offers: Skill Feats included, and for the Cleric no Ritual Casting. Birch takes School Specialization for any school.
+**A magic Class's Feat.** `performance_feat` offers exactly what `perform_feat` offers, `casting_feat` exactly what `invocation_feat` offers: Skill Feats and Ritual Casting included. Birch takes School Specialization for any school.
 
 ## Slots
 
