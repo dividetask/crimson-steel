@@ -129,9 +129,9 @@ Dazzled, clouded vision and blind are one ladder, from least to most severe; so 
 | shaken | {{conditions_effect_names.yaml > Effect Names > shaken > mechanics > 0 > amount}} morale on every check. |
 | frightened | {{conditions_effect_names.yaml > Effect Names > frightened > mechanics > 0 > amount}} morale on every check. You must flee from the source. |
 | panicked | {{conditions_effect_names.yaml > Effect Names > panicked > mechanics > 0 > amount}} morale on every check. You must flee from the source and drop what you hold. |
-| flustered | {{conditions_effect_names.yaml > Effect Names > flustered > mechanics > 0 > amount}} morale on every check. |
-| rattled | {{conditions_effect_names.yaml > Effect Names > rattled > mechanics > 0 > amount}} morale on every check. |
-| humiliated | {{conditions_effect_names.yaml > Effect Names > humiliated > mechanics > 0 > amount}} morale on every check. |
+| flustered | {{conditions_effect_names.yaml > Effect Names > flustered > mechanics > 0 > amount}} morale on your actions, not on saves. |
+| rattled | {{conditions_effect_names.yaml > Effect Names > rattled > mechanics > 0 > amount}} morale on your actions, not on saves. |
+| humiliated | {{conditions_effect_names.yaml > Effect Names > humiliated > mechanics > 0 > amount}} morale on your actions, not on saves. |
 | guileless | {{conditions_effect_names.yaml > Effect Names > guileless > mechanics > 0 > amount}} circumstance on every check, and your bonuses to deception do not count. A lie prepared beforehand and told unchanged is rolled as if you were not guileless. |
 | confused | {{conditions_effect_names.yaml > Effect Names > confused > mechanics > 0 > text}} |
 | won over | You act one step friendlier toward the creature that won you over. |
@@ -316,6 +316,7 @@ A Zone Effect lives at the Conditions module level, not on any single Creature's
 |---|---|---|---|
 | `on_create` | Save Block or null | null | Surfaced for every Creature whose Token is already inside the Zone when the Zone is created. |
 | `on_enter` | Save Block or null | null | Surfaced for a Creature whose Token enters the Zone via *Move Token*. |
+| `on_start_of_turn` | Save Block or null | null | For a Creature that starts its turn inside the Zone. The Game Master calls for it. |
 | `on_end_of_turn` | Save Block or null | null | Surfaced when a Creature's turn ends while inside the Zone (Combat queries Conditions during end-of-turn cleanup). |
 
 The Save Block shape is the same as the Save Spec in Abilities — a list of `{attribute, fail, success, fumble?}` entries — but Conditions treats it opaquely; Combat is the consumer that builds the Saving Throw.
@@ -515,7 +516,7 @@ Returns: the Zone Effects matching the filters. Used by Combat to enumerate acti
 
 ### Get Zone Triggers (`GET_ZONE_TRIGGERS`)
 
-Inputs: `source_id`, `trigger_kind` (`on_create` | `on_enter` | `on_end_of_turn`).
+Inputs: `source_id`, `trigger_kind` (`on_create` | `on_enter` | `on_start_of_turn` | `on_end_of_turn`).
 
 Returns: the Save Block for the requested trigger, or null when the Zone Effect has no trigger of that kind. Used by Combat when surfacing Zone events to the GM.
 

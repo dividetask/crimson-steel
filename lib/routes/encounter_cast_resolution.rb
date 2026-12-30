@@ -610,7 +610,7 @@ helpers do
     Conditions.store.create_zone_effect(
       source_id: source_id, atlas_zone_id: zone_id, ends_on_round: ends,
       triggers: { on_create: area['on_create'], on_enter: area['on_enter'],
-                  on_end_of_turn: area['on_end_of_turn'] },
+                  on_start_of_turn: area['on_start_of_turn'], on_end_of_turn: area['on_end_of_turn'] },
       metadata: { 'caster_id' => caster['id'], 'linger' => lingering_damage(spell, cacc),
                   'suppress' => area['suppress'] }.compact
     )

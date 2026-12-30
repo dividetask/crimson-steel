@@ -419,7 +419,7 @@ Effect Names:
         applies_to: [melee_attacks_against]
 
   flustered:
-    description: "A -1 Morale penalty on all rolls."
+    description: "A -1 Morale penalty on actions."
     ladder: { more_severe: rattled }
     mechanics:
       - kind: modifier
@@ -428,7 +428,7 @@ Effect Names:
         applies_to: [attack_checks, ability_checks, spell_checks]
 
   rattled:
-    description: "A -2 Morale penalty on all rolls."
+    description: "A -2 Morale penalty on actions."
     ladder: { less_severe: flustered, more_severe: humiliated }
     mechanics:
       - kind: modifier
@@ -437,7 +437,7 @@ Effect Names:
         applies_to: [attack_checks, ability_checks, spell_checks]
 
   humiliated:
-    description: "A -3 Morale penalty on all rolls."
+    description: "A -3 Morale penalty on actions."
     ladder: { less_severe: rattled }
     mechanics:
       - kind: modifier

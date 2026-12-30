@@ -351,3 +351,14 @@
 **Done:** Cutting Words is Ridicule; a character that knows it under the old name keeps it.
 
 **Open:** Obscuring Mist is being revised: its Tier 3 drops the cold for smoke that is hard to breathe. Whether penalties on all rolls reach saves and defenses is unanswered.
+
+## 36. Obscuring Mist; flustered is for actions (2026-12-30)
+
+**Said:** Fog Cloud gives partial concealment to adjacent creatures. The group is a domain spell and should "absolutely go to druids". Tier 3 is choking smoke, not cold: its effects are approved, its name is not. A Cloudkill-like spell is wanted as a series of its own, not in this one. "Flustered doesn't affect saves, just actions."
+
+**Done:**
+- Wisp and Obscuring Mist are one series: Wisp, Obscuring Mist, Fog Cloud, Smothering Fog. Arcana and Druidic; clerics of Tempest.
+- Smothering Fog's save at the start of a turn is in the data and on the spell's screen (`on_start_of_turn`). The DM calls for it. The DM also rules on the concealment, as before.
+- Flustered, rattled and humiliated are worded as a penalty on actions.
+
+**Open:** the author's word on the name Smothering Fog and on Tempest, both suggested by Claude. The Cloudkill series is a draft.

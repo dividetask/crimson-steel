@@ -390,6 +390,7 @@ Presence of a Channel Block makes a Catalog Ability a Channeled Ability. The Com
 | `anchor` | enum | `point` | Where the area is centered. `point` (caster designates a point at cast time), `target` (centered on and moves with the Ability's named target), `caster` (centered on and moves with the caster). |
 | `on_create` | Save Block | null | On an `alt_target` Spell: the Save asked of each Creature in the Area when it is placed at a point, in place of the Spell's own `save`, which is for the creature it is aimed at (Grease coats that creature and nobody in the Area). |
 | `on_enter` | Save Block | null | Save Block applied to any Creature that enters the Zone after cast. Its `duration` is how long what it lays lasts. Becomes the `on_enter` trigger of the Conditions Zone Effect when the spell creates a Zone. |
+| `on_start_of_turn` | Save Block | null | Save Block for any Creature that starts a turn inside the Zone (Smothering Fog). The Game Master calls for it. |
 | `on_end_of_turn` | Save Block | null | Save Block applied to any Creature that ends a turn inside the Zone. Becomes the `on_end_of_turn` trigger of the Conditions Zone Effect. |
 | `suppress` | enum | absent | `silence`, `items`, `spells` or `magic`. The Zone holds the magic of whoever stands in it, each level all the ones before it too (`../encounter/encounter_design.md` → *Suppressed magic*). The Silence series. |
 | `splash` | enum | absent | `bonus`, on a burst (an attack-roll Variant whose Area is anchored on its target) only. The creature aimed at takes a plain hit; every other creature the Area catches takes Bonus Damage alone, saved for half (`../encounter/encounter_design.md` → *A burst*). |
@@ -397,7 +398,7 @@ Presence of a Channel Block makes a Catalog Ability a Channeled Ability. The Com
 | `foes` | bool | `false` | The Area works only on the caster's foes: a Creature of its side that it catches rolls no Save and nothing is laid on it (Mass Paralyze). |
 | `zone` | bool | `true` | `false`: the Area only says whom the cast catches, and leaves no Zone on the Map for its duration (Calm Crowd). |
 
-The top-level `save:` block on a spell with an `area:` doubles as the Zone's `on_create` trigger — fired on cast for every Creature already inside the Zone. The spell-domain casting routine calls Conditions' *Create Zone Effect* with the three triggers (on_create from the top-level save, on_enter, on_end_of_turn) and the area geometry; Atlas and Conditions own the Zone's lifecycle from there.
+The top-level `save:` block on a spell with an `area:` doubles as the Zone's `on_create` trigger — fired on cast for every Creature already inside the Zone. The spell-domain casting routine calls Conditions' *Create Zone Effect* with the triggers (on_create from the top-level save, on_enter, on_start_of_turn, on_end_of_turn) and the area geometry; Atlas and Conditions own the Zone's lifecycle from there.
 
 ### Trigger Spec
 
