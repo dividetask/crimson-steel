@@ -95,7 +95,7 @@ module StoreSpellItems
 
   def tier_row(spell, tier, potion, oil, catalog)
     { tier: tier,
-      scroll: price_for(spell, 'scroll', tier, catalog),
+      scroll: allowed_tiers(catalog.definition_of("Scroll of #{spell}")).include?(tier) ? price_for(spell, 'scroll', tier, catalog) : nil,
       potion: potion ? price_for(spell, 'potion', tier, catalog) : nil,
       oil:    oil ? price_for(spell, 'oil', tier, catalog) : nil }
   end

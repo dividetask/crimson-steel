@@ -472,7 +472,8 @@ A spell may be packaged into a consumable or held item. Which forms a spell
 permits is declared on the spell itself, by the `items:` list in
 `abilities/spells.yaml`:
 
-- **Scroll** — every spell can be made into a Scroll, regardless of `items:`.
+- **Scroll** — every spell can be made into a Scroll, regardless of `items:`,
+  but for a version marked `no_scroll` (Flicker).
   Consuming a Scroll casts its spell once and destroys the Scroll.
 - **Wand** — every spell can be made into a Wand. While a Wand is equipped it
   adds its `spell` to the wielder's castable list (the wielder casts it as if
