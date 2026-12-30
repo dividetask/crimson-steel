@@ -13,8 +13,8 @@ Acid:
   type: spell
   tier: [0, 1, 2, 3]
   name: [Acid Dart, Acid Burst, Acid Ball, Acid Rain]
-  school: resonance
-  subschool: elemental
+  school: convergence
+  subschool: conjuration
   damage_type: acid
   skills: [arcana, druidic]
   save: [{ attribute: dex, fail: full, success: halved }]

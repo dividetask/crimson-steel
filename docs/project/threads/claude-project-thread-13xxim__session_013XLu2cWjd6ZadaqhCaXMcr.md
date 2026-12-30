@@ -370,3 +370,13 @@
 **Done:** Obscuring Mist's Tier 3 is Smoke Cloud.
 
 **Open:** the new wording of Resonance, and which spells move to conjuration (Obscuring Mist, Acid). The Deadly Cloud series is a draft: advanced, clerics of Plague, not Druids, potency rising each round in the cloud.
+
+## 38. Acid moves to conjuration; no save against being poisoned (2026-12-30)
+
+**Said:** "You don't make saves to avoid being poisoned. You just get poisoned. Poison saves are made after you get poisoned to resist it's effects and lower it's potency." A spell's text doesn't explain how potency rises; that is how poisons work. The acid spells move to conjuration. Obscuring Mist and the fire spells stay in Resonance, which may draw fog from the air but not make gallons of water.
+
+**Done:**
+- Acid is Convergence (conjuration).
+- The rule on afflictions is in [conditions_design.md](../../common/conditions/conditions_design.md). Spells are written to it: "is inflicted with", not "makes a save or is poisoned".
+
+**Open:** the new wording of Resonance (elemental), which still names acid. The Deadly Cloud series: Tiers 1 and 2 have the author's text; how deadly a new dose each round is is a question to the author.
