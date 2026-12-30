@@ -219,6 +219,9 @@ borrowed_talent:
 light_sensitivity:
   description: "You are dazzled in bright light, and blinded where it is magically illuminated."
 
+trackless_step:
+  description: "You leave no trail on natural ground and cannot be directly tracked by spells or mundane methods. However, spells can track you indirectly, such as by speaking with plants or spirits. This ability can be suppressed as a free action."
+
 uncanny_dodge:
   description: "You can enter a rage even if surprised. You are always considered to be dodging an attack even if you are unaware or do not have any dice to spend. You must be capable of moving, and some abilities negate this ability."
 

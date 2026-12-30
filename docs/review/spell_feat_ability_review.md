@@ -77,7 +77,7 @@ by line; spell balance, beyond a spell that is plainly dominated or duplicated.
     - Hushed Steps (Muffle Tier 1) says *touched creature* at range Close.
     - Entangle says *athletics checks* against a Strength save; Web says
       *grappled* against `held`.
-    - Trailsense says *rank* where Tier is meant.
+    - Settled: Trailsense shows a creature's Tier.
     - Illusion's `force_strength` gives Tier 2 a Strength of 12; its text says
       Tier 2 has no physical force.
     - Languages Tier 0 and 1 (*After 1d10 minutes*) and Illusion of Calm Tier 1

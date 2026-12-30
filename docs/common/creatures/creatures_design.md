@@ -420,6 +420,7 @@ A guardian of the wild who wields the full breadth of druidic magic.
 - **Casting Training.** A competency (general) bonus on checks with druidic: {{modifier_abilities.yaml > casting_training > modifiers > 0 > add}}, where level is your class level.
 - **Wild Kinship.** You bond with an animal at class levels 1, 2, 4, 8 and 16. Each animal gives you a +1 racial bonus to one attribute and a +1 racial bonus to one skill, and, if it is native to your favored terrain, its own perks. From your next bond on, you can shift into its form for 4 mana, taking its racial adjustments in place of your own. Shifting takes several turns at first and gets faster with each later bond. Changing back takes a full turn and costs nothing.
 - **Favored Terrain.** Your first animal sets your favored terrain. An animal from any other terrain gives you no perks, and you can shift into it one bond later than usual.
+- **Trackless Step.** {{modifier_abilities.yaml > trackless_step > description}}
 - **Pending Abilities.** {{modifier_abilities.yaml > pending_abilities > description}}
 
 ### Archetypes
