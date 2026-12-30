@@ -749,25 +749,6 @@ Jeer:
 # Pathfinder 1e / 2e spells it draws on.
 # ---------------------------------------------------------------------------
 
-Servant:
-  # From Unseen Servant (3.5, 5e, PF1, PF2) and Mage's Faithful Hound / Phantom Steed's spirit vessels.
-  type: spell
-  status: draft
-  tier: [0, 1, 2, 3]
-  name: [Unseen Servant, Spirit Servant, Spirit Porter, Spirit Household]
-  school: convergence
-  subschool: calling
-  activation_time: 1d10 turns
-  range: Close
-  duration: rank hours
-  description_end: "The vessel is invisible and shapeless. A passing spirit animates it and does as you ask, slowly and literally; it cannot attack, and it dissolves into residue if it takes any damage or goes beyond Long range of you."
-  variant_overrides:
-    - { duration: rank minutes, description: "Condense a vessel with Strength 2 that can fetch, carry, clean and fold." }
-    - { description: "Condense a vessel with Strength 6 that can do any simple chore, open doors and work plain tools." }
-    - { description: "Condense a vessel with Strength 12 that can carry one creature of your size or haul a cart, and keeps watch, warning you of anything it sees." }
-    - { duration: rank days, description: "Condense up to rank vessels with Strength 12, each able to do anything a Spirit Porter can. They keep a camp or a house for you." }
-  description: "Condense an invisible, shapeless vessel that a passing spirit animates to do your chores, from folding laundry to keeping a household."
-
 Wall of Force:
   # From Wall of Force and Resilient Sphere (3.5, 5e, PF1, PF2) and Force Cage (5e).
   type: spell

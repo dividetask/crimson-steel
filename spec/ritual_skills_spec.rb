@@ -7,7 +7,7 @@ RSpec.describe 'ritual_skills on the sheet' do
   def ritual_skills(id) = Sinatra::Application.new!.api_ritual_skills(Creatures.lookup(id))
 
   it 'gives a Wizard Arcana' do
-    expect(ritual_skills(3)).to eq(['Arcana'])          # Lira, Wizard 3
+    expect(ritual_skills(3)).to eq(%w[Arcana Craft])    # Lira, Wizard 3
   end
 
   it "gives a Cleric Invocation, through Sacred Rites" do

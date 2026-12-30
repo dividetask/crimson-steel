@@ -96,4 +96,4 @@ Still to change, as ruled (check each against the line above):
   - `unaligned_proficiencies` of `bard` and `rogue`, which list their Unaligned Skills and hold every other Skill Aligned;
   - `opposed_proficiencies` of `wizard` and `sorcerer`.
   - `druid` and `cleric` need nothing: a Skill they do not list is Unaligned.
-  - `wizard` and `arcane_trickster` hold the Feat Ritual Casting, bound to `arcana`, from level 1 ([feats_design.md](../common/feats/feats_design.md) → *Earning Feats*).
+  - `wizard` and `arcane_trickster` hold the Feat Ritual Casting, bound to `arcana`, from level 1, and `wizard` one bound to `craft_` as well ([feats_design.md](../common/feats/feats_design.md) → *Earning Feats*).

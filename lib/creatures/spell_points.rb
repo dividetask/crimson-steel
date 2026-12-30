@@ -43,11 +43,16 @@ module Creatures
     # `skill` in one of `schools` / `subschools`. Points: spells with a casting
     # skill matching `filter`. Both add `extra_spells` and drop
     # `excluded_spells`, drafts, and series whose every version is advanced
-    # when the Class learns no advanced spells.
+    # when the Class learns no advanced spells. `spells_of` takes another
+    # Class's series in place of a rule of its own.
     def allowed_series(sel)
-      by_rule = Abilities.list(type: 'spell').filter_map do |sp|
-        next if sp['status'].to_s == 'draft'
-        sp['name'] if in_pool?(sel, sp)
+      by_rule = if sel['spells_of']
+        allowed_series(Creatures::Advancement.look_up_class(sel['spells_of'])['spell_selection'])
+      else
+        Abilities.list(type: 'spell').filter_map do |sp|
+          next if sp['status'].to_s == 'draft'
+          sp['name'] if in_pool?(sel, sp)
+        end
       end
       (by_rule + Array(sel['extra_spells']).map(&:to_s) - Array(sel['excluded_spells']).map(&:to_s))
         .uniq.select { |n| Abilities.catalog.ability?(n) }

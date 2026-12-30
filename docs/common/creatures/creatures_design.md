@@ -539,7 +539,7 @@ An innate arcane caster whose power flows from bloodline, not books.
 - **Mana per level:** {{creatures_advancement.yaml > Classes > sorcerer > mana_per_level}}.
 - **Armor:** none.
 - **Weapons:** simple.
-- **Spells:** you are a spontaneous caster of arcana and craft spells, advanced ones included. You cast them all with evocation and need no training in a craft: you will things into being without understanding how they are made.
+- **Spells:** you are a spontaneous caster and can learn every spell a Wizard can: arcana and craft spells, advanced ones included. You cast them all with evocation and need no training in a craft: you will things into being without understanding how they are made.
 
 {{chart: class table | class: sorcerer | levels: 1-5}}
 

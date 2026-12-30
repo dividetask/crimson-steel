@@ -127,11 +127,13 @@ helpers do
   end
 
   # The Skills the Creature draws Rituals with, by label: Ritual Casting's;
-  # Arcana for a Wizard and an Arcane Trickster; Invocation with a Cleric's
-  # Sacred Rites (abilities_design.md → Rituals).
+  # Arcana for a Wizard and an Arcane Trickster, and any Craft for a Wizard;
+  # Invocation with a Cleric's Sacred Rites (abilities_design.md → Rituals).
   def api_ritual_skills(acc)
     skills = Feats.held(acc).select { |f| f[:name].to_s == 'Ritual Casting' }.filter_map { |f| f[:skill] }
-    skills << 'arcana' if (acc.record[:classes] || {}).keys.map(&:to_s).intersect?(%w[wizard arcane_trickster])
+    classes = (acc.record[:classes] || {}).keys.map(&:to_s)
+    skills << 'arcana' if classes.intersect?(%w[wizard arcane_trickster])
+    skills << 'craft_' if classes.include?('wizard')
     skills << 'invocation' if Array(acc.granted_abilities).any? { |g| g[:name].to_s == 'sacred_rites' }
     skills.map(&:to_s).uniq.map { |s| Feats.skill_label(s) }
   rescue StandardError

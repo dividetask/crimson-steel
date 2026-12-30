@@ -187,7 +187,7 @@ A time in turns counts your own turns, the first and the last included. While ca
 ## Rituals
 
 @player
-A **ritual** is a circle drawn for one cast of a spell you could not otherwise cast. To draw it you must carry a **ritual book** that holds the spell, be of the spell’s tier or higher, and have Ritual Casting for a skill that casts the spell (Chapter 8). A Wizard and an Arcane Trickster have it for arcana from level 1. A Cleric draws invocation rituals without a book, through Sacred Rites (Chapter 6).
+A **ritual** is a circle drawn for one cast of a spell you could not otherwise cast. To draw it you must carry a **ritual book** that holds the spell, be of the spell’s tier or higher, and have Ritual Casting for a skill that casts the spell (Chapter 8). A Wizard and an Arcane Trickster have it for arcana from level 1, and a Wizard for every craft too. A Cleric draws invocation rituals without a book, through Sacred Rites (Chapter 6).
 
 Drawing the circle costs gold and minutes by spell tier. The cast then takes the spell’s normal time and mana, and uses up the circle.
 
@@ -718,7 +718,7 @@ A Ritual is the circle drawn out for one cast of a Spell ([abilities_glossary.md
 
 - The Spell is in a Ritual book it carries (or among its Memorized Rituals).
 - The Spell's Tier is no higher than its own.
-- It holds the Feat **Ritual Casting** bound to a Skill the Spell lists ([feats_design.md](../feats/feats_design.md) → *Skill Feats*). The Ritual is cast with that Skill. A Wizard and an Arcane Trickster hold the Feat for `arcana` from level 1.
+- It holds the Feat **Ritual Casting** bound to a Skill the Spell lists ([feats_design.md](../feats/feats_design.md) → *Skill Feats*). The Ritual is cast with that Skill. A Wizard and an Arcane Trickster hold the Feat for `arcana` from level 1, and a Wizard for every Skill of the `craft_` set as well.
 
 A Cleric's **Sacred Rites** (level 1, an Ability, not a Feat) gives it a Ritual for every Spell that can be cast with Invocation, no book needed, at or below its Tier. Anyone else with Invocation takes Ritual Casting for it and needs the book, as with any other Skill.
 
