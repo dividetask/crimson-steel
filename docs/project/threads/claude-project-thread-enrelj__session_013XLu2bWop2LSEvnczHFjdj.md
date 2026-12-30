@@ -280,3 +280,16 @@
 - Merged `claude/project-thread-13xxim`, without its builds and logs.
 
 **Open:** Creation's duration and combined weight are being settled in the project chat; it will list craft instead of arcana. A Wizard's free Ritual Casting is still for arcana alone, so a craft spell it has not studied needs the Feat for that craft.
+
+## 27. Sorcerers get craft spells too (2026-12-30, in the project chat)
+
+**Said:** to "Should Sorcerers and the others get Creation? Listing it under both Arcana and Craft would allow it": "Yes Sorcerers are cheaters. They can cast without craft as they just will stuff without actually understanding."
+
+**Done:**
+- Read as: Sorcerers learn craft spells as well as arcana ones, and cast them with evocation, with no training in a craft. The Sorcerer's class text gives Brett's reason.
+- Bloodragers pick from the same two kinds, at Tiers 0 and 1 as before.
+- Arcane Tricksters, and the Bards and Clerics who study half a Wizard's points, keep arcana spells only.
+- Creation will list craft alone.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open:** whether Wizards should learn Warded Walls and whether their free Ritual Casting should cover craft spells were asked in the project chat and are not answered yet. Creation's text is still being settled there.
