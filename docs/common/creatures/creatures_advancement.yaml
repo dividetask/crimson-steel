@@ -76,7 +76,9 @@ Tier Breakpoints:
 #                       lower version of its series learned too. Spells cast
 #                       with `skill` in `schools` (`any` for every school) or
 #                       `subschools` qualify, less `excluded_spells`,
-#                       plus `extra_spells`; drafts do not.
+#                       plus `extra_spells`; drafts do not. `skill` is one
+#                       casting skill or a list; a bare Set Skill key
+#                       (`craft_`) is every Skill of its set.
 #               attuned every spell matching `filter` is known (Attuned
 #                       Caster, Druid); the Creature picks nothing and the
 #                       Spell Selection step is skipped. Not granted yet:
@@ -455,7 +457,7 @@ Classes:
       starts_at_level: 1
       budget: "int / 2 + level * level + 5"
       costs: [1, 2, 4, 8, 16, 32]
-      skill: arcana
+      skill: [arcana, craft_]
       schools: [any]
       advanced: true
     aligned_proficiencies:
