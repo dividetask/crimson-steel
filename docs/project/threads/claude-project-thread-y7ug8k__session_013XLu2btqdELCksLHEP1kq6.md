@@ -28,3 +28,9 @@ Pushed as a505f12 and built as v0.200. Not tried on a tablet. Asked the author w
 Asked, in the project chat: every session keeps its own notes file of what is being said, as CLAUDE.md describes, for project conversations and for every thread the author responds in.
 
 Done: this file already existed; the author's area answers, the build result and the open merge question were added. It is kept current with each further instruction.
+
+## 2026-12-30 — Merging into `claude/temp-main`
+
+The author, in another thread: "When things are approved, you can merge them into temp-main. Once temp-main is good i will start merging it into main". This answers the merge question above.
+
+Not merged from here: the free saves commit (a505f12) is already on `claude/project-thread-13xxim`, which the thread *Finalize spells for next version* merges into `claude/temp-main`.
