@@ -46,6 +46,12 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 **Willing Target**: An Ability that only affects targets that consent.
 
+**Personal Aura**: The magic that surrounds a creature, reaching about a foot past its body. It stops any spell not made to pass through it. Resisting a spell with it is a Charisma save.
+
+**Attended Object**: An object a creature wears, holds or carries. The creature's Personal Aura covers it.
+
+**Unattended Object**: An object no creature wears, holds or carries, unless a spell makes it count as attended (Tether).
+
 ## Range
 
 **Ability Range**: The distance over which the Ability reaches its target.
