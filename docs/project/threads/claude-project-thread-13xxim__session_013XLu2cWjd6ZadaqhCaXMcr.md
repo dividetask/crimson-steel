@@ -66,3 +66,11 @@
 - Correction to entry 5: only the always-on senses (`passive: true`) stop being Spells. A Doppelganger casts Surface Thoughts again, as abilities_design.md has it (a race's spell-like ability).
 
 **Open:** the glossary's darkvision reaches 5 feet per rank, and a Cloaker has no rank for it (its trait said 60 feet). Group descriptions of Blind, Fear and Hideous Laughter name what some Tiers don't inflict.
+
+## 8. No darkvision for player characters; Death Knell's rules (2026-12-30)
+
+**Said:** Darkvision should grant only low-light vision; higher Tiers also grant bonuses against effects with the light descriptor. Spells never heal damage equal to successes: all healing is capped by the values Heal uses. Death Knell heals only from a creature of sufficient Tier, as Heal does but without magic toxicity; its higher Tiers grant no save.
+
+**Done:** both series redrafted in the project file `spells/missing_tier_drafts.md` for approval; the catalog still holds the older Tiers.
+
+**Open:** no light descriptor exists in the rules yet, so which Spells carry it is the author's to say; the Tier at which Death Knell stops granting a save (Tier 2 proposed); four Potions of Darkvision in `data/equipment_data.yaml`.
