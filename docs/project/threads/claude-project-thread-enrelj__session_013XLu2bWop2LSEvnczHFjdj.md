@@ -111,3 +111,14 @@
 **Done:** checked the action rules, which agree. Claude suggested that Quick Glimpse last rank turns instead, so the roll can be made on a quiet turn and held for the announced action. Nothing is changed yet.
 
 **Open:** what Tier 1 gains; Foresight's approval; whether its Tier 3 also helps the caster.
+
+## 12. Foresight rolls fewer dice (2026-12-30)
+
+**Said:** "No, rank turns is too much for the T1. I think what we have is pretty close to what I want. Let's remove the guidance bonus from T0. Let's allow them to roll less dice. So if they plan on rolling 8 dice for their attack, they can choose to roll only 4 for this spell. They then would be able to choose to keep the 4 rolled (and roll 4 more) or roll 8 dice. We should remove the bonus action as the higher tier versions must use a main action to concentrate"
+
+**Done, in the review file:**
+- Tier 0 gives no Guidance bonus. Tiers 1 to 3 keep +1, +2, +3.
+- Every Tier may roll fewer dice than the action uses; the caster then keeps them and rolls the rest, or rolls the whole action anew.
+- Tier 1 is a Main Action lasting 1 turn. It is no longer quick, so Claude renamed it Premonition.
+
+**Open:** Foresight's approval, with the name Premonition; whether its Tier 3 also helps the caster.
