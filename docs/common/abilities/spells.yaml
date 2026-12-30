@@ -185,6 +185,48 @@ Despair:
     - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point, foes: true }, damage_type: emotional, damage_mod: quarter, save: [{ attribute: wis, fail: stunned, success: despondent, damage_on_success: none }], description: "Every enemy in the area makes a save or takes emotional damage and is stunned by grief; on a success it takes no damage and is despondent. At the start of each of its turns, it makes another save to end the grief." }
   description: "Immobilize creatures with grief."
 
+Fetch:
+  type: spell
+  tier: [0, 1, 2, 3]
+  name: [Fetch, Snatch, Sleight of Space, Plunder]
+  school: convergence
+  subschool: translocation
+  skills: [arcana]
+  activation_time: bonus
+  range: Medium
+  # The owner, who rolls the save. An unattended object has none: it is taken
+  # with no save (`alt_target`).
+  target: "1"
+  alt_target: object
+  save: [{ attribute: cha, fail: "0", success: "0" }]
+  duration: instant
+  variant_overrides:
+    - { activation_time: main, range: Close, target: object, alt_target: null, save: null, description: "Target unattended object of up to 1 lb appears in your hand. Attached objects cannot be taken." }
+    - { range: Close, description: "Target object of up to 10 lb appears in your hand. Targeting attended objects grants a save to the owner. Attached objects cannot be taken: anything worn, locked, chained or strapped in place." }
+    - { description: "As Snatch, but the object can be up to 25 lb and can appear in your hand, in a willing creature's hand or in any open space within range. You can leave an object you are holding in its place. An owner that fails its save does not notice the exchange until it next looks at or uses the object." }
+    - { description: "As Sleight of Space, but take one object of up to 25 lb from target creature or container. If the owner fails its save, or the container is unattended, you get a brief glimpse inside and may pick a single item from it." }
+  description: "Reach through space and take what you want."
+
+Fetter:
+  type: spell
+  tier: [0, 1, 2, 3]
+  name: [Tether, Fetter, Shackle, Unbreakable Bond]
+  school: resonance
+  subschool: warding
+  skills: [arcana, invocation]
+  range: Touch
+  # A creature, which saves if unwilling, or a thing, which does not (`alt_target`).
+  target: "1"
+  alt_target: object
+  save: [{ attribute: cha, fail: "0", success: "0" }]
+  duration: rank days
+  variant_overrides:
+    - { target: object, alt_target: null, save: null, duration: rank hours, description: "Target object is considered attended for the purposes of spell effects and cannot be teleported by a spell of Tier 0. If no creature is holding or carrying it, it makes light saves using your save bonus." }
+    - { duration: 1 day, description: "Target, and everything it wears, holds, carries or contains, cannot be teleported by a spell of Tier 1 or lower, including its own. An unwilling creature makes a save." }
+    - { description: "As Fetter, but for spells of Tier 2 or lower, and it can hold something as large as a wagon with all its cargo." }
+    - { range: Close, target: rank, description: "As Shackle, but for spells of Tier 3 or lower, and on up to one creature or object per rank. You know when it blocks a spell, and in which direction the caster is." }
+  description: "Hold a prisoner or a treasure fast in the space it occupies."
+
 Foresight:
   type: spell
   tier: [0, 1, 2, 3]
@@ -615,7 +657,7 @@ Silence:
     - range: Long
       alt_target: [point, object]
       area: { shape: circle, size: 6, anchor: target, suppress: items }
-      description: "Complete silence fills the area, centered on a creature, object or point. A creature or object target carries the area with it; a creature target makes a Wisdom save to negate the spell, and creatures inside an area cast on a point or object get no save. No sound issues from, enters, or passes through the area. No one inside can cast the spells they know without Silent Spell, or use a scroll or wand."
+      description: "Complete silence fills the area, centered on a creature, object or point. A creature or object target carries the area with it; a creature target makes a Wisdom save to negate the spell, the owner of an attended object makes a Charisma save to negate it, and other creatures inside an area cast on a point or object get no save. No sound issues from, enters, or passes through the area. No one inside can cast the spells they know without Silent Spell, or use a scroll or wand."
   description: "Silence a creature, then an area around a creature, point or object, ending in an area where no magic works."
 
 Message:
@@ -1175,9 +1217,9 @@ Grease:
     # abilities_design.md → `alt_target`.
     - alt_target: point
       area: { shape: square, size: 2, texture: grease.png, on_create: [{ attribute: dex, fail: prone, success: "0" }] }
-      description: "Conjure grease over a creature, a held item or the area. A creature you target is greased, and must make a save or fall prone. If you target the area instead, each creature in it when the spell is cast, or taking a main action while in the area, must make a save or fall prone."
+      description: "Conjure grease over a creature, a held item or the area. A creature you target is greased, and must make a save or fall prone. If you target a held item, its owner makes a Charisma save to keep it from being greased. If you target the area instead, each creature in it when the spell is cast, or taking a main action while in the area, must make a save or fall prone."
     - area: { shape: circle, size: 4, texture: grease.png }
-      description: "Conjure grease over the area, coating all creatures and surfaces in it, along with any items or weapons the creatures hold. Each creature in it when the spell is cast, or taking a main action while in the area, must make a save or fall prone. A successful save when the spell is cast keeps the creature's held items and weapons from being greased."
+      description: "Conjure grease over the area, coating all creatures and surfaces in it, along with any items or weapons the creatures hold. Each creature in it when the spell is cast, or taking a main action while in the area, must make a save or fall prone. When the spell is cast, each creature in it also makes a Charisma save to keep its held items and weapons from being greased."
     - area: { shape: circle, size: 4, texture: grease.png }
       save: [{ attribute: dex, fail: [prone, greased, burning], success: [greased, burning] }]
       description: "As Oil Spill, and fire ignites the grease: every creature in it becomes burning."
@@ -1227,8 +1269,8 @@ Benign Transposition:
   variant_overrides:
     - { range: 15, target: "1", description: "Teleport one target creature to a space within range that you can see." }
     - { description: "Two willing target creatures, of which you can be one, instantly swap positions. Objects carried by the creatures (up to the creatures' maximum loads) go with them, but other creatures do not, even if they are carried. The movement does not provoke attacks of opportunity." }
-    - { requires_willing: false, save: [{ attribute: wis, fail: "0", success: "0" }], description: "Two target creatures, of which you can be one, instantly swap positions; an unwilling creature makes a save to resist. Objects carried by the creatures (up to the creatures' maximum loads) go with them, but other creatures do not, even if they are carried. The movement does not provoke attacks of opportunity." }
-    - { requires_willing: false, target: rank, save: [{ attribute: wis, fail: "0", success: "0" }], description: "Rearrange up to rank target creatures. Once you know which unwilling creatures failed their saves (a willing creature may choose not to roll), choose which creature ends up in which creature's square." }
+    - { requires_willing: false, save: [{ attribute: cha, fail: "0", success: "0" }], description: "Two target creatures, of which you can be one, instantly swap positions; an unwilling creature makes a save to resist. Objects carried by the creatures (up to the creatures' maximum loads) go with them, but other creatures do not, even if they are carried. The movement does not provoke attacks of opportunity." }
+    - { requires_willing: false, target: rank, save: [{ attribute: cha, fail: "0", success: "0" }], description: "Rearrange up to rank target creatures. Once you know which unwilling creatures failed their saves (a willing creature may choose not to roll), choose which creature ends up in which creature's square." }
   description: "Instantly swap the position of creatures."
 
 Healing Word:

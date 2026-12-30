@@ -606,3 +606,17 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Done:** merged from `claude/project-thread-ba79lo` into this branch and `claude/temp-main`, with that thread's light levels on their own lines, each name in color.
 
 **Open:** the author's look at the colors.
+
+## 66. Fetch (2026-12-30)
+
+**Said (in the project chat):** gave Snatch's and Plunder's text, and settled that Plunder takes one object in all: "One object is still pretty good as it allows you a look inside. So no, not one per creature".
+
+**Done:** merged Fetch (Fetch, Snatch, Sleight of Space, Plunder) from `claude/project-thread-enrelj` into this branch and `claude/temp-main`. The messages in full are in that thread's notes.
+
+## 67. Fetter (2026-12-30)
+
+**Said (in the project chat), about Fetter:** "T3 should be one creature/object per rank. Make T1 a day. Otherwise looks good / Tethered object, the object should make the save using casters bonus and minimum dice. We could call it a light save or something similar to a light attack".
+
+**Done:** merged Fetter (Tether, Fetter, Shackle, Unbreakable Bond) and the light save rule from `claude/project-thread-enrelj` into this branch and `claude/temp-main`. Warded Walls comes along only as a pending draft.
+
+**Open:** whether a light save is 6 dice, asked in the project chat.

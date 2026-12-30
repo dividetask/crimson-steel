@@ -179,3 +179,65 @@
 - Merged `claude/project-thread-13xxim`, without its builds and logs.
 
 **Open:** Glitterdust, shown to Brett for approval.
+
+## 17. Glitterdust dropped (2026-12-30, in the project chat)
+
+**Said:** "No, throw out glitter dust"
+
+**Done:** Glitterdust is out of the drafts and the review file. Anticipate Peril is the next group; Brett is shown it in the project chat.
+
+## 18. Anticipate Peril set aside (2026-12-30, in the project chat)
+
+**Said:** "I'm not sure I like anticipate peril. Let's move it to pending for now"
+
+**Done:** its latest draft moved from `spells_not_approved.yaml` to `spells_pending_tiers.yaml`, beside Repair, and it left the review file. It is not rejected. Fetch is the next group; Brett is shown it in the project chat.
+
+## 19. Fetch is being redesigned (2026-12-30, in the project chat)
+
+**Said:** "Fetch brings up a concept that needs to be explained in the documents. Specifically why attended objects can't be targeted by some spells. Each character has an aura that surrounds them roughly 1 foot or so past their body. This defence simply blocks spells that aren't designed to pentrate it. Some spells that can penetrate cannot do so unnoticed. This isn't something that should be described in fetch but is worth mentioning now. Resisting with your aura is a charisma save. Snatch shouldn't say worn armor but rather attached items, this way weapons might be included as there are mundane disarm protections available. Call to hand is a bit vague. Do I need to cast it to mark it? Then cast again to retrieve. I like the spell but it needs to be changed a bit to address this issue. This spell is not really scaling well. This spell lacks flexibility and has a very niche use. It also seems to change theme from stealing something to recovering something stolen"
+
+**Done:** nothing is changed yet. Fetch is redesigned with Brett in the project chat, and the rules on auras are written in another thread. Of the remaining drafts only Fetch targets something a creature holds or carries (its Tier 1, Snatch, which asks for a Dexterity save).
+
+**Rule for every series:** a spell that acts on what a creature holds or carries has to get through its aura, and is resisted with a Charisma save.
+
+**Open:** Fetch's final text.
+
+## 20. Fetch settled (2026-12-30, in the project chat)
+
+**Said:**
+- "Let's talk about the ward subschool. It's kind of empty right? I believe I might have discussed a spell for NPCs that wards against teleportation. Let's find and review that spell. NPCs will need a defence against this fetch spell. The word target implies you can see it, so you don't need to mention line of sight is required. T1 Snatch (Bonus Action, Close, Charisma save): Target object of up to 10 lb appears in your hand. Targeting attended objects grant a save to the owner. Attached objects cannot be taken: anything worn, locked, chained or strapped in place."
+- "50 lbs is a bit much. T3 Plunder (Bonus Action, Medium, 20' radius, Charisma save): As Sleight of Space, but take one object of up to 25 lb from a creature or container you choose in the area. Failing the saving throw grants you a brief glimpse into the container allowing you to pick a single item from it."
+- Asked whether Plunder takes one object in total or one from each creature: "One object is still pretty good as it allows you a look inside. So no, not one per creature"
+
+**Done:**
+- Fetch, Snatch, Sleight of Space and Plunder are in the catalog, for Arcana, with the open hand as their icon (Claude's pick). Plunder has one target and no area.
+- In the app, Snatch and up are aimed at the owner, who makes a Charisma save, or on an unattended object, with no save. The Game Master moves the object (developers_guide.md → *Combat and magic*).
+- The first draft's marked-object versions, Call to Hand and Instant Summons, moved to `spells_pending_tiers.yaml` as an idea for a spell of its own.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Rule for every series:** "target" means you can see it, so a spell does not mention line of sight.
+
+**Open:** the ward against teleportation, looked for from the project chat. Recall is the next group.
+
+## 21. Warded Walls and Fetter go to pending (2026-12-30, in the project chat)
+
+**Said:** "Let's add fetter and warded walls to pending, then show them both (with any adjustments you recommend) for my review"
+
+**Done:** both are in `spells_pending_tiers.yaml` with the text shown to Brett in the project chat. Warded Walls keeps its own Tiers 4 and 5, and its first version (commit c41cc30c) stands whole beside it.
+
+**Open:** approval of both; the mana a ward uses; the crafts masonry and glasswork, which are not defined yet.
+
+## 22. Fetter approved; Warded Walls changed (2026-12-30, in the project chat)
+
+**Said:**
+- Warded Walls: "Warded walls needs to up its coverage at higher tiers. It needs to indicate the magic becomes dormant if not recharged. It needs to indicate how long without a recharge before the magic unravels. We aren't mentioning this in the description but obviously this spell relies on the recharge spell"
+- Fetter: "T3 should be one creature/object per rank. Make T1 a day. Otherwise looks good. Tethered object, the object should make the save using casters bonus and minimum dice. We could call it a light save or something similar to a light attack"
+- On the cost of Warded Walls: "1600 mana is not feasible. Holy moly. We are only wearing the walls, not the cubic feet. Is that number right?"
+
+**Done:**
+- Fetter is in the catalog (Tether, Fetter, Shackle, Unbreakable Bond), for Arcana and Invocation, with the chained padlock as its icon (Claude's pick). An unwilling creature makes the Charisma save; a thing makes none. The Game Master blocks the teleport and rolls a Tethered object's saves.
+- **Light save** is a rules term: a save thrown with only the minimum dice, 6. Until now a save always threw its whole dice cap.
+- The pending Warded Walls has the new text: more area at each Tier, dormant without a charge, unraveling after a time, and 1 mana per 100 square feet for a full charge.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open:** Warded Walls' approval, and masonry and glasswork as crafts. Its Tiers 4 and 5 still have the old area (rank*100 square feet) and, at Tier 4, the old daily cost.

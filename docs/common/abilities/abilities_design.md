@@ -112,8 +112,9 @@ Some spells let the target **shake them off**: on its turn it spends the action 
 Every creature’s magic surrounds it as an **aura**, reaching about a foot past its body. It is the same aura whose color shows the creature’s tier (Chapter 1), and it is a defense: a spell that is not made to pass through it stops there.
 
 - **Creatures.** A spell that targets a creature, or catches it in an area, is made to pass through. The creature resists it as the spell’s entry says.
-- **Objects.** An object a creature wears, holds or carries is **attended**, and the creature’s aura covers all of it. Any other object is **unattended**, even one lying at the creature’s feet. A spell reaches an attended object only if its entry says so, or if the creature lets it through, as you would for an ally’s spell on your sword.
+- **Objects.** An object a creature wears, holds or carries is **attended**, and the creature’s aura covers all of it. Any other object is **unattended**, even one lying at the creature’s feet, unless a spell says otherwise. A spell reaches an attended object only if its entry says so, or if the creature lets it through, as you would for an ally’s spell on your sword.
 - **Resisting.** Resisting a spell with your aura is a Charisma save.
+- **Finding.** An aura does not stop a spell that only finds or senses objects.
 - **Being noticed.** Some spells can pass through an aura, but not unnoticed. Their entries say when the creature feels the intrusion.
 
 Only a creature’s aura protects. The aura of an object or a spell shows that magic is there and stops nothing. Hiding your aura keeps others from seeing it, and it protects you as before.

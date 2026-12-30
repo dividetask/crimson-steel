@@ -19,3 +19,18 @@
 - Sense carried objects with no save: Locate, Sift.
 
 **Open:** approval of the wording before it goes to `claude/temp-main`; whether an aura blocks Locate and Sift; the spells above.
+
+## 2. The aura rule and its spells approved (2026-12-30, in the project chat)
+
+**Said:** "Yes to all. And approver fetter and your other changes regarding light saved attending and such". The questions answered: the wording of *Personal auras*, whether auras block Locate and Sift (suggested: no), and whether Grease, Improved Silence and Benign Transposition follow the Charisma rule (suggested: yes).
+
+**Done:**
+- *Personal auras* stands as drafted, with a new line: an aura does not stop a spell that only finds or senses objects. Because of Tether, an object nobody holds is unattended "unless a spell says otherwise".
+- Grease: the owner of a targeted held item makes a Charisma save. Oil Spill: held items are kept from the grease by a Charisma save of their own, no longer by the Dexterity save; Grease Fire follows it. The Dexterity saves against falling stay.
+- Improved Silence: the owner of an attended object makes a Charisma save to negate it.
+- Forced and Grand Transposition: an unwilling creature makes a Charisma save, no longer Wisdom.
+- Merged `claude/project-thread-13xxim`, without its builds and logs. Fetch and Fetter fit the section.
+
+**Left as they are:** Mage Hand, Latchwork, Rending Chord. The app doesn't roll the item saves; the Game Master does (developers_guide.md → *Combat and magic*).
+
+**Open:** `claude/temp-main`, through the thread "Finalize spells for next version".

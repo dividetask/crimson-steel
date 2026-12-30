@@ -49,6 +49,7 @@ icons:
   Spiritual Shield: shield.png
   Resistance: stone_wall.png
   Resist Energy: dome_shield.png
+  Fetter: chained_padlock.png
   Foresight: winged_eye.png
   Divine Favor: sun.png
   Spiritual Weapon: spectral_hammer.png
@@ -91,6 +92,7 @@ icons:
   Death Knell: dripping_skull.png
   Call of Kali Ma: skeletal_hand.png
   Mage Hand: spectral_hand.png
+  Fetch: open_hand.png
   Grasp: webbed_hand.png
   Latchwork: rune_key.png
   Create Pit: pit.png

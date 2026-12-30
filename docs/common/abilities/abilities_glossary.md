@@ -50,7 +50,7 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 **Attended Object**: An object a creature wears, holds or carries. The creature's Personal Aura covers it.
 
-**Unattended Object**: An object no creature wears, holds or carries.
+**Unattended Object**: An object no creature wears, holds or carries, unless a spell makes it count as attended (Tether).
 
 ## Range
 
