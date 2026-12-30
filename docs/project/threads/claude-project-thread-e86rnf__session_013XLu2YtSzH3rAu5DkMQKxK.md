@@ -1,0 +1,21 @@
+# Thread log
+
+- **Branch:** `claude/project-thread-e86rnf` (started from `claude/project-thread-13xxim` at v0.240 b)
+- **Session:** `session_013XLu2YtSzH3rAu5DkMQKxK`
+
+## 1. Personal auras (2026-12-30)
+
+**Said (project chat):** "Fetch brings up a concept that needs to be explained in the documents. Specifically why attended objects can't be targeted by some spells. Each character has an aura that surrounds them roughly 1 foot or so past their body. This defence simply blocks spells that aren't designed to pentrate it. Some spells that can penetrate cannot do so unnoticed. This isn't something that should be described in fetch but is worth mentioning now. Resisting with your aura is a charisma save". The rest of the message (Snatch, Call to Hand, Fetch's scaling) is handled in the project chat.
+
+**Done:** drafted *Personal auras* in Chapter 12 (`abilities_design.md`, after *Saves and spell attacks*) and three glossary entries: Personal Aura, Attended Object, Unattended Object. On this branch only.
+
+**Chosen in the draft, for the author to confirm:** it is the same aura whose color shows a creature's tier; every creature has one, tier 0 included; attended means worn, held or carried, not merely within a foot; a creature can let a spell through; a hidden aura still protects.
+
+**Found, not changed:**
+- Say "unattended": Mage Hand Tiers 0 to 2; Fetch Tier 0 (draft).
+- Reach attended objects: Grease Tier 1 (no save for a held item) and Tier 2 (Dexterity), Snatch (draft, Dexterity), Call to Hand and Instant Summons (drafts, no save), Rending Chord (armor's durability), Mage Hand Tiers 2 and 3 (the steal maneuver).
+- Don't say whether an attended object counts: Mage Hand Tier 3, Improved Silence (object target, no save), Latchwork.
+- Teleport an unwilling creature with a Wisdom save, where `skills.yaml` gives that to Charisma: Benign Transposition Tiers 2 and 3.
+- Sense carried objects with no save: Locate, Sift.
+
+**Open:** approval of the wording before it goes to `claude/temp-main`; whether an aura blocks Locate and Sift; the spells above.
