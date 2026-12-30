@@ -37,6 +37,13 @@ RSpec.describe 'Spell versions bought with points', type: :model do
       expect(ClassList.spellcasting_note(Creatures::Advancement.look_up_class('wizard'))).to include('any arcana or craft spell')
     end
 
+    it 'gives Sorcerers and Bloodragers craft spells, cast with evocation' do
+      expect(points.allowed_series(selection('sorcerer'))).to include('Warded Walls', 'Daze')
+      expect(Creatures::Advancement.spell_pool(selection('bloodrager')['filter']).map { |s| s[:key] }).to include('Warded Walls', 'Daze')
+      expect(%w[sorcerer bloodrager].map { |c| Creatures::Advancement.casting_skill(c) }).to eq(%w[evocation evocation])
+      expect(ClassList.spellcasting_note(Creatures::Advancement.look_up_class('sorcerer'))).to include('Arcana and Craft spells')
+    end
+
     it 'costs 1 AP at Tier 0, doubling each Tier' do
       expect((0..5).map { |t| points.cost(sel, t) }).to eq([1, 2, 4, 8, 16, 32])
     end

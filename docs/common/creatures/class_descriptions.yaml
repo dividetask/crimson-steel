@@ -89,7 +89,7 @@ berserker:
 weretouched_barbarian:
   summary: "Carries a beast's blood: a lycanthropic rage and the hide to match."
 bloodrager:
-  summary: "Rage awakens innate magic: casts arcane spells with Evocation."
+  summary: "Rage awakens innate magic: casts arcana and craft spells with Evocation."
 arcane_trickster:
   summary: "A rogue who studies illusion and enchantment and plies magic for sleight of hand."
 poisoner:
