@@ -292,3 +292,26 @@ Darkvision, Sift and Scry. Server only: the app already shows `conditions`.
 
 **Open:** the glossary names the steps but no rule says what each step does
 (Dim, Darkness…); asked the author whether to write that.
+
+The v0.193 APK landed (from `c87f591`); v0.194–v0.196 from other threads' commits.
+
+## 24. Drafting what each light level does (2026-12-30)
+
+**Asked:** why draft the light level steps, weren't they written? If not,
+draft them.
+
+**Answer:** they were never written: the six-step scale came from the spell
+review (v0.112, `99c4ca83`), and no doc, catalog or code says what a step
+does in play.
+
+**Done:** a draft in the abilities glossary's Light Level entry, built on
+rules already there (concealment, darkvision, low-light vision, light
+sensitivity): Magical Darkness (no sight, darkvision included; full
+concealment; only higher-Tier magical light lifts it), Darkness (full
+concealment without darkvision; darkvision sees Dim), Dim (partial
+concealment, -2 Circumstance on sight-based Perception; low-light sees twice
+as far), Normal (no effect), Bright (light sensitivity dazzles), Fully
+Illuminated (no shadows: no concealment from the light, only cover hides).
+The spell screen and Compendium show it.
+
+**Open:** the author reviews the draft.

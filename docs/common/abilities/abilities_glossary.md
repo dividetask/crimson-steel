@@ -62,7 +62,7 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 **Area Anchor**: Where an Area is centered.
 
-**Light Level**: How lit a place is, on the scale Magical Darkness, Darkness, Dim, Normal, Bright, Fully Illuminated. A *step* is one place on that scale. Fully Illuminated light comes from everywhere inside the effect, so it casts no shadows.
+**Light Level**: How lit a place is, on the scale Magical Darkness, Darkness, Dim, Normal, Bright, Fully Illuminated. A *step* is one place on that scale. *Magical Darkness:* no sight reaches into it, darkvision included, and every creature in it has full concealment; only magical light of a higher Tier lifts it. *Darkness:* full concealment against a creature without darkvision; darkvision sees it as Dim. *Dim:* partial concealment, and a -2 Circumstance penalty on sight-based Perception checks; low-light vision sees twice as far. *Normal:* daylight under cloud, torchlight near the torch; no effect. *Bright:* sunlight; light sensitivity dazzles. *Fully Illuminated:* as Bright, and the light comes from everywhere inside the effect, so it casts no shadows: nothing in it gains concealment from the light, and only cover lets a creature hide.
 
 ## Channeling
 
