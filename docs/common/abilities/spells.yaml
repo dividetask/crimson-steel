@@ -1201,19 +1201,23 @@ Obscuring Mist:
 
 Expeditious Retreat:
   type: spell
-  tier: 1
+  tier: [0, 1, 2, 3]
+  name: [Quick Step, Personal Retreat, Rapid Escape, Wind Runners]
   school: transmutation
   subschool: enhancement
   range: Self
   target: self
-  duration: "rank minutes"
+  duration: ["rank turns", "rank minutes", "rank minutes", "rank minutes"]
   items: [potion]
   modifiers:
     - target: speed
       type: Guidance
       add: 30
   variant_overrides:
-    - { description: "Your speed increases by 30 feet (a +30 Guidance bonus to speed)." }
+    - { description: "You gain a +30 Guidance bonus to speed." }
+    - { description: "You gain a +30 Guidance bonus to speed." }
+    - { target: null, area: { shape: circle, size: 2, anchor: caster }, description: "You and every ally in the area gain a +30 Guidance bonus to speed." }
+    - { range: Close, target: null, area: { shape: circle, size: Close, anchor: caster }, modifiers: [{ target: speed, type: Guidance, add: 40 }], description: "You and every ally within range gain a +40 Guidance bonus to speed and ignore difficult terrain." }
   description: "Increase the target's movement speed."
 
 Expeditious Excavation:

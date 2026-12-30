@@ -150,3 +150,15 @@
 **Done:** Dig, Expeditious Excavation, Tunnel and Earth Shaping are in the catalog. The old text's 5-foot depth, limit to Medium or smaller creatures and ban on tunneling are gone. The concealment on adjacent squares is text only.
 
 **Open:** Expeditious Retreat is the next group.
+
+## 17. Expeditious Retreat (2026-12-30)
+
+**Said:** +10 for one turn is meaningless: Tier 0 gives +30 for rank turns. Tier 2 covers allies within 10 feet, without the difficult terrain. Tier 3 covers allies in Close range. Names: Quick Step, Personal Retreat, Rapid Escape, Wind Runners.
+
+**Done:** all four are in the catalog. The existing Tier 1 spell is now Personal Retreat; the group keeps its name, and Tier 1 potions and scrolls of Expeditious Retreat work and show as Personal Retreat. An area around its caster may be a named range (Wind Runners). Ignoring difficult terrain is text only.
+
+## 18. Glamour's area (2026-12-30)
+
+**Said:** Glamour changes your appearance, so its area is on you, not placed at a distance.
+
+**Done:** checked every catalog Spell with an area for the same mistake; only Lesser Glamour has it. Not changed: the group is not approved yet.

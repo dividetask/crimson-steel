@@ -16,7 +16,7 @@ RSpec.describe 'Spells on an area instead of 2 or 4 targets', type: :request do
 
   SPELLS_ON_AREAS = ['Proper Might', 'Greater Might', 'Simple Resistance', 'Improved Resistance', 'Magic Vestments',
                      'Standard Divine Favor', 'Standard Command', 'Wrath of Kali Ma', 'Grand Rending Chord', 'Steady Rending Chord',
-                     'Mass Guarded Sight', 'Mass Paralyze'].freeze
+                     'Mass Guarded Sight', 'Mass Paralyze', 'Rapid Escape', 'Wind Runners'].freeze
 
   def creature(id)
     id = id.to_s
@@ -95,6 +95,18 @@ RSpec.describe 'Spells on an area instead of 2 or 4 targets', type: :request do
       place_tokens
       expect(ids(resolve('Mass Guarded Sight'))).to contain_exactly(@caster[:id], @near[:id])
       expect(Atlas.state.list_zones(map_id: @map_id)).to be_empty
+    end
+
+    it 'reaches every ally in Close range for Wind Runners, by its caster\'s ranks' do
+      place_tokens
+      ranks = 6
+      allow(Proficiencies).to receive(:effective_ranks) { ranks }
+      expect(ids(resolve('Rapid Escape'))).to contain_exactly(@caster[:id], @near[:id])
+      expect(ids(resolve('Wind Runners'))).to contain_exactly(@caster[:id], @near[:id], @far[:id], @out[:id])
+      expect(modifiers(@out, 'speed')).to eq([['Guidance', 40]])
+      expect(modifiers(@foe, 'speed')).to eq([])
+      ranks = 3 # Close is 20 feet
+      expect(ids(resolve('Wind Runners'))).to contain_exactly(@caster[:id], @near[:id], @far[:id])
     end
 
     it 'is offered on the caster, without asking' do

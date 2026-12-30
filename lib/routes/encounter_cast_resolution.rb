@@ -300,7 +300,10 @@ helpers do
     area_hash = nil if payload['aimed_at'] == 'object' && !payload['placement']
     if variant && ally_area?(variant, area_hash)
       # It rides the creatures it blessed: no Zone stays on the Map.
-      payload['targets'] = allies_in_area(payload.dig('caster', 'id'), area_hash).map { |id| { 'id' => id } } unless one_creature_item?(payload['item'])
+      # A named Range or a per-rank size, in squares (Wind Runners).
+      rank = (Proficiencies.effective_ranks(spell['cast_skill'], Creatures.lookup(combatant_for_id_creature(payload.dig('caster', 'id')))) rescue 0).to_i
+      reach = area_hash.merge('size' => Abilities.resolver.resolve_area_size(area_hash['size'], rank: rank).to_i)
+      payload['targets'] = allies_in_area(payload.dig('caster', 'id'), reach).map { |id| { 'id' => id } } unless one_creature_item?(payload['item'])
       area_hash = nil
     end
     if area_hash.is_a?(Hash) && area_hash['foes']
