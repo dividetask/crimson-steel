@@ -1450,10 +1450,9 @@ Call to Hand:
   description: "Teleport an object into your hand."
 
 
-# Warded Walls and Fetter: drafts for the warding Subschool, so that NPCs have a
-# defense against Fetch. In review since 2026-12-30, not approved (thread
-# session_013XLu2bWop2LSEvnczHFjdj).
-# Open: the mana a ward uses is high for a shop (about 1,600 a day at Tier 1).
+# Warded Walls: a draft for the warding Subschool, so that NPCs have a defense
+# against Fetch. In review since 2026-12-30, not approved (thread
+# session_013XLu2bWop2LSEvnczHFjdj). Fetter, reviewed with it, is in the catalog.
 # To settle before the catalog: craft has no masonry or glasswork yet
 # (skills.yaml).
 Warded Walls:
@@ -1465,40 +1464,17 @@ Warded Walls:
   subschool: warding
   activation_time: 60 minutes
   range: Touch
-  duration: permanent, while charged
+  duration: permanent
   # Learned mostly by NPCs.
   skills: [craft_masonry, craft_carpentry, craft_glasswork]
-  # Review only: what the ward uses, and how long a full charge lasts. Tiers 4-5
-  # say it in their text.
-  upkeep: [1 mana per sq ft per day, 1 mana per sq ft per day, 1 mana per sq ft per day, 1 mana per 5 sq ft per day]
-  charge: [1 day, 1 week, 1 month, 1 season]
   variant_overrides:
-    - description: "Enchant up to rank*100 square feet of walls, floors, ceilings, doors or windows built with the craft. Free spirits of Tier 0 cannot pass through them; spirits already inside stay inside. An opening is a gap unless it is filled by a closed warded door or window. The Recharge spell refills it, and the ward stops working when the charge runs out."
-    - description: "As Spirit Ward, but it stops spirits of Tier 1 or lower, and nothing can be teleported across it by a spell of Tier 1 or lower."
-    - description: "As Warded Walls, but for spirits and spells of Tier 2 or lower."
-    - description: "As Warded Hall, but for Tier 3 or lower, and open warded doors and windows still hold. Spells of Tier 3 or lower cannot look in from outside. You know when the ward blocks a spirit or a spell."
+    - description: "Enchant up to rank*100 square feet of walls, floors, ceilings, doors or windows built with the craft. Free spirits of Tier 0 cannot pass through them; spirits already inside stay inside. An opening is a gap unless it is filled by a closed warded door or window. A full charge costs 1 mana per 100 square feet and lasts 1 day. Without a charge the magic lies dormant and blocks nothing until it is recharged. If it stays dormant for 1 week, it unravels."
+    - description: "As Spirit Ward, but up to rank*500 square feet, and it stops spirits and teleportation spells of Tier 1 or lower. A charge lasts 1 week, and it unravels after 1 month dormant."
+    - description: "As Warded Walls, but up to rank*1,000 square feet and for Tier 2 or lower. It covers openings up to 2 feet across, such as chimneys, drains and arrow slits. A charge lasts 1 month, and it unravels after 1 season dormant."
+    - description: "As Warded Hall, but up to rank*5,000 square feet and for Tier 3 or lower. It covers openings of any size, including open doors and windows. Spells of Tier 3 or lower cannot look in from outside. You know when the ward blocks a spirit or a spell. A charge lasts 1 season, and it unravels after 1 year dormant."
     - description: "Enchant up to rank*100 square feet of walls, floors, ceilings, doors or windows built with the craft. Free spirits up to Tier 4 cannot pass through them; spirits already inside stay inside. An opening is a gap unless it is filled by a warded door or window; it holds even while open. Scry and other spells of Tier 4 or lower that look in from outside cannot see or hear through the ward, and you know when a blocked spirit or a scry touches it. Teleportation and dimensional travel of Tier 4 or lower cannot cross the ward, nothing can be summoned inside it, and spirits outside cannot see or hear through it. Each 10 square feet of warded surface uses 1 mana per day and stores up to 1 year of charge; the Recharge spell refills it, and the ward stops working when the charge runs out."
     - description: "Enchant up to rank*100 square feet of walls, floors, ceilings, doors or windows built with the craft. Free spirits up to Tier 5 cannot pass through them; spirits already inside stay inside. An opening is a gap unless it is filled by a warded door or window; it holds even while open. Scry and other spells of Tier 5 or lower that look in from outside cannot see or hear through the ward, and you know when a blocked spirit or a scry touches it. Teleportation and dimensional travel of Tier 5 or lower cannot cross the ward, nothing can be summoned inside it, and spirits outside cannot see or hear through it. Creatures you name may teleport or be summoned across it. It is permanent and never needs recharging."
   description: "Bind protection into the walls of a home, a shop or a castle."
-
-# Fetter's save is for an unwilling creature. Its first version, in
-# old_thread_project_summary.md, was a Tier 1 with an opposed concentration check.
-Fetter:
-  type: spell
-  status: draft
-  tier: [0, 1, 2, 3]
-  name: [Tether, Fetter, Anchored Ground, Locked Space]
-  school: resonance
-  subschool: warding
-  skills: [arcana, invocation]
-  range: Medium
-  duration: rank hours
-  variant_overrides:
-    - { range: Touch, target: object, description: "Target object cannot be teleported by a spell of Tier 1 or lower." }
-    - { range: Close, target: "1", save: [{ attribute: cha, fail: "0", success: "0" }], description: "Target creature, and everything it wears, holds or carries, cannot be teleported by a spell of Tier 1 or lower." }
-    - { area: { shape: circle, size: 2, anchor: point }, description: "Nothing can be teleported into, out of or within the area by a spell of Tier 2 or lower." }
-    - { area: { shape: circle, size: 8, anchor: point }, description: "As Anchored Ground, but for spells of Tier 3 or lower. You know when it blocks a spell, and in which direction the caster is." }
-  description: "Hold a thing fast in the space it occupies."
 
 # Warded Walls as first written on 2026-11-30 (commit c41cc30c, branch
 # claude/gifted-fermi-mazp4k), kept whole beside the new draft.

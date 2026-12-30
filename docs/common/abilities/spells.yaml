@@ -207,6 +207,26 @@ Fetch:
     - { description: "As Sleight of Space, but take one object of up to 25 lb from target creature or container. If the owner fails its save, or the container is unattended, you get a brief glimpse inside and may pick a single item from it." }
   description: "Reach through space and take what you want."
 
+Fetter:
+  type: spell
+  tier: [0, 1, 2, 3]
+  name: [Tether, Fetter, Shackle, Unbreakable Bond]
+  school: resonance
+  subschool: warding
+  skills: [arcana, invocation]
+  range: Touch
+  # A creature, which saves if unwilling, or a thing, which does not (`alt_target`).
+  target: "1"
+  alt_target: object
+  save: [{ attribute: cha, fail: "0", success: "0" }]
+  duration: rank days
+  variant_overrides:
+    - { target: object, alt_target: null, save: null, duration: rank hours, description: "Target object is considered attended for the purposes of spell effects and cannot be teleported by a spell of Tier 0. If no creature is holding or carrying it, it makes light saves using your save bonus." }
+    - { duration: 1 day, description: "Target, and everything it wears, holds, carries or contains, cannot be teleported by a spell of Tier 1 or lower, including its own. An unwilling creature makes a save." }
+    - { description: "As Fetter, but for spells of Tier 2 or lower, and it can hold something as large as a wagon with all its cargo." }
+    - { range: Close, target: rank, description: "As Shackle, but for spells of Tier 3 or lower, and on up to one creature or object per rank. You know when it blocks a spell, and in which direction the caster is." }
+  description: "Hold a prisoner or a treasure fast in the space it occupies."
+
 Foresight:
   type: spell
   tier: [0, 1, 2, 3]

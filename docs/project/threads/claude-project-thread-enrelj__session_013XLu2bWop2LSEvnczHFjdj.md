@@ -226,3 +226,18 @@
 **Done:** both are in `spells_pending_tiers.yaml` with the text shown to Brett in the project chat. Warded Walls keeps its own Tiers 4 and 5, and its first version (commit c41cc30c) stands whole beside it.
 
 **Open:** approval of both; the mana a ward uses; the crafts masonry and glasswork, which are not defined yet.
+
+## 22. Fetter approved; Warded Walls changed (2026-12-30, in the project chat)
+
+**Said:**
+- Warded Walls: "Warded walls needs to up its coverage at higher tiers. It needs to indicate the magic becomes dormant if not recharged. It needs to indicate how long without a recharge before the magic unravels. We aren't mentioning this in the description but obviously this spell relies on the recharge spell"
+- Fetter: "T3 should be one creature/object per rank. Make T1 a day. Otherwise looks good. Tethered object, the object should make the save using casters bonus and minimum dice. We could call it a light save or something similar to a light attack"
+- On the cost of Warded Walls: "1600 mana is not feasible. Holy moly. We are only wearing the walls, not the cubic feet. Is that number right?"
+
+**Done:**
+- Fetter is in the catalog (Tether, Fetter, Shackle, Unbreakable Bond), for Arcana and Invocation, with the chained padlock as its icon (Claude's pick). An unwilling creature makes the Charisma save; a thing makes none. The Game Master blocks the teleport and rolls a Tethered object's saves.
+- **Light save** is a rules term: a save thrown with only the minimum dice, 6. Until now a save always threw its whole dice cap.
+- The pending Warded Walls has the new text: more area at each Tier, dormant without a charge, unraveling after a time, and 1 mana per 100 square feet for a full charge.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open:** Warded Walls' approval, and masonry and glasswork as crafts. Its Tiers 4 and 5 still have the old area (rank*100 square feet) and, at Tier 4, the old daily cost.
