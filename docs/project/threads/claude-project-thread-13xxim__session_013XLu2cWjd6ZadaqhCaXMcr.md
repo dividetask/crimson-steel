@@ -584,3 +584,11 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Done:** on this branch only, Quick Search and Careful Search detect stationary auras that are not hidden, and Thorough Search also hidden ones, with a caster check, and signatures, with a spell check. Left out of Tier 3: auras that linger where a spell was cast.
 
 **Open:** the author's approval of the wording; `claude/temp-main` waits for it. Hidden auras are in Detect Magic's Tier 3 (See Magic), not its Tier 2, and there they need a caster check, so Thorough Search asks for one too.
+
+## 63. Sift detects magic on items only (2026-12-30)
+
+**Said (in the project chat):** "Note that This detect magic benefit for sift is for items only".
+
+**Done:** Tiers 1 to 3 now read "every magical aura on items there", on this branch.
+
+**Open:** approval of the wording, as in entry 62.
