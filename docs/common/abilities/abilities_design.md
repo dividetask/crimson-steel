@@ -277,7 +277,7 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `skills` | list of string | no | Keys into `Casting Skills List`. **Default `[arcana]`** when omitted. |
 | `items` | list of string | spell only | Keys into `Item Forms`. **Default `[]`** when omitted. Rejected on Talents. Universal forms appended at lookup unless `item_only`. |
 | `item_only` | bool | spell only | Default `false`. Suppresses universal item form appending. Rejected on Talents. |
-| `no_scroll` | bool | spell only | Default `false`. In a Variant Override: that version has no Scroll, in the store or anywhere (Flicker, a reaction no Scroll is quick enough for). |
+| `no_scroll` | bool | spell only | Default `false`. The Spell has no Scroll, in the store or anywhere (Timely Inspiration, a reaction no Scroll is quick enough for). In a Variant Override, that version alone (Flicker). |
 | `polarity` | enum | spell only | One of `positive` (a beneficial Spell: cure, buff, voluntary attunement) or `forced` (a harmful or involuntary one). It signs the damage magnitudes (*Resolve Spell*), and Improved Healing lowers the Magic Toxicity of `positive` Spells only. **Optional** — when omitted it is inferred at resolution time (`forced` when the Spell has `attack_roll: true`, a `damage_type`, or a damage Effect string; `positive` otherwise). Rejected on Talents. |
 | `area` | Area | no | Turns the Ability into AOE. |
 | `properties` | list of string | no | Keys into `Properties`. Shown after the school with the `descriptors`, and defined where the Spell's conditions are: *Enchantment (delusion) [language-dependent]*. |

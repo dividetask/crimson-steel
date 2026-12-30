@@ -73,6 +73,16 @@ RSpec.describe 'Timely Inspiration on an attack', type: :request do
     expect(b['rolls'].map { |r| r['id'] }).to include("inspire-#{@bard[:id]}")
   end
 
+  it 'offers the highest version known, and Encouraging Word, which aids nothing, not at all' do
+    known = %w[encouraging_word timely_inspiration rallying_cry]
+    bard = creature('Bard')
+    allow(Creatures).to receive(:lookup) { |cid| cid.to_s == '3' ? bard : creature(NAMES_TI[cid.to_s]) }
+    bard.define_singleton_method(:granted_abilities) { known.map { |n| { name: n } } }
+    expect(blob['rolls'].find { |r| r['id'] == "inspire-#{@bard[:id]}" }['roll_name']).to eq('Rallying Cry')
+    known.replace(%w[encouraging_word])
+    expect(blob['steps'].map { |s| s['key'] }.grep(/\Ainspire:/)).to be_empty
+  end
+
   it 'is not offered when the Bard is the one attacking' do
     get "/encounter/attack_builder?attacker_id=#{@bard[:id]}"
     keys = JSON.parse(CGI.unescapeHTML(last_response.body.match(/data-builder="([^"]*)"/)[1]))['steps'].map { |s| s['key'] }

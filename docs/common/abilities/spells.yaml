@@ -1228,18 +1228,26 @@ Omen:
 
 Timely Inspiration:
   type: spell
-  tier: 1
+  tier: [0, 1, 2, 3]
+  name: [Encouraging Word, Timely Inspiration, Rallying Cry, Heroic Inspiration]
   school: enchantment
   subschool: emotion
   activation_time: reaction
   range: Close
   target: "1"
   duration: instant
-  skills: [perform_brass, perform_dance]
+  skills: [perform_brass, perform_dance, perform_sing]
+  # A Scroll takes a main action on its reader's own turn: too late for a check already rolled.
+  no_scroll: true
+  # Tier 1 is offered where an attack on an ally is resolved. The others are
+  # cast as any Reaction Spell, on anyone's turn, since they answer more than attacks.
   reaction_trigger: "ally within range is attacked"
   variant_overrides:
-    - { description: "Aid the outcome of target ally's defense against an attack." }
-  description: "Help an ally within range succeed when they would otherwise fail."
+    - { reaction_trigger: null, description: "Target ally gains a +1 Morale bonus to a check it is making. You can cast this after seeing the roll." }
+    - { description: "As Encouraging Word, but you also aid the check." }
+    - { range: Medium, reaction_trigger: null, description: "As Timely Inspiration, but can target an enemy attack or other hostile effect, granting the bonus to any ally saving or otherwise reacting to it. The bonus is +2. The creature that caused the effect takes a -2 Morale penalty to its roll against them." }
+    - { range: Medium, reaction_trigger: null, duration: rank turns, description: "As Rallying Cry, but the bonus is +3, and those allies keep it on every check for the duration." }
+  description: "A bold note at the right moment can turn a stumble into a triumph."
 
 Web:
   type: spell
