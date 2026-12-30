@@ -19,7 +19,7 @@ Tests use the values in `feats_config.yaml`:
 
 **Several lists.** Each Magical Skill Grant (`arcana_feat`, `restricted_magic_feat`, `evocation_feat`, `invocation_feat`, `druidic_feat`, `perform_feat`) names `Magical Feats`, `Ritual Magic Feats` and `Skill Feats`; `healing_feat` names `Ritual Magic Feats` and `Skill Feats`. `invocation_feat` leaves out Ritual Casting: a Cleric's open Invocation Slot offers Spend Thrift and Memorized Rituals, not Ritual Casting.
 
-**A fixed Choice.** `Bard Performance Feats` offers School Specialization three times, for enchantment, for illusion and for amplification, and for no other school.
+**A magic Class's Feat.** `performance_feat` offers exactly what `perform_feat` offers, `casting_feat` exactly what `invocation_feat` offers: Skill Feats included, and for the Cleric no Ritual Casting. Birch takes School Specialization for any school.
 
 ## Slots
 
@@ -31,7 +31,7 @@ Tests use the values in `feats_config.yaml`:
 
 **A Set Skill.** A Bard 6 trained in `perform_sing` and `perform_dance` has two rows of Slots from `perform_feat`, one for each, counted from that Skill's ranks and bound to it. Silent Spell taken from the `perform_sing` row applies with `perform_sing` and not with `perform_dance`; it is refused a second time for `perform_sing` and taken for `perform_dance`.
 
-**A Bard's Class Feat.** Birch's `performance_feat` Feat is bound to `perform_`: it applies with `perform_sing` and `perform_dance`, not with `arcana`.
+**A Bard's Class Feat.** Birch, trained in `perform_sing` and `perform_dance`, has one Slot from `performance_feat` and picks which of the two it is for. Without a pick, or for an untrained Perform skill, the Feat is refused: "Choose a trained Perform skill." Silent Spell taken for `perform_sing` applies with it and not with `perform_dance`, and the Slot is spent for both. A Bard with one trained Perform skill is not asked. A Feat saved without its instance applies with every Perform skill and keeps the Slot spent.
 
 **A Class Feat is a Skill Feat.** Brenna (Barbarian 2, 6 ranks in `martial`) has two Slots of `martial`, one from her ranks and one from `combat_feat`. Each offers the martial skill's Feats and the `combat_feat` list. A Fighter 1 with 6 ranks in `martial` and no `combat_feat` Grant is not offered that list.
 
@@ -45,7 +45,7 @@ Tests use the values in `feats_config.yaml`:
 
 **A Feat given outright.** A Wizard 1 holds Ritual Casting bound to `arcana` and has spent no Slot on it.
 
-**A Class Slot's Skill.** Brenna's `combat_feat` Slot is bound to `martial`, Korth's `casting_feat` Slot to `invocation`, Birch's `performance_feat` Slot to `perform_`. Brenna's `bonus_feat` Slot is bound to none.
+**A Class Slot's Skill.** Brenna's `combat_feat` Slot is bound to `martial`, Korth's `casting_feat` Slot to `invocation`, Birch's `performance_feat` Slot to the Perform skill picked. Brenna's `bonus_feat` Slot is bound to none.
 
 **An empty list.** A halfling has an open Slot from `bonus_racial_feat_halfling`, and no Feat to spend it on: the Slot is not offered.
 
@@ -105,7 +105,7 @@ Brenna is a human Barbarian 4 with 6 ranks in `martial` and 2 in `dex_save`.
 
 **Draw.** Holding Rapid Shot with `Draw Cost = 1`: ammunition costs 0, a thrown weapon 1.
 
-**Feat Competency.** Korth holding School Specialization (convergence) from `invocation_feat`: +1 for a convergence Spell cast with `invocation`; 0 for a resonance Spell; 0 cast with `arcana`. Birch holding School Specialization (illusion) from `performance_feat`: +1 for a Spell of subschool illusion cast with any Perform skill. A roll's Competency `+2` raised by 1 is one entry `+3`; a roll with none carries `+1`.
+**Feat Competency.** Korth holding School Specialization (convergence) from `invocation_feat`: +1 for a convergence Spell cast with `invocation`; 0 for a resonance Spell; 0 cast with `arcana`. Birch holding School Specialization (illusion) from `performance_feat` for `perform_sing`: +1 for a Spell of subschool illusion cast with `perform_sing`, 0 cast with `perform_dance`. A roll's Competency `+2` raised by 1 is one entry `+3`; a roll with none carries `+1`.
 
 **Failed Block.** Holding Shield Focus: +1 Damage Resilience against a hit a Block did not stop; +0 while a Condition already gives a Circumstance +1 or more to Damage Resilience.
 

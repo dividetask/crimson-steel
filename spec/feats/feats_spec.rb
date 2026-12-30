@@ -35,16 +35,19 @@ RSpec.describe Feats do
       expect(names).not_to include('Weapon Specialization', 'School Specialization', 'Saturation Resistance')
     end
 
-    it 'offers a Skill list by Skill, and a fixed Choice as the list gives it' do
+    it 'offers a Skill list by Skill' do
       expect(described_class.offered('Magical Feats').map { |o| o[:name] }).to include('Familiar', 'Quicken Spell')
       expect(described_class.offered('Ritual Magic Feats').map { |o| o[:name] }).to eq(['Spend Thrift', 'Ritual Casting', 'Memorized Rituals'])
       expect(described_class.offered('Martial Feats').map { |o| o[:name] }).to include('Agile', 'Toughness')
       expect(described_class.offered('Martial Feats').map { |o| o[:name] }).not_to include('Greater Cleave', 'Shield Focus')
       expect(described_class.grant_offered(described_class.grant('combat_feat')).map { |o| o[:name] })
         .to include('Greater Cleave', 'Shield Focus', 'Agile')
-      expect(described_class.offered('Bard Performance Feats'))
-        .to include({ name: 'School Specialization', choice: 'enchantment' }, { name: 'School Specialization', choice: 'illusion' },
-                    { name: 'School Specialization', choice: 'amplification' })
+    end
+
+    it 'offers from a magic Class\'s Slot what its casting Skill offers' do
+      offers = ->(key) { described_class.grant_offered(described_class.grant(key)) }
+      expect(offers.call('performance_feat')).to eq(offers.call('perform_feat'))
+      expect(offers.call('casting_feat')).to eq(offers.call('invocation_feat'))
     end
   end
 
@@ -115,12 +118,24 @@ RSpec.describe Feats do
       expect(described_class.refused(sung, 'perform_feat@perform_dance', 'Silent Spell')).to be_nil
     end
 
-    it 'lets a Bard use its Class Feat with every Perform skill' do
-      classy = described_class.held(with(F.birch, feat('Silent Spell', 'performance_feat'))).first
-      expect(classy[:skill]).to eq('perform_')
-      expect(described_class.applies_with?(classy, 'perform_sing')).to be(true)
-      expect(described_class.applies_with?(classy, 'perform_dance')).to be(true)
-      expect(described_class.applies_with?(classy, 'arcana')).to be(false)
+    it 'binds a Bard\'s Class Feat to the one trained Perform skill picked for it' do
+      take = ->(a, skill) { described_class.refused(a, 'performance_feat', 'Silent Spell', skill: skill) }
+      expect(take.call(acc(F.birch), 'perform_sing')).to be_nil
+      expect(take.call(acc(F.birch), nil)).to eq('Choose a trained Perform skill.')
+      expect(take.call(acc(F.birch), 'perform_brass')).to eq('Choose a trained Perform skill.')
+
+      rec = F.birch.dup
+      expect(Creatures.add_feat(rec, grant: 'performance_feat', feat: 'Silent Spell', skill: 'perform_sing')).to be_nil
+      expect(rec[:feats]).to eq([{ name: 'Silent Spell', grant: 'performance_feat', choice: nil, skill: 'perform_sing' }])
+      expect(described_class.applies_with?(rec[:feats].first, 'perform_dance')).to be(false)
+      expect(take.call(acc(rec), 'perform_dance')).to match(/no open Feat Slot/)
+    end
+
+    it 'keeps a Bard\'s Class Feat saved without its Perform skill working with all of them, its Slot spent' do
+      bard   = with(F.birch, feat('Silent Spell', 'performance_feat'))
+      classy = described_class.held(bard).first
+      expect(%w[perform_sing perform_dance arcana].map { |s| described_class.applies_with?(classy, s) }).to eq([true, true, false])
+      expect(described_class.open_slots(bard).map { |s| s[:grant] }).not_to include('performance_feat')
     end
 
     it 'does not offer a pending Feat, and gives nothing for one held' do
@@ -251,11 +266,18 @@ RSpec.describe Feats do
       expect(refused(acc(F.brenna), 'bonus_feat', 'Prodigy', %w[str con])).to be_nil
     end
 
+    it 'lets a Bard\'s Class Feat specialize in any school' do
+      %w[enchantment illusion amplification dampening].each do |school|
+        expect(refused(acc(F.birch), 'performance_feat@perform_sing', 'School Specialization', school)).to be_nil, school
+      end
+    end
+
     it 'holds a list to the Choice it fixes' do
-      expect(refused(acc(F.birch), 'performance_feat', 'School Specialization', 'enchantment')).to be_nil
-      expect(refused(acc(F.birch), 'performance_feat', 'School Specialization', 'illusion')).to be_nil
-      expect(refused(acc(F.birch), 'performance_feat', 'School Specialization', 'amplification')).to be_nil
-      expect(refused(acc(F.birch), 'performance_feat', 'School Specialization', 'resonance')).to match(/only for enchantment or illusion/)
+      fixed = described_class.lists.merge('Elven Feats' => { 'feats' => [{ 'feat' => 'Elven Study', 'choice' => 'Light' }] })
+      allow(described_class).to receive(:lists).and_return(fixed)
+      allow(described_class).to receive(:kept_lists).and_return({})
+      expect(refused(acc(F.vex), 'bonus_racial_feat_elf', 'Elven Study', 'Light')).to be_nil
+      expect(refused(acc(F.vex), 'bonus_racial_feat_elf', 'Elven Study', 'Message')).to match(/only for Light/)
     end
 
     it 'narrows a spell Choice by the Feat\'s filter' do
@@ -377,13 +399,21 @@ RSpec.describe Feats do
       expect(done[:summary].last).to eq('Elven Study (Light)')
     end
 
-    it 'names a Class Slot by its Skill and Class, and skips the Choice a list fixes' do
+    it 'names a Class Slot by its Skill and Class' do
       rec = F.birch.merge(classes: F.normalize_classes(bard: { level: 2, skills: %w[perform_sing] }))
-      first = walk(rec)
-      expect(first[:question][:title]).to eq('Perform Feat (Bard)')
-      expect(first[:question][:options].map { |o| o[:label] }).to include('School Specialization (Enchantment)')
-      done = walk(rec, 'School Specialization|enchantment')
-      expect(done[:ready]).to eq(grant: 'performance_feat', feat: 'School Specialization', choice: 'enchantment', skill: 'perform_')
+      expect(walk(rec)[:question][:title]).to eq('Perform (Sing) Feat (Bard)')
+      done = walk(rec, 'School Specialization', 'dampening')
+      expect(done[:ready]).to eq(grant: 'performance_feat', feat: 'School Specialization', choice: 'dampening', skill: 'perform_sing')
+    end
+
+    it 'asks a Bard with several Perform skills which one its Class Feat is for' do
+      rec = F.birch.merge(classes: F.normalize_classes(bard: { level: 2, skills: %w[perform_sing perform_dance] }))
+      asked = walk(rec)[:question]
+      expect(asked[:title]).to eq('Perform Feat (Bard): Perform skill')
+      expect(asked[:options].map { |o| o[:value] }).to eq(%w[perform_dance perform_sing])
+      expect(walk(rec, 'perform_dance')[:question][:title]).to eq('Perform (Dance) Feat (Bard)')
+      expect(walk(rec, 'perform_dance', 'Methodical')[:ready])
+        .to eq(grant: 'performance_feat', feat: 'Methodical', choice: nil, skill: 'perform_dance')
     end
 
     it 'takes several picks as one answer, and a weapon group from the groups there are' do

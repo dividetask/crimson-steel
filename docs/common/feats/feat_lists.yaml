@@ -18,9 +18,10 @@
 #           Skill Grant names. A Set Skill (`perform_`) is a category: each
 #           instance the Creature has trained earns its own Slots and
 #           binds to itself.
-#           source class — the Skill its Feats are bound to; `casting` is the
-#           casting Skill of the Class that gives the Slot (a Bard's is
-#           `perform_`: every Perform skill).
+#           source class — the Skill its Feats are bound to. For a Set Skill
+#           the player picks the trained instance when taking the Feat.
+#   like:   another Grant's key, in place of `list`, `except` and `skill`: the
+#           Slot is one more of that Skill's.
 
 Feat Lists:
   Martial Feats:
@@ -55,13 +56,6 @@ Feat Lists:
     feats: []
   Halfling Feats:
     feats: []
-  Bard Performance Feats:
-    feats:
-      - Familiar
-      - Social Spell
-      - {feat: School Specialization, choice: enchantment}
-      - {feat: School Specialization, choice: illusion}
-      - {feat: School Specialization, choice: amplification}
 
 Feat Grants:
   # Skill thresholds: one Slot per Skill Ranks Per Feat ranks.
@@ -157,12 +151,10 @@ Feat Grants:
     source: class
     skill: martial
     list: [Combat Feats, Martial Feats]
+  # A magic Class gives a Feat of its casting Skill and names no Feats itself.
   performance_feat:
     source: class
-    skill: casting
-    list: Bard Performance Feats
-  # The Cleric's: an Invocation Feat, as invocation_feat offers.
+    like: perform_feat
   casting_feat:
     source: class
-    skill: casting
-    list: [Magical Feats, Ritual Magic Feats]
+    like: invocation_feat
