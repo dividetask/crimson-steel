@@ -592,3 +592,9 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Done:** Tiers 1 to 3 now read "every magical aura on items there", on this branch.
 
 **Open:** approval of the wording, as in entry 62.
+
+## 64. Sift's final text (2026-12-30)
+
+**Said (in the project chat):** sent the full text of Tiers 1 to 3, now with "overt" auras and weight limits: items up to 10 pounds at Tier 1, 20 at Tier 2, none at Tier 3. The caster check for hidden auras stays.
+
+**Done:** used word for word on this branch and `claude/temp-main`. Tier 0 is unchanged.
