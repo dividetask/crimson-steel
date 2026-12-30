@@ -486,9 +486,9 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
     /**
      * The spell screen (SpellPicker.groups). A "buy" lists each series' versions:
      * a Spontaneous Caster picks one at a time, a Prepared Caster a version with
-     * its lower ones (see [buy]). Otherwise an option is a whole group: a Divine
-     * Caster's series or a Bloodrager's spell, every version shown, any of them
-     * picking it.
+     * its lower ones (see [buy]). A Bloodrager ticks versions the same way, as
+     * many as asked. Otherwise an option is a whole group: a Divine Caster's
+     * series, every version shown, any of them picking it.
      */
     private fun spellsView(q: LevelUpQuestion): View {
         val head = mutableListOf<View>()
@@ -499,7 +499,8 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
             q.kind == "buy" -> pointsLeft(q).let { left -> head += spellPicker.counter("$left of ${q.points} points remaining", left) }
             !one -> head += spellPicker.counter("${q.count - ticked.size} of ${q.count} remaining", q.count - ticked.size)
         }
-        val groups = if (q.kind == "buy") {
+        val counted = q.kind == "many" && q.options.any { it.series != null }
+        val groups = if (q.kind == "buy" || counted) {
             (q.options + q.later).groupBy { it.series ?: it.label }.map { (series, opts) ->
                 val list = opts.map { o ->
                     val on = o.value in ticked && o.unlockLevel == null
@@ -508,8 +509,14 @@ class LevelUpScreen(private val ctx: Context, private val onDone: () -> Unit,
                         o.cost?.let { "$it point" + if (it == 1) "" else "s" },
                         o.replaces?.let { "in place of $it" },
                     ).joinToString(" · ")
-                    SpellPicker.Spell(o.label, o.tier, detail, on, enabled = o.unlockLevel == null, unlock = o.unlockLevel) {
-                        buy(q, o); redraw()
+                    SpellPicker.Spell(o.label, o.tier, detail, on,
+                        enabled = o.unlockLevel == null && (!counted || on || confirm != null || ticked.size < q.count), unlock = o.unlockLevel) {
+                        when {
+                            !counted -> buy(q, o)
+                            on -> ticked.remove(o.value)
+                            else -> ticked.add(o.value)
+                        }
+                        redraw()
                     }
                 }
                 SpellPicker.Group(series, series, opts.mapNotNull { it.tier }.minOrNull(), list.any { it.on }, spells = list,

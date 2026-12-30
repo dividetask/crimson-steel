@@ -377,3 +377,21 @@
 **Said:** "You know these mounts are inhabited by spirits and thus may not serve willingly."
 
 **Done:** the rules on calling, spirits, Handle Animal and Bridled Spirit were looked up for the coordinator, with a suggestion for each Tier. "The steed serves willingly and well" in the catalog contradicts them. Nothing changed yet.
+
+## 35. Summon Mount settled (2026-12-30, in the project chat)
+
+**Said:** Brett wrote all four Tiers, replacing the coordinator's rework:
+- "T0 Summon Pack Animal: rank 10 minutes. Condense a mule or donkey for a passing nature spirit to inhabit. The spirit controls it, not you. It carries your gear if you win it over with a Handle Animal check. On a failure it refuses and future attempts might automatically fail depending on DM discretion."
+- "T1 Summon Mount: rank hours. As Summon Pack Animal, but a light horse or pony that will carry a rider. Handle animal checks may be attempted once per rank. Failing requires rerolling the casting duration and waiting for another nature spirit to arrive."
+- "T2 Summon Warhorse: As Summon Mount, but a tier 2 warhorse, with a military saddle and barding."
+- "T3 Summon Exotic Mount: As Summon Warhorse, but a mount of Tier 2 or lower that can fly or swim, such as a griffon or giant eagle. You can call a spirit you have met to inhabit it."
+
+**Rejected:** the coordinator's offering of something the spirit wants, and its lines on which mounts fight.
+
+**Done:**
+- Summon Mount is in the catalog at Tiers 0 to 3, for Arcana, Druidic and the Travel and Nature domains (the coordinator's pick, told to Brett), with a casting time of 1d10 turns. It replaces the single Tier 1, whose steed "serves willingly and well".
+- A fault this brought out: the Bloodrager picked whole groups, each counted at its lowest Tier. Summon Mount was the last group starting at Tier 1, so a Bloodrager could no longer pick its Tier 1 spell or level up; and picking Blink as a Tier 0 spell gave its Tier 2 version. It now picks single versions, on the server and in the app, as its text says ("a number of tier 0 and tier 1 spells"). No character in the campaign is a Bloodrager.
+- Nothing limits how many mounts a caster can have; Brett's text doesn't.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open:** the *Nature Spirits* table holds fire, water, wind, fungus and tree spirits, and animals are on *Wild Animal Spirits*. Which one "a passing nature spirit" means is asked of the coordinator.
