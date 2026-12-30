@@ -256,7 +256,7 @@ Times are UTC. This file records what was said in the chat: what the author aske
 - "The YAML doesn't say bloodrager right? Bloodragers can learn any non advanced spell a sorcerer can." No spell names a class. Drafts stop listing classes.
 - Tier 3 is +6.
 
-**Open, never answered here:** whether both Healing and Protection offer it (suggested: yes), and whether Bloodragers stay limited to Tiers 0 and 1.
+**Open, never answered here:** whether Bloodragers stay limited to Tiers 0 and 1. Healing and Protection both offer it (entry 39).
 
 ## 29. Spark Shower (16:44 to 16:52)
 
@@ -321,11 +321,134 @@ Times are UTC. This file records what was said in the chat: what the author aske
 
 **Said:** after asking for Speak with Plants' names again (Plant Memory, Speak with Plants, Plant Witness, Forest Whispers): "oh, i misread and thought you changed them. That is good." This settles the name Plant Witness, left to the author in entry 33.
 
-**Open:** which subschools the feat offers Bards; the question went to the spell thread.
+**Answered:** Dampening was missing only from the level 2 feat; entry 37 settles it.
 
 ## 36. Approved work goes to `claude/temp-main` (18:41)
 
 **Said,** in the thread "Keep notes on project conversations": "When things are approved, you can merge them into temp-main. Once temp-main is good i will start merging it into main." This covers every thread of the project.
+
+## 37. Magic classes grant feats by skill (18:43)
+
+**Said:** "Magic classes should grant feats for their skill, rather then specifying which feats they can take. This feat bards get should just be a perform feat for a specific perform skill of their choice." This answers entry 35.
+
+**Done:** thread "Grant magic class feats by skill" started. The Cleric's level 2 feat follows the same rule with Invocation (entry 39, question 9).
+
+## 38. Grudge (18:48 to 19:07)
+
+**Asked:** why can't Bloodragers learn Grudge, which isn't advanced and which Sorcerers can learn? (They can, at Tiers 0 and 1. It was not in the catalog yet.)
+
+**Said:**
+- **Rejected:** the draft. "Casting a spell to give a creature a -1 penalty on attacks for one round is lack luster."
+- Instead: a penalty on attacks against creatures other than you and a bonus on attacks against you, and a save every time the creature tries to attack someone else, losing the attack on a failure. That sets it apart from compulsion spells. An offensive spell that does not include you counts as such an attack.
+- "Bonuses to attacks cannot exceed tier (rounded up). We only double tier for focused bonuses like athletics (climb) checks." So the scale is 1, 1, 2, 3.
+- "update the draft file with these new changes please."
+
+**Done:** the final version, with Blood Feud at 30' and enemies only, was settled in the thread "Finish the 16 draft spell series" and is in the catalog.
+
+**Decided by Claude, not objected to here:** a caster who fails the save keeps the mana, and Vengeance clerics get the spell.
+
+## 39. Eighteen pending questions (19:33 to 19:51)
+
+**Asked:** "Can you give me a list of pending questions with context from each of your threads?" The author had been asked to approve the Light and Darkness wording without being given its text. On question 14: "Context please. Always give me context."
+
+**Answered:**
+1. Light spells get the light descriptor and Darkness spells the darkness descriptor. The text becomes "It dispels any Tier 0 magic it touches with the darkness descriptor", and the like. With that, approved.
+2. Pitch Darkness and Brilliant Light deal no fixed damage. They use Starfall's amount.
+3. Thorough Search works in magical darkness: "you can search by touch, so darkness wouldn't neccesarily hinder it".
+4. Foresight is approved.
+5. Despair: asked how stunned and despondent differ (despondent: cannot move or take reactions, but still acts). "That sounds pretty cool." Approved, with emotional damage added to Overwhelming Grief on a failed save.
+6. Resist Energy is approved.
+7. Yes: Shield and Smite are dropped from the drafts, since Healing Word, Spiritual Shield and Divine Favor cover them.
+8. Yes: Bards get Fear.
+9. "That is not exactly right." Ritual Casting needs a spell book and the cleric's version does not, so it is useless to Clerics, but it is still offered for the Invocation skill, because others might learn it.
+10. Yes: a spell's page shows the size of its area.
+11. Yes: Healing clerics get Protection from Poison too.
+12. Cleanse is concentration at every Tier. Tier 2 affects allies within 10'. Tier 3 covers each known sickness, poison and disease affliction. The new text was approved.
+13. Yes: Portent is dropped, since it overlaps Foresight.
+14. Spell text that read differently in Spot Check and the Compendium: "Keep this open, and ask me again tomorrow."
+15. "Back a turn only changes whose turn it is, gives them their main actions back and nothing else."
+16. Asked what a refused heal is. It is healing beyond the magic toxicity limit, already settled on December 28: the mana or potion is spent.
+17. Yes: the Simple Combat test uses Standard Spiritual Shield and Lesser Spiritual Weapon.
+18. "Aren't those spells higher then tier 3?" Yes: Suppress Magic and Nullify Magic are Tiers 4 and 5 of Silence, set aside with the other high Tiers.
+
+**Done:** thread "Fix Back a Turn behavior" started.
+
+**Open:** question 14, to be asked again on December 31.
+
+## 40. Druids get the attribute spells; Glitterdust and Anticipate Peril (19:51 to 20:55)
+
+**Said:**
+- "Vigor, Wit, and the other related spells are druid spells too." Done for Might, Grace, Vigor, Wit, Insight and Presence.
+- **Rejected:** Glitterdust. "No, throw out glitter dust."
+- "I'm not sure I like anticipate peril. Let's move it to pending for now."
+
+## 41. The screen for choosing spells (19:57 to 20:55)
+
+**Said:**
+- At level up and in Spot Check, the screen says "these spells" and does not list each version: "Listing the spells is verbose and confusing."
+- The light level description there "is terrible": new lines, and each light level's name in color.
+- The ritual note should mention that this saves gold. (It already did; only its first half had been quoted.)
+
+**Done:** thread "Simplify the spell choice screen" started.
+
+## 42. Sift detects magic (20:03 to 20:07)
+
+**Said:** Tiers 1 and 2 give the benefits of Detect Overt Magic; Tier 3 also finds hidden auras and detects signatures, but none of the other aspects of Tier 2 Detect Magic. For items only. The author then wrote the final text: items up to 10 pounds at Tier 1 and 20 pounds at Tier 2. At Tier 3 hidden auras need a caster check.
+
+## 43. Personal auras (21:12 to 21:49)
+
+**Said:**
+- Why some spells can't target attended objects must be explained in the documents, not in Fetch. Each character has an aura reaching about 1 foot past the body, which blocks spells not designed to penetrate it. Some spells that penetrate it cannot do so unnoticed. Resisting with your aura is a Charisma save.
+- 21:49, to Claude's wording and additions: "Yes to all", and approval of "your other changes regarding light saved attending and such".
+
+**Settled with that approval:**
+- It is the same aura that shows a creature's Tier; Tier 0 creatures have one, and a creature can let a spell through.
+- An aura does not stop a spell that only finds or senses objects, such as Locate and Sift.
+- Grease on a held item, Improved Silence on someone's belongings and Benign Transposition on an unwilling creature use Charisma saves.
+
+**Done:** thread "Explain personal auras in the rules" started; the rule is in the magic chapter.
+
+## 44. Fetch (21:12 to 21:25)
+
+**Said:**
+- On the draft: it does not scale well, lacks flexibility, has a very niche use, and changes theme from stealing to recovering something stolen. Call to Hand was vague: must it be cast to mark, then again to retrieve?
+- Not "worn armor" but attached items, so weapons can be included, since mundane protections against disarming exist. Attached items cannot be taken at any Tier: "Are you breaking the chain holding it? Unscrewing the sword from the gauntlet?"
+- **Rejected:** Long range. "I imagine a rogue could just sit on a hill 100 meters from a city and rob caravans with impunity."
+- Tier 3 can take items inside bags or crates; earlier Tiers cannot.
+- "The word target implies you can see it", so a spell need not mention line of sight.
+- Plunder: 50 pounds is too much, so 25. A failed save gives a brief glimpse into the container and lets you pick one item. One object in total, not one per creature: "One object is still pretty good as it allows you a look inside."
+
+**Done:** Fetch, Snatch, Sleight of Space and Plunder are in the catalog. Calling back your own marked items is kept with the pending spells as an idea.
+
+## 45. Warded Walls and Fetter (21:22 to 21:49)
+
+**Asked:** the warding subschool is nearly empty. Find the earlier NPC spell that wards against teleportation, since NPCs need a defense against Fetch. (It was Warded Walls, approved on November 30 on another branch.) Add it and Fetter to pending and show both for review.
+
+**Said:**
+- Lower Tier spells should **not** block higher Tier spells. ("should block" was a slip, corrected at 21:36.)
+- Warded Walls: Tier 1 stops spirits and teleportation spells of Tier 1 or lower. What protects chimneys? (Tier 2 now covers small openings, Tier 3 any.) Coverage grows with the Tier. The magic goes dormant when not recharged, and the text says how long before it unravels. The spell relies on Recharge.
+- **Rejected:** the old cost. "1600 mana is not feasible. Holy moly."
+- Tether: the object counts as attended and cannot be teleported by a spell of Tier 0.
+- Fetter had started to merge with Warded Walls. **Rejected:** Anchored Ground. "Let's keep this spell focused on protecting cargo and restraining prisoners."
+- Fetter's Tier 1 lasts a day. Tier 3 affects one creature or object per rank. "Otherwise looks good."
+- A Tethered object makes the save itself, with the caster's bonus and the minimum dice: "We could call it a light save or something similar to a light attack."
+- 21:49: "Yes to all" for Warded Walls, with masonry and glasswork as crafts, and approval of Fetter.
+
+**Settled with those approvals:**
+- Fetter: Tether, Fetter, Shackle, Unbreakable Bond.
+- Warded Walls: Spirit Ward, Warded Walls, Warded Hall, Sanctum. A full charge costs 1 mana per 100 square feet, at every Tier.
+- A light save is 6 dice.
+
+**Open:** Warded Walls' Tiers 4 and 5 stay pending; their coverage and cost need new numbers.
+
+## 46. Recall (21:49 to 21:55), still in review
+
+**Said:**
+- "I'm not a big fan of this marked terminology? Do I have to cast it twice?" (No: one casting marks the place, and returning is part of it.) After a version without "mark": "Ok, we can keep the marked. The original descriptions were fine."
+- Returning costs more than a move action: a move action that stuns everyone teleported. Use the term "willing".
+- **Rejected:** a permanent Tier 3. "T3 spells typically aren't permanent. There are exceptions like the dimensional space spell but this shouldn't be an exception."
+
+**Open:** approval, with rank weeks suggested for Tier 3; whether Step Back distracts instead of stunning (suggested: yes); whether Travel clerics get it (suggested: yes).
 
 ## Open across entries
 
