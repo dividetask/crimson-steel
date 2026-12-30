@@ -16,3 +16,11 @@
 - **Martial Devotion**'s +2 shows on the sheet but not in the attack roll (its `attack` modifier is read only by the sheet).
 - **Martha (Footwraps)** is a description only.
 - **Lysander's picks** `create_illusionary_sound` and `auditory_hallucination`, and `repair` in the ritual book, are not in the spell catalog and are ignored.
+
+## 2026-12-30 — Fix the names that hid three abilities
+
+**Asked:** by the project's coordinator, not the author: fix the naming bug only, and open a pull request for the author to review and merge.
+
+**Done:** `claude/temp-main` merged in, as the fix belongs to its code. Primal Tenacity, Danger Sense and Better Lucky Than Good are now found by their catalog names (`granted_ability_names`) and offered, to monsters that have them too. `spec/api_strike_spec.rb` aimed at the example Bard, who can now answer with Better Lucky Than Good without Combat Pool; it aims at another creature.
+
+**Open:** Better Lucky Than Good is offered against weapon attacks only, though its text says "an attack or spell". The other findings above wait for the author.

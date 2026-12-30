@@ -112,6 +112,46 @@ RSpec.describe 'Damage reactions', type: :request do
     expect(es.send(:defender_resilience, thora[:id])).to eq(before + 5)
   end
 
+  # The Class grants these in snake_case (`primal_tenacity`).
+  def options_offered(creature_id)
+    ActionFlows.instance.active.last.damage_offers.to_a
+                        .find { |o| o[:id] == combatant(creature_id)[:id] }.to_h[:options].to_a.map { |o| o[:label] }
+  end
+
+  it 'offers a raging Barbarian Primal Tenacity, on a phone too, and takes its 4 off the damage' do
+    DeviceRegistry.instance.assign_character(PHONE_ID, 8) # Garroth
+    wolf, f = fight('2003')
+    garroth = combatant(8)
+    resolve(wolf, garroth, f, false)
+    expect(options_offered(8)).not_to include('Primal Tenacity')
+    expect(es.use_special_payload('combatant_id' => garroth[:id], 'ability' => 'Rage')[:ok]).to be(true)
+    spent = Conditions.store.instance_for(8).state.mana_spent
+    hard = { 'attacker' => { 'id' => wolf[:id], 'dice' => 12, 'speed' => 0, 'successes' => 12 } }
+    preview = resolve(wolf, garroth, f, false, hard)
+    expect(preview['defender_reactions_available'].map { |r| r['name'] }).to eq(['Primal Tenacity'])
+    p = prompts.find { |x| x['step'].start_with?('damage:') }
+    pick = p['options'].find { |o| o['label'] == 'Primal Tenacity' }
+    expect(answer(f, p['task_id'], value: pick['value'])).to eq(200)
+    out = resolve(wolf, garroth, f, true, hard)
+    expect(out['damage']).to eq(preview['damage'] - 4)
+    expect(Conditions.store.instance_for(8).state.mana_spent).to eq(spent + 4)
+  end
+
+  it 'offers a Rogue Danger Sense' do
+    captain, f = fight('405') # Bandit Captain
+    wolf = combatant(es.add_combatant('2003')[:creature_id])
+    preview = resolve(wolf, captain, f, false)
+    expect(preview['defender_reactions_available'].map { |r| r['name'] }).to eq(['Danger Sense'])
+    expect(options_offered(405)).to include('Danger Sense')
+  end
+
+  it 'offers a Bard Better Lucky Than Good as a defense' do
+    wolf, = fight('2003')
+    header 'Host', 'localhost'
+    get '/encounter/attack_builder', { attacker_id: wolf[:id] }, host
+    expect(last_response.body).to include('Better Lucky Than Good')
+  end
+
   it 'asks no one who cannot act' do
     wolf, f = fight('2003')
     allow(es).to receive(:creature_can_act?).and_return(true)

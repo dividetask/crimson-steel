@@ -36,7 +36,10 @@ RSpec.describe 'A Spell\'s strike from the phone', type: :request do
     es.start_combat
     es.set_phase('combat')
     @mine = es.combatants.find { |c| c[:creature_id].to_s == pc[:id].to_s }
-    @foe  = es.combatants.find { |c| c[:id] != @mine[:id] }
+    # Not a Bard: Better Lucky Than Good is a defense that needs no Combat Pool.
+    @foe  = es.combatants.find do |c|
+      c[:id] != @mine[:id] && !Creatures.lookup(c[:creature_id]).has_ability('better_lucky_than_good')
+    end
     es.set_acting_combatant(@mine[:id])
     es.begin_turn_for(@mine[:id])
   end
