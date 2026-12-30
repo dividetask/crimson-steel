@@ -6,8 +6,10 @@ module Encounter
     module_function
 
     # The lingering Areas this Creature's Token stands in.
-    # → [{ source_id:, spell:, amount:, damage_type:, caster_tier: }, ...]
-    def areas_for(creature_id, round) = zones_for(creature_id, round, 'linger')
+    # → [{ source_id:, spell:, amount:, damage_type:, caster_tier:, spares:, double: }, ...]
+    def areas_for(creature_id, round)
+      zones_for(creature_id, round, 'linger').reject { |a| a[:spares] && a[:spares].to_s == creature_id.to_s }
+    end
 
     # The Areas it stands in that afflict (encounter_design.md → Afflicting Areas).
     # `nets` is the Zone's own: a dose given takes the creature off it.

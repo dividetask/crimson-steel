@@ -544,3 +544,9 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Done:** merged both threads' work into this branch and `claude/temp-main`: Foresight, Resist Energy, Healing Word as a warding spell, the energy descriptors and Fear for Bards from `claude/project-thread-enrelj`; the class feats from `claude/project-thread-qe2hvf`. The details are in those threads' notes.
 
 **Open:** Light and Darkness with their new descriptors, coming from the light levels thread. Despair is not approved yet.
+
+## 57. Light and Darkness approved (2026-12-30)
+
+**Said (same list):** "Give this spell the light descriptor. Give the darkness spells the darkness descriptor then change the text to something like this "Raise the light level by 2 steps. It dispels any Tier 0 magic it touches with the darkness descriptor.". Then it is approved." Brilliant Light and Pitch Darkness deal Starfall's amount.
+
+**Done:** merged from `claude/project-thread-qfue10` into this branch and `claude/temp-main`. Their pages show their radius after the Range, like every other spell's area size.

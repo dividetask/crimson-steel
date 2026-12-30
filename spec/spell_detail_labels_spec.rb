@@ -40,6 +40,8 @@ RSpec.describe 'GET /spell-detail — school, advanced and damage', type: :reque
     expect(range.call('Grudge', 3)).to eq("Medium · 30' radius")
     expect(range.call('Speak with Plants', 3)).to eq('Self · 1 mile radius')
     expect(range.call('Protection from Poison', 0)).to eq('Touch')
+    expect((0..3).map { |t| range.call('Light', t) })
+      .to eq(["Touch · 20' radius", "Close · 30' radius", "Close · 60' radius", "Close · 60' radius"])
     area = ->(a) { SpellDetail.range('range' => 'Self', 'area' => a) }
     expect(area.call('shape' => 'square', 'size' => 2)).to eq("Self · 10' square")
     expect(area.call('shape' => 'cone', 'size' => 6)).to eq("Self · 30' cone")

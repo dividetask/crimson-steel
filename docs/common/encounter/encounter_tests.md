@@ -659,6 +659,8 @@ The caster knows *Whisper to Spirits* (`roll_table: [Town Spirits, Spirit Intere
 - Fireball cast twice by the same caster: two Zone Effects and two Zones.
 - A Token of size 1 at (13, 10) is inside a radius-4 circle on (10, 10) and one at (14, 10) is not; at (11, 11) it is inside a square of side 4 there and at (12, 10) it is not.
 
+**An Area that spares its caster.** Brilliant Light, casting attribute 20, Competency 2, Tier 3: a human that starts its turn in it takes `floor(20 / 4) + 3 + 2 = 10` radiant damage and a banshee (undead) 20; its caster takes none. Pitch Darkness deals both of them 10 emotional damage.
+
 **Conditions from a Save.** A Cast whose Save has `fail: stunned` and whose `duration` is `1 turn`: a target that fails carries `stunned` with `turns_left = 1`; a target that saves carries nothing. With `fail: [stunned, prone]` the failing target carries both. With `success: dazzled`, the target that saves carries `dazzled`. With a `duration` of `rank minutes` the Condition carries no turn count. With `save_target: observers`, nothing is laid on the one who rolls. A `fail` outcome of `halved` lays nothing.
 
 **A fumbled Save.** Default Success Threshold 2, Default Fumble Threshold 2; the caster rolled 2 Successes. A Save with `fail: distracted` and `fumble: stunned`:

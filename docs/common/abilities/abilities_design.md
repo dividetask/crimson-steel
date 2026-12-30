@@ -409,6 +409,9 @@ Presence of a Channel Block makes a Catalog Ability a Channeled Ability. The Com
 | `suppress` | enum | absent | `silence`, `items`, `spells` or `magic`. The Zone holds the magic of whoever stands in it, each level all the ones before it too (`../encounter/encounter_design.md` → *Suppressed magic*). The Silence series. |
 | `splash` | enum | absent | `bonus`, on a burst (an attack-roll Variant whose Area is anchored on its target) only. The creature aimed at takes a plain hit; every other creature the Area catches takes Bonus Damage alone, saved for half (`../encounter/encounter_design.md` → *A burst*). |
 | `linger` | enum | absent | `quarter` or `half`. The Area keeps hurting: each Creature that starts its turn inside the Zone takes that mod of the casting attribute + the damage bonus, with no roll and no save (`../encounter/encounter_design.md` → *Lingering Areas*). A circle or a square only. |
+| `damage_type` | Damage Type | the Spell's | With `linger`: the type of the lingering damage alone, for a Spell that deals none when cast (Brilliant Light). |
+| `spares_caster` | bool | `false` | With `linger`: the caster takes none of it. |
+| `double` | list of string | absent | With `linger`: Races, or the parents of Races, that take twice the damage. |
 | `foes` | bool | `false` | The Area works only on the caster's foes: a Creature of its side that it catches rolls no Save and nothing is laid on it (Mass Paralyze). |
 | `zone` | bool | `true` | `false`: the Area only says whom the cast catches, and leaves no Zone on the Map for its duration (Calm Crowd). |
 

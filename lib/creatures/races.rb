@@ -36,6 +36,18 @@ module Creatures
       entries[key] ||= freeze_containers(resolve(key))
     end
 
+    # Whether a Race is `ancestor` or has it up its `parent` chain.
+    def descends_from?(race_key, ancestor)
+      key = race_key.to_s
+      seen = []
+      while data.key?(key) && !seen.include?(key)
+        return true if key == ancestor.to_s
+        seen << key
+        key = data[key]['parent'].to_s
+      end
+      false
+    end
+
     # Starts over when the race data or the attribute keys are loaded again.
     def resolved_entries
       races  = data

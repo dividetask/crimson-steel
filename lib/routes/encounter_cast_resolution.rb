@@ -645,12 +645,14 @@ helpers do
   def lingering_damage(spell, caster_acc)
     mod = spell.dig('area', 'linger') or return nil
     variant = (spell_variant_definition(spell['name'], spell['tier']) rescue nil) || {}
-    stat = (caster_acc&.attribute_value((spell['casting_attribute'] || 'cha').to_sym) rescue 0).to_i
+    stat = (caster_acc&.attribute_value((spell['casting_attribute'] || Proficiencies.attribute_for(spell['cast_skill']) || 'cha').to_sym) rescue 0).to_i
     { 'spell'       => (variant['name'] || spell['name']).to_s,
       'amount'      => Encounter::Cast.default_spell_damage(casting_stat: stat, tier: spell['tier'], successes: 0,
                                                             competency: spell['cast_competency'].to_i, damage_mod: mod),
-      'damage_type' => (spell['damage_type'] || Array(variant['damage_type']).compact.first || 'force').to_s,
-      'caster_tier' => (caster_acc&.tier rescue 0).to_i }
+      'damage_type' => (spell.dig('area', 'damage_type') || spell['damage_type'] || Array(variant['damage_type']).compact.first || 'force').to_s,
+      'caster_tier' => (caster_acc&.tier rescue 0).to_i,
+      'spares'      => (caster_acc&.id if spell.dig('area', 'spares_caster')),
+      'double'      => spell.dig('area', 'double') }.compact
   end
 
   # What an Area that afflicts gives each creature that starts its turn in it

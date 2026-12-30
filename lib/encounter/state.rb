@@ -2322,7 +2322,8 @@ end
       c[:turn_start] = areas.map do |a|
         reduce = TierMismatch.inherent_damage_reduction(combatant_tier(c[:id]), a[:caster_tier].to_i) +
                  defender_reduction(c[:id])
-        amount = [a[:amount].to_i - reduce, 0].max
+        dealt  = a[:amount].to_i * (doubled_by?(c, a[:double]) ? 2 : 1)
+        amount = [dealt - reduce, 0].max
         type   = a[:damage_type].to_s
         out    = if amount.positive?
                    DamageFeed.from(label: a[:spell].to_s) { apply_damage(c[:id], amount, type, hit: false) }
@@ -2333,6 +2334,12 @@ end
       end
     rescue StandardError
       nil
+    end
+
+    def doubled_by?(c, races)
+      return false if Array(races).empty?
+      race = lookup!(c[:creature_id])&.race
+      Array(races).any? { |r| Creatures::Races.descends_from?(race, r) }
     end
 
     # A Creature that starts its turn inside an Area that afflicts takes a

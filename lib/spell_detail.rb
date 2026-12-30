@@ -70,7 +70,11 @@ module SpellDetail
   # "10' square", "Long radius" (a named Range), "rank*10' radius" (grows with rank).
   def area_size(spell)
     area = spell['area']
-    return unless area.is_a?(Hash) && area['size']
+    unless area.is_a?(Hash) && area['size']
+      # Light and Darkness fill a radius around their target, with no Area.
+      lit = spell.dig('effect_hash', 'radius')
+      return lit.is_a?(Integer) ? "#{distance(lit)} radius" : nil
+    end
 
     feet = Atlas::Config.feet_per_square
     size = area['size'].to_s

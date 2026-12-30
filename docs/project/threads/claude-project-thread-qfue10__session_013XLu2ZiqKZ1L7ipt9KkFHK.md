@@ -44,3 +44,13 @@ The v0.228 APK landed (from `4b5cc7c2`).
 **Said:** the wording is confusing. The spells were never meant to dispel the Magical Darkness light level, but darkness made by magic: a Tier 0 spell that turns normal light dim is dispelled; a wall that blocks the light leaves nothing to dispel.
 
 **Done:** Light and Darkness, Tier 1 and up, now "dispel any lower-Tier magic" they touch that lowers (Light) or raises (Darkness) the light level, in the catalog and in the pending Tiers 4 and 5. Darkness mirrors Light, as before.
+
+The v0.229 APK landed (from `60e54c9a`). Merged `claude/project-thread-13xxim` (v0.236) in.
+
+## 6. Descriptors, Starfall's damage, Thorough Search (2026-12-30, answered in the project chat)
+
+**Said:** (1) Light has the light descriptor, Darkness gets the darkness descriptor, and each dispels lower-Tier magic with the other's descriptor ("It dispels any Tier 0 magic it touches with the darkness descriptor."). With that the wording is approved. (2) Brilliant Light and Pitch Darkness deal no fixed damage: Starfall's amount. (3) Thorough Search keeps working in magical darkness, as one can search by touch.
+
+**Done:** the `darkness` descriptor, its glossary entry and the new wording, also in the pending Tiers. Tier 3 of both is now a 60-foot Area placed on the map that deals a quarter of the casting stat + Tier + Competency at the start of a turn, sparing its caster; Brilliant Light doubles it for the undead. An Area takes `damage_type`, `spares_caster` and `double` for this. Thorough Search is unchanged.
+
+**Open:** no Race is a demon, so only the undead are doubled by the app. The pending Tiers 4 and 5 still state 4 and 8 damage.

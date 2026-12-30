@@ -70,6 +70,8 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 **Energy Descriptor**: Acid, cold, electricity or fire: marks an effect that works through that energy. Heat counts as fire. Some bonuses count only against such effects.
 
+**Darkness Descriptor**: Marks an effect that works through darkness.
+
 **Language-Dependent**: The spell has no effect on a creature that does not share a language with the caster.
 
 **Climb Speed**: You climb at this speed, and only need a climb check when the climb is especially hard.
