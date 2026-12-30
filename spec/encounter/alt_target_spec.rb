@@ -123,6 +123,26 @@ RSpec.describe 'A Spell aimed at a creature or a point', type: :request do
     expect(last_response.status).to eq(422)
   end
 
+  it 'asks whoever is in Grease placed at a point for a Save, and greases none of them' do
+    allow(Creatures).to receive(:lookup) do |cid|
+      creature(cid).tap { |c| c.define_singleton_method(:granted_abilities) { [{ name: 'Grease', source: 'class:cleric' }] } }
+    end
+    point = step('spell')['options'].find { |o| o['value'] == 'Grease@point' }
+    expect(point.dig('cast', 'roll')).to be(true)
+    get '/encounter/cast_area_rolls', caster_id: @caster[:id], spell: 'Grease@point', affected: [@one[:id]]
+    expect(last_response.body).to include("save-#{@one[:id]}")
+    body = resolve('Grease@point', targets: [{ id: @one[:id], save: { successes: 0 } }], placement: { x: 4, y: 4 })
+    laid = body['targets'].first['applied'].map { |e| e['name'] }
+    expect(laid).to include('prone')
+    expect(laid).not_to include('greased')
+  end
+
+  it 'greases everyone in Oil Spill, saved or not' do
+    body = resolve('Oil Spill', targets: [{ id: @one[:id], save: { successes: 9 } }], placement: { x: 4, y: 4 })
+    expect(body['targets'].first['applied'].map { |e| e['name'] }).to eq(['greased'])
+    expect(Atlas.state.list_zones(map_id: @map_id).first[:shape]).to eq('circle')
+  end
+
   it 'refuses a point for a Spell without alt_target' do
     post '/encounter/resolve_cast', JSON.generate(spell_name: 'Fire Dart@point', spell: { name: 'Fire Dart@point' },
                                                   caster: { id: @caster[:id] }, targets: []), 'CONTENT_TYPE' => 'application/json'

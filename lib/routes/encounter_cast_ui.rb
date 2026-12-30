@@ -142,19 +142,24 @@ helpers do
 
   # A Spell aimed at a creature or a point / an object (abilities_design.md →
   # `alt_target`): one more entry in the Cast list for each, "Silence (at a
-  # point)", with no Save and no roll — the Action Minimum is spent. On an
+  # point)", with no Save and no roll — the Action Minimum is spent — unless its
+  # Area has a Save of its own (`on_create`: Grease). On an
   # object its Area is placed where the object is, like a point's, and the
   # DM moves it with the object (encounter_design.md → Aimed at a creature or a point).
   def alt_aim_castables(sp)
     return [] if Array(sp[:alt_aim]).empty? || sp[:channeling] || sp[:finishing] || sp[:begins]
     sp[:alt_aim].map do |alt|
+      save = placed_save(sp[:area])
       sp.merge(key: "#{sp[:key]}@#{alt}", display: "#{sp[:display]} (#{ALT_AIM_LABELS[alt]})",
-               requires_roll: false, save: nil, attack_roll: false, burst: false, multi_max: nil,
+               requires_roll: !!save, save: save, attack_roll: false, burst: false, multi_max: nil,
                creature_area: false, alt_aim: nil, aimed_at: alt,
-               skill_options: [Array(sp[:skill_options]).first].compact,
+               skill_options: save ? sp[:skill_options] : [Array(sp[:skill_options]).first].compact,
                area: sp[:area], object_target: alt == 'object' && !sp[:area])
     end
   end
+
+  # The Save an `alt_target` Spell's Area asks of those in it when it is placed.
+  def placed_save(area) = area.is_a?(Hash) ? Array(area['on_create']).first : nil
 
   def alt_aims(variant)
     Array(variant && variant['alt_target']).map(&:to_s).select { |a| ALT_AIM_LABELS.key?(a) }

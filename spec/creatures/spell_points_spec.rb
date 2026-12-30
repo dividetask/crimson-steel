@@ -139,7 +139,7 @@ RSpec.describe 'Spell versions bought with points', type: :model do
 
   it 'lists each version of a series with its Tier' do
     expect(points.versions('Cold').map { |v| [v[:name], v[:tier]] }).to eq([['Cold Dart', 0], ['Frost Burst', 1], ['Ice Ball', 2], ['Ice Storm', 3]])
-    expect(points.versions('Grease').map { |v| [v[:name], v[:tier]] }).to eq([['Slick', 0], ['Grease', 1]])
+    expect(points.versions('Grease').map { |v| [v[:name], v[:tier]] }).to eq([['Slick', 0], ['Grease', 1], ['Oil Spill', 2], ['Grease Fire', 3]])
     expect(points.check(selection('wizard'), ['Cold Dart'])).to include(spent: 1, missing: [], not_allowed: [])
   end
 

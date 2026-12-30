@@ -260,8 +260,9 @@ class ServerBuilder
     @spread = true
     @summaries['target'] = names
     skip_step('defense')
-    # Aimed at a point ("Silence@point"): nobody saves.
-    return if @choices.dig('spell', 'value').to_s.end_with?('@point')
+    # Aimed at a point ("Silence@point"): nobody saves,
+    # unless the cast rolls for its Area's own Save (Grease).
+    return if @no_roll && @choices.dig('spell', 'value').to_s.end_with?('@point')
     @fetch = fetch_for('affected' => ids)
   end
 

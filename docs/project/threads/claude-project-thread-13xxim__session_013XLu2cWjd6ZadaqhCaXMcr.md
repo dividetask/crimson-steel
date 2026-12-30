@@ -205,3 +205,14 @@
 - Checked Grease. Cast on a creature, it coats that creature, saved or not. Cast at a point, it greases nobody, but no creature in the area is asked for its save either. It cannot be cast on a held item, and no rule says what a greased item does.
 
 **Open:** Grease is not changed: Tiers 1 and 3 wait for the author.
+
+## 22. Grease in the catalog (2026-12-30)
+
+**Said:** In Oil Spill a successful save keeps held items and weapons from being greased, but nothing keeps the creature from it. Keep Burning Grease as Tier 3, named Grease Fire.
+
+**Done:**
+- Slick, Grease, Oil Spill and Grease Fire are in the catalog.
+- Grease cast at a point now asks each creature in the area for its save, and greases none of them. An `alt_target` Spell's area may carry its own save (`on_create`).
+- The DM handles the save for a main action taken in the area, greased items and burning.
+
+**Open:** how much Burning N Grease Fire deals (the rule takes N from damage, and the Spell deals none), whether it is already burning when cast, and what a greased item does. Hearsay is the next group.

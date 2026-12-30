@@ -1016,51 +1016,32 @@ Sift:
 
 Grease:
   type: spell
-  tier: [0, 1]
-  name: [Slick, Grease]
+  tier: [0, 1, 2, 3]
+  name: [Slick, Grease, Oil Spill, Grease Fire]
   school: convergence
   subschool: conjuration
-  range: Close
-  target: [null, "1"]
-  # Tier 1: aimed at a creature (it saves and is coated) or at a point (a
-  # greased square), abilities_design.md → `alt_target`.
-  alt_target: point
-  area:
-    shape: square
-    size: 2
-    texture: grease.png
-    on_enter:
-      - attribute: dex
-        fail: prone
-        success: "0"
-    on_end_of_turn:
-      - attribute: dex
-        fail: prone
-        success: "0"
+  range: [Close, Close, Medium, Medium]
+  target: [null, "1", null, null]
   save:
     - attribute: dex
       fail: [prone, greased]
       success: greased
-  duration: ["1 turn", "rank turns"]
+  duration: ["1 turn", "rank turns", "rank turns", "rank turns"]
   skills: [arcana, perform_]
   items: [oil]
   variant_overrides:
-    - alt_target: null
-      save: null
-      area:
-        shape: square
-        size: 1
-        texture: grease.png
-        on_enter:
-          - attribute: dex
-            fail: prone
-            success: "0"
-        on_end_of_turn:
-          - attribute: dex
-            fail: prone
-            success: "0"
-      description: "Conjure grease over the area: each creature in it when the spell is cast, ending its turn in it or moving through it makes a save or falls prone."
-    - { description: "Conjure grease over a creature or held item, or over the area. A coated creature is greased, and makes a save or falls prone. On a square, each creature in it when the spell is cast, ending its turn in it or moving through it makes a save or falls prone." }
+    - area: { shape: square, size: 1, texture: grease.png }
+      save: [{ attribute: dex, fail: prone, success: "0" }]
+      description: "Conjure grease over the area. Each creature in it when the spell is cast, or taking a main action while in the area, must make a save or fall prone."
+    # Aimed at a creature (it is greased) or at a point (nobody is),
+    # abilities_design.md → `alt_target`.
+    - alt_target: point
+      area: { shape: square, size: 2, texture: grease.png, on_create: [{ attribute: dex, fail: prone, success: "0" }] }
+      description: "Conjure grease over a creature, a held item or the area. A creature you target is greased, and must make a save or fall prone. If you target the area instead, each creature in it when the spell is cast, or taking a main action while in the area, must make a save or fall prone."
+    - area: { shape: circle, size: 4, texture: grease.png }
+      description: "Conjure grease over the area, coating all creatures and surfaces in it, along with any items or weapons the creatures hold. Each creature in it when the spell is cast, or taking a main action while in the area, must make a save or fall prone. A successful save when the spell is cast keeps the creature's held items and weapons from being greased."
+    - area: { shape: circle, size: 4, texture: grease.png }
+      description: "As Oil Spill, and fire ignites the grease: every creature in it becomes burning."
   description: "Conjure slippery grease."
 
 Wisp:

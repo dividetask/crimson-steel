@@ -1743,12 +1743,15 @@ helpers do
     channel = spell_key.match?(CHANNEL_KEY)
     held    = channel ? held_cast_for(caster_id, spell_key) : nil
     return nil if channel && !held
-    spell = held ? held[:spell_name].to_s : spell_key
+    placed = spell_key.match(ALT_AIM_KEY)
+    spell = held ? held[:spell_name].to_s : (placed ? placed[1] : spell_key)
     tier  = held ? held[:spell_tier].to_s : tier_param.to_s.strip
     v    = spell_variant_definition(spell, (tier.empty? ? nil : tier.to_i))
     base, = spell_base_axis(spell)
     area = cast_area_of(v, (Abilities.catalog.ability(base) rescue nil))
     save = Array(v['save']).first || (area.is_a?(Hash) ? Array(area['on_enter']).first : nil)
+    save = placed_save(area) if placed
+    return [] if placed && !save
     attr = save && save['attribute'].to_s
     die     = DiceResolution.config.die_size
     base_tn = DiceResolution.config.base_target_number

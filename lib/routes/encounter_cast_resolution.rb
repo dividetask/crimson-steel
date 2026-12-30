@@ -90,6 +90,7 @@ helpers do
   end
 
   # "Silence@point": the Spell aimed at a point or an object, with no Save
+  # but the one its Area asks (`on_create`: Grease)
   # (abilities_design.md → `alt_target`). Whether it may be is the server's to say.
   def claim_alt_aim!(payload)
     spell = (payload['spell'] ||= {})
@@ -99,7 +100,7 @@ helpers do
     return "#{m[1]} cannot be cast #{ALT_AIM_LABELS[m[2]]}" unless alt_aims(v).include?(m[2])
     spell['name'] = payload['spell_name'] = m[1]
     payload['aimed_at'] = m[2]
-    payload['targets'] = []
+    payload['targets'] = [] unless placed_save(v['area'])
     nil
   end
 
@@ -341,7 +342,7 @@ helpers do
 
     save_meta = variant && Array(variant['save']).first
     spell['escape'] = variant['target_escape_save'].merge('descriptors' => save_descriptors(variant)) if variant && variant['target_escape_save']
-    save_meta = nil if payload['aimed_at']
+    save_meta = placed_save(area_hash) if payload['aimed_at']
     if save_meta
       on_success = spell['default_damage'] ? 'halved' : (%w[half halved].include?(save_meta['success'].to_s) ? 'halved' : 'none')
       # The Conditions the Save itself names (abilities_design.md → Save

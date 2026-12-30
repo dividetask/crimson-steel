@@ -285,7 +285,7 @@ module Abilities
       areas = area.is_a?(Array) ? area : [area]
       areas.each do |ar|
         next unless ar.is_a?(Hash)
-        %w[on_enter on_end_of_turn].each do |key|
+        %w[on_create on_enter on_end_of_turn].each do |key|
           Array(ar[key]).each { |spec| yield spec }
         end
       end
