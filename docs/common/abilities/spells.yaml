@@ -663,16 +663,26 @@ Illusion of Calm:
 
 Speak with Plants:
   type: spell
-  tier: 1
+  tier: [0, 1, 2, 3]
+  name: [Plant Memory, Speak with Plants, Plant Witness, Forest Whispers]
   school: augury
   subschool: telepathy
-  range: Close
-  target: self
-  duration: "rank minutes"
+  domains: [Nature]
+  range: Self
+  duration: [rank minutes, rank minutes, rank hours, rank hours]
+  # No Zone: at up to a mile it would cover the whole Map.
+  area:
+    - { shape: circle, size: 6, anchor: caster, zone: false }
+    - { shape: circle, size: 20, anchor: caster, zone: false }
+    - { shape: circle, size: 60, anchor: caster, zone: false }
+    - { shape: circle, size: 1056, anchor: caster, zone: false }
   skills: [druidic]
   variant_overrides:
-    - { description: "Surrounding vegetation gains temporary sentience and can recall the events of the last 24 hours. They still retain any other limitations such as lack of sight, but can remember touch, temperature, and the feeling of light. As temporarily sentient plants they can make small movements of their leaves and branches but are not compelled to." }
-  description: "Surrounding vegetation gains temporary sentience and can recall the previous events and answer questions."
+    - { description: "Plants in the area can answer questions about what they felt in the last hour, but are not compelled to. They cannot see or hear, and know only touch, weight, warmth, light and what their roots taste." }
+    - { description: "As Plant Memory, but plants recall the last 24 hours. They can also describe the land their roots and leaves know: water, burrows, disturbed or poisoned soil, and coming weather." }
+    - { description: "As Speak with Plants, but plants recall the last week and can move to help you if they are willing. They can part to let you through, close behind you, cover your tracks, conceal a camp, or rustle to warn you when something approaches." }
+    - { description: "As Plant Witness, but plants recall the last month and can act together as one forest. Willing plants can guide you to anything they have felt, open or close paths across the area, and carry your spoken words to a creature anywhere in it." }
+  description: "Converse with plants, which know only what they have felt. The spell gives them a voice, not a master: each plant decides whether to answer or help."
 
 Entangle:
   type: spell

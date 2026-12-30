@@ -477,3 +477,11 @@ Then: "Bonuses include spell tier bonus as guidance, all competency including fr
 - Each version but Tier 0 against a creature of its own Tier and one Tier lower: the average damage after one round of exposure. The answer is what was approved in entry 41.
 
 The project chat's notes are kept by another thread.
+
+## 49. Speak with Plants (2026-12-30)
+
+**Said:** on the draft with 30', 100', 300' and 1 mile: Tiers 2 and 3 may attempt to restrain. Entangle restrains only because its plants grow; a tree's branches aren't flexible and grass would hardly be effective. So no line says plants cannot restrain. "The current text is fine, except we should indicate that these spells do not compel the plants to answer or help, simply enables them to. Worded better then I did though". Earlier: "Definitely nature domain for clerics".
+
+**Done:** Plant Memory, Speak with Plants, Plant Witness and Forest Whispers in the catalog: around the caster, Druidic, domain Nature, augury (telepathy). The wording on not compelling is Claude's. The area leaves no Zone on the Map, since a mile would cover it.
+
+**Open:** what plants know and do is the Game Master's; the app rolls nothing. No spell page shows the size of a spell's area, for any spell.
