@@ -318,7 +318,9 @@ Returned list (in encounter order, deduplicated): `low_light_vision`, `dwarven_r
 
 **A Wizard studies arcana and craft spells.** `Warded Walls` (masonry, carpentry or glasswork) may be studied by a Wizard, not by an Arcane Trickster, and is cast with arcana.
 
-**Sorcerers and Bloodragers learn arcana and craft spells.** `Warded Walls` is in both their pools and is cast with evocation.
+**A Sorcerer learns whatever a Wizard can.** The two pools hold the same Spells, and a change to the Wizard's `spell_selection` reaches both.
+
+**Bloodragers learn arcana and craft spells.** `Warded Walls` is in their pool and is cast with evocation.
 
 **No AP before `starts_at_level`.** An Arcane Trickster 2 has 0 AP whatever its Intelligence.
 

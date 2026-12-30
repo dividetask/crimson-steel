@@ -43,7 +43,7 @@ Tests use the values in `feats_config.yaml`:
 
 **Healing.** A Cleric 6 trained in `healing` has an open Slot from `healing_feat` offering Spend Thrift, Ritual Casting, Memorized Rituals, Skill Specialization, Methodical and Multidisciplinary.
 
-**A Feat given outright.** A Wizard 1 holds Ritual Casting bound to `arcana` and has spent no Slot on it.
+**A Feat given outright.** A Wizard 1 holds Ritual Casting bound to `arcana` and to every `craft_` Skill, and has spent no Slot on it.
 
 **A Class Slot's Skill.** Brenna's `combat_feat` Slot is bound to `martial`, Korth's `casting_feat` Slot to `invocation`, Birch's `performance_feat` Slot to the Perform skill picked. Brenna's `bonus_feat` Slot is bound to none.
 

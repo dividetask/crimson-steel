@@ -37,11 +37,14 @@ RSpec.describe 'Spell versions bought with points', type: :model do
       expect(ClassList.spellcasting_note(Creatures::Advancement.look_up_class('wizard'))).to include('any arcana or craft spell')
     end
 
+    it 'gives a Sorcerer every spell a Wizard can learn, and no other' do
+      expect(points.allowed_series(selection('sorcerer'))).to match_array(points.allowed_series(selection('wizard')))
+    end
+
     it 'gives Sorcerers and Bloodragers craft spells, cast with evocation' do
       expect(points.allowed_series(selection('sorcerer'))).to include('Warded Walls', 'Daze')
       expect(Creatures::Advancement.spell_pool(selection('bloodrager')['filter']).map { |s| s[:key] }).to include('Warded Walls', 'Daze')
       expect(%w[sorcerer bloodrager].map { |c| Creatures::Advancement.casting_skill(c) }).to eq(%w[evocation evocation])
-      expect(ClassList.spellcasting_note(Creatures::Advancement.look_up_class('sorcerer'))).to include('Arcana and Craft spells')
     end
 
     it 'costs 1 AP at Tier 0, doubling each Tier' do
@@ -150,7 +153,7 @@ RSpec.describe 'Spell versions bought with points', type: :model do
     end
 
     it 'reads `filter` as one casting skill or a list of them' do
-      wider = sorcerer.merge('filter' => %w[arcana healing])
+      wider = sorcerer.except('spells_of').merge('filter' => %w[arcana healing])
       expect(points.allowed_series(wider)).to include('Charm', 'Heal')
       expect(points.allowed_series(wider)).not_to include('Entangle')
       expect(points.allowed_series(sorcerer.merge('extra_spells' => ['Entangle']))).to include('Entangle')

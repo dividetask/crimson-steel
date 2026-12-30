@@ -210,7 +210,7 @@ Given a Damage Object from a Spell `Scorching Ray` with:
 
 **No spellcasting ability from a Class, no Spell to cast.** A Barbarian of a Race that gives no Spell has no Spell, so none to cast. Carrying a Ritual book inscribed with Light and Mage Hand gives it nothing; holding Ritual Casting bound to `arcana` as well gives it those two as Rituals, and still no Spell to cast.
 
-**Ritual Casting goes by Skill.** The same Barbarian's book also holds a Spell cast with `druidic` alone: it is not among its Rituals. A Wizard 1 with the book has Light and Mage Hand as Rituals without taking a Feat. A Spell cast with `invocation` alone is a Ritual for a holder of Ritual Casting bound to `invocation` with the book, and for a Cleric 1 by Sacred Rites, with no book.
+**Ritual Casting goes by Skill.** The same Barbarian's book also holds a Spell cast with `druidic` alone: it is not among its Rituals. A Wizard 1 with the book has Light and Mage Hand as Rituals without taking a Feat, and so Conjure Trinkets, a craft Spell. A Spell cast with `invocation` alone is a Ritual for a holder of Ritual Casting bound to `invocation` with the book, and for a Cleric 1 by Sacred Rites, with no book.
 
 **A Class's picks wait for its spellcasting ability.** An Arcane Trickster with picked Spells has them once its Class has given Combat Trickery, at level 3. At level 2 it has none of them.
 

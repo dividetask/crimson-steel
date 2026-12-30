@@ -100,7 +100,7 @@ Later the same day:
 - **Knock Back and a Trip** are defended with Athletics. There is no "Trip Bite": `trip_bite` is a free Trip after a bite (`modifier_abilities.yaml`, held back, still says "Strength save").
 - **Set-Value Spend is deleted** from the Combat design and tests. The code, its spec and `Set Value Spend Ratio` (`encounter_config.yaml`, held back) remain.
 - **Tier 5 need not be coded yet.** The Elemental Ladder's "every enemy in range" against Inferno's lingering circle is left as written.
-- **Ritual casting takes the Feat Ritual Casting**, one for each casting Skill (Invocation too, since 2026-12-30) and healing. A Wizard and an Arcane Trickster hold it for Arcana from level 1; a Cleric's Invocation Rituals come from Sacred Rites, an Ability that needs no book.
+- **Ritual casting takes the Feat Ritual Casting**, one for each casting Skill (Invocation too, since 2026-12-30) and healing. A Wizard and an Arcane Trickster hold it for Arcana from level 1, and a Wizard for every Craft too; a Cleric's Invocation Rituals come from Sacred Rites, an Ability that needs no book.
 - **Prices of Item Forms:** Potion and Oil by the consumable formula, a Scroll half of that, a Wand its Base Price plus the Tier Surcharge, Tier 0 at the Tier 1 surcharge × Tier Zero Value, rounded down (equipment_design.md → *Unit Price formula by Category*; the table is in equipment_tests.md). `Scroll Price Fraction` is not in this branch's `equipment_config.yaml` (held back).
 - **The Loot Economy is hidden from players until built** ([loot_economy.md](loot_economy.md) → *Hidden from players*). Its Spells are still named Sunder Enchantment, Condense Essence and Reap Essence, and equipment_glossary.md → *Loot Economy* still lists its terms.
 
