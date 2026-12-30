@@ -636,20 +636,22 @@ Hideous Laughter:
   description: "Laughter that creatures cannot hold back."
 
 Illusion of Calm:
-  # Tier 2 drafted for review.
   type: spell
-  tier: [0, 1, 2]
-  name: [Calm Draw, Illusion of Calm, Hidden Presence]
+  tier: [0, 1, 2, 3]
+  name: [Calm Draw, Illusion of Calm, Hidden Presence, False Presence]
   school: resonance
   subschool: illusion
+  domains: [Trickery]
+  skills: [arcana]
   range: Self
   target: self
   channel:
     mode: maintain
   variant_overrides:
-    - { duration: rank turns, description: "Draw a single item without appearing to move. As long as the item remains in your hand it will be invisible and your hand will appear normal rather than holding something." }
+    - { duration: rank turns, save: [{ attribute: int, save_target: observers, fail: believes_illusion, success: "0" }], description: "Draw a single item without appearing to move. As long as the item remains in your hand it will be invisible and your hand will appear normal rather than holding something." }
     - { duration: "rank minutes", save: [{ attribute: int, save_target: observers, fail: believes_illusion, success: "0" }], effects: [partial_concealment], description: "Create an illusion of yourself that hides your real actions. You can control the apparent actions of your illusion but it must remain exactly where you are. When used in combat you are treated as having partial concealment against attacks you actively defend against." }
     - { duration: "rank minutes", save: [{ attribute: int, save_target: observers, fail: [believes_illusion, unseen], success: "0" }], description: "Create an illusion of yourself while making yourself invisible. You can control the apparent actions of your illusion but it must remain within 10 feet of your actual location." }
+    - { range: Medium, duration: "rank minutes", save: [{ attribute: int, save_target: observers, fail: [believes_illusion, unseen], success: "0" }], description: "Create an illusion of yourself while making yourself invisible. The illusion can move anywhere within range and speak with your voice. You can see and hear from its position as well as your own, and any spell you cast appears to come from it." }
   description: "Hide what you are really doing."
 
 Speak with Plants:

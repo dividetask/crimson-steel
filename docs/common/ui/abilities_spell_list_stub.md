@@ -42,7 +42,7 @@ Rows are ordered by Tier (lowest first); the Tier is the ordering key and has no
 | Skills | The resolved `skills` list, comma-joined, excluding the Universal Spell Casting Skills (Evocation). |
 | Save | The Save Spec's Save Attribute, or `—` when `save` is empty. |
 | Range | The named Range or feet from the Catalog Ability's `range` field. |
-| Duration | The `duration` field as a string. For Channeled Abilities the field is the maximum sustained duration. |
+| Duration | The `duration` field as a string. A Channeled Ability's is the longest it can be sustained: *Concentration (max rank turns)*, or *Concentration* alone when it has no maximum. |
 | Activation Time | The resolved Activation Time (Action Alias, Real-Time Alias, turn count, or minutes). |
 
 Each row also carries `icon`: the web path of the Spell's icon from [spell_icons.yaml](../abilities/spell_icons.yaml) (the Variant's name first, then its catalog Spell name), or none. Not shown as a column.

@@ -35,6 +35,17 @@ RSpec.describe 'GET /spell-detail — school, advanced and damage', type: :reque
     expect(SpellDetail.view(Abilities.lookup('Paralysis', axis_index: 0))[:school]).to eq('Enchantment (compulsion)')
   end
 
+  it 'says when a duration is Concentration, and its longest' do
+    duration = ->(name, i) { SpellDetail.view(Abilities.lookup(name, axis_index: i))[:duration] }
+    expect(duration.call('Illusion of Calm', 3)).to eq('Concentration (max rank minutes)')
+    expect(duration.call('Call of Kali Ma', 1)).to eq('Concentration')
+    expect(duration.call('Call of Kali Ma', 3)).to eq('rank turns') # not channeled at this Tier
+    expect(duration.call('Light', 0)).not_to include('Concentration')
+    expect(detail('Calm Draw')).to include('Concentration (max rank turns)')
+    row = SpellList.rows.find { |r| r[:name] == 'Mage Hand' }
+    expect(row[:duration]).to eq('Concentration (max rank turns)')
+  end
+
   it 'names the mod a default-damage spell adds' do
     expect(detail('Fire Dart')).to include('Successes + Quarter Mod + Tier + Competency')
     expect(detail('Fire Burst')).to include('Successes + Half Mod + Tier + Competency')

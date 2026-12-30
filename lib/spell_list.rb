@@ -157,7 +157,7 @@ module SpellList
       skills_label: skills.map { |s| titleize(s) }.join(', '),
       save:         saves.empty? ? nil : saves.map(&:upcase).join(' / '),
       range:        range_label(v['range']),
-      duration:     v['duration'].to_s,
+      duration:     SpellDetail.duration(v),
       activation:   activation_label(v['activation_time']),
       icon:         SpellIcons.web_path_or_default(v['name'].to_s.strip, spell)
     }

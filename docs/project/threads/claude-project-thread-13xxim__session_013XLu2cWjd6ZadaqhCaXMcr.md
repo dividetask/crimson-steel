@@ -291,3 +291,15 @@
 - Hearsay Tiers 0-2 last rank minutes instead of instant (the length is Claude's pick). Tier 3 keeps rank x 10 minutes, the casting time 3d10 minutes, and no text changed.
 
 **Open:** Illusion of Calm is the next group.
+
+## 30. Illusion of Calm, and concentration in the duration (2026-12-30)
+
+**Said:** why does Hidden Presence have a save and Calm Draw none? The app does not roll these Intelligence saves, so when observers roll need not be stated. Tier 3 needed a bigger step. In it, spells only appear to come from the illusion, and nothing is said about attacking and invisibility. "Approved." Arcana is the right skill, probably with a cleric domain too. Show concentration wherever a duration shows, "Duration concentration (max rank/rounds) maybe?". Hearsay is good.
+
+**Done:**
+- Calm Draw has the observers' Intelligence save. False Presence is Tier 3. Arcana is listed.
+- Trickery clerics may pick it (the domain is Claude's pick).
+- A concentration spell's duration reads "Concentration (max rank turns)", in its own unit, on the website and the tablet. One with no maximum reads "Concentration".
+- The drafts file lists every field of every Tier, with what looks missing.
+
+**Open:** Lysander's and The Fey Host's Hideous Laughter. Lull is the next group.

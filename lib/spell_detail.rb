@@ -39,7 +39,7 @@ module SpellDetail
       tier_min:    tiers.map(&:to_i).min,
       advanced:    !!spell['advanced'],
       range:       range.empty? ? '—' : range,
-      duration:    spell['duration'].to_s.empty? ? '—' : spell['duration'].to_s,
+      duration:    duration(spell).then { |d| d.empty? ? '—' : d },
       activation:  case spell['activation_time'].to_s
                    when '', 'main' then 'Main Action'
                    when 'bonus' then 'Bonus Action'
@@ -55,6 +55,14 @@ module SpellDetail
       schools:     schools(spell),
       conditions:  conditions(spell)
     }
+  end
+
+  # The Duration as every page and tablet shows it: a Channeled Ability ends
+  # with its caster's Concentration, so its `duration` is the longest it lasts.
+  def duration(spell)
+    text = spell['duration'].to_s
+    return text unless spell['channel'].is_a?(Hash)
+    ['', 'concentration'].include?(text) ? 'Concentration' : "Concentration (max #{text})"
   end
 
   # The School and Subschool, each with its config description
