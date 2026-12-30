@@ -227,6 +227,44 @@ Fetter:
     - { range: Close, target: rank, description: "As Shackle, but for spells of Tier 3 or lower, and on up to one creature or object per rank. You know when it blocks a spell, and in which direction the caster is." }
   description: "Hold a prisoner or a treasure fast in the space it occupies."
 
+Warded Walls:
+  type: spell
+  tier: [0, 1, 2, 3]
+  name: [Spirit Ward, Warded Walls, Warded Hall, Sanctum]
+  school: resonance
+  subschool: warding
+  activation_time: 60 minutes
+  range: Touch
+  target: object
+  duration: permanent
+  # Learned mostly by NPCs.
+  skills: [craft_masonry, craft_carpentry, craft_glasswork]
+  variant_overrides:
+    - description: "Enchant up to rank*100 square feet of walls, floors, ceilings, doors or windows built with the craft. Free spirits of Tier 0 cannot pass through them; spirits already inside stay inside. An opening is a gap unless it is filled by a closed warded door or window. A full charge costs 1 mana per 100 square feet and lasts 1 day. Without a charge the magic lies dormant and blocks nothing until it is recharged. If it stays dormant for 1 week, it unravels."
+    - description: "As Spirit Ward, but up to rank*500 square feet, and it stops spirits and teleportation spells of Tier 1 or lower. A charge lasts 1 week, and it unravels after 1 month dormant."
+    - description: "As Warded Walls, but up to rank*1,000 square feet and for Tier 2 or lower. It covers openings up to 2 feet across, such as chimneys, drains and arrow slits. A charge lasts 1 month, and it unravels after 1 season dormant."
+    - description: "As Warded Hall, but up to rank*5,000 square feet and for Tier 3 or lower. It covers openings of any size, including open doors and windows. Spells of Tier 3 or lower cannot look in from outside. You know when the ward blocks a spirit or a spell. A charge lasts 1 season, and it unravels after 1 year dormant."
+  description: "Bind protection into the walls of a home, a shop or a castle."
+
+Recall:
+  type: spell
+  tier: [0, 1, 2, 3]
+  name: [Step Back, Recall, Waypoint, Word of Recall]
+  school: convergence
+  subschool: translocation
+  domains: [Travel]
+  skills: [arcana]
+  range: Self
+  target: self
+  duration: rank turns
+  # The Area is who comes along on the return, not a place on the Map.
+  variant_overrides:
+    - { description: "Mark the square you stand in. Once in the duration, as a move action, you teleport back to the mark if it is within Close range. You are then stunned for 1 turn." }
+    - { duration: rank minutes, description: "Mark the square you stand in. Once in the duration, as a move action, you teleport back to the mark if it is within Medium range. You are then stunned for 1 turn." }
+    - { duration: rank hours, target: null, area: { shape: circle, size: 2, anchor: caster, zone: false }, description: "Mark the square you stand in. Once in the duration, as a move action, you and every willing creature in the area teleport back to the mark if it is within Long range. Everyone teleported is then stunned for 1 turn." }
+    - { duration: rank days, target: null, area: { shape: circle, size: 4, anchor: caster, zone: false }, description: "Mark the square you stand in. Once in the duration, as a move action, you and every willing creature in the area teleport back to the mark if it is within rank miles. Everyone teleported is then stunned for 1 turn. Making another mark ends the first." }
+  description: "Mark a place and teleport back to it."
+
 Foresight:
   type: spell
   tier: [0, 1, 2, 3]
@@ -1219,7 +1257,7 @@ Grease:
       area: { shape: square, size: 2, texture: grease.png, on_create: [{ attribute: dex, fail: prone, success: "0" }] }
       description: "Conjure grease over a creature, a held item or the area. A creature you target is greased, and must make a save or fall prone. If you target a held item, its owner makes a Charisma save to keep it from being greased. If you target the area instead, each creature in it when the spell is cast, or taking a main action while in the area, must make a save or fall prone."
     - area: { shape: circle, size: 4, texture: grease.png }
-      description: "Conjure grease over the area, coating all creatures and surfaces in it, along with any items or weapons the creatures hold. Each creature in it when the spell is cast, or taking a main action while in the area, must make a save or fall prone. When the spell is cast, each creature in it also makes a Charisma save to keep its held items and weapons from being greased."
+      description: "Conjure grease over the area, coating all creatures and surfaces in it, along with any items or weapons the creatures hold. Each creature in it when the spell is cast, or taking a main action while in the area, must make a save or fall prone. A successful save when the spell is cast keeps the creature's held items and weapons from being greased."
     - area: { shape: circle, size: 4, texture: grease.png }
       save: [{ attribute: dex, fail: [prone, greased, burning], success: [greased, burning] }]
       description: "As Oil Spill, and fire ignites the grease: every creature in it becomes burning."

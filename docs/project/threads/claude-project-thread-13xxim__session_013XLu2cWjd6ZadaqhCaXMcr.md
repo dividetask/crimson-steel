@@ -620,3 +620,21 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Done:** merged Fetter (Tether, Fetter, Shackle, Unbreakable Bond) and the light save rule from `claude/project-thread-enrelj` into this branch and `claude/temp-main`. Warded Walls comes along only as a pending draft.
 
 **Open:** whether a light save is 6 dice, asked in the project chat.
+
+## 68. Warded Walls (2026-12-30)
+
+**Said (in the project chat):** to "Is Warded Walls approved? Masonry and glasswork aren't defined as crafts yet, so I'd add both with it unless you object": "Yes to all / And approver fetter and your other changes regarding light saved attending and such".
+
+**Done:** merged Warded Walls (Spirit Ward, Warded Walls, Warded Hall, Sanctum) and the crafts masonry and glasswork from `claude/project-thread-enrelj` into this branch and `claude/temp-main`. The light save stays at 6 dice, which settles entry 67's open question.
+
+## 69. Personal auras (2026-12-30)
+
+**Said (in the project chat):** "And approver fetter and your other changes regarding light saved attending and such".
+
+**Done:** merged the Personal auras rule from `claude/project-thread-e86rnf` into this branch and `claude/temp-main`, with the Charisma saves it gives Grease and Oil Spill (held items), Improved Silence (attended objects), and Forced and Grand Transposition.
+
+## 70. Recall (2026-12-30)
+
+**Said (in the project chat):** each Tier's range, duration and who comes along, and "It should stun you. Travel clerics should get it".
+
+**Done:** merged Recall (Step Back, Recall, Waypoint, Word of Recall) from `claude/project-thread-enrelj` into this branch and `claude/temp-main`, with the project chat's notes up to 21:57 UTC.

@@ -241,3 +241,24 @@
 - Merged `claude/project-thread-13xxim`, without its builds and logs.
 
 **Open:** Warded Walls' approval, and masonry and glasswork as crafts. Its Tiers 4 and 5 still have the old area (rank*100 square feet) and, at Tier 4, the old daily cost.
+
+## 23. Warded Walls approved (2026-12-30, in the project chat)
+
+**Said:** to "Is Warded Walls approved? Masonry and glasswork aren't defined as crafts yet, so I'd add both with it unless you object": "Yes to all. And approver fetter and your other changes regarding light saved attending and such"
+
+**Done:**
+- Warded Walls is in the catalog at Tiers 0 to 3 (Spirit Ward, Warded Walls, Warded Hall, Sanctum), with the rune shield as its icon (Claude's pick). The Game Master tracks what it blocks, its charge and its unraveling.
+- Masonry and glasswork are crafts (skills.yaml), so any character may train them.
+- Its Tiers 4 and 5 stay in `spells_pending_tiers.yaml`; they need a new area and cost first.
+- The light save stays at the minimum 6 dice.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open:** Recall is the next group; Brett is shown it in the project chat.
+
+## 24. Recall settled (2026-12-30, in the project chat)
+
+**Said:** "T0 Step Back: Close range, rank turns, you only. T1 Recall: Medium range, rank minutes, you only. T2 Waypoint: Long range, rank hours, you and willing creatures within 10'. T3 Word of Recall: rank miles, rank days, you and willing creatures within 20'. It should stun you. Travel clerics should get it"
+
+**Done:** Recall is in the catalog with those ranges, durations and areas, for Arcana and the Travel domain, with the portal as its icon (Claude's pick). At every Tier the return is a move action, and everyone teleported is stunned for 1 turn. The Game Master moves the Tokens and adds the stun. Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open:** Creation is the next group; Brett is shown it in the project chat.
