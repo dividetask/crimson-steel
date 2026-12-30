@@ -509,3 +509,11 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Done:** merged this branch into `claude/temp-main` (v0.200 c there), keeping that branch's own APKs and build log. Everything on this branch was approved or asked for. The free saves and the light level wording come with it.
 
 **Open:** the four groups still in drafts (Summon Mount, Timely Inspiration, Trailsense, Web) and the 16 new series are on no branch's catalog.
+
+## 54. Grudge (2026-12-30)
+
+**Said (in the draft series thread):** "Make T3 a 30' radius and only affect enemies. This spell is approved".
+
+**Done:** merged Grudge (Petty Grudge, Grudge, Seething Feud, Blood Feud) from `claude/project-thread-enrelj` into this branch, and Grudge alone into `claude/temp-main`. Its details are in that thread's notes.
+
+**Open:** Light and Darkness's new wording (entry 53) is still not on `claude/temp-main`, waiting for the author's approval.

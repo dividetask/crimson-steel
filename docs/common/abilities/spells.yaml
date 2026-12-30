@@ -140,6 +140,28 @@ Mockery:
       description: "Every enemy in the area makes a save or takes emotional damage and is humiliated; on a success it takes half and is flustered."
   description: "Words that wound."
 
+Grudge:
+  type: spell
+  tier: [0, 1, 2, 3]
+  name: [Petty Grudge, Grudge, Seething Feud, Blood Feud]
+  school: enchantment
+  subschool: emotion
+  domains: [Vengeance]
+  skills: [arcana, perform_]
+  range: Close
+  target: "1"
+  items: [orb]
+  save: [{ attribute: wis, fail: "0", success: "0" }]
+  # The save when cast ends the spell. A creature that failed it saves again
+  # each time it attacks someone other than the caster: no field says that yet.
+  duration: rank turns
+  variant_overrides:
+    - { duration: 1 turn, description: "Target creature makes a save or takes a -1 Morale penalty on attacks against creatures other than you and gains a +1 Morale bonus on attacks against you. Each time it then tries to attack a creature other than you, it must make a Wisdom save or lose that attack. Casting an offensive spell that does not include you as a target or in its area counts as such an attack. A spell lost this way is not cast and costs no mana." }
+    - { description: "As Petty Grudge, but it lasts for rank turns." }
+    - { target: null, area: { shape: circle, size: 2, anchor: point, zone: false }, description: "As Grudge, but every creature in the area makes the save, and the penalty and bonus are 2." }
+    - { range: Medium, target: null, area: { shape: circle, size: 6, anchor: point, foes: true, zone: false }, duration: rank minutes, description: "As Seething Feud, but it affects only enemies, the penalty and bonus are 3, and a creature that loses an attack this way cannot attack anyone but you until its next turn." }
+  description: "Turn creatures' anger on you."
+
 Jingle:
   type: spell
   tier: [0, 1, 2, 3]
