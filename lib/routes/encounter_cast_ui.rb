@@ -223,6 +223,14 @@ helpers do
       !Array(variant && variant['save']).empty?
   end
 
+  # An Area around its caster whose creatures roll the Save (encounter_design.md
+  # → A Save around its caster). A Save its observers roll later is not one.
+  def around_caster?(variant, area)
+    save = Array(variant && variant['save']).first
+    area.is_a?(Hash) && area['anchor'].to_s == 'caster' && area['shape'].to_s != 'cone' && !!save &&
+      %w[target area_creatures].include?((save['save_target'] || 'target').to_s)
+  end
+
   # What a save against this Spell is against, for the bonuses that count only then.
   def save_descriptors(variant) = [variant['school'], *variant['descriptors']].compact
 
@@ -542,6 +550,7 @@ helpers do
     area = nil if !area.is_a?(Hash) || (one_creature_item?(item) && ally_area?(v, area))
     anchor = area && area['anchor'].to_s
     aimed  = aimed_cone?(v, area)
+    around = !fills_reservoir && around_caster?(v, area)
     # A Scroll takes its Spell's casting time when that is longer; a Potion
     # never does (encounter_design.md → Long Cast).
     long_time = item && item[:form].to_s != 'scroll' ? nil : Encounter::Cast.long_cast_time(act)
@@ -566,8 +575,8 @@ helpers do
       affordable: mana_left.nil? || mana_cost <= mana_left,
       # An Area anchored on its caster is cast on the caster: its Zone follows them.
       # A cone is the exception: its caster aims it at the creatures it catches.
-      item: item, self_only: self_only || v['target'].to_s == 'self' || (anchor == 'caster' && !aimed),
-      aimed: aimed,
+      item: item, self_only: self_only || v['target'].to_s == 'self' || (anchor == 'caster' && !aimed && !around),
+      aimed: aimed, around: around,
       # Cast as a Reaction (encounter_design.md → A Reaction Spell); one that
       # names its own trigger is offered where that trigger is resolved.
       reaction: reacts && !item, own_trigger: !v['reaction_trigger'].to_s.empty?,
@@ -921,6 +930,16 @@ helpers do
             rolled = Array(held && held[:saves]).map { |s| s[:id].to_i }
             target_options(aim_by_hand.reject { |c| rolled.include?(c[:id]) }, roll_id: 'target', self_id: caster[:id])
           end
+        elsif sp[:around]
+          # encounter_design.md → A Save around its caster.
+          if aim_on_map
+            near  = creatures_around(caster[:id], sp[:area]).filter_map { |id| encounter_state.combatant(id) }
+            names = near.empty? ? 'no creatures' : near.map { |c| tracker_name(c) }.join(', ')
+            [{ value: 'around', key: 'around', group: 'around', label: "Every creature in the area: #{names}", summary: names,
+               caught: near.map { |c| { combatant_id: c[:id], label: tracker_name(c) } } }]
+          else
+            target_options(aim_by_hand, roll_id: 'target', self_id: caster[:id])
+          end
         elsif sp[:creature_area]
           combatant_target_opts
         elsif sp[:area] && !sp[:burst]
@@ -947,7 +966,7 @@ helpers do
         end
     end
     multi_map = spells.each_with_object({}) { |sp, h| h[sp[:key]] = sp[:multi_max] if sp[:multi_max] }
-    spells.each { |sp| multi_map[sp[:key]] = MULTI_TARGET_ALL if sp[:aimed] && !aim_on_map }
+    spells.each { |sp| multi_map[sp[:key]] = MULTI_TARGET_ALL if (sp[:aimed] || sp[:around]) && !aim_on_map }
     target_step = { key: 'target', label: 'Target', options_by: %w[spell], options_map: target_map,
                     multi_by: %w[spell], multi_map: multi_map }
 
@@ -1010,7 +1029,7 @@ helpers do
         defense_map["#{t[:id]}|#{sp[:key]}"] = opts
       end
     end
-    spells.select { |sp| sp[:area] && !sp[:burst] && !sp[:self_only] && !sp[:creature_area] }.each do |sp|
+    spells.select { |sp| sp[:area] && !sp[:burst] && !sp[:self_only] && !sp[:creature_area] && !sp[:around] }.each do |sp|
       defense_map["place|#{sp[:key]}"] = [
         { value: 'area', key: 'area', group: 'area', label: 'Resolve in the area',
           summary: 'Apply to the creatures in the footprint',

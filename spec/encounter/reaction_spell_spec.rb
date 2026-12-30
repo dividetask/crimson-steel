@@ -13,8 +13,8 @@ RSpec.describe 'A Reaction Spell', type: :request do
   let(:tmp) { Dir.mktmpdir('reaction-spell') }
   after { FileUtils.remove_entry(tmp) if File.exist?(tmp) }
 
-  REACTION_GLAMOUR = 'Faint Glamour'.freeze
-  REACTION_GRASP   = 'Trivial Grasp'.freeze
+  REACTION_GLAMOUR = 'Targeted Glamour'.freeze
+  REACTION_GRASP   = 'Grasp'.freeze
   REACTION_KNOWN   = [REACTION_GLAMOUR, REACTION_GRASP, 'Fire Dart', 'Divine Favor', 'Lesser Healing Word', 'Timely Inspiration'].freeze
 
   def creature(id)

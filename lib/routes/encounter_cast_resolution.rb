@@ -474,18 +474,19 @@ helpers do
   # caster alone when it has no Token on the active Map.
   def allies_in_area(caster_id, area)
     caster = encounter_state.combatant(caster_id.to_i) or return []
-    map_id = Atlas.state.active_map_id or return [caster[:id]]
-    tokens = Atlas.state.list_tokens(map_id: map_id)
-    mine   = tokens.find { |t| t[:creature_id].to_s == caster[:creature_id].to_s } or return [caster[:id]]
-    half   = mine[:size].to_f / 2
-    zone   = { shape: area['shape'], size: area['size'], anchor: { x: mine[:x] + half, y: mine[:y] + half } }
-    inside = tokens.select { |t| Encounter::Lingering.inside?(t, zone) }.map { |t| t[:creature_id].to_s }
-    side   = creature_is_pc?(caster[:creature_id])
-    allies = encounter_state.combatants.select do |c|
-      c[:id] != caster[:id] && inside.include?(c[:creature_id].to_s) &&
-        creature_is_pc?(c[:creature_id]) == side && !encounter_state.creature_dead?(c[:id])
-    end
-    [caster[:id]] + allies.map { |c| c[:id] }
+    near   = creatures_around(caster[:id], area)
+    [caster[:id]] + (near - foes_of(caster[:id], near))
+  end
+
+  # The other living Combatants whose Token's centre is in the Area around
+  # this one's. None when it has no Token on the active Map.
+  def creatures_around(combatant_id, area)
+    c = encounter_state.combatant(combatant_id.to_i) or return []
+    map_id = Atlas.state.active_map_id or return []
+    mine = Atlas.state.list_tokens(map_id: map_id).find { |t| t[:creature_id].to_s == c[:creature_id].to_s } or return []
+    half = mine[:size].to_f / 2
+    zone = { shape: area['shape'], size: area['size'], anchor: { x: mine[:x] + half, y: mine[:y] + half } }
+    combatants_in(zone).reject { |id| id == c[:id] || encounter_state.creature_dead?(id) }
   end
 
   # The other living Combatants within Burst Radius Feet of this one on the
@@ -568,7 +569,9 @@ helpers do
         # it is centered on that creature (Silence); Grease just coats it.
         v = spell_variant_definition(spell['name'], spell['tier']) || {}
         return nil if !alt_aims(v).empty? && area['anchor'].to_s != 'target'
-        target = Array(payload['targets']).first or return nil
+        # An Area on its caster follows the caster, whoever rolls against it.
+        target = area['anchor'].to_s == 'caster' ? caster : Array(payload['targets']).first
+        return nil unless target
         combatant = encounter_state.combatant(target['id'].to_i) or return nil
         { 'type' => 'target', 'creature_id' => combatant[:creature_id] }
       end

@@ -16,7 +16,7 @@ RSpec.describe 'Spells on an area instead of 2 or 4 targets', type: :request do
 
   SPELLS_ON_AREAS = ['Proper Might', 'Greater Might', 'Simple Resistance', 'Improved Resistance', 'Magic Vestments',
                      'Standard Divine Favor', 'Standard Command', 'Wrath of Kali Ma', 'Grand Rending Chord', 'Steady Rending Chord',
-                     'Mass Guarded Sight', 'Mass Paralyze', 'Rapid Escape', 'Wind Runners'].freeze
+                     'Mass Guarded Sight', 'Mass Paralyze', 'Rapid Escape', 'Wind Runners', 'Mass Climb'].freeze
 
   def creature(id)
     id = id.to_s
@@ -107,6 +107,13 @@ RSpec.describe 'Spells on an area instead of 2 or 4 targets', type: :request do
       expect(modifiers(@foe, 'speed')).to eq([])
       ranks = 3 # Close is 20 feet
       expect(ids(resolve('Wind Runners'))).to contain_exactly(@caster[:id], @near[:id], @far[:id])
+    end
+
+    it 'gives Mass Climb\'s bonus to climbing alone, for its duration' do
+      place_tokens
+      expect(ids(resolve('Mass Climb'))).to contain_exactly(@caster[:id], @near[:id], @far[:id], @out[:id])
+      expect(modifiers(@out, 'climbing')).to eq([['Guidance', 6]])
+      expect(modifiers(@out, 'athletics')).to eq([])
     end
 
     it 'is offered on the caster, without asking' do

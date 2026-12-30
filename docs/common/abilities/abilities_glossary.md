@@ -60,6 +60,8 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 **Bonus Damage**: The Tier + Competency part of a Spell's default damage, with no mod and no successes. A splash deals it (abilities_design.md → *Elemental Ladder*).
 
+**Aid the Outcome**: Your casting roll joins a creature's check. It is an assisting roll on a check the creature makes, and a hindering roll on an attack the creature defends against.
+
 **Area Anchor**: Where an Area is centered.
 
 **Light Level**: How lit a place is, on the scale Magical Darkness, Darkness, Dim, Normal, Bright, Fully Illuminated. A *step* is one place on that scale. *Magical Darkness:* complete and total darkness. Light is magically suppressed in the area. Every creature inside has full concealment against all creatures, including those with darkvision. *Darkness:* complete and total darkness. Every creature inside has full concealment against all creatures without darkvision. *Dim:* every creature inside has partial concealment against all creatures further than 10 feet away, unless they have darkvision. *Normal:* normal light. *Bright:* sunlight. Creatures with light sensitivity are dazzled. *Fully Illuminated:* completely illuminated through a magical effect. There are no shadows.

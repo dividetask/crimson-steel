@@ -162,3 +162,30 @@
 **Said:** Glamour changes your appearance, so its area is on you, not placed at a distance.
 
 **Done:** checked every catalog Spell with an area for the same mistake; only Lesser Glamour has it. Not changed: the group is not approved yet.
+
+## 19. Glamour (2026-12-30)
+
+**Said:**
+- Tier 0 has one target in Close range. Tier 1 is on you and covers all creatures in Close range. These Spells move with you, and the YAML should say so.
+- The descriptions should be clearer and say "creatures in range of you". Then wrote and approved all four: Targeted Glamour, Lesser Glamour, Glamour, Greater Glamour.
+
+**Done:**
+- Tiers 0-3 are in the catalog in the author's words. Tiers 2 and 3 are Medium and Long around you for rank hours, as last shown to the author. Appearing as an object is gone.
+- `anchor: caster` already marked an area that moves with its caster. New: when such a Spell has a save, every other living creature in the area rolls it, allies too, and the Zone follows the caster.
+
+**Open:** the app asks no save of a creature that comes into range later. No area acts on entry yet.
+
+## 20. Grasp, "aid the outcome" and the size of a bonus (2026-12-30)
+
+**Said:**
+- The names were terrible and the text too wordy. Wrote all four tiers: Grasp, Accelerated Climb, Rapid Climb, Mass Climb.
+- Adding your casting roll to a check is a common mechanic and is not explained again in each Spell.
+- Climbing is typically 1/4 of land speed, or half speed at -2 Circumstance. A creature with a climb speed normally needs no climb check.
+- A bonus limited to one specific use of a Skill is double the Tier.
+
+**Done:**
+- Tiers 0-3 are in the catalog. The bonus is kept on each target for the duration and counts for climbing only. The climbing speeds and the automatic success are text only.
+- "Aid the Outcome" is a glossary term, shown on the screen of each Spell that uses it.
+- *How big a bonus is* in abilities_design.md states the bonus rule.
+
+**Open:** shorter text for Timely Inspiration, the only other catalog Spell that explains the mechanic; which existing bonuses change under the rule; and whether half-speed climbing at -2 and climb speeds go into the climbing rules, which state only the quarter. Grease is the next group.

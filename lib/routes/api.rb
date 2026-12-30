@@ -330,7 +330,7 @@ helpers do
               # nothing at all — or, for a channel, the creatures its cast
               # acted on (`held`: nothing is asked).
               target: (if sp[:aimed_at] == 'point' || (sp[:aimed_at] == 'object' && sp[:area]) then 'point'
-                       elsif sp[:self_only] || own == [combatant[:id]] then 'self'
+                       elsif sp[:self_only] || sp[:around] || own == [combatant[:id]] then 'self'
                        elsif !own.empty? then 'held'
                        elsif sp[:area] && !sp[:burst] && !sp[:creature_area] then 'area'
                        elsif sp[:no_target] then 'none'

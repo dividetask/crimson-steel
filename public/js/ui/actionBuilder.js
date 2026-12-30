@@ -349,6 +349,8 @@ export class ActionBuilder {
       if (v) v.textContent = opt.summary || stripTags(opt.label);
       sum.hidden = false;
     }
+    // An Area around the caster names whom it catches: each rolls its own Save.
+    if (opt.caught) document.dispatchEvent(new CustomEvent('cast:targets-selected', { detail: { hits: opt.caught } }));
     ActionBuilder._activateFrom(root, ActionBuilder._index(root, key) + 1);
   }
 

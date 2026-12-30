@@ -456,7 +456,7 @@ helpers do
       { 'id' => x['id'].delete_prefix('save-').to_i, 'save' => { 'successes' => x['successes'], 'aces' => x['crits'].to_i } }
     end
     picked = choices['target'].to_s
-    return saves if ['', 'none', 'multi', 'place'].include?(picked)
+    return saves if ['', 'none', 'multi', 'place', 'around'].include?(picked)
     own = rolls.find { |x| x['id'] == 'target' } || {}
     kind = choices['defense'].to_s.split('|').first.to_s
     target = { 'id' => choices['target'] }

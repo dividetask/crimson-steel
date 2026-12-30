@@ -816,43 +816,53 @@ Daze:
 
 Glamour:
   type: spell
-  tier: [0, 1, 2]
-  prefix: [Faint, Lesser, Standard]
+  tier: [0, 1, 2, 3]
+  name: [Targeted Glamour, Lesser Glamour, Glamour, Greater Glamour]
   school: enchantment
   subschool: delusion
   activation_time: reaction
-  range: [Close, Close, Long]
-  target: ["1", null, rank]
-  area: [null, { shape: square, size: 2, anchor: point }, null]
+  range: [Close, Self, Self, Self]
+  target: ["1", null, null, null]
+  area:
+    - null
+    - { shape: circle, size: Close, anchor: caster }
+    - { shape: circle, size: Medium, anchor: caster }
+    - { shape: circle, size: Long, anchor: caster }
   save:
     - attribute: wis
       fail: believes_illusion
       success: "0"
-  duration: ["1 minute", "rank*10 minutes", "rank hours"]
+  duration: ["1 minute", "rank*10 minutes", "rank hours", "rank hours"]
   skills: [arcana, perform_act]
   variant_overrides:
-    - description: "Target creature makes a save or sees you with a completely different appearance, that of any creature within one size category of you."
-    - description: "Every creature in the area makes a save or sees you as in Faint Glamour. You can also change your voice, or appear as an object such as a statue."
-    - description: "Up to rank target creatures make a save or see you as in Lesser Glamour. You can use each target's knowledge to shape the illusion, including correcting mannerisms and word choice."
+    - description: "You take on the appearance, to the target creature, of any creature within one size category of you."
+    - description: "You take on the appearance and voice, to creatures in range or moving into range, of any creature within one size category of you."
+    - description: "You take on the appearance, texture and voice, to creatures in range or moving into range, of any creature within one size category of you. If you disguise yourself as a creature known by affected creatures then you take on their mannerisms as well."
+    - description: "You and your allies each take on the appearance, texture and voice, to creatures in range or moving into range, of any creature within one size category of you. Each disguise can be different and each can be a specific individual. If the disguise is as a creature known by affected creatures then you take on their mannerisms as well."
   description: "Make others perceive you as someone else."
 
 Grasp:
   type: spell
-  tier: [0, 1, 2]
-  prefix: [Trivial, Lesser, Standard]
+  tier: [0, 1, 2, 3]
+  name: [Grasp, Accelerated Climb, Rapid Climb, Mass Climb]
   school: transmutation
   subschool: enhancement
   activation_time: reaction
   range: Close
-  target: "1"
-  duration: rank turns
+  target: ["1", "1", "1", null]
+  duration: [rank turns, rank turns, rank minutes, rank minutes]
   skills: [perform_]
+  # One use of one Skill: twice the Tier (abilities_design.md → How big a bonus is).
   effect_hash:
     bonus: "tier * 2"
+  modifiers:
+    - { target: athletics, type: Guidance, descriptors: [climbing], add: "tier * 2" }
   variant_overrides:
-    - description: "When a creature within range makes a climb (Athletics) check, your casting roll's successes add to it. It gains a +{bonus} Guidance bonus on climb checks."
-    - description: "When a creature within range makes a climb (Athletics) check, your casting roll's successes add to it. It gains a +{bonus} Guidance bonus and +1 Luck on climb checks."
-    - description: "When a creature within range makes a climb (Athletics) check, your casting roll's successes add to it. It gains a +{bonus} Guidance bonus on climb checks and may reroll every failed die on them."
+    - description: "Aid the outcome of an Athletics (climb) check, and grant a +{bonus} Guidance bonus to climb checks."
+    - description: "Aid the outcome of an Athletics (climb) check, and grant a +{bonus} Guidance bonus to climb checks. Targeted creature can climb at half their movement speed without penalty."
+    - description: "Aid the outcome of an Athletics (climb) check, and grant a +{bonus} Guidance bonus to climb checks. Targeted creature gains a climb speed equal to half their movement speed."
+    - area: { shape: circle, size: Close, anchor: caster }
+      description: "Allies within range gain a climb speed equal to their movement speed and a +{bonus} Guidance bonus to climb checks. When cast as a reaction to a climb check the climb check automatically succeeds without a roll."
   description: "Boost a creature's grip and climbing."
 
 Surface Thoughts:

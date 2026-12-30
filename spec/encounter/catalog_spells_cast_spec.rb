@@ -84,7 +84,7 @@ RSpec.describe 'Casting the shipped Spells', type: :request do
       expect(conditions).to include({ name: 'stunned', turns_left: 1 })
       cast('Stun', save: -2) # a fumble: two net failures on the Save
       expect(conditions).to include({ name: 'paralyzed', turns_left: 1 })
-      cast('Faint Glamour') # duration: 1 minute
+      cast('Targeted Glamour') # duration: 1 minute
       expect(conditions).to include({ name: 'believes_illusion', turns_left: 10 })
     end
 
@@ -101,7 +101,7 @@ RSpec.describe 'Casting the shipped Spells', type: :request do
     end
 
     it 'casts Omen, Locate and Grasp with nothing to hold' do
-      ['Trivial Omen', 'Improved Locate', 'Standard Grasp'].each do |spell|
+      ['Trivial Omen', 'Improved Locate', 'Rapid Climb'].each do |spell|
         body = JSON.parse(cast(spell).body)
         expect(body['committed']).to be(true), spell
         expect(body['sustain']).to be_nil, spell

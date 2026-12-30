@@ -581,6 +581,19 @@ Their conditions last 1 round (the Save Spec's `duration`). Fire, Acid and Sacre
 
 *Source: the author's rulings on `claude/wizardly-allen-y2tj56`, 2026-12-02, written up on `claude/wizardly-ride-tbxz4c`.*
 
+### How big a bonus is
+
+What a Spell's direct bonus on a roll is worth, for whoever writes one:
+
+| The bonus covers | Tier 0 | Tier 1 and up | Tiers 0 to 3 |
+|---|---|---|---|
+| Rolls in general: attack rolls, saves, every use of a Skill | 1 | the Tier | +1, +1, +2, +3 |
+| One specific use of one Skill (climb checks, moving quietly) | 1 | twice the Tier | +1, +2, +4, +6 |
+
+Bonuses to an attribute or to speed are not bonuses on a roll and are not on this scale.
+
+*Source: the author, 2026-12-30.*
+
 ## Operations
 
 ### Variant resolution
