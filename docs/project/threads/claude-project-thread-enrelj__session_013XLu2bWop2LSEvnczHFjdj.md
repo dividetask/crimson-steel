@@ -63,3 +63,11 @@
 **Done:** Tier 2 is Seething Feud in the review file and the YAML draft: Petty Grudge, Grudge, Seething Feud, Blood Feud. Offered an alternative with a different noun for each Tier: Petty Spite, Grudge, Seething Hatred, Blood Feud.
 
 **Open:** the author's word on the names, and the three questions on Grudge from entries 4 and 5.
+
+## 7. Grudge is a Bard spell too (2026-12-30)
+
+**Said:** "Oh this spell is absolutely a bard spell as well as arcana."
+
+**Done:** every Tier of Grudge is cast with Arcana or any Perform, in the review file and the YAML draft.
+
+**Open:** which Perform skills, if not all; whether Despair, the other emotion draft, should be a Bard spell too; and the names and three questions of entries 4 to 6.
