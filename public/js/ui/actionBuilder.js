@@ -349,6 +349,8 @@ export class ActionBuilder {
       if (v) v.textContent = opt.summary || stripTags(opt.label);
       sum.hidden = false;
     }
+    // An Area around the caster names whom it catches: each rolls its own Save.
+    if (opt.caught) document.dispatchEvent(new CustomEvent('cast:targets-selected', { detail: { hits: opt.caught } }));
     ActionBuilder._activateFrom(root, ActionBuilder._index(root, key) + 1);
   }
 
@@ -526,8 +528,9 @@ export class ActionBuilder {
       : 'no creatures';
     ActionBuilder._setSummaryText(root, 'target', names);
     ActionBuilder._skipStep(root, 'defense');
-    // Aimed at a point ("Silence@point", abilities_design.md → alt_target): nobody saves.
-    if (cb.choices.spell && /@point$/.test(String(cb.choices.spell.value))) return;
+    // Aimed at a point ("Silence@point", abilities_design.md → alt_target): nobody saves,
+    // unless the cast rolls for its Area's own Save (Grease).
+    if (cb.noRoll && cb.choices.spell && /@point$/.test(String(cb.choices.spell.value))) return;
 
     const params = new URLSearchParams();
     params.set('caster_id', casterId);

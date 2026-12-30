@@ -97,7 +97,7 @@ get '/encounter' do
           # Auto strike (Spiritual Weapon) → Attack; reservoir channel (Shield of
           # Faith) → Refill; a Spell that retargets (channel.retarget) or defends
           # a target (Shield of Faith / Standard Spiritual Shield) → Retarget.
-          can_strike: e[:mode].to_s == 'auto',
+          can_strike: e[:mode].to_s == 'auto', unbroken: e[:unbroken],
           can_refill: (e[:mode].to_s == 'reservoir'),
           # A cone its caster aims is aimed again from its channel (encounter_design.md → An aimed cone).
           can_aim: (aimed = aimed_spell?(e[:spell_name].to_s, ch && ch[:tier])),
@@ -494,7 +494,7 @@ helpers do
   def break_free_roll(combatant)
     acc = (Creatures.lookup(combatant[:creature_id]) rescue nil) or return nil
     held = encounter_state.break_free_condition(combatant[:id]) || {}
-    return escape_save_roll(combatant, acc, held[:save].to_s) if held[:save]
+    return escape_save_roll(combatant, acc, held[:save].to_s, held.dig(:escape, 'descriptors')) if held[:save]
     check = held[:check]
     return break_free_attribute_roll(combatant, acc, check.to_s) if check
     rolls = BREAK_FREE_SKILLS.filter_map.with_index do |skill, i|
@@ -533,9 +533,9 @@ helpers do
 
 # Save Again (encounter_design.md → Break Free → Save Again): the Saving
 # Throw at its Dice Cap, with the Creature's own save Modifiers.
-def escape_save_roll(combatant, acc, attr)
+def escape_save_roll(combatant, acc, attr, descriptors = nil)
   ri   = roll_inputs_for(acc, "#{attr}_save", attribute_override: attr.to_sym)
-  bpl  = [ri[:competency_modifier]].compact + CreatureModifiers.save_modifiers(acc, attr)
+  bpl  = [ri[:competency_modifier]].compact + CreatureModifiers.save_modifiers(acc, attr, descriptors: descriptors)
   tn   = DiceResolution.compute_target_number(bpl)
   cfg  = DiceResolution.config
   { id: 'break_free', side: 'supporting', creature_name: tracker_name(combatant),
@@ -672,6 +672,30 @@ end
                    combatant_id: combatant[:id], affliction: name }
       }
     end
+  end
+
+  # The Free Saves due (encounter_design.md → Saves at the start of a turn),
+  # shaped as #start_of_turn_saves shapes an Affliction's, with no Potency.
+  def free_turn_saves(combatant)
+    saves = encounter_state.free_saves_due(combatant[:id])
+    return [] if saves.empty?
+    acc  = Creatures.lookup(combatant[:creature_id]) rescue nil
+    tier = (acc&.tier rescue 0) || 0
+    saves.map do |f|
+      ri   = roll_inputs_for(acc, "#{f[:attribute]}_save", attribute_override: f[:attribute].to_sym)
+      mods = [ri[:competency_modifier]].compact
+      mods += CreatureModifiers.save_modifiers(acc, f[:attribute], descriptors: f[:descriptors]) if acc
+      { creature: { id: combatant[:creature_id], name: tracker_name(combatant), tier: tier },
+        # A Condition laid before casts noted their caster's Tier saves as against an equal.
+        affliction: { name: f[:key], potency: 0, inflicter_tier: (f[:caster_tier] || tier).to_i },
+        free: f, save_dice: ri[:dice_cap].to_i, save_modifiers: mods, die_size: DiceResolution.config.die_size,
+        potency_divisor: 0 }
+    end
+  end
+
+  # Every save rolled before the Combatant's turn starts.
+  def turn_saves_due(combatant)
+    combatant ? start_of_turn_saves(combatant) + free_turn_saves(combatant) : []
   end
 
   def downtime_cards
@@ -839,7 +863,6 @@ end
       groups: EquipmentTraining.weapon_groups(item_type, wd[:definition] || {}),
       speed: wd[:speed], damage_types: wd[:damage_types], threshold: wd[:threshold],
       bleed: wd[:bleed], damage_formula: wd[:damage_formula], affliction: wd[:affliction],
-      affliction_potency: wd[:affliction_potency],
       enhancement: wd[:enhancement].to_i, enchantment: wd[:enchantment],
       draw: Encounter::Draw.piece(ranged: ranged, natural: natural, tags: wd[:tags], ammo_type: wd[:ammo_type],
                                   item_type: item_type, display_name: wd[:display_name]) }
@@ -1626,6 +1649,10 @@ helpers do
       c = encounter_state.combatant(attacker_id)
       return [422, { ok: false, error: "#{c ? tracker_name(c) : 'That Combatant'} is #{calm}" }]
     end
+    strike = payload['active_spell_name'].to_s
+    if !strike.empty? && spell_strike_spec(strike) && !spell_strike_targets(attacker_id, strike).include?(payload['target_id'].to_i)
+      return [422, { ok: false, error: "#{strike} cannot strike that target now" }]
+    end
     apply_attack_damage_reactions!(payload) if payload['commit'] != false
     enrich_attack_payload!(payload)
     down_before = downed_ids
@@ -1676,7 +1703,7 @@ helpers do
       # An Active Spells strike remembers the target it just struck, so a weapon
       # that had no target set (a fresh / seeded one) stops re-asking on later
       # strikes; Retarget is how the DM changes it thereafter.
-      if payload['active_spell_name'] && payload['target_id']
+      if payload['active_spell_name'] && payload['target_id'] && !spell_strike_spec(payload['active_spell_name'])
         encounter_state.set_concentration_target(payload.dig('attacker', 'id').to_i,
                                                  payload['active_spell_name'].to_s, payload['target_id'].to_i)
       end
@@ -1739,12 +1766,15 @@ helpers do
     channel = spell_key.match?(CHANNEL_KEY)
     held    = channel ? held_cast_for(caster_id, spell_key) : nil
     return nil if channel && !held
-    spell = held ? held[:spell_name].to_s : spell_key
+    placed = spell_key.match(ALT_AIM_KEY)
+    spell = held ? held[:spell_name].to_s : (placed ? placed[1] : spell_key)
     tier  = held ? held[:spell_tier].to_s : tier_param.to_s.strip
     v    = spell_variant_definition(spell, (tier.empty? ? nil : tier.to_i))
     base, = spell_base_axis(spell)
     area = cast_area_of(v, (Abilities.catalog.ability(base) rescue nil))
     save = Array(v['save']).first || (area.is_a?(Hash) ? Array(area['on_enter']).first : nil)
+    save = placed_save(area) if placed
+    return [] if placed && !save
     attr = save && save['attribute'].to_s
     die     = DiceResolution.config.die_size
     base_tn = DiceResolution.config.base_target_number
@@ -1760,11 +1790,15 @@ helpers do
       rolled   = Array(held && held[:saves]).map { |s| s[:id].to_i }
       affected = affected.map(&:to_i) - rolled - [caster_id.to_i]
     end
+    affected = affected.map(&:to_i) - [caster_id.to_i] if around_caster?(v, area)
+    affected = affected.select { |id| slayable?(id.to_i, v['slay']) && !encounter_state.creature_dying?(id.to_i) } if v['slay']
+    affected = foes_of(caster_id, affected) if area.is_a?(Hash) && area['foes']
     affected.filter_map do |cid|
       c   = encounter_state.combatant(cid.to_i) or next
       acc = Creatures.lookup(c[:creature_id]) rescue nil
       ri  = attr ? roll_inputs_for(acc, "#{attr}_save", attribute_override: attr.to_sym) : {}
       bpl = ri[:competency_modifier] ? [ri[:competency_modifier]] : []
+      bpl += CreatureModifiers.save_modifiers(acc, attr, descriptors: save_descriptors(v)) if acc && attr
       # Each caught creature's Inherent Tier Bonus rides its Save Roll — the
       # Inherent crossing is what Check Resolution derives Ascendancy from.
       bpl += Encounter::Attack.defender_tier_bonuses(defender_tier: ((acc&.tier rescue nil) || 0), inherent_table: inh_table)

@@ -140,14 +140,14 @@ Scry:
           save_target: target
           fail: "0"
           success: "0"
-      description: "See a remote location as though the light level was Fully Illuminated. May target a creature or a location within range. A targeted creature gets a save to negate the spell unless the caster has a piece of the target's body (hair, blood, etc.). Targeting a creature out of range fails, and the caster cannot tell a successful save from an out-of-range target."
+      description: "See a remote location as though the light level was Magically Illuminated. May target a creature or a location within range. A targeted creature gets a save to negate the spell unless the caster has a piece of the target's body (hair, blood, etc.). Targeting a creature out of range fails, and the caster cannot tell a successful save from an out-of-range target."
     - range: "1000*rank"
       save:
         - attribute: cha
           save_target: target
           fail: "0"
           success: "0"
-      description: "See a remote location as though the light level was Fully Illuminated. May target a creature or a location within range. A targeted creature gets a save to negate the spell unless the caster has a piece of the target's body (hair, blood, etc.). Caster knows if target made a successful save. All senses can see through the scry as though the creature was in the target location as do any other detection spells."
+      description: "See a remote location as though the light level was Magically Illuminated. May target a creature or a location within range. A targeted creature gets a save to negate the spell unless the caster has a piece of the target's body (hair, blood, etc.). Caster knows if target made a successful save. All senses can see through the scry as though the creature was in the target location as do any other detection spells."
 
 
 Hearsay:

@@ -38,12 +38,11 @@ RSpec.describe 'Spell versions bought with points', type: :model do
     it 'allows arcana enchantment and illusion spells plus the roguish extras' do
       allowed = points.allowed_series(sel)
       expect(allowed).to include('Phantasm', 'Hideous Laughter', 'Illusion', 'Illusion of Calm', 'Blur', 'Mage Hand', 'Message')
-      expect(allowed).to include('Light')
-      expect(allowed).not_to include('Fire', 'Web', 'Heal')
+      expect(allowed).not_to include('Fire', 'Web', 'Heal', 'Light', 'Dazzle', 'Spark Shower', 'Rending Chord')
     end
 
     it 'spends AP per version and reports missing lower versions' do
-      out = sheet_line(:arcane_trickster, ['Message', 'Hideous Laughter', 'Phantasmal Speech'], level: 4)
+      out = sheet_line(:arcane_trickster, ['Message', 'Laughing Fit', 'Phantasmal Speech'], level: 4)
       expect(out).to include(mode: 'prepared', spent: 5)
       expect(out[:missing]).to contain_exactly('Giggles', 'Fleeting Sound')
     end
@@ -53,9 +52,12 @@ RSpec.describe 'Spell versions bought with points', type: :model do
     end
 
     it 'keeps advanced spells for the Classes that learn them' do
-      expect(points.allowed_series(sel)).not_to include('Hold Person')
-      expect(sheet_line(:arcane_trickster, ['Hold Person'], level: 4)[:not_allowed]).to eq(['Hold Person'])
-      expect(points.allowed_series(selection('wizard'))).to include('Hold Person')
+      expect(points.allowed_series(sel)).not_to include('Paralysis')
+      expect(Creatures::Advancement.spell_pool('arcana').map { |s| s[:key] }).to include('Daze').and(satisfy { |keys| !keys.include?('Paralysis') })
+      feat = Feats.spell_options({ 'choice_filter' => { 'tier' => 0, 'skill' => 'arcana' } }).map { |o| o[:value] }
+      expect(feat).to include('Daze').and(satisfy { |names| !names.include?('Stiffen') })
+      expect(sheet_line(:arcane_trickster, ['Lesser Paralyze'], level: 4)[:not_allowed]).to eq(['Lesser Paralyze'])
+      expect(points.allowed_series(selection('wizard'))).to include('Paralysis')
     end
 
     it 'holds an Arcane Trickster to Tier 1 spells before level 6' do
@@ -84,7 +86,7 @@ RSpec.describe 'Spell versions bought with points', type: :model do
     end
 
     it 'buys a version without its lower versions' do
-      vessa = ['Fireball', 'Standard Charm', 'Hideous Laughter', 'Giggles', 'Lesser Illusion', 'Lesser Disguise',
+      vessa = ['Fireball', 'Standard Charm', 'Laughing Fit', 'Giggles', 'Lesser Illusion', 'Lesser Disguise',
                'Detect Stationary Magic', 'Message', 'Light', 'Mage Hand', 'Wisp']
       expect(sheet_line(:sorcerer, vessa, level: 4))
         .to include(mode: 'spontaneous', budget: 21, spent: 21, missing: [], not_allowed: [], over_tier: [])
@@ -105,17 +107,17 @@ RSpec.describe 'Spell versions bought with points', type: :model do
     end
 
     it 'holds a Bard to Tier 1 spells before level 6, a Sorcerer to its own Tier' do
-      expect(sheet_line(:bard, ['Cutting Words'], level: 5)).to include(max_tier: 1, over_tier: ['Cutting Words'])
-      expect(sheet_line(:bard, ['Cutting Words'], level: 6)).to include(max_tier: 2, over_tier: [])
+      expect(sheet_line(:bard, ['Ridicule'], level: 5)).to include(max_tier: 1, over_tier: ['Ridicule'])
+      expect(sheet_line(:bard, ['Ridicule'], level: 6)).to include(max_tier: 2, over_tier: [])
       expect(sheet_line(:sorcerer, ['Fireball'], level: 3)).to include(max_tier: 1, over_tier: ['Fireball'])
       expect(sheet_line(:sorcerer, ['Fireball'], level: 4)).to include(max_tier: 2, over_tier: [])
     end
 
     it 'lets a Sorcerer learn advanced spells and a Bard none' do
-      expect(sheet_line(:sorcerer, ['Hold Person'], level: 4)).to include(spent: 4, not_allowed: [])
-      expect(points.buyable_versions(sorcerer, 'Hold Person', level: 30, tier: 3).map { |v| v[:name] })
-        .to include('Hold Person')
-      expect(points.allowed_series(bard)).not_to include('Hold Person')
+      expect(sheet_line(:sorcerer, ['Lesser Paralyze'], level: 4)).to include(spent: 4, not_allowed: [])
+      expect(points.buyable_versions(sorcerer, 'Paralysis', level: 30, tier: 3).map { |v| v[:name] })
+        .to eq(['Stiffen', 'Seize Up', 'Lesser Paralyze', 'Paralyze'])
+      expect(points.allowed_series(bard)).not_to include('Paralysis')
     end
 
     it 'flags a spell outside the pool' do
@@ -139,7 +141,7 @@ RSpec.describe 'Spell versions bought with points', type: :model do
 
   it 'lists each version of a series with its Tier' do
     expect(points.versions('Cold').map { |v| [v[:name], v[:tier]] }).to eq([['Cold Dart', 0], ['Frost Burst', 1], ['Ice Ball', 2], ['Ice Storm', 3]])
-    expect(points.versions('Grease').map { |v| [v[:name], v[:tier]] }).to eq([['Slick', 0], ['Grease', 1]])
+    expect(points.versions('Grease').map { |v| [v[:name], v[:tier]] }).to eq([['Slick', 0], ['Grease', 1], ['Oil Spill', 2], ['Grease Fire', 3]])
     expect(points.check(selection('wizard'), ['Cold Dart'])).to include(spent: 1, missing: [], not_allowed: [])
   end
 

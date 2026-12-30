@@ -210,13 +210,13 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
       expect(cond.get_modifiers('speed')).to include(['Guidance', 30])
     end
 
-    it 'evaluates a caster_tier modifier against the caster (Magic Weapon)' do
+    it 'evaluates a caster_tier modifier against the caster' do
       cond = Conditions::Instance.new
       s = state(cond, creature(tier: 3))
       caster = s.add_combatant('1'); tgt = s.add_combatant('2')
       s.resolve_cast_payload(
         caster: { id: caster[:id], dice: 2, speed: 0, successes: 2 },
-        spell:  { name: 'Magic Weapon', tier: 2, mana_cost: 0 },
+        spell:  { name: 'A Buff', tier: 2, mana_cost: 0 },
         targets: [{ id: tgt[:id], effects: [{ kind: 'modifiers', duration: 'rank minutes',
                     modifiers: [{ target: 'attack', type: 'Guidance', add: 'caster_tier' },
                                 { target: 'damage', type: 'Guidance', add: 'caster_tier' }] }] }]

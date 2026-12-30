@@ -67,6 +67,10 @@ A Creature that saved against a Spell takes none of its toxicity: the caller doe
 @player
 An **affliction** is an ongoing harm such as bleeding, a poison, a disease or a curse. Each has a **potency**, its strength. An affliction you already carry adds the new potency to its own.
 
+A spell that inflicts an affliction gives it a potency equal to your bonuses on the roll plus your net successes. A **poison** a spell gives has a potency equal to its tier (guidance), all your competency, your tier’s inherent bonus, a quarter of the attribute you cast with, and your net successes. Net successes are your casting roll’s less those of the target’s save or defense, and never less than 0. The save doesn’t stop the affliction; it only lowers the potency it starts at. The affliction’s own saves come after, to resist its harm.
+
+A cloud of poison gives its potency again at the start of each turn a creature spends in it. Only the first adds net successes.
+
 An affliction resolves once every round or once every day, as its entry says. In combat, one that is due resolves at the start of your first turn of the round. If time is skipped, it resolves once for each interval that passed. When it resolves:
 
 1. **Save.** Make the save it names, at a competency (focus) penalty of 1 for every {{Potency Divisor}} potency. The creature that inflicted it counts for ascendancy (Chapter 3); of several, the one of the highest tier.
@@ -80,7 +84,8 @@ An affliction resolves once every round or once every day, as its entry says. In
 | bleeding | bleed | Constitution | every round | Minor damage. Each net success takes your tier off its potency, and a failed save does not raise it. |
 | common venom | poison | Constitution | every round | Minor damage. |
 | spider venom, Krithrak spider venom | poison | Constitution | every round | Minor Dexterity damage. |
-| sleep venom | poison | Constitution | every round | Minor Charisma damage. |
+| sleep venom | poison | Constitution | every round | Minor Wisdom damage. |
+| choking death | poison | Constitution | every round | Minor Constitution damage. |
 | ghoul paralysis | curse | Wisdom | every round | Paralyzed for {{conditions_afflictions.yaml > Afflictions > ghoul_paralysis > effect > duration_rounds}} round. |
 | sleeping sickness | disease | Constitution | every day | Moderate Charisma damage. Net successes do not lower its potency. |
 | ghoul fever | disease | Constitution | every day | Moderate Constitution damage. |
@@ -94,7 +99,7 @@ An affliction resolves once every round or once every day, as its entry says. In
 
 *Example.* An acid hit deals you 7 damage, so your acid counter is 7. On your next turn it falls to 3 and you take 3 minor damage. The turn after, it falls to 1 and you take 1. Then it ends.
 
-**Burning.** Burning N deals N fire damage at the start of each of your turns. Of several fires, only the fiercest burns. Burning ends when you spend a main action and make a Dexterity save, or submerge yourself in water.
+**Burning.** Burning N deals N fire damage at the start of each of your turns. When a spell that deals no damage sets you alight, N is its Bonus Damage: its tier plus the caster’s competency bonus. Of several fires, only the fiercest burns. Burning ends when you spend a main action and make a Dexterity save, or submerge yourself in water.
 
 ## Conditions
 
@@ -127,7 +132,9 @@ Dazzled, clouded vision and blind are one ladder, from least to most severe; so 
 | shaken | {{conditions_effect_names.yaml > Effect Names > shaken > mechanics > 0 > amount}} morale on every check. |
 | frightened | {{conditions_effect_names.yaml > Effect Names > frightened > mechanics > 0 > amount}} morale on every check. You must flee from the source. |
 | panicked | {{conditions_effect_names.yaml > Effect Names > panicked > mechanics > 0 > amount}} morale on every check. You must flee from the source and drop what you hold. |
-| flustered | {{conditions_effect_names.yaml > Effect Names > flustered > mechanics > 0 > amount}} circumstance on every check. |
+| flustered | {{conditions_effect_names.yaml > Effect Names > flustered > mechanics > 0 > amount}} morale on your actions, not on saves. |
+| rattled | {{conditions_effect_names.yaml > Effect Names > rattled > mechanics > 0 > amount}} morale on your actions, not on saves. |
+| humiliated | {{conditions_effect_names.yaml > Effect Names > humiliated > mechanics > 0 > amount}} morale on your actions, not on saves. |
 | guileless | {{conditions_effect_names.yaml > Effect Names > guileless > mechanics > 0 > amount}} circumstance on every check, and your bonuses to deception do not count. A lie prepared beforehand and told unchanged is rolled as if you were not guileless. |
 | confused | {{conditions_effect_names.yaml > Effect Names > confused > mechanics > 0 > text}} |
 | won over | You act one step friendlier toward the creature that won you over. |
@@ -141,7 +148,7 @@ Dazzled, clouded vision and blind are one ladder, from least to most severe; so 
 | frenzied | +{{conditions_effect_names.yaml > Effect Names > frenzied > mechanics > 0 > amount}} competency (focus) on damage; {{conditions_effect_names.yaml > Effect Names > frenzied > mechanics > 1 > amount}} on attacks. |
 | berserk | +{{conditions_effect_names.yaml > Effect Names > berserk > mechanics > 0 > amount}} competency (focus) on damage; {{conditions_effect_names.yaml > Effect Names > berserk > mechanics > 1 > amount}} on attacks. |
 
-Ladders, from least to most severe: shaken, frightened, panicked; won over, charmed, enthralled; compelled, dominated; hyped, frenzied, berserk. Fear escalates, as fatigue does: becoming shaken or frightened again while already under it moves you one step up. The other ladders do not escalate.
+Ladders, from least to most severe: shaken, frightened, panicked; flustered, rattled, humiliated; won over, charmed, enthralled; compelled, dominated; hyped, frenzied, berserk. Fear escalates, as fatigue does: becoming shaken or frightened again while already under it moves you one step up. The other ladders do not escalate.
 
 ### Body and action
 
@@ -152,6 +159,7 @@ Ladders, from least to most severe: shaken, frightened, panicked; won over, char
 | stunned | No main actions, no reactions, and an empty combat pool. |
 | paralyzed | You cannot move or act. |
 | unconscious | You cannot act and are unaware. Your Strength, Dexterity, Intelligence, Wisdom and combat pool are {{conditions_effect_names.yaml > Effect Names > unconscious > mechanics > 3 > value}}. |
+| asleep | You are helpless and unaware until you wake. |
 | prone | Melee attacks against you gain +{{conditions_effect_names.yaml > Effect Names > prone > mechanics > 1 > amount}} circumstance; ranged attacks against you take {{conditions_effect_names.yaml > Effect Names > prone > mechanics > 0 > amount}}. |
 | hampered | Your speed is multiplied by {{conditions_effect_names.yaml > Effect Names > hampered > mechanics > 0 > factor}}, and you cannot run. |
 | held | You cannot move. {{conditions_effect_names.yaml > Effect Names > held > mechanics > 1 > amount}} circumstance on Strength and Dexterity checks; attacks against you gain +{{conditions_effect_names.yaml > Effect Names > held > mechanics > 2 > amount}} circumstance. |
@@ -311,6 +319,7 @@ A Zone Effect lives at the Conditions module level, not on any single Creature's
 |---|---|---|---|
 | `on_create` | Save Block or null | null | Surfaced for every Creature whose Token is already inside the Zone when the Zone is created. |
 | `on_enter` | Save Block or null | null | Surfaced for a Creature whose Token enters the Zone via *Move Token*. |
+| `on_start_of_turn` | Save Block or null | null | For a Creature that starts its turn inside the Zone. The Game Master calls for it. |
 | `on_end_of_turn` | Save Block or null | null | Surfaced when a Creature's turn ends while inside the Zone (Combat queries Conditions during end-of-turn cleanup). |
 
 The Save Block shape is the same as the Save Spec in Abilities — a list of `{attribute, fail, success, fumble?}` entries — but Conditions treats it opaquely; Combat is the consumer that builds the Saving Throw.
@@ -510,7 +519,7 @@ Returns: the Zone Effects matching the filters. Used by Combat to enumerate acti
 
 ### Get Zone Triggers (`GET_ZONE_TRIGGERS`)
 
-Inputs: `source_id`, `trigger_kind` (`on_create` | `on_enter` | `on_end_of_turn`).
+Inputs: `source_id`, `trigger_kind` (`on_create` | `on_enter` | `on_start_of_turn` | `on_end_of_turn`).
 
 Returns: the Save Block for the requested trigger, or null when the Zone Effect has no trigger of that kind. Used by Combat when surfacing Zone events to the GM.
 
@@ -891,7 +900,7 @@ Returns the `modifier` Mechanics that apply to an attack roll made against the C
 
 Inputs: as *Creature Can Act?*.
 
-True when *Creature Can Act?* is false, or when the Creature carries an Effect flagged `helpless` (unconscious, paralyzed, frozen, pinned), applied or brought by an attribute at zero. A frozen or pinned Creature is Helpless though it can still act to break free.
+True when *Creature Can Act?* is false, or when the Creature carries an Effect flagged `helpless` (asleep, unconscious, paralyzed, frozen, pinned), applied or brought by an attribute at zero. A frozen or pinned Creature is Helpless though it can still act to break free.
 
 ## Responsibilities
 

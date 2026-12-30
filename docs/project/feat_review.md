@@ -44,7 +44,7 @@ The Ritual Magic Feats are Spend Thrift and Memorized Rituals. Combat Feats (Ext
 | Class | Level | Slot | Feats offered |
 |---|---|---|---|
 | Barbarian | 2 | Combat Feat | Combat Feats and Martial Feats |
-| Bard | 2 | Performance Feat | Familiar, Social Spell, School Specialization (Enchantment), School Specialization (Illusion); works with every Perform |
+| Bard | 2 | Performance Feat | Familiar, Social Spell, School Specialization (Enchantment), School Specialization (Illusion), School Specialization (Amplification); works with every Perform |
 | Cleric | 2 | Casting Feat | Magical Feats, bound to Invocation |
 
 ## Decisions (2026-12-23)

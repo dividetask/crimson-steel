@@ -78,6 +78,46 @@ RSpec.describe 'Attack builder — enchantment dice', type: :request do
     expect(enchant_patch(blob)).to include(dice: 2, name: '+2 dice')
   end
 
+  describe 'a weapon imbued by Magic Weapon' do
+    def imbue(amount)
+      allow(CreatureModifiers).to receive(:imbued_guidance) { |cid, *| cid.to_s == '1' ? amount : 0 }
+    end
+
+    def attack_guidance(blob)
+      action = blob['steps'].find { |s| s['key'] == 'action' }
+      action['options'].find { |o| o['patch'] }.dig('patch', 'set_bpl').first['bonus_penalty_list'].select { |t, _| t == 'Guidance' }
+    end
+
+    it 'attacks with the spell\'s Guidance when it is higher, and rolls its extra dice' do
+      imbue(3)
+      blob = setup_fight(target_tier: 1, enchantment: nil)
+      expect(attack_guidance(blob)).to eq([['Guidance', 3]])
+      expect(enchant_patch(blob)).to include(dice: 3, name: '+3 dice')
+    end
+
+    it 'adds the same Guidance to the damage' do
+      imbue(3)
+      setup_fight(target_tier: 1, enchantment: nil)
+      payload = { 'attacker' => { 'id' => @atk[:id], 'dice' => 2 }, 'weapon_type' => 'Long sword', 'target' => { 'id' => @tgt[:id] } }
+      app.new!.enrich_attack_payload!(payload)
+      expect(payload['weapon']['bonus_parts']['guidance']).to eq(3)
+    end
+
+    it 'keeps its own +2 over a +1' do
+      imbue(1)
+      expect(attack_guidance(setup_fight(target_tier: 1, enchantment: nil))).to eq([['Guidance', 2]])
+    end
+  end
+
+  it 'reads what the spell laid on the wielder, until it ends' do
+    Conditions.store = Conditions::Store.new({}, data_path: File.join(tmp, 'c.json'))
+    Conditions.store.instance_for('1').apply_effect('target_key' => 'weapon_guidance', 'bonus_type' => 'Guidance', 'amount' => 2,
+                                                    'ends_on_round' => 5, 'source_id' => 'spell:Magic Weapon')
+    expect(CreatureModifiers.imbued_guidance('1', 4)).to eq(2)
+    expect(CreatureModifiers.imbued_guidance('1', 5)).to eq(0)
+    expect(CreatureModifiers.imbued_guidance('2', 4)).to eq(0)
+  end
+
   it 'rolls no Glorious dice against a target of the same Tier' do
     glory = { label: 'Glorious', damage_type: 'slashing', multiplier: 2, only_vs_higher_tier: true }
     expect(enchant_patch(setup_fight(target_tier: 1, enchantment: glory))).to include(dice: 0, excluded: true)

@@ -136,6 +136,10 @@ RSpec.describe 'A Potion or a Scroll, cast by whoever uses it', type: :request d
       expect(speed[:ends_on_round] - @round).to eq(2 * minute)
     end
 
+    it 'reads a Tier 1 Potion of Expeditious Retreat as Personal Retreat' do
+      expect(CreatureSheet.spell_variant_name('Expeditious Retreat', 1)).to eq('Personal Retreat')
+    end
+
     it 'is a Potion\'s alone: a Scroll is read with its reader\'s ranks' do
       ranks('healing' => 0, 'druidic' => 0, 'evocation' => 0)
       use('Scroll of Heal', 0)

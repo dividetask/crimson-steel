@@ -806,7 +806,7 @@ loot_tables:
       - chance: 0.4
         item: { item: Potion of Heal, tier: 1 }
       - chance: 0.3
-        item: { item: Scroll of Entangle }
+        item: { item: Scroll of Entangle, tier: 1 }
       - item: { item: Silver, quantity: "2d6" }
 
   # --- General Tier 2 (Yellow) -------------------------------------------
@@ -913,7 +913,7 @@ loot_tables:
       - { equipped: true, item: { item: Hide armor } }
       - { equipped: true, item: { item: Quarterstaff, name: "Living-wood staff" } }
       - item: { item: Potion of Heal, tier: 2, quantity: "1d2" }
-      - item: { item: Scroll of Entangle }
+      - item: { item: Scroll of Entangle, tier: 1 }
       - item: { item: Gold, quantity: "4d6" }
       - chance: 0.4
         options: tier_three_magical_melee
@@ -939,7 +939,7 @@ loot_tables:
       - item: { item: Trinket, name: "Black iron holy symbol" }
       - item: { item: Potion of Heal, tier: 2, quantity: "1d2" }
       - chance: 0.5
-        item: { item: Scroll of Hold Person }
+        item: { item: Scroll of Paralysis, tier: 2 }
       - item: { item: Gold, quantity: "5d6" }
       - chance: 0.4
         options: tier_three_magical_melee
@@ -1145,9 +1145,9 @@ loot_tables:
       - when: { spell: Web }
         chance: 0.5
         item: { item: Scroll of Web, tier: 2 }
-      - when: { spell: Hold Person }
+      - when: { spell: Lesser Paralyze }
         chance: 0.5
-        item: { item: Scroll of Hold Person, tier: 2 }
+        item: { item: Scroll of Paralysis, tier: 2 }
       - chance: 0.3
         item: { item: Potion of Heal, tier: 0 }
       - item: { item: Silver, quantity: "3d6" }
@@ -1164,9 +1164,9 @@ loot_tables:
       - when: { spell: Fireball }
         chance: 0.3
         item: { item: Scroll of Fire, tier: 3 }
-      - when: { spell: Hold Person }
+      - when: { spell: Lesser Paralyze }
         chance: 0.3
-        item: { item: Scroll of Hold Person, tier: 2 }
+        item: { item: Scroll of Paralysis, tier: 2 }
       - chance: 0.3
         item: { item: Potion of Heal, tier: 0 }
       - item: { item: Silver, quantity: "2d6" }
@@ -1195,8 +1195,8 @@ loot_tables:
       - { equipped: true, item: { item: Quarterstaff, name: "Staff of office" } }
       - when: { spell: Fireball }
         item: { item: Scroll of Fire, tier: 3, quantity: "1d2" }
-      - when: { spell: Hold Person }
-        item: { item: Scroll of Hold Person, tier: 2 }
+      - when: { spell: Lesser Paralyze }
+        item: { item: Scroll of Paralysis, tier: 2 }
       - when: { spell: Scry }
         chance: 0.5
         item: { item: Scroll of Scry, tier: 2 }

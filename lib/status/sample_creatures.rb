@@ -277,13 +277,13 @@ module Status
           { name: 'Bardic Inspiration',      description: 'While performing, spend 1 mana (once per turn) to grant a pool of luck. Each point lets you or an ally reroll a single die before the initial check. Successes grant 1 luck (must be used before your next turn); a fumble awards luck to the DM instead.' },
           { name: 'Jack Of All Trades',      description: 'Treat all skills (except restricted skills) as trained, with effective ranks equal to half your level on checks where you have no ranks.' },
           { name: 'Better Lucky Than Good',  description: 'Spend 3 mana during a round you cannot act (e.g. surprise round). Attacks against you (including spells) are made with half as many dice (min 3). Enemies are unconsciously aware of the penalty.' },
-          { name: 'Performance Feat',        description: 'Gain Familiar, Social Spell, School Specialization (Enchantment), or School Specialization (Illusion) as a bonus feat.' },
+          { name: 'Performance Feat',        description: 'Gain Familiar, Social Spell, School Specialization (Enchantment), School Specialization (Illusion), or School Specialization (Amplification) as a bonus feat.' },
           { name: 'Silver Tongue',           description: '+1 inherent bonus to Persuasion and Deception checks; applies when using versatile performance.' },
           { name: 'Unsettling Words',        description: 'Spend a luck point from your performance before an enemy rolls; pick one of their dice to reroll.' },
           { name: 'Versatile Performance',   description: 'No description yet.' }
         ],
         spells: [
-          { tier: 0, names: ['Trivial Repair'] },
+          { tier: 0, names: ['Message'] },
           { tier: 1, names: ['Lesser Charm', 'Lesser Healing Word'] },
           { tier: 2, names: ['Standard Charm'] }
         ],
@@ -339,7 +339,7 @@ module Status
         },
         item_descriptions: [],
         abilities: [
-          { name: 'Darkvision',         description: 'No description yet.' },
+          { name: 'Low Light Vision',   description: 'No description yet.' },
           { name: 'Dwarven Resilience', description: 'No description yet.' },
           { name: 'Stonecunning',       description: 'No description yet.' },
           { name: 'Weapon Training',    description: 'No description yet.' },
@@ -408,7 +408,7 @@ module Status
         ],
         spells: [
           { tier: 0, names: ['Light', 'Message', 'Fire Dart', 'Silent Portal'] },
-          { tier: 1, names: ['Hideous Laughter'] }
+          { tier: 1, names: ['Laughing Fit'] }
         ],
         rituals: [], item_spells: [],
         active_effects: [
@@ -417,7 +417,7 @@ module Status
         usable_spells: [
           { name: 'Fire Dart',         casting_time: '1 action', mana_cost: 1, save_tn: nil },
           { name: 'Silent Portal',     casting_time: '1 action', mana_cost: 2, save_tn: 7 },
-          { name: 'Hideous Laughter',  casting_time: '1 action', mana_cost: 3, save_tn: 7 }
+          { name: 'Laughing Fit',      casting_time: '1 action', mana_cost: 3, save_tn: 7 }
         ],
         notes: []
       )

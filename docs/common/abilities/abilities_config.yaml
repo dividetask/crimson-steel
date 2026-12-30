@@ -100,6 +100,11 @@ Save Outcome Keys:
 Properties:
   language_dependent: "The Ability relies on the target understanding the caster's words; targets that do not share a language with the caster are unaffected."
 
+# Allowed `descriptors` on Spells: what an effect is made of, for the bonuses
+# that count only against it (a Modifier Entry's `descriptors`).
+Spell Descriptors:
+  light: "The Spell works through light."
+
 # Spell Schools (Spells only; Talents have no school).
 Spell Schools:
   augury: "Knowing what the senses cannot reach: far, hidden or past things, other minds, spirits and gods, and what is to come."
@@ -112,7 +117,8 @@ Spell Schools:
 # Spell Subschools: a narrower discipline inside a School, written
 # "resonance (illusion)". Each names the School it belongs to.
 Spell Subschools:
-  illusion: { school: resonance, description: "Shaping light and sound into sights and noises." }
+  illusion: { school: resonance, description: "Fine control of light and sound to deceive the senses." }
+  amplification: { school: resonance, description: "Raw light and sound, turned up until they overwhelm." }
   dampening: { school: resonance, description: "Removing light and sound." }
   warding: { school: resonance, description: "Shielding creatures and things from harm." }
   elemental: { school: resonance, description: "Creating fire, acid, cold, electricity and vapor." }
@@ -206,4 +212,9 @@ Bonus Types List:
 # Glossary terms (abilities_glossary.md) the spell screen defines with a
 # spell's conditions, when its description uses any of these words.
 Spell Screen Terms:
-  Light Level: [light level, magical darkness, magical light, darkness, dim light, bright light, fully illuminated]
+  Light Level: [light level, magical darkness, magical light, darkness, dim light, bright light, magically illuminated]
+  Light Descriptor: [light descriptor]
+  Low-Light Vision: [low-light vision, low light vision]
+  Darkvision: [darkvision]
+  Aid the Outcome: [aid the outcome]
+  Climb Speed: [climb speed]

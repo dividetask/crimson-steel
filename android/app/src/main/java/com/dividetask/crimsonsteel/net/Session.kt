@@ -598,7 +598,7 @@ object Session {
     }, done)
 
     /** Change what a rolled save does and the Potency it leaves. */
-    fun dmSetSave(affliction: String, amount: Int, potency: Int, done: (Result<Unit>) -> Unit) = withApi({
+    fun dmSetSave(affliction: String, amount: Int, potency: Int?, done: (Result<Unit>) -> Unit) = withApi({
         it.postJson("/api/dm/turn_saves/set", JSONObject().put("affliction", affliction).put("amount", amount).put("potency", potency))
         Unit
     }, done)

@@ -75,6 +75,8 @@ class ServerBuilder
     end
     burst_targeted(opt['value']) if st['key'] == 'target' && @burst
     @summaries[st['key']] = opt['summary'] || strip(opt['label']) unless st['no_summary']
+    # An Area around the caster names whom it catches: each rolls its own Save.
+    caught(opt['caught'].map { |c| c['combatant_id'] }, opt['summary']) if opt['caught']
     activate_from(index(st['key']) + 1)
     true
   end
@@ -258,8 +260,9 @@ class ServerBuilder
     @spread = true
     @summaries['target'] = names
     skip_step('defense')
-    # Aimed at a point ("Silence@point"): nobody saves.
-    return if @choices.dig('spell', 'value').to_s.end_with?('@point')
+    # Aimed at a point ("Silence@point"): nobody saves,
+    # unless the cast rolls for its Area's own Save (Grease).
+    return if @no_roll && @choices.dig('spell', 'value').to_s.end_with?('@point')
     @fetch = fetch_for('affected' => ids)
   end
 

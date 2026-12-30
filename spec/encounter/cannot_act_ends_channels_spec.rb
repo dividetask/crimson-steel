@@ -34,7 +34,7 @@ RSpec.describe 'A caster who cannot act channels nothing and casts nothing', typ
 
   # A Long Cast on the clock, with the `casting` Condition it lays.
   def begin_cast(caster)
-    es.begin_long_cast(caster[:id], spell_name: 'Faint Hearsay', source: 'spell:Faint Hearsay', spell_tier: 0,
+    es.begin_long_cast(caster[:id], spell_name: 'Whisper to Spirits', source: 'spell:Whisper to Spirits', spell_tier: 0,
                                     cast_skill: 'perform_oratory', ends_on_round: 270)
   end
 
@@ -137,7 +137,7 @@ RSpec.describe 'A caster who cannot act channels nothing and casts nothing', typ
       it 'is named with the channels in what ended' do
         conditions(@caster).apply_hit_point_damage(minor: Creatures.lookup(@caster[:creature_id]).max_hit_points)
         ended = es.end_channels_and_casts_of_those_who_cannot_act
-        expect(ended.map { |e| e[:spell_name] }).to eq(['Call of Kali Ma', 'Spiritual Weapon', 'Phantasmal Speech', 'Faint Hearsay'])
+        expect(ended.map { |e| e[:spell_name] }).to eq(['Call of Kali Ma', 'Spiritual Weapon', 'Phantasmal Speech', 'Whisper to Spirits'])
         expect(ended.last).to include(combatant_id: @caster[:id], kind: :casting)
       end
 

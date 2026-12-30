@@ -68,7 +68,7 @@ Ammunition is sold by the bundle:
 
 {{table: Ammunition | columns: bundle_size=In a bundle, base_price=Bundle price in gold, used_by=Fired by | label: Ammunition}}
 
-**Natural weapons**, such as bites, claws and the unarmed attack every creature has, are part of the creature. One that injects a poison also inflicts the affliction it names, at a potency of the listed amount plus the damage dealt.
+**Natural weapons**, such as bites, claws and the unarmed attack every creature has, are part of the creature. One that injects a poison also inflicts the affliction it names (Chapter 10).
 
 ## Armor and shields
 
@@ -824,6 +824,8 @@ The typed damage is its **own** Severity Calculation, separate from the weapon's
 | Glorious | the weapon's own type, ×{{Weapon Properties > Glory > flavor > multiplier}} | Extra dice only against a higher-Tier target. |
 
 **Divine Favor** (War) and **Glorious Weapon** (Glory) put a `radiant_weapon` / `glorious_weapon` modifier of their Tier on the wielder: their weapons become +N Radiant / Glorious weapons, N = the spell's Tier or the weapon's own +X, whichever is higher, superseding the weapon's enchantment. With both, the higher Tier wins.
+
+**Magic Weapon** (Artifice) puts a `weapon_guidance` modifier on the wielder: each weapon it holds is a +N weapon in every way, extra dice included, N = the spell's bonus or the weapon's own +X, whichever is higher. The weapon keeps its enchantment. Natural weapons gain nothing.
 
 *Get Weapon Details* surfaces `enhancement` (the +X; 0 for a natural weapon) and `enchantment` (the resolved `flavor`, sentinels expanded, or null).
 

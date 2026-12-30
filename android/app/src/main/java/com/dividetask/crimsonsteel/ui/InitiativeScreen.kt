@@ -1008,12 +1008,16 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         }
         box.addView(android.widget.TextView(ctx).apply { text = s.amountLabel })
         box.addView(amount)
-        box.addView(android.widget.TextView(ctx).apply { text = "Potency" })
-        box.addView(potency)
+        // A save against a Spell has no Potency.
+        if (s.potency != null) {
+            box.addView(android.widget.TextView(ctx).apply { text = "Potency" })
+            box.addView(potency)
+        }
         AlertDialog.Builder(ctx).setTitle(s.label).setView(box)
             .setPositiveButton("Set") { _, _ ->
                 val a = amount.text.toString().trim().toIntOrNull() ?: return@setPositiveButton
-                val p = potency.text.toString().trim().toIntOrNull() ?: return@setPositiveButton
+                val p = potency.text.toString().trim().toIntOrNull()
+                if (p == null && s.potency != null) return@setPositiveButton
                 send { Session.dmSetSave(s.name, a, p, it) }
             }
             .setNegativeButton("Cancel", null).showFit()

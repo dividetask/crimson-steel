@@ -107,6 +107,36 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     cast('Hideous Laughter', save: 0) # fail: [stunned, prone], duration: rank turns
     expect(target_conditions.map { |c| c[:name] }).to eq(%w[stunned prone])
     expect(target_conditions.map { |c| c[:turns_left] }.uniq).to eq([4]) # rank = casting Skill ranks
+    expect(@cond['2'].free_saves.map { |f| f[:conditions].map { |c| c[:name] } }).to eq([%w[stunned]])
+  end
+
+  describe 'other results above a score (`above`: Lesser Paralyze, Wisdom 10)' do
+    def wisdom(n) = allow_any_instance_of(Creatures::Accessor).to receive(:attribute_value).and_wrap_original { |m, a| a.to_s == 'wis' ? n : m.call(a) }
+
+    it 'paralyzes a target at the score, with a free save, and leaves one that saves alone' do
+      wisdom(10)
+      cast('Lesser Paralyze', save: 0)
+      expect(target_conditions).to eq([{ name: 'paralyzed', turns_left: 4 }])
+      expect(@cond['2'].free_saves.size).to eq(1)
+      @cond.delete('2')
+      cast('Lesser Paralyze', save: 5)
+      expect(target_conditions).to eq([])
+    end
+
+    it 'stuns one above it, and hampers it on a made save' do
+      wisdom(11)
+      cast('Lesser Paralyze', save: 0)
+      expect(target_conditions).to eq([{ name: 'stunned', turns_left: 4 }])
+      @cond.delete('2')
+      cast('Lesser Paralyze', save: 5)
+      expect(target_conditions).to eq([{ name: 'hampered', turns_left: 4 }])
+    end
+
+    it 'is not asked by Paralyze' do
+      wisdom(20)
+      cast('Paralyze', save: 0)
+      expect(target_conditions.map { |c| c[:name] }).to eq(%w[paralyzed])
+    end
   end
 
   it 'lays the success Condition on a target that saves' do
@@ -117,6 +147,17 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
   it 'lays the fail Condition, not the success one, on a target that fails' do
     cast('Starburst', save: 0)
     expect(target_conditions).to eq([{ name: 'blind', turns_left: 4 }])
+  end
+
+  it 'marks the Conditions of a Spell with a free escape save, with its caster\'s Tier (Confusion, Call of Kali Ma)' do
+    { 'Lingering Confusion' => %w[wis confused], 'Call of Kali Ma' => %w[con paralyzed] }.each do |spell, (attr, cond)|
+      @cond.delete('2')
+      cast(spell, save: 0)
+      save = @cond['2'].free_saves.first
+      expect(save).to include(attribute: attr, spell: spell, caster_tier: Integer)
+      expect(save[:conditions].map { |c| c[:name] }).to eq([cond])
+      expect(@cond['2'].break_free_conditions).to eq([])
+    end
   end
 
   it 'marks the Conditions of a Spell with a full-turn escape save (Blinding Flash)' do
@@ -143,12 +184,12 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
   end
 
   it 'fails a Save less than the Default Success Threshold ahead of the cast' do
-    expect(cast('Trivial Daze', save: 3)['outcome']).to eq('failed_save')
+    expect(cast('Daze', save: 3)['outcome']).to eq('failed_save')
     expect(target_conditions).to eq([{ name: 'distracted', turns_left: 1 }])
   end
 
   it 'makes a Save the Default Success Threshold ahead of the cast' do
-    expect(cast('Trivial Daze', save: 4)['outcome']).to eq('saved_negated')
+    expect(cast('Daze', save: 4)['outcome']).to eq('saved_negated')
     expect(target_conditions).to eq([])
   end
 
@@ -156,32 +197,37 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
   # and whether the Save fumbled are two questions.
   describe 'a fumbled Save' do
     it 'lays the fail Condition on a Save that failed without fumbling' do
-      out = cast('Trivial Daze', save: 0) # fail: distracted, fumble: stunned
+      out = cast('Daze', save: 0) # fail: distracted, fumble: stunned
       expect(out['outcome']).to eq('failed_save')
       expect(target_conditions).to eq([{ name: 'distracted', turns_left: 1 }])
-      expect(cast('Trivial Daze', save: -1)['outcome']).to eq('failed_save')
+      expect(cast('Daze', save: -1)['outcome']).to eq('failed_save')
     end
 
     it 'lays the fumble Condition, in place of the fail one, on a Save with two net failures' do
-      out = cast('Trivial Daze', save: -2)
+      out = cast('Daze', save: -2)
       expect(out['outcome']).to eq('fumbled_save')
       expect(target_conditions).to eq([{ name: 'stunned', turns_left: 1 }])
     end
 
     it 'is a plain failure where the Save names no fumble outcome' do
-      expect(cast('Giggles', save: -3)['outcome']).to eq('failed_save')
-      expect(target_conditions).to eq([{ name: 'distracted', turns_left: 1 }])
+      expect(cast('Lingering Confusion', save: -3)['outcome']).to eq('failed_save')
+      expect(target_conditions).to eq([{ name: 'confused', turns_left: 4 }])
     end
 
-    it 'takes the place of the Condition the Area lays on entry (Entangle: held, not hampered)' do
-      cast('Entangle', save: -2)
-      expect(target_conditions.map { |c| c[:name] }).to eq(['held'])
+    it 'takes the place of the Condition the Area lays on entry (Strangling Vines: pinned, not held)' do
+      cast('Strangling Vines', save: -2)
+      expect(target_conditions.map { |c| c[:name] }).to contain_exactly('hampered', 'pinned')
     end
 
     it 'leaves the entry Condition on a plain failure' do
       cast('Entangle', save: 0)
-      expect(target_conditions.map { |c| c[:name] }.uniq).to eq(['hampered'])
+      expect(target_conditions.map { |c| c[:name] }).to contain_exactly('hampered', 'held')
     end
+  end
+
+  it 'hampers a creature that saves against Entangle' do
+    cast('Entangle', save: 5)
+    expect(target_conditions.map { |c| c[:name] }).to eq(['hampered'])
   end
 
   it 'previews the Condition without laying it' do

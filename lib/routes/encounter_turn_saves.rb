@@ -1,5 +1,5 @@
 # Saves at the start of a turn (encounter_design.md → Saves at the start of a
-# turn): the Afflictions due for the Acting Combatant are rolled before its
+# turn): the Afflictions and Free Saves due for the Acting Combatant are rolled before its
 # turn starts and land when it does. The DM's own are rolled without dice; a
 # player with a phone rolls theirs on it, once the DM approves the Roll.
 
@@ -56,13 +56,14 @@ helpers do
     recs  = encounter_state.turn_saves(combatant[:id])
     phone = claimed_combatant?(combatant[:id])
     round = encounter_state.current_abs_round
-    start_of_turn_saves(combatant).map do |save|
+    turn_saves_due(combatant).map do |save|
       name = save[:affliction][:name].to_s
       rec  = recs[name] || {}
       mods = affliction_save_modifiers(save)
       calc = affliction_save_roll(save, circumstance: rec[:circumstance])
-      attr = (save[:affliction][:rule]['save'] || 'con').to_s
-      { name: name, label: condition_label(name), owner: save[:creature][:name],
+      free = save[:free]
+      attr = free ? free[:attribute] : (save[:affliction][:rule]['save'] || 'con').to_s
+      { name: name, label: free ? free_save_label(free) : condition_label(name), free: free, owner: save[:creature][:name],
         flow_id: "saves~#{combatant[:id]}~#{round}", task_id: "#{combatant[:id]}~#{name}~#{round}",
         roll_name: "#{SAVE_ATTRIBUTES[attr]} save", dice: save[:save_dice].to_i,
         tn: calc[:tn], starting_value: calc[:starting_value], bonus: DiceResolution.net_modifier(mods),
@@ -70,7 +71,7 @@ helpers do
         phone: phone, approved: !!rec[:approved], fudge: rec[:fudge] || 'none',
         circumstance: rec[:circumstance] || DiceResolution.circumstance_of(mods),
         rolled: !rec[:dois].nil?, amount: rec[:amount], new_potency: rec[:potency],
-        amount_label: turn_save_amount_label(save[:affliction][:rule]['effect']),
+        amount_label: free ? "#{free_save_conditions(free)} (1: stays, 0: ends)" : turn_save_amount_label(save[:affliction][:rule]['effect']),
         dice_rolled: rec[:dice], save: save }
     end
   end
@@ -85,24 +86,48 @@ helpers do
     end
   end
 
+  # "Stunned and Prone"
+  def free_save_conditions(free) = free[:conditions].map { |c| condition_label(c[:name]) }.join(' and ')
+
+  # "Confused (Lingering Confusion)"
+  def free_save_label(free)
+    [free_save_conditions(free), ("(#{free[:spell]})" unless free[:spell].to_s.empty?)].compact.join(' ')
+  end
+
+  # What a Free Save does: +stays+, or what a made one leaves.
+  def free_save_result_text(free, stays:)
+    return "#{free_save_conditions(free)} stays" if stays
+    free[:conditions].map do |c|
+      c[:leaves] ? "#{condition_label(c[:name])} becomes #{condition_label(c[:leaves])}" : "#{condition_label(c[:name])} ends"
+    end.join(', ')
+  end
+
   # "3 minor damage · Potency 9 → 7" for a rolled row.
   def turn_save_result_text(row)
+    return free_save_result_text(row[:free], stays: !row[:amount].to_i.zero?) if row[:free]
     left = row[:new_potency].to_i.zero? ? 'ends' : "Potency #{row[:potency]} → #{row[:new_potency]}"
     "#{row[:amount]} #{row[:amount_label]} · #{left}"
   end
 
   # "Constitution save · 5 dice @ TN 7 · Potency 9" for a row not rolled yet.
   def turn_save_roll_text(row)
-    "#{row[:roll_name]} · #{row[:dice]} dice @ TN #{row[:tn]} · Potency #{row[:potency]}"
+    text = "#{row[:roll_name]} · #{row[:dice]} dice @ TN #{row[:tn]}"
+    row[:free] ? text : "#{text} · Potency #{row[:potency]}"
   end
 
   # A save's result, kept until the turn starts: what it works out to, which
   # the DM may still change.
   def record_turn_save!(combatant, name, dois, by:, dice: nil)
+    if free_save_key?(name)
+      return encounter_state.note_turn_save(combatant[:id], name, dois: dois, amount: free_save_made?(dois) ? 0 : 1,
+                                                                  by: by, dice: dice)
+    end
     out = encounter_state.affliction_save_outcome(combatant[:id], name, dois) or return nil
     encounter_state.note_turn_save(combatant[:id], name, dois: dois, amount: out[:net_magnitude],
                                                          potency: out[:new_potency], by: by, dice: dice)
   end
+
+  def free_save_key?(name) = name.to_s.start_with?(Conditions::Instance::FREE_SAVE_PREFIX)
 
   # Roll, without dice, the saves of +combatant+ nobody has rolled yet: the
   # one named, or all of them.
@@ -122,6 +147,7 @@ helpers do
       next if rec[:dois].nil?
       amount  = Integer(amounts.to_h[name].to_s.strip, exception: false)
       potency = Integer(potencies.to_h[name].to_s.strip, exception: false)
+      amount, potency = amount&.clamp(0, 1), nil if free_save_key?(name)
       changes = {}
       changes[:amount]  = [0, amount].max  if amount
       changes[:potency] = [0, potency].max if potency

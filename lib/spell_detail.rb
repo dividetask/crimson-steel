@@ -24,6 +24,8 @@ module SpellDetail
     range = spell['range'].is_a?(Integer) ? "#{spell['range']} ft" : spell['range'].to_s
     school = spell['school'] && spell['school'].to_s.capitalize
     school += " (#{spell['subschool']})" if school && !spell['subschool'].to_s.empty?
+    marks = Array(spell['descriptors']) + Array(spell['properties']).map { |p| p.tr('_', '-') }
+    school += " [#{marks.join(', ')}]" if school && marks.any?
     # Default Spell damage (encounter_design.md): only Spells that state no
     # damage of their own, so the mod is not in any description.
     default_damage = spell['damage_mod'] || (spell['attack_roll'] && Array(spell['damage_type']).compact.any?)
@@ -37,7 +39,7 @@ module SpellDetail
       tier_min:    tiers.map(&:to_i).min,
       advanced:    !!spell['advanced'],
       range:       range.empty? ? '—' : range,
-      duration:    spell['duration'].to_s.empty? ? '—' : spell['duration'].to_s,
+      duration:    duration(spell).then { |d| d.empty? ? '—' : d },
       activation:  case spell['activation_time'].to_s
                    when '', 'main' then 'Main Action'
                    when 'bonus' then 'Bonus Action'
@@ -53,6 +55,14 @@ module SpellDetail
       schools:     schools(spell),
       conditions:  conditions(spell)
     }
+  end
+
+  # The Duration as every page and tablet shows it: a Channeled Ability ends
+  # with its caster's Concentration, so its `duration` is the longest it lasts.
+  def duration(spell)
+    text = spell['duration'].to_s
+    return text unless spell['channel'].is_a?(Hash)
+    ['', 'concentration'].include?(text) ? 'Concentration' : "Concentration (max #{text})"
   end
 
   # The School and Subschool, each with its config description
@@ -97,17 +107,42 @@ module SpellDetail
     text = spell['description'].to_s.downcase
     found += (names.keys - TEXT_ONLY_WORDS).select { |n| text.match?(/\b#{Regexp.escape(n.tr('_', ' '))}\b/) }
     found.uniq.map { |n| { name: titleize(n), description: names.dig(n, 'description').to_s } }
-         .concat(terms(text))
+         .concat(afflictions(spell)).concat(terms(text)).concat(properties(spell))
          .reject { |c| c[:description].empty? }
   rescue StandardError
     []
   end
+
+  # The Affliction it or its attacks inflict (abilities_design.md → Affliction Spells, Strike Block), read from its rule.
+  def afflictions(spell)
+    name = spell['affliction'] || spell.dig('strike', 'affliction') or return []
+    rule = Conditions::Catalog.shared.affliction(name) or return []
+    fx = rule['effect'] || {}
+    harm = case fx['kind']
+           when 'ability_damage'   then "#{fx['severity']} #{ATTRIBUTE_NAMES[fx['attribute'].to_s]} damage"
+           when 'hit_point_damage' then "#{fx['severity']} damage"
+           else fx['name'].to_s.tr('_', ' ')
+           end
+    save = ATTRIBUTE_NAMES[(rule['save'] || 'con').to_s]
+    [{ name: titleize(name), description: "#{titleize(rule['category'] || 'other')}. #{save} save every #{rule['save_frequency'] || 'round'}. #{harm.sub(/\A./, &:upcase)}." }]
+  end
+
+  ATTRIBUTE_NAMES = { 'str' => 'Strength', 'dex' => 'Dexterity', 'con' => 'Constitution',
+                      'int' => 'Intelligence', 'wis' => 'Wisdom', 'cha' => 'Charisma' }.freeze
 
   # The glossary terms its description uses (abilities_config.yaml → Spell Screen Terms): Light Level.
   def terms(text)
     Abilities.catalog.config.spell_screen_terms.filter_map do |term, words|
       next unless Array(words).any? { |w| text.match?(/\b#{Regexp.escape(w.to_s.downcase)}\b/) }
 
+      { name: term, description: SheetCards.glossary_entry('abilities', term).to_s }
+    end
+  end
+
+  # What each of its properties means (abilities_glossary.md → Language-Dependent).
+  def properties(spell)
+    Array(spell['properties']).map do |p|
+      term = p.split('_').map(&:capitalize).join('-')
       { name: term, description: SheetCards.glossary_entry('abilities', term).to_s }
     end
   end

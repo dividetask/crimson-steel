@@ -196,6 +196,7 @@ module Conditions
         triggers: {
           on_create:      trig['on_create'],
           on_enter:       trig['on_enter'],
+          on_start_of_turn: trig['on_start_of_turn'],
           on_end_of_turn: trig['on_end_of_turn']
         },
         ends_on_round: z['ends_on_round']&.then { |r| Integer(r) },
@@ -210,6 +211,7 @@ module Conditions
         'triggers' => {
           'on_create'      => z[:triggers][:on_create],
           'on_enter'       => z[:triggers][:on_enter],
+          'on_start_of_turn' => z[:triggers][:on_start_of_turn],
           'on_end_of_turn' => z[:triggers][:on_end_of_turn]
         }.compact,
         'ends_on_round' => z[:ends_on_round],

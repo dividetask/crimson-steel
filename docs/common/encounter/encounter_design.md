@@ -59,7 +59,7 @@ At the start of your turn, in this order:
 1. Roll the save for each affliction that has come due (Chapter 11).
 2. Your combat pool refills.
 3. Effects on you that run out this round end.
-4. You take what is due: your acid counter, burning, a lingering area you stand in, then regeneration (Chapters 11 and 12).
+4. You take what is due: your acid counter, burning, a lingering or poisonous area you stand in, then regeneration (Chapters 11 and 12).
 5. Shock you carry comes out of your combat pool, one die per point (Chapter 11).
 
 Then you take your actions, in any order.
@@ -128,7 +128,7 @@ An attack gains a circumstance bonus against a target that is not ready:
 | --- | --- | --- |
 | flatfooted | It declares no defense against the attack. | +{{Flatfooted Bonus > amount}} |
 | unaware | It is unaware of you. | +{{Unaware Bonus > amount}} |
-| helpless | It cannot act, or is paralyzed, unconscious, frozen or pinned. | +{{Helpless Bonus > amount}} |
+| helpless | It cannot act, or is asleep, paralyzed, unconscious, frozen or pinned. | +{{Helpless Bonus > amount}} |
 
 A spell resisted by a save gains none of them.
 
@@ -157,7 +157,7 @@ Damage = base damage + all your bonuses on the attack roll + the check’s net s
 - Your bonuses are the total you had on the attack roll, penalties included. A magical weapon’s bonus damage is the guidance bonus in that total, so it is not added again.
 - **Inherent damage reduction** is {{Inherent Damage Reduction Per Tier}} for each tier the target stands above the source of the damage. Both reductions also come off damage from spells and abilities.
 
-Any hit dealing zero or less damage is considered a miss. A hit that deals physical damage also causes bleeding, at a potency of the weapon’s bleed plus the damage dealt, and delivers any poison the weapon carries (Chapter 11). Both first resolve at the start of the target’s next turn.
+Any hit dealing zero or less damage is considered a miss. A hit that deals physical damage also causes bleeding, at a potency of the weapon’s bleed plus the damage dealt, and delivers any poison the weapon or natural attack carries, at the same potency (Chapter 11). A target that cannot bleed is still poisoned. Both first resolve at the start of the target’s next turn.
 
 *Example.* You hit with 3 net successes. Your weapon’s base damage is 4, your attack roll had +1 competency (prowess) and +1 inherent, and the target’s armor has damage reduction 2. You deal 4 + 2 + 3 − 2 = 7 damage. If the weapon’s bleed is 5, the target bleeds at potency 12.
 
@@ -204,7 +204,7 @@ A fall deals {{Falling Damage Per 10 Feet}} physical damage for every full {{Fal
 
 @implementation
 - **Offer.** A preview of a Claw hit by a Creature with `Rend` (Encounter::State `rend_ready?`: no claw held, Rend not used this round) returns `rend_available: true`. The route then offers no damage reactions or Healing Word: the builder asks **Second claw** / **Stop at one claw** first. *Stop* previews again with `rend: decline`, an ordinary hit.
-- **Hold.** *Second claw* commits with `rend: hold`: the Combat Pool, Main Action and Luck are spent as for any attack, but the damage (after reductions and any DM override) is stored on the attacker's Combatant (`rend_held`: target, damage, Threshold, Damage Type, the weapon's Bleed and poison constants) and `rend_round` is set. Nothing lands. The turn panel reopens on Attack, limited to the Claw and the held target, with **Land it alone** (`POST /encounter/rend/land`).
+- **Hold.** *Second claw* commits with `rend: hold`: the Combat Pool, Main Action and Luck are spent as for any attack, but the damage (after reductions and any DM override) is stored on the attacker's Combatant (`rend_held`: target, damage, Threshold, Damage Type, the weapon's Bleed and its poison) and `rend_round` is set. Nothing lands. The turn panel reopens on Attack, limited to the Claw and the held target, with **Land it alone** (`POST /encounter/rend/land`).
 - **Pair.** The next Claw attack by that attacker on that target adds the held damage to its own (`damage_math.rend_first`). A hit adds both; a miss lands the held damage alone (`rend_second_missed`). Either way the commit applies it with one *Apply Damage*, Bleed and poison on the total, and clears `rend_held`.
 - **Ending the turn** with a claw still held lands it alone (`land_rend!` in the per-turn cleanup).
 
@@ -238,7 +238,7 @@ Play is always in one of five **Phases**: Combat, Looting, Traveling, Social, or
 | `started_tick` / `upkeep_tick` / `ended_tick` | integer or null | The Time Tick (counted from the start of Combat, `elapsed_time_ticks`) in which the Combatant's turn was last started, its turn upkeep last ran, and its turn was last ended. What the start and the end of a turn do happens once a Time Tick (*Start Turn* → Once a turn). Cleared at *Start Combat*. |
 | `main_actions_remaining` | integer | Main Actions the Combatant has left this turn. `-1` before the Combatant's first turn; set to `Main Actions Per Turn` ({{Main Actions Per Turn}}) when the turn begins, or to fewer while a Condition limits them (*Conditions on a turn*); decremented by a committed Attack / Move / Cast / Item, and by a Special whose activation is a Main Action (Bardic Inspiration); set to 0 by *Maintain Long Cast*. The cap is enforced for every Combatant, the Game Master's included: a Main Action with none left is refused (`No Main Actions left`), the full round attack aside. The Game Master grants more by hand (*Set Main Actions Remaining*). *Maintain Long Cast* alone asks for them. |
 | `weapon_attacks_only` | boolean | Full round attack: `true` when the Combatant's turn begins with all its Main Actions (a Condition that limits them leaves no full round attack — *Conditions on a turn*); set `false` by any committed Main Action other than a weapon attack — a Move (except by a Creature with Pounce), a Main-action Cast, an Item, a Main-action Special, a spell's strike (Spiritual Weapon), End Rage. Bonus, Reaction and Free actions leave it, a spell's free attack among them. While `true`, weapon attacks may continue past the two Main Actions, limited only by the Combat Pool. Abilities marked `requires_weapon_attacks_only` (Reckless Attacks) add their Combat Pool dice only while it is `true`; once those extra dice are spent, only weapon attacks are left that turn. |
-| `rend_held` | object or null | Rend: a first Claw hit waiting for the second — `target_id`, `damage` (after its reductions), `threshold`, `dtype`, `bleed` and `poison_name` / `poison_potency` (the weapon's constants), `extra_resilience`. Cleared when it lands (*Rend*). |
+| `rend_held` | object or null | Rend: a first Claw hit waiting for the second — `target_id`, `damage` (after its reductions), `threshold`, `dtype`, `bleed` (the weapon's constant) and `poison_name`, `extra_resilience`. Cleared when it lands (*Rend*). |
 | `rend_round` | integer or null | The Round Rend was last used in: once per Round. |
 | `time_tick_schedule` | list of integer | Time Ticks within a Round on which this Combatant acts. Recomputed when Time Ticks Per Round changes. |
 | `ready_draw` | string or null | The piece the Combatant holds ready — ammunition, or a thrown weapon, drawn in advance (*Draw*). Kept across turns until an attack uses it. Cleared at *Start Combat*. |
@@ -442,12 +442,12 @@ Acting Combatants is an internal computation, not a public entry point — calle
 
 Inputs: a Combat ID.
 
-A turn starts by itself as it passes to a Combatant — at the top of the order when Combat starts, through *Advance Turn*, or when the Game Master names the Acting Combatant by hand — unless the Combatant owes an Affliction Save this Round. Then the turn waits: its Combat Pool is left as it was, it has no Main Actions, and nothing is offered to it until every Save is handled (*Saves at the start of a turn*). No Save is rolled before the Game Master has set its modifiers. The Game Master then starts the turn. Naming the Combatant that is already acting changes nothing.
+A turn starts by itself as it passes to a Combatant — at the top of the order when Combat starts, through *Advance Turn*, or when the Game Master names the Acting Combatant by hand — unless the Combatant owes an Affliction Save this Round or a Free Save. Then the turn waits: its Combat Pool is left as it was, it has no Main Actions, and nothing is offered to it until every Save is handled (*Saves at the start of a turn*). No Save is rolled before the Game Master has set its modifiers. The Game Master then starts the turn. Naming the Combatant that is already acting changes nothing.
 
 **Once a turn.** What the start of a turn does happens once for each turn. When the Game Master steps back to a Combatant that has already acted in this Time Tick (`started_tick`), its turn goes on as it was left — its Combat Pool and Main Actions as they stood — and nothing asks for *Start Turn*. A Combatant that has not acted yet in this Time Tick has its turn started, by itself or after its Saves as above, however the turn reached it. So has one that was passed over in this Time Tick and is then given the turn, but its upkeep is not run again (`upkeep_tick`). The same holds for the end of a turn (*Advance Turn*, step 1).
 
 Behavior, for the Acting Combatant whose turn has not been started (anyone else: nothing happens):
-1. Land each Affliction Save the Combatant owes this Round (*Saves at the start of a turn*): the ones rolled beforehand as the Game Master left them, the rest rolled now. Empty `turn_saves`. Set `turn_started = true` and `started_tick`.
+1. Land each Affliction Save and Free Save the Combatant owes this Round (*Saves at the start of a turn*): the ones rolled beforehand as the Game Master left them, the rest rolled now. Empty `turn_saves`. Set `turn_started = true` and `started_tick`.
 2. Refill the Combat Pool (`combat_pool_spent = 0`).
 3. *Apply Per-Turn Setup*: the Luck Points end here.
 4. Reset `committed_this_turn` on its Casting Entries.
@@ -470,6 +470,17 @@ While a turn waits to be started, the Game Master is shown each Affliction Save 
 - A roll is forgotten when the turn passes to another Combatant before it was started. A turn given back meanwhile (*Back A Turn*) is not that: the rolls are kept.
 
 **Old states.** A Combat saved before this rule has no `turn_started`: its turns count as started.
+
+#### Free Saves
+
+A Condition laid by a Spell whose `target_escape_save` is a free action (Confusion) is saved against at the start of each of its Creature's turns, along with the Afflictions and under the same rules: who rolls it, the Game Master's approval, and landing when the turn starts.
+
+- **Due** at the start of every turn the Creature takes while the Condition lasts, the first being its next turn after the cast. Each is made once a turn. Outside Combat none is rolled.
+- **One Save per Spell**, however many Conditions the Spell laid.
+- **The Roll** is the named Save at its Dice Cap, with the modifiers of an Affliction's Save: the Creature's own and its Inherent Bonus, less the caster's Inherent Bonus. The casting check does not oppose it, and there is no Potency.
+- **A made Save** reaches the Default Success Threshold and ends every Condition the Spell laid, or those its `ends` names (`on_success: step_down`: moves each one step down its ladder). Otherwise they stay. The Game Master may change which of the two it is until the turn starts.
+- It is kept in `turn_saves` under `free_save_<source>`: `amount` 1 when the Conditions stay, 0 when they end, and no `potency`.
+- Damage a Spell repeats until the Save is made is dealt by the Game Master.
 
 ### Automate Turn
 
@@ -612,7 +623,7 @@ A Condition laid by a Spell whose `target_escape_save` has a full turn action (B
 - **A full turn action.** It is refused unless every Main Action of the turn is still unspent. It spends all of them and ends the full round attack, whether or not the save is made.
 - **A made save** reaches the Default Success Threshold. It ends the Condition, or, with `on_success: step_down`, lays the next less severe step of the Condition's ladder for the turns it had left (blind → clouded vision → dazzled → none). The step keeps the escape save, so the Creature can save against it on a later turn.
 
-A free action escape save (`action: free`) is not offered here.
+A free action escape save (`action: free`) is not offered here: it is a Free Save, rolled before the turn starts (*Saves at the start of a turn*).
 
 ### Can Move?
 
@@ -838,7 +849,8 @@ Behavior: resolution is client-side (the JS Dice/Check engine) and comes back to
 | The Variant has | The cast is aimed at |
 |---|---|
 | a Save and a cone anchored on its caster | the creatures its cone catches — *An aimed cone*, below |
-| `target: self`, or an Area anchored on its caster | the caster, without asking; an Area's Zone is anchored on the caster's Token |
+| a Save its targets roll and any other Area anchored on its caster | every other creature in the Area — *A Save around its caster*, below |
+| `target: self`, or an Area anchored on its caster | the caster, without asking; an Area's Zone is anchored on the caster's Token — but one that lays `modifiers` is on its allies too: *A blessing around its caster*, below |
 | an attack roll and an Area anchored on its target | one creature — *A burst*, below |
 | `alt_target` and an Area anchored on its target | one creature, which rolls the Save; a failed Save lays its Effects and the Zone follows that creature, a made Save negates the Spell and no Zone is placed — *Aimed at a creature or a point*, below |
 | any other Area | a point on the Map; the creatures its footprint catches roll the Save |
@@ -850,7 +862,11 @@ Behavior: resolution is client-side (the JS Dice/Check engine) and comes back to
 
 An Area Spell whose `duration` is `instant` is over when it resolves and leaves no Zone.
 
-**Aimed at a creature or a point.** A Spell with `alt_target` (`../abilities/abilities_design.md` → Ability Schema; Silence) is offered twice in the Cast list: as itself, aimed at a creature (the table above), and as *\<Spell\> (at a point)* — or *(on an object)* — keyed `<Spell>@point` / `<Spell>@object`. That second cast has no Save and rolls nothing: its caster pays its Mana and the Action Minimum in Combat Pool dice; at a point its Area is placed on the Map and the creatures it catches roll nothing. On an object a Spell with an Area is placed the same way, where the object is, and the DM drags that Zone by its center handle to follow the object (`POST /atlas/move_zone`, DM only, a point-anchored Zone only); one with no Area places no Zone. A Spell whose `alt_target` lists both is offered three times. *Cast* reads the key itself (`claim_alt_aim!`) and refuses it for a Spell without that `alt_target`.
+**Aimed at a creature or a point.** A Spell with `alt_target` (`../abilities/abilities_design.md` → Ability Schema; Silence) is offered twice in the Cast list: as itself, aimed at a creature (the table above), and as *\<Spell\> (at a point)* — or *(on an object)* — keyed `<Spell>@point` / `<Spell>@object`. That second cast has no Save and rolls nothing: its caster pays its Mana and the Action Minimum in Combat Pool dice; at a point its Area is placed on the Map and the creatures it catches roll nothing. An Area with a Save of its own (`on_create`: Grease) is the exception: its caster rolls the casting check, and each creature it catches rolls that Save. On an object a Spell with an Area is placed the same way, where the object is, and the DM drags that Zone by its center handle to follow the object (`POST /atlas/move_zone`, DM only, a point-anchored Zone only); one with no Area places no Zone. A Spell whose `alt_target` lists both is offered three times. *Cast* reads the key itself (`claim_alt_aim!`) and refuses it for a Spell without that `alt_target`.
+
+**A blessing around its caster.** A Variant with `modifiers`, an Area anchored on its caster and no Save or attack roll (Proper Might, Simple Resistance, Magic Vestments, Standard Divine Favor, Mass Guarded Sight) lays them, as it is cast, on the caster and on every living ally whose Token's centre is in the Area. An ally is a Combatant of the caster's side: the Player Characters, or everyone else. The bonus rides those creatures for the Spell's `duration` wherever they go, one that comes near later gains nothing, and no Zone stays on the Map. With no Token on the active Map, the caster alone is blessed. A Potion or an Oil of it works on the one creature it is used on.
+
+**A Save around its caster.** A Variant with an Area anchored on its caster (not a cone) and a Save its targets roll (Lesser Glamour) catches every other living creature whose Token's centre is in the Area as it is cast, allies too. Each rolls the Save; the caster never does. Nobody is picked: with a Token on the active Map the builder offers the creatures it catches as one choice, `around`, which a player's own cast declares by itself. When the caster has no Token there, the Game Master names them. The Area's Zone is anchored on the caster's Token and moves with it. A creature that comes into it later is asked for no Save yet (*Handle Movement Notification* is not built).
 
 **Suppressed magic.** A Zone whose Area carries `suppress` (`../abilities/abilities_design.md` → Area; the Silence series) holds the magic of every creature whose Token stands in it, read from where the Token is **now**: walking in holds it, walking out frees it, and a Zone that follows a creature holds it wherever it goes. The `silenced` Condition (Trivial Gag, Gag) holds like `silence`, wherever the creature stands. The strongest Zone a creature is in counts (`Encounter::MagicSuppression`):
 
@@ -879,7 +895,7 @@ In `resolve_cast_payload` the Spell carries `burst: true`; a target sent with a 
 **Channel a held Spell.** A cast is never a channel. Casting a Spell does what the Spell does, at once, whatever else its caster holds: Heal heals at every cast. Each cast of a Spell whose channel is `fire` or `maintain` (`../abilities/abilities_design.md` → *Channel Block*) — of a Spell the caster knows, from a Potion or from a Scroll — begins a Concentration Entry of its own, and the cast counts as that entry's channel for the turn.
 
 - **Its own channel.** While the entry is held, the caster's Cast list offers it as a channel beside the Spell: a Main Action, for no Mana, which keeps that cast going for the turn. Several casts of one Spell are several channels, each kept up or let go on its own. A caster who knows no Spell (the drinker of a Potion) has the Cast list for its channels alone.
-- **What it does** depends on the Spell: a cone is aimed again (*An aimed cone*); an `attack_roll` channel attacks again, at a target picked anew (Steady Rending Chord); a channel whose effect scales with the casting check rolls it and applies only that effect, to the creatures its cast acted on (`targets`) that are still Combatants and nobody else — with none of them left it acts on nobody, and still keeps the cast going: Heal reduces their bleeding and heals nothing again, and the drinker of a Potion of Heal channels it on themselves; any other is upkeep, which rolls nothing and touches nobody (Mage Hand, Illusion, Phantasm).
+- **What it does** depends on the Spell: a cone is aimed again (*An aimed cone*); an `attack_roll` channel attacks again, at a target picked anew (Steady Rending Chord); a `fire` channel with `retarget`, an Area and a Save (Grand Rending Chord) places its Area again, and the creatures it catches save against the new check, so no Zone stays on the Map between turns; a channel whose effect scales with the casting check rolls it and applies only that effect, to the creatures its cast acted on (`targets`) that are still Combatants and nobody else — with none of them left it acts on nobody, and still keeps the cast going: Heal reduces their bleeding and heals nothing again, and the drinker of a Potion of Heal channels it on themselves; any other is upkeep, which rolls nothing and touches nobody (Mage Hand, Illusion, Phantasm).
 - **Its Skill** is the one its cast was made with (`cast_skill`).
 - **Not channeled.** A turn that ends without an entry's channel ends that cast (*End-of-turn channel check*), and with it everything it laid (*End Concentration*) — and nothing of another cast of the same Spell.
 
@@ -929,7 +945,7 @@ What a Critical adds is the Spell's to say and the Game Master's to apply: who f
 
 **A ranged weapon draws before it attacks.** `enrich_attack_payload!` adds the Draw Cost to the attacker's Speed when the weapon's piece is not in hand, and the commit uses the piece up (`Encounter::State#use_draw`). See *Draw*.
 
-**Free attacks and blocks are used first.** A Spell version with `free_attacks` / `free_blocks` (Standard Spiritual Weapon and up, Standard Spiritual Shield and up) gives that many: free attacks per its caster's turn (reset when the caster's next turn begins), free blocks per round (reset when the round changes), counted on the Spell's concentration entry or defend-action. When its caster strikes or blocks with it and one is left, the builder uses it: its dice (light = Main Action Minimum, heavy = the Dice Cap) cost no Combat Pool, dice added on top do, and a free attack takes no Main Action — it is a Free action, so a full round attack carries on after it. Past its free ones the conjured weapon or shield acts only on its caster's own Combat Pool dice — **Direct Control** (`encounter_glossary.md`). The count shows on the Spell's button and its Conditions badge (`Standard Spiritual Weapon (conc · 1 free)`). A conjured weapon's strike is activated like any channeled Spell: it is listed with the caster's Spells as *Standard Spiritual Weapon (channel)* — in the Cast builder, and as a button of its own on the tablets — a Free action while a free attack is left, a Main Action after. A free attack asked for on a tablet and not resolved yet counts as used when the next strike is offered.
+**Free attacks and blocks are used first.** A Spell version with `free_attacks` / `free_blocks` (Standard Spiritual Weapon and up, Standard Spiritual Shield and up) gives that many: free attacks per its caster's turn (reset when the caster's next turn begins), free blocks per round (reset when the round changes), counted on the Spell's concentration entry or defend-action. When its caster strikes or blocks with it and one is left, the builder uses it: its dice (light = Main Action Minimum, heavy = the Dice Cap) cost no Combat Pool, dice added on top do, and a free attack takes no Main Action — it is a Free action, so a full round attack carries on after it. Past its free ones the conjured weapon or shield acts only on its caster's own Combat Pool dice — **Direct Control** (`encounter_glossary.md`). The count shows on the Spell's button and its Conditions badge (`Standard Spiritual Weapon (conc · 1 free)`). A Spell with a Strike Block (Strangling Vines) has one free light attack for each creature it may strike and no other attack: `../abilities/abilities_design.md` → *Strike Block*. A conjured weapon's strike is activated like any channeled Spell: it is listed with the caster's Spells as *Standard Spiritual Weapon (channel)* — in the Cast builder, and as a button of its own on the tablets — a Free action while a free attack is left, a Main Action after. A free attack asked for on a tablet and not resolved yet counts as used when the next strike is offered.
 
 **Healing Word answers a hit after its damage is rolled.** Healing Word is a Reaction, cast after the damage is announced and before it is recorded. Once the Game Master has approved an attack's or a Spell's damage, it is offered to every Combatant on the target's side (the target included) who knows a Healing Word version, still has its Reaction, and can pay its Mana and dice; while anyone is being asked, the damage is not recorded. Nobody casts it: the damage is recorded as approved, with nothing more asked of the Game Master. Someone casts it: the Game Master approves the casting Roll's modifiers as for any Roll, the caster rolls it, and the Game Master approves the damage again before it is recorded. Several may cast it on one hit, and their Healing Words stack. Each prevents its version's damage per Success, up to its cap, before Bleed and the Severity split (`Encounter::State#apply_healing_word`). Advanced and Superior turn what the hit did not use into temporary hit points. The caster pays the dice from their Combat Pool and the Mana for the version's Tier.
 
@@ -1120,6 +1136,12 @@ The upkeep runs before the turn's Main Actions are granted, so an Effect that ha
 
 A second cast of the same Spell by the same caster places a Zone of its own; the first runs its course.
 
+**Afflicting Areas.** An Area of an Affliction Spell (`../abilities/abilities_design.md` → *Affliction Spells*) gives its Affliction to each Creature that starts its turn inside its Zone, as *Lingering Areas* finds them. The potency without Successes is fixed at the cast and kept with the Zone Effect (`metadata.afflict`), with the net Successes of the cast against each Creature it caught.
+
+- **The first dose** of a Creature the cast caught adds its net Successes. Every later dose, and any dose of a Creature that walked in after the cast, does not.
+- **Order.** The turn's saves are rolled before the upkeep, so a dose is resisted from the Creature's next turn on.
+- **Shown** in `turn_start`, as a lingering Area's damage is.
+
 **Main Actions.** A turn grants `MAIN_ACTIONS_PER_TURN` Main Actions unless one of the Creature's Conditions carries a flag that says otherwise:
 
 | Flag | Main Actions granted | Carried by |
@@ -1129,7 +1151,7 @@ A second cast of the same Spell by the same caster places a Zone of its own; the
 
 `no_main_actions` wins when both apply. A turn that begins with fewer than `MAIN_ACTIONS_PER_TURN` Main Actions has no full round attack (`weapon_attacks_only` starts `false`).
 
-A stunned Creature keeps its place in the order: its turn comes up with no Main Actions and an empty Combat Pool (the Condition sets its Combat Pool to nothing, which *Get Combat Pool* reads through Conditions' *Adjust Value*). A Target Escape Save is offered whatever the Condition takes away: Hideous Laughter leaves a stunned Creature its Full Round check and nothing else. A Creature whose Condition carries `cannot_act` (paralyzed, unconscious) is skipped (*A Creature that cannot act is skipped, not passed over*, above); the Dead are passed over.
+A stunned Creature keeps its place in the order: its turn comes up with no Main Actions and an empty Combat Pool (the Condition sets its Combat Pool to nothing, which *Get Combat Pool* reads through Conditions' *Adjust Value*). A Target Escape Save is offered whatever the Condition takes away: a stunned Creature still makes a full turn one (*Break Free → Save Again*), and a free one (Hideous Laughter) is rolled before the turn starts, so a Creature that makes it has its whole turn. A Creature whose Condition carries `cannot_act` (paralyzed, unconscious) is skipped (*A Creature that cannot act is skipped, not passed over*, above); the Dead are passed over.
 
 **No reactions.** *Creature Can React?* closes every Reaction to a Combatant that cannot act, whose Condition carries `cannot_react` (distracted, frozen, pinned, casting), or that is in the middle of a Long Cast (*Long Cast → While casting*) — see *Defensive Actions → No reactions*.
 
@@ -1140,11 +1162,11 @@ A stunned Creature keeps its place in the order: its turn comes up with no Main 
 **No aggressive actions.** While one of the Creature's Conditions carries `no_aggressive_actions` (lulled), *Attack / Cast / Use Item* refuse it every aggressive action, on a preview as on a commit:
 
 - **An attack**: a weapon attack, and a conjured weapon's strike, free or not.
-- **An aggressive Spell**, cast by itself or from an Item: one whose Variant makes an attack roll, deals damage (it names a `damage_type`), or has a Save its targets roll (`save_target` is `target` or `area_creatures`). A Spell whose Save lays nothing but a Condition that itself carries `no_aggressive_actions` (Lull) is not aggressive: it calms.
+- **An aggressive Spell**, cast by itself or from an Item: one whose Variant makes an attack roll, deals damage (it names a `damage_type`), or has a Save its targets roll (`save_target` is `target` or `area_creatures`). A Spell whose Save lays nothing but a Condition that itself carries `no_aggressive_actions` (Calm) is not aggressive: it calms.
 
 Everything else stays open to it — a Move, a Defensive Action, Break Free, a Spell that harms nobody. A Long Cast may be begun: it is aimed at nobody until it is finished. Left to the Game Master: Special Abilities and Roll Table Reactions, none of which is sorted into aggressive or not, and whatever else the Condition's Spell asks of the Creature in words.
 
-**Ended by a hostile action.** A Condition that carries `ends_when_attacked` (lulled) ends when a hostile action is aimed at its Creature or at one of its allies. A hostile action is an attack or an aggressive Spell, as above, once it is committed — hit or miss, Save made or failed, whoever makes it. It is aimed at the attack's target, or at every target of the Spell, the creatures its Area catches among them. A Creature's allies are the Combatants on its side: the Player Characters are one side and every other Combatant the other. The preview already names what the commit will end (`ends_conditions`). Damage that nobody aims — Burning, a Lingering Area — ends nothing.
+**Ended by a hostile action.** A Condition that carries `ends_when_attacked` (lulled) ends when a hostile action is aimed at its Creature or at one of its allies. A hostile action is an attack or an aggressive Spell, as above, once it is committed — hit or miss, Save made or failed, whoever makes it. It is aimed at the attack's target, or at every target of the Spell, the creatures its Area catches among them. A Creature's allies are the Combatants on its side: the Player Characters are one side and every other Combatant the other. The preview already names what the commit will end (`ends_conditions`). A Condition laid with `attacked_alone` (Calm Crowd) ends only for the Creature the action is aimed at. Damage that nobody aims — Burning, a Lingering Area — ends nothing.
 
 **Timed in the Creature's own turns.** A Condition laid for a number of turns lasts that many of the affected Creature's **own** turns. Conditions' *End Turn* counts one off at the end of each of that Creature's turns, whether or not it could act in it, and removes the Condition when none are left. A turn the Creature is in the middle of when the Condition lands is not one of them. Counting the Creature's own turns rather than Rounds is what makes a one-turn stun cost exactly one turn, wherever the one who laid it sits in the order.
 

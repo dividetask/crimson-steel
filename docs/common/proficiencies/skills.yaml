@@ -7,7 +7,7 @@ Skills:
   # Strength
   athletics:
     attribute: str
-    description: Climbing, jumping, swimming, grappling, and the combat maneuvers. Each check to climb moves you a quarter of your speed. Raw force — forcing a door, lifting a gate — is a Strength check, not athletics.
+    description: Climbing, jumping, swimming, grappling, and the combat maneuvers. Each check to climb moves you a quarter of your speed. You can climb at half your speed with a -2 Circumstance penalty. Raw force — forcing a door, lifting a gate — is a Strength check, not athletics.
 
   # Dexterity
   acrobatics:

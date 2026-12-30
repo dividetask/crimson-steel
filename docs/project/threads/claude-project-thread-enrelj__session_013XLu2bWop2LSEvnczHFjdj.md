@@ -79,3 +79,14 @@
 **Done:** in the review file and the YAML draft, Grudge is no longer language-dependent, Clerics of Vengeance may pick it, and Petty Grudge adds: "A spell lost this way is not cast and costs no mana."
 
 **Open:** Grudge's approval; whether Despair is a Bard spell too; the domains of Despair, Recall, Creation and Shape Stone; and questions 2 and 3 of entry 1.
+
+## 9. Grudge approved (2026-12-30)
+
+**Said:** "Make T3 a 30' radius and only affect enemies. This spell is approved"
+
+**Done:**
+- Petty Grudge, Grudge, Seething Feud and Blood Feud are in the catalog, with the crossed blades as their icon (Claude's pick). The draft is out of `spells_not_approved.yaml`.
+- Merged `claude/project-thread-13xxim` first; its APKs, build log and device logs were left out.
+- The app asks for the save when the spell is cast. The penalty, the bonus and the save before each attack on someone else are the DM's for now (developers_guide.md → *Combat and magic*).
+
+**Open:** whether Despair is a Bard spell too; the domains of Despair, Recall, Creation and Shape Stone; and questions 2 and 3 of entry 1. Foresight is the next group.

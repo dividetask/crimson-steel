@@ -26,7 +26,7 @@ apprentice_wizard_spell_loadout:
     - { series: Muffle }
     - { series: Detect Magic }
     - { series: Sift }
-    - { series: Wisp }
+    - { spell: Wisp }
 
 utility_wizard_spell_loadout:
   always: [Cold Dart]
@@ -66,7 +66,7 @@ battle_wizard_spell_loadout:
     - { series: Magic Vestments, weight: 2 }
     - { series: Magic Weapon, weight: 2 }
     - { series: Web, weight: 2 }
-    - { series: Hold Person, weight: 2 }
+    - { series: Paralysis, weight: 2 }
     - { series: Might }
     - { series: Fear }
     - { series: Create Pit }
@@ -82,7 +82,7 @@ archmage_spell_loadout:
     - { series: Magic Vestments, weight: 2 }
     - { series: Dimensional Space, weight: 2 }
     - { series: Scry, weight: 2 }
-    - { series: Hold Person, weight: 2 }
+    - { series: Paralysis, weight: 2 }
     - { series: Command }
     - { series: Charm }
     - { series: Confusion }
@@ -94,7 +94,7 @@ archmage_spell_loadout:
     - { series: Web }
     - { series: Magic Weapon }
     - { series: Blur }
-    - { series: Darkvision }
+    - { series: Low Light Vision }
     - { series: Benign Transposition }
     - { series: Create Pit }
 
@@ -127,13 +127,13 @@ storm_sorcerer_spell_loadout:
 enchanter_sorcerer_spell_loadout:
   always: [Charm, Command]
   from:
-    - { series: Hold Person, weight: 3 }
+    - { series: Paralysis, weight: 3 }
     - { series: Hideous Laughter, weight: 2 }
     - { series: Illusion of Calm, weight: 2 }
     - { series: Confusion }
     - { series: Fear }
     - { series: Daze }
-    - { series: Lull }
+    - { series: Calm }
     - { series: Phantasm }
     - { series: Disguise }
     - { series: Murderous Command }
@@ -155,7 +155,7 @@ pyromancer_sorcerer_spell_loadout:
     - { series: Might }
     - { series: Fear }
     - { series: Web }
-    - { series: Hold Person }
+    - { series: Paralysis }
     - { series: Mage Hand }
 
 # --- Bards -------------------------------------------------------------

@@ -412,7 +412,7 @@ All with 600 Rounds in an hour.
 
 **Modifiers Against, attribute at zero.** Given `attribute_score("str") = 4` and 4 Ability Damage to `str`, and no Effect applied: for `melee`, `[Circumstance, +2, prone]`; for `ranged`, `[Circumstance, -2, prone]`.
 
-**Helpless?** A baseline Creature: false. Carrying `paralyzed` or `unconscious`: true. Carrying `prone`, `held` or `stunned`: false. Dying: true. Strength or Dexterity at zero: true.
+**Helpless?** A baseline Creature: false. Carrying `asleep`, `paralyzed` or `unconscious`: true. Carrying `prone`, `held` or `stunned`: false. Dying: true. Strength or Dexterity at zero: true.
 
 **Toxicity past the Threshold costs Charisma until the Creature drops.** Given `charisma = 2, tier = 2` (threshold 4) and `magic_toxicity = 4`. *Apply Magic Toxicity* with `amount = 2, kind = forced`: 2 Charisma damage, so Charisma is at zero and the Creature cannot act; `magic_toxicity = 6` is short of the Toxicity cap `floor(2 × 4) = 8`, so it is not Dead. With `amount = 1`: 1 Charisma damage, and it can still act.
 

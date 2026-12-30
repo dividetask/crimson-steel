@@ -269,7 +269,7 @@ characters:
           - lesser_beguiling_gift
           - lesser_command
           - lesser_healing_word
-          - hideous_laughter
+          - laughing_fit
   group: enemy
   tags:
   - enemy_template

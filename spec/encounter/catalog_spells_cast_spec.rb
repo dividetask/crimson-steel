@@ -78,20 +78,20 @@ RSpec.describe 'Casting the shipped Spells', type: :request do
 
   describe 'the Spells of the enchantment and augury round' do
     it 'lays what a failed Save names: Daze by its Tier, Glamour for its minute' do
-      cast('Trivial Daze')
+      cast('Daze')
       expect(conditions).to eq([{ name: 'distracted', turns_left: 1 }])
-      cast('Lesser Daze')
+      cast('Stun')
       expect(conditions).to include({ name: 'stunned', turns_left: 1 })
-      cast('Lesser Daze', save: -2) # a fumble: two net failures on the Save
+      cast('Stun', save: -2) # a fumble: two net failures on the Save
       expect(conditions).to include({ name: 'paralyzed', turns_left: 1 })
-      cast('Faint Glamour') # duration: 1 minute
+      cast('Targeted Glamour') # duration: 1 minute
       expect(conditions).to include({ name: 'believes_illusion', turns_left: 10 })
     end
 
-    it 'lays Lulled for Lull, and nothing on a creature that saves' do
-      cast('Fleeting Lull', save: 5)
+    it 'lays Lulled for Calm, and nothing on a creature that saves' do
+      cast('Fleeting Calm', save: 5)
       expect(conditions).to eq([])
-      cast('Fleeting Lull')
+      cast('Fleeting Calm')
       expect(conditions).to eq([{ name: 'lulled', turns_left: 1 }])
     end
 
@@ -101,7 +101,7 @@ RSpec.describe 'Casting the shipped Spells', type: :request do
     end
 
     it 'casts Omen, Locate and Grasp with nothing to hold' do
-      ['Trivial Omen', 'Improved Locate', 'Standard Grasp'].each do |spell|
+      ['Trivial Omen', 'Improved Locate', 'Rapid Climb'].each do |spell|
         body = JSON.parse(cast(spell).body)
         expect(body['committed']).to be(true), spell
         expect(body['sustain']).to be_nil, spell

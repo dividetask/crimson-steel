@@ -3,7 +3,7 @@
 # Part 2: Detect Magic as changed by claude/gallant-heisenberg-w7id8c.
 # Part 3: catalog spells not yet approved.
 # Part 4: drafts proposed on claude/wizardly-allen-y2tj56 (Hideous Laughter's higher Tiers, Rally, Jeer).
-# Part 5: drafts proposed on claude/temp-main (light Subschools; Despair and Grudge for the Arcane Trickster).
+# Part 5: drafts proposed on claude/temp-main (light Subschools; Despair for the Arcane Trickster).
 # Catalog spells replaced by a draft in part 1 (left out of part 3):
 #   Mage Hand -> Mage Hand (draft)
 #   Grease -> Grease (draft)
@@ -770,29 +770,6 @@ Despair:
     - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: point }, description: "Every creature in a 10-foot radius makes a save or is distracted by grief. Each repeats the save at the end of each of its turns, ending the effect on itself on a success." }
     - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point }, save: [{ attribute: wis, fail: distracted, fumble: stunned, success: "0" }], description: "Every enemy in a 20-foot radius makes a save or is distracted by grief; one that fumbles is stunned instead. Each repeats the save at the end of each of its turns, ending the effect on itself on a success." }
   description: "Grief that leaves creatures distracted: one creature for a moment at first, then for several turns, then everyone in an area."
-
-Grudge:
-  # From Antagonize (PF1), Compelled Duel (5e) and Unnatural Lust (PF1).
-  type: spell
-  status: draft
-  tier: [0, 1, 2, 3]
-  name: [Petty Grudge, Grudge, Seething Grudge, Blood Feud]
-  school: enchantment
-  subschool: emotion
-  range: Close
-  target: "1"
-  properties: [language_dependent]
-  save:
-    - attribute: wis
-      fail: "0"
-      success: "0"
-  duration: rank turns
-  variant_overrides:
-    - { duration: "1 turn", description: "On a failed save, target creature takes a -1 Morale penalty on attacks against creatures other than you." }
-    - { description: "Target creature takes a -1 Morale penalty on attacks against creatures other than you, and on a failed save cannot attack any creature but you or creatures in its way to you. A creature can take a Full Round Action to make another save to end the spell." }
-    - { target: null, area: { shape: circle, size: 2, anchor: point }, description: "Affected creatures take a -2 Morale penalty on attacks against creatures other than you, and on a failed save cannot attack any creature but you or creatures in their way to you. A creature can take a Full Round Action to make another save to end the spell." }
-    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point }, duration: rank minutes, description: "Affected creatures take a -3 Morale penalty on attacks against creatures other than you, and on a failed save cannot attack any creature but you. A creature can take a Full Round Action to make another save to end the spell." }
-  description: "Fill creatures with anger at you: they struggle to attack anyone else, and at higher Tiers cannot."
 
 Foresight:
   # From True Strike (3.5, PF1, PF2), Moment of Prescience (3.5) and Foresight (5e, PF1).

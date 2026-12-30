@@ -419,11 +419,30 @@ Effect Names:
         applies_to: [melee_attacks_against]
 
   flustered:
-    description: "The target is rattled and distracted, suffering a penalty to its rolls until the condition ends."
+    description: "A -1 Morale penalty on actions."
+    ladder: { more_severe: rattled }
     mechanics:
       - kind: modifier
-        modifier_type: Circumstance
+        modifier_type: Morale
+        amount: -1
+        applies_to: [attack_checks, ability_checks, spell_checks]
+
+  rattled:
+    description: "A -2 Morale penalty on actions."
+    ladder: { less_severe: flustered, more_severe: humiliated }
+    mechanics:
+      - kind: modifier
+        modifier_type: Morale
         amount: -2
+        applies_to: [attack_checks, ability_checks, spell_checks]
+
+  humiliated:
+    description: "A -3 Morale penalty on actions."
+    ladder: { less_severe: rattled }
+    mechanics:
+      - kind: modifier
+        modifier_type: Morale
+        amount: -3
         applies_to: [attack_checks, ability_checks, spell_checks]
 
   confused:
@@ -433,7 +452,7 @@ Effect Names:
         text: "No reactions. d10 each turn: 1-3 attack nearest, 4-5 attack self, 6-7 move randomly, 8 nothing, 9-10 act normally."
 
   burning:
-    description: "The target is on fire and takes N fire damage at the start of each of its turns, written Burning N (Burning 3 deals 3). N is typically one quarter of the damage taken from the effect that set it alight. It ends when the target makes a Dexterity save (a Main Action) or submerges itself in water."
+    description: "The target is on fire and takes N fire damage at the start of each of its turns, written Burning N (Burning 3 deals 3). N is typically one quarter of the damage taken from the effect that set it alight; from a spell that deals no damage, N is the spell's Bonus Damage. It ends when the target makes a Dexterity save (a Main Action) or submerges itself in water."
     metadata: { burning: "N, required: the damage per turn" }
     mechanics:
       - kind: display
@@ -475,10 +494,10 @@ Effect Names:
         flag: cannot_run
 
   greased:
-    description: "Coated in grease: a -2 Circumstance penalty on Athletics checks and a +2 Circumstance bonus on Acrobatics checks."
+    description: "Coated in grease: a -2 Circumstance penalty on Athletics checks and a +2 Circumstance bonus on Acrobatics checks. A greased item: its holder takes a -2 Circumstance penalty on checks to keep hold of it, and each action using the item requires a Dexterity save to avoid dropping it."
     mechanics:
       - kind: display
-        text: "-2 Circumstance on Athletics checks, +2 Circumstance on Acrobatics checks."
+        text: "-2 Circumstance on Athletics checks, +2 Circumstance on Acrobatics checks. A greased item: -2 Circumstance on checks to keep hold of it; each action using it requires a Dexterity save to avoid dropping it."
 
   held:
     description: "Cannot move. An Athletics check as a Main Action breaks free."
@@ -539,6 +558,16 @@ Effect Names:
       - kind: set_value
         target: combat_pool
         value: 0
+
+  asleep:
+    description: "Helpless and unaware until it wakes."
+    mechanics:
+      - kind: flag
+        flag: cannot_act
+      - kind: flag
+        flag: helpless
+      - kind: flag
+        flag: unaware
 
   unseen:
     description: "The creature is unseen by one or more observers and has full concealment against them. Those observers are also flatfooted against it."

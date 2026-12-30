@@ -51,7 +51,7 @@ RSpec.describe 'Study Spells', type: :model do
 
     it 'stays within its points, counting those the forgotten version frees' do
       # Intelligence 0 leaves 14 AP: seven Tier 1 versions over their Tier 0s is 21.
-      full = ['Fire Dart', 'Fire Burst', 'Giggles', 'Hideous Laughter', 'Light', 'Bright Light',
+      full = ['Fire Dart', 'Fire Burst', 'Giggles', 'Laughing Fit', 'Light', 'Bright Light',
               'Trivial Charm', 'Lesser Charm', 'Message']
       spent = points.check(sel, full)[:spent]
       expect(spent).to eq(13)
@@ -92,12 +92,12 @@ RSpec.describe 'Study Spells', type: :model do
     it 'offers to learn only versions whose lower versions are known' do
       learn = options(['Fire Dart', 'Light'])[:learn].map { |v| v[:name] }
       expect(learn).to include('Fire Burst', 'Bright Light', 'Giggles')
-      expect(learn).not_to include('Fire Dart', 'Hideous Laughter', 'Fireball')
+      expect(learn).not_to include('Fire Dart', 'Laughing Fit', 'Fireball')
     end
 
     it 'leaves out what the points cannot cover even after forgetting a version' do
       # Intelligence 0: 14 AP, all spent on seven Tier 1 versions over their Tier 0s.
-      full = ['Fire Dart', 'Fire Burst', 'Giggles', 'Hideous Laughter', 'Light', 'Bright Light',
+      full = ['Fire Dart', 'Fire Burst', 'Giggles', 'Laughing Fit', 'Light', 'Bright Light',
               'Trivial Charm', 'Lesser Charm', 'Message', 'Mage Hand']
       out = options(full, int: 0)
       expect(out[:free]).to eq(0)
@@ -155,8 +155,8 @@ RSpec.describe 'Study Spells', type: :model do
     end
 
     it 'learns nothing above its Spell Tier Limit' do
-      expect(study([], level: 5, tier: 2, learn: 'Cutting Words')).to eq([nil, 'Cutting Words cannot be learned.'])
-      expect(study([], level: 6, tier: 2, learn: 'Cutting Words')).to eq([['cutting_words'], nil])
+      expect(study([], level: 5, tier: 2, learn: 'Ridicule')).to eq([nil, 'Ridicule cannot be learned.'])
+      expect(study([], level: 6, tier: 2, learn: 'Ridicule')).to eq([['ridicule'], nil])
     end
 
     it 'is offered each version outright and in place of each lower version it knows' do
@@ -194,11 +194,11 @@ RSpec.describe 'Study Spells', type: :model do
 
     # Lira Duskmoor (3) is the example Wizard: she knows Fire Dart, Fire Burst and Giggles.
     it 'changes the Class Entry\'s picks and the Granted Abilities with them' do
-      expect(Creatures.study_spells(3, 'wizard', forget: 'Fire Burst', learn: 'Hideous Laughter')).to be_nil
-      expect(picks(3, 'wizard')).to include('fire_dart', 'hideous_laughter')
+      expect(Creatures.study_spells(3, 'wizard', forget: 'Fire Burst', learn: 'Laughing Fit')).to be_nil
+      expect(picks(3, 'wizard')).to include('fire_dart', 'laughing_fit')
       expect(picks(3, 'wizard')).not_to include('fire_burst')
       names = Creatures.lookup(3).granted_abilities.map { |g| g[:name] }
-      expect(names).to include('hideous_laughter')
+      expect(names).to include('laughing_fit')
       expect(names).not_to include('fire_burst')
     end
 
@@ -210,10 +210,10 @@ RSpec.describe 'Study Spells', type: :model do
     end
 
     it 'writes the Creature\'s data file, so the change survives a reload' do
-      Creatures.study_spells(3, 'wizard', forget: 'Fire Burst', learn: 'Hideous Laughter')
+      Creatures.study_spells(3, 'wizard', forget: 'Fire Burst', learn: 'Laughing Fit')
       expect(File.exist?(File.join(@dir, 'creatures_data_pcs.yaml'))).to be(true)
       Creatures::Dataset.load!
-      expect(picks(3, 'wizard')).to include('hideous_laughter')
+      expect(picks(3, 'wizard')).to include('laughing_fit')
       expect(picks(3, 'wizard')).not_to include('fire_burst')
     end
 

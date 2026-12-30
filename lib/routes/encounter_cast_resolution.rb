@@ -90,6 +90,7 @@ helpers do
   end
 
   # "Silence@point": the Spell aimed at a point or an object, with no Save
+  # but the one its Area asks (`on_create`: Grease)
   # (abilities_design.md → `alt_target`). Whether it may be is the server's to say.
   def claim_alt_aim!(payload)
     spell = (payload['spell'] ||= {})
@@ -99,7 +100,7 @@ helpers do
     return "#{m[1]} cannot be cast #{ALT_AIM_LABELS[m[2]]}" unless alt_aims(v).include?(m[2])
     spell['name'] = payload['spell_name'] = m[1]
     payload['aimed_at'] = m[2]
-    payload['targets'] = []
+    payload['targets'] = [] unless placed_save(v['area'])
     nil
   end
 
@@ -210,6 +211,25 @@ helpers do
                                  spell_feat_competency(cacc, spell['cast_skill'], spell_variant_definition(spell['name'], spell['tier']))
       spell['cast_competency'] += cast_skill_modifier_total(caster, spell['cast_skill']) if spell['damage_bonus'].to_s == 'skill_total'
     end
+    set_spell_affliction!(payload)
+  end
+
+  # The Affliction the Spell inflicts (abilities_design.md → Affliction
+  # Spells), at its potency before the net Successes. `on_turn`: its Area on
+  # the Map gives it, as each creature starts its turn there.
+  def set_spell_affliction!(payload)
+    spell = payload['spell']
+    spell.delete('affliction')
+    name = (spell_variant_definition(spell['name'], spell['tier']) || {})['affliction'] or return
+    caster_id = payload.dig('caster', 'id')
+    acc  = (Creatures.lookup(combatant_for_id_creature(caster_id)) rescue nil)
+    stat = (acc&.attribute_value((Proficiencies.attribute_for(spell['cast_skill']) || :cha).to_sym) rescue 0).to_i
+    spell['affliction'] = {
+      'name' => name.to_s,
+      'potency' => spell_affliction_base(name, combatant_id: caster_id.to_i, tier: spell['tier'],
+                                               competency: spell['cast_competency'].to_i, stat: stat),
+      'on_turn' => spell['area'].is_a?(Hash) && !Atlas.state.active_map_id.nil?
+    }
   end
 
   # The Magic Toxicity each target of the cast takes (conditions_design.md →
@@ -292,14 +312,27 @@ helpers do
       effects += [{ 'kind' => 'modifiers', 'modifiers' => variant['modifiers'],
                     'duration' => variant['duration'] }]
     end
+    effects += [{ 'kind' => 'poison_relief', 'amount' => variant['poison_relief'].to_i }] if variant && variant['poison_relief']
 
     base_name, = spell_base_axis(spell['name']) if spell['name']
     raw_entry = (Abilities.catalog.ability(base_name) rescue nil) || variant || {}
     area_hash = cast_area_of(variant, raw_entry)
     # Aimed at an object, an Area goes where the object is, placed like a point's.
     area_hash = nil if payload['aimed_at'] == 'object' && !payload['placement']
+    if variant && ally_area?(variant, area_hash)
+      # It rides the creatures it blessed: no Zone stays on the Map.
+      # A named Range or a per-rank size, in squares (Wind Runners).
+      rank = (Proficiencies.effective_ranks(spell['cast_skill'], Creatures.lookup(combatant_for_id_creature(payload.dig('caster', 'id')))) rescue 0).to_i
+      reach = area_hash.merge('size' => Abilities.resolver.resolve_area_size(area_hash['size'], rank: rank).to_i)
+      payload['targets'] = allies_in_area(payload.dig('caster', 'id'), reach).map { |id| { 'id' => id } } unless one_creature_item?(payload['item'])
+      area_hash = nil
+    end
+    if area_hash.is_a?(Hash) && area_hash['foes']
+      foes = foes_of(payload.dig('caster', 'id'), Array(payload['targets']).map { |t| t['id'] })
+      payload['targets'] = Array(payload['targets']).select { |t| foes.include?(t['id']) }
+    end
     oe = area_hash.is_a?(Hash) ? Array(area_hash['on_enter']).first : nil
-    effects += condition_effects(oe['fail'], nil) if oe
+    effects += condition_effects(oe['fail'], oe['duration']) if oe
     Array(payload['targets']).each { |t| t['effects'] = effects }
 
     if area_hash.is_a?(Hash)
@@ -328,8 +361,14 @@ helpers do
     end
 
     save_meta = variant && Array(variant['save']).first
-    spell['escape'] = variant['target_escape_save'] if variant && variant['target_escape_save']
-    save_meta = nil if payload['aimed_at']
+    if variant && variant['target_escape_save']
+      caster = (Creatures.lookup(combatant_for_id_creature(payload.dig('caster', 'id'))) rescue nil)
+      spell['escape'] = variant['target_escape_save'].merge(
+        'spell' => spell['name'].to_s, 'descriptors' => save_descriptors(variant), 'caster_tier' => caster&.tier
+      ).compact
+    end
+    save_meta = placed_save(area_hash) if payload['aimed_at']
+    spell['attacked_alone'] = true if save_meta && save_meta['attacked_alone']
     if save_meta
       on_success = spell['default_damage'] ? 'halved' : (%w[half halved].include?(save_meta['success'].to_s) ? 'halved' : 'none')
       # The Conditions the Save itself names (abilities_design.md → Save
@@ -342,25 +381,37 @@ helpers do
       failed  = rolls ? condition_effects(save_meta['fail'], dur) : []
       saved   = rolls ? condition_effects(save_meta['success'], dur) : []
       # A fumbled Save lays what `fumble` names in place of `fail` — the
-      # Area's own `on_enter` likewise (Entangle: held, not hampered).
+      # Area's own `on_enter` likewise (Strangling Vines: pinned, not held).
       fumbled = rolls && save_meta.key?('fumble') ? condition_effects(save_meta['fumble'], dur) : nil
       if fumbled && oe && oe.key?('fumble')
         fumbled += condition_effects(oe['fumble'], nil).reject { |e| fumbled.any? { |f| f['name'] == e['name'] } }
         replaced = condition_effects(oe['fail'], nil).map { |e| e['name'] }
       end
       Array(payload['targets']).each do |t|
-        t['fail_conditions']    = failed unless failed.empty?
-        t['success_conditions'] = saved unless saved.empty?
-        t['fumble_conditions']  = fumbled if fumbled
+        if rolls && above_score?(save_meta['above'], t['id'])
+          own = save_meta['above']
+          t['fail_conditions']    = condition_effects(own['fail'], dur)
+          t['success_conditions'] = condition_effects(own['success'], dur)
+          t['fumble_conditions']  = condition_effects(own['fumble'], dur) if own.key?('fumble')
+        else
+          t['fail_conditions']    = failed unless failed.empty?
+          t['success_conditions'] = saved unless saved.empty?
+          t['fumble_conditions']  = fumbled if fumbled
+        end
         t['fumble_replaces']    = replaced if replaced && !replaced.empty?
         next unless t['save']
         t['save']['on_success'] ||= on_success
       end
     end
 
+    slay_payload!(payload, variant, area_hash) if variant && variant['slay']
+
     if payload['sustain'].nil? && variant && variant['channel']
       sustain = Encounter::Cast.sustain_spec(channel: variant['channel'], reservoir: variant['reservoir'])
       payload['sustain'] = sustain if sustain
+    end
+    if payload['sustain'].nil? && variant && variant['strike']
+      payload['sustain'] = { 'kind' => 'concentration', 'mode' => 'auto', 'reservoir_reset' => 'persistent', 'unbroken' => true }
     end
     # A cone its caster aims (encounter_design.md → An aimed cone): each
     # creature rolls one Save per cast.
@@ -403,6 +454,13 @@ helpers do
     end
   end
 
+  # abilities_design.md → Save Spec, `above`: the score Ability Damage leaves counts.
+  def above_score?(above, combatant_id)
+    return false unless above
+    creature = Creatures.lookup(combatant_for_id_creature(combatant_id)) or return false
+    creature.attribute_value(above['attribute']).to_i > above['score'].to_i
+  end
+
   # The Area a cast uses: the cast Tier's own (a Variant Override). A Spell
   # whose aspects share one name (on an object, or as an area) is cast
   # under that name, so its area form is the one placed on the Map.
@@ -412,6 +470,64 @@ helpers do
     listed = ra.is_a?(Array) ? ra.find { |x| x.is_a?(Hash) } : ra
     return listed if variant.nil? || variant.empty?
     variant['area'] || (raw['aspects'] ? listed : nil)
+  end
+
+  # abilities_design.md → Slay Block: whom the cast kills, and what its caster
+  # gains by it. The dying in its Area roll nothing, so the page names none of them.
+  def slay_payload!(payload, variant, area)
+    slay = variant['slay']
+    spot = payload['placement']
+    targets = Array(payload['targets'])
+    if area.is_a?(Hash) && spot
+      zone  = { shape: area['shape'], size: area['size'], anchor: { x: spot['x'].to_f, y: spot['y'].to_f } }
+      known = targets.map { |t| t['id'].to_i }
+      targets += combatants_in(zone).select { |id| !known.include?(id) && encounter_state.creature_dying?(id) }.map { |id| { 'id' => id } }
+    end
+    targets = targets.select { |t| slayable?(t['id'].to_i, slay) }
+    targets.each do |t|
+      t.delete('save') if encounter_state.creature_dying?(t['id'].to_i)
+      t['effects'] ||= []
+      t['fail_conditions'] = [{ 'kind' => 'slay' }]
+    end
+    payload['targets'] = targets
+    tier = payload['spell']['tier'].to_i
+    caps = (Abilities.catalog.ability(slay['heal_as']) || {})['effect_hash'] || {}
+    heal = %w[minor moderate major].to_h { |k| [k, Array(caps["#{k}_damage"])[tier].to_i] }.select { |_, n| n.positive? }
+    payload['spell']['slay'] = { 'heal' => heal, 'modifiers' => Array(slay['modifiers']), 'duration' => variant['duration'] }
+  end
+
+  # The Combatants whose Token's centre is in an Area placed on the active Map.
+  def combatants_in(zone)
+    map_id = Atlas.state.active_map_id or return []
+    inside = Atlas.state.list_tokens(map_id: map_id).select { |t| Encounter::Lingering.inside?(t, zone) }.map { |t| t[:creature_id].to_s }
+    encounter_state.combatants.select { |c| inside.include?(c[:creature_id].to_s) }.map { |c| c[:id] }
+  end
+
+  # Those of these Combatants on the other side from the caster's.
+  def foes_of(caster_id, ids)
+    caster = encounter_state.combatant(caster_id.to_i) or return ids
+    side   = creature_is_pc?(caster[:creature_id])
+    ids.select { |id| (c = encounter_state.combatant(id.to_i)) && creature_is_pc?(c[:creature_id]) != side }
+  end
+
+  # The caster and the living Combatants of its side — Player Characters or
+  # the rest — whose Token's centre is in the Area around the caster's. The
+  # caster alone when it has no Token on the active Map.
+  def allies_in_area(caster_id, area)
+    caster = encounter_state.combatant(caster_id.to_i) or return []
+    near   = creatures_around(caster[:id], area)
+    [caster[:id]] + (near - foes_of(caster[:id], near))
+  end
+
+  # The other living Combatants whose Token's centre is in the Area around
+  # this one's. None when it has no Token on the active Map.
+  def creatures_around(combatant_id, area)
+    c = encounter_state.combatant(combatant_id.to_i) or return []
+    map_id = Atlas.state.active_map_id or return []
+    mine = Atlas.state.list_tokens(map_id: map_id).find { |t| t[:creature_id].to_s == c[:creature_id].to_s } or return []
+    half = mine[:size].to_f / 2
+    zone = { shape: area['shape'], size: area['size'], anchor: { x: mine[:x] + half, y: mine[:y] + half } }
+    combatants_in(zone).reject { |id| id == c[:id] || encounter_state.creature_dead?(id) }
   end
 
   # The other living Combatants within Burst Radius Feet of this one on the
@@ -474,6 +590,9 @@ helpers do
     return nil if spell['duration'].to_s.strip == 'instant'
     # A cone is aimed anew each turn: it leaves no Zone.
     return nil if spell['aimed']
+    return nil if spell['slay'] || area['zone'] == false
+    # So is an Area its channel moves (Grand Rending Chord).
+    return nil if moving_area?(spell_variant_definition(spell['name'], spell['tier']), area)
     map_id = Atlas.state.active_map_id
     return nil unless map_id
     caster = payload['caster'] || {}
@@ -491,7 +610,9 @@ helpers do
         # it is centered on that creature (Silence); Grease just coats it.
         v = spell_variant_definition(spell['name'], spell['tier']) || {}
         return nil if !alt_aims(v).empty? && area['anchor'].to_s != 'target'
-        target = Array(payload['targets']).first or return nil
+        # An Area on its caster follows the caster, whoever rolls against it.
+        target = area['anchor'].to_s == 'caster' ? caster : Array(payload['targets']).first
+        return nil unless target
         combatant = encounter_state.combatant(target['id'].to_i) or return nil
         { 'type' => 'target', 'creature_id' => combatant[:creature_id] }
       end
@@ -509,8 +630,9 @@ helpers do
     Conditions.store.create_zone_effect(
       source_id: source_id, atlas_zone_id: zone_id, ends_on_round: ends,
       triggers: { on_create: area['on_create'], on_enter: area['on_enter'],
-                  on_end_of_turn: area['on_end_of_turn'] },
+                  on_start_of_turn: area['on_start_of_turn'], on_end_of_turn: area['on_end_of_turn'] },
       metadata: { 'caster_id' => caster['id'], 'linger' => lingering_damage(spell, cacc),
+                  'afflict' => zone_affliction(payload, cacc),
                   'suppress' => area['suppress'] }.compact
     )
     { source_id: source_id, atlas_zone_id: zone_id, map_id: map_id,
@@ -529,6 +651,18 @@ helpers do
                                                             competency: spell['cast_competency'].to_i, damage_mod: mod),
       'damage_type' => (spell['damage_type'] || Array(variant['damage_type']).compact.first || 'force').to_s,
       'caster_tier' => (caster_acc&.tier rescue 0).to_i }
+  end
+
+  # What an Area that afflicts gives each creature that starts its turn in it
+  # (encounter_design.md → Afflicting Areas): its potency, and for each
+  # creature the cast caught, the net Successes its first dose adds.
+  def zone_affliction(payload, caster_acc)
+    spell = payload['spell']
+    af = spell['affliction'] or return nil
+    cast = payload.dig('caster', 'successes').to_i
+    nets = Array(payload['targets']).to_h { |t| [t['id'].to_s, Encounter::Cast.affliction_net(cast, t['save'])] }
+    { 'spell' => (spell_variant_name(spell['name'], spell['tier']) || spell['name']).to_s, 'name' => af['name'],
+      'potency' => af['potency'], 'caster_tier' => (caster_acc&.tier rescue 0).to_i, 'nets' => nets }
   end
 
   # The Creature ID behind a Combatant ID (for caster lookups).
@@ -612,13 +746,13 @@ helpers do
     new_id
   end
 
-  # A turn with no Affliction save due starts by itself: Start Turn is only
+  # A turn with no Affliction save or Free Save due starts by itself: Start Turn is only
   # for a turn whose saves are rolled first (author, 2026-12-18).
   def auto_start_turn!
     es = encounter_state
     return false unless es.combat_active?
     c = es.combatant(es.acting_combatant_id) or return false
-    return false if es.turn_started?(c[:id]) || start_of_turn_saves(c).any?
+    return false if es.turn_started?(c[:id]) || turn_saves_due(c).any?
     start_turn!
   end
 
@@ -725,7 +859,8 @@ helpers do
     names = Array(outcome).map(&:to_s)
     shock = names.include?('shock') ? [{ 'kind' => 'shock' }] : []
     names.select { |n| known.effect_name?(n) }.map do |n|
-      { 'kind' => 'effect', 'name' => n, 'duration' => duration }.compact
+      # A fire burns until it is put out, not for the Spell's duration.
+      { 'kind' => 'effect', 'name' => n, 'duration' => (duration unless n == 'burning') }.compact
     end + shock
   rescue StandardError
     []

@@ -548,10 +548,7 @@ module Encounter
                          threshold: held[:threshold].to_i, extra_resilience: held[:extra_resilience].to_i)
       bleed = held[:bleed].to_i + held[:damage].to_i
       apply_weapon_bleed(held[:target_id], combatant_id, bleed) if held[:damage].to_i.positive?
-      unless held[:poison_name].to_s.empty?
-        apply_weapon_poison(held[:target_id], combatant_id, held[:poison_name].to_s,
-                            [held[:poison_potency].to_i + held[:damage].to_i, 1].max)
-      end
+      apply_weapon_poison(held[:target_id], combatant_id, held[:poison_name], bleed) if held[:damage].to_i.positive?
       persist!
       out[:severity_map]
     end
@@ -599,9 +596,9 @@ module Encounter
 
     # The Conditions on the Combatant that end when a hostile action is aimed
     # at it or at one of its allies (lulled).
-    def attacked_conditions(combatant_id)
+    def attacked_conditions(combatant_id, ally: false)
       c = combatant_for(combatant_id) or return []
-      conditions_for(c[:creature_id]).effects_flagged('ends_when_attacked')
+      conditions_for(c[:creature_id]).effects_flagged('ends_when_attacked', ally: ally)
     end
 
     # Combat Pool a Break Free rolled with +dice+ dice spends: a die each, and
@@ -1364,7 +1361,7 @@ end
       end
       inspiration.each { |x| spend_reaction_mana(x[:id], x[:mana_cost].to_i) } if commit
       if commit
-        record_free_use!(attacker[:id], p[:active_spell_name], :attack) if free_atk.positive?
+        record_free_use!(attacker[:id], p[:active_spell_name], :attack, target_id: p[:target_id]) if free_atk.positive?
         record_free_use!(shield[:id], shield[:spell_name], :block) if shield[:id] && shield[:free_dice].to_i.positive?
       end
       pool_spends = apply_pool_override(pool_spends, over[:pool_spends])
@@ -1477,8 +1474,7 @@ end
         math[:rend_first] = rend_held[:damage].to_i if rend_held
         if commit && hit && rend_offer && p[:rend].to_s == 'hold'
           hold_rend!(attacker[:id], target_id: p[:target_id], damage: damage, threshold: threshold, dtype: dtype,
-                     bleed: weapon[:bleed].to_i, poison_name: poison_name,
-                     poison_potency: weapon[:affliction_potency].to_i, extra_resilience: extra_resil)
+                     bleed: weapon[:bleed].to_i, poison_name: poison_name, extra_resilience: extra_resil)
           ench_out = enchantment && apply_enchantment_damage(
             p[:target_id], attacker, enchantment, bonus_dmg, ench_roll, over, commit, reduce: ench_reduce)
           return { ok: true, hit: true, rend_held: true, damage: damage, severity_map: {}, net_dos: net,
@@ -1506,13 +1502,16 @@ end
         math[:bleed] = { weapon: weapon[:bleed].to_i, damage: damage }
         math[:bleed][:immune] = bleed_immune if bleed_immune
         math[:bleed][:no_bleed] = no_bleed if no_bleed
-        # Poison potency = the weapon's Affliction Potency constant + the
-        # damage dealt (the same "constant + damage" shape as Bleed), editable
-        # by the DM. Only weapons carrying an Affliction offer it.
+        # A weapon's poison equals the Bleed of the wound, even where the target
+        # cannot bleed or fire closes it (encounter_design.md → damage).
         poison = if over.key?(:poison)
                    over[:poison].to_i
-                 elsif has_poison
-                   [weapon[:affliction_potency].to_i + damage, 1].max
+                 elsif has_poison && weapon[:affliction_by].to_s == 'successes'
+                   # A Spell's: its bonuses + net Successes, if it did any damage
+                   # (abilities_design.md → Strike Block).
+                   damage.positive? ? [weapon[:affliction_potency].to_i + net, 1].max : 0
+                 elsif has_poison && damage.positive?
+                   weapon[:bleed].to_i + damage
                  else
                    0
                  end
@@ -1683,6 +1682,16 @@ end
         end
       end
 
+      # An Affliction Spell's Save stops nothing: it only lowers the potency.
+      if (af = spell[:affliction])
+        saves = targets.to_h { |t| [t[:id], t[:save]] }
+        resolved = resolved.map do |t|
+          potency = af[:potency].to_i + Cast.affliction_net(caster[:successes], saves[t[:id]])
+          fx = { kind: 'affliction', name: af[:name].to_s, amount: potency, tier: tier, on_turn: (true if af[:on_turn]) }.compact
+          t.merge(outcome: 'afflicted', effects: Array(t[:effects]) + [fx])
+        end
+      end
+
       # Damage reduction before the Severity split, subtracted from each
       # resolved damage Effect (after Save halving) so preview and commit agree:
       #   - Tier Mismatch Inherent DR: a higher-Tier target shrugs off 5 damage
@@ -1702,8 +1711,10 @@ end
         t.merge(effects: reduced)
       end
 
+      resolved += slayer_gains(resolved, caster[:id], spell)
+
       # Buff modifiers: evaluate each spell modifier's amount against the caster
-      # (so Magic Weapon's `caster_tier` etc. become concrete) and compute its
+      # (so a `caster_tier` etc. becomes concrete) and compute its
       # expiry, once, so both preview and commit apply the same Active Effects.
       caster_level = (caster_creature.total_level rescue nil) || tier
       mod_binds = { 'caster_tier' => tier, 'tier' => formula_tier(spell[:tier]),
@@ -1714,6 +1725,15 @@ end
           e[:kind].to_s == 'modifiers' ? resolve_modifier_effect(e, mod_binds) : e
         end
         t.merge(effects: fx)
+      end
+
+      # Burning N from a Spell that deals no damage: N is its Bonus Damage
+      # (conditions_design.md → Burning).
+      resolved = resolved.map do |t|
+        next t if Array(t[:effects]).none? { |e| e[:name].to_s == 'burning' }
+        n = Cast.default_spell_damage(casting_stat: 0, damage_mod: 'none', tier: spell[:tier], successes: 0,
+                                      competency: spell[:cast_competency].to_i)
+        t.merge(effects: t[:effects].map { |e| e[:name].to_s == 'burning' ? { amount: n }.merge(e) : e })
       end
 
       # A Condition a Spell lays lasts the Spell's `duration` when that is in
@@ -2008,14 +2028,19 @@ end
     # Bleed, scheduled to the victim's next turn.
     def apply_weapon_poison(target_id, attacker_id, affliction_name, amount)
       return nil if affliction_name.to_s.empty? || amount.to_i <= 0
-      tc = combatant_creature(attacker_id)
-      tier = (tc&.tier rescue 0) || 0
-      conditions_for(combatant_for(target_id)[:creature_id])
-        .inflict_affliction(affliction_name.to_s, inflicter_tier: tier, delta: amount.to_i,
-                            current_round: bleed_first_resolution_round(target_id))
-      DamageFeed.affliction(target_id, "#{affliction_name.to_s.split('_').map(&:capitalize).join(' ')} #{amount.to_i}")
+      tier = (combatant_creature(attacker_id)&.tier rescue 0) || 0
+      inflict_affliction_on(target_id, affliction_name, amount, tier)
     rescue StandardError
       nil
+    end
+
+    # +amount+ potency of an Affliction, whose first save falls on the
+    # Combatant's next turn. +round+: given in the turn it takes in that Round.
+    def inflict_affliction_on(target_id, name, amount, inflicter_tier, round: nil)
+      conditions_for(combatant_for(target_id)[:creature_id])
+        .inflict_affliction(name.to_s, inflicter_tier: inflicter_tier, delta: amount.to_i,
+                            current_round: round || bleed_first_resolution_round(target_id))
+      DamageFeed.affliction(target_id, "#{name.to_s.split('_').map(&:capitalize).join(' ')} #{amount.to_i}")
     end
 
     # The `current_round` to hand inflict_affliction for a weapon Bleed so
@@ -2050,9 +2075,16 @@ end
       e && e[:free_round] == free_use_stamp(kind) ? e[:free_used].to_i : 0
     end
 
-    def record_free_use!(combatant_id, spell_name, kind)
+    # Whom a Spell's free attacks have struck this turn (Strike Block: each once).
+    def free_struck(combatant_id, spell_name)
+      e = free_use_holder(combatant_id, spell_name, :attack)
+      e && e[:free_round] == free_use_stamp(:attack) ? Array(e[:free_struck]) : []
+    end
+
+    def record_free_use!(combatant_id, spell_name, kind, target_id: nil)
       e = free_use_holder(combatant_id, spell_name, kind) or return
       stamp = free_use_stamp(kind)
+      e[:free_struck] = (e[:free_round] == stamp ? Array(e[:free_struck]) : []) | [target_id.to_i] if target_id
       e[:free_used] = (e[:free_round] == stamp ? e[:free_used].to_i : 0) + 1
       e[:free_round] = stamp
     end
@@ -2159,6 +2191,19 @@ end
                               current_round: current_abs_round, creature_tier: tier)
     end
 
+    # The Free Saves the Combatant owes (Conditions::Instance#free_saves): only
+    # while its own turn waits to be started, so each is made once a turn.
+    def free_saves_due(combatant_id)
+      return [] unless combat_active? && combatant_id == @acting_combatant_id && !turn_started?(combatant_id)
+      c = combatant_for(combatant_id) or return []
+      conditions_for(c[:creature_id]).free_saves(current_round: current_abs_round)
+    end
+
+    def resolve_free_save(combatant_id, key, made)
+      c = combatant_for(combatant_id) or return nil
+      conditions_for(c[:creature_id]).end_free_save(key) if made
+    end
+
     # What a save of +dois+ would do to a Combatant's Affliction, nothing
     # applied (Conditions::Instance#affliction_outcome). Nil when unknown.
     def affliction_save_outcome(combatant_id, affliction_name, dois)
@@ -2172,7 +2217,8 @@ end
     # The saves rolled, and the player's Rolls the DM approved, for a turn
     # not started yet (encounter_design.md → Saves at the start of a turn):
     # { Affliction name => { approved, fudge, circumstance, dois, amount,
-    # potency, by, dice } }. They land when the turn starts.
+    # potency, by, dice } }. They land when the turn starts. A Free Save is
+    # under its key: amount 1 (the Spell stays) or 0 (it ends), no potency.
     def turn_saves(combatant_id)
       c = combatant_for(combatant_id) or return {}
       c[:turn_saves] ||= {}
@@ -2241,7 +2287,8 @@ end
       burning = apply_burning(c)
       acid = apply_acid_counter(c)
       lingering = apply_lingering_areas(c, round)
-      { cleared: cleared, burning: burning, acid: acid, lingering: lingering,
+      afflicting = apply_afflicting_areas(c, round)
+      { cleared: cleared, burning: burning, acid: acid, lingering: lingering, afflicting: afflicting,
         regeneration: apply_round_regeneration(c[:creature_id], round) }
     end
 
@@ -2288,8 +2335,25 @@ end
       nil
     end
 
+    # A Creature that starts its turn inside an Area that afflicts takes a
+    # dose, after the saves of this turn (encounter_design.md → Afflicting
+    # Areas). The first adds the cast's net Successes against it.
+    def apply_afflicting_areas(c, round)
+      areas = Lingering.afflictions_for(c[:creature_id], round)
+      return nil if areas.empty?
+      doses = areas.map do |a|
+        amount = a[:potency].to_i + a[:nets].delete(c[:id].to_s).to_i
+        DamageFeed.from(label: a[:spell].to_s) { inflict_affliction_on(c[:id], a[:name], amount, a[:caster_tier].to_i, round: round) }
+        { spell: a[:spell].to_s, amount: amount, affliction: a[:name].to_s }
+      end
+      c[:turn_start] = Array(c[:turn_start]) + doses
+      doses
+    rescue StandardError
+      nil
+    end
+
     # What the start of its current turn did to a Combatant by itself: the
-    # damage of the lingering Areas it stood in.
+    # damage and Afflictions of the Areas it stood in.
     def turn_start(combatant_id)
       c = combatant_for(combatant_id)
       c ? Array(c[:turn_start]).map(&:dup) : []
@@ -2769,6 +2833,12 @@ end
       false
     end
 
+    # The names of the Conditions a Combatant's Creature carries.
+    def condition_names(combatant_id)
+      c = combatant_for(combatant_id) or return []
+      conditions_for(c[:creature_id]).active_conditions.map { |x| x[:name].to_s }
+    end
+
     def creature_dead?(combatant_id)
       creature = combatant_creature(combatant_id)
       return false unless creature
@@ -2796,7 +2866,7 @@ end
 
     def begin_concentration(combatant_id, spell_name:, source:, spell_tier:, cast_skill:,
                             mode:, reservoir_reset:, initial_reservoir: 0, expires_on_round: nil,
-                            id: nil, targets: nil, zones: nil, oversaturated: nil)
+                            id: nil, targets: nil, zones: nil, oversaturated: nil, unbroken: false)
       c = find!(combatant_id)
       entry = {
         id: id || take_cast_id,
@@ -2808,6 +2878,7 @@ end
       entry[:targets] = Array(targets).map(&:to_i).uniq unless targets.nil?
       entry[:zones]   = Array(zones).map(&:to_s) unless zones.nil?
       entry[:oversaturated] = oversaturated.map(&:to_i) if oversaturated&.any?
+      entry[:unbroken] = true if unbroken
       c[:concentration] << entry
       persist!
       entry.dup
@@ -2975,7 +3046,8 @@ end
     # A Combatant that cannot act channels nothing and casts nothing (author,
     # 2026-12-08; encounter_design.md → Concentration enforcement → Cannot
     # act): every Concentration Entry it holds ends at once, whatever its
-    # mode, and every Long Cast it is in the middle of. Returns what ended.
+    # mode, and every Long Cast it is in the middle of. A Spell that strikes
+    # by itself (abilities_design.md → Strike Block) goes on. Returns what ended.
     def end_channels_and_casts_of_those_who_cannot_act
       ended = @combatants.flat_map do |c|
         next [] if (c[:concentration].empty? && c[:casting].empty?) || (creature_can_act?(c[:id]) rescue true)
@@ -3247,11 +3319,12 @@ end
     end
 
     def end_all_channels(c)
-      ended = c[:concentration].map do |e|
+      stays, ends = c[:concentration].partition { |e| e[:unbroken] }
+      ended = ends.map do |e|
         clear_spell_traces(c[:id], e)
         { combatant_id: c[:id], spell_name: e[:spell_name], source: e[:source], id: e[:id] }
       end
-      c[:concentration].clear
+      c[:concentration].replace(stays)
       ended
     end
 
@@ -3278,7 +3351,7 @@ end
         # Timed channels are not true Concentration — taking damage never breaks
         # them. Spiritual Weapon (auto mode) is the exception: it needs
         # Concentration as well as running out after its duration.
-        next if e[:expires_on_round] && e[:mode].to_s != 'auto'
+        next if e[:unbroken] || (e[:expires_on_round] && e[:mode].to_s != 'auto')
         penalty = e[:spell_tier] + damage_dealt
         passed = save_resolver.call(spell_name: e[:spell_name], cast_skill: e[:cast_skill],
                                     penalty: penalty, kind: :concentration)
@@ -3544,6 +3617,35 @@ end
       end
     end
 
+    # What the caster gains by a Spell that slew a creature of its Tier or
+    # higher (abilities_design.md → Slay Block): a target of its own, or none.
+    def slayer_gains(resolved, caster_id, spell)
+      gain = spell[:slay] or return []
+      slain = resolved.select { |t| Array(t[:effects]).any? { |e| e[:kind].to_s == 'slay' } }
+      return [] unless slain.any? { |t| combatant_tier(t[:id]) >= spell[:tier].to_i }
+      fx = [{ kind: 'heal', severity_map: gain[:heal] }]
+      fx << { kind: 'modifiers', modifiers: gain[:modifiers], duration: gain[:duration] } if Array(gain[:modifiers]).any?
+      [{ id: caster_id, outcome: 'hit', effects: fx, defender_pool: nil }]
+    end
+
+    # Major damage enough to be dead of it, past any Temporary Hit Points.
+    def slay!(combatant_id, inst)
+      max = (combatant_creature(combatant_id).max_hit_points rescue 0).to_i
+      inst.state.temporary_hit_points = nil
+      inst.apply_hit_point_damage(major: (inst.catalog.death_multiplier * max).ceil)
+      DamageFeed.affliction(combatant_id, 'Slain')
+    end
+
+    # Purge Poison: +amount+ off each poison the Creature carries. Returns what each lost.
+    def relieve_poisons(target_id, inst, amount)
+      poisons = inst.state.afflictions.keys.select { |n| inst.catalog.affliction(n)['category'] == 'poison' }
+      poisons.to_h do |name|
+        removed = inst.reduce_affliction_potency(name, amount)
+        DamageFeed.affliction(target_id, "#{name.to_s.split('_').map(&:capitalize).join(' ')} \u2212#{removed}")
+        [name.to_s, removed]
+      end
+    end
+
     def route_cast_effect(target_id, eff, spell)
       inst = target_conditions(target_id) or return nil
       case eff[:kind].to_s
@@ -3554,6 +3656,14 @@ end
                             extra_resilience: eff[:extra_resilience].to_i)
         (@cast_damage_dealt ||= {})[target_id] = out[:severity_map].values.sum
         { kind: 'damage', amount: raw, damage_type: type, severity_map: out[:severity_map] }
+      when 'affliction'
+        inflict_affliction_on(target_id, eff[:name], eff[:amount], eff[:tier].to_i) unless eff[:on_turn]
+        eff.slice(:kind, :name, :amount, :on_turn)
+      when 'poison_relief'
+        eff.slice(:kind, :amount).merge(removed: relieve_poisons(target_id, inst, eff[:amount].to_i))
+      when 'slay'
+        slay!(target_id, inst)
+        { kind: 'slay' }
       when 'shock'
         amount = (@cast_damage_dealt || {}).delete(target_id).to_i
         inst.state.shock += amount
@@ -3581,11 +3691,13 @@ end
         # One source per name, so a Save that lays two (a laughing fit is
         # stunned and prone) keeps both.
         escape = spell[:escape] || spell['escape']
+        alone  = spell[:attacked_alone] || spell['attacked_alone']
         inst.apply_named_effect(name, source_id: "#{cast_source_id(spell)}:#{name}",
                                       ends_on_round: eff[:ends_on_round],
                                       turns: own_turns(target_id, eff[:turns]),
-                                      metadata: escape ? { 'escape' => escape.transform_keys(&:to_s) } : {})
-        { kind: 'effect', name: name, turns: eff[:turns] }.compact
+                                      metadata: { 'escape' => escape&.transform_keys(&:to_s), 'attacked_alone' => alone,
+                                                  'burning' => (eff[:amount] if name == 'burning') }.compact)
+        { kind: 'effect', name: name, turns: eff[:turns], amount: eff[:amount] }.compact
       when 'modifiers'
         Array(eff[:modifiers]).each do |m|
           inst.apply_effect('target_key' => m[:target_key], 'bonus_type' => m[:bonus_type],
@@ -3600,7 +3712,7 @@ end
 
     # Turn one spell `modifiers` Effect into concrete Active-Effect data: each
     # modifier's `add` is evaluated against the caster bindings (literals pass
-    # through; formulas like Magic Weapon's `caster_tier` resolve), a non-`all`
+    # through; formulas like `caster_tier` resolve), a non-`all`
     # descriptor narrows the target_key, and a turns-based duration sets expiry.
     def resolve_modifier_effect(eff, binds)
       ends = modifier_ends_on_round(eff[:duration], binds)
@@ -3687,6 +3799,9 @@ end
         when 'temp_hp' then { kind: 'temp_hp', amount: eff[:amount].to_i }
         when 'effect'  then { kind: 'effect', name: eff[:name].to_s, turns: eff[:turns] }.compact
         when 'modifiers' then { kind: 'modifiers', modifiers: eff[:modifiers] }
+        when 'slay' then { kind: 'slay' }
+        when 'affliction' then eff.slice(:kind, :name, :amount, :on_turn)
+        when 'poison_relief' then eff.slice(:kind, :amount)
         end
       end.compact
       cast_target_result(t, applied)
@@ -3713,7 +3828,8 @@ end
         entry = begin_concentration(caster_id, **common, mode: (s[:mode] || 'maintain').to_s,
                                     reservoir_reset: (s[:reservoir_reset] || 'per_turn').to_s,
                                     initial_reservoir: initial, expires_on_round: exp,
-                                    id: id, targets: targets, zones: [], oversaturated: oversaturated)
+                                    id: id, targets: targets, zones: [], oversaturated: oversaturated,
+                                    unbroken: s[:unbroken])
         # Spiritual Weapon shows a condition on the caster that fades when the
         # weapon's time runs out.
         if exp && spell[:name].to_s.match?(/Spiritual Weapon\z/)

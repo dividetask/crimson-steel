@@ -347,6 +347,7 @@ module Feats
       held_for = focus && [sp['school'], sp['subschool']].map { |x| focus[normal(x)].to_i }.max
       next [] if held_for&.zero?
       Creatures::SpellPoints.versions(sp['name']).filter_map do |v|
+        next if v[:advanced] # never from a feat (abilities_design.md)
         next if held_for && held_for < [v[:tier].to_i, 1].max
         next if filter.key?('tier') && v[:tier] != filter['tier'].to_i
         next if max && v[:tier] > max.to_i

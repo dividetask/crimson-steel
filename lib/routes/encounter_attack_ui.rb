@@ -40,7 +40,7 @@ helpers do
       name = e[:spell_name].to_s
       guard = grants.find { |g| g[:spell_name].to_s == name }
       row = { spell_name: name, reservoir: e[:reservoir], mode: e[:mode].to_s,
-              target_id: e[:target_id], defends: guard && guard[:defends],
+              target_id: e[:target_id], defends: guard && guard[:defends], unbroken: !!e[:unbroken],
               free_note: free_uses_note(combatant[:id], name, guard ? :block : :attack) }
       if hand_channeled?(e)
         row[:channel] = { id: e[:id], key: "channel:#{e[:id]}", tier: e[:spell_tier], name: held_cast_name(e),
@@ -124,9 +124,35 @@ helpers do
     nil
   end
 
+  # What a Spell strikes with by itself (abilities_design.md → Strike Block), or nil.
+  def spell_strike_spec(spell_name)
+    info = CreatureSheet.spell_info(spell_name.to_s) or return nil
+    (Abilities.lookup(info[:base] || info[:name], axis_index: info[:axis].to_i) || {})['strike']
+  rescue StandardError
+    nil
+  end
+
+  # Whom it may still strike this turn: each creature under one of its
+  # Conditions, inside its Zone when it has one on the active Map, once.
+  def spell_strike_targets(combatant_id, spell_name)
+    spec  = spell_strike_spec(spell_name) or return []
+    entry = active_spell_strikes(encounter_state.combatant(combatant_id) || {}).find { |e| e[:spell_name].to_s == spell_name.to_s } or return []
+    zones = Array(entry[:zones]).filter_map do |src|
+      ze = Conditions.store.zone_effect(source_id: src)
+      ze && ze[:atlas_zone_id] && Atlas.state.get_zone(ze[:atlas_zone_id])
+    end
+    inside = zones.flat_map { |z| combatants_in(z) } if zones.any? && zones.all? { |z| z[:map_id] == Atlas.state.active_map_id }
+    struck = encounter_state.free_struck(combatant_id, spell_name)
+    encounter_state.combatants.map { |c| c[:id] }.select do |id|
+      next false if struck.include?(id) || encounter_state.creature_dead?(id) || (inside && !inside.include?(id))
+      (encounter_state.condition_names(id) & Array(spec['against'])).any?
+    end
+  end
+
   # Free attacks / blocks still available this round (Float::INFINITY for
   # "every attack"), 0 when the spell grants none.
   def free_uses_left(combatant_id, spell_name, kind)
+    return spell_strike_targets(combatant_id, spell_name).length if kind == :attack && spell_strike_spec(spell_name)
     spec = spell_free_spec(spell_name, kind) or return 0
     # Attacks are counted per the caster's turn, blocks per round (author, 2026-12-17).
     per = spec['per_turn'] || spec['per_round']
@@ -137,6 +163,7 @@ helpers do
   # The dice a free attack or block rolls at no cost: a light one the Main
   # Action Minimum, a heavy one the caster's Dice Cap.
   def free_use_dice(spell_name, kind, dice_cap)
+    return Encounter::Config.main_action_minimum if kind == :attack && spell_strike_spec(spell_name)
     spec = spell_free_spec(spell_name, kind) or return 0
     spec['kind'].to_s == 'heavy' ? dice_cap.to_i : Encounter::Config.main_action_minimum
   end
@@ -172,6 +199,7 @@ helpers do
     favor = weapon_blessing(attacker[:creature_id])
     # A sheathed weapon cannot attack: it is drawn first.
     equipped_weapons(attacker[:creature_id]).reject { |w| w[:sheathed] }.map do |w|
+      w = imbue_weapon(attacker[:creature_id], w)
       w = bless_weapon(w, favor) if favor && !w[:natural]
       ri = weapon_check_inputs(acc, w)
       w.merge(dice_cap: ri[:dice_cap].to_i, guidance: w[:enhancement].to_i, competency: ri[:competency_modifier])
@@ -217,6 +245,14 @@ helpers do
     live.max_by { |_k, tier| tier }
   rescue StandardError
     nil
+  end
+
+  # A weapon a Spell imbued (Magic Weapon) is a +N weapon in every way, its
+  # extra dice included, unless its own +X is higher.
+  def imbue_weapon(creature_id, w)
+    return w if w[:natural]
+    n = CreatureModifiers.imbued_guidance(creature_id, encounter_state.current_abs_round)
+    n > w[:enhancement].to_i ? w.merge(enhancement: n) : w
   end
 
   # A blessing makes the weapon a +N Radiant or Glorious weapon (N = the
@@ -330,8 +366,11 @@ helpers do
         strike_in    = strike_skill.empty? ? {} : roll_inputs_for(acc, strike_skill)
         free = (free_uses_left(attacker[:id], sw[:spell_name], :attack) - free_asked).positive? ?
                  free_use_dice(sw[:spell_name], :attack, strike_in[:dice_cap]) : 0
+        own = spell_strike_spec(sw[:spell_name])
+        # It makes light attacks alone.
+        strike_in = strike_in.merge(dice_cap: [strike_in[:dice_cap].to_i, Encounter::Config.main_action_minimum].min) if own
         weapons << { item_type: 'spiritual_weapon', display_name: sw[:spell_name].to_s, ranged: false,
-                     speed: 0, damage_types: ['force'], threshold: 0, bleed: 0, base_damage: 0,
+                     speed: 0, damage_types: [own ? own['damage_type'] : 'force'], threshold: 0, bleed: 0, base_damage: 0,
                      dice_cap: strike_in[:dice_cap].to_i, competency: strike_in[:competency_modifier],
                      guidance: sw[:spell_tier].to_i, free_dice: free }
       end
@@ -364,6 +403,11 @@ helpers do
         abilities: ((tacc&.granted_abilities rescue nil) || []).map { |g| g[:name] },
         mana_left: combatant_mana_left(c[:creature_id], tacc),
         raging:    creature_raging?(c[:creature_id]) }
+    end
+
+    if active_spells && strikes.length == 1 && spell_strike_spec(strikes.first[:spell_name])
+      strikable = spell_strike_targets(attacker[:id], strikes.first[:spell_name])
+      targets = targets.select { |t| strikable.include?(t[:id]) }
     end
 
     # A blind attacker's reroll, whoever the target (the Target step adds the
@@ -418,7 +462,7 @@ helpers do
     enemy_targets = enemy_targets.reject { |t| encounter_state.creature_dying?(t[:id]) rescue false }
     enemy_targets = order_targets_by_distance(attacker, enemy_targets)
     header_targets = enemy_targets.first(5)
-    all_target_opts = target_options(encounter_state.combatants.reject { |c| c[:id] == attacker[:id] },
+    all_target_opts = target_options(encounter_state.combatants.reject { |c| c[:id] == attacker[:id] || (strikable && !strikable.include?(c[:id])) },
                                      roll_id: 'defender',
                                      attack: { roll_ids: %w[attacker enchant], creature_id: attacker[:creature_id] })
     aimed = strike_target_id && all_target_opts.find { |o| o[:value] == strike_target_id }
@@ -767,14 +811,19 @@ helpers do
         payload['free_attack'] = { 'dice' => [free_use_dice(spell, :attack, cap), atk['dice'].to_i].min }
       end
       payload['attacker'] = atk
-      payload['weapon'] = { 'damage_types' => ['force'], 'threshold' => 0, 'bleed' => 0,
+      payload['weapon'] = { 'damage_types' => [spell_strike_spec(spell)&.fetch('damage_type') || 'force'], 'threshold' => 0, 'bleed' => 0,
                             'base_damage' => spiritual_weapon_base_damage(combatant_id: atk['id'].to_i,
                                                                           spell_name: payload['active_spell_name']) }
+      if (affliction = spell_strike_spec(spell)&.dig('affliction'))
+        payload['weapon'].merge!('affliction' => affliction, 'affliction_by' => 'successes',
+                                 'affliction_potency' => spell_strike_potency(atk['id'].to_i, spell, affliction))
+      end
       return
     end
     combatant = encounter_state.combatant(atk['id'].to_i) or return
     w = equipped_weapons(combatant[:creature_id]).find { |x| x[:item_type] == wt } or return
     favor = weapon_blessing(combatant[:creature_id])
+    w = imbue_weapon(combatant[:creature_id], w)
     w = bless_weapon(w, favor) if favor && !w[:natural]
     acc = Creatures.lookup(combatant[:creature_id]) rescue nil
     payload['attack_kind'] ||= w[:ranged] ? 'ranged' : 'melee'
@@ -793,7 +842,6 @@ helpers do
     focus += sneak_attack_raise(acc, payload)
     payload['weapon'] = { 'damage_types' => w[:damage_types], 'threshold' => w[:threshold],
                           'bleed' => w[:bleed], 'affliction' => w[:affliction],
-                          'affliction_potency' => w[:affliction_potency],
                           'base_damage' => evaluate_weapon_damage(w[:damage_formula], acc) + power,
                           'base_label' => damage_formula_label(w[:damage_formula]),
                           'bonus_damage' => (mcomp ? mcomp[1].to_i : 0) + focus + w[:enhancement].to_i,
@@ -854,20 +902,50 @@ helpers do
   # + the Spell's Tier + the casting Skill's Competency, which rides both roll
   # and damage. Net Successes are added by resolve_attack_payload. 0 when the
   # entry is gone.
-  def spiritual_weapon_base_damage(combatant_id:, spell_name:)
-    combatant = encounter_state.combatant(combatant_id) or return 0
+  def spiritual_weapon_base_damage(combatant_id:, spell_name:, damage_mod: nil)
+    cast = strike_cast(combatant_id, spell_name) or return 0
+    variant = (spell_variant_definition(spell_name, cast[:tier]) rescue nil) || {}
+    Encounter::Cast.default_spell_damage(casting_stat: cast[:stat], tier: cast[:tier], successes: 0,
+                                         competency: cast[:competency], damage_mod: damage_mod || variant['damage_mod'])
+  end
+
+  # The cast behind a Spell's strikes: its Tier, and its caster's casting stat
+  # and Competency. nil when the entry is gone.
+  def strike_cast(combatant_id, spell_name)
+    combatant = encounter_state.combatant(combatant_id) or return nil
     entry = Array(combatant[:concentration]).find do |e|
       e[:mode].to_s == 'auto' && e[:spell_name].to_s == spell_name.to_s
     end
-    return 0 unless entry
+    return nil unless entry
     acc   = Creatures.lookup(combatant[:creature_id]) rescue nil
     skill = entry[:cast_skill].to_s
     attr  = (Proficiencies.attribute_for(skill) || :cha)
     cstat = (acc&.attribute_value(attr) rescue 0).to_i
     comp  = skill.empty? ? nil : roll_inputs_for(acc, skill)[:competency_modifier]
-    variant = (spell_variant_definition(spell_name, entry[:spell_tier]) rescue nil) || {}
-    Encounter::Cast.default_spell_damage(casting_stat: cstat, tier: entry[:spell_tier], successes: 0,
-                                         competency: comp ? comp[1].to_i : 0, damage_mod: variant['damage_mod'])
+    { tier: entry[:spell_tier], stat: cstat, competency: comp ? comp[1].to_i : 0, caster: acc, skill: skill }
+  end
+
+  # What an Affliction a Spell's strike inflicts starts from, before the net
+  # Successes.
+  def spell_strike_potency(combatant_id, spell_name, affliction)
+    cast = strike_cast(combatant_id, spell_name) or return 0
+    competency = cast[:competency] + spell_feat_competency(cast[:caster], cast[:skill], spell_variant_definition(spell_name, cast[:tier]))
+    spell_affliction_base(affliction, combatant_id: combatant_id, tier: cast[:tier], competency: competency, stat: cast[:stat])
+  end
+
+  # An Affliction's potency before the net Successes (conditions_design.md →
+  # Afflictions): the Spell's Tier + all Competency, and for a poison the
+  # caster's Inherent Bonus + Quarter Mod of the casting attribute too. The
+  # Rolls already carry Ascendancy.
+  def spell_affliction_base(affliction, combatant_id:, tier:, competency:, stat:)
+    base = tier.to_i + competency
+    return base unless Conditions::Catalog.shared.affliction(affliction)&.dig('category') == 'poison'
+    base + inherent_bonus_of(combatant_id) + (stat / 4)
+  end
+
+  def inherent_bonus_of(combatant_id)
+    c = encounter_state.combatant(combatant_id) or return 0
+    Encounter::Attack.inherent_amount(Creatures::Config.tier_minimum_inherent_bonus, (Creatures.lookup(c[:creature_id])&.tier rescue 0).to_i)
   end
 
   POST_ROLL_REACTIONS = {
