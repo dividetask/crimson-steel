@@ -179,3 +179,9 @@
 - Merged `claude/project-thread-13xxim`, without its builds and logs.
 
 **Open:** Glitterdust, shown to Brett for approval.
+
+## 17. Glitterdust dropped (2026-12-30, in the project chat)
+
+**Said:** "No, throw out glitter dust"
+
+**Done:** Glitterdust is out of the drafts and the review file. Anticipate Peril is the next group; Brett is shown it in the project chat.

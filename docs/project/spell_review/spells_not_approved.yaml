@@ -787,30 +787,6 @@ Creation:
     - { duration: rank hours, description: "Conjure objects of any non-magical, non-living matter filling up to a 10-foot cube. One of them may be a precious metal or gem, which betrays itself as conjured to an Appraise check." }
   description: "Conjure plain objects that last for a time and then dissolve: from a hand-sized item of cloth or wood up to a 10-foot cube of stone or metal."
 
-Glitterdust:
-  # From Glitterdust (3.5, PF1, PF2) and Faerie Fire (5e).
-  type: spell
-  status: draft
-  tier: [0, 1, 2, 3]
-  name: [Glitter, Glitterdust, Glitterstorm, Blinding Glitterstorm]
-  school: convergence
-  subschool: conjuration
-  range: Medium
-  area: { shape: square, size: 1, anchor: point }
-  save:
-    - attribute: dex
-      fail: dazzled
-      success: "0"
-  duration: rank turns
-  skills: [arcana, perform_]
-  description_end: "An invisible creature covered in dust is outlined and can be seen."
-  variant_overrides:
-    - { range: Close, save: null, duration: "1 turn", description: "Cover a 5-foot square in glittering dust." }
-    - { area: { shape: square, size: 2, anchor: point }, description: "Cover a 10-foot square in glittering dust. Each creature in it makes a save or is dazzled." }
-    - { area: { shape: circle, size: 2, anchor: point }, save: [{ attribute: dex, fail: blind, success: dazzled }], description: "Cover a 10-foot radius in glittering dust. Each creature in it makes a save or is blinded; on a success it is dazzled. A blinded creature repeats the save at the end of its turn, becoming dazzled on a success." }
-    - { range: Long, area: { shape: circle, size: 4, anchor: point }, save: [{ attribute: dex, fail: blind, success: dazzled }], description: "Cover a 20-foot radius in glittering dust that keeps falling for the duration. Each creature in it, or entering it, makes a save or is blinded; on a success it is dazzled. A blinded creature repeats the save at the end of its turn, becoming dazzled on a success." }
-  description: "Conjure glittering dust that outlines invisible creatures, and at higher Tiers dazzles or blinds those caught in it."
-
 Fetch:
   # From Instant Summons (3.5, PF1), Unseen Servant's fetching and Telekinetic Haul (PF2).
   type: spell
