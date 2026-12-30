@@ -13,6 +13,8 @@
 #     advanced version in a series that is not) is buyable and marked Advanced.
 #   spell_bonus_spec, player_creation_spec, spell_study_spec,
 #     spell_points_spec (Murderous Command): Tier ranges back to 0-5.
+#   spell_study_spec (versions learned later): an Arcane Trickster's Sift
+#     opens Tiers 4 and 5 at levels 16 and 30.
 # Spells with only Tiers 4-5 left the catalog whole: Reshape.
 
 Heal:
@@ -1364,3 +1366,24 @@ Call of Kali Ma:
     - { range: Long, target: "rank/2", save: [{ attribute: con, fail: ["tier + competency major damage", paralyzed], success: "0" }], target_escape_save: { action: free, attribute: con }, channel: null, duration: rank turns, description: "Each round each target is paralyzed with pain as their heart is crushed until they make a successful save. A heart crushed to 0 hit points stops." }
   description: "Crush a target's heart."
 
+
+# Sift: Tiers 0-5 came back to the catalog on 2026-12-28 (thread
+# session_013XLu2YRjsm6D4EDLb2qnxx); its Tiers 4-5 were set aside on 2026-12-30.
+Sift:
+  type: spell
+  tier: [0, 1, 2, 3, 4, 5]
+  name: [Sift, Quick Search, Careful Search, Thorough Search, Exhaustive Search, Flawless Search]
+  school: augury
+  subschool: clairvoyance
+  activation_time: bonus
+  range: Close
+  duration: instant
+  skills: [perception]
+  variant_overrides:
+    - { activation_time: main, area: { shape: square, size: 2 }, duration: rank turns, channel: { mode: fire, apply_on_cast: true, description: "Continue sifting the area." }, description: "Instantly search the area." }
+    - { range: Medium, area: { shape: square, size: 2 }, description: "Search the area; darkness does not hinder the search. You skim any notes, papers or books there, learning a one-sentence summary of each." }
+    - { range: Medium, area: { shape: square, size: 2 }, modifiers: [{ target: perception, type: Guidance, add: 2 }], description: "Search the area with a +2 Guidance bonus; darkness does not hinder the search, and you see inside containers and through up to 1 foot of wood or stone. You skim any writing there as Quick Search." }
+    - { range: Long, modifiers: [{ target: perception, type: Guidance, add: 3 }], area: { shape: square, size: 16 }, description: "Search one room with a +3 Guidance bonus; darkness and magical darkness do not hinder the search, and you see through up to 5 feet of material. You skim any writing there, and gain the benefits of Detect Overt Magic." }
+    - { range: Long, modifiers: [{ target: perception, type: Guidance, add: 4 }], description: "Search one room within range, or a place you are scrying, with a +4 Guidance bonus, seeing through up to 10 feet of material and darkness of any kind. You skim any writing there and gain the benefits of Detect Magic Signatures. You may set off any trap you find from where you stand, and move unattended items you find into your pockets, bags or dimensional spaces." }
+    - { activation_time: 10 minutes, range: Long, modifiers: [{ target: perception, type: Guidance, add: 5 }], description: "Search a whole building within range with a +5 Guidance bonus, seeing through any material and darkness of any kind. You skim any writing there and gain the benefits of See Magic. You may set off any trap you find, and move unattended items you find into your pockets, bags or dimensional spaces, even without line of sight, unless the building is warded." }
+  description: "Search an area quickly, with your own Perception."

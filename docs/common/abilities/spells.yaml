@@ -986,8 +986,8 @@ Create Pit:
 
 Sift:
   type: spell
-  tier: [0, 1, 2, 3, 4, 5]
-  name: [Sift, Quick Search, Careful Search, Thorough Search, Exhaustive Search, Flawless Search]
+  tier: [0, 1, 2, 3]
+  name: [Sift, Quick Search, Careful Search, Thorough Search]
   school: augury
   subschool: clairvoyance
   activation_time: bonus
@@ -999,8 +999,6 @@ Sift:
     - { range: Medium, area: { shape: square, size: 2 }, description: "Search the area; darkness does not hinder the search. You skim any notes, papers or books there, learning a one-sentence summary of each." }
     - { range: Medium, area: { shape: square, size: 2 }, modifiers: [{ target: perception, type: Guidance, add: 2 }], description: "Search the area with a +2 Guidance bonus; darkness does not hinder the search, and you see inside containers and through up to 1 foot of wood or stone. You skim any writing there as Quick Search." }
     - { range: Long, modifiers: [{ target: perception, type: Guidance, add: 3 }], area: { shape: square, size: 16 }, description: "Search one room with a +3 Guidance bonus; darkness and magical darkness do not hinder the search, and you see through up to 5 feet of material. You skim any writing there, and gain the benefits of Detect Overt Magic." }
-    - { range: Long, modifiers: [{ target: perception, type: Guidance, add: 4 }], description: "Search one room within range, or a place you are scrying, with a +4 Guidance bonus, seeing through up to 10 feet of material and darkness of any kind. You skim any writing there and gain the benefits of Detect Magic Signatures. You may set off any trap you find from where you stand, and move unattended items you find into your pockets, bags or dimensional spaces." }
-    - { activation_time: 10 minutes, range: Long, modifiers: [{ target: perception, type: Guidance, add: 5 }], description: "Search a whole building within range with a +5 Guidance bonus, seeing through any material and darkness of any kind. You skim any writing there and gain the benefits of See Magic. You may set off any trap you find, and move unattended items you find into your pockets, bags or dimensional spaces, even without line of sight, unless the building is warded." }
   description: "Search an area quickly, with your own Perception."
 
 Grease:
