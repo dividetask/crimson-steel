@@ -19,7 +19,7 @@ Tests use the values in `feats_config.yaml`:
 
 **Several lists.** Each Magical Skill Grant (`arcana_feat`, `restricted_magic_feat`, `evocation_feat`, `invocation_feat`, `druidic_feat`, `perform_feat`) names `Magical Feats`, `Ritual Magic Feats` and `Skill Feats`; `healing_feat` names `Ritual Magic Feats` and `Skill Feats`. `invocation_feat` leaves out Ritual Casting: a Cleric's open Invocation Slot offers Spend Thrift and Memorized Rituals, not Ritual Casting.
 
-**A fixed Choice.** `Bard Performance Feats` offers School Specialization twice, for enchantment and for illusion, and for no other school.
+**A fixed Choice.** `Bard Performance Feats` offers School Specialization three times, for enchantment, for illusion and for amplification, and for no other school.
 
 ## Slots
 

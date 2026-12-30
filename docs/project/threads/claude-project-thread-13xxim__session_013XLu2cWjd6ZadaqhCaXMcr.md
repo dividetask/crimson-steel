@@ -485,3 +485,9 @@ The project chat's notes are kept by another thread.
 **Done:** Plant Memory, Speak with Plants, Plant Witness and Forest Whispers in the catalog: around the caster, Druidic, domain Nature, augury (telepathy). The wording on not compelling is Claude's. The area leaves no Zone on the Map, since a mile would cover it.
 
 **Open:** what plants know and do is the Game Master's; the app rolls nothing. No spell page shows the size of a spell's area, for any spell.
+
+## 50. Bards and amplification (2026-12-30)
+
+**Said:** "Why wouldn't bards be able to pick amplification? [...] bards are not restricted by school but rather by skill, so I am unsure why you are asking this". (The question was about the School Specialization feat's own list, not the spells Bards learn.)
+
+**Done:** a Bard's Performance feat offers School Specialization in amplification beside enchantment and illusion.
