@@ -119,6 +119,13 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     expect(target_conditions).to eq([{ name: 'blind', turns_left: 4 }])
   end
 
+  it 'marks the Conditions of a Spell with a full-turn escape save (Blinding Flash)' do
+    cast('Blinding Flash', save: 0)
+    held = @cond['2'].break_free_conditions.first
+    expect(held).to include(save: 'dex')
+    expect(held[:escape]).to include('action' => 'full turn', 'on_success' => 'step_down')
+  end
+
   it 'lays nothing on an observer who rolls the Save (Blindspot)' do
     cast('Blindspot', save: 0)
     expect(target_conditions).to eq([])

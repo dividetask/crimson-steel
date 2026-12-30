@@ -127,7 +127,7 @@ function rollsState(root) {
 
 function actionLabel(container, kind, choices) {
   if (kind === 'special') return container._ability || '';
-  if (kind === 'break_free') return 'Break Free (' + container.getAttribute('data-condition') + ')';
+  if (kind === 'break_free') return container.getAttribute('data-label') || 'Break Free (' + container.getAttribute('data-condition') + ')';
   const c = kind === 'attack' ? choices.action : choices.spell;
   return c ? stripTags(c.label).split(' — ')[0] : '';
 }

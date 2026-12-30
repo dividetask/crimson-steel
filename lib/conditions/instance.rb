@@ -983,6 +983,9 @@ module Conditions
     # it no other action first.
     def break_free_conditions
       list = active_conditions.filter_map do |c|
+        if (esc = escape_save_of(c[:name]))
+          next escape_condition(c, esc)
+        end
         rule = (@catalog.effect_name(c[:name]) rescue nil)
         next unless rule.is_a?(Hash) && rule.key?('break_free')
         only = Array(rule['mechanics']).any? { |m| m['kind'].to_s == 'flag' && m['flag'].to_s == 'break_free_only' }
@@ -991,6 +994,25 @@ module Conditions
       end
       list.sort_by { |c| [c[:only] ? 0 : 1, c[:name]] }.map { |c| c.except(:only) }
     end
+
+# The `target_escape_save` of the Spell that laid this Condition, when its
+# target saves again with a full turn action (abilities_design.md →
+# Target Escape Save); a free one is not broken free of.
+def escape_save_of(name)
+  esc = entries_named(name).map { |e| (e[:metadata] || {})['escape'] || (e[:metadata] || {})[:escape] }.compact.first
+  return nil unless esc.is_a?(Hash)
+  esc = esc.transform_keys(&:to_s)
+  %w[full_turn full_round].include?(esc['action'].to_s.tr(' ', '_')) ? esc : nil
+end
+
+# A Condition saved against again: a made save ends it, or with
+# `on_success: step_down` leaves the next less severe step of its ladder.
+def escape_condition(c, esc)
+  rule = (@catalog.effect_name(c[:name]) rescue nil) || {}
+  leaves = esc['on_success'].to_s == 'step_down' ? (rule['ladder'] || {})['less_severe'] : nil
+  { name: c[:name].to_s, leaves: leaves, turns_left: c[:turns_left], save: (esc['attribute'] || 'wis').to_s,
+    escape: esc, only: false }
+end
 
     # ===== Burning =====
     # The fire damage Burning deals at the start of each of the Creature's

@@ -40,7 +40,9 @@ export class TurnBreakFree {
     TurnBreakFree._load(container);
   }
 
-  static _label(container) { return 'Break Free (' + container.getAttribute('data-condition') + ')'; }
+  static _label(container) {
+    return container.getAttribute('data-label') || 'Break Free (' + container.getAttribute('data-condition') + ')';
+  }
 
   static _load(container) {
     container.innerHTML = '<p class="ta-attack-loading">Loading roll…</p>';
@@ -78,22 +80,23 @@ export class TurnBreakFree {
     const freed = p.successes >= (parseInt(container.getAttribute('data-needs'), 10) || 1);
     const outcome = freed ? (leaves ? leaves + ' instead of ' + condition : 'No longer ' + condition) : 'Still ' + condition;
     // A die each, and never less than the Main Action Minimum (encounter_design.md → Break Free).
+    // A Save Again costs no Combat Pool (encounter_design.md → Save Again).
+    const save = container.hasAttribute('data-save');
     const cost = p.pool != null ? p.pool : Math.max(p.dice, (container._rules || {}).minimum || 0);
+    const confirm = save ? 'Confirm Save' : 'Confirm Break Free';
     ActionResult.render(slot, {
-      fields: [
-        { key: 'pool', label: 'Combat Pool — ' + (container._name || 'the Combatant'), value: cost, editable: true },
-        { key: 'successes', label: 'Successes', value: p.successes, editable: false }
-      ],
+      fields: (save ? [] : [{ key: 'pool', label: 'Combat Pool — ' + (container._name || 'the Combatant'), value: cost, editable: true }])
+        .concat([{ key: 'successes', label: 'Successes', value: p.successes, editable: false }]),
       notes: [{ label: 'Result', value: outcome }].concat(error ? [{ label: 'Note', value: error }] : []),
-      commitLabel: 'Confirm Break Free'
+      commitLabel: confirm
     });
-    placeCommitProxy(container, 'Confirm Break Free');
+    placeCommitProxy(container, confirm);
   }
 
   static _commit(container) {
     const p = container._pending;
     if (!p) return;
-    p.pool = ActionResult.field(TurnBreakFree._slot(container), 'pool');
+    p.pool = container.hasAttribute('data-save') ? 0 : ActionResult.field(TurnBreakFree._slot(container), 'pool');
     const payload = { combatant_id: container._combatantId, successes: p.successes, dice: p.dice,
                       pool: p.pool, luck: p.luck };
     // A player's request opened from the Player actions panel closes its flow.
