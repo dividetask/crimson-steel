@@ -16,7 +16,7 @@ RSpec.describe 'Spells on an area instead of 2 or 4 targets', type: :request do
 
   SPELLS_ON_AREAS = ['Proper Might', 'Greater Might', 'Simple Resistance', 'Improved Resistance', 'Magic Vestments',
                      'Standard Divine Favor', 'Standard Command', 'Wrath of Kali Ma', 'Grand Rending Chord', 'Steady Rending Chord',
-                     'Greater Darkvision'].freeze
+                     'Greater Darkvision', 'Mass Paralyze'].freeze
 
   def creature(id)
     id = id.to_s
@@ -114,6 +114,22 @@ RSpec.describe 'Spells on an area instead of 2 or 4 targets', type: :request do
   end
 
   describe 'the Spells against foes' do
+    it 'Mass Paralyze works on foes only: an ally it catches is spared' do
+      get "/encounter/cast_area_rolls?caster_id=#{@caster[:id]}&spell=Mass+Paralyze&affected[]=#{@near[:id]}&affected[]=#{@foe[:id]}"
+      expect(last_response.body).to include("save-#{@foe[:id]}")
+      expect(last_response.body).not_to include("save-#{@near[:id]}")
+
+      hit = [@near, @foe].map { |c| { id: c[:id], save: { successes: 0 } } }
+      body = resolve('Mass Paralyze', targets: hit, placement: { x: 10, y: 10 })
+      expect(ids(body)).to eq([@foe[:id]])
+      expect(body['targets'].first['applied'].map { |e| e['name'] }).to include('paralyzed')
+    end
+
+    it 'Mass Paralyze distracts a foe that makes its save' do
+      body = resolve('Mass Paralyze', targets: [{ id: @foe[:id], save: { successes: 6 } }], placement: { x: 10, y: 10 })
+      expect(body['targets'].first['applied'].map { |e| e['name'] }).to eq(['distracted'])
+    end
+
     it 'are placed on the Map' do
       expect(targets_offered('Standard Command').first['place']).to eq('shape' => 'square', 'size' => 2, 'save' => true)
       ['Wrath of Kali Ma', 'Grand Rending Chord'].each do |spell|

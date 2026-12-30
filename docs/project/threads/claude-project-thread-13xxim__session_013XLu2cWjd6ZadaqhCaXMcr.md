@@ -54,3 +54,15 @@
 **Done:** nothing in the catalog yet.
 
 **Open:** "Distract" is already the Tier 0 Spell of the Distract group, so Tier 0 needs another name ("Daze" suggested); Tier 3's effect.
+
+## 7. Daze approved; racial abilities stop redefining terms (2026-12-30)
+
+**Said:** Tier 0 is Daze; the rest of the series is good (Stun, Mass Stun, Mass Paralyze). A group description must not name a condition some Tiers don't inflict. Dwarves don't gain darkvision. Remove redefinitions from racial feats and abilities.
+
+**Done:**
+- Daze's four Tiers are in the catalog. Mass Paralyze's Area says `foes: true`: an ally of the caster that it catches is left out. Its group description reads "Briefly leave creatures unable to act normally." until the author says otherwise.
+- No Dwarf had darkvision, only low-light vision; the example in creatures_tests.md said otherwise and is corrected. The Cloaker is the only race with darkvision.
+- `darkvision`, `low_light_vision`, `light_sensitivity`, `moan` and `regeneration` now name their term. Low-light vision's old text moved to the glossary. No Racial Feat redefined one.
+- Correction to entry 5: only the always-on senses (`passive: true`) stop being Spells. A Doppelganger casts Surface Thoughts again, as abilities_design.md has it (a race's spell-like ability).
+
+**Open:** the glossary's darkvision reaches 5 feet per rank, and a Cloaker has no rank for it (its trait said 60 feet). Group descriptions of Blind, Fear and Hideous Laughter name what some Tiers don't inflict.

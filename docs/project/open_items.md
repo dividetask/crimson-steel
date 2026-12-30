@@ -206,7 +206,7 @@ Found and told to the author, not changed. Not re-checked since 2026-12-09 unles
 - **A Healing Word can be counted twice,** in the DM's own box and on the caster's tablet.
 - **The tracker's *Set* button** (`/encounter/set_acting`) points the turn at a Combatant without beginning it: no Combat Pool is refilled, no Luck cleared, no Main Actions granted.
 - **The Afflictions section counts in absolute Rounds** (*next at Round 173101* beside the tracker's *Round 1*): `views/_creature_minimal.erb`, `SheetScreen.kt`. Checked 2026-12-19.
-- **A race's Spell is still cast in a turn** (a Doppelganger's Surface Thoughts, a Cloaker's Darkvision): a spell-like Ability, not a Class's Spell.
+- **A race's Spell is still cast in a turn** (a Doppelganger's Surface Thoughts): a spell-like Ability, not a Class's Spell.
 
 ## Rules that disagree with each other
 

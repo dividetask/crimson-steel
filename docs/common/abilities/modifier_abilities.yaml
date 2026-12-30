@@ -13,6 +13,7 @@
 #         type: string           # Bonus Type Name
 #         descriptors: [...]     # optional scope tags
 #         add: number | formula  # value; may reference `level`, `tier`
+#     passive: true              # optional: always on, never the Spell of the same name
 #
 # Entries marked "modifiers-pending" have no clean numeric/Modifier-shape
 # yet and only carry a description. They still belong to the Always-On
@@ -163,10 +164,12 @@ see_injury:
   description: "You can see injuries, afflictions, magic toxicity, and the life energy flowing through all creatures including the negative life energy of undead. The range of this ability starts at 10 feet and increases by 5 feet every two levels. All creatures can attempt to hide this aura from you and automatically attempt to do so whenever they make a stealth check. This will allow you to make a heal check to identify the details of an affliction affecting a creature within range. This ability does not work if you are blinded."
 
 darkvision:
-  description: "See in darkness as if it were dim light, up to 60 feet."
+  description: "You have darkvision."
+  passive: true
 
 low_light_vision:
-  description: "See twice as far as a human in dim light."
+  description: "You have low-light vision."
+  passive: true
 
 frost_breath:
   description: "Once per encounter the creature can exhale a 30-foot cone of freezing air, dealing cold damage to everything caught in it (a Dexterity save halves the damage)."
@@ -190,7 +193,7 @@ false_appearance:
   description: "While it remains motionless the creature is indistinguishable from an ordinary object — a cloaker looks like a dark leather cloak — until it moves or attacks. Creatures may make an Intelligence check to notice the inconsistency, as with an illusion."
 
 moan:
-  description: "The creature emits a subsonic moan. Each creature within 30 feet that can hear it must make a Wisdom save or be unnerved — frightened while the moan continues and briefly after. Allies of the moaning creature are unaffected."
+  description: "The creature emits a subsonic moan. Each creature within 30 feet that can hear it must make a Wisdom save or be frightened while the moan continues and briefly after. Allies of the moaning creature are unaffected."
 
 phantasms:
   description: "The creature weaves illusory duplicates of itself (the cloaker's shadow shift). Attacks against it may strike a phantasm instead, obscuring which shape is real."
@@ -214,7 +217,7 @@ borrowed_talent:
   description: "Gain the class abilities of a stored Persona, at a class level equal to the lower of half your character level or the Persona's own class level."
 
 light_sensitivity:
-  description: "Dazzled in bright light such as sunlight: takes a penalty on attack rolls and sight-based Perception checks while brightly illuminated."
+  description: "You are dazzled in bright light."
 
 uncanny_dodge:
   description: "You can enter a rage even if surprised. You are always considered to be dodging an attack even if you are unaware or do not have any dice to spend. You must be capable of moving, and some abilities negate this ability."

@@ -78,11 +78,11 @@ RSpec.describe 'Casting the shipped Spells', type: :request do
 
   describe 'the Spells of the enchantment and augury round' do
     it 'lays what a failed Save names: Daze by its Tier, Glamour for its minute' do
-      cast('Trivial Daze')
+      cast('Daze')
       expect(conditions).to eq([{ name: 'distracted', turns_left: 1 }])
-      cast('Lesser Daze')
+      cast('Stun')
       expect(conditions).to include({ name: 'stunned', turns_left: 1 })
-      cast('Lesser Daze', save: -2) # a fumble: two net failures on the Save
+      cast('Stun', save: -2) # a fumble: two net failures on the Save
       expect(conditions).to include({ name: 'paralyzed', turns_left: 1 })
       cast('Faint Glamour') # duration: 1 minute
       expect(conditions).to include({ name: 'believes_illusion', turns_left: 10 })

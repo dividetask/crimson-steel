@@ -140,12 +140,12 @@ Expected Effective Attributes (Korth is `race: hill_dwarf`, whose chain is `huma
 ## Get Granted Abilities
 
 **Race and Class Granted Abilities accumulate up to current Tier / Class Level.** Korth (Tier 2, Cleric 4, race `hill_dwarf`, `choices: {deity: Karthak, domain: War, spellcasting: [Magic Vestments]}`):
-- From the Race chain `humanoid → dwarf → hill_dwarf`: `dwarf`'s `darkvision`, `dwarven_resilience` (each with `min_level: 0`) and `hill_dwarf`'s `healing_attunement` (`min_level: 1`, qualifies because Tier 2 ≥ 1).
+- From the Race chain `humanoid → dwarf → hill_dwarf`: `dwarf`'s `low_light_vision`, `dwarven_resilience` (each with `min_level: 0`) and `hill_dwarf`'s `healing_attunement` (`min_level: 1`, qualifies because Tier 2 ≥ 1).
 - From `cleric` Class at level 4: level-1 `see_injury`, `improved_healing`, `combat_healing`, `domain`; level-2 `channel_divinity`, `turn_undead`, `casting_feat`. A Cleric is granted no spells it did not pick.
 - From `choices.spellcasting` under cleric: the picked `Magic Vestments` series at every Tier up to Korth's Tier 2 — `Fleeting Magic Vestments`, `Temporary Magic Vestments`, `Magic Vestments`.
 - From `choices.deity` + `choices.domain(s)` via `deities.yaml` (Karthak / War): no spells (War's series are only candidates); the War domain Channel Divinity `Martial Devotion` (War is one of Karthak's domains); and Karthak's deity Channel Divinity `Karthak's Resolve` (granted at Cleric Level ≥ 4).
 
-Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilience`, `healing_attunement`, `see_injury`, `improved_healing`, `combat_healing`, `domain`, `channel_divinity`, `turn_undead`, `casting_feat`, `Martial Devotion`, `Karthak's Resolve`, `Fleeting Magic Vestments`, `Temporary Magic Vestments`, `Magic Vestments`.
+Returned list (in encounter order, deduplicated): `low_light_vision`, `dwarven_resilience`, `healing_attunement`, `see_injury`, `improved_healing`, `combat_healing`, `domain`, `channel_divinity`, `turn_undead`, `casting_feat`, `Martial Devotion`, `Karthak's Resolve`, `Fleeting Magic Vestments`, `Temporary Magic Vestments`, `Magic Vestments`.
 
 **Archetype abilities extend the parent's at each Class Level.** Vex (Tier 2, Arcane Trickster 4, race `high_elf`, `choices.spellcasting: [elemental_dart]`): the resolved class's `ability_progression` is rogue's extended by arcane_trickster's. At level 1 the merged list is `[trapfinding, sneak_attack, thieves_cant]`. At level 2 the merged list is `[danger_sense, combat_trickery, mage_hand_legerdemain]`. The full Granted list across Race + Class + choice-driven spells (Race chain `humanoid → elf → high_elf`):
 
@@ -153,11 +153,11 @@ Returned list (in encounter order, deduplicated): `darkvision`, `dwarven_resilie
 
 (If a Creature's `choices.spellcasting` duplicates a Race-granted name, the duplicate is dropped, preserving first encounter from Race.)
 
-**Source filter narrows the result.** *Get Granted Abilities* on Korth with `source = "race"` returns just `darkvision`, `dwarven_resilience`, `healing_attunement`.
+**Source filter narrows the result.** *Get Granted Abilities* on Korth with `source = "race"` returns just `low_light_vision`, `dwarven_resilience`, `healing_attunement`.
 
 **`level_for_ability` reports the granting source's level.** For Korth:
 - `level_for_ability("see_injury") = 4` — the Cleric Class's level.
-- `level_for_ability("darkvision") = 2` — the Creature's Tier (Race source).
+- `level_for_ability("low_light_vision") = 2` — the Creature's Tier (Race source).
 - `level_for_ability("Temporary Magic Vestments") = 4` — the Cleric Class's level (the spell was contributed via `choices.spellcasting` under the cleric Class Entry).
 - `level_for_ability("Martial Devotion") = 4` — the Cleric Class's level (contributed via `choices.deity` + `choices.domain` resolution against `deities.yaml`).
 - `level_for_ability("nonexistent") = 0`.

@@ -303,6 +303,10 @@ helpers do
       payload['targets'] = allies_in_area(payload.dig('caster', 'id'), area_hash).map { |id| { 'id' => id } } unless one_creature_item?(payload['item'])
       area_hash = nil
     end
+    if area_hash.is_a?(Hash) && area_hash['foes']
+      foes = foes_of(payload.dig('caster', 'id'), Array(payload['targets']).map { |t| t['id'] })
+      payload['targets'] = Array(payload['targets']).select { |t| foes.include?(t['id']) }
+    end
     oe = area_hash.is_a?(Hash) ? Array(area_hash['on_enter']).first : nil
     effects += condition_effects(oe['fail'], nil) if oe
     Array(payload['targets']).each { |t| t['effects'] = effects }
@@ -417,6 +421,13 @@ helpers do
     listed = ra.is_a?(Array) ? ra.find { |x| x.is_a?(Hash) } : ra
     return listed if variant.nil? || variant.empty?
     variant['area'] || (raw['aspects'] ? listed : nil)
+  end
+
+  # Those of these Combatants on the other side from the caster's.
+  def foes_of(caster_id, ids)
+    caster = encounter_state.combatant(caster_id.to_i) or return ids
+    side   = creature_is_pc?(caster[:creature_id])
+    ids.select { |id| (c = encounter_state.combatant(id.to_i)) && creature_is_pc?(c[:creature_id]) != side }
   end
 
   # The caster and the living Combatants of its side — Player Characters or

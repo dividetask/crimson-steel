@@ -13,7 +13,7 @@ RSpec.describe 'Lull: no aggressive actions', type: :request do
   let(:tmp) { Dir.mktmpdir('lull') }
   after { FileUtils.remove_entry(tmp) if File.exist?(tmp) }
 
-  LULL_KNOWN = ['Fleeting Lull', 'Lull Creature', 'Fire Dart', 'Divine Favor', 'Trivial Daze'].freeze
+  LULL_KNOWN = ['Fleeting Lull', 'Lull Creature', 'Fire Dart', 'Divine Favor', 'Daze'].freeze
   LULL_REASON = 'lulled: no aggressive actions'.freeze
 
   # c1 is a Player Character; c2 and c3 are the other side.
@@ -123,7 +123,7 @@ RSpec.describe 'Lull: no aggressive actions', type: :request do
       expect(last_response.status).to eq(422)
       expect(out['error']).to eq("Creature c2 is #{LULL_REASON}")
       # A Save its target rolls is aggressive too.
-      cast('Trivial Daze', by: @orc, at: @bard, commit: false)
+      cast('Daze', by: @orc, at: @bard, commit: false)
       expect(last_response.status).to eq(422)
     end
 

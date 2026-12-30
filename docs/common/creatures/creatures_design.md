@@ -74,7 +74,7 @@ Your **race** is what you were born as. It gives you your **size**, your base **
 - Dwarven feat, one of:
   - {{feat_lists.yaml > Feat Lists > Dwarven Feats > feats}}
 - Poison resistance: {{modifier_abilities.yaml > poison_resistance > description}}
-- Low-light vision: {{modifier_abilities.yaml > low_light_vision > description}}
+- Low-light vision.
 - Choose one dwarven subrace: hill or mountain.
 
 **Hill Dwarf**
@@ -100,7 +100,7 @@ Your **race** is what you were born as. It gives you your **size**, your base **
 - Elven feat, one of:
   - {{feat_lists.yaml > Feat Lists > Elven Feats > feats}}
 - Enchantment resistance: {{modifier_abilities.yaml > enchantment_resistance > description}}
-- Low-light vision: {{modifier_abilities.yaml > low_light_vision > description}}
+- Low-light vision.
 - Elven weapons: you are proficient with {{creatures_race.yaml > elf > weapon_proficiencies}}.
 - Choose one elven subrace: high or wood.
 
@@ -125,7 +125,7 @@ Your **race** is what you were born as. It gives you your **size**, your base **
 
 - Small, speed {{creatures_race.yaml > gnome > speed}} ft.
 - One gnomish feat.
-- Low-light vision: {{modifier_abilities.yaml > low_light_vision > description}}
+- Low-light vision.
 - Choose one gnomish subrace: forest or rock.
 
 **Forest Gnome**

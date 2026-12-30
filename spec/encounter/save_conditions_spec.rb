@@ -143,12 +143,12 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
   end
 
   it 'fails a Save less than the Default Success Threshold ahead of the cast' do
-    expect(cast('Trivial Daze', save: 3)['outcome']).to eq('failed_save')
+    expect(cast('Daze', save: 3)['outcome']).to eq('failed_save')
     expect(target_conditions).to eq([{ name: 'distracted', turns_left: 1 }])
   end
 
   it 'makes a Save the Default Success Threshold ahead of the cast' do
-    expect(cast('Trivial Daze', save: 4)['outcome']).to eq('saved_negated')
+    expect(cast('Daze', save: 4)['outcome']).to eq('saved_negated')
     expect(target_conditions).to eq([])
   end
 
@@ -156,14 +156,14 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
   # and whether the Save fumbled are two questions.
   describe 'a fumbled Save' do
     it 'lays the fail Condition on a Save that failed without fumbling' do
-      out = cast('Trivial Daze', save: 0) # fail: distracted, fumble: stunned
+      out = cast('Daze', save: 0) # fail: distracted, fumble: stunned
       expect(out['outcome']).to eq('failed_save')
       expect(target_conditions).to eq([{ name: 'distracted', turns_left: 1 }])
-      expect(cast('Trivial Daze', save: -1)['outcome']).to eq('failed_save')
+      expect(cast('Daze', save: -1)['outcome']).to eq('failed_save')
     end
 
     it 'lays the fumble Condition, in place of the fail one, on a Save with two net failures' do
-      out = cast('Trivial Daze', save: -2)
+      out = cast('Daze', save: -2)
       expect(out['outcome']).to eq('fumbled_save')
       expect(target_conditions).to eq([{ name: 'stunned', turns_left: 1 }])
     end

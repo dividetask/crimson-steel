@@ -333,6 +333,8 @@ The caster has 4 ranks in the Skill it casts with, and a minute is 10 Rounds.
 
 **A blessing around its caster.** The caster's Token is at 10,10; an ally's is 2 squares off, another's 4, another's 6, and a foe's is beside it. Proper Might (10-foot radius) is on the caster and the first ally; Greater Might (20-foot) on the second too; neither on the foe, and no Zone is placed. With no Token for the caster, it is on the caster alone. An Oil of Magic Vestments is on the creature it is rubbed on. Greater Darkvision, whose Area says `allies`, is on the caster and the first ally, and places no Zone.
 
+**An Area for foes only.** Mass Paralyze, placed over an ally and a foe of its caster, asks the foe alone for a Save and paralyzes it; the ally is untouched. A foe that makes its Save is distracted.
+
 **An Area its channel moves.** Grand Rending Chord is placed on the Map, halves its damage on a Dexterity save and leaves no Zone; its channel is placed again and deals its damage again.
 
 **A bonus written out is laid as written.** Minor Grace lays a +1 Guidance bonus on its target's Dexterity, Lesser Grace +2, Proper Grace +4 on its caster's, and that Dexterity reads that much higher each time: bonuses of one Type do not add up. Might, Vigor, Wit, Insight and Presence do the same for Strength, Constitution, Intelligence, Wisdom and Charisma.

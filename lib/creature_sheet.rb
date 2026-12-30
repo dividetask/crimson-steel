@@ -663,10 +663,11 @@ module CreatureSheet
   # Sound") or are **constructed from `prefix` / `suffix` arrays** the way the
   # Abilities resolver builds them ("Lesser Ward" = prefix "Lesser" + "Ward";
   # "Heal Petty Wounds" = "Heal" + suffix "Petty Wounds"). Matching is
-  # case-insensitive and treats `_` as a space. A trait's own key is never a
-  # spell: a Dwarf's low_light_vision is not the spell Low Light Vision.
+  # case-insensitive and treats `_` as a space. A `passive` trait
+  # (modifier_abilities.yaml) is not the spell of its name: a Dwarf's
+  # low_light_vision is not Low Light Vision.
   def spell_info(key)
-    return nil if Abilities.catalog.modifier_ability(key)
+    return nil if (Abilities.catalog.modifier_ability(key) || {})['passive']
 
     norm = ->(s) { s.to_s.tr('_', ' ').downcase.strip }
     [key.to_s, titleize_ability(key)].each do |form|
