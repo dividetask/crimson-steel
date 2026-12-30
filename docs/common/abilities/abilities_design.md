@@ -106,6 +106,16 @@ Some spells let the target **shake them off**: on its turn it spends the action 
 
 *Example.* Mira, a tier 1 Wizard, casts a tier 1 spell that calls for a Wisdom save. She pays {{Mana Cost Per Tier > 1}} mana and throws 8 dice with arcana, with competency +1, inherent +1 and guidance +1 for the spell’s tier. The guard throws his Wisdom save, 7 dice, with competency +1 and inherent +1. From a base TN of 8, the bonuses cross: Mira rolls at TN 7 and the guard at TN 9. Mira nets 2 successes and the guard 1. The check’s net successes are 1 − 2 = −1, so the guard fails his save.
 
+### Spells with a Strength
+
+@player
+Some spells create something with a Strength of its own, such as a wall of force. When a creature sets its Strength against it, the spell rolls a Strength check (Chapter 7) as a hindering roll. It throws every die its Strength gives it, at no cost to your combat pool, and adds your inherent bonus. A spell that names another check for what it does, such as a hand that performs a bull rush with your casting skill, uses that check instead.
+
+*Example.* A tier 2 caster’s wall of force has Strength 20, a prowess of 5. It throws 6 dice with competency +1 and inherent +2.
+
+@implementation
+No code rolls it: the DM does.
+
 ### Personal auras
 
 @player
