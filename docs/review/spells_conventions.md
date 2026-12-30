@@ -36,9 +36,12 @@ Tier 0 Spells are cantrips. Pathfinder 1e cantrips are the yardstick: around two
 points of damage, a +1 buff, one temporary hit point, trivial utility, or one
 action denied to a weak creature.
 
-Tier 0 durations measured in turns are `rank turns`, not a flat count. A flat
-duration makes a cantrip worse for a skilled caster than an unskilled one at the
-same moment, which is backwards.
+A Tier 0 Spell measured in turns lasts `1 turn`; its Tier 1 version lasts
+`rank turns`. A utility cantrip that would be useless in one turn may last
+longer.
+
+A version inflicts one Condition, not two at once. A worse result on a fumble
+or a lighter one on a success is fine.
 
 Rank must never scale a cost. A higher-ranked caster should not wait longer or
 pay more.

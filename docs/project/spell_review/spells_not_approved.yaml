@@ -743,14 +743,14 @@ Jeer:
   description: "Curse an enemy's luck with mockery."
 
 # ---------------------------------------------------------------------------
-# Drafted for review: spells for the subschools that had fewer than three,
-# and two Arcana emotion spells for the Arcane Trickster. Each names the
-# D&D 3.5 / 5e / Pathfinder 1e / 2e spells it draws on.
+# PART 5: PROPOSED ON claude/temp-main (session_013XLu2ZzyRJWupJUEoWEh7i)
+# Spells for the Subschools that had fewer than three, and two Arcana
+# emotion spells for the Arcane Trickster. Each names the D&D 3.5 / 5e /
+# Pathfinder 1e / 2e spells it draws on.
 # ---------------------------------------------------------------------------
 
 Despair:
   # From Crushing Despair (3.5, PF1) and Overwhelming Grief (PF1).
-  # Distracted for rank turns with a save each turn; Daze distracts for one turn.
   type: spell
   status: draft
   tier: [0, 1, 2, 3]
@@ -764,13 +764,12 @@ Despair:
       fail: distracted
       success: "0"
   duration: rank turns
-  description_end: "Each affected creature repeats the save at the end of each of its turns, ending the effect on itself on a success."
   variant_overrides:
-    - { description: "Target creature makes a save or is distracted by grief." }
-    - { save: [{ attribute: wis, fail: [distracted, shaken], success: "0" }], description: "Target creature makes a save or is distracted by grief and shaken." }
-    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: point }, save: [{ attribute: wis, fail: [distracted, shaken], success: "0" }], description: "Every creature in a 10-foot radius makes a save or is distracted by grief and shaken." }
-    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point }, save: [{ attribute: wis, fail: [distracted, shaken], fumble: stunned, success: "0" }], description: "Every enemy in a 20-foot radius makes a save or is distracted by grief and shaken. One that fumbles is stunned on its next turn." }
-  description: "Overwhelm creatures with grief."
+    - { duration: "1 turn", description: "Target creature makes a save or is distracted by grief." }
+    - { description: "Target creature makes a save or is distracted by grief. It repeats the save at the end of each of its turns, ending the effect on a success." }
+    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: point }, description: "Every creature in a 10-foot radius makes a save or is distracted by grief. Each repeats the save at the end of each of its turns, ending the effect on itself on a success." }
+    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point }, save: [{ attribute: wis, fail: distracted, fumble: stunned, success: "0" }], description: "Every enemy in a 20-foot radius makes a save or is distracted by grief; one that fumbles is stunned instead. Each repeats the save at the end of each of its turns, ending the effect on itself on a success." }
+  description: "Grief that leaves creatures distracted: one creature for a moment at first, then for several turns, then everyone in an area."
 
 Grudge:
   # From Antagonize (PF1), Compelled Duel (5e) and Unnatural Lust (PF1).
@@ -788,13 +787,12 @@ Grudge:
       fail: "0"
       success: "0"
   duration: rank turns
-  description_end: "A creature can take a Full Round Action to make another save to end the spell."
   variant_overrides:
-    - { description: "On a failed save, target creature takes a -1 Morale penalty on attacks against creatures other than you." }
-    - { description: "Target creature takes a -1 Morale penalty on attacks against creatures other than you, and on a failed save cannot attack any creature but you or creatures in its way to you." }
-    - { target: null, area: { shape: circle, size: 2, anchor: point }, description: "Affected creatures take a -2 Morale penalty on attacks against creatures other than you, and on a failed save cannot attack any creature but you or creatures in their way to you." }
-    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point }, duration: rank minutes, description: "Affected creatures take a -3 Morale penalty on attacks against creatures other than you, and on a failed save cannot attack any creature but you." }
-  description: "Fill creatures with anger at you, so they ignore everyone else."
+    - { duration: "1 turn", description: "On a failed save, target creature takes a -1 Morale penalty on attacks against creatures other than you." }
+    - { description: "Target creature takes a -1 Morale penalty on attacks against creatures other than you, and on a failed save cannot attack any creature but you or creatures in its way to you. A creature can take a Full Round Action to make another save to end the spell." }
+    - { target: null, area: { shape: circle, size: 2, anchor: point }, description: "Affected creatures take a -2 Morale penalty on attacks against creatures other than you, and on a failed save cannot attack any creature but you or creatures in their way to you. A creature can take a Full Round Action to make another save to end the spell." }
+    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point }, duration: rank minutes, description: "Affected creatures take a -3 Morale penalty on attacks against creatures other than you, and on a failed save cannot attack any creature but you. A creature can take a Full Round Action to make another save to end the spell." }
+  description: "Fill creatures with anger at you: they struggle to attack anyone else, and at higher Tiers cannot."
 
 Foresight:
   # From True Strike (3.5, PF1, PF2), Moment of Prescience (3.5) and Foresight (5e, PF1).
@@ -813,7 +811,7 @@ Foresight:
     - { activation_time: bonus, description: "Announce your next action as part of rolling this spell. You may substitute the dice rolled by this spell, with a +1 Guidance bonus, for the roll of your next action." }
     - { duration: rank turns, description: "Announce your next action as part of rolling this spell or taking the concentrate action. You may substitute the dice rolled, with a +2 Guidance bonus, for the roll of your next action." }
     - { duration: rank turns, description: "When an ally in Close range announces its next action, you may use this spell as a free action: spend and roll dice, and the ally may substitute them, with a +3 Guidance bonus, for the roll of that action. You spend and roll dice each time you use it." }
-  description: "Roll ahead of time, and use that roll when the moment comes."
+  description: "Roll your dice before you act and use that roll when the moment comes: for your own next action, then each turn, then for your allies."
 
 Portent:
   # From the Portent of the 5e diviner and Augury's dice-reading (PF2 Read Fate).
@@ -831,7 +829,7 @@ Portent:
     - { description: "Roll one die and keep it. Once, when a creature within range makes a check, you replace one of its dice with the kept die before results are counted." }
     - { description: "Roll two dice and keep them. When a creature within range makes a check, you replace one of its dice with a kept die before results are counted, at most one per check." }
     - { duration: rank hours, description: "Roll three dice and keep them. When a creature within range makes a check, you replace any of its dice with kept dice before results are counted." }
-  description: "Read fate in dice ahead of time, then hand it to someone else's roll."
+  description: "Roll dice ahead of time and keep them, to replace dice in the checks of creatures near you."
 
 Anticipate Peril:
   # From Anticipate Peril (PF1), Alarm (5e) and Forewarn (PF2).
@@ -850,7 +848,7 @@ Anticipate Peril:
     - { description: "The touched creature's next initiative check gains a +2 Guidance bonus, and it is woken by any hostile creature coming within Close range." }
     - { range: Self, target: null, area: { shape: circle, size: 2, anchor: caster }, description: "You and every ally in a 10-foot radius gain a +2 Guidance bonus on your next initiative checks, are woken by any hostile creature coming within Close range, and cannot be surprised." }
     - { range: Close, target: rank, duration: rank days, description: "Up to rank target creatures gain a +3 Guidance bonus on their next initiative check, are woken by any hostile creature coming within Medium range, and cannot be surprised. Each also knows the direction of the danger." }
-  description: "A warning of danger before it comes."
+  description: "Warn creatures of danger before it comes: a better initiative, then waking at danger's approach and never being surprised."
 
 Creation:
   # From Minor Creation and Major Creation (3.5, PF1) and Creation (5e).
@@ -869,7 +867,7 @@ Creation:
     - { duration: rank minutes, description: "Conjure one object of cloth, rope, wood or another plant matter, up to 10 lb." }
     - { duration: rank hours, description: "Conjure one object of any non-magical, non-living matter, stone and metal included, up to 100 lb." }
     - { duration: rank hours, description: "Conjure objects of any non-magical, non-living matter filling up to a 10-foot cube. One of them may be a precious metal or gem, which betrays itself as conjured to an Appraise check." }
-  description: "Conjure an object that lasts for a time."
+  description: "Conjure plain objects that last for a time and then dissolve: from a hand-sized item of cloth or wood up to a 10-foot cube of stone or metal."
 
 Glitterdust:
   # From Glitterdust (3.5, PF1, PF2) and Faerie Fire (5e).
@@ -889,11 +887,11 @@ Glitterdust:
   skills: [arcana, perform_]
   description_end: "An invisible creature covered in dust is outlined and can be seen."
   variant_overrides:
-    - { range: Close, save: null, description: "Cover a 5-foot square in glittering dust." }
+    - { range: Close, save: null, duration: "1 turn", description: "Cover a 5-foot square in glittering dust." }
     - { area: { shape: square, size: 2, anchor: point }, description: "Cover a 10-foot square in glittering dust. Each creature in it makes a save or is dazzled." }
     - { area: { shape: circle, size: 2, anchor: point }, save: [{ attribute: dex, fail: blind, success: dazzled }], description: "Cover a 10-foot radius in glittering dust. Each creature in it makes a save or is blinded; on a success it is dazzled. A blinded creature repeats the save at the end of its turn, becoming dazzled on a success." }
     - { range: Long, area: { shape: circle, size: 4, anchor: point }, save: [{ attribute: dex, fail: blind, success: dazzled }], description: "Cover a 20-foot radius in glittering dust that keeps falling for the duration. Each creature in it, or entering it, makes a save or is blinded; on a success it is dazzled. A blinded creature repeats the save at the end of its turn, becoming dazzled on a success." }
-  description: "Conjure clinging, sparkling dust that outlines the unseen and blinds the rest."
+  description: "Conjure glittering dust that outlines invisible creatures, and at higher Tiers dazzles or blinds those caught in it."
 
 Fetch:
   # From Instant Summons (3.5, PF1), Unseen Servant's fetching and Telekinetic Haul (PF2).
@@ -912,7 +910,7 @@ Fetch:
     - { range: Medium, save: [{ attribute: dex, fail: "0", success: "0" }], description: "Target object of up to 10 lb appears in your hand. An object held or worn by a creature needs it to fail a save, and nothing strapped or buckled on can be taken." }
     - { range: Long, description: "One object of up to 10 lb that you have marked with a touch, within range or within rank miles, appears in your hand. You can keep rank objects marked." }
     - { range: Long, description: "One object of up to 50 lb that you have marked with a touch, anywhere on the same plane, appears in your hand. You can keep rank objects marked. If someone holds it, you learn who and roughly where." }
-  description: "Pull an object into your hand from elsewhere."
+  description: "Teleport an object into your hand: something lying nearby, then something a creature holds, then anything you have marked."
 
 Recall:
   # From Dimension Door (3.5, 5e, PF1), Word of Recall (3.5, 5e, PF1) and Teleport (PF2).
@@ -930,7 +928,7 @@ Recall:
     - { duration: rank minutes, description: "Once in the duration, as a bonus action, you teleport back to the mark if it is within Long range." }
     - { duration: rank days, description: "Once in the duration, as a Main Action, you and up to rank willing creatures touching you teleport back to the mark if it is within rank miles." }
     - { duration: permanent, description: "The mark lasts until you make another. Once, as a Main Action, you and up to rank willing creatures touching you teleport back to it from anywhere on the same plane; the spell then ends." }
-  description: "Mark a place, and return to it in an instant."
+  description: "Mark a place and teleport back to it: across a room at first, then across miles with companions, then from anywhere on the plane."
 
 Shield:
   # From Shield (3.5, 5e, PF1, PF2).
@@ -951,7 +949,7 @@ Shield:
     - { description: "A plane of warding gives a +2 Guidance bonus to your defenses until the start of your next turn." }
     - { range: Close, target: "1", reaction_trigger: you or an ally within range is attacked, description: "A plane of warding gives you or the attacked ally a +2 Guidance bonus to defenses until the start of your next turn, and halves the damage of the first spell that hits it in that time." }
     - { range: Close, target: all, reaction_trigger: you or an ally within range is attacked, description: "Planes of warding give you and every ally within range a +3 Guidance bonus to defenses until the start of your next turn." }
-  description: "Throw up a ward against an attack as it comes."
+  description: "A ward thrown up as a reaction to an attack: for yourself, then for an ally, then for everyone near you."
 
 Resist Energy:
   # From Endure Elements, Resist Energy and Protection from Energy (3.5, PF1) and Absorb Elements (5e).
@@ -972,7 +970,7 @@ Resist Energy:
     - { duration: rank minutes, description: "The touched creature takes 3 less damage from the chosen energy each time it is dealt." }
     - { range: Close, target: rank, duration: rank minutes, description: "Up to rank target creatures each take 3 less damage from the chosen energy each time it is dealt." }
     - { duration: rank minutes, description: "The touched creature ignores damage from the chosen energy until it has ignored 12 per rank; the spell then ends." }
-  description: "Ward a creature against one kind of energy."
+  description: "Reduce the damage creatures take from acid, cold, electricity or fire."
 
 Servant:
   # From Unseen Servant (3.5, 5e, PF1, PF2) and Mage's Faithful Hound / Phantom Steed's spirit vessels.
@@ -991,7 +989,7 @@ Servant:
     - { description: "Condense a vessel with Strength 6 that can do any simple chore, open doors and work plain tools." }
     - { description: "Condense a vessel with Strength 12 that can carry one creature of your size or haul a cart, and keeps watch, warning you of anything it sees." }
     - { duration: rank days, description: "Condense up to rank vessels with Strength 12, each able to do anything a Spirit Porter can. They keep a camp or a house for you." }
-  description: "Condense an invisible vessel for a spirit to do your chores."
+  description: "Condense an invisible, shapeless vessel that a passing spirit animates to do your chores, from folding laundry to keeping a household."
 
 Wall of Force:
   # From Wall of Force and Resilient Sphere (3.5, 5e, PF1, PF2) and Force Cage (5e).
@@ -1009,7 +1007,7 @@ Wall of Force:
     - { description: "Conjure a wall of force with Strength 12, up to 10 feet long and 10 feet high." }
     - { description: "Conjure a wall of force with Strength 16, up to 20 feet long and 20 feet high, flat or curved." }
     - { save: [{ attribute: dex, fail: "0", success: "0" }], description: "Conjure a closed cube of force with Strength 24, 10 feet on each side. A creature caught by its edges makes a save to end up outside it, else inside." }
-  description: "Conjure a barrier of force."
+  description: "Conjure a barrier of force that nothing physical passes through: a pane, a wall, then a closed cage."
 
 Blink:
   # From Blink and Ethereal Jaunt (3.5, PF1), Etherealness (5e) and Ethereal Jaunt (PF2).
@@ -1028,7 +1026,7 @@ Blink:
     - { description: "Twice in the duration, at the end of your turn, you may become ethereal until the start of your next turn." }
     - { description: "You become ethereal for the duration, and may end it early as a free action on your turn." }
     - { range: Touch, target: rank, requires_willing: true, duration: rank minutes, description: "You and up to rank willing creatures you touch become ethereal for the duration. Each may end its own as a free action on its turn." }
-  description: "Slip partly or wholly into the Ethereal, where walls and blows pass through you."
+  description: "Step partly or wholly into the Ethereal, where solid matter and blows pass through you: for a moment, in flickers, then for as long as you like, then with companions."
 
 Smite:
   # From the 5e smite spells (Searing, Branding, Staggering, Banishing) and Litany of Righteousness (PF1).
@@ -1049,7 +1047,7 @@ Smite:
     - { description: "deals 2 more damage, as radiant damage, and the target sheds light and cannot become invisible for rank turns." }
     - { save: [{ attribute: wis, fail: distracted, success: "0" }], description: "deals 4 more damage, as radiant damage, and the target makes a save or is distracted until the end of its next turn." }
     - { save: [{ attribute: cha, fail: "0", success: "0" }], description: "deals 6 more damage, as radiant damage. If the target is from another plane, it makes a save or is banished there; any other target makes a save or is frightened for rank turns." }
-  description: "Charge your next weapon hit with divine wrath."
+  description: "Charge your next weapon hit with extra radiant damage, and at higher Tiers a lasting effect on the target."
 
 Shape Stone:
   # From Mold Earth (5e), Soften Earth and Stone (3.5, PF1), Stone Shape and Transmute Rock to Mud (3.5, 5e, PF1, PF2).
@@ -1067,4 +1065,4 @@ Shape Stone:
     - { area: { shape: square, size: 2, anchor: point }, description: "Turn earth in a 10-foot square to mud, or stone to soft clay, to a depth of 5 feet. Creatures in it treat it as difficult terrain." }
     - { range: Touch, area: { shape: square, size: 2, anchor: point }, description: "Reshape stone up to a 10-foot cube into any rough shape: open a passage, seal a door, raise a wall or make a crude weapon or coffer." }
     - { range: Medium, area: { shape: circle, size: 4, anchor: point }, save: [{ attribute: str, fail: held, success: "0" }], description: "Turn natural stone in a 20-foot radius to deep mud. Each creature in it makes a save or is held, sinking to its waist; one that starts its turn held repeats the save, ending the effect on a success." }
-  description: "Reshape earth and stone."
+  description: "Reshape earth and stone: loose soil, then mud and clay, then solid stone, then deep mud that swallows creatures."

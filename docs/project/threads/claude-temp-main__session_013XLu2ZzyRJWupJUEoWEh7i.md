@@ -132,3 +132,31 @@ ability; frenzy ladder hyped / frenzied / berserk, +2 / +4 / +6 damage and
 - The DM's condition list and the spell screen's definitions leave out
   Trackers (`Catalog#condition_names`).
 - conditions_design.md player tables follow the new ladders and names.
+
+The v0.194 APK landed (from `b2f3781`).
+
+## 8. List the unapproved spells, written out (2026-12-30)
+
+**Asked:** list every new spell not approved; then, written out in full,
+not summarized and not in a table.
+
+**Done:** listed the 16 Part 5 series, then wrote every version out.
+
+## 9. Group descriptions, one condition, Tier 0 durations (2026-12-30)
+
+**Asked:** spell groups need a description; avoid imposing two conditions
+at once; show each condition's description above the spells that inflict
+it; Tier 0 lasts a round, Tier 1 rank rounds; show the spells again.
+
+**Done:**
+- Every Part 5 group description rewritten to say what the series does
+  across its Tiers.
+- Despair inflicts distracted only (no longer shaken too); Overwhelming
+  Grief stuns instead on a fumble.
+- Tier 0 durations: Pang of Despair, Petty Grudge and Glitter last 1 turn.
+  Petty Creation and Return keep rank turns (useless in one turn); minutes
+  and hours stay.
+- `docs/review/spells_conventions.md`: Tier 0 lasts 1 turn and Tier 1
+  rank turns (replacing "Tier 0 is rank turns"); one condition per
+  version.
+- Part 5 header restored.
