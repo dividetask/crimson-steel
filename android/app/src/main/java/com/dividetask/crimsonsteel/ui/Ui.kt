@@ -36,6 +36,12 @@ object Ui {
 
     fun tierColor(tier: Int): Int = TIER_COLORS.getOrElse(tier) { TEXT }
 
+    /** Each Light Level's name in its glossary entry (the website's: style.css → .light-level). */
+    val LIGHT_LEVEL_COLORS = mapOf(
+        "Magical Darkness" to 0xFFC084FC.toInt(), "Darkness" to 0xFF7DA2F0.toInt(), "Dim" to 0xFFC99A6B.toInt(),
+        "Normal" to 0xFFFFFFFF.toInt(), "Bright" to 0xFFFACC15.toInt(), "Magically Illuminated" to 0xFF67E8F9.toInt(),
+    )
+
     // Die colors match public/style.css (.die.fail / .success / .crit).
     const val DIE_FAIL = 0xFFEF4444.toInt()
     const val DIE_SUCCESS = 0xFF22C55E.toInt()

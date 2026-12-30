@@ -768,25 +768,6 @@ Creation:
     - { duration: rank hours, description: "Conjure objects of any non-magical, non-living matter filling up to a 10-foot cube. One of them may be a precious metal or gem, which betrays itself as conjured to an Appraise check." }
   description: "Conjure plain objects that last for a time and then dissolve: from a hand-sized item of cloth or wood up to a 10-foot cube of stone or metal."
 
-Fetch:
-  # From Instant Summons (3.5, PF1), Unseen Servant's fetching and Telekinetic Haul (PF2).
-  type: spell
-  status: draft
-  tier: [0, 1, 2, 3]
-  name: [Fetch, Snatch, Recall Item, Instant Summons]
-  school: convergence
-  subschool: translocation
-  activation_time: bonus
-  range: Close
-  target: object
-  duration: instant
-  variant_overrides:
-    - { description: "Target unattended object of up to 1 lb appears in your hand." }
-    - { range: Medium, save: [{ attribute: dex, fail: "0", success: "0" }], description: "Target object of up to 10 lb appears in your hand. An object held or worn by a creature needs it to fail a save, and nothing strapped or buckled on can be taken." }
-    - { range: Long, description: "One object of up to 10 lb that you have marked with a touch, within range or within rank miles, appears in your hand. You can keep rank objects marked." }
-    - { range: Long, description: "One object of up to 50 lb that you have marked with a touch, anywhere on the same plane, appears in your hand. You can keep rank objects marked. If someone holds it, you learn who and roughly where." }
-  description: "Teleport an object into your hand: something lying nearby, then something a creature holds, then anything you have marked."
-
 Recall:
   # From Dimension Door (3.5, 5e, PF1), Word of Recall (3.5, 5e, PF1) and Teleport (PF2).
   type: spell

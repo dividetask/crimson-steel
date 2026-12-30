@@ -201,3 +201,20 @@
 **Rule for every series:** a spell that acts on what a creature holds or carries has to get through its aura, and is resisted with a Charisma save.
 
 **Open:** Fetch's final text.
+
+## 20. Fetch settled (2026-12-30, in the project chat)
+
+**Said:**
+- "Let's talk about the ward subschool. It's kind of empty right? I believe I might have discussed a spell for NPCs that wards against teleportation. Let's find and review that spell. NPCs will need a defence against this fetch spell. The word target implies you can see it, so you don't need to mention line of sight is required. T1 Snatch (Bonus Action, Close, Charisma save): Target object of up to 10 lb appears in your hand. Targeting attended objects grant a save to the owner. Attached objects cannot be taken: anything worn, locked, chained or strapped in place."
+- "50 lbs is a bit much. T3 Plunder (Bonus Action, Medium, 20' radius, Charisma save): As Sleight of Space, but take one object of up to 25 lb from a creature or container you choose in the area. Failing the saving throw grants you a brief glimpse into the container allowing you to pick a single item from it."
+- Asked whether Plunder takes one object in total or one from each creature: "One object is still pretty good as it allows you a look inside. So no, not one per creature"
+
+**Done:**
+- Fetch, Snatch, Sleight of Space and Plunder are in the catalog, for Arcana, with the open hand as their icon (Claude's pick). Plunder has one target and no area.
+- In the app, Snatch and up are aimed at the owner, who makes a Charisma save, or on an unattended object, with no save. The Game Master moves the object (developers_guide.md → *Combat and magic*).
+- The first draft's marked-object versions, Call to Hand and Instant Summons, moved to `spells_pending_tiers.yaml` as an idea for a spell of its own.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Rule for every series:** "target" means you can see it, so a spell does not mention line of sight.
+
+**Open:** the ward against teleportation, looked for from the project chat. Recall is the next group.

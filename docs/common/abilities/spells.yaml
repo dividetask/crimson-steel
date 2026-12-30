@@ -185,6 +185,28 @@ Despair:
     - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point, foes: true }, damage_type: emotional, damage_mod: quarter, save: [{ attribute: wis, fail: stunned, success: despondent, damage_on_success: none }], description: "Every enemy in the area makes a save or takes emotional damage and is stunned by grief; on a success it takes no damage and is despondent. At the start of each of its turns, it makes another save to end the grief." }
   description: "Immobilize creatures with grief."
 
+Fetch:
+  type: spell
+  tier: [0, 1, 2, 3]
+  name: [Fetch, Snatch, Sleight of Space, Plunder]
+  school: convergence
+  subschool: translocation
+  skills: [arcana]
+  activation_time: bonus
+  range: Medium
+  # The owner, who rolls the save. An unattended object has none: it is taken
+  # with no save (`alt_target`).
+  target: "1"
+  alt_target: object
+  save: [{ attribute: cha, fail: "0", success: "0" }]
+  duration: instant
+  variant_overrides:
+    - { activation_time: main, range: Close, target: object, alt_target: null, save: null, description: "Target unattended object of up to 1 lb appears in your hand. Attached objects cannot be taken." }
+    - { range: Close, description: "Target object of up to 10 lb appears in your hand. Targeting attended objects grants a save to the owner. Attached objects cannot be taken: anything worn, locked, chained or strapped in place." }
+    - { description: "As Snatch, but the object can be up to 25 lb and can appear in your hand, in a willing creature's hand or in any open space within range. You can leave an object you are holding in its place. An owner that fails its save does not notice the exchange until it next looks at or uses the object." }
+    - { description: "As Sleight of Space, but take one object of up to 25 lb from target creature or container. If the owner fails its save, or the container is unattended, you get a brief glimpse inside and may pick a single item from it." }
+  description: "Reach through space and take what you want."
+
 Foresight:
   type: spell
   tier: [0, 1, 2, 3]
@@ -1147,9 +1169,9 @@ Sift:
   skills: [perception]
   variant_overrides:
     - { activation_time: main, area: { shape: square, size: 2 }, duration: rank turns, channel: { mode: fire, apply_on_cast: true, description: "Continue sifting the area." }, description: "Instantly search the area." }
-    - { range: Medium, area: { shape: square, size: 2 }, description: "Search the area; darkness does not hinder the search. You skim any notes, papers or books there, learning a one-sentence summary of each." }
-    - { range: Medium, area: { shape: square, size: 2 }, modifiers: [{ target: perception, type: Guidance, add: 2 }], description: "Search the area with a +2 Guidance bonus; darkness does not hinder the search, and you see inside containers and through up to 1 foot of wood or stone. You skim any writing there as Quick Search." }
-    - { range: Long, modifiers: [{ target: perception, type: Guidance, add: 3 }], area: { shape: square, size: 16 }, description: "Search one room with a +3 Guidance bonus; darkness and magical darkness do not hinder the search, and you see through up to 5 feet of material. You skim any writing there, and gain the benefits of Detect Overt Magic." }
+    - { range: Medium, area: { shape: square, size: 2 }, description: "Search the area; darkness does not hinder the search. You skim any notes, papers or books there, learning a one-sentence summary of each. You detect every overt magical aura on items weighing up to 10 pounds." }
+    - { range: Medium, area: { shape: square, size: 2 }, modifiers: [{ target: perception, type: Guidance, add: 2 }], description: "Search the area with a +2 Guidance bonus; darkness does not hinder the search, and you see inside containers and through up to 1 foot of wood or stone. You skim any writing there as Quick Search. You detect every overt magical aura on items weighing up to 20 pounds." }
+    - { range: Long, modifiers: [{ target: perception, type: Guidance, add: 3 }], area: { shape: square, size: 16 }, description: "Search one room with a +3 Guidance bonus; darkness and magical darkness do not hinder the search, and you see through up to 5 feet of material. You skim any writing there. You detect every overt magical aura on items there; hidden ones require a caster check to detect. You may attempt a spell check to identify the caster's magical signature of any aura you detect." }
   description: "Search an area quickly, with your own Perception."
 
 Grease:
@@ -1752,15 +1774,15 @@ Cleanse:
   target: "1"
   skills: [healing]
   # Each Tier adds an affliction type it works against: sickness, then
-  # poison, then disease. Tiers 1-3 drafted: concentration as Tier 0.
+  # poison, then disease.
   duration: "rank turns"
   channel:
     mode: maintain
   variant_overrides:
     - { modifiers: [{ target: affliction_saves, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus against a specific sickness type affliction." }
     - { modifiers: [{ target: affliction_saves, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus against a specific sickness type affliction, and each success reduces the potency of that affliction by one." }
-    - { modifiers: [{ target: affliction_saves, type: Guidance, add: 2 }], description: "Target creature gains a +2 Guidance bonus against a specific sickness or poison type affliction. Each success reduces the potency of the targeted affliction by one." }
-    - { modifiers: [{ target: affliction_saves, type: Guidance, add: 3 }], description: "Target creature gains a +3 Guidance bonus against a specific sickness, poison, or disease type affliction. Each success reduces the potency of the targeted affliction by one." }
+    - { range: Self, target: null, area: { shape: circle, size: 2, anchor: caster }, modifiers: [{ target: affliction_saves, type: Guidance, add: 2 }], description: "You and your allies in the area each gain a +2 Guidance bonus against one sickness or poison type affliction, chosen by you for each creature. Each success reduces the potency of that affliction by one." }
+    - { range: Self, target: null, area: { shape: circle, size: 2, anchor: caster }, modifiers: [{ target: affliction_saves, type: Guidance, add: 3 }], description: "You and your allies in the area gain a +3 Guidance bonus against every sickness, poison and disease type affliction you know they have. Each success reduces the potency of that affliction by one." }
   description: "Purge afflictions."
 Might:
   type: spell
@@ -1772,6 +1794,7 @@ Might:
   range: Touch
   target: "1"
   duration: rank minutes
+  skills: [arcana, druidic]
   variant_overrides:
     - { modifiers: [{ target: str, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus to Strength." }
     - { modifiers: [{ target: str, type: Guidance, add: 2 }], description: "Target creature gains a +2 Guidance bonus to Strength." }
@@ -1881,6 +1904,7 @@ Grace:
   range: Touch
   target: "1"
   duration: rank minutes
+  skills: [arcana, druidic]
   variant_overrides:
     - { modifiers: [{ target: dex, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus to Dexterity." }
     - { modifiers: [{ target: dex, type: Guidance, add: 2 }], description: "Target creature gains a +2 Guidance bonus to Dexterity." }
@@ -1897,6 +1921,7 @@ Vigor:
   range: Touch
   target: "1"
   duration: rank minutes
+  skills: [arcana, druidic]
   variant_overrides:
     - { modifiers: [{ target: con, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus to Constitution." }
     - { modifiers: [{ target: con, type: Guidance, add: 2 }], description: "Target creature gains a +2 Guidance bonus to Constitution." }
@@ -1913,6 +1938,7 @@ Wit:
   range: Touch
   target: "1"
   duration: rank minutes
+  skills: [arcana, druidic]
   variant_overrides:
     - { modifiers: [{ target: int, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus to Intelligence." }
     - { modifiers: [{ target: int, type: Guidance, add: 2 }], description: "Target creature gains a +2 Guidance bonus to Intelligence." }
@@ -1929,6 +1955,7 @@ Insight:
   range: Touch
   target: "1"
   duration: rank minutes
+  skills: [arcana, druidic]
   variant_overrides:
     - { modifiers: [{ target: wis, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus to Wisdom." }
     - { modifiers: [{ target: wis, type: Guidance, add: 2 }], description: "Target creature gains a +2 Guidance bonus to Wisdom." }
@@ -1945,6 +1972,7 @@ Presence:
   range: Touch
   target: "1"
   duration: rank minutes
+  skills: [arcana, druidic]
   variant_overrides:
     - { modifiers: [{ target: cha, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus to Charisma." }
     - { modifiers: [{ target: cha, type: Guidance, add: 2 }], description: "Target creature gains a +2 Guidance bonus to Charisma." }
@@ -2028,7 +2056,7 @@ Fear:
   school: enchantment
   subschool: emotion
   domains: [Death]
-  skills: [perform_]
+  skills: [arcana, perform_]
   range: Close
   target: "1"
   duration: rank turns

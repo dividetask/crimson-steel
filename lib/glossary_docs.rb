@@ -42,7 +42,7 @@ module GlossaryDocs
       out << '<dl class="glossary-list">'
       section[:terms].each do |term|
         out << %(<dt class="glossary-term">#{render_inline(term[:term])}</dt>)
-        out << %(<dd class="glossary-def">#{render_inline(term[:definition])}</dd>)
+        out << %(<dd class="glossary-def">#{light_level_lines(render_inline(term[:definition]))}</dd>)
       end
       out << '</dl>'
       out << '</section>'
@@ -86,6 +86,22 @@ module GlossaryDocs
     s = s.gsub(/(?<![*])\*([^*]+)\*(?![*])/) { %(<em>#{Regexp.last_match(1)}</em>) }
     s.gsub(/\u0000(\d+)\u0000/) { %(<code>#{codes[Regexp.last_match(1).to_i]}</code>) }
   end
+
+  # The Light Levels (abilities_glossary.md → Light Level), each named in its
+  # own color wherever the entry shows (style.css → .light-level).
+  LIGHT_LEVELS = ['Magical Darkness', 'Darkness', 'Dim', 'Normal', 'Bright', 'Magically Illuminated'].freeze
+
+  # Rendered glossary HTML: each level on its own line.
+  def light_level_lines(html)
+    html.gsub(%r{ <em>(#{LIGHT_LEVELS.join('|')}):</em>}) { "<br>#{light_level_name(Regexp.last_match(1))}" }
+  end
+
+  # An entry as plain text (SheetCards.glossary_entry), whose levels already start lines: to HTML.
+  def plain_to_html(text)
+    escape(text).gsub(/^(#{LIGHT_LEVELS.join('|')}):/) { light_level_name(Regexp.last_match(1)) }
+  end
+
+  def light_level_name(name) = %(<b class="light-level light-#{name.downcase.tr(' ', '-')}">#{name}:</b>)
 
   def escape(s)
     s.gsub('&', '&amp;').gsub('<', '&lt;').gsub('>', '&gt;')

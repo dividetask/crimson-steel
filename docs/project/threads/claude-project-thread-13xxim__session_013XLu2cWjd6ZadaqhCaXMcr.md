@@ -556,3 +556,53 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Said (same list):** "Back a turn only changes whose turn it is, gives them their main actions back and nothing else."
 
 **Done:** merged from `claude/project-thread-bpmc0h` into this branch and `claude/temp-main`.
+
+## 59. Cleanse's Tiers 2 and 3 (2026-12-30)
+
+**Said (in the project chat):** "Yes Cleanse should be concentration for each tier. Let's make T2 clense heal allies in 10'. Let's make T3 allow multiple afflictions. Perhaps each known sickness, poison, or disease affliction". On the wording written from it: "Cleanse is good. Approved".
+
+**Done:** Standard and Improved Cleanse work on the caster and its allies within 10 feet; Improved works against every such affliction the caster knows of. Tiers 0 and 1 are unchanged. The app doesn't apply Cleanse's bonus or its lowering of potency at any Tier: the DM does.
+
+## 60. The attribute spells are druidic (2026-12-30)
+
+**Said (in the project chat):** "Vigor, Wit, and the other related spells are druid spells too".
+
+**Done:** Might, Grace, Vigor, Wit, Insight and Presence are cast with Arcana or Druidic. Not changed, though in the same subschool: Grasp, Low Light Vision and Expeditious Retreat, which raise no attribute.
+
+**Found and fixed:** giving Bards Fear (entry 56) had taken it from Arcana casters, because Fear named no skill and so was Arcana by default. It now names both.
+
+## 61. Despair (2026-12-30)
+
+**Said (in the project chat):** "Let's add another detail to T3 Overwhelming Grief. Do some emotional damage on a failed save. Approved".
+
+**Done:** merged Despair and its despondent condition from `claude/project-thread-enrelj` into this branch and `claude/temp-main`.
+
+## 62. Sift detects magic (2026-12-30)
+
+**Said (in the project chat):** "Sift should give the benefits of detect overt magic for T1 and T2, then T3 should allow them to see hidden auras and detect signatures as T2 Detect magic, but not the other aspects of T2 Detect Magic".
+
+**Done:** on this branch only, Quick Search and Careful Search detect stationary auras that are not hidden, and Thorough Search also hidden ones, with a caster check, and signatures, with a spell check. Left out of Tier 3: auras that linger where a spell was cast.
+
+**Open:** the author's approval of the wording; `claude/temp-main` waits for it. Hidden auras are in Detect Magic's Tier 3 (See Magic), not its Tier 2, and there they need a caster check, so Thorough Search asks for one too.
+
+## 63. Sift detects magic on items only (2026-12-30)
+
+**Said (in the project chat):** "Note that This detect magic benefit for sift is for items only".
+
+**Done:** Tiers 1 to 3 now read "every magical aura on items there", on this branch.
+
+**Open:** approval of the wording, as in entry 62.
+
+## 64. Sift's final text (2026-12-30)
+
+**Said (in the project chat):** sent the full text of Tiers 1 to 3, now with "overt" auras and weight limits: items up to 10 pounds at Tier 1, 20 at Tier 2, none at Tier 3. The caster check for hidden auras stays.
+
+**Done:** used word for word on this branch and `claude/temp-main`. Tier 0 is unchanged.
+
+## 65. The spell choice screen (2026-12-30)
+
+**Said (in the project chat):** "The level up/spot check screen for choosing spells shouldn't list each version of the spell, and instead simply say 'these spells '. Listing the spells is verbose and confusing".
+
+**Done:** merged from `claude/project-thread-ba79lo` into this branch and `claude/temp-main`, with that thread's light levels on their own lines, each name in color.
+
+**Open:** the author's look at the colors.
