@@ -1,6 +1,6 @@
 # Thread log
 
-- **Branch:** `claude/project-thread-hyr79n` (from `main`: it holds only logs, so no APK is built from it)
+- **Branch:** `claude/project-thread-hyr79n` (from `main`: it holds only logs and CLAUDE.md, no app, so its builds fail)
 - **Session:** `session_013XLu2bWE6PrFkFwipr8PP8`
 - **Thread:** "Keep notes on project conversations"
 
@@ -38,4 +38,6 @@
 
 **Done:** both are on `claude/temp-main` as v0.200 a, copied without merging a branch. The spell thread merges the approved spell work there, and its own log with it.
 
-**Open:** pull request 5 into `main` is the author's to merge. New threads start from `main`.
+Pull request 5 into `main` was closed unmerged: `main` gets the change with the rest of `claude/temp-main`. The build automation also builds this branch, which has no app, so it fails after each push and commits a build log that must not reach `main`.
+
+**Open:** new threads start from `main`, so until then they read the old CLAUDE.md. In this project the project instructions carry the rule.
