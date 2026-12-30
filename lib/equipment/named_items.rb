@@ -23,5 +23,13 @@ module Equipment
       found = carried(creature_id).find { |s, e| s.equipped && e[key] } or return nil
       [found[0].name_override.to_s, found[1][key]]
     end
+
+    # The Bonus/Penalty entry a boast adds to +creature+'s check of +skill+, or
+    # nil. Only the DM may see it.
+    def boast(creature, skill)
+      name, fx = equipped(creature.id, 'boast')
+      return nil unless fx && fx['skills'].include?(skill.to_s)
+      [name, ((creature.tier.to_i.zero? ? Creatures::Config.tier_zero_value : creature.tier) * fx['per_tier'].to_i).floor]
+    end
   end
 end

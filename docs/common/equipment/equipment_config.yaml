@@ -1046,6 +1046,9 @@ Tattoos:
 #   affliction         poison the hit carries
 #   crush              Condition laid on whoever crushes it, for `turns`
 #                      of their own turns; the Item is used up
+#   boast              the wearer's Tier times `per_tier`, added to a check
+#                      of these `skills` when the DM says it is a boast;
+#                      never shown to a player
 Named Items:
   Martha (Footwraps):
     luck_on_damage: 1
@@ -1059,6 +1062,8 @@ Named Items:
     affliction: arrow_poison
   Mirror Marble:
     crush: { condition: partial_concealment, turns: 3 }
+  Narn (Armband):
+    boast: { skills: [intimidate, deception], per_tier: 2 }
 
 # =====================================================================
 # POISON VIALS

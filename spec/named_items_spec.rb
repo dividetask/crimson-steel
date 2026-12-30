@@ -249,4 +249,90 @@ RSpec.describe 'Named Items', type: :request do
       expect(option(phone, 'Crush Mirror Marble')).to be_nil
     end
   end
+
+  describe 'Narn' do
+    let(:gear) { [{ item: 'Bracer', name: 'Narn (Armband)', equipped: true }] }
+    let(:acc) { Creatures.lookup('3') }
+    let(:bonus) { 2 * acc.tier }
+
+    def ask(skill)
+      roll = CreatureSheet.skill_roll(acc, skill)
+      post_json('/api/checks', { roll: roll.slice(:dice_count, :tn, :starting_value, :bonus_penalty_list).merge(name: roll[:roll_name]) }, phone)
+      [JSON.parse(last_response.body)['id'], roll]
+    end
+
+    def approved(id, body)
+      post_json("/api/dm/checks/#{id}/approve", body, tab)
+      expect(last_response.status).to eq(200), last_response.body
+      get "/api/checks/#{id}", {}, phone
+      JSON.parse(last_response.body)
+    end
+
+    def dm_request
+      get '/api/initiative', {}, tab
+      JSON.parse(last_response.body)['dm']['requests'].find { |r| r['kind'] == 'check' }
+    end
+
+    %w[intimidate deception].each do |skill|
+      it "adds twice the Tier to a boast's #{skill}, and lists it nowhere for the player" do
+        id, roll = ask(skill)
+        expect(dm_request['lore_options'].map { |o| o['name'] }).to eq(['Not boasting', "Boasting (+#{bonus})"])
+        get '/dm/notices', {}, { 'REMOTE_ADDR' => '127.0.0.1' }
+        expect(last_response.body).to include('Boasting?')
+        got = approved(id, lore: 'boast')
+        want = DiceResolution.compute_target_number(roll[:bonus_penalty_list] + [['x', bonus]])
+        expect(got.values_at('tn', 'starting_value')).to eq([want[:tn], want[:starting_value]])
+        expect(got['bonus_penalty_list'].map { |t, v| [t, v] }).to eq(roll[:bonus_penalty_list].map { |t, v| [t.to_s, v] })
+        expect(last_response.body).not_to include('Narn')
+      end
+    end
+
+    it 'adds nothing when it is no boast, and asks nothing on another Skill' do
+      id, roll = ask('deception')
+      expect(approved(id, lore: 'plain')['tn']).to eq(roll[:tn])
+      ask('perception')
+      expect(dm_request).not_to have_key('lore_options')
+    end
+
+    it 'keeps the DM\'s Circumstance apart' do
+      id, roll = ask('deception')
+      got = approved(id, lore: 'boast', circumstance: -1)
+      want = DiceResolution.compute_target_number(roll[:bonus_penalty_list] + [['Circumstance', -1], ['x', bonus]])
+      expect(got['tn']).to eq(want[:tn])
+    end
+
+    it 'is not on the sheet: neither the Skills nor the Item say so' do
+      with = CreatureSheet.skill_roll(acc, 'intimidate')
+      expect(with[:bonus_penalty_list].flatten.map(&:to_s)).not_to include(match(/Narn/))
+      stack = Equipment.instance.get_inventory('creature:3').find { |s| s.name_override == 'Narn (Armband)' }
+      expect(ItemMechanics.for(stack, Equipment.catalog)&.dig(:lines).to_a.join).not_to match(/boast|intimidate|deception/i)
+      get '/api/sheet', {}, phone
+      expect(last_response.body).not_to match(/boast/i)
+    end
+
+    it 'is a pair of its own in the group checks' do
+      es.end_combat
+      es.set_phase('social')
+      get '/api/initiative', {}, tab
+      pairs = JSON.parse(last_response.body).dig('dm', 'group_panel', 'pairs')
+      roll = lambda do |name|
+        i = pairs.find { |p| p['name'] == name }['key'].to_i
+        post_json('/api/dm/group_check', { public: true, first_mode: 'pick', first: [lira[:id]], second: [wolf[:id]], pair: i }, tab)
+        JSON.parse(last_response.body)['check']['rolls'].find { |r| r['row'] == 'first' }
+      end
+      expect(roll['Deception (boasting) / Sense Motive']['bonus'] - roll['Deception / Sense Motive']['bonus']).to eq(bonus)
+      get '/api/initiative', {}, phone
+      expect(last_response.body).not_to match(/boast|Narn \(/i)
+      GROUP_CHECKS.clear
+    end
+
+    it 'is offered on the DM Page\'s Skill action' do
+      local = { 'REMOTE_ADDR' => '127.0.0.1' }
+      get '/dm/skill_panel', { actor_id: lira[:id] }, local
+      expect(last_response.body).to include('Intimidate (boasting)')
+      get '/dm/skill_check', { 'actors[]' => lira[:id], skill: 'intimidate:boast' }, local
+      expect(last_response.status).to eq(200)
+      expect(last_response.body).to include('Narn')
+    end
+  end
 end

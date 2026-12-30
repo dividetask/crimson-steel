@@ -488,6 +488,8 @@ With `Non-Proficient Armor Penalty` Light −1, Medium −2, Heavy −4, and `No
 
 **Crush.** Crushing the Mirror Marble spends a Main Action and 4 Combat Pool dice, removes one, and gives partial concealment for 3 turns.
 
+**A boast is hidden.** A Tier 2 wearer's Deception check approved as *Boasting* rolls at +4; the player's Bonus list is unchanged. Approved as *Not boasting*, or on a Perception check, nothing is added.
+
 **Another name does nothing.** The same Item Type under another name has none of these.
 
 ## Loot Economy

@@ -84,6 +84,10 @@ get '/dm/skill_panel' do
   @skills   = (CreatureSheet.all_skills(acc) rescue []).map do |s|
     { key: s[:key], name: s[:name], bonus: s[:bonus].to_i, opposed: opposed_skill?(s[:key]) }
   end
+  @skills += @skills.filter_map do |s|
+    b = acc && Equipment::NamedItems.boast(acc, s[:key]) or next
+    s.merge(key: "#{s[:key]}:boast", name: "#{s[:name]} (boasting)", bonus: s[:bonus] + b[1])
+  end
   @targets  = encounter_state.combatants.reject { |c| c[:id] == actor[:id] }
                              .map { |c| { combatant_id: c[:id], name: tracker_name(c) } }
   erb :_dm_skill_panel, layout: false
@@ -108,9 +112,9 @@ end
 get '/dm/skill_check' do
   halt 403 unless dm?
   reconcile_player_combatants!
-  skill = params[:skill].to_s
+  skill, boast = params[:skill].to_s.split(':', 2)
   opp   = opposed_skill_for(skill) || skill
-  supporting = combatant_skill_rolls(Array(params[:actors]), skill, side: 'supporting', prefix: 'actor')
+  supporting = combatant_skill_rolls(Array(params[:actors]), skill, side: 'supporting', prefix: 'actor', boast: boast == 'boast')
   opposing   = combatant_skill_rolls(Array(params[:targets]), opp,   side: 'opposing', prefix: 'target')
   halt 404 if supporting.empty?
   erb :_check_stub, layout: false, locals: { check: { supporting: supporting, opposing: opposing } }
@@ -193,12 +197,17 @@ helpers do
   # An opposed skill check has a primary roller on each side: the first. Those
   # who join them help, and keep no Starting Value
   # (check_resolution_design.md → Primary rollers).
-  def combatant_skill_rolls(ids, skill, side:, prefix:)
+  def combatant_skill_rolls(ids, skill, side:, prefix:, boast: false)
     rolls = Array(ids).filter_map do |cid|
       c   = encounter_state.combatant(cid.to_i) or next
       acc = Creatures.lookup(c[:creature_id]) rescue nil
       sr  = acc && (CreatureSheet.skill_roll(acc, skill) rescue nil)
       next unless sr
+      if boast && (b = Equipment::NamedItems.boast(acc, skill))
+        bpl = sr[:bonus_penalty_list] + [b]
+        tn  = DiceResolution.compute_target_number(bpl)
+        sr  = sr.merge(bonus_penalty_list: bpl, tn: tn[:tn], starting_value: tn[:starting_value])
+      end
       sr.merge(id: "#{prefix}-#{c[:id]}", side: side)
     end
     rolls.each_with_index.map { |r, i| i.zero? ? r : r.merge(starting_value: 0) }

@@ -34,3 +34,14 @@
 - Test set-up `pending_issues/006-named-items`, and issue 12 in [troubleshooting_issues.md](../troubleshooting_issues.md), which lists the numbers chosen where the text gave none.
 
 **Open:** what Narn does (asked), the author's test, and those numbers.
+
+## 2026-12-30 — Narn's rule
+
+**Asked:** "I don't need ideas for these items. I've already created them. Narn grants bonuses to intimidate and deception checks. But only when boasting about past (or fictional) achievements. This will always be a bonus double stumpies tier. These bonuses need to be hidden and not shown on stumpies sheet."
+
+**Done:**
+
+- Narn: twice the wearer's Tier on an Intimidate or Deception check the DM marks as a boast. It appears on no sheet, card or Bonus list a player sees.
+- Searched every branch for the author's own rules for the other five Items: only the item cards in `equipment_data.yaml` have any, and the build follows them. What the cards leave out is listed in issue 12, for the author to supply.
+
+**Open:** those missing rules; the author's test.

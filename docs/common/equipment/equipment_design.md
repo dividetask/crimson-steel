@@ -926,6 +926,7 @@ What an Item does beyond its Type is listed under `Named Items` in `equipment_co
 | `critical_modifier` | The damage of each Critical on the attack dice, in place of the Critical Modifier. Emotional extra dice keep their own. |
 | `affliction` | A hit that wounds carries this poison, as strong as the wound's Bleeding, as any poisoned weapon's does. |
 | `crush` | A Main Action on the bearer's own turn, costing the Main Action Minimum in Combat Pool dice as a Potion does. Lays `condition` on the bearer for `turns` of its own turns and uses one Item up. |
+| `boast` | A check of one of `skills` made to boast of past or invented achievements gets the wearer's Tier × `per_tier` as a Bonus of its own Type, so it always counts in full. **Hidden:** the Bonus is on no sheet, item card or Bonus list a player sees; only the TN moves. The DM says which checks are boasts: *Boasting* or *Not boasting* when approving a public roll, the *(boasting)* pairs of the DM tablet's group checks, and the *(boasting)* Skills of the DM Page's Skill action. |
 
 Each Stack of named ammunition is offered as a choice of its own for the weapon that fires it, with the better of the two Enhancements. The attack uses one up whether it hits or misses.
 
