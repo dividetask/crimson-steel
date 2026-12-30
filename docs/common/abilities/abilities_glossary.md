@@ -86,6 +86,8 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 **Darkvision**: Can see in non-magical darkness as though there were bright light covering an area 5 feet per rank around them. This new sight is limited to black and white shapes and is unable to read flat text. Bright lights within the range of this spell can blind anyone using this spell.
 
+**Ethereal**: You are in an adjacent dimension to the material plane, where physics are slightly different. You see the material plane faintly, pass through solid non-magical matter, and are a spirit while in this place, subject to their limitations. You are unaffected by non-magical attacks, and magical weapons do half damage. Force damage and effects take full effect. If you return inside something solid, you appear in the nearest open space.
+
 ## Channeling
 
 (Channeled Ability and Channeling: see common glossary.)

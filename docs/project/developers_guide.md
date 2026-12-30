@@ -449,6 +449,7 @@ The Player's Manual is the rule. Where the code differs, change the code. Remove
 | Wall of Force: where the wall stands, pushing through it, and the penalty on ranged attacks through it | Text; the Game Master draws the wall and rolls its Strength. The app marks only the cage's area | Atlas, `lib/encounter/` |
 | Difficult terrain's double movement, on every spell and Map | Text; the Game Master counts it | Atlas |
 | Shape Stone: the penalty to dodge, Quicksand's Strength save after a failed Dexterity save, sinking past held, and the ground hardening | The app asks the Dexterity save at the cast and the Strength saves on entering and at the end of a turn, and lays held; the rest is text | `encounter_cast_ui.rb` (it reads a Spell's first Save), Conditions |
+| Blink: passing through things, being ethereal, and the attack Flicker answers | Text; Flicker is cast as a reaction, and the Game Master cancels or halves the hit | `encounter_cast_ui.rb`, Conditions |
 | Fear escalating: shaken or frightened again moves one step up (`ladder.escalates`) | Fatigue only (`FATIGUE_TRACK`) | `lib/conditions/instance.rb` |
 | The hearing ladder's penalty on spells with verbal components (`verbal_spell_checks`) | Data; initiative dice are cut, the penalty is not read | The casting check |
 | Falling damage | A method nothing calls, with no bleeding | Same |

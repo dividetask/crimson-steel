@@ -356,3 +356,24 @@
 - Merged `claude/project-thread-13xxim`, without its builds and logs.
 
 **Open:** no rule says what happens to a creature that cannot breathe; one is suggested to the coordinator. Blink is the last group; Brett is shown it in the project chat.
+
+## 33. Blink settled (2026-12-30, in the project chat)
+
+**Said:** "Do explain ethereal in spell descriptions. T1 Flicker (Reaction, Self, about a second): You turn ethereal for about a second, just as something is about to hit you. That's all. T2 Blink (Main Action, Self, rank turns): You flicker in and out of the world. As a reaction or move action, you can turn ethereal for about a second, as Flicker or Phase. T3 Mass Blink (Main Action, 10' radius around you, rank minutes): You and every willing creature in the area become gains the effects of Blink. Ethereal (new rules entry): You are in an adjacent dimension to the material plane where physics are slightly different. You see the material plane faintly and pass through solid non magical matter and are a spirit while in this place subject to their limitations. You are unaffected by non magical attacks, and magical weapons do half damage. Force damage and effects take full effect. If you return inside something solid, you appear in the nearest open space."
+
+**Read as:** "Do explain" is "Don't explain", since the entry defines it once. The coordinator told Brett so.
+
+**Done:**
+- Blink is in the catalog at Tiers 0 to 3 (Phase, Flicker, Blink, Mass Blink), for Arcana, Woodwind and the Travel domain, in Brett's words with small slips fixed. Phase is as the coordinator last posted it. The icon is the white vortex (Claude's pick).
+- Ethereal is a glossary entry, shown on the spell screen wherever a description says the word.
+- Flicker has no Scroll: reading one is too slow for a reaction. A version can now be marked `no_scroll`, and the store leaves it out.
+- All 16 draft series are settled.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open, reported to the coordinator:** no rule says what a spirit's limitations are; what spells other than force do to an ethereal creature; whether it can attack, cast on or touch the material world; whether two ethereal creatures affect each other normally; whether an enchanted wall stops it at any Tier or only by the ward's Tier.
+
+## 34. Summon Mount and spirits (2026-12-30, in the project chat)
+
+**Said:** "You know these mounts are inhabited by spirits and thus may not serve willingly."
+
+**Done:** the rules on calling, spirits, Handle Animal and Bridled Spirit were looked up for the coordinator, with a suggestion for each Tier. "The steed serves willingly and well" in the catalog contradicts them. Nothing changed yet.

@@ -689,3 +689,11 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Done:** merged from `claude/project-thread-enrelj` into this branch and `claude/temp-main`: Shape Stone at Tiers 0 to 3 (arcana, druidic, Earth domain), difficult terrain at double movement, and "Circumstance (Focus)" for the penalty to dodge and Wall of Force's ranged penalty. Checked against the text Brett was shown.
 
 **Open:** no rule says what happens to a creature that cannot breathe, which Quicksand's last step needs.
+
+## 78. Blink and ethereal (2026-12-30)
+
+**Said (in the project chat):** Brett wrote the text of Flicker, Blink, Mass Blink and the Ethereal rules entry, quoted in full in entry 33 of `claude/project-thread-enrelj`'s log. "Do explain ethereal in spell descriptions" was read there as "Don't", and the project chat told Brett so.
+
+**Done:** merged from `claude/project-thread-enrelj` into this branch and `claude/temp-main`: Blink at Tiers 0 to 3 (arcana, woodwind, Travel domain), the Ethereal entry, and `no_scroll` for a version with no Scroll. Checked against Brett's text and the Phase Brett was shown. It was the last of the 16 draft series.
+
+**Open:** a spirit's limitations, spells other than force against an ethereal creature, acting while ethereal, two ethereal creatures, and enchanted walls are with Brett in the project chat.

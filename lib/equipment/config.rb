@@ -239,7 +239,7 @@ module Equipment
         next if spell.nil? || spell.to_s.empty?
         tier  = sp['tier']
         items = Array(sp['items']).map(&:to_s)
-        forms["Scroll of #{spell}"] = consumable_form(spell, tier)
+        forms["Scroll of #{spell}"] = consumable_form(spell, scroll_tiers(sp))
         forms["Wand of #{spell}"]   = wand_form(spell, tier)
         forms["Potion of #{spell}"] = consumable_form(spell, tier) if items.include?('potion')
         forms["Oil of #{spell}"]    = consumable_form(spell, tier) if items.include?('oil')
@@ -248,6 +248,14 @@ module Equipment
         end
       end
       forms
+    end
+
+    # The Tiers a Spell comes as a Scroll at: all but its `no_scroll` versions.
+    def scroll_tiers(spell_entry)
+      tier = spell_entry['tier']
+      return tier unless tier.is_a?(Array)
+      overrides = Array(spell_entry['variant_overrides'])
+      tier.reject.with_index { |_, i| overrides[i].is_a?(Hash) && overrides[i]['no_scroll'] }
     end
 
     def consumable_form(spell, tier)
