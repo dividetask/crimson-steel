@@ -293,3 +293,34 @@
 - Merged `claude/project-thread-13xxim`, without its builds and logs.
 
 **Open:** whether Wizards should learn Warded Walls and whether their free Ritual Casting should cover craft spells were asked in the project chat and are not answered yet. Creation's text is still being settled there.
+
+## 28. Creation settled (2026-12-30, in the project chat)
+
+**Said:** to the four Tiers and "Is it approved, with 20,000 lb at Tier 3 and metal starting at Tier 2?", "Should Artifice clerics get it?" and "Should it stay Craft only?": "I don't want T3 to use additional weight for objects. That's a lot of weight. Let's just remove that bit and require an additional casting of the lower tier if they want to furnish"
+
+**Done:**
+- Creation is in the catalog at Tiers 0 to 3 (Conjure Trinkets, Tools, Equipment, Structure), as a craft spell, for the Artifice domain, with the anvil as its icon (Claude's pick).
+- Tier 3 no longer conjures objects inside the structure. Its 20,000 lb limit went too, since it was there only for that.
+- The coordinator took the rest as approved, because this was the only change Brett asked for.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open:** Unseen Servant is the next group; Brett is shown it in the project chat.
+
+## 29. Sorcerers learn whatever Wizards can; Wizards get craft rituals (2026-12-30, in the project chat)
+
+**Said:** "Sorcerers can learn whatever wizards can. Yes wizards get craft ritual casting"
+
+**Done:**
+- The Sorcerer's spell list is now the Wizard's (`spells_of: wizard`), so a change to one reaches both. The two lists already held the same spells, advanced ones included.
+- What still differs is how they learn: a Wizard needs every lower version of a spell and buys with points from Intelligence and level; a Sorcerer needs no lower version and buys with points from level alone.
+- A Wizard's free Ritual Casting covers every craft as well as arcana, in the rules and on the app's spell screen. Arcane Tricksters keep arcana alone.
+
+**Open:** the server still asks nobody for Ritual Casting before a Ritual ([open_items.md](../open_items.md)).
+
+## 30. Unseen Servant dropped (2026-12-30, in the project chat)
+
+**Said:** "No throw out that unseen helper spell. It's the wrong school and spirits aren't willingly going to be your maid. Calling creates creatures this spell seems to describes manifesting force which is a different school"
+
+**Done:** All four Tiers are out of the drafts and the review file, since the reasons apply to every one. The rules to keep: calling creates creatures, manifesting force belongs to another school, and spirits do no chores willingly.
+
+**Open:** Wall of Force is the next group; Brett is shown it in the project chat.

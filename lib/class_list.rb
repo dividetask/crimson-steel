@@ -258,7 +258,10 @@ module ClassList
     sel = cls['spell_selection']
     return '' unless sel.is_a?(Hash)
     filters = Array(sel['filter']).map(&:to_s)
-    scope   = (filters.empty? || filters.include?('any')) ? 'any spell' : "#{filters.map { |f| titleize(f) }.join(' and ')} spells"
+    scope   = if sel['spells_of'] then "any spell a #{titleize(sel['spells_of'])} can learn"
+              elsif filters.empty? || filters.include?('any') then 'any spell'
+              else "#{filters.map { |f| titleize(f) }.join(' and ')} spells"
+              end
     case sel['mode'].to_s
     when 'count'  then "Learns #{scope}."
     when 'spontaneous'

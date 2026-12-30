@@ -662,3 +662,12 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Said (in the project chat), to "Should Sorcerers and the others get Creation?":** "Yes Sorcerers are cheaters. They can cast without craft as they just will stuff without actually understanding."
 
 **Done:** merged from `claude/project-thread-enrelj` into this branch and `claude/temp-main`: Sorcerers and Bloodragers learn arcana and craft spells and cast them all with evocation.
+
+## 75. Creation, and Sorcerers learn what Wizards can (2026-12-30)
+
+**Said (in the project chat):**
+- On Creation: "I don't want T3 to use additional weight for objects. That's a lot of weight. Let's just remove that bit and require an additional casting of the lower tier if they want to furnish".
+- "Sorcerers can learn whatever wizards can. Yes wizards get craft ritual casting".
+- On Unseen Servant: "No throw out that unseen helper spell. It's the wrong school and spirits aren't willingly going to be your maid. Calling creates creatures this spell seems to describes manifesting force which is a different school".
+
+**Done:** merged from `claude/project-thread-enrelj` into this branch and `claude/temp-main`: Creation at Tiers 0 to 3 (craft, Artifice domain), the Sorcerer's spell list tied to the Wizard's, a Wizard's free Ritual Casting for every craft, and Unseen Servant out of the drafts. The project chat told Brett it took the rest of Creation as approved, and Brett raised nothing.

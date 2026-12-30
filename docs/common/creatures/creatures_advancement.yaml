@@ -93,6 +93,8 @@ Tier Breakpoints:
 #             than `max_tier` while its class level is below `below_level`.
 #   tiers / by_level — tiered_count mode only: the Spell Tiers tracked and the
 #             number of each known per class level (see the Bloodrager).
+#   spells_of — spontaneous and prepared: the Class whose spells this one may
+#             learn, in place of a `filter` of its own.
 #   filter  — which Catalog spells are selectable. `any` allows every
 #             spell; otherwise the value is a casting-skill key, or a list
 #             of them, and a spell qualifies when one of its `skills` starts
@@ -487,8 +489,8 @@ Classes:
       budget: "level * level + 5"
       costs: [1, 2, 4, 8, 16, 32]
       # An Archetype that opens more declares its own spell_selection (a
-      # wider `filter`, or `extra_spells`).
-      filter: [arcana, craft_]
+      # `filter`, or `extra_spells`).
+      spells_of: wizard
       advanced: true
     aligned_proficiencies:
       - arcana
