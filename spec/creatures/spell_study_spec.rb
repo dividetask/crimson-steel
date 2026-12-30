@@ -155,8 +155,8 @@ RSpec.describe 'Study Spells', type: :model do
     end
 
     it 'learns nothing above its Spell Tier Limit' do
-      expect(study([], level: 5, tier: 2, learn: 'Cutting Words')).to eq([nil, 'Cutting Words cannot be learned.'])
-      expect(study([], level: 6, tier: 2, learn: 'Cutting Words')).to eq([['cutting_words'], nil])
+      expect(study([], level: 5, tier: 2, learn: 'Ridicule')).to eq([nil, 'Ridicule cannot be learned.'])
+      expect(study([], level: 6, tier: 2, learn: 'Ridicule')).to eq([['ridicule'], nil])
     end
 
     it 'is offered each version outright and in place of each lower version it knows' do

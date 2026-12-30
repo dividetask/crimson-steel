@@ -74,10 +74,10 @@ RSpec.describe 'Mockery damage', type: :request do
     end
     allow_any_instance_of(Sinatra::Application).to receive(:foes_of) { |_app, _caster, ids| ids }
     header 'Host', 'localhost'
-    expect(['Petty Mockery', 'Biting Words', 'Cutting Words', 'Scathing Satire'].map { |s| laid.(s, 0) })
+    expect(['Petty Mockery', 'Biting Words', 'Ridicule', 'Scathing Satire'].map { |s| laid.(s, 0) })
       .to eq([['flustered'], ['flustered'], ['rattled'], ['humiliated']])
     expect(laid.('Scathing Satire', 9)).to eq(['flustered'])
-    expect(laid.('Cutting Words', 9)).to eq([])
+    expect(laid.('Ridicule', 9)).to eq([])
   end
 
   it 'halves on a made Save' do

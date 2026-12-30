@@ -338,7 +338,7 @@ Returned list (in encounter order, deduplicated): `low_light_vision`, `dwarven_r
 
 **`filter` takes one casting skill or a list.** A `spontaneous` selection with `filter: [arcana, healing]` has `Charm` and `Heal` in its pool and not `Entangle`; with `filter: arcana` and `extra_spells: [Entangle]` it has `Entangle`.
 
-**The Spell Tier Limit holds a Bard to Tier 1 before level 6; a Sorcerer follows its Tier.** A Bard 5 holding `Cutting Words` (Tier 2) has it reported as above Tier 1; a Bard 6 does not. A Sorcerer 3 (Tier 1) holding `Fire Burst` (Tier 2) has it reported as above Tier 1; a Sorcerer 4 (Tier 2) does not.
+**The Spell Tier Limit holds a Bard to Tier 1 before level 6; a Sorcerer follows its Tier.** A Bard 5 holding `Ridicule` (Tier 2) has it reported as above Tier 1; a Bard 6 does not. A Sorcerer 3 (Tier 1) holding `Fire Burst` (Tier 2) has it reported as above Tier 1; a Sorcerer 4 (Tier 2) does not.
 
 **A Sorcerer learns advanced spells; a Bard does not.** A Sorcerer 4 holding `Lesser Paralyze` has spent 4 points with nothing reported.
 
@@ -352,7 +352,7 @@ Returned list (in encounter order, deduplicated): `low_light_vision`, `dwarven_r
 
 **The forgotten version's points count.** A Wizard 3 with Effective Intelligence 0 has `0 / 2 + 3² + 5 = 14` AP. Holding `[Fire Dart, Fire Bolt, Giggles, Laughing Fit, Light, Bright Light, Trivial Charm, Lesser Charm, Message]` (13 AP), learning `Telepathy` (2 AP) is refused: `Telepathy costs 1 more than there is left.` With `Bright Light` forgotten the same day it is learned.
 
-**Nothing is learned above the Spell Tier Limit.** A Wizard 3 (Tier 1) holding `[Fire Dart, Fire Bolt]` cannot learn `Fire Burst` (Tier 2). A Bard 5 cannot learn `Cutting Words` (Tier 2); a Bard 6 can.
+**Nothing is learned above the Spell Tier Limit.** A Wizard 3 (Tier 1) holding `[Fire Dart, Fire Bolt]` cannot learn `Fire Burst` (Tier 2). A Bard 5 cannot learn `Ridicule` (Tier 2); a Bard 6 can.
 
 **A Spontaneous Caster swaps a version at the difference.** A Bard 2 (6 Spell Points) holds `[Petty Mockery, Trivial Charm, Light, Detect Overt Magic]` (4 points). Learning `Lesser Charm` in place of `Trivial Charm` leaves `[Petty Mockery, Light, Detect Overt Magic, Lesser Charm]`, 5 points spent. Learning `Biting Words` outright instead keeps `Petty Mockery` too: 6 points spent.
 

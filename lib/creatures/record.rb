@@ -25,7 +25,7 @@ module Creatures
                        'lull_creature' => 'calm_creature', 'lull_group' => 'calm_group',
                        'hold_person' => 'lesser_paralyze', 'faint_phantasm' => 'fleeting_sound',
                        'lesser_phantasm' => 'phantasmal_speech', 'true_phantasm' => 'phantasm',
-                       'greater_phantasm' => 'terrifying_phantasm' }.freeze
+                       'greater_phantasm' => 'terrifying_phantasm', 'cutting_words' => 'ridicule' }.freeze
 
     # Returns a normalized record (symbol-keyed, integer-typed).
     # Raises ArgumentError when validation fails, with a message

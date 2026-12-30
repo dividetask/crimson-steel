@@ -343,3 +343,11 @@
 - Mockery's four tiers are in the catalog. Tier 0 lasts 1 turn and adds a quarter of Charisma; Tier 2 lays rattled; Tier 3 (enemies only) lays humiliated, or flustered on a made save.
 
 **Open:** the names. The author later kept Petty Mockery and wants Tiers 1 and 2 to sound clearly different in strength; the current names stay until that is settled.
+
+## 35. Mockery's names (2026-12-30)
+
+**Said:** "Drop Cruel and just make it Ridicule. Approve the Mockery line." So: Petty Mockery, Biting Words, Ridicule, Scathing Satire.
+
+**Done:** Cutting Words is Ridicule; a character that knows it under the old name keeps it.
+
+**Open:** Obscuring Mist is being revised: its Tier 3 drops the cold for smoke that is hard to breathe. Whether penalties on all rolls reach saves and defenses is unanswered.

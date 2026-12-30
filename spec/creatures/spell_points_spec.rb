@@ -108,8 +108,8 @@ RSpec.describe 'Spell versions bought with points', type: :model do
     end
 
     it 'holds a Bard to Tier 1 spells before level 6, a Sorcerer to its own Tier' do
-      expect(sheet_line(:bard, ['Cutting Words'], level: 5)).to include(max_tier: 1, over_tier: ['Cutting Words'])
-      expect(sheet_line(:bard, ['Cutting Words'], level: 6)).to include(max_tier: 2, over_tier: [])
+      expect(sheet_line(:bard, ['Ridicule'], level: 5)).to include(max_tier: 1, over_tier: ['Ridicule'])
+      expect(sheet_line(:bard, ['Ridicule'], level: 6)).to include(max_tier: 2, over_tier: [])
       expect(sheet_line(:sorcerer, ['Fireball'], level: 3)).to include(max_tier: 1, over_tier: ['Fireball'])
       expect(sheet_line(:sorcerer, ['Fireball'], level: 4)).to include(max_tier: 2, over_tier: [])
     end

@@ -105,7 +105,7 @@ Heal:
 Mockery:
   type: spell
   tier: [0, 1, 2, 3]
-  name: [Petty Mockery, Biting Words, Cutting Words, Scathing Satire]
+  name: [Petty Mockery, Biting Words, Ridicule, Scathing Satire]
   school: enchantment
   subschool: emotion
   range: Close
