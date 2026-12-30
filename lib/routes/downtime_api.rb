@@ -146,7 +146,8 @@ helpers do
     cost = n + w[:speed].to_i + encounter_state.draw_cost_for(mine[:id], w[:draw])
     api_error(409, "needs #{cost} Combat Pool dice") if encounter_state.combat_pool_remaining(mine[:id]).to_i < cost
     bpl = [ri[:competency_modifier], *Array(ri[:skill_modifiers])].compact.map { |t, v| [t.to_s, v.to_i] }
-    bpl << ['Guidance', w[:enhancement].to_i] if w[:enhancement].to_i.positive?
+    guidance = weapon_guidance(mine[:creature_id], w)
+    bpl << ['Guidance', guidance] if guidance.positive?
     tn = DiceResolution.compute_target_number(bpl)
     { 'name' => "#{w[:display_name]} at an object", 'dice_count' => n, 'tn' => tn[:tn], 'starting_value' => tn[:starting_value],
       'base_tn' => DiceResolution.config.base_target_number,
@@ -166,7 +167,7 @@ helpers do
     return "#{name} at an object: miss" unless w && DiceResolution.success?(dois)
     wri   = acc ? weapon_roll_inputs(acc, w) : {}
     mcomp = wri[:competency_modifier]
-    bonus = (mcomp ? mcomp[1].to_i : 0) + (acc ? Feats.competency(acc, 'weapon_damage', weapon_groups: w[:groups]) : 0) + w[:enhancement].to_i
+    bonus = (mcomp ? mcomp[1].to_i : 0) + (acc ? Feats.competency(acc, 'weapon_damage', weapon_groups: w[:groups]) : 0) + weapon_guidance(cid, w)
     dmg = [evaluate_weapon_damage(w[:damage_formula], acc) + bonus + dois, 0].max
     "#{name} at an object: #{dmg} #{Array(w[:damage_types]).first || 'physical'} damage"
   end

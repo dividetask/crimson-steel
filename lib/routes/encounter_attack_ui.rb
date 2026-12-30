@@ -201,7 +201,7 @@ helpers do
     equipped_weapons(attacker[:creature_id]).reject { |w| w[:sheathed] }.map do |w|
       w = bless_weapon(w, favor) if favor && !w[:natural]
       ri = weapon_check_inputs(acc, w)
-      w.merge(dice_cap: ri[:dice_cap].to_i, guidance: w[:enhancement].to_i, competency: ri[:competency_modifier])
+      w.merge(dice_cap: ri[:dice_cap].to_i, guidance: weapon_guidance(attacker[:creature_id], w), competency: ri[:competency_modifier])
     end
   end
 
@@ -244,6 +244,15 @@ helpers do
     live.max_by { |_k, tier| tier }
   rescue StandardError
     nil
+  end
+
+  # The Guidance a weapon gives its attack and damage: its own +X, or what a
+  # Spell imbued it with (Magic Weapon) when that is higher. The Spell adds no
+  # extra dice.
+  def weapon_guidance(creature_id, w)
+    own = w[:enhancement].to_i
+    return own if w[:natural]
+    [own, CreatureModifiers.imbued_guidance(creature_id, encounter_state.current_abs_round)].max
   end
 
   # A blessing makes the weapon a +N Radiant or Glorious weapon (N = the
@@ -830,14 +839,15 @@ helpers do
     mcomp = wri[:competency_modifier]
     focus = acc ? Feats.competency(acc, 'weapon_damage', weapon_groups: w[:groups]) : 0
     focus += sneak_attack_raise(acc, payload)
+    guidance = weapon_guidance(combatant[:creature_id], w)
     payload['weapon'] = { 'damage_types' => w[:damage_types], 'threshold' => w[:threshold],
                           'bleed' => w[:bleed], 'affliction' => w[:affliction],
                           'affliction_potency' => w[:affliction_potency],
                           'base_damage' => evaluate_weapon_damage(w[:damage_formula], acc) + power,
                           'base_label' => damage_formula_label(w[:damage_formula]),
-                          'bonus_damage' => (mcomp ? mcomp[1].to_i : 0) + focus + w[:enhancement].to_i,
+                          'bonus_damage' => (mcomp ? mcomp[1].to_i : 0) + focus + guidance,
                           # Named on the DM's damage card: a Feat's or Sneak Attack's raise is Competency too.
-                          'bonus_parts' => { 'competency' => (mcomp ? mcomp[1].to_i : 0) + focus, 'guidance' => w[:enhancement].to_i },
+                          'bonus_parts' => { 'competency' => (mcomp ? mcomp[1].to_i : 0) + focus, 'guidance' => guidance },
                           'enchantment' => w[:enchantment] }
   end
 

@@ -16,7 +16,7 @@ RSpec.describe 'Spells on an area instead of 2 or 4 targets', type: :request do
 
   SPELLS_ON_AREAS = ['Proper Might', 'Greater Might', 'Simple Resistance', 'Improved Resistance', 'Magic Vestments',
                      'Standard Divine Favor', 'Standard Command', 'Wrath of Kali Ma', 'Grand Rending Chord', 'Steady Rending Chord',
-                     'Mass Guarded Sight', 'Mass Paralyze', 'Rapid Escape', 'Wind Runners', 'Mass Climb'].freeze
+                     'Mass Guarded Sight', 'Mass Paralyze', 'Rapid Escape', 'Wind Runners', 'Mass Climb', 'Enhance Arsenal'].freeze
 
   def creature(id)
     id = id.to_s
@@ -89,6 +89,13 @@ RSpec.describe 'Spells on an area instead of 2 or 4 targets', type: :request do
         expect(ids(resolve(spell))).to contain_exactly(@caster[:id], @near[:id]), spell
       end
       expect(Atlas.state.list_zones(map_id: @map_id)).to be_empty
+    end
+
+    it 'gives every ally\'s weapons +3 Guidance with Enhance Arsenal' do
+      place_tokens
+      expect(ids(resolve('Enhance Arsenal'))).to contain_exactly(@caster[:id], @near[:id])
+      expect(modifiers(@near, 'weapon_guidance')).to eq([['Guidance', 3]])
+      expect(modifiers(@foe, 'weapon_guidance')).to eq([])
     end
 
     it 'holds for Mass Guarded Sight' do

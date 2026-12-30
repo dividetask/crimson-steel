@@ -826,7 +826,8 @@ helpers do
     names = Array(outcome).map(&:to_s)
     shock = names.include?('shock') ? [{ 'kind' => 'shock' }] : []
     names.select { |n| known.effect_name?(n) }.map do |n|
-      { 'kind' => 'effect', 'name' => n, 'duration' => duration }.compact
+      # A fire burns until it is put out, not for the Spell's duration.
+      { 'kind' => 'effect', 'name' => n, 'duration' => (duration unless n == 'burning') }.compact
     end + shock
   rescue StandardError
     []

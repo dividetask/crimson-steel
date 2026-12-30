@@ -414,13 +414,17 @@ module CreatureSheet
     # the higher to-hit. Dodge is not a weapon attack, so it is excluded.
     cond    = conditions_for(accessor.id)
     atk_mod = cond ? (condition_modifier_total(cond, 'attack') rescue 0) : 0
+    imbued  = CreatureModifiers.imbued_guidance(accessor.id)
     rows = equipped_weapons(accessor).map do |w|
       ri, groups = weapon_roll_inputs(accessor, w)
       attack = competency_bonus(ri) + Feats.competency(accessor, 'weapon_attack', weapon_groups: groups)
       damage = weapon_damage(w, accessor)
       damage += Feats.competency(accessor, 'weapon_damage', weapon_groups: groups) if damage
+      # What a Spell adds to the weapon, past the +X it already has.
+      added  = w.dig(:definition, 'natural') ? 0 : [imbued - w[:enhancement].to_i, 0].max
+      damage += added if damage
       { name: w[:display_name], speed: w[:speed], roll: "#{ri[:dice_cap]}d",
-        attack_bonus: attack + atk_mod, dmg_bonus: damage,
+        attack_bonus: attack + atk_mod + added, dmg_bonus: damage,
         bleed: w[:bleed], mt: w[:threshold], notes: Array(w[:damage_types]).join('/') }
     end
     dodge = roll_inputs(accessor, Feats.dodge_proficiency(accessor), :dex)

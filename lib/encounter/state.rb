@@ -1709,7 +1709,7 @@ end
       resolved += slayer_gains(resolved, caster[:id], spell)
 
       # Buff modifiers: evaluate each spell modifier's amount against the caster
-      # (so Magic Weapon's `caster_tier` etc. become concrete) and compute its
+      # (so a `caster_tier` etc. becomes concrete) and compute its
       # expiry, once, so both preview and commit apply the same Active Effects.
       caster_level = (caster_creature.total_level rescue nil) || tier
       mod_binds = { 'caster_tier' => tier, 'tier' => formula_tier(spell[:tier]),
@@ -1720,6 +1720,15 @@ end
           e[:kind].to_s == 'modifiers' ? resolve_modifier_effect(e, mod_binds) : e
         end
         t.merge(effects: fx)
+      end
+
+      # Burning N from a Spell that deals no damage: N is its Bonus Damage
+      # (conditions_design.md → Burning).
+      resolved = resolved.map do |t|
+        next t if Array(t[:effects]).none? { |e| e[:name].to_s == 'burning' }
+        n = Cast.default_spell_damage(casting_stat: 0, damage_mod: 'none', tier: spell[:tier], successes: 0,
+                                      competency: spell[:cast_competency].to_i)
+        t.merge(effects: t[:effects].map { |e| e[:name].to_s == 'burning' ? { amount: n }.merge(e) : e })
       end
 
       # A Condition a Spell lays lasts the Spell's `duration` when that is in
@@ -3643,8 +3652,9 @@ end
         inst.apply_named_effect(name, source_id: "#{cast_source_id(spell)}:#{name}",
                                       ends_on_round: eff[:ends_on_round],
                                       turns: own_turns(target_id, eff[:turns]),
-                                      metadata: { 'escape' => escape&.transform_keys(&:to_s), 'attacked_alone' => alone }.compact)
-        { kind: 'effect', name: name, turns: eff[:turns] }.compact
+                                      metadata: { 'escape' => escape&.transform_keys(&:to_s), 'attacked_alone' => alone,
+                                                  'burning' => (eff[:amount] if name == 'burning') }.compact)
+        { kind: 'effect', name: name, turns: eff[:turns], amount: eff[:amount] }.compact
       when 'modifiers'
         Array(eff[:modifiers]).each do |m|
           inst.apply_effect('target_key' => m[:target_key], 'bonus_type' => m[:bonus_type],
@@ -3659,7 +3669,7 @@ end
 
     # Turn one spell `modifiers` Effect into concrete Active-Effect data: each
     # modifier's `add` is evaluated against the caster bindings (literals pass
-    # through; formulas like Magic Weapon's `caster_tier` resolve), a non-`all`
+    # through; formulas like `caster_tier` resolve), a non-`all`
     # descriptor narrows the target_key, and a turns-based duration sets expiry.
     def resolve_modifier_effect(eff, binds)
       ends = modifier_ends_on_round(eff[:duration], binds)

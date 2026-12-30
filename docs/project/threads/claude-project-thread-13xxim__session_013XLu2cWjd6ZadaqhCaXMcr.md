@@ -315,3 +315,15 @@
 - `data/`: `hideous_laughter` is `laughing_fit` for Lysander and The Fey Host.
 
 **Open:** Magic Weapon is the next group.
+
+## 32. Magic Weapon, and the two Grease questions (2026-12-30)
+
+**Said:** Magic Weapon belongs to a cleric domain, and Artifice is perfect for it. A Guidance bonus on a weapon always covers attack and damage, so Tiers 0 and 1 differ only in duration. Names: Fleeting Enchantment, Minor Enchantment, Potent Enchantment, Enhance Arsenal. Tier 3 gives +3, not your Tier. Wording: "Imbues the target weapon with a guidance enhancement"; group description "Temporarily imbue your weapon with a guidance enhancement". "Approved." Grease Fire ignites immediately. A greased item: "Its holder takes a -2 Circumstance penalty on checks to keep hold of it, and each action using the item requires a dexterity save to avoid dropping it."
+
+**Done:**
+- Magic Weapon's four tiers are in the catalog. Tier 2 was the caster's Tier and is now +2, as shown to the author.
+- Its bonus never reached combat: the cast was aimed at an object, so nobody received it, and the attack roll did not read it. It is now cast on whoever holds the weapon, and counts on attacks, damage and thrown objects. The weapon's own +X still wins when higher.
+- Grease Fire lays burning on everyone in it, saved or not, for the spell's Bonus Damage, until put out.
+- The greased condition has the item rule. The app does not ask for the save; the DM does.
+
+**Open:** whether the spell also gives a +X weapon's extra dice (left out for now). The bonus is on every weapon the creature holds, not one chosen weapon, as with Divine Favor. Mockery is the next group.

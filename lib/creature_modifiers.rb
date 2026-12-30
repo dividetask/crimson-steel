@@ -146,6 +146,15 @@ module CreatureModifiers
     condition_attribute_pairs(accessor, key.to_s)
   end
 
+  # The Guidance a Spell gives the weapons a Creature holds (`weapon_guidance`:
+  # Magic Weapon), 0 without one.
+  def imbued_guidance(creature_id, round = nil)
+    Conditions.store.instance_for(creature_id).get_modifiers('weapon_guidance', current_round: round)
+              .map { |_type, amount| amount.to_i }.max.to_i
+  rescue StandardError
+    0
+  end
+
   # Per-Bonus-Type stacking → at most one positive and one negative entry
   # per Type (mirrors Conditions' Get Modifiers / Dice Resolution).
   def stack_pairs(pairs)

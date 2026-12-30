@@ -143,6 +143,13 @@ RSpec.describe 'A Spell aimed at a creature or a point', type: :request do
     expect(Atlas.state.list_zones(map_id: @map_id).first[:shape]).to eq('circle')
   end
 
+  it 'sets everyone in Grease Fire burning for its Bonus Damage, saved or not, until it is put out' do
+    resolve('Grease Fire', targets: [{ id: @one[:id], save: { successes: 9 } }], placement: { x: 4, y: 4 })
+    inst = Conditions.store.instance_for('t2')
+    expect(inst.burning_amount).to be >= 3
+    expect(inst.active_conditions.find { |c| c[:name].to_s == 'burning' }[:turns_left]).to be_nil
+  end
+
   it 'refuses a point for a Spell without alt_target' do
     post '/encounter/resolve_cast', JSON.generate(spell_name: 'Fire Dart@point', spell: { name: 'Fire Dart@point' },
                                                   caster: { id: @caster[:id] }, targets: []), 'CONTENT_TYPE' => 'application/json'

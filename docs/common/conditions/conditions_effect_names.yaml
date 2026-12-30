@@ -475,10 +475,10 @@ Effect Names:
         flag: cannot_run
 
   greased:
-    description: "Coated in grease: a -2 Circumstance penalty on Athletics checks and a +2 Circumstance bonus on Acrobatics checks."
+    description: "Coated in grease: a -2 Circumstance penalty on Athletics checks and a +2 Circumstance bonus on Acrobatics checks. A greased item: its holder takes a -2 Circumstance penalty on checks to keep hold of it, and each action using the item requires a Dexterity save to avoid dropping it."
     mechanics:
       - kind: display
-        text: "-2 Circumstance on Athletics checks, +2 Circumstance on Acrobatics checks."
+        text: "-2 Circumstance on Athletics checks, +2 Circumstance on Acrobatics checks. A greased item: -2 Circumstance on checks to keep hold of it; each action using it requires a Dexterity save to avoid dropping it."
 
   held:
     description: "Cannot move. An Athletics check as a Main Action breaks free."
