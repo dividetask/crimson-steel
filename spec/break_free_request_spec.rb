@@ -102,7 +102,7 @@ RSpec.describe 'Break Free requests', type: :request do
       html = panel
       expect(html).to include('data-ta-action="break_free">Break Free (Held)</button>', 'data-ta-action="attack"')
       expect(html).not_to include('data-ta-action="move"')
-      expect(html).to match(/class="ta-break-free" data-combatant-id="#{@mine[:id]}"\s+data-condition="Held"\s+data-needs="2">/)
+      expect(html).to match(/class="ta-break-free" data-combatant-id="#{@mine[:id]}"\s+data-condition="Held"\s+data-label="Break Free \(Held\)"\s+data-needs="2">/)
     end
 
     it 'is the only action, with End Turn, while pinned' do
@@ -190,6 +190,54 @@ RSpec.describe 'Break Free requests', type: :request do
       get '/encounter/break_free_builder', { combatant_id: @mine[:id] }, player_env
       expect(last_response.status).to eq(403)
       expect(names).to eq(['held'])
+    end
+  end
+
+  # A Spell's `target_escape_save` with a full turn action (Blinding Flash).
+  describe 'Save Again' do
+    let(:escape) { { 'action' => 'full turn', 'attribute' => 'dex', 'on_success' => 'step_down' } }
+    def lay_escape(name) = inst.apply_named_effect(name, source_id: "encounter:cast:Blinding Flash:#{name}", metadata: { 'escape' => escape })
+
+    it 'is offered as a save, rolled at the Dice Cap with no Combat Pool' do
+      lay_escape('blind')
+      expect(panel).to include('data-ta-action="break_free">Save Again (Blind)</button>', 'data-save="1"')
+      blob = builder
+      expect(blob['rolls'].first).to include('roll_name' => 'Dexterity save')
+      expect(blob['break_free']).to include('save' => true, 'minimum' => 0, 'leaves' => 'clouded_vision')
+      expect(dice_options(blob).map { |o| o['value'] }).to eq([blob['break_free']['dice_cap']])
+    end
+
+    it 'steps the Condition down on a made save, takes the whole turn and spends no Combat Pool' do
+      lay_escape('blind')
+      before = pool
+      expect(JSON.parse(break_free(2).body)).to include('ok' => true, 'freed' => true, 'leaves' => 'clouded_vision', 'pool_spent' => 0)
+      expect(names).to eq(['clouded_vision'])
+      expect(pool).to eq(before)
+      expect(es.main_actions_remaining(@mine[:id])).to eq(0)
+      # The step keeps the escape save: the next turn saves against it again.
+      expect(es.break_free_condition(@mine[:id])).to include(name: 'clouded_vision', save: 'dex', leaves: 'dazzled')
+    end
+
+    it 'leaves the Condition on a failed save, and needs every Main Action' do
+      lay_escape('blind')
+      expect(JSON.parse(break_free(1).body)).to include('ok' => true, 'freed' => false)
+      expect(names).to eq(['blind'])
+      expect(JSON.parse(break_free(2).body)).to include('ok' => false, 'error' => 'a full turn action needs every Main Action')
+    end
+
+    it 'ends a Condition with no step below it' do
+      lay_escape('dazzled')
+      expect(JSON.parse(break_free(2).body)).to include('freed' => true, 'leaves' => nil)
+      expect(names).to eq([])
+    end
+
+    it 'is offered on the phone, closed once a Main Action is spent' do
+      lay_escape('blind')
+      opt = options.find { |o| o['key'] == 'break_free' }
+      expect(opt).to include('label' => 'Save Again (Blind)')
+      expect(opt['detail']).to eq('Your whole turn · a made save leaves you clouded vision.')
+      es.spend_main_action(@mine[:id])
+      expect(options.find { |o| o['key'] == 'break_free' }['disabled_reason']).to eq('needs your whole turn')
     end
   end
 

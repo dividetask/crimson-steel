@@ -392,6 +392,11 @@ helpers do
 
   def break_free_outcome(flow, result)
     held = condition_label(result[:condition]).downcase
+    if result[:saved]
+      return "#{flow.actor_name} failed the save: still #{held}." unless result[:freed]
+      left = result[:leaves] ? "#{condition_label(result[:leaves]).downcase} instead of #{held}" : "no longer #{held}"
+      return "#{flow.actor_name} saved: #{left}."
+    end
     return "#{flow.actor_name} did not break free: still #{held}." unless result[:freed]
     left = result[:leaves] ? "#{condition_label(result[:leaves]).downcase} instead of #{held}" : "no longer #{held}"
     "#{flow.actor_name} broke free: #{left}."

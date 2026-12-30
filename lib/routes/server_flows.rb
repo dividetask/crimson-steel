@@ -573,8 +573,8 @@ helpers do
               elsif rules['leaves'] then "#{condition_label(rules['leaves'])} instead of #{held}"
               else "No longer #{held}"
               end
-    r[:fields] = [{ key: 'pool', label: "Combat Pool — #{f.actor_name}", value: [p['dice'], rules['minimum'].to_i].max },
-                  { key: 'successes', label: 'Successes', value: p['successes'], editable: false }]
+    r[:fields] = [({ key: 'pool', label: "Combat Pool — #{f.actor_name}", value: [p['dice'], rules['minimum'].to_i].max } unless rules['save']),
+                  { key: 'successes', label: 'Successes', value: p['successes'], editable: false }].compact
     r[:notes] = [{ label: 'Result', value: outcome }]
     r[:commit] = true
   end

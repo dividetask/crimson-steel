@@ -603,6 +603,17 @@ Behavior: refuses a Combatant that carries nothing to break free of, and one who
 
 Returns: whether it was freed, the Condition, what was left in its place, the dice spent and the Combat Pool remaining; or an error.
 
+#### Save Again
+
+A Condition laid by a Spell whose `target_escape_save` has a full turn action (Blinding Flash) is broken free of by a save instead (`../abilities/abilities_design.md` → *Target Escape Save*). The Condition carries the escape save in its metadata (`escape`), so the Creature can still save after the cast is over.
+
+- **The option** is *Save Again (<Condition>)*, in Break Free's place.
+- **The roll** is the named Saving Throw at its Dice Cap, with the Creature's own save Modifiers. It costs no Combat Pool, and Luck may be spent on it.
+- **A full turn action.** It is refused unless every Main Action of the turn is still unspent. It spends all of them and ends the full round attack, whether or not the save is made.
+- **A made save** reaches the Default Success Threshold. It ends the Condition, or, with `on_success: step_down`, lays the next less severe step of the Condition's ladder for the turns it had left (blind → clouded vision → dazzled → none). The step keeps the escape save, so the Creature can save against it on a later turn.
+
+A free action escape save (`action: free`) is not offered here.
+
 ### Can Move?
 
 Input: Combat ID.

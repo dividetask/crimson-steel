@@ -433,17 +433,21 @@ helpers do
     # player rolls, its dice paid from the Combat Pool. While the Condition
     # leaves no other action, nothing else is offered.
     if (held = es.break_free_condition(combatant[:id]))
-      needs = Encounter::Config.break_free_successes
-      label = "Break Free (#{condition_label(held[:name])})"
+      needs = break_free_needs(held)
+      label = break_free_label(held)
       one   = needs == 1
       after = held[:leaves] ? "#{one ? 'leaves' : 'leave'} you #{condition_label(held[:leaves]).downcase}" : "#{one ? 'frees' : 'free'} you"
       roll  = break_free_roll(combatant) || {}
       comp  = Array(roll[:bonus_penalty_list]).find { |type, _| type.to_s == 'Competency' }
       out.unshift({ key: 'break_free', label: label, name: label, kind: 'break_free', category: 'main',
                     icon: SpellIcons.web_path('Break Free'),
-                    skill: api_skill_view(CreatureSheet.pretty_skill_name(roll[:skill] || 'athletics'), roll[:dice_count], comp), speed: 0,
+                    skill: api_skill_view(held[:save] ? roll[:roll_name].to_s : CreatureSheet.pretty_skill_name(roll[:skill] || 'athletics'), roll[:dice_count], comp), speed: 0,
                     detail: "1 Combat Pool die per die rolled · #{needs} #{needs == 1 ? 'Success' : 'Successes'} #{after}.",
-                    dice: break_free_dice(roll[:dice_count].to_i, pool), pool_cost: nil, mana_cost: 0 })
+                    dice: break_free_dice(roll[:dice_count].to_i, pool, save: !!held[:save]), pool_cost: nil, mana_cost: 0 })
+      if held[:save]
+        out.first[:detail] = "Your whole turn · a made save #{held[:leaves] ? "leaves you #{condition_label(held[:leaves]).downcase}" : 'ends it'}."
+        out.first[:disabled_reason] = 'needs your whole turn' if es.main_actions_remaining(combatant[:id]).to_i < Encounter::Config.main_actions_per_turn
+      end
       if es.break_free_only?(combatant[:id])
         out.each { |o| o[:disabled_reason] ||= "#{condition_label(held[:name]).downcase}: break free first" unless o[:key] == 'break_free' }
       end

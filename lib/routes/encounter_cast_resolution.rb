@@ -328,6 +328,7 @@ helpers do
     end
 
     save_meta = variant && Array(variant['save']).first
+    spell['escape'] = variant['target_escape_save'] if variant && variant['target_escape_save']
     save_meta = nil if payload['aimed_at']
     if save_meta
       on_success = spell['default_damage'] ? 'halved' : (%w[half halved].include?(save_meta['success'].to_s) ? 'halved' : 'none')

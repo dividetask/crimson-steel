@@ -618,6 +618,7 @@ module Encounter
     def break_free(combatant_id, successes:, dice: nil, pool: nil, luck: nil)
       c = combatant_for(combatant_id) or return { ok: false, error: 'unknown combatant' }
       held = break_free_condition(combatant_id) or return { ok: false, error: 'nothing to break free of' }
+      return escape_save(c, held, successes: successes, luck: luck) if held[:save]
       cost = pool.nil? ? break_free_cost(dice) : [pool.to_i, 0].max
       remaining = spend_combat_pool(combatant_id, cost)
       return { ok: false, error: 'not enough Combat Pool' } if remaining.nil?
@@ -635,6 +636,30 @@ module Encounter
       { ok: true, freed: freed, condition: held[:name], leaves: (held[:leaves] if freed),
         pool_spent: cost, pool_remaining: remaining }
     end
+
+# Save Again (encounter_design.md → Break Free → Save Again): a full turn
+# action, no Combat Pool. A made save ends the Condition or steps it down,
+# the step keeping the Spell's escape save for the next turn.
+def escape_save(c, held, successes:, luck: nil)
+  if c[:main_actions_remaining].to_i < Config.main_actions_per_turn
+    return { ok: false, error: 'a full turn action needs every Main Action' }
+  end
+  apply_luck_spends(luck)
+  c[:main_actions_remaining] = 0
+  end_weapon_attacks_only(c[:id])
+  freed = successes.to_i >= DiceResolution.config.default_success_threshold
+  if freed
+    inst = conditions_for(c[:creature_id])
+    inst.remove_effects_named(held[:name])
+    if held[:leaves]
+      inst.apply_named_effect(held[:leaves], source_id: "escape:#{held[:leaves]}", turns: held[:turns_left],
+                                             metadata: { 'escape' => held[:escape] })
+    end
+  end
+  persist!
+  { ok: true, freed: freed, saved: true, condition: held[:name], leaves: (held[:leaves] if freed),
+    pool_spent: 0, pool_remaining: combat_pool_remaining(c[:id]) }
+end
 
     # ---------- Draw (encounter_design.md → Draw) ----------
     #
@@ -3555,9 +3580,11 @@ module Encounter
         DamageFeed.affliction(target_id, name.split('_').map(&:capitalize).join(' '))
         # One source per name, so a Save that lays two (a laughing fit is
         # stunned and prone) keeps both.
+        escape = spell[:escape] || spell['escape']
         inst.apply_named_effect(name, source_id: "#{cast_source_id(spell)}:#{name}",
                                       ends_on_round: eff[:ends_on_round],
-                                      turns: own_turns(target_id, eff[:turns]))
+                                      turns: own_turns(target_id, eff[:turns]),
+                                      metadata: escape ? { 'escape' => escape.transform_keys(&:to_s) } : {})
         { kind: 'effect', name: name, turns: eff[:turns] }.compact
       when 'modifiers'
         Array(eff[:modifiers]).each do |m|
