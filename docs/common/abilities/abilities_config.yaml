@@ -211,7 +211,7 @@ Bonus Types List:
 # Glossary terms (abilities_glossary.md) the spell screen defines with a
 # spell's conditions, when its description uses any of these words.
 Spell Screen Terms:
-  Light Level: [light level, magical darkness, magical light, darkness, dim light, bright light, fully illuminated]
+  Light Level: [light level, magical darkness, magical light, darkness, dim light, bright light, magically illuminated]
   Light Descriptor: [light descriptor]
   Low-Light Vision: [low-light vision, low light vision]
   Darkvision: [darkvision]

@@ -32,8 +32,8 @@ RSpec.describe 'SpellDetail glossary terms' do
   it 'defines Light Level for a spell that changes it, from the glossary' do
     c = SpellDetail.view(Abilities.lookup('Darkness', axis_index: 1))[:conditions]
     light = c.find { |x| x[:name] == 'Light Level' }
-    expect(light[:description]).to include('Magical Darkness, Darkness, Dim, Normal, Bright, Fully Illuminated')
-    expect(light[:description]).to include('Only an effect of Tier 3 or higher can make a place Magical Darkness or Fully Illuminated')
+    expect(light[:description]).to include('Magical Darkness, Darkness, Dim, Normal, Bright, Magically Illuminated')
+    expect(light[:description]).to include('Only an effect of Tier 3 or higher creates it')
   end
 
   it 'leaves it off a spell that never names light' do
