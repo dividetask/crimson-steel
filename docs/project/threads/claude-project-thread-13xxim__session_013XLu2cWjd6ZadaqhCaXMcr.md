@@ -509,3 +509,11 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Done:** merged this branch into `claude/temp-main` (v0.200 c there), keeping that branch's own APKs and build log. Everything on this branch was approved or asked for. The free saves and the light level wording come with it.
 
 **Open:** the four groups still in drafts (Summon Mount, Timely Inspiration, Trailsense, Web) and the 16 new series are on no branch's catalog.
+
+## 53. Light and Darkness dispel magic, not natural shade (2026-12-30)
+
+**Said (in the light levels thread):** "That wording is confusing. I didn't intend for it to dispel Magical Darkness light levels, but rather darkness effects created magically. So if a tier 0 spell turns normal light to dim, that would be dispelled, but if a wall is blocking light and turning it dim then there is nothing to dispel".
+
+**Done:** merged that thread's new wording for Light and Darkness, Tiers 1 to 3 (and 4 to 5 in the pending tiers).
+
+**Open:** the exact wording is in front of the author in that thread. It goes to `claude/temp-main` once approved.
