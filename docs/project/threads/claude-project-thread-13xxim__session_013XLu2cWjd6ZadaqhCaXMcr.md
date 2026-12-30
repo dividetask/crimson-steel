@@ -94,3 +94,9 @@
 **Done:** Death Rattle, Death Knell, Death Toll and Death Harvest are in the catalog. The server now does what they say (abilities_design.md → *Slay Block*): they work only on helpless (Death Rattle: dying) creatures, the dying get no Save, and the caster is healed by Heal's caps, without toxicity, when a creature of the Spell's Tier or higher was slain.
 
 **Open:** no Spell raises the dead or speaks with them. One monster trait does (killed creatures rise as undead); whether a destroyed soul stops it is the author's to say.
+
+## 11. Diagnose's bonuses and Tier 3 (2026-12-30)
+
+**Said:** Diagnose's bonuses are +1 at Tiers 0 and 1, then + the Tier. Greater Diagnose was too weak: it lasts rank days, and identifying an affliction shows the caster an image of the creature that inflicted it, an estimate drawn from its blood and worded as fantasy.
+
+**Done:** compared every other bonus with that scale and reported the ones that differ; none changed.
