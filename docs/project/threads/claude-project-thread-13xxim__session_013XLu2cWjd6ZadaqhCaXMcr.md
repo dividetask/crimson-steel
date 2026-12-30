@@ -576,3 +576,25 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Said (in the project chat):** "Let's add another detail to T3 Overwhelming Grief. Do some emotional damage on a failed save. Approved".
 
 **Done:** merged Despair and its despondent condition from `claude/project-thread-enrelj` into this branch and `claude/temp-main`.
+
+## 62. Sift detects magic (2026-12-30)
+
+**Said (in the project chat):** "Sift should give the benefits of detect overt magic for T1 and T2, then T3 should allow them to see hidden auras and detect signatures as T2 Detect magic, but not the other aspects of T2 Detect Magic".
+
+**Done:** on this branch only, Quick Search and Careful Search detect stationary auras that are not hidden, and Thorough Search also hidden ones, with a caster check, and signatures, with a spell check. Left out of Tier 3: auras that linger where a spell was cast.
+
+**Open:** the author's approval of the wording; `claude/temp-main` waits for it. Hidden auras are in Detect Magic's Tier 3 (See Magic), not its Tier 2, and there they need a caster check, so Thorough Search asks for one too.
+
+## 63. Sift detects magic on items only (2026-12-30)
+
+**Said (in the project chat):** "Note that This detect magic benefit for sift is for items only".
+
+**Done:** Tiers 1 to 3 now read "every magical aura on items there", on this branch.
+
+**Open:** approval of the wording, as in entry 62.
+
+## 64. Sift's final text (2026-12-30)
+
+**Said (in the project chat):** sent the full text of Tiers 1 to 3, now with "overt" auras and weight limits: items up to 10 pounds at Tier 1, 20 at Tier 2, none at Tier 3. The caster check for hidden auras stays.
+
+**Done:** used word for word on this branch and `claude/temp-main`. Tier 0 is unchanged.
