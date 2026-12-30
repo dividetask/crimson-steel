@@ -122,3 +122,11 @@
 - Tier 1 is a Main Action lasting 1 turn. It is no longer quick, so Claude renamed it Premonition.
 
 **Open:** Foresight's approval, with the name Premonition; whether its Tier 3 also helps the caster.
+
+## 13. Foresight's actions (2026-12-30)
+
+**Said:** "Hmmm...... T0 is a main action self only. T1 is a bonus action self only. T2 is a bonus action self only and no concentration. For rank turns you can, as a bonus action, activate the spell. T3 is a bonus action and no concentration. For rank turns you can, as a free action, activate the spell. Can be used on others. Thoughts?"
+
+**Done:** Claude agreed: now that fewer dice can be rolled, a bonus action (2 dice at least, not 4, and no main action used) is a real upgrade. The review file has the new actions. A free action can cost no dice, which would give +3 for nothing, so Claude added a floor of 2 dice at Tier 3. "Others" is read as you or an ally.
+
+**Open:** Foresight's approval, with the floor of 2 dice at Tier 3 and the name Premonition.
