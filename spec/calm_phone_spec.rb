@@ -30,7 +30,7 @@ RSpec.describe 'A lulled Character on the phone', type: :request do
     mine_id = pc[:id].to_s
     allow(CreatureSheet).to receive(:spells).and_wrap_original do |original, acc, *rest|
       known = original.call(acc, *rest)
-      acc.respond_to?(:id) && acc.id.to_s == mine_id ? known + [{ tier: 0, names: ['Fire Dart', 'Fleeting Lull'] }] : known
+      acc.respond_to?(:id) && acc.id.to_s == mine_id ? known + [{ tier: 0, names: ['Fire Dart', 'Fleeting Calm'] }] : known
     end
     allow_any_instance_of(Sinatra::Application).to receive(:roll_inputs_for).and_return(dice_cap: 6, competency_modifier: nil)
     get '/api/hello', {}, player_env
@@ -66,7 +66,7 @@ RSpec.describe 'A lulled Character on the phone', type: :request do
       expect(o).to include('disabled' => true, 'disabled_reason' => LULLED_PHONE_REASON)
     end
     expect(held.find { |o| o['key'] == 'cast:Fire Dart' }).to include('disabled' => true, 'disabled_reason' => LULLED_PHONE_REASON)
-    expect(held.find { |o| o['key'] == 'cast:Fleeting Lull' }['disabled']).to be(false)
+    expect(held.find { |o| o['key'] == 'cast:Fleeting Calm' }['disabled']).to be(false)
     expect(held.find { |o| o['key'] == 'move' }['disabled']).to be(false)
   end
 

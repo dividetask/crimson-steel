@@ -302,6 +302,7 @@ A Spell's own `tier` in an `add` Formula is the `tier` its Effect Hash reads (*E
 | `save_target` | enum | Who rolls the save. Default `target` (the Ability's named target). Other values: `observers` (creatures who perceive the effect), `area_creatures` (every creature in the Ability's `area`), `caster` (the caster rolls). |
 | `duration` | Duration or absent | How long the Conditions this Save lays last. Absent: the Ability's own `duration`. |
 | `above` | mapping or absent | Other results for a target whose score in `attribute` is higher than `score`: `{ attribute, score, <outcome_key>… }`, `fail` required. They replace every result of the Save Spec for that target. The score is the Effective Attribute, Ability Damage taken off (Lesser Paralyze: a Creature whose Wisdom is drained to 10 can be paralyzed). |
+| `attacked_alone` | bool | Default `false`. A Condition this Save lays that ends when its Creature or an ally is attacked (lulled) ends only when the Creature itself is (Calm Crowd). |
 | `<outcome_key>` | Effect string | One entry per Save Outcome Key — `fail` (required), `success` (optional), `fumble` (optional). |
 
 An Effect string is one of:
@@ -394,6 +395,7 @@ Presence of a Channel Block makes a Catalog Ability a Channeled Ability. The Com
 | `splash` | enum | absent | `bonus`, on a burst (an attack-roll Variant whose Area is anchored on its target) only. The creature aimed at takes a plain hit; every other creature the Area catches takes Bonus Damage alone, saved for half (`../encounter/encounter_design.md` → *A burst*). |
 | `linger` | enum | absent | `quarter` or `half`. The Area keeps hurting: each Creature that starts its turn inside the Zone takes that mod of the casting attribute + the damage bonus, with no roll and no save (`../encounter/encounter_design.md` → *Lingering Areas*). A circle or a square only. |
 | `foes` | bool | `false` | The Area works only on the caster's foes: a Creature of its side that it catches rolls no Save and nothing is laid on it (Mass Paralyze). |
+| `zone` | bool | `true` | `false`: the Area only says whom the cast catches, and leaves no Zone on the Map for its duration (Calm Crowd). |
 
 The top-level `save:` block on a spell with an `area:` doubles as the Zone's `on_create` trigger — fired on cast for every Creature already inside the Zone. The spell-domain casting routine calls Conditions' *Create Zone Effect* with the three triggers (on_create from the top-level save, on_enter, on_end_of_turn) and the area geometry; Atlas and Conditions own the Zone's lifecycle from there.
 

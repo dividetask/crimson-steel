@@ -19,7 +19,7 @@ RSpec.describe 'A Save around its caster', type: :request do
     obj = Object.new
     { id: id, tier: 5, total_level: 20, trained_skills: [], max_mana: 200, max_hit_points: 60,
       tags: (id.start_with?('pc') ? ['player_character'] : []), name: "Creature #{id}",
-      granted_abilities: (id == 'pc1' ? AROUND_SPELLS.map { |n| { name: n, source: 'class:sorcerer' } } : []) }
+      granted_abilities: (id == 'pc1' ? [*AROUND_SPELLS, 'Calm Crowd'].map { |n| { name: n, source: 'class:sorcerer' } } : []) }
       .each { |k, v| obj.define_singleton_method(k) { v } }
     obj.define_singleton_method(:attribute_value) { |_a| 18 }
     obj.define_singleton_method(:ranks_for) { |_k| 6 }
@@ -66,6 +66,20 @@ RSpec.describe 'A Save around its caster', type: :request do
     builder.pick('dice', dice[:value]) unless builder.choices['dice']
     expect(builder.pick('target', 'around')).to be(true)
     expect(builder.fetch).to include('affected' => contain_exactly(@ally[:id], @foe[:id]), 'spell' => 'Lesser Glamour')
+  end
+
+  it 'names only the foes for a Spell that works on them alone, and leaves no Zone when it says so' do
+    allow_any_instance_of(Sinatra::Application).to receive(:roll_inputs_for).and_return(dice_cap: 6, competency_modifier: nil)
+    place_tokens
+    expect(target_step(blob)[:options_map]['Calm Crowd'].first[:caught].map { |c| c[:combatant_id] }).to eq([@foe[:id]])
+    post '/encounter/resolve_cast', JSON.generate(
+      commit: true, spell_name: 'Calm Crowd', spell: { name: 'Calm Crowd' },
+      caster: { id: @caster[:id], dice: 4, speed: 0, successes: 2 },
+      targets: [{ id: @ally[:id], save: { successes: 0 } }, { id: @foe[:id], save: { successes: 0 } }]
+    ), 'CONTENT_TYPE' => 'application/json'
+    expect(Encounter.state.aggression_barred_by(@foe[:id])).to eq('lulled')
+    expect(Encounter.state.aggression_barred_by(@ally[:id])).to be_nil
+    expect(zone).to be_nil
   end
 
   it 'asks the Game Master for them when the caster has no Token' do

@@ -772,10 +772,11 @@ Hearsay:
       description_end: "Roll the Town Spirits table, then Spirit Interests, for each spirit drawn. The spirits are not under your control, and are not compelled to speak honestly or accurately."
   description_end: "Roll the Town Spirits table, then Spirit Interests, for each spirit drawn. The spirits are not compelled to speak honestly or accurately."
 
-Lull:
+Calm:
   type: spell
-  tier: [0, 1, 2]
-  name: [Fleeting Lull, Lull Creature, Lull Group]
+  tier: [0, 1, 2, 3]
+  name: [Fleeting Calm, Calm Creature, Calm Group, Calm Crowd]
+  former_names: [Lull]
   school: enchantment
   subschool: delusion
   range: Close
@@ -788,9 +789,19 @@ Lull:
   duration: "1 turn"
   skills: [arcana, perform_]
   variant_overrides:
-    - description: "Target creature makes a save or cannot take aggressive actions. A hostile action directed at the target or its allies breaks the spell."
-    - { duration: rank turns, description: "Target creature makes a save or cannot take aggressive actions, and tries to persuade its allies not to attack. A hostile action directed at the target or its allies breaks the spell." }
-    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: point }, duration: rank turns, description: "Every creature in the area makes a save or cannot take aggressive actions, and tries to persuade its allies not to attack. A hostile action directed at any target or its allies breaks the spell for that target." }
+    - description: "Target creature makes a save or is lulled."
+    - { duration: rank turns, description: "Target creature makes a save or is lulled, and tries to persuade its allies not to attack." }
+    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point }, duration: rank turns, description: "Every creature in the area makes a save or is lulled, and tries to persuade its allies not to attack." }
+    - range: Self
+      target: null
+      area: { shape: circle, size: Medium, anchor: caster, foes: true, zone: false }
+      save:
+        - attribute: wis
+          fail: lulled
+          success: "0"
+          attacked_alone: true
+      duration: rank minutes
+      description: "Every enemy in the area makes a save or is lulled, and tries to persuade its allies not to attack. A hostile action aimed at an affected creature's allies does not end the effect, only one aimed at the creature itself."
   description: "Calm a creature's hostility."
 
 Daze:

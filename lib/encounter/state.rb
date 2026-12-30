@@ -599,9 +599,9 @@ module Encounter
 
     # The Conditions on the Combatant that end when a hostile action is aimed
     # at it or at one of its allies (lulled).
-    def attacked_conditions(combatant_id)
+    def attacked_conditions(combatant_id, ally: false)
       c = combatant_for(combatant_id) or return []
-      conditions_for(c[:creature_id]).effects_flagged('ends_when_attacked')
+      conditions_for(c[:creature_id]).effects_flagged('ends_when_attacked', ally: ally)
     end
 
     # Combat Pool a Break Free rolled with +dice+ dice spends: a die each, and
@@ -3639,10 +3639,11 @@ end
         # One source per name, so a Save that lays two (a laughing fit is
         # stunned and prone) keeps both.
         escape = spell[:escape] || spell['escape']
+        alone  = spell[:attacked_alone] || spell['attacked_alone']
         inst.apply_named_effect(name, source_id: "#{cast_source_id(spell)}:#{name}",
                                       ends_on_round: eff[:ends_on_round],
                                       turns: own_turns(target_id, eff[:turns]),
-                                      metadata: escape ? { 'escape' => escape.transform_keys(&:to_s) } : {})
+                                      metadata: { 'escape' => escape&.transform_keys(&:to_s), 'attacked_alone' => alone }.compact)
         { kind: 'effect', name: name, turns: eff[:turns] }.compact
       when 'modifiers'
         Array(eff[:modifiers]).each do |m|

@@ -133,7 +133,7 @@ enchanter_sorcerer_spell_loadout:
     - { series: Confusion }
     - { series: Fear }
     - { series: Daze }
-    - { series: Lull }
+    - { series: Calm }
     - { series: Phantasm }
     - { series: Disguise }
     - { series: Murderous Command }

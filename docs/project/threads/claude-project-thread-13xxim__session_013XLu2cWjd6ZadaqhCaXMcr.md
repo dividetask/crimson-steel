@@ -303,3 +303,15 @@
 - The drafts file lists every field of every Tier, with what looks missing.
 
 **Open:** Lysander's and The Fey Host's Hideous Laughter. Lull is the next group.
+
+## 31. Lull becomes Calm; Laughing Fit for two characters (2026-12-30)
+
+**Said:** call Lull Calm: Fleeting Calm, Calm Creature, Calm Group, Calm Crowd. Calm Group is a 20' radius. Calm Crowd affects all enemies in Medium range. "Approved." Switch Lysander and The Fey Host to Laughing Fit.
+
+**Done:**
+- Calm's four tiers are in the catalog, with the texts shown. The condition keeps its name, lulled.
+- Calm Crowd ends for a creature only when that creature is attacked, not its allies. It leaves no area on the map.
+- Characters and items with the old names still work (Hold Person too).
+- `data/`: `hideous_laughter` is `laughing_fit` for Lysander and The Fey Host.
+
+**Open:** Magic Weapon is the next group.

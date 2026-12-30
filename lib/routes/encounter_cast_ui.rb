@@ -60,7 +60,7 @@ helpers do
 
   # An aggressive Spell (encounter_design.md → No aggressive actions): it
   # rolls to hit, deals damage, or makes its targets roll a Save. One whose
-  # Save only calms (Lull) is not.
+  # Save only calms (Calm) is not.
   def hostile_variant?(v)
     return false unless v.is_a?(Hash)
     return true if v['attack_roll'] || v['slay'] || Array(v['damage_type']).compact.any?
@@ -92,10 +92,11 @@ helpers do
   def attacked_conditions(target_ids)
     sides = Array(target_ids).filter_map { |id| encounter_state.combatant(id.to_i) }
                              .map { |t| creature_is_pc?(t[:creature_id]) }.uniq
+    aimed = Array(target_ids).map(&:to_i)
     found = {}
     encounter_state.combatants.each do |c|
       next unless sides.include?(creature_is_pc?(c[:creature_id]))
-      encounter_state.attacked_conditions(c[:id]).each do |n|
+      encounter_state.attacked_conditions(c[:id], ally: !aimed.include?(c[:id])).each do |n|
         e = (found[n] ||= { condition: n, label: condition_label(n), ids: [], names: [] })
         e[:ids] << c[:id]
         e[:names] << tracker_name(c)
@@ -938,7 +939,9 @@ helpers do
         elsif sp[:around]
           # encounter_design.md → A Save around its caster.
           if aim_on_map
-            near  = creatures_around(caster[:id], sp[:area]).filter_map { |id| encounter_state.combatant(id) }
+            near  = creatures_around(caster[:id], sp[:area])
+            near  = foes_of(caster[:id], near) if sp[:area]['foes']
+            near  = near.filter_map { |id| encounter_state.combatant(id) }
             names = near.empty? ? 'no creatures' : near.map { |c| tracker_name(c) }.join(', ')
             [{ value: 'around', key: 'around', group: 'around', label: "Every creature in the area: #{names}", summary: names,
                caught: near.map { |c| { combatant_id: c[:id], label: tracker_name(c) } } }]

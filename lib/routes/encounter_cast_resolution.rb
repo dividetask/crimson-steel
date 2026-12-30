@@ -348,6 +348,7 @@ helpers do
       ).compact
     end
     save_meta = placed_save(area_hash) if payload['aimed_at']
+    spell['attacked_alone'] = true if save_meta && save_meta['attacked_alone']
     if save_meta
       on_success = spell['default_damage'] ? 'halved' : (%w[half halved].include?(save_meta['success'].to_s) ? 'halved' : 'none')
       # The Conditions the Save itself names (abilities_design.md → Save
@@ -569,7 +570,7 @@ helpers do
     return nil if spell['duration'].to_s.strip == 'instant'
     # A cone is aimed anew each turn: it leaves no Zone.
     return nil if spell['aimed']
-    return nil if spell['slay']
+    return nil if spell['slay'] || area['zone'] == false
     # So is an Area its channel moves (Grand Rending Chord).
     return nil if moving_area?(spell_variant_definition(spell['name'], spell['tier']), area)
     map_id = Atlas.state.active_map_id

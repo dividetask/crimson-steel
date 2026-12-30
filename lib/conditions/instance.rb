@@ -921,8 +921,11 @@ module Conditions
     end
 
     # The Effect Names on the Creature that carry a `flag` Mechanic of this name.
-    def effects_flagged(name)
+    # +ally+: for a hostile action aimed at an ally, leaving out what ends only
+    # for the Creature attacked (abilities_design.md → Save Spec, `attacked_alone`).
+    def effects_flagged(name, ally: false)
       @state.named_effect_mechanics.filter_map do |m|
+        next if ally && (m[:metadata] || {}).transform_keys(&:to_s)['attacked_alone']
         next unless m[:kind].to_s == 'flag' && (m[:data] && (m[:data]['flag'] || m[:data][:flag])).to_s == name.to_s
         m[:effect_name].to_s
       end.uniq
