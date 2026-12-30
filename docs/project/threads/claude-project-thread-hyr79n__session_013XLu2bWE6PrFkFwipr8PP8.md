@@ -21,3 +21,11 @@
 | Finish the 16 draft spell series | `claude/project-thread-enrelj` |
 
 **Gathered:** copies of all the logs are on `claude/project-thread-13xxim` (2db388f6), by the coordinator's decision, not the author's. Only the logs were copied; no branch was merged. Each thread still writes its log on its own branch, so the copies need refreshing.
+
+## 2. CLAUDE.md covers projects too (2026-12-30)
+
+**Asked:** "Please make sure the CLAUDE file is updated so that projects take notes as well as sessions."
+
+**Done:** the *Thread log* section of CLAUDE.md says every conversation keeps a log: each session, a project's main chat and every thread the author responds in. A new point says how a main chat's log is kept, since the chat has no branch.
+
+**Open:** new threads start from `main`, so the rule reaches them once the author merges the pull request into `main`. `claude/temp-main` and `claude/project-thread-13xxim` have the same section and need the same change.
