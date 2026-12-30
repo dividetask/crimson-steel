@@ -20,4 +20,4 @@
 | Find unfinished work in old sessions | `claude/project-thread-8stsn1` |
 | Finish the 16 draft spell series | `claude/project-thread-enrelj` |
 
-**Open:** the logs sit on six branches until those are merged.
+**Gathered:** copies of all the logs are on `claude/project-thread-13xxim` (2db388f6), by the coordinator's decision, not the author's. Only the logs were copied; no branch was merged. Each thread still writes its log on its own branch, so the copies need refreshing.
