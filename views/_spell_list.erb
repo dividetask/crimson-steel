@@ -34,7 +34,7 @@
         <% if notes.any? %>
           <div class="sp-notes">
             <% notes.each do |c| %>
-              <p><b><%= esc.call(c[:name]) %></b>&ensp;<%= esc.call(c[:description]) %></p>
+              <p><b><%= esc.call(c[:name]) %></b>&ensp;<%= GlossaryDocs.plain_to_html(c[:description]) %></p>
             <% end %>
           </div>
         <% end %>

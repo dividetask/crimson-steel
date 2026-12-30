@@ -534,8 +534,19 @@ class SpellPicker(
                 line.setSpan(ForegroundColorSpan(CreationScreen.HIGHLIGHT), 0, line.length, 0)
                 line.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, line.length, 0)
                 line.append("  ").append(text)
+                colorLightLevels(line)
                 addView(Ui.text(ctx, line, 13f, Ui.TEXT_DIM), Ui.matchWidth(if (i == 0) 0 else Ui.dp(ctx, 4)))
             }
+        }
+    }
+
+    /** Each Light Level that starts a line ("Dim: …"), bold in its own colour. */
+    private fun colorLightLevels(line: SpannableStringBuilder) {
+        for ((level, color) in Ui.LIGHT_LEVEL_COLORS) {
+            val at = line.indexOf("\n$level:").takeIf { it >= 0 } ?: continue
+            val end = at + level.length + 2
+            line.setSpan(ForegroundColorSpan(color), at + 1, end, 0)
+            line.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), at + 1, end, 0)
         }
     }
 
@@ -567,18 +578,18 @@ class SpellPicker(
     }
 
     /**
-     * Once, above the group: the versions of [all] the character can already
-     * cast as a ritual (a minute or longer to cast, a Skill it holds Ritual
+     * Once, above the group: that the character can already cast versions of
+     * [all] as a ritual, named only when it is just one (a minute or longer to cast, a Skill it holds Ritual
      * Casting for, a Tier no higher than its own); null when none.
      */
     private fun ritualNote(all: List<SpellInfo>): View? {
         val tier = ritualTier() ?: return null
         val can = all.filter { LONG_CAST.containsMatchIn(it.activation) && canRitual(it) && (it.tierMin ?: 0) <= tier }
             .takeIf { it.isNotEmpty() } ?: return null
-        val names = can.map { it.name }.let { n -> if (n.size < 2) n.joinToString() else n.dropLast(1).joinToString(", ") + " and " + n.last() }
+        val (spells, them) = can.singleOrNull()?.let { it.name to "it" } ?: ("these spells" to "them")
         val skills = can.flatMap { it.skills }.distinct().joinToString(" or ")
-        return Ui.text(ctx, "You can already cast $names using a ritual, with $skills. " +
-            "Choosing this spell will allow you to cast it without spending gold", 14f, Ui.RED, bold = true)
+        return Ui.text(ctx, "You can already cast $spells using a ritual, with $skills. " +
+            "Choosing $them will allow you to cast $them without spending gold", 14f, Ui.RED, bold = true)
     }
 
     /** Whether the character holds Ritual Casting for a Skill [i] lists. */

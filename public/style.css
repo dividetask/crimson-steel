@@ -924,6 +924,14 @@ tbody.roll-group[data-roll-id="enchant"] .roll-one-btn { display: none; } /* ext
   --tier-5: #7b1fa2; /* purple */
 }
 
+/* Light Level names in their glossary entry (the app's: Ui.LIGHT_LEVEL_COLORS). */
+.light-level.light-magical-darkness { color: #6b21a8; }
+.light-level.light-darkness { color: #1e40af; }
+.light-level.light-dim { color: #8a5a2b; }
+.light-level.light-normal { color: #111; }
+.light-level.light-bright { color: #a16207; }
+.light-level.light-magically-illuminated { color: #0e7490; }
+
 /* Tier color palette: applies to .pc-name (header), affliction
    potency cells, and consumable list items. */
 .tier-0 { color: var(--tier-0); }
@@ -5486,7 +5494,7 @@ tr.lr-row.lr-flash { animation: lr-flash 0.6s ease 2; }
 .page .sp-panel-name { margin: 0; font-size: 20px; }
 .sp-panel > * + * { margin-top: 8px; }
 .sp-notes { border: 1px solid #c9c0ae; border-radius: 8px; padding: 8px 12px; font-size: 13px; color: #444; }
-.sp-notes p { margin: 0; }
+.sp-notes p { margin: 0; white-space: pre-line; }
 .sp-notes p + p { margin-top: 4px; }
 .sp-notes b { color: #6b1f1f; }
 .sp-card {

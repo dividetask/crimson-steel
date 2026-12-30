@@ -34,6 +34,13 @@ RSpec.describe 'SpellDetail glossary terms' do
     light = c.find { |x| x[:name] == 'Light Level' }
     expect(light[:description]).to include('Magical Darkness, Darkness, Dim, Normal, Bright, Magically Illuminated')
     expect(light[:description]).to include('Only an effect of Tier 3 or higher creates it')
+    expect(light[:description].lines.drop(1).map { |l| l[/\A[^:]+/] }).to eq(GlossaryDocs::LIGHT_LEVELS)
+  end
+
+  it 'names each Light Level in its own color on the Spells view and in the glossary' do
+    text = SheetCards.glossary_entry('abilities', 'Light Level')
+    expect(GlossaryDocs.plain_to_html(text)).to include(%(\n<b class="light-level light-dim">Dim:</b> every creature))
+    expect(GlossaryDocs.render).to include(%(<br><b class="light-level light-magically-illuminated">Magically Illuminated:</b> completely))
   end
 
   it 'leaves it off a spell that never names light' do

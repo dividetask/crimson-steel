@@ -598,3 +598,11 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Said (in the project chat):** sent the full text of Tiers 1 to 3, now with "overt" auras and weight limits: items up to 10 pounds at Tier 1, 20 at Tier 2, none at Tier 3. The caster check for hidden auras stays.
 
 **Done:** used word for word on this branch and `claude/temp-main`. Tier 0 is unchanged.
+
+## 65. The spell choice screen (2026-12-30)
+
+**Said (in the project chat):** "The level up/spot check screen for choosing spells shouldn't list each version of the spell, and instead simply say 'these spells '. Listing the spells is verbose and confusing".
+
+**Done:** merged from `claude/project-thread-ba79lo` into this branch and `claude/temp-main`, with that thread's light levels on their own lines, each name in color.
+
+**Open:** the author's look at the colors.
