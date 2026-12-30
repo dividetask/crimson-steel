@@ -29,3 +29,13 @@
 **Done:** this file already existed; the open questions and the review order were added to entry 1. Each instruction, answer or approval given in this thread gets an entry here.
 
 **Open:** the review of the 16 series, as in entry 1.
+
+## 3. How big a bonus to attacks is; Grudge reworked elsewhere (2026-12-30)
+
+**Said (project chat):**
+- On Petty Grudge: "Casting a spell to give a creature a -1 penalty on attacks for one round is lack luster." Proposed: -1 on attacks against others, +1 on attacks against you, and a Wisdom save each time the creature tries to attack someone else, losing the attack on a failure. An attack includes an offensive spell whose area leaves you out.
+- "No, bonuses to attacks cannot exceed tier (rounded up). We only double tier for focused bonuses like athletics (climb) checks."
+
+**Done:** checked the other 15 series against the rule. Only Smite broke it: 1, 2, 4 and 6 extra damage is now 1, 1, 2 and 3. Foresight, Shield and Anticipate Peril were within it. The class lists are gone from the review file: they put Bloodrager on Tiers 2 and 3, which it does not learn.
+
+**Open:** Grudge is being reworked in the project chat; its section in the review file is the old text. The three questions of entry 1.
