@@ -284,6 +284,24 @@ Creation:
     - { range: Medium, target: null, area: { shape: square, size: 4, anchor: point }, duration: rank days, description: "Conjure a structure of wood, stone or metal in the area, up to 20' tall, such as a bridge, a stair, a wall or a small house. It must stand on solid ground or be anchored to it." }
   description: "Shape raw magic into whatever you need, for as long as you need it to last."
 
+Wall of Force:
+  type: spell
+  tier: [0, 1, 2, 3]
+  name: [Force Pane, Force Barrier, Wall of Force, Force Cage]
+  school: convergence
+  subschool: force
+  advanced: true
+  domains: [Protection]
+  skills: [arcana]
+  range: Medium
+  duration: rank turns
+  variant_overrides:
+    - { range: Close, channel: { mode: maintain }, description: "Conjure a straight pane of force with Strength 12, up to 10' long and 10' high. It pushes back whatever tries to cross it. A creature can use a Main Action to push through with a Strength check against the force's Strength. On a failure it stays where it is. Ranged attacks through the force take a -1 Circumstance penalty." }
+    - { description: "As Force Pane, but with Strength 16, up to 20' long and 10' high. The penalty is -2." }
+    - { description: "As Force Barrier, but straight or curved, with Strength 20, up to 40' long and 20' high. The penalty is -4." }
+    - { area: { shape: square, size: 2, anchor: point }, duration: rank minutes, description: "Conjure walls and a roof of force with Strength 24 around the area, pushing both inward and outward. They are crossed as Force Pane, and the penalty is -6." }
+  description: "Conjures a wall of force blocking passage."
+
 Foresight:
   type: spell
   tier: [0, 1, 2, 3]

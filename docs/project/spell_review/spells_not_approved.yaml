@@ -749,24 +749,6 @@ Jeer:
 # Pathfinder 1e / 2e spells it draws on.
 # ---------------------------------------------------------------------------
 
-Wall of Force:
-  # From Wall of Force and Resilient Sphere (3.5, 5e, PF1, PF2) and Force Cage (5e).
-  type: spell
-  status: draft
-  tier: [0, 1, 2, 3]
-  name: [Force Pane, Force Wall, Wall of Force, Force Cage]
-  school: convergence
-  subschool: force
-  range: Medium
-  duration: rank turns
-  description_end: "Nothing physical passes through it. A Strength check against its Strength breaks it, and an attack against it uses its Strength as the target's."
-  variant_overrides:
-    - { range: Close, duration: "1 turn", description: "Conjure a 5-foot pane of force with Strength 8, standing on one edge of a square." }
-    - { description: "Conjure a wall of force with Strength 12, up to 10 feet long and 10 feet high." }
-    - { description: "Conjure a wall of force with Strength 16, up to 20 feet long and 20 feet high, flat or curved." }
-    - { save: [{ attribute: dex, fail: "0", success: "0" }], description: "Conjure a closed cube of force with Strength 24, 10 feet on each side. A creature caught by its edges makes a save to end up outside it, else inside." }
-  description: "Conjure a barrier of force that nothing physical passes through: a pane, a wall, then a closed cage."
-
 Blink:
   # From Blink and Ethereal Jaunt (3.5, PF1), Etherealness (5e) and Ethereal Jaunt (PF2).
   type: spell
