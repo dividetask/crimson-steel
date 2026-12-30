@@ -1218,11 +1218,11 @@ Expeditious Retreat:
 
 Expeditious Excavation:
   type: spell
-  tier: 1
+  tier: [0, 1, 2, 3]
+  name: [Dig, Expeditious Excavation, Tunnel, Earth Shaping]
   school: transmutation
   subschool: telekinesis
-  range: Close
-  target: "1"
+  range: [Close, Close, Medium, Medium]
   area: { shape: square, size: 1 }
   save:
     - attribute: dex
@@ -1231,7 +1231,10 @@ Expeditious Excavation:
   duration: permanent
   skills: [druidic, arcana]
   variant_overrides:
-    - { description: "You can excavate and move earth, dust, and sand up to the size of a 5-foot cube. If you are buried, you may open a 5-foot cube around yourself, but the spell cannot be used for tunneling. Besides its mundane applications, you can open a 5-foot-deep pit at a creature's feet. A Medium or smaller creature falls prone in the pit unless it succeeds on a save. With a successful save, it can choose to land harmlessly on its feet in the pit or hop to an adjacent square." }
+    - { save: null, description: "Excavate and move earth, dust or sand in the area. Creatures in the area can land on their feet in the pit or move to an adjacent square as a free action. Adjacent squares gain partial concealment for 1 turn." }
+    - { description: "Excavate and move earth, dust or sand in the area, or around yourself if you are buried. Creatures in the area make a save or fall prone in the pit; on a success, they can land on their feet in it or move to an adjacent square as a free action. Adjacent squares gain partial concealment for 1 turn." }
+    - { area: { shape: square, size: 2 }, description: "As Expeditious Excavation, and you can also dig tunnels." }
+    - { area: { shape: square, size: 4 }, description: "As Tunnel, and you can also excavate stone, or raise earth and stone in the area into walls or ramps." }
   description: "You can excavate and move earth digging tunnels or pits."
 
 Blindspot:

@@ -142,3 +142,11 @@
 - A Strike Block may name any affliction. Each hit that deals damage inflicts it at the caster's bonuses plus net successes. The Spell's screen describes the affliction from its rule.
 
 **Open:** whether bleeding from Spell attacks keeps the weapon rule. The other afflictions are not defined yet. Expeditious Excavation is the next group.
+
+## 16. Expeditious Excavation (2026-12-30)
+
+**Said:** Dig moves earth, dust or sand; creatures in the square may move to an adjacent one as a free action, and adjacent squares gain partial concealment for 1 turn. It is Tier 1 without the save and without digging yourself out, so creatures can also land on their feet. "Good" to Tiers 2 and 3.
+
+**Done:** Dig, Expeditious Excavation, Tunnel and Earth Shaping are in the catalog. The old text's 5-foot depth, limit to Medium or smaller creatures and ban on tunneling are gone. The concealment on adjacent squares is text only.
+
+**Open:** Expeditious Retreat is the next group.
