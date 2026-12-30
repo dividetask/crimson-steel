@@ -266,7 +266,7 @@ module ClassList
         "a version costs #{Array(sel['costs']).join(' / ')} by Tier and needs no lower version.#{tier_limit_note(sel)}"
     when 'divine' then 'Picks spell series from its class and domain candidates.'
     when 'prepared'
-      skill  = sel['skill'] || 'arcana'
+      skill  = Creatures::SpellPoints.study_skills(sel).map { |s| s.chomp('_') }.join(' or ')
       kinds  = (Array(sel['schools']) + Array(sel['subschools'])).join(' and ')
       pool   = Array(sel['schools']).include?('any') ? "any #{skill} spell" : "#{skill} #{kinds} spells"
       extras = Array(sel['extra_spells'])

@@ -1,5 +1,6 @@
 require 'spec_helper'
 require_relative 'fixtures'
+require 'class_list'
 
 RSpec.describe 'Spell versions bought with points', type: :model do
   include CreaturesFixtures
@@ -25,6 +26,16 @@ RSpec.describe 'Spell versions bought with points', type: :model do
 
   describe 'Arcane Study' do
     let(:sel) { selection('arcane_trickster') }
+
+    it 'gives a Wizard arcana and craft spells, and an Arcane Trickster arcana ones alone' do
+      craft = { 'skills' => ['craft_masonry'], 'school' => 'enchantment' }
+      expect(points.in_pool?(selection('wizard'), craft)).to be(true)
+      expect(points.in_pool?(selection('wizard'), craft.merge('skills' => ['craft_']))).to be(true)
+      expect(points.in_pool?(selection('wizard'), craft.merge('skills' => ['druidic']))).to be(false)
+      expect(points.in_pool?(sel, craft)).to be(false)
+      expect(points.allowed_series(selection('wizard'))).to include('Warded Walls')
+      expect(ClassList.spellcasting_note(Creatures::Advancement.look_up_class('wizard'))).to include('any arcana or craft spell')
+    end
 
     it 'costs 1 AP at Tier 0, doubling each Tier' do
       expect((0..5).map { |t| points.cost(sel, t) }).to eq([1, 2, 4, 8, 16, 32])

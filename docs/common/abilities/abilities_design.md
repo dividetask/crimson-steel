@@ -113,7 +113,7 @@ Every creature’s magic surrounds it as an **aura**, reaching about a foot past
 
 - **Creatures.** A spell that targets a creature, or catches it in an area, is made to pass through. The creature resists it as the spell’s entry says.
 - **Objects.** An object a creature wears, holds or carries is **attended**, and the creature’s aura covers all of it. Any other object is **unattended**, even one lying at the creature’s feet, unless a spell says otherwise. A spell reaches an attended object only if its entry says so, or if the creature lets it through, as you would for an ally’s spell on your sword.
-- **Resisting.** Resisting a spell with your aura is a Charisma save.
+- **Resisting.** Resisting a spell with your aura is a Charisma save. An aura resists only magic created on or in what it covers. Something a spell creates outside it, such as a wave of grease, can still reach you and what you carry, and you resist it with the save the spell names.
 - **Finding.** An aura does not stop a spell that only finds or senses objects.
 - **Being noticed.** Some spells can pass through an aura, but not unnoticed. Their entries say when the creature feels the intrusion.
 

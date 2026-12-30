@@ -316,6 +316,8 @@ Returned list (in encounter order, deduplicated): `low_light_vision`, `dwarven_r
 
 **Only allowed spells count.** Arcana spells of the enchantment school or the illusion subschool, plus the Class's `extra_spells`, may be studied. `Fire Dart` (resonance, not illusion) is reported as not allowed.
 
+**A Wizard studies arcana and craft spells.** `Warded Walls` (masonry, carpentry or glasswork) may be studied by a Wizard, not by an Arcane Trickster, and is cast with arcana.
+
 **No AP before `starts_at_level`.** An Arcane Trickster 2 has 0 AP whatever its Intelligence.
 
 **Each named aspect of a spell is its own version.** Given a Tier 0 spell whose aspects are named `Acid Dart` and `Cold Dart`, each is a version and neither needs the other: a Wizard holding only `Cold Dart` has spent 1 AP with nothing missing.

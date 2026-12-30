@@ -638,3 +638,15 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Said (in the project chat):** each Tier's range, duration and who comes along, and "It should stun you. Travel clerics should get it".
 
 **Done:** merged Recall (Step Back, Recall, Waypoint, Word of Recall) from `claude/project-thread-enrelj` into this branch and `claude/temp-main`, with the project chat's notes up to 21:57 UTC.
+
+## 71. Oil Spill keeps one Dexterity save (2026-12-30)
+
+**Said (in the project chat):** "Oil spill doesn't need a charisma save but one dexterity save … It would be charisma if we were creating the grease on the item, but the grease is created from points outside of the aura".
+
+**Done:** merged the correction from `claude/project-thread-e86rnf` into this branch and `claude/temp-main`. It replaces Oil Spill's part of entry 69.
+
+## 72. Recharge as an oil (2026-12-30)
+
+**Said (in the project chat):** "Recharging a wall needs oil not a potion. How does a wall drink a potion?"
+
+**Done:** merged from `claude/project-thread-enrelj` into this branch and `claude/temp-main`: Recharge comes as an oil as well as a potion, which still restores a creature's mana.
