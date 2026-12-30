@@ -268,3 +268,15 @@
 **Said:** "Recharging a wall needs oil not a potion. How does a wall drink a potion?" (The rest of the message is about Oil Spill, another thread's work.)
 
 **Done:** Recharge comes as an oil as well as a potion. The potion stays, because it restores a creature's mana and the campaign's inventories hold four stacks of it. No text of Warded Walls mentioned a potion; only Claude's messages did. No other spell that comes as a potion affects only objects. Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+## 26. Wizards get craft and arcana spells (2026-12-30, in the project chat)
+
+**Said:** "Creation sounds like craft not arcana. We should indicate wizards get craft and arcana spells. How long do these objects last? What's the duration? Instead of making furniture, which isn't very useful, we should be allowing multiple items up to a specific combined weight. This would still allow furniture but also a variety of tools such as plates forks knives and cooking pots"
+
+**Done:**
+- A Wizard studies any arcana or craft spell, casts them all with arcana, and its class text says so. Any craft counts.
+- Warded Walls, the only craft spell in the catalog, is now open to Wizards.
+- Arcane Tricksters, and the Bards and Clerics who study half a Wizard's points, keep arcana spells only.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open:** Creation's duration and combined weight are being settled in the project chat; it will list craft instead of arcana. A Wizard's free Ritual Casting is still for arcana alone, so a craft spell it has not studied needs the Feat for that craft.

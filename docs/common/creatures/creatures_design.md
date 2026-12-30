@@ -558,7 +558,7 @@ A scholarly arcanist commanding the widest spellbook through relentless study.
 - **Mana per level:** {{creatures_advancement.yaml > Classes > wizard > mana_per_level}}.
 - **Armor:** none.
 - **Weapons:** simple.
-- **Spells:** you are a prepared caster of arcane spells, advanced ones included, cast with arcana.
+- **Spells:** you are a prepared caster of arcana and craft spells, advanced ones included. You cast them all with arcana.
 
 {{chart: class table | class: wizard | levels: 1-5}}
 

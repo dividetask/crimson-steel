@@ -54,11 +54,15 @@ module Creatures
         .select { |n| sel['advanced'] || version_entry(n)[:list].any? { |v| !v[:advanced] } }
     end
 
+    # The Skills whose spells a Prepared Caster studies: `skill`, one key or
+    # a list. A bare Set Skill key (`craft_`) is every Skill of its set.
+    def study_skills(sel) = Array(sel['skill'] || 'arcana').map(&:to_s)
+
     def in_pool?(sel, spell)
       skills = Array(spell['skills']).map(&:to_s)
       skills = ['arcana'] if skills.empty? # catalog default per spells.yaml
       if lower_versions_needed?(sel)
-        return false unless skills.include?((sel['skill'] || 'arcana').to_s)
+        return false unless study_skills(sel).any? { |k| skills.any? { |s| k.end_with?('_') ? s.start_with?(k) : s == k } }
         schools = Array(sel['schools']).map(&:to_s)
         schools.include?('any') || schools.include?(spell['school'].to_s) ||
           Array(sel['subschools']).map(&:to_s).include?(spell['subschool'].to_s)
