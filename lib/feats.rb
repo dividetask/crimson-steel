@@ -21,7 +21,10 @@ module Feats
   def grants  = (lists_file['Feat Grants'] || {})
 
   def lists_file
-    @lists_file ||= YAML.safe_load_file(File.join(DIR, 'feat_lists.yaml')) || {}
+    @lists_file ||= (YAML.safe_load_file(File.join(DIR, 'feat_lists.yaml')) || {}).tap do |file|
+      all = file['Feat Grants'] || {}
+      all.each { |key, g| all[key] = all.fetch(g['like']).slice('skill', 'list', 'except').merge(g) if g['like'] }
+    end
   end
 
   def reset!
@@ -114,18 +117,31 @@ module Feats
   def open_slots(accessor)
     held = held(accessor)
     slots(accessor).filter_map do |s|
-      open = s[:count] - held.count { |f| f[:grant] == s[:grant] && f[:skill] == s[:skill] }
+      open = s[:count] - held.count { |f| f[:grant] == s[:grant] && skill_match?(s[:skill], f[:skill]) }
       s.merge(open: open) if open.positive?
     end
   end
 
   # The open Slot a Feat would be taken from: by row key, or by Grant and the
   # Skill it binds to (the first open row of the Grant when no Skill is given).
+  # A Slot of a Set Skill comes back bound to the instance named, or to the
+  # only one there is; otherwise its `skill` stays the Set Skill.
   def open_slot(accessor, grant_key, skill = nil)
+    grant, named = grant_key.to_s.split('@', 2)
+    skill ||= named
     rows = open_slots(accessor)
-    rows.find { |s| s[:key] == grant_key.to_s } ||
-      rows.find { |s| s[:grant] == grant_key.to_s && (skill.nil? || s[:skill] == skill.to_s) }
+    row = rows.find { |s| s[:key] == grant_key.to_s } ||
+          rows.find { |s| s[:grant] == grant && (skill.nil? || skill_match?(s[:skill], skill)) }
+    row && set_skill?(row[:skill]) ? bind_slot(accessor, row, skill) : row
   end
+
+  def bind_slot(accessor, row, skill)
+    trained = skill_instances(accessor, row[:skill])
+    skill = trained.first if trained.one? && (skill.nil? || skill.to_s == row[:skill])
+    trained.include?(skill.to_s) ? row.merge(skill: skill.to_s, key: "#{row[:grant]}@#{skill}") : row
+  end
+
+  def set_skill?(skill) = skill.to_s.end_with?('_')
 
   # The Feats the Creature holds, each with the Skill it is bound to (`skill`).
   def held(accessor)
@@ -143,8 +159,8 @@ module Feats
     end
   end
 
-  # A Class Grant binds its Feats to a Skill of the Class that gives it: the
-  # one the Grant names, or with `skill: casting` the Class's casting Skill.
+  # A Class Grant's Slot is one of the Skill the Grant names. Of a Set Skill
+  # (a Bard's `perform_`) it is one row until its player picks the instance.
   def class_slots(accessor)
     rows = {}
     accessor.record[:classes].each do |key, entry|
@@ -154,9 +170,8 @@ module Feats
         Array(names).each do |name|
           g = grant(name)
           next unless g && g['source'].to_s == 'class'
-          skill = g['skill'].to_s == 'casting' ? cls['casting_skill'] : g['skill']
-          row = (rows[[name.to_s, skill]] ||= { grant: name.to_s, source: 'class', from: label(key), skill: skill&.to_s,
-                                                list: list_label(g), count: 0 })
+          row = (rows[name.to_s] ||= { grant: name.to_s, source: 'class', from: label(key), skill: g['skill']&.to_s,
+                                       list: list_label(g), count: 0 })
           row[:count] += grant_count(g)
         end
       end
@@ -199,8 +214,7 @@ module Feats
     slot[:skill] unless slot[:skill].nil? || slot[:skill] == (grant(slot[:grant]) || {})['skill'].to_s
   end
 
-  # The instance of a Set Skill the Creature has the most ranks in (a Bard's
-  # Class Feat, bound to `perform_`, is measured with its best Perform skill).
+  # The instance of a Set Skill the Creature has the most ranks in.
   def trained_skill(accessor, key)
     key = key.to_s
     return key unless key.end_with?('_')
@@ -446,23 +460,31 @@ module Feats
   end
 
   # The open Slots that have a Feat the Creature could take now, each with
-  # those Feats: open_slots rows plus `feats: [{ name:, choice: }]`.
+  # those Feats: open_slots rows plus `feats: [{ name:, choice: }]`. A Slot of
+  # a Set Skill has those of any instance.
   def pickable_slots(accessor)
     open_slots(accessor).filter_map do |s|
-      feats = selectable(accessor, s[:key])
+      feats = slot_skills(accessor, s).flat_map { |skill| selectable(accessor, s[:key], skill) }.uniq
       s.merge(feats: feats) unless feats.empty?
     end
   end
 
+  # The Skills a Slot's Feat could be bound to: the trained instances of a Set
+  # Skill, otherwise the Slot's own (nil for a Race's).
+  def slot_skills(accessor, slot)
+    set_skill?(slot[:skill]) ? skill_instances(accessor, slot[:skill]) : [slot[:skill]]
+  end
+
   # Why the Creature cannot take the Feat from a Slot of the Grant, or nil.
-  # `grant_key` is a Grant or a Slot row's key; `skill` picks the row of a
-  # Class Grant several of the Creature's Classes give. `slot` is the open
+  # `grant_key` is a Grant or a Slot row's key; `skill` is the Skill to bind
+  # to, where the Grant leaves it open. `slot` is the open
   # Slot in a one-element Array, when the caller has looked it up already.
   def refused(accessor, grant_key, name, choice = nil, skill: nil, check_choice: true, slot: nil)
     g = grant(grant_key.to_s.split('@').first) or return "#{grant_key} is not a Feat Grant."
     entry = feat(name) or return "#{name} is not a Feat."
     slot = slot ? slot.first : open_slot(accessor, grant_key, skill)
     return "#{accessor.name} has no open Feat Slot from #{label(grant_key.to_s.split('@').first)}." unless slot
+    return "Choose a trained #{label(slot[:skill])} skill." if set_skill?(slot[:skill])
 
     on_list = kept_grant_offered(g).select { |o| o[:name] == name.to_s && !pending?(o[:name]) }
     return "#{name} is not on the #{list_label(g)} list." if on_list.empty?
@@ -512,17 +534,12 @@ module Feats
   end
 
   # The Skill a held Feat works with, or nil when it is bound to none: the
-  # Skill of the Slot it was taken from. A Class Slot's is recorded with the
-  # Feat; one saved without it reads as the first Skill its Grant binds to.
+  # Skill of the Slot it was taken from. The instance of a Set Skill is
+  # recorded with the Feat; one saved without it works with every instance.
   def bound_skill(held_feat, accessor = nil)
     return held_feat[:skill] if held_feat[:skill]
     g = grant(held_feat[:grant]) or return nil
-    case g['source'].to_s
-    when 'skill' then g['skill'].to_s
-    when 'class'
-      return g['skill'].to_s if g['skill'] && g['skill'].to_s != 'casting'
-      accessor && class_slots(accessor).find { |r| r[:grant] == held_feat[:grant].to_s }&.dig(:skill)
-    end
+    g['skill']&.to_s
   end
 
   # The Skill whose Spells or Rituals alone a held Feat changes, or nil.

@@ -28,15 +28,17 @@ level-up title name the kind of Feat being taken: `Arcana Feat`, `Perform
 (Sing) Feat`, a Class Slot with its Class (`Invocation Feat (Cleric)`), a Race
 Slot by its list (`Human Bonus Feat`), with `· N Feats left` while more are
 open. A Slot whose list has no Feat to take (Gnome, Halfling) is not shown.
-The Cleric's level 2 Feat is an Invocation Feat: Magical and Ritual Magic
-Feats but Ritual Casting, bound to Invocation.
+A magic Class gives a Feat of its casting Skill, with everything that Skill
+offers: the Cleric's level 2 Feat is an Invocation Feat, the Bard's a Perform
+Feat. A Bard with several trained Perform skills is first asked which one it is
+for.
 
 ## On the sheet
 
 A Feat is listed among the Abilities as `Feat: <name> (<choice>)` with its
 text; a Spell it teaches is listed with the character's Spells and cast as any
 spell-like ability. A Magical Feat starts its text with the Skill it works
-with — the Skill whose Slot it came from, or its Class's: `Invocation spells
+with — the Skill whose Slot it came from, or the one picked for a Bard's Class Slot: `Invocation spells
 only.` A Player Character with a Slot to fill has a
 **N Remaining Feats** line (*1 Remaining Feat*) saying where from. The app shows
 the same lines on its Sheet tab, as it reads the same Abilities, with that one

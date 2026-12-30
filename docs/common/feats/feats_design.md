@@ -19,7 +19,7 @@ Sibling concepts:
 Each feat you gain is a **feat slot**, which you fill with one of the feats it offers.
 
 - **Race.** Your race names the feats its slot offers (Chapter 5). A feat from it has no bound skill.
-- **Class.** Your class table shows its slots (Chapter 6). A combat feat slot is a slot of martial. Any other class slot is a slot of the class’s casting skill; for a Bard, of every perform skill.
+- **Class.** Your class table shows its slots (Chapter 6). A combat feat slot is a slot of martial. A magic class’s slot is one more slot of its casting skill, offering the feats that skill offers; a Bard picks one trained perform skill for it.
 - **Skill.** Every {{Skill Ranks Per Feat}} ranks in a skill, martial included, earn a slot of that skill. Each member of a set skill counts its own ranks. Saves earn no slots.
 
 A feat taken from a skill’s slot is bound to that skill, its **bound skill**, and works only with it.
@@ -81,7 +81,7 @@ A Feat is a Catalog entry with a name, a description, an optional Prerequisite l
 Every Slot has a Source and a Feat List. Sources:
 
 - **Race:** the Race grants a Feat Grant ability. A Race without that ability has no starting Slot; absence is not an error, and a Race never gets a Slot by default.
-- **Class level:** the Class advancement table lists a Feat Grant at that level. The Grant names a Skill and a list. It gives a Slot of that Skill, and from that level on it adds its list to the Feats that Skill offers the Creature, in every Slot of that Skill (*Skill Feats*).
+- **Class level:** the Class advancement table lists a Feat Grant at that level. It gives a Slot of the Skill it names. `combat_feat` also names a list, and from that level on it adds that list to the Feats the martial skill offers the Creature, in every Slot of that Skill (*Skill Feats*). A magic Class's Grant names no Feats: its Slot offers what the casting Skill's own Grant offers (`like`).
 - **Skill:** a Skill produces `floor(Ranks / Skill Ranks Per Feat)` Slots in total. Ranks that make the count rise are the only trigger; later ranks never remove a Slot. The martial skill, the Magical Skills, healing, athletics, acrobatics, appraisal, craft and disguise have Feat Grants of their own; the `skill_feat` Grant (`skill: any`) covers every other trained Skill, so each trained Skill produces Slots once. Anyone with the ranks earns the Slot, whatever its Class. A Set Skill (perform) is a category, not a Skill: each instance the Creature has trained is a Skill of its own and earns its own Slots from its own ranks.
 
 A Feat Grant gives `Default Feat Grant Count` Slots unless it names another count. A Slot is spent by choosing one Feat from its list; an empty Slot is kept until spent. The Slot records its Source so the sheet can show where each Feat came from.
@@ -107,11 +107,11 @@ A Feat Choice is stored with the Feat on the Creature. A Feat that is not Repeat
 ## Skill Feats
 
 @implementation
-Every held Feat has a **Bound Skill**, or none. A Feat taken from a Skill Grant's Slot is bound to that Grant's Skill. A Class Grant's Slot is a Slot of the Skill the Grant names: a fixed Skill (`martial` for a combat Feat), or `casting`, the casting Skill of the Class that gave the Slot. It offers that Skill's list, and the Grant's own list is offered by every Slot of that Skill the Creature has. A Feat taken from it is bound to that Skill. A Feat from a Race Slot is bound to none. A Feat's effects apply only to rolls made, and Spells and Rituals cast, with its Bound Skill; a Set Skill as Bound Skill (a Bard's Class Feat: `perform_`) stands for every instance of it, while a Slot earned by one instance is bound to that instance alone.
+Every held Feat has a **Bound Skill**, or none. A Feat taken from a Skill Grant's Slot is bound to that Grant's Skill. A Class Grant's Slot is a Slot of the Skill the Grant names: `martial` for a combat Feat, the casting Skill for a magic Class's. It offers that Skill's list, and a list of the Grant's own is offered by every Slot of that Skill the Creature has. A Feat taken from it is bound to that Skill. When that Skill is a Set Skill (a Bard's: `perform_`), the player picks one instance the Creature has trained as the Feat is taken, and the Feat is bound to that instance alone. A Feat from a Race Slot is bound to none. A Feat's effects apply only to rolls made, and Spells and Rituals cast, with its Bound Skill. A Bard's Class Feat saved before the instance was picked is bound to `perform_`, which stands for every instance.
 
-A Creature has a row of Slots for each Skill one Grant binds to — a Class Grant its Classes bind to different Skills, a Set Skill's Grant for each instance trained. The Skill is recorded with the held Feat whenever the Grant alone does not say it.
+A Creature has a row of Slots for each Skill one Skill Grant binds to: a Set Skill's Grant has one for each instance trained. The Skill is recorded with the held Feat whenever the Grant alone does not say it.
 
-The Magical Skills all offer the Magical Feats and the Ritual Magic Feats; of the two, healing offers the Ritual Magic Feats alone. Each offers the Skill Feats as every Skill does. A Ritual Magic Feat (`skill: ritual`) works only on Spells cast as Rituals with its Bound Skill. `invocation_feat` leaves Ritual Casting out (`except`). A Feat a Class gives outright is held from that Class Level with the Bound Skill the Class names, and takes no Slot. A Skill's own Feats are added to its list as they are written (invocation and evocation are to have some).
+The Magical Skills all offer the Magical Feats and the Ritual Magic Feats; of the two, healing offers the Ritual Magic Feats alone. Each offers the Skill Feats as every Skill does. A Ritual Magic Feat (`skill: ritual`) works only on Spells cast as Rituals with its Bound Skill. A Feat a Class gives outright is held from that Class Level with the Bound Skill the Class names, and takes no Slot. A Skill's own Feats are added to its list as they are written (invocation and evocation are to have some).
 
 A Temporary Feat is added for the duration of the granting effect and removed when it ends. Its Feat Choice is stored on the Creature against the effect so a later re-grant reuses it.
 
@@ -151,7 +151,7 @@ The five groups are category labels. Martial Feats are `skill: martial`; Combat 
 | `applies_to` | Optional. The Spells the Feat affects, by `school` and `subschool`, so a Feat names its Spells instead of listing them. |
 | `description` | The rule as the player reads it. |
 
-`feat_lists.yaml` holds the Feat Lists and the Feat Grants. A list is explicit (`feats`, where `{feat, choice}` fixes the Choice), by Skill and category, or `any_generic`. A Grant names its Source (`skill`, `class` or `race`), its Skill (the Skill whose ranks earn a Skill Grant's Slots; the Bound Skill of a Class Grant's, where `casting` is the Class's casting Skill), and its list or lists. A list may combine explicit `feats` with `any_generic`. Race Grants exist for Human (`bonus_feat`), Dwarf and Elf; Gnome and Halfling have Grants with empty lists. Satyr has none.
+`feat_lists.yaml` holds the Feat Lists and the Feat Grants. A list is explicit (`feats`, where `{feat, choice}` fixes the Choice), by Skill and category, or `any_generic`. A Grant names its Source (`skill`, `class` or `race`), its Skill (the Skill whose ranks earn a Skill Grant's Slots; the Bound Skill of a Class Grant's), and its list or lists; or, with `like`, the Grant whose Skill and lists it shares. A list may combine explicit `feats` with `any_generic`. Race Grants exist for Human (`bonus_feat`), Dwarf and Elf; Gnome and Halfling have Grants with empty lists. Satyr has none.
 
 Feat descriptions use the Spell vocabulary: durations and distances scale with `rank` (Ability Rank), as in "rank minutes", so a Feat reads like a Spell.
 
@@ -196,13 +196,13 @@ A Skill Grant names its Skill by its key in the Skill catalog: `martial`, `arcan
 ## What is computed
 
 @implementation
-- **Slots** — for a Creature, one row for each Feat Grant it has, and for a Class Grant one for each Skill its Classes bind it to: the Grant, its Source, what gave it, its Bound Skill, its lists and how many Slots it gives. A Slot is open while fewer Feats are held from its Grant with its Bound Skill than it gives.
+- **Slots** — for a Creature, one row for each Feat Grant it has, and for a Set Skill's Skill Grant one for each instance trained: the Grant, its Source, what gave it, its Bound Skill, its lists and how many Slots it gives. A Slot is open while fewer Feats are held from its Grant with its Bound Skill than it gives.
 - **Selectable Feats** — the Feats of a Grant's list the Creature could take now: Prerequisites met, and not held already for the Slot's Bound Skill unless Repeatable.
 - **Take a Feat** — refused, with the reason, when the Grant has no open Slot, the Feat is not on its list, the list fixes another Choice, the Feat is held for the Slot's Bound Skill and not Repeatable, a Repeatable Feat is held for it with the same Choice, the Choice is missing or not among its options, the Skill bonus is short, or a Prerequisite is not met. Otherwise the Feat, its Grant, its Choice and — where the Grant alone does not say it — its Bound Skill are added to the Creature's `feats`.
 - **Unmet Prerequisite** — the first Prerequisite of a held Feat that no longer holds; the Feat is inactive while there is one.
 - **Granted abilities** — what the active Feats give (`grants`, `grants_choice`), read by Creatures' *Get Granted Abilities*.
 - **Effects** — the totals, the Feat Competency of a roll, and the other values of *Effects*, from the Creature's active Feats.
-- **Bound Skill** — the Skill a held Feat works with (*Skill Feats*); none for a Race Slot. A Class Feat saved without its Skill reads as the first Skill its Grant is bound to for the Creature.
+- **Bound Skill** — the Skill a held Feat works with (*Skill Feats*); none for a Race Slot. A Feat saved without its Skill reads as bound to the Skill its Grant names.
 
 A Feat with no `effects` and no granted ability is its `description`: nothing computes it. The Skill-bonus Prerequisite is checked against the Slot's Bound Skill; a Race Slot has none to check. Temporary Feats are not computed.
 

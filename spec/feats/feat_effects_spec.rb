@@ -92,8 +92,9 @@ RSpec.describe 'Feat effects' do
       expect(Feats.competency(korth, 'spell_check', skill: 'invocation', schools: ['convergence'])).to eq(1)
       expect(Feats.competency(korth, 'spell_check', skill: 'invocation', schools: %w[resonance illusion])).to eq(0)
       expect(Feats.competency(korth, 'spell_check', skill: 'arcana', schools: ['convergence'])).to eq(0)
-      bard = with(FX.birch, feat('School Specialization', 'performance_feat', 'illusion'))
+      bard = with(FX.birch, feat('School Specialization', 'performance_feat', 'illusion').merge(skill: 'perform_sing'))
       expect(Feats.competency(bard, 'spell_check', skill: 'perform_sing', schools: %w[resonance illusion])).to eq(1)
+      expect(Feats.competency(bard, 'spell_check', skill: 'perform_dance', schools: %w[resonance illusion])).to eq(0)
     end
 
     it 'raises the roll\'s own Competency, or stands as it when the roll has none' do

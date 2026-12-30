@@ -257,7 +257,7 @@ A versatile performer whose songs inspire allies and whose magic sways the crowd
 - **Bardic Inspiration.** As a reaction, spend luck from your performance to reroll another creature’s failed dice.
 - **Jack of All Trades.** In every skill except restricted magic and druidic, you take no untrained penalty, and your prowess counts as if you had at least your class level ÷ {{Floor Ability Level Divisor}} ranks.
 - **Better Lucky Than Good.** Even while unaware, spend mana to make an attack or spell against you roll half its dice.
-- **Performance feat.** A feat slot for Familiar, Social Spell, or School Specialization in enchantment, illusion or amplification.
+- **Performance feat.** A feat for one perform skill of your choice that you have trained (Chapter 8).
 - **Silver Tongue.** A +{{modifier_abilities.yaml > silver_tongue > modifiers > 0 > add}} competency (general) bonus on persuasion and deception, also when a performance stands in for them.
 - **Unsettling Words.** As a reaction, spend luck from your performance to make another creature reroll its successes.
 - **Versatile Performance.** Choose one perform skill. It stands in for either of the two skills it covers whenever its own prowess is higher: act for disguise and stealth; brass for intimidate and athletics; comedy for deception and larceny; dance for acrobatics and evocation; oratory for persuasion and sense motive; percussion for survival and intimidate; sing for deception and sense motive; string for persuasion and perception; ventriloquism for deception and stealth; woodwind for persuasion and handle animal. You may retrain a skill it covers for another.
@@ -336,7 +336,7 @@ A divine healer and warrior-priest who channels a deity’s domains in battle.
 - **Casting Training.** A competency (general) bonus on checks with invocation: {{modifier_abilities.yaml > casting_training > modifiers > 0 > add}}, where level is your class level.
 - **Channel Divinity.** Abilities from your deity and your favoured domains (Deity).
 - **Turn Undead.** Undead near you make a Wisdom save or become panicked.
-- **Casting feat.** A feat slot for a magical or ritual magic feat (Chapter 8).
+- **Casting feat.** A feat for invocation (Chapter 8).
 - **Your deity’s channel divinity**, at Cleric level {{Deity Channel Divinity Level}}, if your deity has one.
 - **Destroy Undead.** Lower-tier undead that fail their save against your Turn Undead are destroyed.
 

@@ -37,15 +37,15 @@ A Skill gives one Slot per 5 ranks.
 | Healing | Ritual Magic Feats | Rituals cast with Healing |
 | Every Skill | Skill Feats: Skill Specialization, Methodical, Multidisciplinary | that Skill |
 
-The Ritual Magic Feats are Spend Thrift and Memorized Rituals. Combat Feats (Extended Health and every Feat under *Martial Feats* below but the six above) come only from a Class's Combat Feat. Saturation Resistance is on no list yet.
+The Ritual Magic Feats are Spend Thrift, Ritual Casting and Memorized Rituals. Combat Feats (Extended Health and every Feat under *Martial Feats* below but the six above) come only from a Class's Combat Feat. Saturation Resistance is on no list yet.
 
 ### Classes
 
 | Class | Level | Slot | Feats offered |
 |---|---|---|---|
 | Barbarian | 2 | Combat Feat | Combat Feats and Martial Feats |
-| Bard | 2 | Performance Feat | Familiar, Social Spell, School Specialization (Enchantment), School Specialization (Illusion), School Specialization (Amplification); works with every Perform |
-| Cleric | 2 | Casting Feat | Magical Feats, bound to Invocation |
+| Bard | 2 | Performance Feat | A Feat of one trained Perform skill, the player's pick: all that skill offers, bound to it |
+| Cleric | 2 | Casting Feat | A Feat of Invocation: all that skill offers, bound to it |
 
 ## Decisions (2026-12-23)
 

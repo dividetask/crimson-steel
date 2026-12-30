@@ -700,7 +700,7 @@ A Ritual is the circle drawn out for one cast of a Spell ([abilities_glossary.md
 - The Spell's Tier is no higher than its own.
 - It holds the Feat **Ritual Casting** bound to a Skill the Spell lists ([feats_design.md](../feats/feats_design.md) → *Skill Feats*). The Ritual is cast with that Skill. A Wizard and an Arcane Trickster hold the Feat for `arcana` from level 1.
 
-No Ritual Casting is bound to `invocation`. A Cleric's **Sacred Rites** (level 1, an Ability, not a Feat) is the one way to an Invocation Ritual: every Spell that can be cast with Invocation, no book needed, at or below its Tier.
+A Cleric's **Sacred Rites** (level 1, an Ability, not a Feat) gives it a Ritual for every Spell that can be cast with Invocation, no book needed, at or below its Tier. Anyone else with Invocation takes Ritual Casting for it and needs the book, as with any other Skill.
 
 - **Drawing it** takes the `Ritual` config's `cast_time` for the Spell's Tier, in minutes, and its `gold` for that Tier. The shortest of them is many Rounds: a Ritual is never the work of a turn.
 - **Casting from it** is then one cast of the Spell, at the Spell's own `activation_time`, Mana cost and any other cost it carries. The cast uses the Ritual up.
