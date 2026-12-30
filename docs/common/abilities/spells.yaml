@@ -296,11 +296,34 @@ Wall of Force:
   range: Medium
   duration: rank turns
   variant_overrides:
-    - { range: Close, channel: { mode: maintain }, description: "Conjure a straight pane of force with Strength 12, up to 10' long and 10' high. It pushes back whatever tries to cross it. A creature can use a Main Action to push through with a Strength check against the force's Strength. On a failure it stays where it is. Ranged attacks through the force take a -1 Circumstance penalty." }
+    - { range: Close, channel: { mode: maintain }, description: "Conjure a straight pane of force with Strength 12, up to 10' long and 10' high. It pushes back whatever tries to cross it. A creature can use a Main Action to push through with a Strength check against the force's Strength. On a failure it stays where it is. Ranged attacks through the force take a -1 Circumstance (Focus) penalty." }
     - { description: "As Force Pane, but with Strength 16, up to 20' long and 10' high. The penalty is -2." }
     - { description: "As Force Barrier, but straight or curved, with Strength 20, up to 40' long and 20' high. The penalty is -4." }
     - { area: { shape: square, size: 2, anchor: point }, duration: rank minutes, description: "Conjure walls and a roof of force with Strength 24 around the area, pushing both inward and outward. They are crossed as Force Pane, and the penalty is -6." }
   description: "Conjures a wall of force blocking passage."
+
+Shape Stone:
+  type: spell
+  tier: [0, 1, 2, 3]
+  name: [Muddy Ground, Soften Earth, Stone Shape, Quicksand]
+  school: transmutation
+  subschool: alteration
+  domains: [Earth]
+  skills: [arcana, druidic]
+  range: Close
+  duration: rank turns
+  variant_overrides:
+    - { area: { shape: square, size: 2, anchor: point }, description: "Turn earth or sand in the area into mud, which is difficult terrain. Creatures in the mud take a -1 Circumstance (Focus) penalty to dodge." }
+    - { area: { shape: square, size: 4, anchor: point }, duration: rank minutes, description: "As Muddy Ground, but the area is a 20' cube and the penalty is -2. Any stone in the area turns into clay that can be dug by hand." }
+    - { range: Touch, area: { shape: square, size: 6, anchor: point, zone: false }, duration: permanent, description: "Reshape stone in the area, a 30' cube, into any form, fine detail included, such as a door, a statue or a weapon. You can also open or seal a passage." }
+    # The cast asks the Dexterity save; the Strength save that follows a failed
+    # one, and the steps after held, are the Game Master's.
+    - range: Medium
+      area: { shape: circle, size: 4, anchor: point, on_enter: [{ attribute: str, fail: held, success: "0" }], on_end_of_turn: [{ attribute: str, fail: held, success: "0" }] }
+      save: [{ attribute: dex, fail: "0", success: "0" }]
+      duration: rank hours
+      description: "Turn earth and stone on the ground in the area into quicksand, which is difficult terrain. Creatures in it take a -6 Circumstance (Focus) penalty to dodge. When this is cast, each creature in the area makes a Dexterity save to jump to the nearest square outside. A creature that fails, enters later or ends its turn in the quicksand makes a Strength save. Each failure drags it one step deeper: held, then pinned, then buried and unable to breathe. Breaking free raises it one step. When the spell ends, the ground hardens around anyone still in it, who must be dug out."
+  description: "Soften earth and stone beneath your hands, and shape them as a potter shapes clay."
 
 Foresight:
   type: spell

@@ -61,7 +61,7 @@ Each point of bonus lowers the TN by 1, so more dice succeed. Each point of pena
 | luck | A twist of fortune. It grants or forces rerolls. |
 | providence | Fate, foresight or spirits. It grants or forces nudges. |
 
-The three kinds of competency are separate types, so they stack with each other.
+The three kinds of competency are separate types, so they stack with each other. A circumstance bonus or penalty that applies to one specific thing, such as dodging, is marked (focus) too, but it is still circumstance and stacks as one type with the rest.
 
 **Limits.** The TN never drops below {{Minimum Target Number}} or rises above {{Maximum Target Number}}. A bonus that would push it lower is not lost: each point past the minimum becomes a **starting success**, a die added to the check that is not thrown and counts as a success. Each point of penalty past the maximum becomes a **starting flop** the same way, which counts as a flop.
 

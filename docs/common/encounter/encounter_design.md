@@ -82,7 +82,7 @@ A **reaction** answers another creature’s main action, or a reaction to it. A 
 
 **Cost.** An action costs the dice you roll for it, from the fewest dice of its kind up to your dice cap with the skill (Chapter 7). An action that rolls nothing costs the fewest dice of its kind. An action with a weapon also costs the weapon’s speed (Chapter 9).
 
-**Moving.** A **move** is a main action that costs {{Move Cost}} combat pool dice and takes you up to your speed. A **five-foot step** is a free action that moves you {{Feet Per Square}} feet, once per turn, on a turn in which you do not move.
+**Moving.** A **move** is a main action that costs {{Move Cost}} combat pool dice and takes you up to your speed. A **five-foot step** is a free action that moves you {{Feet Per Square}} feet, once per turn, on a turn in which you do not move. In **difficult terrain**, such as mud or rubble, every square costs double movement.
 
 **Drawing a weapon.** A weapon you carry is **sheathed** or **drawn**, and it starts sheathed. Drawing and sheathing are the same {{Draw Weapon Action}} action, which can draw or sheathe multiple weapons. Outside combat neither takes an action. Natural weapons are never sheathed.
 
