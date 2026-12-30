@@ -129,7 +129,9 @@ Dazzled, clouded vision and blind are one ladder, from least to most severe; so 
 | shaken | {{conditions_effect_names.yaml > Effect Names > shaken > mechanics > 0 > amount}} morale on every check. |
 | frightened | {{conditions_effect_names.yaml > Effect Names > frightened > mechanics > 0 > amount}} morale on every check. You must flee from the source. |
 | panicked | {{conditions_effect_names.yaml > Effect Names > panicked > mechanics > 0 > amount}} morale on every check. You must flee from the source and drop what you hold. |
-| flustered | {{conditions_effect_names.yaml > Effect Names > flustered > mechanics > 0 > amount}} circumstance on every check. |
+| flustered | {{conditions_effect_names.yaml > Effect Names > flustered > mechanics > 0 > amount}} morale on every check. |
+| rattled | {{conditions_effect_names.yaml > Effect Names > rattled > mechanics > 0 > amount}} morale on every check. |
+| humiliated | {{conditions_effect_names.yaml > Effect Names > humiliated > mechanics > 0 > amount}} morale on every check. |
 | guileless | {{conditions_effect_names.yaml > Effect Names > guileless > mechanics > 0 > amount}} circumstance on every check, and your bonuses to deception do not count. A lie prepared beforehand and told unchanged is rolled as if you were not guileless. |
 | confused | {{conditions_effect_names.yaml > Effect Names > confused > mechanics > 0 > text}} |
 | won over | You act one step friendlier toward the creature that won you over. |
@@ -143,7 +145,7 @@ Dazzled, clouded vision and blind are one ladder, from least to most severe; so 
 | frenzied | +{{conditions_effect_names.yaml > Effect Names > frenzied > mechanics > 0 > amount}} competency (focus) on damage; {{conditions_effect_names.yaml > Effect Names > frenzied > mechanics > 1 > amount}} on attacks. |
 | berserk | +{{conditions_effect_names.yaml > Effect Names > berserk > mechanics > 0 > amount}} competency (focus) on damage; {{conditions_effect_names.yaml > Effect Names > berserk > mechanics > 1 > amount}} on attacks. |
 
-Ladders, from least to most severe: shaken, frightened, panicked; won over, charmed, enthralled; compelled, dominated; hyped, frenzied, berserk. Fear escalates, as fatigue does: becoming shaken or frightened again while already under it moves you one step up. The other ladders do not escalate.
+Ladders, from least to most severe: shaken, frightened, panicked; flustered, rattled, humiliated; won over, charmed, enthralled; compelled, dominated; hyped, frenzied, berserk. Fear escalates, as fatigue does: becoming shaken or frightened again while already under it moves you one step up. The other ladders do not escalate.
 
 ### Body and action
 

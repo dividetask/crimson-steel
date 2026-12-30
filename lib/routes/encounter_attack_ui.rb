@@ -199,9 +199,10 @@ helpers do
     favor = weapon_blessing(attacker[:creature_id])
     # A sheathed weapon cannot attack: it is drawn first.
     equipped_weapons(attacker[:creature_id]).reject { |w| w[:sheathed] }.map do |w|
+      w = imbue_weapon(attacker[:creature_id], w)
       w = bless_weapon(w, favor) if favor && !w[:natural]
       ri = weapon_check_inputs(acc, w)
-      w.merge(dice_cap: ri[:dice_cap].to_i, guidance: weapon_guidance(attacker[:creature_id], w), competency: ri[:competency_modifier])
+      w.merge(dice_cap: ri[:dice_cap].to_i, guidance: w[:enhancement].to_i, competency: ri[:competency_modifier])
     end
   end
 
@@ -246,13 +247,12 @@ helpers do
     nil
   end
 
-  # The Guidance a weapon gives its attack and damage: its own +X, or what a
-  # Spell imbued it with (Magic Weapon) when that is higher. The Spell adds no
-  # extra dice.
-  def weapon_guidance(creature_id, w)
-    own = w[:enhancement].to_i
-    return own if w[:natural]
-    [own, CreatureModifiers.imbued_guidance(creature_id, encounter_state.current_abs_round)].max
+  # A weapon a Spell imbued (Magic Weapon) is a +N weapon in every way, its
+  # extra dice included, unless its own +X is higher.
+  def imbue_weapon(creature_id, w)
+    return w if w[:natural]
+    n = CreatureModifiers.imbued_guidance(creature_id, encounter_state.current_abs_round)
+    n > w[:enhancement].to_i ? w.merge(enhancement: n) : w
   end
 
   # A blessing makes the weapon a +N Radiant or Glorious weapon (N = the
@@ -823,6 +823,7 @@ helpers do
     combatant = encounter_state.combatant(atk['id'].to_i) or return
     w = equipped_weapons(combatant[:creature_id]).find { |x| x[:item_type] == wt } or return
     favor = weapon_blessing(combatant[:creature_id])
+    w = imbue_weapon(combatant[:creature_id], w)
     w = bless_weapon(w, favor) if favor && !w[:natural]
     acc = Creatures.lookup(combatant[:creature_id]) rescue nil
     payload['attack_kind'] ||= w[:ranged] ? 'ranged' : 'melee'
@@ -839,15 +840,14 @@ helpers do
     mcomp = wri[:competency_modifier]
     focus = acc ? Feats.competency(acc, 'weapon_damage', weapon_groups: w[:groups]) : 0
     focus += sneak_attack_raise(acc, payload)
-    guidance = weapon_guidance(combatant[:creature_id], w)
     payload['weapon'] = { 'damage_types' => w[:damage_types], 'threshold' => w[:threshold],
                           'bleed' => w[:bleed], 'affliction' => w[:affliction],
                           'affliction_potency' => w[:affliction_potency],
                           'base_damage' => evaluate_weapon_damage(w[:damage_formula], acc) + power,
                           'base_label' => damage_formula_label(w[:damage_formula]),
-                          'bonus_damage' => (mcomp ? mcomp[1].to_i : 0) + focus + guidance,
+                          'bonus_damage' => (mcomp ? mcomp[1].to_i : 0) + focus + w[:enhancement].to_i,
                           # Named on the DM's damage card: a Feat's or Sneak Attack's raise is Competency too.
-                          'bonus_parts' => { 'competency' => (mcomp ? mcomp[1].to_i : 0) + focus, 'guidance' => guidance },
+                          'bonus_parts' => { 'competency' => (mcomp ? mcomp[1].to_i : 0) + focus, 'guidance' => w[:enhancement].to_i },
                           'enchantment' => w[:enchantment] }
   end
 

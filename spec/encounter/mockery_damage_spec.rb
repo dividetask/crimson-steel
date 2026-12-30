@@ -5,7 +5,7 @@ require 'tmpdir'
 require_relative '../../app'
 
 # Mockery's damage: the casting Skill's total bonus (damage_bonus: skill_total).
-# Petty Mockery adds 2 per Ace only; Biting Words adds Half Charisma, Tier and
+# Petty Mockery adds Quarter Charisma and 2 per Ace; Biting Words adds Half Charisma, Tier and
 # Successes (abilities_design.md → damage_bonus, damage_successes).
 RSpec.describe 'Mockery damage', type: :request do
   include Rack::Test::Methods
@@ -55,13 +55,29 @@ RSpec.describe 'Mockery damage', type: :request do
     (target['applied'].find { |e| e['kind'] == 'damage' } || {})['amount']
   end
 
-  it 'deals the total bonus for Petty Mockery, plus 2 per Ace' do
-    expect(damage_of('Petty Mockery')).to eq(5)          # 3 + 2, Successes add nothing
-    expect(damage_of('Petty Mockery', aces: 1)).to eq(7)
+  it 'deals Quarter Charisma + the total bonus for Petty Mockery, plus 2 per Ace' do
+    expect(damage_of('Petty Mockery')).to eq(8)          # 3 + 5, Successes add nothing
+    expect(damage_of('Petty Mockery', aces: 1)).to eq(10)
   end
 
   it 'deals Half Charisma + total bonus + Tier + Successes for Biting Words' do
     expect(damage_of('Biting Words')).to eq(16)          # 7 + 5 + 1 + 3
+  end
+
+  it 'lays the next step of the ladder by Tier, and flustered on a made Save at Tier 3' do
+    laid = lambda do |spell, save|
+      post '/encounter/resolve_cast', JSON.generate(
+        commit: false, spell_name: spell, spell: { name: spell, cast_skill: 'perform_percussion' },
+        caster: { id: @caster[:id], dice: 4, speed: 0, successes: 3 }, targets: [{ id: @target[:id], save: { successes: save } }]
+      ), 'CONTENT_TYPE' => 'application/json', 'REMOTE_ADDR' => '127.0.0.1'
+      JSON.parse(last_response.body)['targets'].first['applied'].filter_map { |e| e['name'] }
+    end
+    allow_any_instance_of(Sinatra::Application).to receive(:foes_of) { |_app, _caster, ids| ids }
+    header 'Host', 'localhost'
+    expect(['Petty Mockery', 'Biting Words', 'Cutting Words', 'Scathing Satire'].map { |s| laid.(s, 0) })
+      .to eq([['flustered'], ['flustered'], ['rattled'], ['humiliated']])
+    expect(laid.('Scathing Satire', 9)).to eq(['flustered'])
+    expect(laid.('Cutting Words', 9)).to eq([])
   end
 
   it 'halves on a made Save' do

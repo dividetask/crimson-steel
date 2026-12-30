@@ -104,8 +104,8 @@ Heal:
 
 Mockery:
   type: spell
-  tier: [0, 1, 2]
-  name: [Petty Mockery, Biting Words, Cutting Words]
+  tier: [0, 1, 2, 3]
+  name: [Petty Mockery, Biting Words, Cutting Words, Scathing Satire]
   school: enchantment
   subschool: emotion
   range: Close
@@ -120,7 +120,7 @@ Mockery:
   duration: rank turns
   damage_bonus: skill_total
   variant_overrides:
-    - damage_mod: none
+    - duration: 1 turn
       damage_successes: aces
       description: "Hurl stinging insults at target creature. It makes a save or takes emotional damage and is flustered; on a success it takes half."
     - damage_mod: half
@@ -130,7 +130,14 @@ Mockery:
       target: null
       area: { shape: square, size: 2, anchor: point }
       damage_mod: half
-      description: "Every creature in the area makes a save or is flustered and takes emotional damage."
+      save: [{ attribute: wis, fail: rattled, success: "0" }]
+      description: "Every creature in the area makes a save or takes emotional damage and is rattled; on a success it takes half."
+    - range: Medium
+      target: null
+      area: { shape: circle, size: 4, anchor: point, foes: true }
+      damage_mod: half
+      save: [{ attribute: wis, fail: humiliated, success: flustered }]
+      description: "Every enemy in the area makes a save or takes emotional damage and is humiliated; on a success it takes half and is flustered."
   description: "Words that wound."
 
 Jingle:

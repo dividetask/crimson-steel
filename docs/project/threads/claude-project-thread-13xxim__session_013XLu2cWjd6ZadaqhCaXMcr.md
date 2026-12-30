@@ -327,3 +327,19 @@
 - The greased condition has the item rule. The app does not ask for the save; the DM does.
 
 **Open:** whether the spell also gives a +X weapon's extra dice (left out for now). The bonus is on every weapon the creature holds, not one chosen weapon, as with Divine Favor. Mockery is the next group.
+
+## 33. Magic Weapon gives the extra dice too (2026-12-30)
+
+**Said:** "Yes Magic Weapon temporarily gives the bonuses of a regular magic weapon which includes throwing additional dice."
+
+**Done:** a weapon it imbues is a +N weapon in every way. It throws N extra dice, of its own enchantment's type if it has one. Its own +X still wins when higher.
+
+## 34. Mockery and the flustered ladder (2026-12-30)
+
+**Said:** Tier 0 should use a quarter of Charisma where Tier 1 uses half. Flustered is -1 and becomes a ladder, with higher versions inflicting up to -3. Of the four tiers shown: "Mostly Approved." Biting Words and Cutting Words sound about equally strong, so better names are wanted.
+
+**Done:**
+- Flustered, rattled and humiliated are a Morale -1, -2 and -3 on all rolls. The step comes from the spell's tier; it does not escalate. Flustered was a Circumstance -2.
+- Mockery's four tiers are in the catalog. Tier 0 lasts 1 turn and adds a quarter of Charisma; Tier 2 lays rattled; Tier 3 (enemies only) lays humiliated, or flustered on a made save.
+
+**Open:** the names. The author later kept Petty Mockery and wants Tiers 1 and 2 to sound clearly different in strength; the current names stay until that is settled.

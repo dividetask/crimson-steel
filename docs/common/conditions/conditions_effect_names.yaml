@@ -419,11 +419,30 @@ Effect Names:
         applies_to: [melee_attacks_against]
 
   flustered:
-    description: "The target is rattled and distracted, suffering a penalty to its rolls until the condition ends."
+    description: "A -1 Morale penalty on all rolls."
+    ladder: { more_severe: rattled }
     mechanics:
       - kind: modifier
-        modifier_type: Circumstance
+        modifier_type: Morale
+        amount: -1
+        applies_to: [attack_checks, ability_checks, spell_checks]
+
+  rattled:
+    description: "A -2 Morale penalty on all rolls."
+    ladder: { less_severe: flustered, more_severe: humiliated }
+    mechanics:
+      - kind: modifier
+        modifier_type: Morale
         amount: -2
+        applies_to: [attack_checks, ability_checks, spell_checks]
+
+  humiliated:
+    description: "A -3 Morale penalty on all rolls."
+    ladder: { less_severe: rattled }
+    mechanics:
+      - kind: modifier
+        modifier_type: Morale
+        amount: -3
         applies_to: [attack_checks, ability_checks, spell_checks]
 
   confused:

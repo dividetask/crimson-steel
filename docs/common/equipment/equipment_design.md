@@ -825,7 +825,7 @@ The typed damage is its **own** Severity Calculation, separate from the weapon's
 
 **Divine Favor** (War) and **Glorious Weapon** (Glory) put a `radiant_weapon` / `glorious_weapon` modifier of their Tier on the wielder: their weapons become +N Radiant / Glorious weapons, N = the spell's Tier or the weapon's own +X, whichever is higher, superseding the weapon's enchantment. With both, the higher Tier wins.
 
-**Magic Weapon** (Artifice) puts a `weapon_guidance` modifier on the wielder: the Guidance of each weapon it holds, on the attack and in the damage, is the spell's or the weapon's own +X, whichever is higher. The weapon keeps its enchantment and gains no extra dice. Natural weapons gain nothing.
+**Magic Weapon** (Artifice) puts a `weapon_guidance` modifier on the wielder: each weapon it holds is a +N weapon in every way, extra dice included, N = the spell's bonus or the weapon's own +X, whichever is higher. The weapon keeps its enchantment. Natural weapons gain nothing.
 
 *Get Weapon Details* surfaces `enhancement` (the +X; 0 for a natural weapon) and `enchantment` (the resolved `flavor`, sentinels expanded, or null).
 

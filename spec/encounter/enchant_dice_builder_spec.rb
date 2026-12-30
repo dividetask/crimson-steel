@@ -88,11 +88,11 @@ RSpec.describe 'Attack builder — enchantment dice', type: :request do
       action['options'].find { |o| o['patch'] }.dig('patch', 'set_bpl').first['bonus_penalty_list'].select { |t, _| t == 'Guidance' }
     end
 
-    it 'attacks with the spell\'s Guidance when it is higher, and no more dice' do
+    it 'attacks with the spell\'s Guidance when it is higher, and rolls its extra dice' do
       imbue(3)
       blob = setup_fight(target_tier: 1, enchantment: nil)
       expect(attack_guidance(blob)).to eq([['Guidance', 3]])
-      expect(enchant_patch(blob)).to include(dice: 2)
+      expect(enchant_patch(blob)).to include(dice: 3, name: '+3 dice')
     end
 
     it 'adds the same Guidance to the damage' do
