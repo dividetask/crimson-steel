@@ -12,7 +12,7 @@ Crimson Steel DM Tools runs a tabletop campaign over the local network. It has t
 | Where | What |
 |---|---|
 | `docs/common/` | General, project-agnostic rules: dice and check resolution, combat, glossary terms, shared UI conventions. One folder per concept, each following the file contract in [docs/common/file_conventions.md](docs/common/file_conventions.md) — read it before adding or editing anything there. |
-| `docs/project/` | Crimson Steel–specific rules: the app's screens, menu layout, page access, server behavior, and anything that customizes the common rules for this project. Start at [docs/project/android_app.md](docs/project/android_app.md) for the app and [docs/project/menu_layout.md](docs/project/menu_layout.md) for the website. |
+| `docs/project/` | Crimson Steel–specific rules: the app's screens, menu layout, page access, server behavior, and anything that customizes the common rules for this project. Start at [docs/project/android_app.md](docs/project/android_app.md) for the app and [docs/project/menu_layout.md](docs/project/menu_layout.md) for the website. [docs/project/developers_guide.md](docs/project/developers_guide.md) maps the code and lists the rules not built yet. |
 | `docs/common/<concept>/*.yaml` | Rule data the server reads: `<concept>_config.yaml` holds tunable values, the other YAML files are catalogs (spells, feats, loot tables). `*.example.yaml` and `*.example.json` are example campaign data. |
 | `data/` | The live campaign's data (`.json`, `.yaml`). It is the author's: never change it unless asked. |
 
@@ -77,6 +77,21 @@ There is no login, password, or account selection. A viewer is identified by whe
   - ⚠️ **Watch out:** only for a real risk.
   - 🔀 **Git:** only when a repo changed.
 - Bold the key actions, so the bold words alone answer the question.
+
+### Tell me what to update: server, APK, or both
+
+After every push (and in the final message of any task that changed code), state plainly what I need to do to get the change, using one of:
+
+| Say | When | I do |
+|---|---|---|
+| **APK only** | The change touches only `android/`. | Grab the newest APK; the server can keep running as is. |
+| **Server update** | The change touches anything the running server loads: `app.rb`, `config.ru`, `lib/`, `views/`, `public/`, `Gemfile` / `Gemfile.lock` (also run `bundle install`), or the shape of the `data/` files. | Pull the branch and restart the server (`ruby app.rb`). Say whether the **old APK still works** with the new server, or whether I must also install the new APK. |
+| **Both** | The app calls a new or changed `/api` route, for example. | Server update and the new APK. Say which to do first if the order matters (normally: server first, then APK). |
+| **Nothing to update** | Docs, specs, or `CLAUDE.md` only. | — |
+
+- Changes under `public/` (JS/CSS) only need a browser refresh, not a restart, but say "Server update" anyway so I pull them; mention that a refresh is enough.
+- Server state held in memory (e.g. actions in progress) is lost on restart; warn me if a restart would drop something I'm likely mid-way through.
+- Put the same line at the end of the commit message body, e.g. `Update: APK only` or `Update: server + APK`.
 
 ## Git
 
@@ -183,6 +198,10 @@ When I ask for a pending issue (or a test that needs set-up data):
 - `data/`: a copy of the branch's tracked `data/` files (`git ls-files data`), without `devices.json`, `hotspot.json` and `hotspot_state.json` (never touched), then changed as I asked. Use the keys the code reads (e.g. Ability Damage by `str` / `cha`), and load it once to check the server accepts it.
 - Ask when a value is ambiguous (which poison, which Tier, which Creature).
 - Delete the folder in the commit that settles the issue, once I say it is tested.
+
+### Imported icons (`imported-icons*/`)
+
+The author drops new icons into a folder at the repo root (`imported-icons/`, `imported-icons2/`, …). Whenever one is there, move every image in it into `public/spell_images/` (or `public/item_images/` for an Item) under a name that says what it shows, map the ones that fit in the icon maps, and delete the folder in the same commit.
 
 ## File Structure
 

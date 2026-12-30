@@ -1,37 +1,32 @@
+require_relative 'common_docs'
+
 # Parse the glossary markdown files under docs/common/ and render them
 # as a single Compendium > Glossary page. Each source file becomes a
 # group; ## headings become subsections; `**Term**: definition`
 # paragraphs become definition-list entries. The common glossary is
 # always rendered first because its definitions take precedence over
 # per-domain ones (see docs/common/common_glossary.md).
+#
+# The per-concept glossaries are discovered, not registered: every
+# `<concept>/<concept>_glossary.md` under docs/common/ is picked up, in
+# concept order. A glossary with no terms (an H1 and intro prose only) is
+# silently skipped, so an empty file costs nothing.
 module GlossaryDocs
-  SOURCES = [
-    {
-      key:   'common',
-      title: 'Common Glossary',
-      path:  File.expand_path('../docs/common/common_glossary.md', __dir__)
-    },
-    {
-      key:   'dice',
-      title: 'Dice Resolution',
-      path:  File.expand_path('../docs/common/dice_resolution/dice_resolution_glossary.md', __dir__)
-    },
-    {
-      key:   'check',
-      title: 'Check Resolution',
-      path:  File.expand_path('../docs/common/check_resolution/check_resolution_glossary.md', __dir__)
-    },
-    {
-      key:   'conditions',
-      title: 'Conditions',
-      path:  File.expand_path('../docs/common/conditions/conditions_glossary.md', __dir__)
-    }
-  ].freeze
+  COMMON_PATH = File.expand_path('../docs/common/common_glossary.md', __dir__)
 
   module_function
 
   def render
-    SOURCES.map { |src| render_source(src) }.join
+    sources.map { |src| render_source(src) }.join
+  end
+
+  # The Common Glossary first — its definitions take precedence — then one
+  # entry per concept folder that carries a glossary.
+  def sources
+    common = [{ key: 'common', title: 'Common Glossary', path: COMMON_PATH }]
+    common + CommonDocs.concepts.select(&:glossary?).map do |concept|
+      { key: concept.key, title: concept.title, path: concept.glossary_path }
+    end
   end
 
   def render_source(src)
@@ -84,11 +79,12 @@ module GlossaryDocs
   # **bold**, *italic*, and `code` so the glossary copy keeps the
   # emphasis the source docs use (e.g. *(configurable)*, `code`).
   def render_inline(text)
-    s = escape(text)
-    s = s.gsub(/`([^`]+)`/) { %(<code>#{Regexp.last_match(1)}</code>) }
+    # Code spans are set aside first: a `*` inside one (`a * b`) is not emphasis.
+    codes = []
+    s = escape(text).gsub(/`([^`]+)`/) { codes << Regexp.last_match(1); "\u0000#{codes.size - 1}\u0000" }
     s = s.gsub(/\*\*([^*]+)\*\*/) { %(<strong>#{Regexp.last_match(1)}</strong>) }
     s = s.gsub(/(?<![*])\*([^*]+)\*(?![*])/) { %(<em>#{Regexp.last_match(1)}</em>) }
-    s
+    s.gsub(/\u0000(\d+)\u0000/) { %(<code>#{codes[Regexp.last_match(1).to_i]}</code>) }
   end
 
   def escape(s)

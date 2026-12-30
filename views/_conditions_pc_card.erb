@@ -9,8 +9,6 @@
                 :consumables (array of {name, tier, quantity}),
                 :state (Conditions::State).
     catalog   — required. Conditions::Catalog instance.
-    viewer    — :dm or :player. Affects nothing in this stub; the parent
-                page filters visible cards by viewer role.
     chrome    — optional boolean (default true). When false the outer
                 card framing is suppressed.
 
@@ -32,7 +30,7 @@
 
   threshold = inst.toxicity_threshold(creature[:charisma], creature[:tier])
   tox = creature[:state].magic_toxicity
-  tox_blocked = tox > threshold
+  tox_blocked = tox >= threshold
   tox_pct = threshold.positive? ? [(tox.to_f / threshold * 100).round, 100].min : 0
 
   hp_total_for_bar = [creature[:max_hp], 1].max
@@ -53,7 +51,7 @@
 %>
 
 <div class="pc-card<%= chrome_on ? '' : ' pc-card-bare' %>" data-creature-id="<%= creature[:id] %>">
-  <h3 class="pc-name tier-<%= creature[:tier] %>"><%= creature[:name] %></h3>
+  <h3 class="pc-name tier-<%= creature[:tier] %>"><%= Rack::Utils.escape_html(creature[:name].to_s) %></h3>
   <div class="pc-subtitle">
     <%= creature[:race] %> <%= creature[:klass] %> &middot; Tier <%= creature[:tier] %>
   </div>

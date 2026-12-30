@@ -64,13 +64,15 @@ Range Formulas:
 # Casting Skills. Keys ending in `_` are skill families.
 Casting Skills List:
   perform_: "Bardic performance-based casting."
-  arcana: "Learned arcane casting."
-  healing: "Restorative casting."
-  nature: "Natural or primal casting."
+  appraisal: "Appraising casting — reading the magic bound into objects."
+  perception: "Searching casting — sharpening what the caster notices."
+  arcana: "Learned arcane casting and arcane rituals."
+  healing: "Healing rituals."
+  druidic: "Druidic casting, drawn from the bond with the wild."
   craft_: "Crafting-skill family — used when a Spell channels through a mundane crafting discipline."
   evocation: "Innate magical casting, and skill in activating magical devices."
   invocation: "Divine casting — channeling spells through a deity."
-  restricted: "Unethical casting — outlawed by the local authorities of every civilization except the most evil."
+  restricted_magic: "Unethical casting — outlawed by the local authorities of every civilization except the most evil."
 
 # Skills appended at lookup time to every Spell (not Talents).
 Universal Spell Casting Skills:
@@ -98,20 +100,53 @@ Save Outcome Keys:
 Properties:
   language_dependent: "The Ability relies on the target understanding the caster's words; targets that do not share a language with the caster are unaffected."
 
+# Allowed `descriptors` on Spells: what an effect is made of, for the bonuses
+# that count only against it (a Modifier Entry's `descriptors`).
+Spell Descriptors:
+  light: "The Spell works through light."
+
 # Spell Schools (Spells only; Talents have no school).
 Spell Schools:
-  universal: "Available to every school."
-  pneumancy: "Soul magic. Healing, necromancy, and spirit binding."
-  resonance: "Creation magic. Illusions, warding, and evocation."
-  enchantment: "Mind-affecting magic."
-  augury: "Fate reading, detection, foresight, and communing."
-  convergence: "Dimensional pulling — summoning and translocation, temporary by nature."
-  transmutation: "Physical transformation magic."
+  augury: "Knowing what the senses cannot reach: far, hidden or past things, other minds, spirits and gods, and what is to come."
+  convergence: "Pulling things across distance and between planes: summoning, conjuring and moving, temporary by nature."
+  enchantment: "Influencing the minds of others."
+  pneumancy: "Soul magic: healing, blessing, cursing and smiting through the spirit."
+  resonance: "Creating, altering or removing light, sound and energy."
+  transmutation: "Changing what a body, object or element can do."
+
+# Spell Subschools: a narrower discipline inside a School, written
+# "resonance (illusion)". Each names the School it belongs to.
+Spell Subschools:
+  illusion: { school: resonance, description: "Shaping light and sound into sights and noises." }
+  dampening: { school: resonance, description: "Removing light and sound." }
+  warding: { school: resonance, description: "Shielding creatures and things from harm." }
+  elemental: { school: resonance, description: "Creating fire, acid, cold, electricity and vapor." }
+  calling: { school: convergence, description: "Conjuring empty living vessels for spirits to inhabit. A vessel dissolves into residue when its spell ends." }
+  compulsion: { school: enchantment, description: "Forcing a creature to act against its will." }
+  delusion: { school: enchantment, description: "Altering perception, awareness, or mental acuity." }
+  emotion: { school: enchantment, description: "Stirring feelings, from dread and scorn to wit and courage." }
+  clairvoyance: { school: augury, description: "Seeing what is far away, hidden or past." }
+  communing: { school: augury, description: "Communicating and negotiating with spirits and deities." }
+  telepathy: { school: augury, description: "Mind-to-mind contact: thoughts, speech and shared minds." }
+  foresight: { school: augury, description: "Reading fate and what is to come." }
+  conjuration: { school: convergence, description: "Pulling matter into being for a time." }
+  translocation: { school: convergence, description: "Moving creatures and things from one place to another." }
+  force: { school: convergence, description: "Conjuring force shaped into weapons, shields and other tools." }
+  planar: { school: convergence, description: "Reaching other planes and spaces outside the world." }
+  healing: { school: pneumancy, description: "Mending the body and purging what afflicts it." }
+  soul: { school: pneumancy, description: "Wounding, cursing and ending life through the soul." }
+  blessing: { school: pneumancy, description: "Strengthening creatures and objects with spirit." }
+  smiting: { school: pneumancy, description: "Divine wrath turned on a foe." }
+  enhancement: { school: transmutation, description: "Strengthening a creature's body and senses." }
+  imbuing: { school: transmutation, description: "Strengthening or mending objects." }
+  telekinesis: { school: transmutation, description: "Move physical objects without direct contact or physical force." }
+  alteration: { school: transmutation, description: "Altering non-living matter." }
 
 # Physical forms a Spell may be packaged into.
 Item Forms:
   potion: "Drinkable; consumed on use."
-  oil: "Applied to an object or surface; consumed on use."
+  oil: "Applied to an object or surface; takes 1 minute to apply; consumed on use."
+  orb: "Thrown at a creature or point as a thrown weapon; a hit deals +1 physical damage on top of the spell; consumed on use."
   scroll: "Read aloud; consumed on use."
   wand: "Reusable; channels the wielder's mana on each use rather than carrying its own charges."
 
@@ -133,6 +168,12 @@ Catalog Ability Types:
   - spell
   - talent
 
+# Roll Table Draw Names. What one draw on a Spell's Roll Tables is called
+# when the players are told how many were made, keyed by the first table
+# the Spell names. A table not listed here is counted in "draws".
+Roll Table Draw Names:
+  Town Spirits: spirit
+
 # Accepted values for a Trigger's `on` field. Action-name events
 # (attack_check, attack_action, on_hit) fire during a Combatant's
 # own action of that name or class of action. Event-name triggers
@@ -151,11 +192,28 @@ Trigger Events:
 # Penalties vs Starting — those restrictions live in the consuming
 # domain (Combat, Equipment, etc.).
 Bonus Types List:
-  Competency: "A creature's prowess and physical attributes."
+  # Competency is the sum of Prowess, Training and Focus: three Types, so
+  # each stacks with the others.
+  Prowess: "A creature's skill, from its ranks and Attributes."
+  Training: "What a creature's Abilities train it to do — class and archetype features, spells; or the lack of it — untrained, a weapon or shield it is not proficient with."
+  Focus: "A creature's dedication to one part of a skill, from its Feats; or a narrow hindrance — an Affliction wearing it down, on saves against that Affliction."
   Circumstance: "Environmental conditions or other external factors."
   Morale: "A creature's emotional state, effects from alchemical substances, or natural body chemistry."
   Guidance: "Magical assistance directing a creature's actions or providing additional force."
   Inherent: "A creature's natural advantage from its own Tier."
   Ascendancy: "The amplified advantage or disadvantage from an Inherent imbalance on an opposed check — fighting above or below your own Tier."
   Racial: "A creature's racial advantages or disadvantages."
-  Luck: "A twist of fortune — good or bad luck."
+  # Luck and Providence never shift the Target Number: Luck allows or
+  # forces rerolls, Providence allows or forces nudges.
+  Luck: "A twist of fortune — good or bad luck. Allows or forces rerolls."
+  Providence: "Fate, foresight or spirits intervening. Allows or forces nudges."
+
+# Glossary terms (abilities_glossary.md) the spell screen defines with a
+# spell's conditions, when its description uses any of these words.
+Spell Screen Terms:
+  Light Level: [light level, magical darkness, magical light, darkness, dim light, bright light, fully illuminated]
+  Light Descriptor: [light descriptor]
+  Low-Light Vision: [low-light vision, low light vision]
+  Darkvision: [darkvision]
+  Aid the Outcome: [aid the outcome]
+  Climb Speed: [climb speed]

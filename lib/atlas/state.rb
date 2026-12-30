@@ -1,3 +1,4 @@
+require_relative '../data_dir'
 require 'fileutils'
 require 'json'
 
@@ -16,7 +17,7 @@ module Atlas
   # UI concerns. Tokens cross-reference Creatures by `creature_id`; display
   # data is resolved by the consumer through `creature_lookup`.
   class State
-    DATA_PATH    = File.expand_path('../../data/atlas_data.json', __dir__)
+    DATA_PATH    = DataDir.path('atlas_data.json')
     EXAMPLE_PATH = File.expand_path('../../docs/common/atlas/atlas_data.example.json', __dir__)
 
     attr_reader :data_path
@@ -73,6 +74,22 @@ module Atlas
       tmp = "#{@data_path}.tmp"
       File.write(tmp, JSON.pretty_generate(to_h))
       File.rename(tmp, @data_path)
+    end
+
+    # What a turn moves and places — the Tokens and the Zones — to take back
+    # later (TurnUndo). The Maps, their fog and the DM's notes are not a turn's.
+    def turn_snapshot
+      JSON.parse(JSON.generate('tokens' => @tokens.map { |t| stringify_token(t) },
+                               'zones'  => @zones.map  { |z| stringify_zone(z) }))
+    end
+
+    # Go back to what +turn_snapshot+ returned, on the Maps that still exist.
+    def restore_turn!(raw)
+      maps = @maps.map { |m| m[:id] }
+      @tokens = Array(raw['tokens']).map { |t| normalize_token(t) }.select { |t| maps.include?(t[:map_id]) }
+      @zones  = Array(raw['zones']).map  { |z| normalize_zone(z) }.select  { |z| maps.include?(z[:map_id]) }
+      persist!
+      self
     end
 
     # ---------- Manage Maps ----------
@@ -280,6 +297,17 @@ module Atlas
       @zones << zone
       persist!
       zone[:id]
+    end
+
+    # Move a Zone anchored on a point (a Spell placed on a point or an
+    # object). A Zone that follows a creature moves only with its Token.
+    def move_zone(id, x, y)
+      zone = zone_for(id) or return ERROR
+      return ERROR unless zone[:anchor][:type] == 'point'
+      zone[:anchor][:x] = x
+      zone[:anchor][:y] = y
+      persist!
+      zone.dup
     end
 
     def remove_zone(id)

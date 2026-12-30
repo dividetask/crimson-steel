@@ -1,39 +1,32 @@
+# conditions_design.md → Magic toxicity.
 RSpec.describe 'Apply Magic Toxicity' do
-  it 'applies a positive effect below threshold without damage' do
-    inst = build_instance(state: build_state(magic_toxicity: 4))
-    r = inst.apply_magic_toxicity(amount: 3, kind: :positive, charisma: 5, tier: 2)
-    expect(r).to eq(accepted: true, charisma_damage: 0)
-    expect(inst.state.magic_toxicity).to eq(7)
-    expect(inst.state.ability_damage).to be_empty
+  def apply(from, amount)
+    inst = build_instance(state: build_state(magic_toxicity: from))
+    [inst.apply_magic_toxicity(amount: amount, charisma: 5, tier: 2), inst.state.magic_toxicity, inst.state.ability_damage.dig(:major, :cha)]
   end
 
-  it 'deals damage for the overshoot when crossing threshold' do
-    inst = build_instance(state: build_state(magic_toxicity: 8))
-    r = inst.apply_magic_toxicity(amount: 5, kind: :positive, charisma: 5, tier: 2)
-    expect(r).to eq(accepted: true, charisma_damage: 3)
-    expect(inst.state.magic_toxicity).to eq(13)
-    expect(inst.state.ability_damage[:major][:cha]).to eq(3)
+  it 'deals nothing below the threshold' do
+    expect(apply(4, 3)).to eq([0, 7, nil])
   end
 
-  it 'blocks positive effects when current strictly exceeds threshold' do
-    inst = build_instance(state: build_state(magic_toxicity: 11))
-    r = inst.apply_magic_toxicity(amount: 4, kind: :positive, charisma: 5, tier: 2)
-    expect(r).to eq(accepted: false, charisma_damage: 0)
-    expect(inst.state.magic_toxicity).to eq(11)
+  it 'deals nothing as it takes the Creature past the threshold' do
+    expect(apply(8, 5)).to eq([0, 13, nil])
+    expect(apply(9, 1)).to eq([0, 10, nil])
   end
 
-  it 'allows positive at exactly threshold' do
-    inst = build_instance(state: build_state(magic_toxicity: 10))
-    r = inst.apply_magic_toxicity(amount: 1, kind: :positive, charisma: 5, tier: 2)
-    expect(r).to eq(accepted: true, charisma_damage: 1)
-    expect(inst.state.magic_toxicity).to eq(11)
+  it 'deals 1 Charisma damage a point to a Creature at or over the threshold' do
+    expect(apply(10, 1)).to eq([1, 11, 1])
+    expect(apply(11, 4)).to eq([4, 15, 4])
   end
 
-  it 'never blocks forced toxicity' do
-    inst = build_instance(state: build_state(magic_toxicity: 25))
-    r = inst.apply_magic_toxicity(amount: 4, kind: :forced, charisma: 5, tier: 2)
-    expect(r).to eq(accepted: true, charisma_damage: 4)
-    expect(inst.state.magic_toxicity).to eq(29)
+  it "follows the manual's example" do
+    inst = build_instance(state: build_state(magic_toxicity: 22))
+    expect(inst.oversaturated?(charisma: 12, tier: 2)).to be(false)
+    expect(inst.apply_magic_toxicity(amount: 4, charisma: 12, tier: 2)).to eq(0)
+    expect(inst.oversaturated?(charisma: 12, tier: 2)).to be(true)
+    expect(inst.apply_magic_toxicity(amount: 4, charisma: 12, tier: 2)).to eq(4)
+    expect(inst.state.magic_toxicity).to eq(30)
+    expect(inst.toxicity_threshold(12 - inst.ability_damage_to(:cha), 2)).to eq(16)
   end
 
   it 'honors Tier Scaled false' do
@@ -50,8 +43,8 @@ RSpec.describe 'Apply Magic Toxicity' do
 
   it 'is structurally a no-op for amount = 0' do
     inst = build_instance(state: build_state(magic_toxicity: 2))
-    r = inst.apply_magic_toxicity(amount: 0, kind: :positive, charisma: 10, tier: 1)
-    expect(r).to eq(accepted: true, charisma_damage: 0)
+    r = inst.apply_magic_toxicity(amount: 0, charisma: 10, tier: 1)
+    expect(r).to eq(0)
     expect(inst.state.magic_toxicity).to eq(2)
   end
 end

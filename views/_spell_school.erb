@@ -10,7 +10,7 @@
   titl = ->(s) { s.to_s.tr('_', ' ').split.map { |w| w.empty? ? w : w[0].upcase + w[1..] }.join(' ') }
 %>
 <div class="cs-school-detail">
-  <div class="ce-modal-text-title"><%= titl.call(school) %> School</div>
+  <div class="ce-modal-text-title"><%= Rack::Utils.escape_html(titl.call(school).to_s) %> School</div>
   <% if description && !description.to_s.strip.empty? %>
     <p class="cs-school-desc"><%= description %></p>
   <% else %>

@@ -7,7 +7,7 @@ RSpec.describe 'Apply Named Effect' do
     expect(effect[:bonus_type]).to eq('Circumstance')
     expect(effect[:amount]).to eq(-1)
     expect(effect[:source_id]).to eq('spell:glitterdust:7:0')
-    expect(effect[:target_key]).to include('dex_checks')
+    expect(effect[:target_key]).to include('attack_checks')
   end
 
   it 'evaluates a Modifier amount Formula against supplied bindings' do

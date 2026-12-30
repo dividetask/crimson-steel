@@ -42,8 +42,9 @@
           %(<span class="cb-bonus-note">#{o[:label]}</span>)
         else
           cls = o[:dying] ? 'cr-mod-btn cb-opt cb-opt-dying' : 'cr-mod-btn cb-opt'
+          tip = o[:title] ? %( title="#{CGI.escapeHTML(o[:title].to_s)}") : ''
           %(<button type="button" class="#{cls}" data-step="#{step[:key]}" ) +
-            %(data-value="#{CGI.escapeHTML(o[:value].to_s)}"#{o[:disabled] ? ' disabled' : ''}>#{o[:label]}</button>)
+            %(data-value="#{CGI.escapeHTML(o[:value].to_s)}"#{tip}#{o[:disabled] ? ' disabled' : ''}>#{o[:label]}</button>)
         end
       end.join(' ')
       %(<div class="cb-line">#{buttons}</div>)

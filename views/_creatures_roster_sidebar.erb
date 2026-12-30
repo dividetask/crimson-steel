@@ -35,7 +35,7 @@
           <li class="cs-roster-row cs-roster-player<%= ' cs-roster-current' if current_row.call(row) %><%= ' cs-player-absent' unless active %>"
               data-creature-id="<%= row[:id] %>"
               data-roster-kind="pc">
-            <a class="cs-roster-name" href="<%= sheet_href.call(row[:id]) %>"><%= row[:name] %></a>
+            <a class="cs-roster-name" href="<%= sheet_href.call(row[:id]) %>"><%= Rack::Utils.escape_html(row[:name].to_s) %></a>
             <button type="button"
                     class="cs-roster-btn cs-player-toggle cs-active-toggle <%= active ? 'cs-player-active' : 'cs-player-absent' %>"
                     aria-pressed="<%= active %>"
@@ -63,7 +63,7 @@
           <li class="cs-roster-row cs-roster-npc<%= ' cs-roster-current' if current_row.call(row) %><%= ' cs-player-absent' unless active %>"
               data-creature-id="<%= row[:id] %>"
               data-roster-kind="npc">
-            <a class="cs-roster-name" href="<%= sheet_href.call(row[:id]) %>"><%= row[:name] %></a>
+            <a class="cs-roster-name" href="<%= sheet_href.call(row[:id]) %>"><%= Rack::Utils.escape_html(row[:name].to_s) %></a>
             <button type="button"
                     class="cs-roster-btn cs-player-toggle cs-active-toggle <%= active ? 'cs-player-active' : 'cs-player-absent' %>"
                     aria-pressed="<%= active %>"
@@ -91,7 +91,7 @@
           <li class="cs-roster-row cs-roster-npc<%= ' cs-roster-current' if current_row.call(row) %><%= ' cs-player-absent' unless active %>"
               data-creature-id="<%= row[:id] %>"
               data-roster-kind="npc">
-            <a class="cs-roster-name" href="<%= sheet_href.call(row[:id]) %>"><%= row[:name] %></a>
+            <a class="cs-roster-name" href="<%= sheet_href.call(row[:id]) %>"><%= Rack::Utils.escape_html(row[:name].to_s) %></a>
             <button type="button"
                     class="cs-roster-btn cs-player-toggle cs-active-toggle <%= active ? 'cs-player-active' : 'cs-player-absent' %>"
                     aria-pressed="<%= active %>"

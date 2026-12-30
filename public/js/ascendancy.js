@@ -6,8 +6,8 @@
 // Propagation on a combat Check, or composed directly onto a one-sided Roll
 // (an Affliction save carries the saver's Inherent Bonus and the inflicter's
 // Inherent Penalty). When the two do not cancel out, the gap is amplified:
-// the Roll gains an Ascendancy Bonus of floor(2 x gap) when its Inherent
-// Bonus is the stronger, or an Ascendancy Penalty of floor(2 x gap) when the
+// the Roll gains an Ascendancy Bonus of floor(Ascendancy Per Point x gap) when
+// its Inherent Bonus is the stronger, or an Ascendancy Penalty of the same when the
 // Inherent Penalty is the stronger.
 //
 // GATE: Ascendancy is derived only when the Roll carries an Inherent
@@ -29,16 +29,18 @@
 // present. It runs AFTER any cross-side Propagation, and the derived entry is
 // not itself propagated. No Roll field beyond `bonusPenaltyList` is read — in
 // particular, Rolls do not carry a `tier`.
+import { DiceConfig } from './config.js';
+
 export class Ascendancy {
-  // Tier 0 -> 0.5: a zero side of the comparison reads as the Tier-0 value.
-  static effective(value) {
-    return value === 0 ? 0.5 : value;
+  // A zero side of the comparison reads as Tier Zero Value.
+  static effective(value, config = DiceConfig.default()) {
+    return value === 0 ? config.tierZeroValue : value;
   }
 
   // The Ascendancy [type, amount] pair for a bonusPenaltyList, or null when
   // the Roll carries no Inherent Penalty (no opposing creature), or its
   // strongest Inherent Bonus and strongest Inherent Penalty balance. The
-  // magnitude is floor(PER_POINT x gap), the gap measured on effective
+  // magnitude is floor(Ascendancy Per Point x gap), the gap measured on effective
   // (0 -> 0.5) values.
   static modifier(bonusPenaltyList) {
     let bonus = 0;
@@ -61,7 +63,7 @@ export class Ascendancy {
     if (!penaltyPresent) return null;
     const gap = Ascendancy.effective(bonus) - Ascendancy.effective(-penalty);
     if (gap === 0) return null;
-    const magnitude = Math.floor(Ascendancy.PER_POINT * Math.abs(gap));
+    const magnitude = Math.floor(DiceConfig.default().ascendancyPerPoint * Math.abs(gap));
     if (magnitude === 0) return null;
     return [Ascendancy.TYPE, gap < 0 ? -magnitude : magnitude];
   }
@@ -70,6 +72,5 @@ export class Ascendancy {
 // Class fields assigned after the declaration rather than as `static`
 // class fields, so the module parses on older engines (Safari < 14.1,
 // Firefox < 75) that some players' tablets run.
-Ascendancy.PER_POINT = 2;
 Ascendancy.TYPE = 'Ascendancy';
 Ascendancy.INHERENT = 'Inherent';

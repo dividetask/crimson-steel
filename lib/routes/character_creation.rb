@@ -2,10 +2,8 @@ require 'json'
 require_relative '../character_creation'
 
 # Character Creation Stub — the DM's "New Character" wizard. Reached
-# from the New Character button on the Character Sheets roster. DM-only;
-# players are bounced to the default landing page.
+# from the New Character button on the Character Sheets roster.
 get '/character-creation' do
-  redirect '/character-sheets' unless dm_view?
   @blob_json = CharacterCreation.blob.to_json
   erb :character_creation
 end
@@ -14,7 +12,7 @@ end
 # choices as JSON; on success we return the new Creature's sheet URL so
 # the client can navigate there.
 post '/character-creation' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   content_type :json
   begin
     payload = JSON.parse(request.body.read)

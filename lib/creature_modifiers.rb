@@ -21,8 +21,24 @@ require 'dice_resolution'
 module CreatureModifiers
   module_function
 
-  def attribute_bonus(accessor, attr)
-    DiceResolution.net_modifier(attribute_pairs(accessor, attr.to_s))
+  def attribute_bonus(accessor, attr, effects: nil, entries: nil)
+    DiceResolution.net_modifier(attribute_pairs(accessor, attr.to_s, effects: effects, entries: entries))
+  end
+
+  # attribute_bonus for each of +attrs+ ({ attr => bonus }), with the
+  # Creature's equipment and abilities read once for all of them. One that
+  # cannot be worked out counts 0, the others still count.
+  def attribute_bonuses(accessor, attrs)
+    effects = equipped_effects(accessor)
+    entries = ability_modifier_entries(accessor)
+    attrs.to_h do |attr|
+      bonus = begin
+        attribute_bonus(accessor, attr, effects: effects, entries: entries)
+      rescue StandardError
+        0
+      end
+      [attr, bonus]
+    end
   end
 
   def attribute_bonus_tokens(accessor, attr)
@@ -36,7 +52,8 @@ module CreatureModifiers
     applicable = raw_save_entries(accessor, attr).select do |en|
       !en[:conditional] || (en[:descriptors] & ctx).any?
     end
-    stack_pairs(applicable.map { |en| [en[:type], en[:amount]] })
+    held = ctx.flat_map { |d| condition_attribute_pairs(accessor, d) } # a Spell's bonus against that alone
+    stack_pairs(applicable.map { |en| [en[:type], en[:amount]] } + held)
   end
 
   def save_bonus_tokens(accessor, attr)
@@ -87,16 +104,21 @@ module CreatureModifiers
       conditional = !(d.empty? || d.include?('all'))
       entries << { type: m['type'].to_s, amount: amt, conditional: conditional, descriptors: d }
     end
+    condition_attribute_pairs(accessor, 'save').each do |type, amount|
+      entries << { type: type, amount: amount, conditional: false, descriptors: [] }
+    end
     entries
   end
 
-  def attribute_pairs(accessor, target)
+  # +effects+ / +entries+: the Creature's equipped effects and ability
+  # Modifiers, when the caller has already read them.
+  def attribute_pairs(accessor, target, effects: nil, entries: nil)
     pairs = []
-    equipped_effects(accessor).each do |e|
+    (effects || equipped_effects(accessor)).each do |e|
       next unless e[:target_key].to_s == target
       pairs << [e[:bonus_type].to_s, e[:amount]] if e[:amount].is_a?(Integer)
     end
-    ability_modifier_entries(accessor).each do |name, m|
+    (entries || ability_modifier_entries(accessor)).each do |name, m|
       next unless m['target'].to_s == target
       next unless descriptor_match?(m['descriptors'], [])
       amt = eval_amount(m['add'], accessor, name)
@@ -122,6 +144,15 @@ module CreatureModifiers
   # list. Empty when Conditions is unavailable or the Creature carries none.
   def check_modifiers(accessor, key)
     condition_attribute_pairs(accessor, key.to_s)
+  end
+
+  # The Guidance a Spell gives the weapons a Creature holds (`weapon_guidance`:
+  # Magic Weapon), 0 without one.
+  def imbued_guidance(creature_id, round = nil)
+    Conditions.store.instance_for(creature_id).get_modifiers('weapon_guidance', current_round: round)
+              .map { |_type, amount| amount.to_i }.max.to_i
+  rescue StandardError
+    0
   end
 
   # Per-Bonus-Type stacking → at most one positive and one negative entry
@@ -165,9 +196,10 @@ module CreatureModifiers
     []
   end
 
+  # A Spell is always activated, whether or not its entry states the time.
   def active_ability?(name)
     entry = (Abilities.catalog.ability(name) rescue nil)
-    !!(entry && !entry['activation_time'].to_s.strip.empty?)
+    !!(entry && (entry['type'].to_s == 'spell' || !entry['activation_time'].to_s.strip.empty?))
   rescue StandardError
     false
   end

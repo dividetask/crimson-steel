@@ -24,7 +24,7 @@ Defines the vocabulary used by `equipment_design.md` and `equipment_tests.md`. E
 
 **Durability Damage**: A counter recording damage an Item has taken.
 
-**Stored Spell**: The single spell currently held in a item.
+**Stored Spell**: The single spell currently held in an item.
 
 **Inscribed Spells**: The ordered list of spell names written into a Ritual book.
 
@@ -38,7 +38,11 @@ Defines the vocabulary used by `equipment_design.md` and `equipment_tests.md`. E
 
 **Slot**: The body location an Item or piece of Armor occupies.
 
-**Material**: The material an item is primairly made from.
+**Material**: The material an item is primarily made from.
+
+**Weapon Group**: A named set of weapons a Feat may choose (Axes, Heavy Blades). A weapon may belong to several. *(configurable: Weapon Groups)*
+
+**Proficient**: Trained to use an Armor category or a weapon: listed by one of the Creature's Classes, or added by a Feat. Wearing Armor without it costs a Circumstance penalty; wielding a weapon without it, a Competency (Training) penalty. *(configurable: Non-Proficient Armor Penalty, Non-Proficient Weapon Penalty)*
 
 **Weapon Tag**: A mundane structural attribute of a Weapon — distinct from a magical Weapon Property.
 
@@ -48,7 +52,7 @@ Defines the vocabulary used by `equipment_design.md` and `equipment_tests.md`. E
 
 **Default Tier Surcharge**: The default additional cost of enchanting an Item to a specific Tier. *(configurable)*
 
-**Tier Surcharge**: The actual additional cost of enchanting a specific Item to it's Tier.
+**Tier Surcharge**: The actual additional cost of enchanting a specific Item to its Tier.
 
 **Default Bonus Surcharge**: The default additional cost of adding an amount of Guidance bonus for a defined range of Checks to an item. *(configurable)*
 
@@ -64,9 +68,7 @@ Defines the vocabulary used by `equipment_design.md` and `equipment_tests.md`. E
 
 **Property Subtype**: A variant of a Magical Property — for example the elemental kinds (Fire, Acid, Electricity, Cold) of an Elemental Property.
 
-**Damage Rider**: Extra dice a magical Weapon Property adds when an attack lands (typically 4), rolled at the attack's Target Number after the hit. Each Success adds damage of a specific type (kept separate from the weapon's base damage for Severity Calculation) or applies a named Effect; a Vicious rider also damages the wielder.
-
-**Tier Advantage**: A weapon-attack-only Property effect (the Glory Property) that treats the wielder as some number of Tiers higher when attacking a higher-Tier opponent, shrinking the Tier gap Combat applies before the per-step damage reduction.
+**Enchantment**: A weapon's one typed Property (`flavor:`). Its +X extra dice become flavored, and its bonus damage converts to the enchantment's type. See equipment_design.md → *Enhancement and Enchantment*.
 
 **Generated Display Name**: The Item name composed from the Tier prefix, Property affixes, and Item Type when no Name Override is set. The Tier prefix is omitted at Tier 0 and for any Item Category listed under Tier Hidden For.
 
@@ -108,7 +110,7 @@ Defines the vocabulary used by `equipment_design.md` and `equipment_tests.md`. E
 
 ## Magical Item Generation
 
-**Magical Item Constraint**: The configuration handed to the magical-item generator — an Item Category restriction, an allowed Tier list with optional weights, a weighted Property pool, and an optional weighted Item Type pool. At most one Property is applied to a generated Item. A reserved name in the Property pool produces a tiered but propertyless result.
+**Magical Item Constraint**: The configuration handed to the magical-item generator — an Item Category restriction, an allowed Tier list with optional weights, a weighted Property pool, and an optional weighted Item Type pool. At most one Property is applied to a generated Item, plus an optional Secondary Property and an optional chance of being Mana-Bound. A reserved name in the Property pool produces a tiered but propertyless result.
 
 **Inline Magical Row**: A Roll Row whose payload is a Magical Item Constraint rather than a literal Item Type, resolved at roll time.
 
@@ -174,9 +176,9 @@ The Equipment domain exposes three detail-fetcher entry points so other domains 
 
 **Item Consumption**: Invoking a spell held by a Potion, Oil, Scroll, Wand, or other spell-storing Item. Consume Item applies the spell's effects to the target's Conditions, imposes Magic Toxicity per Item-form rules (Potion and Oil only), and decrements the Stack's Quantity by one for Consumables.
 
-**Consumable Saturation Base**: The per-Tier saturation imposed by Potions and Oils, indexed by the Item's Tier. *(configurable)*
+**Consumable Saturation Base**: The per-Tier magic toxicity imposed by Potions and Oils, indexed by the Item's Tier. *(configurable)*
 
-**Consumable Saturation Minimum**: The per-Tier floor below which caller-supplied reducers cannot push the imposed saturation. *(configurable)*
+**Consumable Saturation Minimum**: The per-Tier floor below which caller-supplied reducers cannot push the imposed magic toxicity. *(configurable)*
 
 **Lower Tier Multiplier**: The multiplier applied to both Consumable Saturation Base and Consumable Saturation Minimum when the target Creature's Tier is strictly lower than the Item's Tier. *(configurable)*
 
@@ -185,6 +187,38 @@ The Equipment domain exposes three detail-fetcher entry points so other domains 
 **Innately Usable**: An Item Type classification marking the Item as usable without magical knowledge. Multiplies Unit Price by the Innately Usable Price Multiplier.
 
 **Item-Only Spell**: A spell that can be invoked only through Item Consumption — never as a standalone Ability.
+
+## Loot Economy
+
+**Dormant**: An item whose magic does not work for its current bearer. It works as a mundane item of its type.
+
+**Secondary Property**: A Property that may sit alongside a Weapon's or Armor's one primary Property. A Stack carries at most Max Secondary Properties of them. *(configurable)*
+
+**Oathbound**: A Secondary Property. The item is sworn to one bearer and is Dormant for anyone else. Only its Oath Holder can swear it to someone new.
+
+**Oath Holder**: The lord, company, or other authority that commissioned an Oathbound item and may re-swear it.
+
+**Death Shatter**: A Secondary Property. When the bearer dies carrying the item, it is destroyed and deals force damage to the killer if within Death Shatter Range. *(configurable)*
+
+**Mana-Bound**: An item sold at a fraction of the normal magical price that is magical only on Game Days its bearer pays the Mana Upkeep. *(configurable)*
+
+**Mana Upkeep**: The Mana a Mana-Bound item's bearer spends each Game Day to keep it magical, set by the item's Tier. *(configurable)*
+
+**Provenance Mark**: A sigil in an item's aura naming its rightful owner. Merchants always see it and refuse to buy the item. Returning it earns the Provenance Return Reward. *(configurable)*
+
+**Semi-Sentient**: A weapon of Sentience Tier or higher. For a bearer it does not trust, its bonuses become penalties of the same size. *(configurable)*
+
+**Charge Tattoo**: A Tattoo whose magic has a limited number of charges, each used as a Free Action. It fades when the last charge is spent.
+
+**Essence Shard**: A Tiered crafting component made of condensed magic. Made by Sunder Enchantment, Condense Essence, or the restricted Reap Essence.
+
+**Lingering Essence Window**: How long after a death or a magic item's destruction its essence can still be drawn out: Reap Essence on a corpse, Sunder Enchantment on a remnant. *(configurable)*
+
+**Remnant**: What is left of a destroyed magic Weapon or Armor. Useless except as a Sunder Enchantment target within the Lingering Essence Window.
+
+**Salvage Ratio**: The share of an enchantment's value recovered as Essence Shards when it is sundered. *(configurable)*
+
+**Restricted Spell**: A spell whose casting is a crime and stains the caster's aura.
 
 ## Equip-Time Wiring
 

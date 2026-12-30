@@ -10,11 +10,24 @@ module Creatures
     # eval('2 * con', con: 14) → 28
     # eval('con / 2', con: 15) → 7  (floor)
     def eval(expr, vars = {})
-      tokens = tokenize(expr.to_s)
+      tokens = tokens_for(expr.to_s)
       parser = Parser.new(tokens, normalize_vars(vars))
       result = parser.expr
       raise ArgumentError, "trailing input in formula #{expr.inspect}" unless parser.done?
       result
+    end
+
+    TOKEN_CACHE_LIMIT = 500
+
+    # The formulas are a few strings from the rules files, read again and
+    # again: each is tokenized once.
+    def tokens_for(src)
+      cache = (@tokens ||= {})
+      cache[src] || begin
+        tokens = tokenize(src).each(&:freeze).freeze
+        cache.clear if cache.size >= TOKEN_CACHE_LIMIT
+        cache[src] = tokens
+      end
     end
 
     def tokenize(src)
@@ -105,6 +118,8 @@ module Creatures
         when :num then tok[1]
         when :ident
           name = tok[1]
+          # Division already rounds down, so floor(…) is its argument.
+          return factor if name == 'floor' && peek_op?('(')
           raise ArgumentError, "unknown formula variable #{name.inspect}" unless @vars.key?(name)
           @vars[name]
         else

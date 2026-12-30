@@ -30,13 +30,20 @@ module Encounter
       { severity: sev, mechanics: mechanics || [] }
     end
 
+    # Whether a Damage Type has a mechanic of this kind (its parents' included).
+    def mechanic(type, kind)
+      resolve_type(type)[:mechanics].find { |m| m['kind'] == kind.to_s }
+    end
+
     # Compute the Severity Map + side effects.
     #   raw               — raw damage integer
     #   type              — Damage Type name
     #   threshold         — Runtime Bucketing threshold (weapon/ability)
     #   damage_resilience — defender's Damage Resilience
     #   target_tags       — defender Creature tags (for upgrade_severity)
-    def compute(raw:, type:, threshold: 0, damage_resilience: 0, target_tags: [])
+    # +hit+ false is damage that is not a hit (Burning): the Damage Type's
+    # per-hit adjustment does not add to it.
+    def compute(raw:, type:, threshold: 0, damage_resilience: 0, target_tags: [], hit: true)
       resolved  = resolve_type(type)
       mechanics = resolved[:severity].is_a?(Hash) ? resolved[:mechanics] : resolved[:mechanics]
       mechanics = Array(resolved[:mechanics])
@@ -48,7 +55,7 @@ module Encounter
       mechanics.each do |m|
         case m['kind']
         when 'damage_per_hit'
-          amount += Integer(m['amount'] || 0)
+          amount += Integer(m['amount'] || 0) if hit
         when 'damage_multiplier'
           amount = (amount * (m['factor'] || m['amount'] || 1)).floor
         when 'upgrade_severity'
@@ -58,6 +65,8 @@ module Encounter
         when 'inflict'
           amt = m['amount'].to_s == 'damage_dealt' ? amount : Integer(m['amount'] || 0)
           side_effects << { kind: 'inflict', effect: m['effect'].to_s, amount: amt }
+        when 'reduce_bleeding'
+          side_effects << { kind: 'reduce_bleeding', constant: Integer(m['constant'] || 0) }
         end
       end
 
@@ -89,11 +98,11 @@ module Encounter
     # Critical Modifier For a Damage Type — the integer to set as the
     # attacker Roll's `critical_modifier`. Reads the Type's
     # `critical_value` Mechanic (resolving the parent chain); falls back
-    # to the Roll struct default of 2 when absent.
+    # to the Critical Modifier when absent.
     def critical_modifier_for(type)
       mechanics = Array(resolve_type(type)[:mechanics])
       cv = mechanics.find { |m| m['kind'] == 'critical_value' }
-      cv ? Integer(cv['amount']) : 2
+      cv ? Integer(cv['amount']) : DiceResolution.config.critical_modifier
     end
 
     def condition_met?(condition, target_tags)

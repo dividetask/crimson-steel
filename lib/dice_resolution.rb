@@ -51,6 +51,45 @@ module DiceResolution
     end
   end
 
+  # A Check succeeds at the Default Success Threshold, never below it: an
+  # attack hits, a cast takes hold (check_resolution_design.md → The result).
+  def success?(degree_of_success, cfg: config)
+    degree_of_success.to_i >= cfg.default_success_threshold
+  end
+
+  # A Roll's Outcome in words. +fumble_threshold+: the Roll's own (Methodical,
+  # feats.yaml), the Default Fumble Threshold when nil.
+  def outcome_label(degree_of_success, fumble_threshold = nil, cfg: config)
+    dos = degree_of_success.to_i
+    if dos >= cfg.default_success_threshold then 'Success'
+    elsif dos <= -(fumble_threshold || cfg.default_fumble_threshold).to_i then 'Fumble'
+    else 'Failure'
+    end
+  end
+
+  # A Critical (dice_resolution_design.md → Tell a Critical).
+  def critical?(ace_count:, degree_of_success:, cfg: config)
+    ace_count.to_i >= cfg.critical_ace_threshold &&
+      degree_of_success.to_i >= cfg.critical_success_threshold
+  end
+
+  CIRCUMSTANCE = 'Circumstance'.freeze
+
+  # What a Roll's Circumstance amounts to: its highest Bonus and its worst
+  # Penalty, combined (the DM's box shows it —
+  # docs/project/action_flow.md → Fudging).
+  def circumstance_of(list)
+    amounts = Array(list).select { |type, _| type == CIRCUMSTANCE }.map { |_, amount| amount.to_i }
+    [amounts.select(&:positive?).max, amounts.select(&:negative?).min].compact.sum
+  end
+
+  # +list+ with every Circumstance entry replaced by one of +amount+ (none
+  # when zero): the DM set the Roll's Circumstance.
+  def with_circumstance(list, amount)
+    rest = Array(list).reject { |type, _| type == CIRCUMSTANCE }
+    amount.to_i.zero? ? rest : rest + [[CIRCUMSTANCE, amount.to_i]]
+  end
+
   def net_modifier(list)
     highest = {}
     lowest  = {}
@@ -65,7 +104,6 @@ module DiceResolution
     highest.values.sum + lowest.values.sum
   end
 
-  ASCENDANCY_PER_POINT = 2
 
   # The list with its derived Ascendancy entry appended (or unchanged when no
   # Inherent imbalance is present).
@@ -78,7 +116,8 @@ module DiceResolution
   # Derived only when an Inherent *Penalty* (value <= 0; 0 counts — the
   # injected Tier-0 opponent) is present, so a Roll with an Inherent Bonus but
   # no opposing creature derives nothing. Magnitude is
-  # `floor(PER_POINT x gap)`, the gap measured on effective (0 -> 0.5) values.
+  # `floor(Ascendancy Per Point x gap)`, the gap measured on effective values
+  # (0 -> Tier Zero Value).
   # The Ruby twin of `ascendancy.js`.
   def ascendancy_modifier(list)
     bonus = 0.0
@@ -96,17 +135,18 @@ module DiceResolution
     return nil unless penalty_present
     gap = ascendancy_effective(bonus) - ascendancy_effective(-penalty)
     return nil if gap.zero?
-    magnitude = (ASCENDANCY_PER_POINT * gap.abs).floor
+    magnitude = (config.ascendancy_per_point * gap.abs).floor
     return nil if magnitude.zero?
     ['Ascendancy', gap.negative? ? -magnitude : magnitude]
   end
 
   # Tier 0 -> 0.5: a zero side of the comparison reads as the Tier-0 value.
   def ascendancy_effective(value)
-    value.zero? ? 0.5 : value
+    value.zero? ? Creatures::Config.tier_zero_value : value
   end
 end
 
 require_relative 'dice_resolution/config'
+require_relative 'creatures/config'
 require_relative 'dice_resolution/roll'
 require_relative 'dice_resolution/translate'

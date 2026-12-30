@@ -1,0 +1,238 @@
+require 'spec_helper'
+require 'rack/test'
+require 'json'
+require 'tmpdir'
+require_relative '../../app'
+
+# encounter_design.md → Conditions on a turn → Conditions from a Save. Goes
+# through the real POST /encounter/resolve_cast route, which reads the Save's
+# `fail` / `success` outcomes off the resolved Variant.
+RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: :request do
+  include Rack::Test::Methods
+  def app = Sinatra::Application
+
+  let(:tmp) { Dir.mktmpdir('save-cond') }
+  after { FileUtils.remove_entry(tmp) if File.exist?(tmp) }
+
+  def creature
+    obj = Object.new
+    obj.define_singleton_method(:tier) { 1 }
+    obj.define_singleton_method(:attribute_value) { |_a| 18 }
+    obj.define_singleton_method(:ranks_for) { |_k| 4 }
+    obj.define_singleton_method(:max_mana) { 20 }
+    obj.define_singleton_method(:max_hit_points) { 60 }
+    obj.define_singleton_method(:tags) { [] }
+    obj.define_singleton_method(:name) { 'Caster' }
+    obj
+  end
+
+  before do
+    allow_any_instance_of(Sinatra::Application).to receive(:dm_host?).and_return(true)
+    Atlas.state = Atlas::State.new({}, data_path: File.join(tmp, 'atlas.json'))
+    Conditions.store = Conditions::Store.new({}, data_path: File.join(tmp, 'conditions.json'))
+    catalog = Conditions::Catalog.load
+    @cond = Hash.new { |h, k| h[k] = Conditions::Instance.new(catalog: catalog) }
+    Encounter.state = Encounter::State.new(
+      {}, data_path: File.join(tmp, 'encounter.json'),
+      creature_lookup: ->(_id) { creature }, conditions_for: ->(id) { @cond[id.to_s] }
+    )
+    @caster = Encounter.state.add_combatant('1')
+    @target = Encounter.state.add_combatant('2')
+  end
+
+  # Cast +spell_name+ at the target, whose Save rolled +save+ Successes
+  # against the caster's 2.
+  def cast(spell_name, save:, commit: true)
+    header 'Host', 'localhost'
+    post '/encounter/resolve_cast', JSON.generate(
+      commit: commit, spell_name: spell_name, spell: { name: spell_name, cast_competency: 0 },
+      caster: { id: @caster[:id], dice: 4, speed: 0, successes: 2 },
+      targets: [{ id: @target[:id], save: { successes: save } }]
+    ), 'CONTENT_TYPE' => 'application/json', 'REMOTE_ADDR' => '127.0.0.1'
+    expect(last_response.status).to eq(200), last_response.body
+    JSON.parse(last_response.body)['targets'].first
+  end
+
+  def target_conditions = @cond['2'].active_conditions
+
+  describe 'the cold and lightning ladders' do
+    def names = target_conditions.map { |c| c[:name] }
+
+    it 'hampers a creature that fails against Ice Ball' do
+      expect(cast('Ice Ball', save: 0)['outcome']).to eq('failed_save')
+      expect(names).to eq(['hampered'])
+      expect(target_conditions.first[:turns_left]).to eq(1)
+    end
+
+    it 'freezes a creature in place that fails against Ice Storm, and hampers one that saves' do
+      cast('Ice Storm', save: 0)
+      expect(names).to eq(['partially_frozen'])
+      @cond['2'].remove_condition('partially_frozen') rescue nil
+      @cond.delete('2')
+      cast('Ice Storm', save: 5)
+      expect(names).to eq(['hampered'])
+    end
+
+    it 'shocks a creature that fails against Ball Lightning by the damage it took' do
+      out = cast('Ball Lightning', save: 0)
+      dealt = out['applied'].find { |e| e['kind'] == 'damage' }['severity_map'].values.sum
+      expect(dealt).to be > 0
+      expect(out['applied']).to include('kind' => 'shock', 'amount' => dealt)
+      expect(@cond['2'].state.shock).to eq(dealt)
+    end
+  end
+
+  it 'lays the fail Condition for the Spell\'s turns on a target that fails' do
+    out = cast('Giggles', save: 0) # fail: distracted, duration: 1 turn
+    expect(out['outcome']).to eq('failed_save')
+    expect(out['applied']).to eq([{ 'kind' => 'effect', 'name' => 'distracted', 'turns' => 1 }])
+    expect(target_conditions).to eq([{ name: 'distracted', turns_left: 1 }])
+  end
+
+  it 'lays nothing on a target that saves' do
+    expect(cast('Giggles', save: 5)['outcome']).to eq('saved_negated')
+    expect(target_conditions).to eq([])
+  end
+
+  it 'halves Harm on a target that saves, and lands none of its toxicity' do
+    full = cast('Lesser Harm', save: 0, commit: false)
+    expect(full['outcome']).to eq('failed_save')
+    out = cast('Lesser Harm', save: 5)
+    expect(out['outcome']).to eq('saved_halved')
+    expect(out['applied'].first['amount']).to eq(full['applied'].first['amount'] / 2)
+    expect(@cond['2'].state.magic_toxicity).to eq(0)
+  end
+
+  it 'lays every Condition of a list outcome (a laughing fit is stunned and prone)' do
+    cast('Hideous Laughter', save: 0) # fail: [stunned, prone], duration: rank turns
+    expect(target_conditions.map { |c| c[:name] }).to eq(%w[stunned prone])
+    expect(target_conditions.map { |c| c[:turns_left] }.uniq).to eq([4]) # rank = casting Skill ranks
+    expect(@cond['2'].free_saves.map { |f| f[:conditions].map { |c| c[:name] } }).to eq([%w[stunned]])
+  end
+
+  describe 'other results above a score (`above`: Lesser Paralyze, Wisdom 10)' do
+    def wisdom(n) = allow_any_instance_of(Creatures::Accessor).to receive(:attribute_value).and_wrap_original { |m, a| a.to_s == 'wis' ? n : m.call(a) }
+
+    it 'paralyzes a target at the score, with a free save, and leaves one that saves alone' do
+      wisdom(10)
+      cast('Lesser Paralyze', save: 0)
+      expect(target_conditions).to eq([{ name: 'paralyzed', turns_left: 4 }])
+      expect(@cond['2'].free_saves.size).to eq(1)
+      @cond.delete('2')
+      cast('Lesser Paralyze', save: 5)
+      expect(target_conditions).to eq([])
+    end
+
+    it 'stuns one above it, and hampers it on a made save' do
+      wisdom(11)
+      cast('Lesser Paralyze', save: 0)
+      expect(target_conditions).to eq([{ name: 'stunned', turns_left: 4 }])
+      @cond.delete('2')
+      cast('Lesser Paralyze', save: 5)
+      expect(target_conditions).to eq([{ name: 'hampered', turns_left: 4 }])
+    end
+
+    it 'is not asked by Paralyze' do
+      wisdom(20)
+      cast('Paralyze', save: 0)
+      expect(target_conditions.map { |c| c[:name] }).to eq(%w[paralyzed])
+    end
+  end
+
+  it 'lays the success Condition on a target that saves' do
+    cast('Starburst', save: 5) # fail: blind, success: clouded_vision, rank turns
+    expect(target_conditions).to eq([{ name: 'clouded_vision', turns_left: 4 }])
+  end
+
+  it 'lays the fail Condition, not the success one, on a target that fails' do
+    cast('Starburst', save: 0)
+    expect(target_conditions).to eq([{ name: 'blind', turns_left: 4 }])
+  end
+
+  it 'marks the Conditions of a Spell with a free escape save, with its caster\'s Tier (Confusion, Call of Kali Ma)' do
+    { 'Lingering Confusion' => %w[wis confused], 'Call of Kali Ma' => %w[con paralyzed] }.each do |spell, (attr, cond)|
+      @cond.delete('2')
+      cast(spell, save: 0)
+      save = @cond['2'].free_saves.first
+      expect(save).to include(attribute: attr, spell: spell, caster_tier: Integer)
+      expect(save[:conditions].map { |c| c[:name] }).to eq([cond])
+      expect(@cond['2'].break_free_conditions).to eq([])
+    end
+  end
+
+  it 'marks the Conditions of a Spell with a full-turn escape save (Blinding Flash)' do
+    cast('Blinding Flash', save: 0)
+    held = @cond['2'].break_free_conditions.first
+    expect(held).to include(save: 'dex')
+    expect(held[:escape]).to include('action' => 'full turn', 'on_success' => 'step_down')
+  end
+
+  it 'deals emotional damage with its Condition, half and the lesser one on a success (Standard Fear)' do
+    failed = cast('Standard Fear', save: 0)
+    expect(failed['applied'].find { |a| a['kind'] == 'damage' }).to include('damage_type' => 'emotional')
+    expect(target_conditions.map { |c| c[:name] }).to eq(['frightened'])
+    @cond['2'].remove_effects_named('frightened')
+    saved = cast('Standard Fear', save: 5)
+    expect(saved['outcome']).to eq('saved_halved')
+    expect(target_conditions.map { |c| c[:name] }).to eq(['shaken'])
+  end
+
+  it 'lays nothing on an observer who rolls the Save (Blindspot)' do
+    cast('Blindspot', save: 0)
+    expect(target_conditions).to eq([])
+    expect(@cond['1'].active_conditions).to eq([])
+  end
+
+  it 'fails a Save less than the Default Success Threshold ahead of the cast' do
+    expect(cast('Daze', save: 3)['outcome']).to eq('failed_save')
+    expect(target_conditions).to eq([{ name: 'distracted', turns_left: 1 }])
+  end
+
+  it 'makes a Save the Default Success Threshold ahead of the cast' do
+    expect(cast('Daze', save: 4)['outcome']).to eq('saved_negated')
+    expect(target_conditions).to eq([])
+  end
+
+  # abilities_design.md → Saves and spell attacks: whether the cast took hold
+  # and whether the Save fumbled are two questions.
+  describe 'a fumbled Save' do
+    it 'lays the fail Condition on a Save that failed without fumbling' do
+      out = cast('Daze', save: 0) # fail: distracted, fumble: stunned
+      expect(out['outcome']).to eq('failed_save')
+      expect(target_conditions).to eq([{ name: 'distracted', turns_left: 1 }])
+      expect(cast('Daze', save: -1)['outcome']).to eq('failed_save')
+    end
+
+    it 'lays the fumble Condition, in place of the fail one, on a Save with two net failures' do
+      out = cast('Daze', save: -2)
+      expect(out['outcome']).to eq('fumbled_save')
+      expect(target_conditions).to eq([{ name: 'stunned', turns_left: 1 }])
+    end
+
+    it 'is a plain failure where the Save names no fumble outcome' do
+      expect(cast('Lingering Confusion', save: -3)['outcome']).to eq('failed_save')
+      expect(target_conditions).to eq([{ name: 'confused', turns_left: 4 }])
+    end
+
+    it 'takes the place of the Condition the Area lays on entry (Strangling Vines: pinned, not held)' do
+      cast('Strangling Vines', save: -2)
+      expect(target_conditions.map { |c| c[:name] }).to contain_exactly('hampered', 'pinned')
+    end
+
+    it 'leaves the entry Condition on a plain failure' do
+      cast('Entangle', save: 0)
+      expect(target_conditions.map { |c| c[:name] }).to contain_exactly('hampered', 'held')
+    end
+  end
+
+  it 'hampers a creature that saves against Entangle' do
+    cast('Entangle', save: 5)
+    expect(target_conditions.map { |c| c[:name] }).to eq(['hampered'])
+  end
+
+  it 'previews the Condition without laying it' do
+    out = cast('Giggles', save: 0, commit: false)
+    expect(out['applied']).to eq([{ 'kind' => 'effect', 'name' => 'distracted', 'turns' => 1 }])
+    expect(target_conditions).to eq([])
+  end
+end

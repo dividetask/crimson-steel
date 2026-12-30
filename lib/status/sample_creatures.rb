@@ -225,7 +225,7 @@ module Status
         id: 1,
         label: 'Ash Windmere — Tier 3 Bard with full kit',
         header: { name: 'Ash Windmere', player: 'Sam',
-                  summary: 'Human Bard 3', tier: 3, bab: 4 },
+                  summary: 'Human Bard 3', tier: 3, martial_ranks: 4 },
         attributes: attrs,
         # Belt of Dexterity +2 (Guidance) — shown as a green "+2" beside DEX
         # and folded into the Effective Dexterity the popup's rolls use.
@@ -253,12 +253,12 @@ module Status
         # illustrative conditional resistance on Constitution (renders the
         # "*+1") so the demo shows the +2+1*+1 form.
         attributes_table: [
-          { attr: 'Strength',     score: 14, half: 7,  check: { dice: 3, bonus: 2, ranks: 0 }, save: { dice: 3, bonus: 2, ranks: 2, tokens: [{ amount: 1, conditional: false }] }, untrained: { dice: 4, bonus: 1, ranks: 1 } },
-          { attr: 'Dexterity',    score: 18, half: 9,  check: { dice: 3, bonus: 2, ranks: 0 }, save: { dice: 3, bonus: 2, ranks: 2, tokens: [{ amount: 1, conditional: false }] }, attr_bonus: 2, untrained: { dice: 4, bonus: 1, ranks: 1 } },
-          { attr: 'Constitution', score: 16, half: 8,  check: { dice: 3, bonus: 2, ranks: 0 }, save: { dice: 3, bonus: 2, ranks: 2, tokens: [{ amount: 1, conditional: false }, { amount: 1, conditional: true }] }, untrained: { dice: 4, bonus: 1, ranks: 1 } },
-          { attr: 'Intelligence', score: 17, half: 8,  check: { dice: 3, bonus: 2, ranks: 0 }, save: { dice: 3, bonus: 2, ranks: 2, tokens: [{ amount: 1, conditional: false }] }, untrained: { dice: 4, bonus: 1, ranks: 1 } },
-          { attr: 'Wisdom',       score: 20, half: 10, check: { dice: 3, bonus: 2, ranks: 0 }, save: { dice: 3, bonus: 2, ranks: 2, tokens: [{ amount: 1, conditional: false }] }, untrained: { dice: 4, bonus: 1, ranks: 1 } },
-          { attr: 'Charisma',     score: 22, half: 11, check: { dice: 3, bonus: 2, ranks: 0 }, save: { dice: 3, bonus: 2, ranks: 2, tokens: [{ amount: 1, conditional: false }] }, untrained: { dice: 4, bonus: 1, ranks: 1 } }
+          { attr: 'Strength',     score: 14, contribution: 2,  check: { dice: 3, bonus: 2, ranks: 0 }, save: { dice: 3, bonus: 2, ranks: 2, tokens: [{ amount: 1, conditional: false }] }, untrained: { dice: 4, bonus: 1, ranks: 1 } },
+          { attr: 'Dexterity',    score: 18, contribution: 4,  check: { dice: 3, bonus: 2, ranks: 0 }, save: { dice: 3, bonus: 2, ranks: 2, tokens: [{ amount: 1, conditional: false }] }, attr_bonus: 2, untrained: { dice: 4, bonus: 1, ranks: 1 } },
+          { attr: 'Constitution', score: 16, contribution: 3,  check: { dice: 3, bonus: 2, ranks: 0 }, save: { dice: 3, bonus: 2, ranks: 2, tokens: [{ amount: 1, conditional: false }, { amount: 1, conditional: true }] }, untrained: { dice: 4, bonus: 1, ranks: 1 } },
+          { attr: 'Intelligence', score: 17, contribution: 3,  check: { dice: 3, bonus: 2, ranks: 0 }, save: { dice: 3, bonus: 2, ranks: 2, tokens: [{ amount: 1, conditional: false }] }, untrained: { dice: 4, bonus: 1, ranks: 1 } },
+          { attr: 'Wisdom',       score: 20, contribution: 5, check: { dice: 3, bonus: 2, ranks: 0 }, save: { dice: 3, bonus: 2, ranks: 2, tokens: [{ amount: 1, conditional: false }] }, untrained: { dice: 4, bonus: 1, ranks: 1 } },
+          { attr: 'Charisma',     score: 22, contribution: 6, check: { dice: 3, bonus: 2, ranks: 0 }, save: { dice: 3, bonus: 2, ranks: 2, tokens: [{ amount: 1, conditional: false }] }, untrained: { dice: 4, bonus: 1, ranks: 1 } }
         ],
         items: {
           equipped: [{ name: 'Rapier' }, { name: 'Hand Crossbow' }, { name: 'Studded Leather' }, { name: 'Belt of Dexterity +2' }, { name: 'Cloak of Resistance +1' }],
@@ -277,15 +277,15 @@ module Status
           { name: 'Bardic Inspiration',      description: 'While performing, spend 1 mana (once per turn) to grant a pool of luck. Each point lets you or an ally reroll a single die before the initial check. Successes grant 1 luck (must be used before your next turn); a fumble awards luck to the DM instead.' },
           { name: 'Jack Of All Trades',      description: 'Treat all skills (except restricted skills) as trained, with effective ranks equal to half your level on checks where you have no ranks.' },
           { name: 'Better Lucky Than Good',  description: 'Spend 3 mana during a round you cannot act (e.g. surprise round). Attacks against you (including spells) are made with half as many dice (min 3). Enemies are unconsciously aware of the penalty.' },
-          { name: 'Performance Feat',        description: 'Gain Familiar, Social Spell, Spell Focus (Enchantment), or Spell Focus (Illusion) as a bonus feat.' },
+          { name: 'Performance Feat',        description: 'Gain Familiar, Social Spell, School Specialization (Enchantment), or School Specialization (Illusion) as a bonus feat.' },
           { name: 'Silver Tongue',           description: '+1 inherent bonus to Persuasion and Deception checks; applies when using versatile performance.' },
           { name: 'Unsettling Words',        description: 'Spend a luck point from your performance before an enemy rolls; pick one of their dice to reroll.' },
           { name: 'Versatile Performance',   description: 'No description yet.' }
         ],
         spells: [
-          { tier: 0, names: ['Repair'] },
-          { tier: 1, names: ['Charm Person', 'Healing Word'] },
-          { tier: 2, names: ['Suggestion'] }
+          { tier: 0, names: ['Message'] },
+          { tier: 1, names: ['Lesser Charm', 'Lesser Healing Word'] },
+          { tier: 2, names: ['Standard Charm'] }
         ],
         rituals: [{ tier: 1, names: ['Comprehend Languages', 'Detect Magic'] }],
         item_spells: [],
@@ -305,7 +305,7 @@ module Status
         id: 2,
         label: 'Bryn Ironvein — Tier 1 Fighter, pure martial',
         header: { name: 'Bryn Ironvein', player: 'Mira',
-                  summary: 'Dwarf Fighter 3', tier: 1, bab: 5 },
+                  summary: 'Dwarf Fighter 3', tier: 1, martial_ranks: 5 },
         attributes: attrs,
         classes: classes,
         vitals: {
@@ -323,12 +323,12 @@ module Status
           { name: 'Dodge',     speed: 0, roll: '3d', attack_bonus: 0, dmg_bonus: nil, bleed: nil, mt: nil, notes: '' }
         ],
         attributes_table: [
-          { attr: 'Strength',     score: 19, half: 9,  check: { dice: 4, bonus: 0 }, save: { dice: 4, bonus: 0 } },
-          { attr: 'Dexterity',    score: 11, half: 5,  check: { dice: 3, bonus: 2 }, save: { dice: 3, bonus: 0 } },
-          { attr: 'Constitution', score: 20, half: 10, check: { dice: 4, bonus: 0 }, save: { dice: 4, bonus: 0 } },
-          { attr: 'Intelligence', score: 10, half: 5,  check: { dice: 3, bonus: 2 }, save: { dice: 3, bonus: 0 } },
-          { attr: 'Wisdom',       score: 13, half: 6,  check: { dice: 3, bonus: 2 }, save: { dice: 3, bonus: 0 } },
-          { attr: 'Charisma',     score: 7,  half: 3,  check: { dice: 3, bonus: 0 }, save: { dice: 3, bonus: 0 } }
+          { attr: 'Strength',     score: 19, contribution: 4,  check: { dice: 4, bonus: 0 }, save: { dice: 4, bonus: 0 } },
+          { attr: 'Dexterity',    score: 11, contribution: 0,  check: { dice: 3, bonus: 2 }, save: { dice: 3, bonus: 0 } },
+          { attr: 'Constitution', score: 20, contribution: 5, check: { dice: 4, bonus: 0 }, save: { dice: 4, bonus: 0 } },
+          { attr: 'Intelligence', score: 10, contribution: 0,  check: { dice: 3, bonus: 2 }, save: { dice: 3, bonus: 0 } },
+          { attr: 'Wisdom',       score: 13, contribution: 1,  check: { dice: 3, bonus: 2 }, save: { dice: 3, bonus: 0 } },
+          { attr: 'Charisma',     score: 7,  contribution: -2,  check: { dice: 3, bonus: 0 }, save: { dice: 3, bonus: 0 } }
         ],
         items: {
           equipped: [{ name: 'Warhammer' }, { name: 'Tower shield' }, { name: 'Chain mail' }],
@@ -339,7 +339,7 @@ module Status
         },
         item_descriptions: [],
         abilities: [
-          { name: 'Darkvision',         description: 'No description yet.' },
+          { name: 'Low Light Vision',   description: 'No description yet.' },
           { name: 'Dwarven Resilience', description: 'No description yet.' },
           { name: 'Stonecunning',       description: 'No description yet.' },
           { name: 'Weapon Training',    description: 'No description yet.' },
@@ -355,12 +355,12 @@ module Status
     def veyl_aetheris
       attrs = { str: 7, dex: 17, con: 11, int: 17, wis: 11, cha: 13 }
       classes = [{ key: 'arcane_trickster', level: 4,
-                   trained_skills: %w[arcana stealth larceny sleight_of_hand deception persuasion perception game_chess] }]
+                   trained_skills: %w[arcana stealth larceny deception persuasion perception game_board] }]
       base_data(
         id: 9,
         label: 'Veyl Aetheris — Tier 2 Arcane Trickster (Archetype demo)',
         header: { name: 'Veyl Aetheris', player: nil,
-                  summary: 'High Elf Arcane Trickster 4', tier: 2, bab: 4 },
+                  summary: 'High Elf Arcane Trickster 4', tier: 2, martial_ranks: 4 },
         attributes: attrs,
         classes: classes,
         vitals: {
@@ -379,12 +379,12 @@ module Status
           { name: 'Dodge',    speed: 0, roll: '3d', attack_bonus: 1, dmg_bonus: nil, bleed: nil, mt: nil, notes: '' }
         ],
         attributes_table: [
-          { attr: 'Strength',     score: 7,  half: 3, check: { dice: 3, bonus: 0 }, save: { dice: 3, bonus: 0 } },
-          { attr: 'Dexterity',    score: 17, half: 8, check: { dice: 3, bonus: 2 }, save: { dice: 3, bonus: 2 } },
-          { attr: 'Constitution', score: 11, half: 5, check: { dice: 3, bonus: 1 }, save: { dice: 3, bonus: 0 } },
-          { attr: 'Intelligence', score: 17, half: 8, check: { dice: 3, bonus: 2 }, save: { dice: 3, bonus: 2 } },
-          { attr: 'Wisdom',       score: 11, half: 5, check: { dice: 3, bonus: 1 }, save: { dice: 3, bonus: 0 } },
-          { attr: 'Charisma',     score: 13, half: 6, check: { dice: 3, bonus: 1 }, save: { dice: 3, bonus: 0 } }
+          { attr: 'Strength',     score: 7,  contribution: -2, check: { dice: 3, bonus: 0 }, save: { dice: 3, bonus: 0 } },
+          { attr: 'Dexterity',    score: 17, contribution: 3, check: { dice: 3, bonus: 2 }, save: { dice: 3, bonus: 2 } },
+          { attr: 'Constitution', score: 11, contribution: 0, check: { dice: 3, bonus: 1 }, save: { dice: 3, bonus: 0 } },
+          { attr: 'Intelligence', score: 17, contribution: 3, check: { dice: 3, bonus: 2 }, save: { dice: 3, bonus: 2 } },
+          { attr: 'Wisdom',       score: 11, contribution: 0, check: { dice: 3, bonus: 1 }, save: { dice: 3, bonus: 0 } },
+          { attr: 'Charisma',     score: 13, contribution: 1, check: { dice: 3, bonus: 1 }, save: { dice: 3, bonus: 0 } }
         ],
         items: {
           equipped: [{ name: 'Shortbow' }, { name: 'Dagger' }, { name: 'Studded Leather' }],
@@ -404,12 +404,11 @@ module Status
           { name: 'Danger Sense',         description: 'No description yet.' },
           { name: 'Combat Trickery',      description: 'No description yet.' },
           { name: 'Mage Hand Legerdemain', description: 'No description yet.' },
-          { name: 'Elemental Dart',       description: 'No description yet.' }
+          { name: 'Cold Dart',            description: 'No description yet.' }
         ],
         spells: [
-          { tier: 0, names: ['Light', 'Message'] },
-          { tier: 1, names: ['Fire Dart', 'Silent Portal'] },
-          { tier: 2, names: ['Hideous Laughter'] }
+          { tier: 0, names: ['Light', 'Message', 'Fire Dart', 'Silent Portal'] },
+          { tier: 1, names: ['Laughing Fit'] }
         ],
         rituals: [], item_spells: [],
         active_effects: [
@@ -418,7 +417,7 @@ module Status
         usable_spells: [
           { name: 'Fire Dart',         casting_time: '1 action', mana_cost: 1, save_tn: nil },
           { name: 'Silent Portal',     casting_time: '1 action', mana_cost: 2, save_tn: 7 },
-          { name: 'Hideous Laughter',  casting_time: '1 action', mana_cost: 3, save_tn: 7 }
+          { name: 'Laughing Fit',      casting_time: '1 action', mana_cost: 3, save_tn: 7 }
         ],
         notes: []
       )
@@ -428,11 +427,11 @@ module Status
 
     def daven_korr_npc
       attrs = { str: 10, dex: 10, con: 11, int: 12, wis: 13, cha: 14 }
-      classes = [{ key: 'commoner', level: 1, trained_skills: %w[perception persuasion] }]
+      classes = [{ key: 'serf', level: 1, trained_skills: %w[perception persuasion] }]
       simple_demo(
         id: 2001, label: 'Daven Korr — NPC quest-giver',
         roster_group: :npcs,
-        header: { name: 'Daven Korr', player: nil, summary: 'Human Commoner 1', tier: 1, bab: 0 },
+        header: { name: 'Daven Korr', player: nil, summary: 'Human Serf 1', tier: 1, martial_ranks: 0 },
         attributes: attrs, classes: classes,
         speed: 30,
         items: { equipped: [{ name: 'Robes' }], consumable: [], ammunition: [], other: [] }
@@ -466,11 +465,11 @@ module Status
                        category: 'general_red_tier'),
         template_demo(id: 304, name: 'Cultist', race: 'human', tier: 0,
                        attrs: { str: 10, dex: 11, con: 12, int: 11, wis: 13, cha: 12 },
-                       classes: [{ key: 'cleric', level: 1, trained_skills: %w[religion intimidate] }],
+                       classes: [{ key: 'cleric', level: 1, trained_skills: %w[lore_religion intimidate] }],
                        category: 'general_red_tier'),
         template_demo(id: 305, name: 'Cult Fanatic', race: 'human', tier: 0,
                        attrs: { str: 10, dex: 12, con: 13, int: 12, wis: 14, cha: 14 },
-                       classes: [{ key: 'cleric', level: 2, trained_skills: %w[religion intimidate persuasion] }],
+                       classes: [{ key: 'cleric', level: 2, trained_skills: %w[lore_religion intimidate persuasion] }],
                        category: 'general_red_tier')
       ]
     end
@@ -491,7 +490,7 @@ module Status
                        category: 'rise_of_the_slavelords'),
         template_demo(id: 353, name: 'Orc Interpreter', race: 'half_orc', tier: 1,
                        attrs: { str: 12, dex: 12, con: 12, int: 12, wis: 10, cha: 10 },
-                       classes: [{ key: 'rogue', level: 1, trained_skills: %w[linguistics persuasion] }],
+                       classes: [{ key: 'rogue', level: 1, trained_skills: %w[lore_linguistics persuasion] }],
                        category: 'rise_of_the_slavelords'),
         template_demo(id: 354, name: 'Stockade Guard', race: 'human', tier: 1,
                        attrs: { str: 14, dex: 12, con: 14, int: 10, wis: 12, cha: 10 },
@@ -523,7 +522,7 @@ module Status
       tier    = (accessor.tier rescue 0)
       max_hp  = (accessor.max_hit_points rescue 0)
       max_mana = (accessor.max_mana rescue 0)
-      bab     = (accessor.ranks_for('martial') rescue 0)
+      martial = (accessor.ranks_for('martial') rescue 0)
       init    = (accessor.attribute_value(:wis) rescue 0) / 2
 
       abilities = (accessor.granted_abilities rescue []).map do |g|
@@ -534,7 +533,7 @@ module Status
         id: accessor.id,
         label: accessor.name,
         roster_group: :template,
-        header: { name: accessor.name, player: accessor.player, summary: summary, tier: tier, bab: bab },
+        header: { name: accessor.name, player: accessor.player, summary: summary, tier: tier, martial_ranks: martial },
         attributes: attrs,
         classes: classes,
         vitals: {
@@ -577,7 +576,7 @@ module Status
         roster_group: :template,
         category: category,
         header: { name: name, player: nil, summary: summary_parts.join(' '),
-                  tier: tier, bab: 0 },
+                  tier: tier, martial_ranks: 0 },
         attributes: attrs, classes: classes,
         speed: 30,
         items: { equipped: [], consumable: [], ammunition: [], other: [] }
@@ -684,14 +683,8 @@ module Status
       def level_for_ability(_name) = 0
     end
 
-    # Render `perform_dance` as `Perform (Dance)`, `sleight_of_hand`
-    # as `Sleight Of Hand`, `game_chess` as `Game (Chess)`, etc.
     def pretty_skill_name(key)
-      if key.include?('_') && Proficiencies.skills.key?("#{key.split('_').first}_")
-        family, *rest = key.split('_')
-        return "#{family.capitalize} (#{rest.map(&:capitalize).join(' ')})"
-      end
-      key.split('_').map(&:capitalize).join(' ')
+      Proficiencies.pretty_name(key)
     end
   end
 end

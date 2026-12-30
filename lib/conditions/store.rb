@@ -1,3 +1,4 @@
+require_relative '../data_dir'
 require 'fileutils'
 require 'json'
 
@@ -12,7 +13,7 @@ module Conditions
   # resolves to a fresh empty State (full HP, no afflictions) and is
   # only written out once something mutates it.
   class Store
-    DATA_PATH    = File.expand_path('../../data/conditions_data.json', __dir__)
+    DATA_PATH    = DataDir.path('conditions_data.json')
     EXAMPLE_PATH = File.expand_path('../../docs/common/conditions/conditions_data.example.json', __dir__)
 
     attr_reader :data_path, :catalog
@@ -26,11 +27,32 @@ module Conditions
     def initialize(raw = {}, data_path: DATA_PATH, catalog: nil)
       @data_path = data_path
       @catalog   = catalog || Catalog.load
-      @states    = {}
+      load_raw(raw)
+    end
+
+    # What a saved store holds (to_h), read into this one.
+    def load_raw(raw)
+      @states = {}
       (raw['creatures'] || {}).each do |id, state_hash|
         @states[id.to_s] = State.load(state_hash)
       end
       @zone_effects = (raw['zone_effects'] || []).map { |z| normalize_zone_effect(z) }
+      # What the effects log compares the next save with (lib/effect_log.rb).
+      @logged = to_h['creatures']
+    end
+    private :load_raw
+
+    # Every Creature's Conditions as they would be saved, to take back later (TurnUndo).
+    def snapshot = JSON.parse(JSON.generate(to_h))
+
+    # Go back to what +snapshot+ returned.
+    def restore!(raw)
+      was = @logged
+      load_raw(raw)
+      # The effects log reads a turn taken back as the changes it undoes.
+      @logged = was
+      persist!
+      self
     end
 
     # ---------- Zone Effects (module-level, not per-Creature) ----------
@@ -88,6 +110,23 @@ module Conditions
       removable
     end
 
+    # ---------- Time passing ----------
+
+    # The clock has moved to +current_round+, +rounds+ Rounds on, outside a
+    # fight (conditions_design.md → Pass Time): on every recorded Creature
+    # but +except+, an Effect whose end Round has come is over, and one timed
+    # in turns counts each Round as a turn. Returns { creature_id => removed }.
+    def pass_time(current_round:, rounds: 0, except: [])
+      skip = Array(except).map(&:to_s)
+      @states.keys.each_with_object({}) do |id, out|
+        next if skip.include?(id)
+        inst    = instance_for(id)
+        removed = inst.clear_expired_effects(current_round)
+        removed += inst.pass_turns(rounds) if rounds.positive?
+        out[id] = removed unless removed.empty?
+      end
+    end
+
     # ---------- Reads ----------
 
     # The stored State for a Creature, or a fresh empty State when the
@@ -101,6 +140,17 @@ module Conditions
     def state?(creature_id)
       @states.key?(creature_id.to_s)
     end
+
+    # A deleted Creature's Conditions go with it: its id is handed out again
+    # to the next spawn, which would otherwise inherit them.
+    def forget!(creature_id)
+      return false unless @states.delete(creature_id.to_s)
+      persist!
+      true
+    end
+
+    # Creature ids that hold Conditions, as strings.
+    def creature_ids = @states.keys
 
     # A Conditions::Instance pairing this Creature's State with the
     # shared Catalog, for running the documented operations.
@@ -124,8 +174,11 @@ module Conditions
     def persist!
       FileUtils.mkdir_p(File.dirname(@data_path))
       tmp = "#{@data_path}.tmp"
-      File.write(tmp, JSON.pretty_generate(to_h))
+      saved = to_h
+      File.write(tmp, JSON.pretty_generate(saved))
       File.rename(tmp, @data_path)
+      EffectLog.record(@logged || {}, saved['creatures']) if defined?(EffectLog)
+      @logged = saved['creatures']
     end
 
     private
@@ -143,6 +196,7 @@ module Conditions
         triggers: {
           on_create:      trig['on_create'],
           on_enter:       trig['on_enter'],
+          on_start_of_turn: trig['on_start_of_turn'],
           on_end_of_turn: trig['on_end_of_turn']
         },
         ends_on_round: z['ends_on_round']&.then { |r| Integer(r) },
@@ -157,6 +211,7 @@ module Conditions
         'triggers' => {
           'on_create'      => z[:triggers][:on_create],
           'on_enter'       => z[:triggers][:on_enter],
+          'on_start_of_turn' => z[:triggers][:on_start_of_turn],
           'on_end_of_turn' => z[:triggers][:on_end_of_turn]
         }.compact,
         'ends_on_round' => z[:ends_on_round],

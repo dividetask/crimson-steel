@@ -1,11 +1,9 @@
 require_relative '../monster_creation'
 
 # Quick Monster builder — the DM's fast "stub enemy" wizard, reached from the
-# DM Page. DM-only; players are bounced to the default landing page. Stands up
-# an enemy template Creature so an unlisted monster can be added to Combat
-# without hand-authoring a data file mid-session.
+# DM Page. Stands up an enemy template Creature so an unlisted monster can be
+# added to Combat without hand-authoring a data file mid-session.
 get '/monster-creation' do
-  redirect '/character-sheets' unless dm_view?
   @blob   = MonsterCreation.blob
   @form   = {}
   @error  = nil
@@ -13,7 +11,7 @@ get '/monster-creation' do
 end
 
 post '/monster-creation' do
-  halt 403 unless dm_view?
+  halt 403 unless dm?
   begin
     id = MonsterCreation.create!(monster_params(params))
     redirect "/character-sheets?creature_id=#{id}"
