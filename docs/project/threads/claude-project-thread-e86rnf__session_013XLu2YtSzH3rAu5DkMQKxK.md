@@ -34,3 +34,15 @@
 **Left as they are:** Mage Hand, Latchwork, Rending Chord. The app doesn't roll the item saves; the Game Master does (developers_guide.md → *Combat and magic*).
 
 **Open:** `claude/temp-main`, through the thread "Finalize spells for next version".
+
+## 3. Oil Spill keeps one Dexterity save (2026-12-30, in the project chat)
+
+**Said:** "Oil spill doesn't need a charisma save but one dexterity save. It's a dexterity save to protect an item from a wave of grease. It would be charisma if we were creating the grease on the item, but the grease is created from points outside of the aura"
+
+**Done:**
+- Oil Spill has its earlier text back: the Dexterity save made when it is cast also keeps held items from the grease. Grease Fire follows it.
+- *Personal auras* gives the reason: an aura resists only magic created on or in what it covers.
+- Checked against the reason, and keep their Charisma save: Grease on a held item (the grease is created on it), Improved Silence on an attended object (the silence is created on it), Forced and Grand Transposition (they act on the creature itself), Fetch and Fetter.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open:** `claude/temp-main`, through the thread "Finalize spells for next version".
