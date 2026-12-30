@@ -39,3 +39,11 @@
 **Done:** checked the other 15 series against the rule. Only Smite broke it: 1, 2, 4 and 6 extra damage is now 1, 1, 2 and 3. Foresight, Shield and Anticipate Peril were within it. The class lists are gone from the review file: they put Bloodrager on Tiers 2 and 3, which it does not learn.
 
 **Open:** Grudge is being reworked in the project chat; its section in the review file is the old text. The three questions of entry 1.
+
+## 4. Grudge's new text in the draft file (2026-12-30)
+
+**Said (project chat):** "update the draft file with these new changes please", to Grudge as redrafted there from the author's idea in entry 3.
+
+**Done:** all four Tiers are rewritten in the review file and the YAML draft, each beside its original. The penalty and bonus are 1, 1, 2 and 3. There is no save when cast; a Wisdom save comes with each attack on someone other than the caster. A failed save under Blood Feud also stops every such attack until the creature's next turn. Not in the catalog.
+
+**Open:** Grudge's approval, and two suggestions by Claude marked as unanswered in the file: a caster who fails the save keeps the mana, and Clerics of Vengeance get the spell.
