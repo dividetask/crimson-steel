@@ -1403,3 +1403,48 @@ Sift:
     - { range: Long, modifiers: [{ target: perception, type: Guidance, add: 4 }], description: "Search one room within range, or a place you are scrying, with a +4 Guidance bonus, seeing through up to 10 feet of material and darkness of any kind. You skim any writing there and gain the benefits of Detect Magic Signatures. You may set off any trap you find from where you stand, and move unattended items you find into your pockets, bags or dimensional spaces." }
     - { activation_time: 10 minutes, range: Long, modifiers: [{ target: perception, type: Guidance, add: 5 }], description: "Search a whole building within range with a +5 Guidance bonus, seeing through any material and darkness of any kind. You skim any writing there and gain the benefits of See Magic. You may set off any trap you find, and move unattended items you find into your pockets, bags or dimensional spaces, even without line of sight, unless the building is warded." }
   description: "Search an area quickly, with your own Perception."
+
+
+# Anticipate Peril was never in the catalog. Set aside on 2026-12-30 as last
+# drafted (thread session_013XLu2bWop2LSEvnczHFjdj): the author is not sure
+# about it. Not rejected.
+Anticipate Peril:
+  type: spell
+  status: draft
+  tier: [0, 1, 2, 3]
+  name: [Hunch, Anticipate Peril, Shared Vigil, Unsleeping Watch]
+  school: augury
+  subschool: foresight
+  skills: [arcana, invocation]
+  range: Touch
+  target: "1"
+  duration: rank hours
+  variant_overrides:
+    - { description: "Target creature is woken by any hostile creature coming within Close range of it." }
+    - { description: "Target creature gains a +1 Providence bonus on its next initiative roll, and is woken by any hostile creature coming within Close range of it." }
+    - { range: Self, target: null, area: { shape: circle, size: 2, anchor: caster }, description: "You and every ally in the area gain a +2 Providence bonus on your next initiative roll, are woken by any hostile creature coming within Close range, and cannot be caught unaware." }
+    - { range: Self, target: null, area: { shape: circle, size: 4, anchor: caster }, duration: rank days, description: "You and every ally in the area gain a +3 Providence bonus on every initiative roll, are woken by any hostile creature coming within Long range, and cannot be caught unaware. Each knows the number, direction and distance of the hostile creatures within Long range." }
+  description: "Warn creatures of danger before it reaches them."
+
+
+# Call to Hand was never in the catalog. These were Tiers 2 and 3 of the first
+# Fetch, set aside on 2026-12-30 (thread session_013XLu2bWop2LSEvnczHFjdj) as an
+# idea for a spell of its own, to recover your own things. Brett on Call to
+# Hand: "Do I need to cast it to mark it? Then cast again to retrieve. I like
+# the spell but it needs to be changed a bit to address this issue."
+Call to Hand:
+  type: spell
+  status: draft
+  tier: [2, 3]
+  name: [Call to Hand, Instant Summons]
+  school: convergence
+  subschool: translocation
+  skills: [arcana]
+  activation_time: bonus
+  range: Long
+  target: object
+  duration: instant
+  variant_overrides:
+    - { description: "Target object of up to 10 lb that you have marked appears in your hand. You mark an object by touching it for a minute, and can keep rank objects marked." }
+    - { description: "Target object of up to 50 lb that you have marked appears in your hand, and you learn where it was and who held it. You mark an object by touching it for a minute, and can keep rank objects marked." }
+  description: "Teleport an object into your hand."
