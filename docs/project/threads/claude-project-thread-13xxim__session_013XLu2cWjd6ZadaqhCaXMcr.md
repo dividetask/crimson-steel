@@ -465,3 +465,15 @@ Then: "Bonuses include spell tier bonus as guidance, all competency including fr
 **Done:** Sacred Flame's group description is "Radiant energy, from a single dart to a rain of holy light."
 
 **Open:** Speak with Plants. A Bard's School Specialization in amplification.
+
+## 48. This log checked against the thread (2026-12-30)
+
+**Said:** "The CLAUDE file indicates that each session should make it's own file and keep notes about what is being said. We need to do this for every conversation including project conversations and any threads you spawn that I respond in".
+
+**Done:** compared every message the author wrote in this thread with the entries above. Missing were the steps that led to entry 41, all 2026-12-30:
+- A round by round account of one turn in the cloud, and of staying until dead, for four creatures with 15 Constitution: two of Tier 2 and two of Tier 3, an aligned and an opposed save of each. For each round, the potency and how it is reckoned, and the save's successes.
+- "this cloud will not add it's successes to the potency on any round except the first as the caster isn't rolling each turn".
+- "How the hell are they rolling 11 successes?", then a worked example. A caster at +3 Competency, +3 inherent and +3 Guidance is at TN 8 against Tier 3 creatures at +3 across the board, and TN 3 against Tier 2 ones at +2 across the board. The saves reduce the successes to a net 0 and 4. That gives potency 9 + 5 (quarter stat) against Tier 3, and 9 + 5 + 4 against Tier 2.
+- Each version but Tier 0 against a creature of its own Tier and one Tier lower: the average damage after one round of exposure. The answer is what was approved in entry 41.
+
+The project chat's notes are kept by another thread.
