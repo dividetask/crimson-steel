@@ -113,6 +113,7 @@ What the server sends for each part of the screen ([docs/tablet_design/](../tabl
 | Sky bar | `clock { date, minute, title }`. |
 | Scene card | `scene`. |
 | Skill checks | `skill_categories` (none in combat, none on the DM tablet). A Lore check: `lore_options` on the request, `lore` in `POST /api/dm/checks/:id/approve`, then `dice_count`, `tn`, `starting_value` and `bonus_penalty_list` in `GET /api/checks/:id`. |
+| Saves a spell's area asks | On the DM tablet a request of `kind: check` whose id starts with `area-`, answered as a skill check is; on the player's, a prompt whose `flow_id` starts with `area~` (`lib/routes/encounter_area_saves.rb`). |
 | Action panel | `options`; on each: `group`, `group_name`, `group_description`, `icon`, `group_icon`, `icon_ended`, `meta`, `tile_spell`, `not_targets`. |
 | Target map | `map` in `GET /api/initiative`. |
 | Phase | `POST /api/dm/phase` `{ phase, places, scene_id, map_id }` (`map_id` null for no map); `maps` and `active_map_id` in the DM tablet's `GET /api/initiative`. |

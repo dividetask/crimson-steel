@@ -893,6 +893,13 @@ module Conditions
       @stepping_fatigue = false
     end
 
+    # The Effect Names laid under a Source ID that starts with +prefix+.
+    def effect_names_from(prefix)
+      (@state.named_effect_mechanics + @state.effects).select { |e| e[:source_id].to_s.start_with?(prefix) }
+                                                      .filter_map { |e| e[:effect_name] || (e[:metadata] || {}).transform_keys(&:to_s)['effect_name'] }
+                                                      .map(&:to_s).uniq
+    end
+
     # Remove every mechanic of the named Effects.
     def remove_effects_named(names)
       names = Array(names).map(&:to_s)

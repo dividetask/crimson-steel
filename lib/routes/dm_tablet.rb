@@ -126,7 +126,7 @@ helpers do
             else
               []
             end
-    flows + plain + CheckRequests.instance.waiting.map { |e| check_request_view(e) } +
+    flows + plain + CheckRequests.instance.waiting.map { |e| check_request_view(e) } + area_save_views +
       GIVE_REQUESTS.map { |g| give_request_view(g) }
   end
 

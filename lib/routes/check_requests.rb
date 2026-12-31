@@ -36,10 +36,17 @@ helpers do
       'fumble_threshold' => r[:fumble_threshold] }
   end
 
+  # +id+: a check's, or an area's Save's (encounter_area_saves.rb).
   def approve_check!(id, fudge, circumstance:, modifier: nil, lore: nil)
+    return approve_area_save!(id, fudge, circumstance: circumstance) if area_save_id?(id)
     roll = check_lore_roll(check_requests.find(id), lore)
     return :lore if roll == false
     check_requests.approve(id, fudge, circumstance: circumstance, modifier: modifier, roll: roll) ? :ok : :gone
+  end
+
+  def deny_check!(id)
+    return encounter_state.drop_area_save(id.delete_prefix(AREA_SAVE_PREFIX)) if area_save_id?(id)
+    check_requests.remove(id)
   end
 end
 
@@ -89,7 +96,7 @@ end
 
 post '/dm/checks/:id/deny' do
   halt 403 unless dm?
-  check_requests.remove(params[:id])
+  deny_check!(params[:id])
   redirect(request.referer || '/')
 end
 
@@ -106,6 +113,6 @@ end
 
 post '/api/dm/checks/:id/deny' do
   api_dm!
-  check_requests.remove(params[:id])
+  deny_check!(params[:id])
   api_json(ok: true)
 end

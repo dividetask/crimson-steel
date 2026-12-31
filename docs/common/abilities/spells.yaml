@@ -316,11 +316,10 @@ Shape Stone:
     - { area: { shape: square, size: 2, anchor: point }, description: "Turn earth or sand in the area into mud, which is difficult terrain. Creatures in the mud take a -1 Circumstance (Focus) penalty to dodge." }
     - { area: { shape: square, size: 4, anchor: point }, duration: rank minutes, description: "As Muddy Ground, but the area is a 20' cube and the penalty is -2. Any stone in the area turns into clay that can be dug by hand." }
     - { range: Touch, area: { shape: square, size: 6, anchor: point, zone: false }, duration: permanent, description: "Reshape stone in the area, a 30' cube, into any form, fine detail included, such as a door, a statue or a weapon. You can also open or seal a passage." }
-    # The cast asks the Dexterity save; the Strength save that follows a failed
-    # one, and the steps after held, are the Game Master's.
+    # Buried is no Condition: the Game Master handles it.
     - range: Medium
-      area: { shape: circle, size: 4, anchor: point, on_enter: [{ attribute: str, fail: held, success: "0" }], on_end_of_turn: [{ attribute: str, fail: held, success: "0" }] }
-      save: [{ attribute: dex, fail: "0", success: "0" }]
+      area: { shape: circle, size: 4, anchor: point, on_enter: [{ attribute: str, fail: held, deepens: [held, pinned, buried], success: "0" }], on_end_of_turn: [{ attribute: str, fail: held, deepens: [held, pinned, buried], success: "0" }] }
+      save: [{ attribute: dex, fail: "0", fail_enters: true, success: "0" }]
       duration: rank hours
       description: "Turn earth and stone on the ground in the area into quicksand, which is difficult terrain. Creatures in it take a -6 Circumstance (Focus) penalty to dodge. When this is cast, each creature in the area makes a Dexterity save to jump to the nearest square outside. A creature that fails, enters later or ends its turn in the quicksand makes a Strength save. Each failure drags it one step deeper: held, then pinned, then buried and unable to breathe. Breaking free raises it one step. When the spell ends, the ground hardens around anyone still in it, who must be dug out."
   description: "Soften earth and stone beneath your hands, and shape them as a potter shapes clay."
