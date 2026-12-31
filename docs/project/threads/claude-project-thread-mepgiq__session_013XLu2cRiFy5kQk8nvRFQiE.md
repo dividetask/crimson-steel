@@ -179,3 +179,18 @@ Dropped because the test failed: a Fear save that ends it at once, half of radia
 - Electricity's shock sits in its spells. The suggestion is the same quarter, left there. Thunderstorm still needs its stun limited to a fumble.
 
 **Open (with the author):** at least 1 or rounded down; electricity; the other suggestions; Olga's archetype and feats.
+
+## 16. Freezing weapons, and an effect of its own for cold (2026-12-31)
+
+**Said (in the project chat):**
+- "What do you mean a +1 frost would never inflict shock? That's obviously incorrect"; "Crap I don't want them to do the same thing"; "Hold on,"
+- "+1 cold weapon converts most of the physical damage to cold. Reread the rules on these weapons"; "Shock makes more sense for electricity though. Cold would need something else if electric keeps shock"
+
+**Decided:** the elements must differ. Shock goes with electricity, and cold gets another effect. Entry 15's "a quarter of cold damage as shock" is dropped.
+
+**Done (analysis only, nothing changed):**
+- The author was right about Freezing weapons: every bonus on the attack becomes cold damage. Olga's hit with a +1, +2 or +3 one deals about 6, 8 or 13 cold, beside 16 to 19 physical. The app follows the book.
+- Three options for cold: Stiff (chilled, main actions cost 1 or 2 more dice), Numb (−1 or −2 on attacks), Freezing over (a chill that builds up to partially frozen). Suggested: Stiff.
+- Suggested for electricity: shock at a quarter of the damage. Half is too strong.
+
+**Open (with the author):** which effect cold gets; how much shock electricity gives; Thunderstorm (on hold); the other suggestions; Olga's archetype and feats.
