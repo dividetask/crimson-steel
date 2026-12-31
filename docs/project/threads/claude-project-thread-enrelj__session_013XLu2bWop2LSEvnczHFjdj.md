@@ -411,3 +411,51 @@
 - The app's offer to aid an ally under attack uses the highest version the Bard knows from Tier 1 up. Tiers 0, 2 and 3 can be cast as a reaction on anyone's turn.
 
 **Open, in open_items.md:** the app does not offer it after the roll, on other checks, or add the Morale bonus and penalty.
+
+## 37. Trailsense and Trackless Step settled (2026-12-30, in the project chat)
+
+**Said, in order:**
+- To Tier 3's "this includes creatures of your own Tier": "This implies the earlier ones cannot see creatures of a higher tier, but they don't say that. Let's remove this. Allow the earlier one to see higher tier creatures. Druids will need an ability that hides them from such effects similiar to Dnd's leave no trail. What's this rank minutes? What benefit is there for the spell lasting longer?"
+- Tier 0: "You see the trails left around you in the last rank days, and can follow them as you move. Each trail shows its direction, its age to within a few hours, the creature's Tier, and the outline of any vehicles."
+- "T2 Greater Trailsense (2 turns to cast, 40' radius per rank, rank hours): As Keen Trailsense, but you can glimpse vague emotions felt by each creature."
+- "T3 True Trailsense (1 turn to cast, 80' radius per rank, rank hours): As Greater Trailsense, but trails go back rank weeks, and you can watch what each creature did as it passed, though you hear nothing and only see a rough outline of the creature."
+- "Trackless Step (Druid class ability, level 2). You leave no trail on natural ground and cannot be directly tracked by spells or mundane methods, however spells can track you indirectly such as speak with plants or spirits. This ability can be suppressed as a free action"
+
+**Rejected:** Claude's draft of Trackless Step, with a penalty to trackers and a limit by Tier; seeing creatures clearly at any Tier.
+
+**Done:**
+- Trailsense is in the catalog at Tiers 0 to 3 (Faint, Keen, Greater, True), for Arcana, Druidic and the Nature domain (the coordinator's pick, told to Brett). Its area moves with the caster, which is what a longer duration is for.
+- Trackless Step is a Druid ability at class level 2, for every archetype. It hides the Druid alone.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open:** Web is the last group.
+
+## 38. Ethereal, suffocation and difficult terrain (2026-12-30, in the project chat)
+
+**Said:**
+- To "should Summon Mount say wild animal spirit, and are my five ethereal suggestions and the suffocation rule approved?": "Yes"
+- "Note hampered and difficult terrain should stack meaning quarter movement"
+- On Web, still open: "T0 Sticky Bolt (Close, one creature, rank turns): Target creature makes a save or is hampered. The webs can be removed as a full round action removing the hampered effect." Tier 1 as the coordinator showed it. "Add poison to Great Web. Indicate there are tiny spiders that will nip your flesh inflicting poison on anyone starting their turn in webs." "Conjuration is correct". "Nothing fits cleric domains? What are the domains again?"
+
+**Done:**
+- Summon Mount calls a wild animal spirit at Tiers 0 and 1.
+- Ethereal: damaging spells do half; effects on the mind work in full; an ethereal creature affects the world only with force; two ethereal creatures affect each other normally; a ward stops one by the ward's Tier, and a wall whose ward has no charge is ordinary matter. What limits a spirit is that wards stop it, until Brett says more.
+- Suffocation is a rule (conditions_design.md → *Suffocation*). Its penalty is typed circumstance, since every penalty needs a type. The spell screen explains it for Quicksand.
+- Hampered and difficult terrain stack: a quarter of the speed.
+- For the coordinator: every domain with its spells, the poison rules, a line for Great Web that uses spider venom, and Cunning ("the snare that catches") as Web's domain.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open:** Web's Tiers 2 and 3 and its domain.
+
+## 39. Web settled, and mind-affecting (2026-12-31, in the project chat)
+
+**Said:** "Cunning is perfect, and trickery as well actually. Web is approved. Let's keep ethereal unaffected by web and grease, but mind effecting still affects it. That would be interesting having that tag actually be beneficial."
+
+**Done:**
+- Web is in the catalog at Tiers 0 to 3 (Sticky Bolt, Lesser Web, Web, Great Web), as convergence (conjuration), for Arcana, Druidic and the Cunning and Trickery domains. Great Web's spiders give spider venom at the start of a turn in the web, as Deadly Cloud gives its poison.
+- Sticky Bolt's webs can be pulled off by the target or by a creature next to it (the coordinator's pick, told to Brett).
+- Ethereal: spells such as Web and Grease do nothing to you unless they are force; mind-affecting spells work in full.
+- No spell had a mind-affecting tag. It exists now, on every enchantment spell (the school is "Influencing the minds of others"), and shows on the spell screen.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open:** whether Message and Surface Thoughts (augury, telepathy, with Wisdom saves) should be mind-affecting too. Every spell group on the list is settled.

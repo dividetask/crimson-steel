@@ -648,26 +648,6 @@ Murderous Command:
 
 # --- Greed domain ---
 
-Trailsense:
-  type: spell
-  tier: [0, 1, 2]
-  prefix: [Faint, Keen, Greater]
-  school: augury
-  range: Self
-  target: self
-  duration: rank minutes
-  area:
-    - { shape: circle, size: "rank", anchor: caster }
-    - { shape: circle, size: "2*rank", anchor: caster }
-    - { shape: circle, size: "8*rank", anchor: caster }
-  variant_overrides:
-    - activation_time: "10 minutes"
-      description: "Detects the frequency of travel in the target area over a number of days equal to rank. You cannot see which creatures passed through but you can see their aura rank, travel direction, and any large objects (such as wagons) that accompanied them. In addition you can detect, within a few hours, when they were in this area last."
-    - activation_time: "5 minutes"
-      description: "Detects the frequency of travel in the target area over a number of days equal to rank. You cannot see which creatures passed through but you can see their vague outline, aura rank, travel direction, and any large objects (such as wagons) that accompanied them. In addition you can detect, within a few hours, when they were in this area last."
-    - activation_time: "2 turns"
-      description: "Detects the frequency of travel in the target area over a number of days equal to rank. You cannot see creatures of your rank or higher that passed through but you can see their vague outline, aura rank, travel direction, and any large objects (such as wagons) that accompanied them. In addition you can detect, within a few hours, when they were in this area last. Creatures of a lower rank can be seen clearly and you can glimpse faint emotions they had while passing through."
-
 # ---------------------------------------------------------------------------
 # PART 4: PROPOSED ON claude/wizardly-allen-y2tj56
 # ---------------------------------------------------------------------------

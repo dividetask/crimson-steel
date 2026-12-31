@@ -310,6 +310,7 @@ Classes:
       opposed: [str, dex, con, cha]
     ability_progression:
       "1": [druidic_spellcasting, casting_training, pending_abilities]
+      "2": [trackless_step]
     spell_selection:
       mode: attuned
       filter: druidic

@@ -31,7 +31,7 @@ Sibling domains:
 | Attack roll | The spell is a spell attack, answered with a defense instead of a save. |
 | Damage type | The type of its damage (Chapter 10). |
 
-An **advanced** spell can be learned only from classes that allow it and never from feats; clerics may learn those cast with invocation. A **language-dependent** spell does nothing to a target that cannot understand you, and a **willing** spell does nothing to a creature that refuses it.
+An **advanced** spell can be learned only from classes that allow it and never from feats; clerics may learn those cast with invocation. A **language-dependent** spell does nothing to a target that cannot understand you. A **mind-affecting** spell works on the mind, as every enchantment spell does, and reaches even an ethereal creature in full. A **willing** spell does nothing to a creature that refuses it.
 
 **Components.** Unless its entry says otherwise, a spell needs words and gestures: you cannot cast it if you cannot speak, or cannot move your hands freely.
 

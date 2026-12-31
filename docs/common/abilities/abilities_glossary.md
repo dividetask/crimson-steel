@@ -80,13 +80,17 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 **Language-Dependent**: The spell has no effect on a creature that does not share a language with the caster.
 
+**Mind-Affecting**: The spell works on the mind, as every enchantment spell does. It has its full effect on an ethereal creature.
+
 **Climb Speed**: You climb at this speed, and only need a climb check when the climb is especially hard.
 
 **Low-Light Vision**: See twice as far as a human in dim light: creatures in it have partial concealment against you only when further than 20 feet away.
 
 **Darkvision**: Can see in non-magical darkness as though there were bright light covering an area 5 feet per rank around them. This new sight is limited to black and white shapes and is unable to read flat text. Bright lights within the range of this spell can blind anyone using this spell.
 
-**Ethereal**: You are in an adjacent dimension to the material plane, where physics are slightly different. You see the material plane faintly, pass through solid non-magical matter, and are a spirit while in this place, subject to their limitations. You are unaffected by non-magical attacks, and magical weapons do half damage. Force damage and effects take full effect. If you return inside something solid, you appear in the nearest open space.
+**Ethereal**: You are in an adjacent dimension to the material plane, where physics are slightly different. You see the material plane faintly, pass through solid non-magical matter, and are a spirit while in this place, subject to their limitations. You are unaffected by non-magical attacks, and magical weapons and damaging spells do half damage. Force damage and effects, and mind-affecting spells, take full effect. Other spells, such as Web and Grease, do nothing to you. You can affect the material plane only with force. Two ethereal creatures affect each other normally. As a spirit you are stopped by a ward of your Tier or higher; walls whose ward has no charge are ordinary matter to you. If you return inside something solid, you appear in the nearest open space.
+
+**Suffocation**: A creature that cannot breathe makes an Endurance check each round or gains a stage of fatigue. Once it is unconscious it takes major damage every round (conditions_design.md → *Suffocation*).
 
 ## Channeling
 
