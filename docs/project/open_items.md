@@ -178,7 +178,6 @@ Ruled 2026-12-20: the Map needs significant work before it is built further. Pla
 - **The Druid knows no Spell** (`mode: attuned` grants nothing yet). **Repair**'s Tiers 1–5 read "TBD".
 - **Signature Spell** halves a Spell's Mana cost, rounded down, so a Tier 0 Spell is free (ruled: intended; the Feat is taken once). The mana code does not halve it.
 - **Skill Specialization** can be picked and does nothing. Its choices are now the Skill Uses (`skill_uses.yaml`); the rulings they still need are in [skill_uses.md](skill_uses.md), with the held-back YAML the new Endurance Skill needs.
-- **`bloodrager_spellcasting`** is not one of the Abilities that grant a Class's Spell picks (`Creatures::Accessor::SPELLCASTING_ABILITIES`), so a Bloodrager's picks give it no Spell.
 
 ## Creatures
 

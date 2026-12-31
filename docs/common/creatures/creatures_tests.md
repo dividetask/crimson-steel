@@ -324,6 +324,10 @@ Returned list (in encounter order, deduplicated): `low_light_vision`, `dwarven_r
 
 **Bloodragers learn arcana and craft spells.** `Warded Walls` is in their pool and is cast with evocation.
 
+**A Bloodrager's spells progress as an Arcane Trickster's.** It has no Spell Points before level 3, then `2 × level + 6`: 12 at level 3, 14 at level 4, 18 at level 6. A Bloodrager 5 (Tier 2) holding `Standard Charm` has it reported as above Tier 1; at level 6 it is not.
+
+**A Bloodrager casts the spells it picked.** A Bloodrager 3 with `Trivial Charm` among its picks has it in *Get Granted Abilities*, with `source = "class:bloodrager"`.
+
 **No AP before `starts_at_level`.** An Arcane Trickster 2 has 0 AP whatever its Intelligence.
 
 **Each named aspect of a spell is its own version.** Given a Tier 0 spell whose aspects are named `Acid Dart` and `Cold Dart`, each is a version and neither needs the other: a Wizard holding only `Cold Dart` has spent 1 AP with nothing missing.
@@ -416,7 +420,7 @@ The Bard in these cases is a `player_character` Bard 3 (Tier 1) holding `[Biting
 
 **The Archetype takes the Class Entry over.** A Rogue 2 / Fighter 1 training `stealth` that takes `poisoner` is Poisoner 3 / Fighter 1, in that order, still training `stealth` and keeping its choices. It satisfies *Archetype Exclusivity*, can no longer add `rogue`, and is offered no Archetype again.
 
-**An Archetype's own picks come with the level.** The Rogue 2 taking `arcane_trickster` buys `Faint Illusion` with the level. A Barbarian 2 taking `bloodrager` is owed its level-3 row, 3 Tier 0 spells and 1 Tier 1 spell: fewer or more is refused (`Choose 3 Tier 0 spells.`, `Choose 1 Tier 1 spell.`), and so is a spell outside its pool (`Bloodrager cannot learn Heal.`). A spell of a Tier is one version: `Flicker` is a Tier 1 pick, and `Blink`, Tier 2, is none. At Bloodrager 4 it is owed 1 more Tier 0 spell, and cannot pick one it holds. A Bard given a spell this way is refused: `Bard picks no spell with this level.`
+**An Archetype's own picks come with the level.** The Rogue 2 taking `arcane_trickster` buys `Faint Illusion` with the level. A Barbarian 2 taking `bloodrager` buys `Flicker`, Tier 1, without its lower version. `Blink`, Tier 2, is refused (`Blink cannot be learned.`), and so is a spell outside its pool (`Heal cannot be learned.`). A Bard given a spell this way is refused: `Bard picks no spell with this level.`
 
 **`floor(…)` in a formula changes nothing.** `floor(int / 4) + bonus_skills` with Intelligence 15 and 2 bonus Skills is 5.
 

@@ -950,3 +950,17 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Decided:** the toxicity limit and the potions' amounts of entry 98 stand. That entry's open question is settled: the survival is fine.
 
 **Left for later:** heavy testing of all poison rules, and the bonded item that may give Wizards, Sorcerers and maybe Clerics a casting item, with how items and cloaks then affect saves.
+
+## 100. Bloodrager spells progress as the Arcane Trickster's (2026-12-31)
+
+**Said (in the project chat):** "Bloodragers follow the rules for arcane Trickster for spell progression. I think 3 is as high as they will go but that is beyond what we will code anytime soon"
+
+**Found:** a Bloodrager knew a fixed number of spells: 3/4/5 of Tier 0 and 1 of Tier 1 at levels 3/4/5, then 6 and 2 at level 6, and never one of Tier 2. The Arcane Trickster spends points and opens Tier 2 at level 6. The server also never gave a Bloodrager the spells it picked.
+
+**Done:**
+- A Bloodrager spends points from level 3 at the Arcane Trickster's costs, holds to Tier 1 before level 6, and gets the spells it picks.
+- Its budget is 2 × level + 6: the Arcane Trickster's Intelligence ÷ 4 + 2 × level + 2 at an Intelligence of 16 to 19. My reading: a Spontaneous Caster's points use no attribute, as for the Sorcerer and Bard.
+- It stays a Spontaneous Caster of arcana and craft spells with evocation: no lower versions needed, no Mage Hand required, no advanced spells.
+- No Character or Creature in the campaign is a Bloodrager. No Class counts spells by Tier (`tiered_count`) any more; its code is still there.
+
+**Open (with the author):** whether the points should use Charisma ÷ 4 instead of the fixed 4. The Tier 3 ceiling is not built: by the Arcane Trickster's rule, Tier 3 opens at level 8 and Tier 4 at level 16.

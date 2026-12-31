@@ -340,29 +340,14 @@ RSpec.describe 'Level Up', type: :model do
       expect(rec[:classes]['arcane_trickster'][:choices]['spellcasting']).to eq(%w[faint_illusion])
     end
 
-    it 'asks a Bloodrager for the spells its level gives it, by Tier' do
-      rec = record(name: 'Rok', tier: 1, classes: { barbarian: 2 })
-      d = draft(rec, 'barbarian')
-      d.take_archetype('bloodrager')
-      expect(d.spells_owed).to eq(0 => 3, 1 => 1)
-      pool   = Creatures::Advancement.spell_pool('arcana')
-      cheap  = pool.select { |s| s[:tier].zero? }.map { |s| s[:key] }
-      dear   = pool.select { |s| s[:tier] == 1 }.map { |s| s[:key] }
-      expect(cheap).to include('Phase')
-      expect(dear).to include('Flicker', 'Summon Mount')
-      expect(cheap + dear).not_to include('Blink')
-      picks  = { archetype: 'bloodrager' }
-      expect(level_up.apply(rec, 'barbarian', **picks)).to eq('Choose 3 Tier 0 spells.')
-      expect(level_up.apply(rec, 'barbarian', **picks, spells: cheap.first(4))).to eq('Choose 3 Tier 0 spells.')
-      expect(level_up.apply(rec, 'barbarian', **picks, spells: cheap.first(3))).to eq('Choose 1 Tier 1 spell.')
-      expect(level_up.apply(rec, 'barbarian', **picks, spells: cheap.first(3) + ['Heal'])).to eq('Bloodrager cannot learn Heal.')
-      expect(level_up.apply(rec, 'barbarian', **picks, spells: cheap.first(3) + dear.first(1))).to be_nil
-      expect(rec[:classes]['bloodrager'][:choices]['spellcasting']).to eq(cheap.first(3) + dear.first(1))
-
-      # Its next level gives one more Tier 0 spell.
-      expect(draft(rec, 'bloodrager').spells_owed).to eq(0 => 1)
-      expect(level_up.apply(rec, 'bloodrager', spells: [cheap[0]])).to eq("Bloodrager cannot learn #{cheap[0]}.")
-      expect(level_up.apply(rec, 'bloodrager', spells: [cheap[3]])).to be_nil
+    it 'lets a Bloodrager buy its first spells with the level, none above Tier 1' do
+      rec  = record(name: 'Rok', tier: 1, classes: { barbarian: 2 })
+      take = ->(*names) { level_up.apply(rec, 'barbarian', archetype: 'bloodrager', purchases: names.map { |n| { learn: n } }) }
+      expect(take.('Blink')).to eq('Blink cannot be learned.')
+      expect(take.('Heal')).to eq('Heal cannot be learned.')
+      expect(take.('Flicker')).to be_nil
+      expect(rec[:classes]['bloodrager'][:choices]['spellcasting']).to eq(%w[flicker])
+      expect(draft(rec, 'bloodrager').purchases[:free]).to eq(12)
     end
 
     it 'picks no spell for a Class that learns none this way' do

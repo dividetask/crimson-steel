@@ -48,8 +48,8 @@ Tier Breakpoints:
 # that drives the Character Creation Spell Selection step. Fields:
 #   mode    — one of:
 #               spontaneous  the Creature spends Spell Points on individual spell
-#                       versions (Sorcerer, Bard). `budget` is a formula in
-#                       `level`. A version costs `costs[tier]` points and
+#                       versions (Sorcerer, Bard, Bloodrager). `budget` is a formula in
+#                       `level`, 0 before `starts_at_level`. A version costs `costs[tier]` points and
 #                       needs no lower version, so swapping a version for a
 #                       higher one of the same series costs the difference.
 #                       Spells with a casting skill matching `filter`
@@ -57,7 +57,7 @@ Tier Breakpoints:
 #                       drafts do not.
 #               count   the Creature picks a fixed NUMBER of spells.
 #               tiered_count  the Creature picks a number of spells of EACH
-#                       Spell Tier (Bloodrager). `tiers` lists the Tiers tracked
+#                       Spell Tier (no Class now). `tiers` lists the Tiers tracked
 #                       and `by_level` gives the per-Tier counts at each class
 #                       level (positional with `tiers`); creation uses the
 #                       CREATION_LEVEL row as the per-Tier caps.
@@ -92,7 +92,7 @@ Tier Breakpoints:
 #             Class learns versions up to the Creature's Tier, and no higher
 #             than `max_tier` while its class level is below `below_level`.
 #   tiers / by_level — tiered_count mode only: the Spell Tiers tracked and the
-#             number of each known per class level (see the Bloodrager).
+#             number of each known per class level.
 #   spells_of — spontaneous and prepared: the Class whose spells this one may
 #             learn, in place of a `filter` of its own.
 #   filter  — which Catalog spells are selectable. `any` allows every
@@ -153,16 +153,14 @@ Classes:
     unaligned_proficiencies:
       - evocation
     spell_selection:
-      mode: tiered_count
+      mode: spontaneous
+      starts_at_level: 3
+      # The Arcane Trickster's budget, its quarter Intelligence fixed at 4: a
+      # Spontaneous Caster's points come from its level alone.
+      budget: "2 * level + 6"
+      costs: [1, 2, 4, 8, 16, 32]
       filter: [arcana, craft_]
-      tiers: [0, 1]
-      by_level:
-        "1": [0, 0]
-        "2": [0, 0]
-        "3": [3, 1]
-        "4": [4, 1]
-        "5": [5, 1]
-        "6": [6, 2]
+      tier_limit: { max_tier: 1, below_level: 6 }
 
   bard:
     martial_advancement: unaligned
