@@ -30,7 +30,7 @@ Damage Type Effects:
   electricity:
     severity: "{{damage_types > electricity > severity}}"
     effect: "The target gains shock equal to the damage dealt divided by {{damage_types > electricity > mechanics > 0 > divisor}}. +{{damage_types > electricity > mechanics > 1 > amount}} circumstance on the roll against metal armor."
-    # The lighter one is not settled yet.
+    lighter: distracted
     heavier: stunned
   radiant:
     severity: "{{damage_types > radiant > severity}}"
