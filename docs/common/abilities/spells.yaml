@@ -22,8 +22,8 @@ Acid:
   # Elemental Ladder (abilities design) sets shape, range, damage_mod and
   # the lingering and repeating damage. Tier names drafted for review.
   variant_overrides:
-    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of acid strikes one creature." }
-    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, description: "A burst of acid strikes one creature and splashes the creatures around it." }
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of acid strikes target creature." }
+    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, description: "A burst of acid strikes target creature and splashes the creatures around it." }
     - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, description: "A ball of acid bursts over the area." }
     - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, description: "Acid rains down on the area." }
   description: "Acid, from a single dart to a rain of acid."
@@ -41,8 +41,8 @@ Electricity:
   # Elemental Ladder (abilities design) sets shape, range, damage_mod and
   # the lingering and repeating damage. Tier names drafted for review.
   variant_overrides:
-    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of lightning strikes one creature." }
-    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: full, success: halved, fumble: shock, duration: 1 turn }], description: "A burst of lightning strikes one creature and splashes the creatures around it." }
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of lightning strikes target creature." }
+    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: full, success: halved, fumble: shock, duration: 1 turn }], description: "A burst of lightning strikes target creature and splashes the creatures around it." }
     - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: shock, success: halved, fumble: [shock, stunned], duration: 1 turn }], description: "A ball of lightning bursts over the area." }
     - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: [shock, stunned], success: [halved, shock], duration: 1 turn }], description: "Lightning rains down on the area." }
   description: "Lightning, from a single dart to a thunderstorm."
@@ -60,8 +60,8 @@ Cold:
   # Elemental Ladder (abilities design) sets shape, range, damage_mod and
   # the lingering and repeating damage. Tier names drafted for review.
   variant_overrides:
-    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of frost strikes one creature." }
-    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: full, success: halved, fumble: hampered, duration: 1 turn }], description: "A burst of frost strikes one creature and splashes the creatures around it." }
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of frost strikes target creature." }
+    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: full, success: halved, fumble: hampered, duration: 1 turn }], description: "A burst of frost strikes target creature and splashes the creatures around it." }
     - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: hampered, success: halved, fumble: partially_frozen, duration: 1 turn }], description: "A ball of frost bursts over the area." }
     - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: partially_frozen, success: [halved, hampered], duration: 1 turn }], description: "Ice rains down on the area." }
   description: "Cold, from a single dart to an ice storm."
@@ -399,16 +399,16 @@ Jingle:
   duration: rank turns
   skills: [perform_sing, perform_oratory]
   variant_overrides:
-    - description: "A tune sticks in one creature's head: on a failed Wisdom save it takes a -1 Circumstance penalty to every reaction and Perception check."
+    - description: "A tune sticks in target creature's head. It makes a save or takes a -1 Circumstance penalty to every reaction and Perception check."
     - duration: rank minutes
-      description: "A tune sticks in one creature's head: on a failed Wisdom save it takes a -2 Circumstance penalty to every reaction and Perception check."
+      description: "A tune sticks in target creature's head. It makes a save or takes a -2 Circumstance penalty to every reaction and Perception check."
     - duration: rank hours
-      description: "A tune sticks in one creature's head: on a failed Wisdom save it takes a -2 Circumstance penalty to every reaction, Perception check and Intelligence save."
+      description: "A tune sticks in target creature's head. It makes a save or takes a -2 Circumstance penalty to every reaction, Perception check and Intelligence save."
     - range: Medium
       target: null
       area: { shape: circle, size: 6, anchor: target }
       duration: rank hours
-      description: "A tune sticks in the head of every foe in the area: each that fails a Wisdom save takes a -3 Circumstance penalty to every reaction, Perception check, Intelligence save and concentration check."
+      description: "A tune sticks in the head of every foe in the area. Each makes a save or takes a -3 Circumstance penalty to every reaction, Perception check, Intelligence save and concentration check."
   description: "A tune that sticks in a creature's head and dulls its reactions."
 
 Rending Chord:
@@ -419,6 +419,7 @@ Rending Chord:
   subschool: amplification
   range: Close
   target: "1"
+  duration: concentration
   attack_roll: true
   damage_type: slashing
   skills: [perform_string, perform_dance]
@@ -429,11 +430,12 @@ Rending Chord:
     description: "Repeat the spell against the same target."
   variant_overrides:
     - channel: null
-      description: "A struck chord sends cutting sound at target foe. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +0, and the target's armor takes a quarter of the damage dealt as Durability Damage."
-    - description: "Concentrate on striking chords at target foe; repeat each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +2, and the target's armor takes a quarter of the damage dealt as Durability Damage."
+      duration: instant
+      description: "A struck chord sends cutting sound at target creature. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +0, and the target's armor takes a quarter of the damage dealt as Durability Damage."
+    - description: "Concentrate on striking chords at target creature; repeat each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +2, and the target's armor takes a quarter of the damage dealt as Durability Damage."
     - range: Medium
       channel: { mode: fire, attack_roll: true, apply_on_cast: true, retarget: true, description: "Repeat the spell against any foe within range." }
-      description: "Concentrate on striking chords at target foe; you may change targets each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +4, and the target's armor takes a quarter of the damage dealt as Durability Damage."
+      description: "Concentrate on striking chords at target creature; you may change targets each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +4, and the target's armor takes a quarter of the damage dealt as Durability Damage."
     - range: Medium
       target: null
       area: { shape: circle, size: 4, anchor: point }
@@ -603,8 +605,8 @@ Sacred Flame:
   # Elemental Ladder (abilities design) sets shape, range, damage_mod and
   # the lingering and repeating damage. Tier names drafted for review.
   variant_overrides:
-    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of radiant energy strikes one creature." }
-    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, description: "A burst of radiant energy strikes one creature and splashes the creatures around it." }
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of radiant energy strikes target creature." }
+    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, description: "A burst of radiant energy strikes target creature and splashes the creatures around it." }
     - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, description: "A ball of radiant energy bursts over the area." }
     - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, description: "Holy light rains down on the area." }
   description: "Radiant energy, from a single dart to a rain of holy light."
@@ -768,17 +770,17 @@ Silence:
             fail: silenced
             success: "0"
         description: "Make a casting check against the target's Wisdom save. If you win, the target is silenced until your next turn; if you lose, the spell ends."
-      description: "Concentrate on target creature. Each turn make a casting check against its Wisdom save: if you win it is silenced until your next turn; if you lose the spell ends."
+      description: "Concentrate on target creature. Each turn make a casting check against its save: if you win it is silenced until your next turn; if you lose the spell ends."
     - range: Close
       area: null
       alt_target: null
       duration: "rank turns"
-      description: "Target creature makes a Wisdom save or is silenced: it cannot speak, or cast the spells it knows without Silent Spell."
-    - description: "Complete silence fills the area, centered on a creature or point. A creature target carries the area with it and makes a Wisdom save to negate the spell; creatures inside an area cast on a point get no save. No sound issues from, enters, or passes through the area, and no one inside can cast the spells they know without Silent Spell."
+      description: "Target creature makes a save or is silenced."
+    - description: "Complete silence fills the area, centered on a creature or point. A creature target carries the area with it and makes a save to negate the spell; creatures inside an area cast on a point get no save. No sound issues from, enters, or passes through the area, and no one inside can cast the spells they know without Silent Spell."
     - range: Long
       alt_target: [point, object]
       area: { shape: circle, size: 6, anchor: target, suppress: items }
-      description: "Complete silence fills the area, centered on a creature, object or point. A creature or object target carries the area with it; a creature target makes a Wisdom save to negate the spell, the owner of an attended object makes a Charisma save to negate it, and other creatures inside an area cast on a point or object get no save. No sound issues from, enters, or passes through the area. No one inside can cast the spells they know without Silent Spell, or use a scroll or wand."
+      description: "Complete silence fills the area, centered on a creature, object or point. A creature or object target carries the area with it; a creature target makes a save to negate the spell, the owner of an attended object makes a Charisma save to negate it, and other creatures inside an area cast on a point or object get no save. No sound issues from, enters, or passes through the area. No one inside can cast the spells they know without Silent Spell, or use a scroll or wand."
   description: "Silence a creature, then an area around a creature, point or object, ending in an area where no magic works."
 
 Message:
@@ -791,7 +793,7 @@ Message:
   target: rank
   duration: "rank*10 minutes"
   variant_overrides:
-    - { target: "1", description: "One target hears your whispered message in its mind and must whisper its reply aloud for you to hear it." }
+    - { target: "1", description: "Target creature hears your whispered message in its mind and must whisper its reply aloud for you to hear it." }
     - { range: Long, description: "You and every target can speak mind to mind while within range." }
     - { range: Long, description: "You and every target can speak mind to mind while within range, and each knows which conditions, if any, affect the others." }
     - { range: Long, save: [{ attribute: wis, fail: "0", success: "0" }], description: "You and every target can speak mind to mind while within range, each knows which conditions, if any, affect the others, and you share one mind: complex ideas pass instantly, each second feeling like a minute. Ideas a creature is actively thinking about may be shared at the DM's discretion; a creature makes a save to hide specific knowledge relevant to the conversation." }
@@ -985,7 +987,7 @@ Mage Hand:
         - attribute: str
           fail: "0"
           success: "0"
-      description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves one object, or one creature that fails a save, within range, and can do fine work. You direct it as a free action, which can also perform a bull rush or steal combat maneuver using your casting skill check."
+      description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves target object, or target creature that fails a save, and can do fine work. You direct it as a free action, which can also perform a bull rush or steal combat maneuver using your casting skill check."
   description: "A glowing incorporeal hand that lifts and moves things at a distance."
 
 Summon Mount:
@@ -1450,10 +1452,10 @@ Blind:
       success: "0"
   duration: permanent
   variant_overrides:
-    - { duration: 1 turn, description: "A single target must make a save or gain the blinded condition." }
-    - { duration: rank minutes, save: [{ attribute: wis, fail: clouded_vision, success: "0" }], description: "Target creature makes a save or is partially blinded." }
-    - { description: "A single target must make a save or gain the blinded condition. The effect is permanent until removed by other means." }
-    - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in the area must make a save or gain the blinded condition. The effect is permanent until removed by other means." }
+    - { duration: 1 turn, description: "Target creature makes a save or is blinded." }
+    - { duration: rank minutes, save: [{ attribute: wis, fail: clouded_vision, success: "0" }], description: "Target creature makes a save or has clouded vision." }
+    - { description: "Target creature makes a save or is blinded." }
+    - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in the area makes a save or is blinded." }
   description: "Permanently blind a creature."
 
 Protection from Poison:
@@ -1676,7 +1678,7 @@ Murderous Command:
   skills: [arcana, perform_string, perform_oratory, invocation]
   variant_overrides:
     - { description: "Target creature failing its save makes one attack against its nearest ally, if one is in reach." }
-    - { description: "A creature failing its save spends its next turn moving to and attacking its nearest ally." }
+    - { description: "Target creature failing its save spends its next turn moving to and attacking its nearest ally." }
     - { range: Medium, area: { shape: square, size: 2, anchor: target }, description: "Each creature in the area that fails its save spends its next turn moving to and attacking its nearest ally. On each later turn you may concentrate as a Full Round Action to extend the spell a turn: each creature still under it saves again, and one that succeeds is free of it." }
     - { range: Medium, area: { shape: circle, size: 6, anchor: target }, description: "Each creature in the area that fails its save spends its next turn moving to and attacking its nearest ally, with a +3 Morale bonus on those attacks. On each later turn you may concentrate as a Full Round Action to extend the spell a turn: each creature still under it saves again, and one that succeeds is free of it." }
   description: "A single overriding command: attack your own allies. Its narrow purpose needs no shared language."
@@ -1865,10 +1867,10 @@ Harm:
     major_damage: [0, 0, 0, 0]
     saturation: "tier*5"
   variant_overrides:
-    - { description: "Deals up to {minor_damage} minor damage, {moderate_damage} moderate damage and {major_damage} major damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
-    - { description: "Deals up to {minor_damage} minor damage, {moderate_damage} moderate damage and {major_damage} major damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
-    - { description: "Deals up to {minor_damage} minor damage, {moderate_damage} moderate damage and {major_damage} major damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
-    - { description: "Deals up to {minor_damage} minor damage, {moderate_damage} moderate damage and {major_damage} major damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
+    - { description: "Deals up to {minor_damage} minor damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
+    - { description: "Deals up to {minor_damage} minor and {moderate_damage} moderate damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
+    - { description: "Deals up to {minor_damage} minor and {moderate_damage} moderate damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
+    - { description: "Deals up to {minor_damage} minor and {moderate_damage} moderate damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
   description: "Wound a creature."
 
 Surgery:
@@ -1907,6 +1909,7 @@ Restoration:
   polarity: positive
   range: Touch
   target: "1"
+  duration: instant
   skills: [healing, druidic, perform_]
   items: [potion, oil]
   # Heal's formula applied to ability damage, at double Heal's magic toxicity.
@@ -1916,7 +1919,7 @@ Restoration:
     minimum_saturation: "tier*4"
     saturation: "tier*10"
   variant_overrides:
-    - { description: "Restores up to {minor_ability_damage} minor and {moderate_ability_damage} moderate ability damage to the target. It does not restore major ability damage below Superior." }
+    - { description: "Restores up to {minor_ability_damage} minor ability damage to the target. It does not restore major ability damage below Superior." }
     - { description: "Restores up to {minor_ability_damage} minor and {moderate_ability_damage} moderate ability damage to the target. It does not restore major ability damage below Superior." }
     - { description: "Restores up to {minor_ability_damage} minor and {moderate_ability_damage} moderate ability damage to the target. It does not restore major ability damage below Superior." }
     - { description: "Restores up to {minor_ability_damage} minor and {moderate_ability_damage} moderate ability damage to the target. It does not restore major ability damage below Superior." }
@@ -1975,8 +1978,8 @@ Fire:
   # Elemental Ladder (abilities design) sets shape, range, damage_mod and
   # the lingering and repeating damage. Tier names drafted for review.
   variant_overrides:
-    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of flame strikes one creature." }
-    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, description: "A burst of flame strikes one creature and splashes the creatures around it." }
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of flame strikes target creature." }
+    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, description: "A burst of flame strikes target creature and splashes the creatures around it." }
     - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, description: "A ball of flame bursts over the area." }
     - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, description: "Fire rains down on the area." }
   description: "Flame, from a single dart to a rain of fire."
@@ -2246,10 +2249,10 @@ Latchwork:
   target: object
   duration: instant
   variant_overrides:
-    - { description: "Open or close one unlocked door, window, lid, drawer or curtain you can see. It cannot work a lock or lift a bar." }
-    - { range: Medium, description: "Open or close one unlocked door, window, lid, drawer or curtain you can see, or work a latch, bolt or bar that has no keyhole. It cannot work a lock." }
-    - { range: Medium, description: "Unlock or lock one mechanical lock you can see. A complex lock needs a casting check against its difficulty." }
-    - { range: Medium, target: rank, description: "Unlock or lock up to rank mechanical locks, doors or containers you can see." }
+    - { description: "Open or close one unlocked door, window, lid, drawer or curtain. It cannot work a lock or lift a bar." }
+    - { range: Medium, description: "Open or close one unlocked door, window, lid, drawer or curtain, or work a latch, bolt or bar that has no keyhole. It cannot work a lock." }
+    - { range: Medium, description: "Unlock or lock one mechanical lock. A complex lock needs a casting check against its difficulty." }
+    - { range: Medium, target: rank, description: "Unlock or lock up to rank mechanical locks, doors or containers." }
   description: "Open and close things you can see; at higher Tiers, locks."
 
 Distract:
@@ -2267,10 +2270,10 @@ Distract:
       success: "0"
   duration: "rank turns"
   variant_overrides:
-    - { duration: "1 turn", description: "One creature makes a save or is flatfooted against the next attack made against it." }
-    - { activation_time: bonus, duration: "1 turn", description: "One creature makes a save or is flatfooted against the next attack made against it." }
-    - { description: "One creature makes a save or is flatfooted. It can spend a Full Round Action to attempt another save against the spell." }
-    - { description: "One creature makes a save or is flatfooted, and sneak attack damage against it is doubled while it is flatfooted. It can spend a Full Round Action to attempt another save against the spell." }
+    - { duration: "1 turn", description: "Target creature makes a save or is flatfooted against the next attack made against it." }
+    - { activation_time: bonus, duration: "1 turn", description: "Target creature makes a save or is flatfooted against the next attack made against it." }
+    - { description: "Target creature makes a save or is flatfooted. It can spend a Full Round Action to attempt another save against the spell." }
+    - { description: "Target creature makes a save or is flatfooted, and sneak attack damage against it is doubled while it is flatfooted. It can spend a Full Round Action to attempt another save against the spell." }
   description: "Draw a creature's attention away from what matters."
 
 Dazzle:
@@ -2289,10 +2292,10 @@ Dazzle:
       success: "0"
   duration: "rank turns"
   variant_overrides:
-    - { description: "A spark of light before one creature's eyes: it makes a save or is dazzled." }
+    - { description: "A spark of light before target creature's eyes: it makes a save or is dazzled." }
     - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in the area makes a save or is dazzled." }
-    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point }, save: [{ attribute: dex, fail: clouded_vision, fumble: blind, success: dazzled }], target_escape_save: { action: full turn, attribute: dex, on_success: step_down }, description: "Every creature in the area is blinded on a fumbled save, partially blinded on a failed one, or dazzled on a success. They can spend a full round action to make a new save to reduce the severity of this condition by one step." }
-    - { range: Long, target: null, area: { shape: circle, size: 6, anchor: point }, save: [{ attribute: dex, fail: blind, success: clouded_vision }], description: "Every creature in the area is blinded on a failed save, or partially blinded on a successful one." }
+    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point }, save: [{ attribute: dex, fail: clouded_vision, fumble: blind, success: dazzled }], target_escape_save: { action: full turn, attribute: dex, on_success: step_down }, description: "Every creature in the area makes a save or has clouded vision; on a fumble it is blinded, and on a success it is dazzled. They can spend a full round action to make a new save to reduce the severity of this condition by one step." }
+    - { range: Long, target: null, area: { shape: circle, size: 6, anchor: point }, save: [{ attribute: dex, fail: blind, success: clouded_vision }], description: "Every creature in the area makes a save or is blinded; on a success it has clouded vision." }
   description: "A flash of light that spoils a creature's sight."
 
 Diagnose:
@@ -2327,8 +2330,8 @@ Prayer:
   duration: instant
   skills: [invocation]
   variant_overrides:
-    - description: "Pray for 5 minutes to call on your god: a creature you touch receives the effects of any one Tier 0 spell that lists Healing as a casting skill, whether or not you know it."
-    - description: "Pray for 5 minutes to call on your god: a creature you touch receives the effects of any one Tier 1 spell that lists Healing as a casting skill, whether or not you know it."
-    - description: "Pray for 5 minutes to call on your god: a creature you touch receives the effects of any one Tier 2 spell that lists Healing as a casting skill, whether or not you know it."
-    - description: "Pray for 5 minutes to call on your god: a creature you touch receives the effects of any one Tier 3 spell that lists Healing as a casting skill, whether or not you know it."
+    - description: "Call on your god: target creature receives the effects of any one Tier 0 spell that lists Healing as a casting skill, whether or not you know it."
+    - description: "Call on your god: target creature receives the effects of any one Tier 1 spell that lists Healing as a casting skill, whether or not you know it."
+    - description: "Call on your god: target creature receives the effects of any one Tier 2 spell that lists Healing as a casting skill, whether or not you know it."
+    - description: "Call on your god: target creature receives the effects of any one Tier 3 spell that lists Healing as a casting skill, whether or not you know it."
   description: "Call upon your deity to heal a creature."

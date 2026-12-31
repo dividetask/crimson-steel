@@ -733,3 +733,26 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Said (in the project chat):** "Cunning is perfect, and trickery as well actually. Web is approved. Let's keep ethereal unaffected by web and grease, but mind effecting still affects it. That would be interesting having that tag actually be beneficial."
 
 **Done:** merged from `claude/project-thread-enrelj` into this branch and `claude/temp-main`: Web at Tiers 0 to 3 (arcana, druidic, Cunning and Trickery domains), a mind-affecting tag on every enchantment spell, and its use in Ethereal. The project chat's notes were refreshed. Every spell group now has Tiers 0 to 3, a description and an icon; the check of the whole catalog follows.
+
+## 84. The whole catalog checked for the next version (2026-12-31)
+
+**Asked (by the project chat, for Brett's goal of finishing the spells):** check every group on `claude/temp-main` for Tiers 0 to 3, a description, an icon and effects that follow the rules, and say whether the branch is ready for `main`.
+
+**Done:** all 97 groups have Tiers 0 to 3, a description and an icon. The report, `spells/catalog_check.md` in the project's files, lists nine wording and data fixes and six group descriptions, none of which changes what a spell does, and nine questions for Brett with the full spell text. Nothing was changed.
+
+**Open:** the nine questions, and leave to make the fixes.
+
+## 85. The nine wording and data fixes (2026-12-31)
+
+**Asked (by the project chat, which told Brett and said he can reverse any of them):** make the nine fixes from entry 84 that don't change what a spell does, and put them on `claude/temp-main`. Hold the six group descriptions and the nine questions for Brett's answers.
+
+**Done:**
+- "One creature", "single target" and "target foe" read "target creature".
+- Save types, durations, casting times and "you can see" are out of the version texts. The save each spell uses is still in its data. Improved Silence keeps the Charisma save of an attended object's owner, which differs from its own.
+- Blind, Clouded Sight, Blinding Flash and Starburst name the current conditions (blinded, clouded vision).
+- Gag no longer explains what silenced means.
+- Harm and Trivial Restoration no longer list damage they never deal or restore.
+- Restoration and Faint Rending Chord are instant; the other Rending Chords last as long as concentration.
+- Languages has its own icon (`whisper.png`).
+
+**Open:** the nine questions and six group descriptions; whether the Test Scene goes.
