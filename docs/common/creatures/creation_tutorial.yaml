@@ -1,36 +1,41 @@
 # Creation Tutorial — the rules introduction a player reads while making or
 # rebuilding a Player Character on a tablet
-# (docs/project/player_creation.md → The tutorial).
+# (docs/project/player_creation.md → The tutorial). Read by
+# lib/creation_tutorial.rb.
 #
-# DRAFT, 2026-12-30: text for the author's review. Nothing reads this file yet.
+# Four parts, each shown at its own place in the New Character steps:
 #
-# Three parts, each shown at its own place in the New Character steps:
+#   Fundamentals   before the Race step.
+#   Class Guide    after the Class step, by Class key. A Class without an
+#                  entry has no guide.
+#   Combat         before the Equipment step (before Name on a rebuild).
+#   Gear           before Review.
 #
-#   Fundamentals    before the Race step: pages in order, each
-#                   { title, text }.
-#   Class Rundown   after the Class step, by Class key: what matters most
-#                   about the Class just picked. A list of
-#                   { title, text }, or { chart: <name> } for a table built
-#                   from the catalogs, so it cannot fall behind them:
-#                     perform types   each Perform skill: whether it is an
-#                                     instrument, the spells only it casts
-#                                     and the two skills Versatile Performance
-#                                     lets it stand in for.
-#   Spell Rundown   before the Spells step, by Class key:
-#                     intro      how the Class learns and casts.
-#                     familiar   series a D&D player will recognise:
-#                                { spell, like, note }. `spell` is the series'
-#                                key in spells.yaml; `like` the D&D spells it
-#                                resembles.
-#                     iconic     series that define the Class here:
-#                                { spell, note }.
-#                     different  series that share a D&D spell's name and do
-#                                something else: { spell, note }.
+# A part is a list of pages, read in order:
 #
-# Text is Markdown and takes {{Config Key}} substitution as the design
-# documents do (file_conventions.md → Config substitution): never write a
-# tunable value as a literal. A spell is named by its series key so a test can
-# check it still exists and the Class is still offered it.
+#   { title, text }   `text` is Markdown and takes {{Config Key}}
+#                     substitution as the design documents do
+#                     (file_conventions.md → Config substitution): never
+#                     write a tunable value as a literal.
+#   { shared: key }   the page of that key under `Shared`, for pages several
+#                     Classes show.
+#   items: true       on a page: the character's Items of note follow its text.
+#   spells: {…}       on a page: lists of spell series follow its text, each
+#                     named by its key in spells.yaml so a test can check the
+#                     Class is still offered it.
+#                       class      the Class (or Archetype) whose list they
+#                                  are checked against.
+#                       familiar   like a D&D spell: { spell, like, note }.
+#                       iconic     what defines the Class here: { spell, note }.
+#                       different  shares a D&D spell's name and does
+#                                  something else: { spell, note }.
+#
+# Two charts are built from the catalogs, so they cannot fall behind them:
+#   {{chart: perform types}}    each Perform skill: an instrument or a
+#                               performance, and what it is.
+#   {{chart: perform spells}}   each Perform skill: the two skills Versatile
+#                               Performance lets it stand in for, and the
+#                               spells only it casts.
 
 Fundamentals:
 
@@ -41,6 +46,14 @@ Fundamentals:
       Each tier raises every one of your attributes, your hit points and your mana, and tilts every roll against a lower-tier creature in your favor. A foe one tier above you is dangerous. A foe two tiers above you is fatal.
 
       You can see a creature's or an object's tier in the color of its aura.
+
+  - title: Magic toxicity
+    text: |
+      Magic leaves a residue in the body: **magic toxicity**. Every healing spell, every spell that restores mana, and every potion or oil adds to it.
+
+      Your body safely holds your Charisma times your tier. Past that, magic can no longer heal you, and more of it harms you.
+
+      So no one can be healed without limit. Every wound you avoid matters, and Charisma is worth something to every character.
 
   - title: Dice
     text: |
@@ -53,230 +66,331 @@ Fundamentals:
 
       When a creature rolls against you, such as dodging your attack, its net successes come off yours.
 
-  - title: Attributes and skills
+  - title: Attributes, ranks and dice
     text: |
-      Six **attributes** describe you:
+      Six **attributes** describe you. Each also has a **save**, which you roll to resist spells, poisons and traps.
 
       - **Strength:** weapon damage, grappling and tripping.
       - **Dexterity:** fighting with weapons, dodging, and fine work such as picking locks.
       - **Constitution:** your hit points, and resisting poison and disease.
       - **Intelligence:** how many skills you train, and your mana.
       - **Wisdom:** your initiative and your combat pool.
-      - **Charisma:** how much magic your body can absorb, and most social skills.
+      - **Charisma:** how much magic toxicity you can hold, and most social skills.
 
-      Each also has a **save** named for it, which you roll to resist spells, poisons and traps.
+      Your class gives each skill you train **ranks** at every level, at one of three speeds: **aligned** (fastest), **unaligned** or **opposed** (slowest).
 
-      A **skill** is as strong as its **prowess**: the ranks your class gives it, plus a share of its attribute. Prowess sets how many dice you may throw, and as it grows it adds a bonus to every roll. Your class advances each skill at one of three speeds: **aligned** (fastest), **unaligned** or **opposed** (slowest). You may train any skill, whatever its speed.
+      A skill's **prowess** is its ranks, plus 1 for every {{Attribute Contribution Divisor}} points its attribute stands above {{Attribute Baseline}}. Prowess becomes dice:
 
-  - title: The combat pool
-    text: |
-      A fight runs in rounds, and everyone takes their turn in initiative order.
+      - Every full {{Dice Count Range}} points of prowess give a +1 bonus, which lowers your TN.
+      - The points left over are dice, on top of the {{Minimum Dice Count}} you always have.
 
-      At the start of your turn your **combat pool** refills. It is a pool of dice, and its size comes from your martial ranks and your Wisdom. Every die you roll until your next turn comes out of it: your attacks, your spells, and the dodge, parry or block you answer an attack with. Dice you spend attacking are dice you cannot defend with.
+      *Example.* Prowess {{Dice Count Range + 1}} is a +1 bonus and {{Minimum Dice Count + 1}} dice.
 
-      A turn has {{Main Actions Per Turn}} main actions. An attack, a spell, using an item and a move are each one. You choose how many dice to put into every roll.
+      A skill you have not trained uses its attribute alone, at a penalty of {{Non-Proficiency Penalty Value}}.
 
-  - title: Hit points, mana and magic toxicity
-    text: |
-      **Hit points** come from your Constitution and your tier, never from your level. Damage is minor, moderate or major: the more severe, the slower it heals. When the damage you carry reaches your hit points you are dying, and at {{Death Multiplier}} times your hit points you are dead.
-
-      **Mana** pays for spells and for many class abilities, such as a Barbarian's rage. A tier 0 spell costs {{Mana Cost Per Tier > 0}} mana and a tier 1 spell {{Mana Cost Per Tier > 1}}. A day of rest gives back one part in {{Natural Recovery > Mana Per Recovery Tick Divisor}} of your mana, so spend it with care.
-
-      **Magic toxicity** is the residue magic leaves in your body. Healing spells and potions add to it. Once it passes your threshold, your Charisma times your tier, healing magic no longer works on you, and any more toxicity damages your Charisma. Magic cannot heal you without limit.
-
-Class Rundown:
+Class Guide:
 
   barbarian:
     - title: Rage
-      text: "You spend mana to **rage** for a number of turns. Raging gives you damage reduction and damage resilience, and later rage powers. When it ends you are exhausted. You cannot start a rage while surprised or fatigued."
-    - title: Mana is your fuel
-      text: "You gain little mana from your class, so most of it comes from your Intelligence. A Barbarian with low Intelligence rages less often."
-    - title: A large combat pool
-      text: "Martial is aligned for you: your combat pool grows faster than most, and Wisdom adds to it. Your good saves are Strength and Constitution."
-    - title: Armor
-      text: "Light and medium armor and shields. Fast Movement adds to your speed."
+      text: |
+        **Rage** is a free action that costs {{talents.yaml > Rage > mana_cost}} mana. It lasts half your Constitution plus your Barbarian level, in turns.
+
+        While raging you gain:
+
+        - 1 damage reduction, and 1 more every 3 levels;
+        - 1 damage resilience, and 1 more every 2 levels;
+        - rage powers, as your level grows.
+
+        When the rage ends you are exhausted for 10 minutes. You cannot start a rage while surprised or fatigued.
+
+        Your mana decides how often you rage. Your class gives you {{creatures_advancement.yaml > Classes > barbarian > mana_per_level}} a level; the rest comes from Intelligence.
+
+        **Primal Tenacity**, at level 2, spends {{talents.yaml > Primal Tenacity > mana_cost}} mana as a reaction for +4 damage reduction against one attack.
+    - title: Uncanny Dodge
+      text: |
+        At level 2:
+
+        - You can start a rage even when surprised.
+        - You always count as dodging an attack, even one you are unaware of, and even with no dice left in your combat pool.
+
+        A creature that rolls no defense is **flatfooted**, and attacks against it gain a bonus. Uncanny Dodge keeps you from ever being caught that way, as long as you can move.
+    - title: Feats worth a look
+      text: |
+        At level 2 you choose one **combat feat**. It is the only slot that offers these:
+
+        - **Cleave** (Strength {{Default Attribute Prerequisite}}): after you down a foe with a slashing or bludgeoning melee attack, reuse half the dice for an attack on another foe in reach.
+        - **Power Attack** (Strength {{Default Attribute Prerequisite}}): each die you choose not to roll adds 2 damage.
+        - **Charged Strike:** spend 1 mana on an attack for 3 more damage if it hits. It draws on the mana your rage needs.
+
+        Every {{Skill Ranks Per Feat}} ranks of martial give a feat too, from a different list:
+
+        - **Toughness** (Constitution {{Default Attribute Prerequisite}}): 1 more damage resilience.
+        - **Agile** (Dexterity {{Default Attribute Prerequisite}}): 2 more dice in your combat pool.
+        - **Weapon Specialization:** +1 on every check with one weapon group.
+    - title: Archetypes
+      text: |
+        At level {{Archetype Level}} you choose one:
+
+        - **Berserker:** when you spend all the dice left in your combat pool on one attack, you add dice equal to your level. Later, rage makes you immune to charm and fear.
+        - **Weretouched Barbarian:** you grow two claws and a bite while raging, and your damage reduction rises. Silver weapons pass your rage's protection.
+        - **Bloodrager:** you learn a few tier 0 and tier 1 arcane spells and cast them, with evocation, while raging. You gain more mana, and martial slows to unaligned.
 
   bard:
-    - title: Your perform skills are your magic
-      text: "You cast every spell with a **perform** skill you trained as a Bard, and you must train at least one. Some spells can be cast with any perform skill. Others need one particular type, so the types you train decide which spells you can ever learn."
-    - chart: perform types
-    - title: Choosing types
-      text: "Train at least two, and at least one that needs no instrument. **Versatile Performance**, at level 4, lets one perform skill stand in for the two skills listed beside it."
+    - title: Your performances
+      text: |
+        You cast every spell with a **perform** skill, and each kind of performance is a skill of its own. You must train at least one. Train two or more, with at least one that needs no instrument.
+
+        {{chart: perform types}}
+    - title: What each performance gives
+      text: |
+        Some spells can be cast with any perform skill. Others belong to one or two performances, and you can learn those only if you trained one of them.
+
+        **Versatile Performance**, at level 4, lets one perform skill stand in for the two skills listed beside it whenever its own prowess is higher.
+
+        {{chart: perform spells}}
     - title: Magical Performance
-      text: "A perform check fills a pool of **luck**, one point for each success, until your next turn. With **Bardic Inspiration** you spend it to reroll an ally's failed dice. You cast your spells while keeping up a performance; outside one, a spell takes twice as long."
-    - title: Skills
-      text: "Nearly every skill is aligned for you, and you have more skill picks than most classes. Your good saves are Dexterity and Charisma. Light armor only."
-    - title: Later
-      text: "You learn no spell above tier {{creatures_advancement.yaml > Classes > bard > spell_selection > tier_limit > max_tier}} before level {{creatures_advancement.yaml > Classes > bard > spell_selection > tier_limit > below_level}}."
+      text: |
+        **Magical Performance** is a main action that costs {{talents.yaml > Magical Performance > mana_cost}} mana. You roll a perform check and gain a point of **luck** for each success. The luck lasts until the start of your next turn.
+
+        - **Bardic Inspiration:** as a reaction, spend luck on another creature's roll. Each point rerolls one of its failed dice, flops first.
+        - **Unsettling Words**, at level 3: as a reaction, spend luck against another creature's roll. Each point rerolls one of its successes, aces first.
+
+        If the perform check ends below zero, the DM gains that luck instead.
+
+        You cast your spells while keeping up a performance. Outside one, a spell takes twice as long.
+    - title: Spells to consider
+      text: |
+        A spell here is a **series**: one spell with a version at each tier. You buy versions with spell points and never forget them. You start with tiers 0 and 1, and learn nothing above tier {{creatures_advancement.yaml > Classes > bard > spell_selection > tier_limit > max_tier}} before level {{creatures_advancement.yaml > Classes > bard > spell_selection > tier_limit > below_level}}.
+
+        Tier 0 spells are not free cantrips: one costs {{Mana Cost Per Tier > 0}} mana, and a tier 1 spell {{Mana Cost Per Tier > 1}}.
+      spells:
+        class: bard
+        familiar:
+          - { spell: Mockery, like: "Vicious Mockery", note: "" }
+          - { spell: Charm, like: "Charm Person", note: "" }
+          - { spell: Command, like: "Command", note: "" }
+          - { spell: Hideous Laughter, like: "Tasha's Hideous Laughter", note: "" }
+          - { spell: Heal, like: "Cure Wounds", note: "" }
+          - { spell: Fear, like: "Cause Fear, Fear", note: "" }
+          - { spell: Calm, like: "Calm Emotions", note: "" }
+          - { spell: Silence, like: "Silence", note: "" }
+          - { spell: Disguise, like: "Disguise Self", note: "" }
+          - { spell: Illusion, like: "Minor Illusion, Silent Image", note: "" }
+          - { spell: Grease, like: "Grease", note: "" }
+          - { spell: Detect Magic, like: "Detect Magic", note: "" }
+        iconic:
+          - { spell: Rending Chord, note: "Cutting sound that tears at a foe and its armor, turn after turn." }
+          - { spell: Timely Inspiration, note: "A reaction that helps an ally succeed where they would fail." }
+          - { spell: Jingle, note: "A tune stuck in a creature's head dulls its reactions." }
+          - { spell: Hearsay, note: "Question the spirits of a town." }
+          - { spell: Recharge, note: "Gives another caster mana, at the price of magic toxicity." }
+        different:
+          - { spell: Healing Word, note: "It heals nothing. It is a reaction that prevents damage from an attack as it lands." }
+    - shared: rituals
+    - shared: spirits
+    - shared: wands
+    - title: Archetypes
+      text: |
+        At level {{Archetype Level}} you choose one:
+
+        - **Scoundrel:** a Bard who fights. Martial becomes aligned, you add medium armor and martial weapons, and you gain a Fighter's Weapon Training and Armor Training at half your level.
+        - **Mountebank:** **Winning Smile** makes a creature willing to talk friendlier toward you. It is not magic, so a creature that resists never knows.
+        - **Loremaster:** a bonus on every lore check, and when you identify a monster your allies gain a bonus on attacks against it.
+        - **Magician:** you also learn arcane spells as a Wizard does, with half the points, and cast them with arcana. You gain more mana.
 
   cleric:
-    - title: Deity and domains
-      text: "You serve a **deity** and choose {{creatures_advancement.yaml > Classes > cleric > spell_selection > domains}} **domains**. A deity favors some domains and forbids others. Every domain adds its own spells to those you may pick, and from level 2 a domain your deity favors gives you its **channel divinity**."
-    - title: Few spells, known in full
-      text: "You pick {{creatures_advancement.yaml > Classes > cleric > spell_selection > series_picks}} spells and know every version of each, up to your own tier. You cast with **invocation**, which uses Wisdom."
+    - title: Deity, domains and spells
+      text: |
+        You serve a **deity** and choose {{creatures_advancement.yaml > Classes > cleric > spell_selection > domains}} **domains**. A deity favors some domains and forbids others.
+
+        - Every domain adds its own spells to those you may pick.
+        - From level 2, a domain your deity favors also gives you its **channel divinity**.
+
+        You pick {{creatures_advancement.yaml > Classes > cleric > spell_selection > series_picks}} spells and know every version of each, up to your own tier. You cast with **invocation**, which uses Wisdom.
     - title: Healing
-      text: "You see the injuries, afflictions and magic toxicity of creatures near you, and your healing spells leave less magic toxicity than anyone else's."
-    - title: Sacred Rites
-      text: "Given gold and a few minutes, you can cast any invocation spell of your tier or lower as a ritual, even one you did not pick."
-    - title: Armor
-      text: "Light and medium armor, shields and simple weapons. Your good saves are Wisdom and Charisma."
-    - title: Later
-      text: "Turn Undead at level 2."
+      text: |
+        - **See Injury:** you see the injuries, afflictions and magic toxicity of creatures near you.
+        - **Improved Healing:** your healing spells and rituals leave less magic toxicity than anyone else's.
+        - **Turn Undead**, at level 2: undead within 30 feet make a Wisdom save or panic.
+    - title: Spells to consider
+      text: |
+        A spell here is a **series**: one spell with a version at each tier. You start with tiers 0 and 1 of every spell you pick.
 
-  druid:
-    - title: Every druidic spell
-      text: "You pick no spells: you know every version of every druidic spell, up to your own tier. You cast with **druidic**, which uses Wisdom."
-    - title: Wild Kinship
-      text: "You bond with an animal at level 1 and again at levels 2, 4, 8 and 16. Each bond raises one attribute and one skill. From your second bond you can shift into the animal's form for mana."
-    - title: Favored terrain
-      text: "Your first animal sets your favored terrain. Animals native to it give you more, so choose the first with care."
-    - title: Armor
-      text: "Light armor, medium armor that is not metal, and wooden shields. Your good saves are Intelligence and Wisdom."
+        Tier 0 spells are not free cantrips: one costs {{Mana Cost Per Tier > 0}} mana, and a tier 1 spell {{Mana Cost Per Tier > 1}}.
+      spells:
+        class: cleric
+        familiar:
+          - { spell: Sacred Flame, like: "Sacred Flame", note: "Your radiant attack: a dart, a burst, an orb, a pyre." }
+          - { spell: Spiritual Weapon, like: "Spiritual Weapon", note: "Only with the War domain. It strikes when you spend your own combat pool dice on it." }
+          - { spell: Command, like: "Command", note: "" }
+          - { spell: Ward, like: "Aid, False Life", note: "Temporary hit points." }
+          - { spell: Magic Vestments, like: "Magic Vestment", note: "" }
+          - { spell: Paralysis, like: "Hold Person", note: "" }
+          - { spell: Omen, like: "Augury", note: "" }
+          - { spell: Harm, like: "Inflict Wounds, Harm", note: "" }
+        iconic:
+          - { spell: Prayer, note: "Five minutes of prayer give a creature any one spell cast with healing, even one you did not pick." }
+          - { spell: Spiritual Shield, note: "A floating shield that blocks attacks against an ally." }
+          - { spell: Murderous Command, note: "The target attacks its nearest ally." }
+          - { spell: Fetter, note: "Holds a creature or a treasure against teleportation." }
+        different:
+          - { spell: Healing Word, note: "It heals nothing. It is a reaction that prevents damage from an attack as it lands." }
+          - { spell: Heal, note: "Not on the Cleric's own list. You reach it by choosing the Healing domain, or through Prayer." }
+    - shared: rituals
+    - shared: spirits
+    - shared: wands
+    - title: Archetypes
+      text: |
+        At level {{Archetype Level}} you choose one:
 
-  fighter:
-    - title: Weapon Training
-      text: "A bonus on attacks with one weapon category of your choice, growing every few levels."
-    - title: Armor Training
-      text: "More damage reduction and damage resilience from the armor you wear. You may wear any armor and use any shield or weapon."
-    - title: A large combat pool
-      text: "Martial is aligned for you: your combat pool grows faster than most, and Wisdom adds to it. More dice mean more attacks and stronger defenses each turn. Your good saves are Strength and Constitution."
-    - title: No magic
-      text: "You cast nothing and have little mana. Potions, oils and scrolls work for you as for anyone."
+        - **Mystic Theurge:** you also learn arcane spells as a Wizard does, with half the points, and cast them with arcana. You gain more mana and lose medium armor.
+        - **Paladin:** a holy warrior. Martial becomes aligned, you add heavy armor and martial weapons, undead near you are shaken, and from level 4 you heal with a touch.
+        - **Evangelist:** each day you hold a pool of luck to reroll your allies' failed dice, and from level 4 a sermon gives every ally who hears it a bonus.
 
   rogue:
     - title: Sneak Attack
-      text: "Your weapon attacks deal extra damage to a creature that is **flatfooted**: one that rolls no defense against the attack. By needing one more net success to hit, you can also make the target bleed or slow it."
-    - title: Skills
-      text: "Nearly every skill is aligned for you, and you have more skill picks than most classes. You must train perception."
-    - title: Trapfinding
-      text: "You sense the magical auras of traps and illusions, and gain a bonus to find them."
-    - title: Armor
-      text: "Light armor. Martial is unaligned, so your combat pool is smaller than a Fighter's: pick your fights. Your good saves are Dexterity and Intelligence."
+      text: |
+        Your weapon attacks deal extra damage to a creature within 30 feet that is **flatfooted**: one that rolls no defense against the attack. The bonus grows with your level.
 
-  sorcerer:
-    - title: Spells you never forget
-      text: "You buy spells with **spell points** at each level, one version at a time, and keep them for good. You may take a high version of a spell without the lower ones."
-    - title: Evocation
-      text: "You cast everything with **evocation**, which uses Charisma. You can learn any spell a Wizard can."
-    - title: Mana
-      text: "Your class gives you {{creatures_advancement.yaml > Classes > sorcerer > mana_per_level}} mana a level, on top of the base mana from your Intelligence."
-    - title: Fragile
-      text: "No armor, simple weapons, and martial is opposed: your combat pool is small. Every die you spend on a spell is one you cannot dodge with. Your good saves are Constitution and Charisma."
+        Before you roll, you may ask one more net success of the attack. If it still hits, the target also bleeds or is slowed, unless it makes a Constitution save.
 
-  wizard:
-    - title: Arcane study
-      text: "You buy spells with **arcane study points**, which grow with your Intelligence and your level. You may hold a version of a spell only if you hold every lower version of it. A day of study swaps one version for another."
-    - title: Arcana
-      text: "You cast everything with **arcana**, which uses Intelligence. Intelligence also gives you mana and skill picks: it is the attribute that matters most."
-    - title: Rituals
-      text: "With a **ritual book** that holds a spell, gold and a few minutes, you can cast a spell you do not hold, as long as it is of your tier or lower. A spell you want only now and then need not cost you points."
-    - title: Fragile
-      text: "No armor, simple weapons, and martial is opposed: your combat pool is small. Every die you spend on a spell is one you cannot dodge with. Your good saves are Intelligence and Wisdom."
+        A creature rolls no defense when it cannot react, has no dice left to spend, or keeps them. Strike after your allies have drawn its defenses.
+    - title: Skills and senses
+      text: |
+        - Nearly every skill is aligned for you, and you train more skills than most classes. You must train perception.
+        - **Trapfinding:** you sense the magical auras of traps and illusions, with a bonus to find them.
+        - **Danger Sense**, at level 2: as a reaction when you take damage, spend {{talents.yaml > Danger Sense > mana_cost}} mana for more damage resilience against it.
 
-Spell Rundown:
+        Martial is unaligned, so your combat pool is smaller than a Barbarian's. Choose your fights.
+    - title: Archetypes
+      text: |
+        At level {{Archetype Level}} you choose one:
 
-  wizard: &arcane
-    intro: |
-      A spell here is a **series**: one spell with a version at each tier. Fire is Fire Dart at tier 0, Fire Burst at tier 1 and Fireball at tier 2. You can learn versions up to your own tier, so you start with tiers 0 and 1.
+        - **Arcane Trickster:** you learn arcane spells of illusion and enchantment, and a few others, and cast them with arcana. Mage Hand is yours from the start, and yours can be invisible and reach into a creature's space. You gain more mana.
+        - **Poisoner:** you brew simple poisons for your own use, and a sneak attack with a poisoned weapon makes the poison stronger.
+    - title: Arcane Trickster spells to consider
+      text: |
+        An Arcane Trickster buys spells with **arcane study points**, which grow with Intelligence and level. A spell here is a **series**: one spell with a version at each tier, and you may hold a version only if you hold every lower one. You learn nothing above tier {{creatures_advancement.yaml > Classes > arcane_trickster > spell_selection > tier_limit > max_tier}} before level {{creatures_advancement.yaml > Classes > arcane_trickster > spell_selection > tier_limit > below_level}}.
 
-      Tier 0 spells are not free cantrips: one costs {{Mana Cost Per Tier > 0}} mana, and a tier 1 spell {{Mana Cost Per Tier > 1}}. You roll your casting skill with dice from your combat pool, and the more you roll the harder the spell is to resist.
-    familiar:
-      - { spell: Fire, like: "Fire Bolt, Burning Hands, Fireball", note: "Acid, Cold and Electricity climb the same ladder: a dart, a burst, a ball, a storm." }
-      - { spell: Mage Hand, like: "Mage Hand, Telekinesis", note: "" }
-      - { spell: Grease, like: "Grease", note: "" }
-      - { spell: Charm, like: "Charm Person", note: "" }
-      - { spell: Daze, like: "Daze", note: "" }
-      - { spell: Paralysis, like: "Hold Person", note: "" }
-      - { spell: Hideous Laughter, like: "Tasha's Hideous Laughter", note: "" }
-      - { spell: Blur, like: "Blur", note: "" }
-      - { spell: Obscuring Mist, like: "Obscuring Mist, Fog Cloud", note: "" }
-      - { spell: Illusion, like: "Minor Illusion, Silent Image", note: "" }
-      - { spell: Disguise, like: "Disguise Self", note: "" }
-      - { spell: Detect Magic, like: "Detect Magic", note: "" }
-      - { spell: Light, like: "Light, Daylight", note: "Darkness is its opposite." }
-      - { spell: Magic Weapon, like: "Magic Weapon", note: "" }
-      - { spell: Might, like: "Bull's Strength", note: "Grace, Vigor, Wit, Insight and Presence do the same for the other attributes." }
-      - { spell: Expeditious Retreat, like: "Expeditious Retreat, Longstrider", note: "" }
-      - { spell: Message, like: "Message, Telepathic Bond", note: "" }
-    iconic:
-      - { spell: Create Pit, note: "Opens a pit under your enemies." }
-      - { spell: Benign Transposition, note: "Two creatures swap places." }
-      - { spell: Fetch, note: "An object you can see appears in your hand." }
-      - { spell: Recharge, note: "Gives another caster mana, at the price of magic toxicity." }
-      - { spell: Blindspot, note: "Creatures fail to notice you: this world's invisibility." }
-      - { spell: Coalesce, note: "Condenses magic into a creature for a passing spirit to animate." }
-    different: []
+        Tier 0 spells are not free cantrips: one costs {{Mana Cost Per Tier > 0}} mana, and a tier 1 spell {{Mana Cost Per Tier > 1}}.
+      spells:
+        class: arcane_trickster
+        familiar:
+          - { spell: Mage Hand, like: "Mage Hand", note: "Required: you always hold it." }
+          - { spell: Charm, like: "Charm Person", note: "" }
+          - { spell: Command, like: "Command", note: "" }
+          - { spell: Hideous Laughter, like: "Tasha's Hideous Laughter", note: "" }
+          - { spell: Fear, like: "Cause Fear, Fear", note: "" }
+          - { spell: Disguise, like: "Disguise Self", note: "" }
+          - { spell: Illusion, like: "Minor Illusion, Silent Image", note: "" }
+          - { spell: Blur, like: "Blur", note: "" }
+          - { spell: Grease, like: "Grease", note: "" }
+          - { spell: Darkness, like: "Darkness", note: "" }
+          - { spell: Message, like: "Message", note: "" }
+        iconic:
+          - { spell: Distract, note: "The target is flatfooted against the next attack on it: your sneak attack." }
+          - { spell: Blindspot, note: "Creatures fail to notice you: this world's invisibility." }
+          - { spell: Muffle, note: "Silent doors and silent steps for a break-in." }
+          - { spell: Latchwork, note: "Opens latches and bolts from a distance, and later locks." }
+          - { spell: Sift, note: "Searches a room in a moment, with your own perception." }
+        different: []
+    - shared: rituals
+    - shared: spirits
+    - shared: wands
 
-  sorcerer: *arcane
+Shared:
 
-  cleric:
-    intro: |
-      A spell here is a **series**: one spell with a version at each tier, and you know every version of the spells you pick, up to your own tier. You start with tiers 0 and 1.
+  rituals:
+    title: Rituals and the Ritual Casting feat
+    text: |
+      A **ritual** casts a spell you never learned. You draw a circle, which costs gold and minutes by the spell's tier: {{Ritual > gold > 0}} gold and {{Ritual > cast_time > 0}} minute at tier 0, {{Ritual > gold > 1}} gold and {{Ritual > cast_time > 1}} minutes at tier 1. The cast then costs its normal mana.
 
-      Tier 0 spells are not free cantrips: one costs {{Mana Cost Per Tier > 0}} mana, and a tier 1 spell {{Mana Cost Per Tier > 1}}. Healing leaves magic toxicity in the creature you heal, so no one can be healed without limit.
-    familiar:
-      - { spell: Sacred Flame, like: "Sacred Flame", note: "Your radiant attack: a dart, a burst, an orb, a pyre." }
-      - { spell: Spiritual Weapon, like: "Spiritual Weapon", note: "Only with the War domain. It strikes when you spend your own combat pool dice on it." }
-      - { spell: Command, like: "Command", note: "" }
-      - { spell: Ward, like: "Aid, False Life", note: "Temporary hit points." }
-      - { spell: Magic Vestments, like: "Magic Vestment", note: "" }
-      - { spell: Paralysis, like: "Hold Person", note: "" }
-      - { spell: Omen, like: "Augury", note: "" }
-      - { spell: Harm, like: "Inflict Wounds, Harm", note: "" }
-    iconic:
-      - { spell: Prayer, note: "Five minutes of prayer give a creature any one spell cast with healing, even one you did not pick." }
-      - { spell: Spiritual Shield, note: "A floating shield that blocks attacks against an ally." }
-      - { spell: Murderous Command, note: "The target attacks its nearest ally." }
-      - { spell: Fetter, note: "Holds a creature or a treasure against teleportation." }
-    different:
-      - { spell: Healing Word, note: "It heals nothing. It is a reaction that prevents damage from an attack as it lands." }
-      - { spell: Heal, note: "Not on the Cleric's own list: it is cast with healing, druidic or a perform skill. You reach it by choosing the Healing domain, or through Prayer." }
+      You need the **Ritual Casting** feat for a skill that casts the spell, a **ritual book** that holds it, and a tier no lower than the spell's.
 
-  bard:
-    intro: |
-      A spell here is a **series**: one spell with a version at each tier. You buy versions with spell points and never forget them. You start with tiers 0 and 1, and learn nothing above tier {{creatures_advancement.yaml > Classes > bard > spell_selection > tier_limit > max_tier}} before level {{creatures_advancement.yaml > Classes > bard > spell_selection > tier_limit > below_level}}.
+      - A **Bard** can take Ritual Casting with the performance feat at level 2, for one perform skill.
+      - A **Cleric** needs no feat and no book for invocation spells: Sacred Rites covers them.
+      - An **Arcane Trickster** has Ritual Casting for arcana with the archetype.
 
-      Tier 0 spells are not free cantrips: one costs {{Mana Cost Per Tier > 0}} mana, and a tier 1 spell {{Mana Cost Per Tier > 1}}. A spell that names a perform type can be bought only if you trained that type.
-    familiar:
-      - { spell: Mockery, like: "Vicious Mockery", note: "Comedy or sing." }
-      - { spell: Charm, like: "Charm Person", note: "Oratory or string." }
-      - { spell: Command, like: "Command", note: "Oratory or string." }
-      - { spell: Hideous Laughter, like: "Tasha's Hideous Laughter", note: "" }
-      - { spell: Heal, like: "Cure Wounds", note: "" }
-      - { spell: Fear, like: "Cause Fear, Fear", note: "" }
-      - { spell: Calm, like: "Calm Emotions", note: "" }
-      - { spell: Silence, like: "Silence", note: "" }
-      - { spell: Disguise, like: "Disguise Self", note: "Act or woodwind." }
-      - { spell: Illusion, like: "Minor Illusion, Silent Image", note: "Act or woodwind." }
-      - { spell: Grease, like: "Grease", note: "" }
-      - { spell: Detect Magic, like: "Detect Magic", note: "" }
-    iconic:
-      - { spell: Rending Chord, note: "Cutting sound that tears at a foe and its armor, turn after turn. Dance or string." }
-      - { spell: Timely Inspiration, note: "A reaction that turns an ally's failure into a success. Brass, dance or sing." }
-      - { spell: Jingle, note: "A tune stuck in a creature's head dulls its reactions. Oratory or sing." }
-      - { spell: Hearsay, note: "Question the spirits of a town. Oratory or woodwind." }
-      - { spell: Recharge, note: "Gives another caster mana, at the price of magic toxicity." }
-    different:
-      - { spell: Healing Word, note: "It heals nothing. It is a reaction that prevents damage from an attack as it lands. Brass or dance." }
+      A spell you will want only now and then is better as a ritual than as one of your picks.
 
-  druid:
-    intro: |
-      A spell here is a **series**: one spell with a version at each tier. You know every version of every druidic spell up to your own tier, so you start with tiers 0 and 1 of all of them.
+  spirits:
+    title: Spirits and Hearsay
+    text: |
+      **Spirits** wander the world: of the elements, of forests, of animals, and of people who once lived. They carry rumors, and they are what gives life to a summoned creature.
 
-      Tier 0 spells are not free cantrips: one costs {{Mana Cost Per Tier > 0}} mana, and a tier 1 spell {{Mana Cost Per Tier > 1}}. Healing leaves magic toxicity in the creature you heal, so no one can be healed without limit.
-    familiar:
-      - { spell: Entangle, like: "Entangle", note: "" }
-      - { spell: Heal, like: "Cure Wounds", note: "" }
-      - { spell: Fire, like: "Produce Flame, Fireball", note: "Acid, Cold and Electricity climb the same ladder: a dart, a burst, a ball, a storm." }
-      - { spell: Obscuring Mist, like: "Obscuring Mist, Fog Cloud", note: "" }
-      - { spell: Speak with Plants, like: "Speak with Plants", note: "" }
-      - { spell: Resist Energy, like: "Resist Energy", note: "" }
-      - { spell: Restoration, like: "Lesser Restoration", note: "Heals damage to an attribute." }
-      - { spell: Might, like: "Bull's Strength", note: "Grace, Vigor, Wit, Insight and Presence do the same for the other attributes." }
-    iconic:
-      - { spell: Coalesce, note: "Condenses magic into a creature for a passing spirit to animate: your summoning." }
-      - { spell: Summon Mount, note: "A beast of burden, then a horse, shaped from magic." }
-      - { spell: Spark Shower, note: "Searing motes that burn and blind." }
-      - { spell: Expeditious Excavation, note: "Dig pits and tunnels in a moment." }
-    different:
-      - { spell: Healing Word, note: "It heals nothing. It is a reaction that prevents damage from an attack as it lands." }
+      A spirit is not yours to command. It comes when it pleases, knows only so much, and is not always honest.
+
+      **Hearsay** is the spell that talks with them. It works only in a town or larger settlement and takes {{spells.yaml > Hearsay > activation_time}} to cast. At tier 0 you tell the spirits something, true or false, and it may spread as a rumor. At tier 1 each spirit you draw answers one yes-or-no question.
+
+      Only perform (oratory) and perform (woodwind) cast it. Anyone else needs a wand of it, or Ritual Casting for one of those skills.
+
+  wands:
+    title: Wands
+    text: |
+      A **wand** holds one spell. While you have it equipped, that spell is yours to cast, with your own mana and at its normal cost. A wand has no charges and is never used up, and anyone can use one.
+
+      A wand is how you cast a spell your class cannot learn. You roll evocation, or a skill the spell lists if yours is better.
+
+      A scroll also holds one spell, costs no mana, and is used up when read.
+
+Combat:
+
+  - title: The combat pool and actions
+    text: |
+      A fight runs in rounds, and everyone takes a turn each round.
+
+      At the start of your turn your **combat pool** refills. It is a pool of dice, and its size comes from your martial ranks and your Wisdom. Every die you roll until your next turn comes out of it: your attacks, your spells, and your defenses. Dice you spend attacking are dice you cannot defend with.
+
+      A turn has {{Main Actions Per Turn}} **main actions**. An attack, a spell, using an item and a move are each one. A move costs {{Move Cost}} dice. A heavy weapon costs extra dice, its **speed**, on every attack.
+
+      When you are attacked you may answer with one **reaction**, of at least {{Reaction Action Minimum}} dice:
+
+      - **Dodge** with your Dexterity save, against anything.
+      - **Parry** a melee attack with a weapon in hand.
+      - **Block** with a shield, against anything.
+
+      If you answer with nothing you are **flatfooted**, and the attack gains +{{Flatfooted Bonus > amount}}.
+
+  - title: Initiative
+    text: |
+      **Initiative** sets the order of turns. You roll it once, when the fight starts.
+
+      Throw dice equal to your Wisdom divided by {{Initiative Divisor}}, and line them up from highest to lowest. There is no target number. Compare your highest die with the other creature's, then the next, and so on: the first higher die acts first. If every die matches, the creature with more dice acts first.
+
+  - title: Wounds and magic toxicity
+    text: |
+      **Hit points** come from your Constitution and your tier, never from your level. Damage is minor, moderate or major: the more severe, the slower it heals. When the damage you carry reaches your hit points you are dying, and at {{Death Multiplier}} times your hit points you are dead.
+
+      Healing magic adds **magic toxicity**. A potion or an oil adds its own on top of its spell's: {{Consumable Saturation > Base > 0}} at tier 0 and {{Consumable Saturation > Base > 1}} at tier 1.
+
+      Your threshold is your Charisma times your tier. At or over it you are **oversaturated**:
+
+      - magic that heals you or restores your mana does nothing, and still adds its toxicity;
+      - each point of toxicity you gain deals 1 Charisma damage, which lowers your threshold further.
+
+      At {{Death Multiplier}} times your threshold, you are dead.
+
+      Each day of rest clears toxicity equal to your Charisma divided by {{Natural Recovery > Magic Toxicity Per Recovery Tick Divisor}}, and gives back one part in {{Natural Recovery > Mana Per Recovery Tick Divisor}} of your mana.
+
+Gear:
+
+  - title: Your items
+    items: true
+    text: |
+      An item does its work only while it is equipped. A weapon you carry starts sheathed, and drawing it in a fight is an action.
+
+      Potions, oils and scrolls are used up. A potion or an oil adds magic toxicity to whoever it is used on.
+
+  - title: Guidance, magic weapons and magic armor
+    text: |
+      A magic weapon or suit of armor is written +1, +2 and so on. That number is its tier.
+
+      - A **+1 weapon** gives a +1 **guidance** bonus on its attack rolls, 1 more damage, and 1 extra die on every attack. Extra dice cost no combat pool.
+      - **Magic armor** adds damage resilience for each of its tiers: {{Armor Category Defaults > Light > resilience_increment}} for light armor, {{Armor Category Defaults > Medium > resilience_increment}} for medium and {{Armor Category Defaults > Heavy > resilience_increment}} for heavy.
+
+      Bonuses of the same type never add up: only the largest counts. Magic items and most spells that improve you give a **guidance** bonus, so they do not stack with each other.
+
+      - A Magic Weapon spell on a +1 sword makes it the higher of the two, not both.
+      - A ring that raises Strength and a Might spell give you the larger bonus, not their sum.
+
+      A spell that would only repeat what your gear already gives is mana wasted.

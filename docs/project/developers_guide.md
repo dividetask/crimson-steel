@@ -106,7 +106,7 @@ Skill picks read `unmodified_attribute_value(:int)`, so ability damage does not 
 
 | Flow | Route | Code |
 | --- | --- | --- |
-| New character | `/api/creation*` | `PlayerCreation`, `CreationScreen.kt`. Choices stay in the app until Confirm. |
+| New character | `/api/creation*` | `PlayerCreation`, `CreationTutorial`, `CreationScreen.kt`. Choices stay in the app until Confirm. |
 | Level up | `/api/level_up` | `LevelUpWizard`, `LevelUpScreen.kt`. The levels owed are in `data/level_targets.json`. |
 
 ## Skills and feats

@@ -10,15 +10,19 @@ checks, what a rebuild keeps): [player_creation.md](../project/player_creation.m
 
 | # | Step | Title bar stage | Shown when | Page |
 |---|---|---|---|---|
+| — | Fundamentals | The page's title | Always | [Tutorial page](#tutorial-pages) |
 | 1 | Race | *Choose Race* | Always | [Sheet page](#the-sheet-page) |
 | 2 | Class | *Choose Class* | Always | Sheet page |
+| — | Class guide | The page's title | The class has one | Tutorial page |
 | 3 | Skills | *Choose Attributes and Skills* | Always | Sheet page |
 | 4 | Feats | *Choose Feats* | The choices give a Feat Slot | [Fitted page](#the-fitted-page) |
 | 5 | Deity | *Choose Deity* | A Cleric | Fitted page |
 | 6 | Spells | *Choose Spells* | A class that picks Spells at level 1 | [Spell screen](#spells) |
 | 7 | Levels | Each level's own (*Level 2: Choose Class*; *Level 2: Levels* once all are answered) | The character starts above level 1 | [level_up.md](level_up.md) |
+| — | Combat | The page's title | Always | Tutorial page |
 | 8 | Equipment | *Choose Equipment* | Not on a rebuild | Fitted page, no description |
 | 9 | Name | *Choose Name* | Always | Fitted page, no description |
+| — | Gear | The page's title | Always | Tutorial page |
 | 10 | Review | *Confirm* | Always | The sheet; it scrolls |
 
 ## Frame
@@ -47,7 +51,7 @@ Levels step the bar is hidden: the level-up screen brings its own.
 
 | Button | Greyed when | Tap |
 |---|---|---|
-| **Back** | On the first step | The step before. Every choice is kept (in the app's memory only). |
+| **Back** | On the first page of the first step | The step before. Every choice is kept (in the app's memory only). |
 | **Next** | The step is not complete (below), at 40 % | The next step shown. On Skills a greyed Next still takes a tap: it flashes *points remaining* and/or *Remaining*, whichever is not 0, red for 0.7 s. |
 | **Confirm** | Review has errors | Creates the character; a refusal shows as a notice |
 
@@ -59,13 +63,41 @@ Levels step the bar is hidden: the level-up screen brings its own.
 | Deity | A deity that can be chosen and every domain |
 | Spells | Every point or pick spent, exactly |
 | Name | Not blank |
-| Levels, Equipment | Always |
+| Levels, Equipment, a tutorial page | Always |
 
 **A box that scrolls on its own:** its edges fade over 28 dp, its scrollbar
 always shows, and a ▲ / ▼ (Gold, 16 dp, on a black disc) sits at its top /
 bottom centre while more is above / below. A drag that starts in it scrolls only
 the box. **The page itself never scrolls** from Race to Name, nor on any level
 question: it is held to the screen's height.
+
+## Tutorial pages
+
+The rules introduction ([player_creation.md](../project/player_creation.md) → The tutorial). A part is several pages; **Next** and **Back** turn one page at a time and then move to the step after or before. Back from the step after a part opens its last page.
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│ THE BASICS — 3 OF 4                                    ①     │
+│ Dice                                                   ②     │
+│                                                              │
+│ Every roll is a handful of ten-sided dice: 6 to 10 of        │
+│ them. A die that reaches the target number (TN) is a   ③     │
+│ success. …                                                   │
+│                                                              │
+│  ┌ Sword of the North +1 ───────────────────────────┐  ④     │
+│  │ Its description.                                  │        │
+│  └───────────────────────────────────────────────────┘       │
+└──────────────────────────────────────────────────────────────┘
+```
+
+| # | Part | Text | Style |
+|---|---|---|---|
+| ① | Part and place | *THE BASICS*, the class's name on its guide, *IN A FIGHT*, *YOUR GEAR*; then *— \<n\> of \<pages\>* | Section header |
+| ② | Title | The page's title | 22 sp bold |
+| ③ | Text | Paragraphs, lists and tables | As a Compendium page ([compendium.md](compendium.md)); links do nothing |
+| ④ | Items of note | On the first Gear page: a card for each magical Item, its name and description. With none: *You hold nothing magical yet.* While the server has not answered: *Loading…* | Name 16 sp bold; description 14 sp Dim; the lines 15 sp Dim and 14 sp Faint |
+
+The column is at most 760 dp wide, at the left, in one box that scrolls on its own. Turning a page starts it at the top.
 
 ## The sheet page
 

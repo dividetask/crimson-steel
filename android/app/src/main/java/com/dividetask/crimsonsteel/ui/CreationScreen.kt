@@ -17,6 +17,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import com.dividetask.crimsonsteel.data.DocBlock
 import com.dividetask.crimsonsteel.data.Sheet
 import com.dividetask.crimsonsteel.net.ApiException
 import com.dividetask.crimsonsteel.net.Session
@@ -36,7 +37,8 @@ internal fun sheetSkill(sheet: JSONObject?, key: String): JSONObject? =
 internal fun JSONObject?.keyList(): List<String> = this?.keys()?.asSequence()?.toList() ?: emptyList()
 
 /** The New Character flow's steps, in order (docs/project/player_creation.md). */
-enum class CreationStep { RACE, CLASS, SKILLS, FEATS, DEITY, SPELLS, LEVELS, EQUIPMENT, NAME, REVIEW }
+/** In order. BASICS, CLASS_GUIDE, COMBAT_GUIDE and GEAR_GUIDE are the tutorial's pages (player_creation.md → The tutorial). */
+enum class CreationStep { BASICS, RACE, CLASS, CLASS_GUIDE, SKILLS, FEATS, DEITY, SPELLS, LEVELS, COMBAT_GUIDE, EQUIPMENT, NAME, GEAR_GUIDE, REVIEW }
 
 /** A Feat taken from a Slot of [grant]; [choice] is what it asks for, if anything. */
 class PickedFeat(val grant: String, val name: String, val choice: MutableList<String> = mutableListOf())
@@ -47,7 +49,9 @@ class PickedFeat(val grant: String, val name: String, val choice: MutableList<St
  */
 object CreationState {
     var catalog: JSONObject? = null
-    var step = CreationStep.RACE
+    var step = CreationStep.BASICS
+    /** The page in view on a tutorial step. */
+    var tutorialPage = 0
     var name = ""
     var race: String? = null
     var cls: String? = null
@@ -83,7 +87,7 @@ object CreationState {
     val levelAnswers = mutableListOf<String>()
 
     fun reset() {
-        catalog = null; step = CreationStep.RACE; name = ""; race = null; cls = null
+        catalog = null; step = CreationStep.BASICS; tutorialPage = 0; name = ""; race = null; cls = null
         attrs.clear(); skills.clear(); autoSkills.clear(); skillNames.clear(); focusSkill = null; deityFocus = null
         archetypeFocus = null; featFocus = null
         spells.clear(); deity = null; domains.clear(); equipment.clear()
@@ -287,7 +291,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     }
 
     private fun steps(): List<CreationStep> = CreationStep.entries.filter {
-        (it != CreationStep.EQUIPMENT || rebuild == null) && (it != CreationStep.SPELLS || spellMode() != null) && (it != CreationStep.DEITY || spellMode() == "divine") && (it != CreationStep.FEATS || st.featSlots.isNotEmpty()) && (it != CreationStep.LEVELS || st.levelsOwed > 0)
+        (it !in TUTORIAL || tutorialPages(it).isNotEmpty()) && (it != CreationStep.EQUIPMENT || rebuild == null) && (it != CreationStep.SPELLS || spellMode() != null) && (it != CreationStep.DEITY || spellMode() == "divine") && (it != CreationStep.FEATS || st.featSlots.isNotEmpty()) && (it != CreationStep.LEVELS || st.levelsOwed > 0)
     }
 
     private fun spellMode(): String? = spellSel()?.optString("mode")?.takeIf { it in SPELL_MODES }
@@ -295,9 +299,20 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     // --- Navigation ----------------------------------------------------------------
 
     private fun goBack() {
+        if (st.step in TUTORIAL && st.tutorialPage > 0) return turnPage(-1)
         val list = steps()
         val i = list.indexOf(st.step)
-        if (i > 0) { st.step = list[i - 1]; render() }
+        if (i > 0) {
+            st.step = list[i - 1]
+            st.tutorialPage = (tutorialPages(st.step).size - 1).coerceAtLeast(0)
+            render()
+        }
+    }
+
+    private fun turnPage(by: Int) {
+        st.tutorialPage += by
+        scrollYs.remove("page:top")
+        render()
     }
 
     private fun goNext() {
@@ -308,12 +323,14 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     }
 
     private fun goForward() {
+        if (st.step in TUTORIAL && st.tutorialPage < tutorialPages(st.step).size - 1) return turnPage(1)
         val list = steps()
         val i = list.indexOf(st.step)
-        if (i < list.size - 1) { st.step = list[i + 1]; render() }
+        if (i < list.size - 1) { st.step = list[i + 1]; st.tutorialPage = 0; render() }
     }
 
     private fun canConfirm(): Boolean = when (st.step) {
+        CreationStep.BASICS, CreationStep.CLASS_GUIDE, CreationStep.COMBAT_GUIDE, CreationStep.GEAR_GUIDE -> true
         CreationStep.RACE -> raceObj() != null
         CreationStep.CLASS -> classObj() != null
         CreationStep.SKILLS -> pointsLeft() == 0 && skillsLeft() == 0 && unmetFamilies().isEmpty()
@@ -337,7 +354,7 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
     }
 
     private fun updateButtons() {
-        back.isEnabled = !busy && steps().indexOf(st.step) > 0
+        back.isEnabled = !busy && (steps().indexOf(st.step) > 0 || (st.step in TUTORIAL && st.tutorialPage > 0))
         // On Skills a greyed Next still takes a tap, to flash what is left to do.
         val ready = canConfirm()
         confirm.isEnabled = !busy && (ready || st.step == CreationStep.SKILLS)
@@ -392,6 +409,8 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
 
     private fun render() {
         if (st.catalog == null) return
+        // A server without the tutorial, or a Class without a guide: on to the next step shown.
+        steps().let { list -> if (st.step !in list) st.step = list.firstOrNull { it > st.step } ?: list.last() }
         val same = shownStep == st.step
         if (!same) scrollYs.keys.removeAll { it.startsWith("page:") }
         if (!same && st.step in PREVIEWED) {
@@ -407,6 +426,13 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
             body.removeAllViews()
             body.addView(levelsView(backward = from != null && from > CreationStep.LEVELS),
                 FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            return
+        }
+        if (st.step in TUTORIAL) {
+            sheetView = null
+            body.removeAllViews()
+            body.addView(tutorialView(), FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            updateButtons()
             return
         }
         onStage(TITLES.getValue(st.step))
@@ -437,6 +463,55 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
                 FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         }
         updateButtons()
+    }
+
+    // --- The tutorial (player_creation.md → The tutorial) -----------------------------
+
+    /** A tutorial step's pages, as the server's catalog has them: { title, blocks, items }. */
+    private fun tutorialPages(step: CreationStep): List<JSONObject> {
+        val all = cat.optJSONObject("tutorial") ?: return emptyList()
+        return when (step) {
+            CreationStep.BASICS -> all.optJSONArray("fundamentals")
+            CreationStep.CLASS_GUIDE -> all.optJSONObject("classes")?.optJSONArray(st.cls ?: "")
+            CreationStep.COMBAT_GUIDE -> all.optJSONArray("combat")
+            CreationStep.GEAR_GUIDE -> all.optJSONArray("gear")
+            else -> null
+        }.objs()
+    }
+
+    private fun tutorialView(): View {
+        val pages = tutorialPages(st.step)
+        st.tutorialPage = st.tutorialPage.coerceIn(0, (pages.size - 1).coerceAtLeast(0))
+        val page = pages.getOrNull(st.tutorialPage) ?: JSONObject()
+        onStage(page.optString("title"))
+        val col = Ui.vertical(ctx)
+        val part = (if (st.step == CreationStep.CLASS_GUIDE) classObj()?.optString("label") else null) ?: TUTORIAL_PARTS.getValue(st.step)
+        col.addView(Ui.sectionHeader(ctx, "$part — ${st.tutorialPage + 1} of ${pages.size}"), Ui.matchWidth())
+        col.addView(Ui.text(ctx, page.optString("title"), 22f, Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 6)))
+        col.addView(DocViews.blocks(ctx, DocBlock.list(page.optJSONArray("blocks"))) {}, Ui.matchWidth(Ui.dp(ctx, 12)))
+        if (page.optBoolean("items")) notableItems(col)
+        // A line of text across a whole tablet is too long to read.
+        val width = minOf(ctx.resources.displayMetrics.widthPixels - Ui.dp(ctx, 24), Ui.dp(ctx, TUTORIAL_WIDTH_DP))
+        val frame = FrameLayout(ctx).apply { addView(col, FrameLayout.LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT)) }
+        return fitted(frame, null)
+    }
+
+    /** The character's magical Items, from the server's preview. */
+    private fun notableItems(col: LinearLayout) {
+        val items = preview?.optJSONArray("notable_items")
+        if (items == null) {
+            col.addView(Ui.text(ctx, "Loading…", 14f, Ui.TEXT_FAINT), Ui.matchWidth(Ui.dp(ctx, 12)))
+            return
+        }
+        if (items.length() == 0) {
+            col.addView(Ui.text(ctx, "You hold nothing magical yet.", 15f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 12)))
+            return
+        }
+        for (item in items.objs()) {
+            val card = detailCard(col)
+            card.addView(Ui.text(ctx, item.optString("name"), 16f, Ui.TEXT, bold = true), Ui.matchWidth())
+            para(card, item.optString("description"))
+        }
     }
 
     /**
@@ -1225,7 +1300,16 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         const val FEAT_SPELL_COLUMNS = 3
         val SPELL_MODES = setOf("spontaneous", "prepared", "divine", "count")
         /** Steps that show the server's numbers, asked for again on the way in. */
-        val PREVIEWED = setOf(CreationStep.RACE, CreationStep.CLASS, CreationStep.SKILLS, CreationStep.FEATS, CreationStep.REVIEW)
+        val PREVIEWED = setOf(CreationStep.RACE, CreationStep.CLASS, CreationStep.SKILLS, CreationStep.FEATS, CreationStep.GEAR_GUIDE, CreationStep.REVIEW)
+        /** The tutorial's steps, each a run of pages, and what each is headed (a Class's guide by the Class's name). */
+        val TUTORIAL_PARTS = mapOf(
+            CreationStep.BASICS to "The basics",
+            CreationStep.CLASS_GUIDE to "Your class",
+            CreationStep.COMBAT_GUIDE to "In a fight",
+            CreationStep.GEAR_GUIDE to "Your gear",
+        )
+        val TUTORIAL = TUTORIAL_PARTS.keys
+        const val TUTORIAL_WIDTH_DP = 760
         /** Steps drawn on the character sheet. */
         val SHEET_STEPS = setOf(CreationStep.RACE, CreationStep.CLASS, CreationStep.SKILLS)
         /** Steps with a description box under their picks. */

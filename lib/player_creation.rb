@@ -9,6 +9,7 @@ require 'rebuilds'
 require 'level_targets'
 require 'level_up_series'
 require 'spell_detail'
+require 'creation_tutorial'
 
 # The app's New Character flow (docs/project/player_creation.md): a device the
 # DM marked "New character" builds a level-1, Tier 1 Player Character on the
@@ -82,7 +83,9 @@ module PlayerCreation
       spell_talents: spell_talents,
       casting_skills: Creatures::Advancement.classes.filter_map { |k, c| [k.to_s, SpellDetail.titleize(c['casting_skill'])] if c['casting_skill'] }.to_h,
       skill_advice: config['Skill Choice Advice'] || {},
-      perform_details: perform_details
+      perform_details: perform_details,
+      # The rules introduction between the steps (player_creation.md, The tutorial).
+      tutorial: CreationTutorial.catalog
     }
   end
 

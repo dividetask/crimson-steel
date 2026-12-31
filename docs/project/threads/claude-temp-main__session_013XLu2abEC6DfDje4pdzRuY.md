@@ -43,3 +43,32 @@ and of its iconic spells.
 - A Druid has no Spells step: where its spell rundown shows.
 - Skipping the tutorial, and whether a rebuild shows it.
 - Whether the DM's browser wizard changes (assumed not).
+
+## 3. The outline, and building it (2026-12-31)
+
+**Asked:** a new outline in place of the draft's.
+- **Fundamentals, before Race:** four short pages: tier; magic toxicity; dice; attributes and skill rank in relation to dice.
+- **Class rundown, after Class,** four to six points a class. All spellcasters: the Ritual Casting feat; spirits and the Hearsay spell; important spells to consider; wands. Bard: the performance options with descriptions; each performance's Versatile Performance and own spells; Bardic Performance and Unsettling Words. Barbarian: rage mechanics; Uncanny Dodge; Cleave and other worthwhile feats.
+- **Each Archetype offered.**
+- **Somewhere before the end:** the combat pool and actions; initiative; magic toxicity.
+- **Right before Confirm:** the items of note they hold; the guidance bonus on magic weapons and armor.
+
+**Decided by the author:**
+- Sing is an instrument.
+- Only the four classes played now: Barbarian, Bard, Arcane Trickster (with the Rogue) and Cleric.
+- No skipping the tutorial. A rebuild shows it.
+- Only the tablet's New Character and Rebuild Character; the DM's browser wizard is unchanged.
+
+**Done:**
+- `creation_tutorial.yaml` rewritten to the outline; the Druid, Fighter, Sorcerer and Wizard text is gone.
+- Server: `lib/creation_tutorial.rb` renders the pages into the catalog (`GET /api/creation` → `tutorial`); the preview names the Items of note (`notable_items`). Spec: `spec/creation_tutorial_spec.rb`.
+- App: four tutorial steps in `CreationScreen.kt` (before Race, after Class, before Equipment, before Review), turned a page at a time by Next and Back.
+- Rules in [player_creation.md](../player_creation.md) → The tutorial; the screen in [new_character.md](../../tablet_design/new_character.md) → Tutorial pages.
+
+**My readings, for the author to confirm:**
+- Magic toxicity is asked for twice: a short page in Fundamentals on what it is, and the numbers with wounds before Equipment.
+- The separate rundown before the Spells step is now the class guide's *Spells to consider* page.
+- The Arcane Trickster's caster pages sit in the Rogue's guide, as the Archetype is chosen at level 3.
+- The Cleric and Rogue got pages of my choosing (deity and domains, healing; Sneak Attack, skills and senses).
+- Items of note are the magical ones. Starting gear is mundane, so a new character sees *You hold nothing magical yet.*
+- Which Barbarian feats are worthwhile and which spells are listed are my picks.
