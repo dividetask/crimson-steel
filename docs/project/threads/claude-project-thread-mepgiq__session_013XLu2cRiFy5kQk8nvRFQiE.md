@@ -377,3 +377,13 @@ Dropped because the test failed: a Fear save that ends it at once, half of radia
 - The earlier suggestion to raise Overwhelming Grief's damage is withdrawn.
 
 **Open (with the author):** those fixes; whether Mockery is a damage spell or a debilitation; sickened and distracted; the later save for Fear. From before: Sunder against magic armor.
+
+## 32. Fear with a save at the end of each turn (2026-12-31)
+
+**Said (in the project chat):** "Is death the best domain? Surely there is a second or third option / I don't like the description. Change it as follows / Target creature makes a save or is frightened; on a fumble it is panicked, on a success it is shaken. At the end of each of its turns it gains a save to reduce the severity by one step. / I guess I'll just have to accept spells having end of turn saves / Is this too weak?"
+
+Before that he agreed to Fear's damage without the casting attribute.
+
+**Done (nothing changed here):** ran his version for the project chat, which answers him. It is not too weak: about 1.5 turns fleeing at Tiers 1 and 2 and 1.0 at Tier 3, then about 1 shaken. Numbers in `spells/debilitation_damage.md`. Madness and Darkness suggested as further domains; neither has a spell yet.
+
+**Open (with the author):** the domains; whether the fear penalty counts on the later save.
