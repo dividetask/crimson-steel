@@ -267,7 +267,6 @@ helpers do
     end
 
     out.concat(weapon_draw_options(combatant))
-    out.concat(crush_options(combatant))
 
     # Draw in advance: a Free Action on the player's own turn, one option per
     # piece that is not in hand. Only one is held ready.
@@ -1108,11 +1107,6 @@ post '/api/turn/requests' do
     api_error(422, 'nothing to draw') unless apply_weapon_draw(mine, opt)
     es.spend_main_action(mine[:id]) if api_in_combat? && opt[:category] == 'main'
     api_json(ok: true, kind: opt[:kind])
-  end
-  # Crushing an Item (Mirror Marble): nothing is rolled, so it is done at once.
-  if opt[:kind] == 'crush'
-    api_error(422, opt[:disabled_reason] || 'cannot use that') unless apply_crush(mine, opt)
-    api_json(ok: true, kind: 'crush')
   end
   if opt[:kind] == 'draw'
     piece = draw_pieces(mine).find { |d| "draw:#{d[:key]}" == opt[:key] }

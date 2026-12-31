@@ -474,7 +474,7 @@ With `Non-Proficient Armor Penalty` Light −1, Medium −2, Heavy −4, and `No
 
 ## Named Items
 
-**Luck for the Round.** A wearer of `luck_on_damage: 1` damaged in a Round has 1 Luck on each of its attacks that Round, however many it makes or however often it is hit. Next Round it has none. An attack against it does not offer it.
+**Luck in the next turn.** A wearer of `luck_on_damage: 1` damaged twice since its last turn has 1 Luck on each attack of its next turn, however many it makes, also when that turn is in the next Round. The turn after has none. Damaged in its own turn, it gets the Luck in the following one.
 
 **A +1 shield.** The Block of a wearer of `enhancement: 1` carries +1 Guidance; its Dodge does not.
 
@@ -487,8 +487,6 @@ With `Non-Proficient Armor Penalty` Light −1, Medium −2, Heavy −4, and `No
 **Ignores Tier.** A Tier 2 archer's Heart Seeker against a Tier 3 target meets no Tier Modifier and no inherent Damage Reduction.
 
 **Critical Modifier 4.** Each Critical on a Heart Seeker's attack dice deals 4.
-
-**Crush.** Crushing the Mirror Marble spends a Main Action and 4 Combat Pool dice, removes one, and gives partial concealment for 3 turns.
 
 **A boast is hidden.** A Tier 2 wearer's Deception check approved as *Boasting* rolls at +4; the player's Bonus list is unchanged. Approved as *Not boasting*, or on a Perception check, nothing is added.
 

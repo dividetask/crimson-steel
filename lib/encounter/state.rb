@@ -340,7 +340,7 @@ module Encounter
         c[:hidden]              = false
         c[:luck_points]         = 0
         c[:item_luck]           = 0
-        c[:item_luck_round]     = nil
+        c[:item_luck_next]      = 0
         c[:concentration]       = []
         # A Long Cast goes on into the fight: `casting` is left as it is.
         # Combat starts with an empty Combat Pool for everyone; each
@@ -379,7 +379,7 @@ module Encounter
       @combatants.each { |c| c[:casting].each { |e| e[:turns_remaining] = 0 unless e[:ends_on_round] } }
       # Out of a fight every Combat Pool is whole again (author, 2026-12-16).
       @combatants.each { |c| c[:combat_pool_spent] = 0 }
-      @combatants.each { |c| c[:item_luck] = 0; c[:item_luck_round] = nil }
+      @combatants.each { |c| c[:item_luck] = c[:item_luck_next] = 0 }
       persist!
       self
     end
@@ -783,7 +783,7 @@ end
         if sid.nil? || sid.to_s.empty? || sid.to_s == 'dm'
           spend_dm_luck(amt)
         elsif sid.to_s.start_with?('item:')
-          next # on every attack of the Round: nothing to debit
+          next # on every attack of the turn: nothing to debit
         else
           c = combatant_for(sid.to_i) or next
           if c[:luck_points].to_i.positive?
@@ -1100,6 +1100,8 @@ end
       # A Luck pool lasts until the start of its holder's next turn: it is
       # spent as Reactions on other creatures' turns (talents.yaml → Bardic Inspiration).
       c[:luck_points] = 0
+      c[:item_luck] = c[:item_luck_next].to_i
+      c[:item_luck_next] = 0
     end
 
     def advance_time_tick
@@ -1243,18 +1245,17 @@ end
     end
 
     # Luck an Item gives a wearer damaged in Combat, on each of its own attacks
-    # for the rest of that Round (equipment_design.md → Named Items).
+    # in its next turn (equipment_design.md → Named Items).
     def gain_item_luck(c)
       return unless combat_active?
       _, amount = Equipment::NamedItems.equipped(c[:creature_id], 'luck_on_damage')
       return unless amount.to_i.positive?
-      c[:item_luck] = amount.to_i
-      c[:item_luck_round] = current_abs_round
+      c[:item_luck_next] = amount.to_i
       persist!
     end
 
     def item_luck(c)
-      combat_active? && c[:item_luck_round] == current_abs_round ? c[:item_luck].to_i : 0
+      combat_active? && c[:id] == @acting_combatant_id && c[:turn_started] ? c[:item_luck].to_i : 0
     end
 
     # Whether a Damage Type is one whose unhealed damage shuts down
@@ -2800,13 +2801,12 @@ end
     # The DM lays a Condition on a Combatant by hand (encounter_design.md →
     # Conditions on a turn). +turns+ counts the Combatant's own turns; nil
     # leaves the Condition until the DM removes it. +amount+ is Burning's N.
-    # +source+: what laid it, when it was not the DM.
-    def add_condition(combatant_id, name, turns: nil, amount: nil, source: nil)
+    def add_condition(combatant_id, name, turns: nil, amount: nil)
       c = combatant_for(combatant_id) or return false
       name = name.to_s
       metadata = name == 'burning' && amount.to_i.positive? ? { 'burning' => amount.to_i } : {}
       conditions_for(c[:creature_id]).apply_named_effect(
-        name, source_id: source || "dm:#{name}", turns: own_turns(c[:id], turns), metadata: metadata
+        name, source_id: "dm:#{name}", turns: own_turns(c[:id], turns), metadata: metadata
       )
       true
     rescue ArgumentError
@@ -4091,7 +4091,7 @@ end
     def blank_combatant(id, creature_id, name)
       { id: id, creature_id: creature_id, name: name,
         initiative_string: '', initiative_preroll: '', combat_pool_spent: 0, time_tick_schedule: [],
-        luck_points: 0, item_luck: 0, item_luck_round: nil, concentration: [], casting: [], drawn: [], main_actions_remaining: -1,
+        luck_points: 0, item_luck: 0, item_luck_next: 0, concentration: [], casting: [], drawn: [], main_actions_remaining: -1,
         weapon_attacks_only: false, ready_draw: nil, thrown: [], rend_held: nil, rend_round: nil, moved: false, stepped: false }
     end
 
@@ -4473,9 +4473,9 @@ end
         combat_pool_spent:   Integer(c['combat_pool_spent'] || 0),
         time_tick_schedule:  Array(c['time_tick_schedule']).map { |n| Integer(n) },
         luck_points:         Integer(c['luck_points'] || 0),
-        # Luck from an Item (Martha), and the Round it was last gained in.
+        # Luck from an Item (Martha): this turn's, and what its next turn gets.
         item_luck:           Integer(c['item_luck'] || 0),
-        item_luck_round:     c['item_luck_round'],
+        item_luck_next:      Integer(c['item_luck_next'] || 0),
         concentration:       (c['concentration'] || []).map { |e| deep_symbolize(e) },
         casting:             (c['casting'] || []).map { |e| deep_symbolize(e) },
         drawn:               Array(c['drawn']).map { |e| deep_symbolize(e) },
@@ -4507,7 +4507,7 @@ end
         'hidden' => c[:hidden] == true,
         'combat_pool_spent' => c[:combat_pool_spent],
         'time_tick_schedule' => c[:time_tick_schedule], 'luck_points' => c[:luck_points],
-        'item_luck' => c[:item_luck].to_i, 'item_luck_round' => c[:item_luck_round],
+        'item_luck' => c[:item_luck].to_i, 'item_luck_next' => c[:item_luck_next].to_i,
         'concentration' => c[:concentration].map { |e| stringify(e) },
         'casting' => c[:casting].map { |e| stringify(e) },
         'drawn' => Array(c[:drawn]).map { |e| stringify(e) },

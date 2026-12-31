@@ -936,40 +936,6 @@ end
     !!w && !Equipment.instance.set_drawn(owner, w[:stack_ref], true).equal?(Equipment::ERROR)
   end
 
-  # Items used up by crushing them (Mirror Marble), a Main Action of
-  # Main Action Minimum dice, as a Potion is (equipment_design.md → Named Items).
-  def crush_options(combatant)
-    cost = Encounter::Config.main_action_minimum
-    pool = (encounter_state.combat_pool_remaining(combatant[:id]) rescue 0).to_i
-    fighting = encounter_state.combat_active? && encounter_state.phase == :combat
-    Equipment::NamedItems.carried(combatant[:creature_id]).select { |_, e| e['crush'] }.map do |s, _|
-      name = s.name_override.to_s
-      { key: "crush:#{name}", label: "Crush #{name}", name: "Crush #{name}", kind: 'crush', category: 'main', tier: s.tier.to_i,
-        icon: (stack_icon_web_path(s) rescue nil), detail: "Costs #{cost} Combat Pool dice", description: s.description.to_s,
-        dice: [], pool_cost: cost, mana_cost: 0 }.tap { |o| o[:disabled_reason] = 'not enough Combat Pool' if fighting && pool < cost }
-    end
-  end
-
-  # Crush the option's Item. False when it is not carried, or cannot be paid for.
-  def apply_crush(combatant, opt)
-    es = encounter_state
-    stack, fx = Equipment::NamedItems.carried(combatant[:creature_id]).find { |s, e| e['crush'] && "crush:#{s.name_override}" == opt[:key] }
-    return false if stack.nil? || opt[:disabled_reason]
-    owner = equipment_owner(combatant[:creature_id])
-    ref = Equipment.instance.get_inventory(owner).index { |s| s.name_override == stack.name_override && s.quantity.to_i.positive? }
-    return false if ref.nil?
-    if es.combat_active? && es.phase == :combat
-      return false if es.spend_combat_pool(combatant[:id], opt[:pool_cost]).nil?
-      es.spend_main_action(combatant[:id])
-      es.end_weapon_attacks_only(combatant[:id])
-    end
-    es.add_condition(combatant[:id], fx.dig('crush', 'condition'), turns: fx.dig('crush', 'turns'), source: "item:#{stack.name_override}")
-    Conditions.store.persist!
-    Equipment.instance.remove_item(owner, ref, quantity: 1)
-    Equipment.instance.cleanup(owner)
-    true
-  end
-
   # "Arrow" for the piece a Combatant holds ready, or nil.
   def ready_draw_label(combatant)
     key = encounter_state.ready_draw(combatant[:id]) or return nil
@@ -1442,9 +1408,6 @@ post '/encounter/draw_weapon' do
   combatant = es.combatant(params[:combatant_id].to_i)
   in_combat = es.combat_active? && es.phase == :combat
   if combatant && (!in_combat || combatant[:id] == es.acting_combatant_id)
-    if (crush = crush_options(combatant).find { |o| o[:key] == params[:key].to_s })
-      apply_crush(combatant, crush)
-    end
     opt = weapon_draw_options(combatant).find { |o| o[:key] == params[:key].to_s }
     if opt && apply_weapon_draw(combatant, opt) && in_combat && opt[:category] == 'main'
       es.spend_main_action(combatant[:id])

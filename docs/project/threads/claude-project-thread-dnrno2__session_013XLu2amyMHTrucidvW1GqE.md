@@ -59,3 +59,11 @@
 - Corrected: the Ring of Parry is once a day, not once a Round as this branch's docs said.
 
 **Open:** Mirror Marble; the author's test.
+
+## 2026-12-31 — Mirror Marble out, Martha's timing
+
+**Asked:** "Remove Mirror Marble from our list. It will remain a magic item that isn't coded. Martha should affect her next turn after getting hit. You are reading mirror shield correctly."
+
+**Done:** Mirror Marble's effect was taken out again; the Item and its text are untouched. Martha's Luck is on each of Olga's attacks in her next turn after she is damaged, whichever Round that is. Mirror Shield is unchanged.
+
+**Open:** the author's test.

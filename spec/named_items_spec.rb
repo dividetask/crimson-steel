@@ -13,7 +13,7 @@ RSpec.describe 'Named Items', type: :request do
   let(:tmp) { Dir.mktmpdir('named-items') }
   let(:tab) { { 'REMOTE_ADDR' => '192.168.1.60', 'HTTP_COOKIE' => "crimson_device_id=#{NI_TAB}" } }
   let(:phone) { { 'REMOTE_ADDR' => '192.168.1.50', 'HTTP_COOKIE' => "crimson_device_id=#{NI_PHONE}" } }
-  let(:es) { Encounter.state }
+  def es = Encounter.state
   let(:gear) { {} }
 
   # Creature 3 (Lira, on the phone) carries only what the example +gear+ says.
@@ -119,11 +119,13 @@ RSpec.describe 'Named Items', type: :request do
   describe 'Martha' do
     let(:gear) { [{ item: 'Rapier', equipped: true, drawn: true }, { item: 'Boots', name: 'Martha (Footwraps)', equipped: true }] }
 
-    it 'gives one Luck on every attack of the wearer\'s in the Round it is damaged' do
+    it 'gives one Luck on every attack of the wearer\'s next turn after it is damaged' do
+      turn_of(wolf)
       es.apply_damage(lira[:id], 3, 'slashing')
       es.apply_damage(lira[:id], 3, 'slashing')
-      expect(es.item_luck(lira)).to eq(1)
+      expect(es.item_luck(lira)).to eq(0)
       turn_of(lira)
+      expect(es.item_luck(lira)).to eq(1)
       f = ask(phone, 'Rapier', wolf)
       post_json("/api/dm/flows/#{f.id}/command", { action: 'approve' }, tab) unless f.server_run?
       answer(tab, f, 'defense', 'none') if prompt(tab, 'defense')
@@ -137,14 +139,26 @@ RSpec.describe 'Named Items', type: :request do
       post_json("/api/dm/flows/#{f.id}/command", { action: 'commit' }, tab)
       expect(f.status).to eq('done')
       expect(es.item_luck(lira)).to eq(1)
-      allow(es).to receive(:current_abs_round).and_return(es.current_abs_round + 1)
+      turn_of(wolf)
       expect(es.item_luck(lira)).to eq(0)
+      turn_of(lira)
+      expect(es.item_luck(lira)).to eq(0)
+    end
+
+    it 'waits for the next turn when the wearer is damaged in its own, and is saved with the fight' do
+      es.apply_damage(lira[:id], 3, 'slashing')
+      expect(es.item_luck(lira)).to eq(0)
+      Encounter.state = Encounter::State.load(data_path: File.join(tmp, 'encounter.json'), creature_lookup: ->(id) { Creatures.lookup(id) })
+      turn_of(wolf)
+      turn_of(lira)
+      expect(es.item_luck(lira)).to eq(1)
     end
 
     it 'gives nothing for a hit that does no damage, or once the wraps are off' do
       es.apply_damage(lira[:id], 0, 'slashing')
       Equipment.instance.unequip_stack('creature:3', 1)
       es.apply_damage(lira[:id], 3, 'slashing')
+      turn_of(lira)
       expect(es.item_luck(lira)).to eq(0)
     end
   end
@@ -273,20 +287,6 @@ RSpec.describe 'Named Items', type: :request do
       f = shoot('with +3 Heart Seeker')
       post_json("/api/dm/flows/#{f.id}/command", { action: 'commit' }, tab)
       expect(option(phone, 'Heart Seeker')).to be_nil
-    end
-  end
-
-  describe 'Mirror Marble' do
-    let(:gear) { [{ item: 'Trinket', tier: 1, name: 'Mirror Marble' }] }
-
-    it 'is crushed as a Main Action for partial concealment, and is gone' do
-      pool = es.combat_pool_remaining(lira[:id])
-      o = option(phone, 'Crush Mirror Marble')
-      post_json('/api/turn/requests', { key: o['key'] }, phone)
-      expect(es.combat_pool_remaining(lira[:id])).to eq(pool - Encounter::Config.main_action_minimum)
-      expect(app.new!.attack_condition_reroll('2003', '3')).not_to be_nil
-      expect(carried('Mirror Marble')).to eq(0)
-      expect(option(phone, 'Crush Mirror Marble')).to be_nil
     end
   end
 

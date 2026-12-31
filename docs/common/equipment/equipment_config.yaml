@@ -1034,8 +1034,8 @@ Tattoos:
 # What an Item does beyond its Type, by the Stack's own name
 # (equipment_design.md → Named Items). An Item here works only under
 # exactly this name.
-#   luck_on_damage     Luck on each of the wearer's own attack Rolls for the
-#                      rest of the Round it is damaged in
+#   luck_on_damage     Luck on each of the wearer's own attack Rolls in its
+#                      next turn after it is damaged
 #   enhancement        a shield's +X: Guidance on the wearer's Block, which
 #                      crosses to the attack as a penalty
 #   reflects_spells    a Spell the wearer Blocks, or whose Dexterity save it
@@ -1044,8 +1044,6 @@ Tattoos:
 #   ignores_tier       a higher-Tier target gains nothing from its Tier
 #   critical_modifier  damage of each Critical on the attack Roll
 #   affliction         poison the hit carries
-#   crush              Condition laid on whoever crushes it, for `turns`
-#                      of their own turns; the Item is used up
 #   boast              the wearer's Tier times `per_tier`, added to a check
 #                      of these `skills` when the DM says it is a boast;
 #                      never shown to a player
@@ -1060,8 +1058,6 @@ Named Items:
     critical_modifier: 4
   Poison Arrows:
     affliction: arrow_poison
-  Mirror Marble:
-    crush: { condition: partial_concealment, turns: 3 }
   Narn (Armband):
     boast: { skills: [intimidate, deception], per_tier: 2 }
 

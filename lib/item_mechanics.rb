@@ -30,7 +30,7 @@ module ItemMechanics
     fx = Equipment::NamedItems.effects_of(stack)
     lines = []
     if (n = fx['luck_on_damage'])
-      lines << "When you take damage in combat: #{n} Luck on each of your attacks for the rest of the round."
+      lines << "When you take damage in combat: #{n} Luck on each of your attacks in your next turn."
     end
     lines << "+#{fx['enhancement']} Guidance on your Blocks." if fx['enhancement']
     if fx['reflects_spells']
@@ -41,9 +41,6 @@ module ItemMechanics
     if fx['affliction']
       e = Conditions::Catalog.shared.affliction(fx['affliction'])['effect']
       lines << "Poison: #{e['severity']} #{e['attribute'].to_s.capitalize} damage, as strong as the wound's Bleeding."
-    end
-    if (c = fx['crush'])
-      lines << "Crush it (Main Action): #{c['condition'].to_s.tr('_', ' ')} for #{c['turns']} of your turns."
     end
     lines
   end

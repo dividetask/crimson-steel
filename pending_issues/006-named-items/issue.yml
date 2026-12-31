@@ -7,15 +7,12 @@ test: |
   - Ring of Parry (Olga): attack her with Gorbin's Battleaxe. Her tablet offers
     one button, "Ring of Parry (Gary Axe) — 10 dice, free", even with an empty
     Combat Pool, once a day.
-  - Martha (Olga): damage her before her turn. Every attack she makes for the
-    rest of that Round offers 1 Luck.
+  - Martha (Olga): damage her on another creature's turn. Every attack she
+    makes in her next turn offers 1 Luck, and none after that turn.
   - Mirror Shield (Stumpy): his Block shows +1 Guidance. Cast Cold Dart at him
     from The Name-taker: a critical Block (3 Aces, 4 net Successes) strikes the
     caster. So does a critical Dexterity save against a Spell aimed at him or a
     square beside him.
-  - Mirror Marble (Lysander): Crush Mirror Marble on his turn costs a Main
-    Action and 4 dice, uses the marble up, and gives partial concealment for
-    3 of his turns.
   - Arrows (Lysander): the attack offers his bow with plain, Poison and Heart
     Seeker Arrows. Shoot The Name-taker (Tier 3) with a Heart Seeker: his Tier
     gives him nothing, and each Critical deals 4. A Poison Arrow that wounds
