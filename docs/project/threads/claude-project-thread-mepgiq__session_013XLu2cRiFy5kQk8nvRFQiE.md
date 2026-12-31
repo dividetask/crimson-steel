@@ -129,3 +129,13 @@ Dropped because the test failed: a Fear save that ends it at once, half of radia
 - Rechecked the other cases: only Mass Paralyze used the party's attacks in its argument. Its case is weaker and now optional.
 
 **Open (with the author):** Olga's archetype and feats, and which of the other eleven to make.
+
+## 12. Major damage is split hit by hit (2026-12-31)
+
+**Said (in the project chat):** "Come on man! She isn't doing 12 major damage per turn. You don't add all the damage from the round together when calculating major"
+
+**Done (no spell changed):** each hit had been split on its own and only the major parts added, as the book and the server do. But 12 was still too high: the enemies were read from their templates, which carry no armor, because gear is rolled from loot tables when they are placed.
+- With their real gear, Olga's landed hit does 3 to 5 major against the average Tier 2 enemy, 10 over three attacks. Against +2 medium or heavy armor it does almost none.
+- Every simulated damage number was 5 to 12% too high. The walkthrough has the corrected ones. No suggestion changes: Spiritual Weapon still needs none (Olga 260 over a Tier 2 fight, the spell 173), and Mass Paralyze is weaker still.
+
+**Open (with the author):** as in entry 11.
