@@ -5,8 +5,7 @@ require 'cgi'
 require 'tmpdir'
 require_relative '../../app'
 
-# encounter_design.md → A blessing around its caster, and an Area its channel
-# moves (Channel a held Spell).
+# encounter_design.md → A blessing around its caster.
 RSpec.describe 'Spells on an area instead of 2 or 4 targets', type: :request do
   include Rack::Test::Methods
   def app = Sinatra::Application
@@ -15,7 +14,7 @@ RSpec.describe 'Spells on an area instead of 2 or 4 targets', type: :request do
   after { FileUtils.remove_entry(tmp) if File.exist?(tmp) }
 
   SPELLS_ON_AREAS = ['Proper Might', 'Greater Might', 'Simple Resistance', 'Improved Resistance', 'Magic Vestments',
-                     'Standard Divine Favor', 'Standard Command', 'Wrath of Kali Ma', 'Grand Rending Chord', 'Steady Rending Chord',
+                     'Standard Divine Favor', 'Standard Command', 'Wrath of Kali Ma', 'Grand Rending Chord', 'Steady Rending Chord', 'Lesser Rending Chord',
                      'Mass Guarded Sight', 'Mass Paralyze', 'Rapid Escape', 'Wind Runners', 'Mass Climb', 'Enhance Arsenal'].freeze
 
   def creature(id)
@@ -173,27 +172,39 @@ RSpec.describe 'Spells on an area instead of 2 or 4 targets', type: :request do
     end
 
     it 'Grand Rending Chord halves its slashing damage on a save, and leaves no Zone' do
-      body = resolve('Grand Rending Chord', placement: { x: 10, y: 10 },
-                                            targets: [{ id: @near[:id], save: { successes: 0 } }, { id: @foe[:id], save: { successes: 6 } }])
-      full, half = body['targets'].map { |t| t['applied'].find { |e| e['kind'] == 'damage' }['amount'] }
+      full, half = [0, 6].map do |successes|
+        body = resolve('Grand Rending Chord', placement: { x: 10, y: 10 }, commit: false,
+                                              targets: [{ id: @near[:id], save: { successes: 0 } }, { id: @foe[:id], save: { successes: successes } }])
+        expect(body['targets'].map { |t| t['id'] }).to eq([@foe[:id]])
+        body['targets'].first['applied'].find { |e| e['kind'] == 'damage' }['amount']
+      end
+      resolve('Grand Rending Chord', placement: { x: 10, y: 10 }, targets: [{ id: @foe[:id], save: { successes: 0 } }])
       expect(full).to be > 0
       expect(half).to eq(full / 2)
       expect(Atlas.state.list_zones(map_id: @map_id)).to be_empty
     end
 
-    it 'Grand Rending Chord, channeled, is placed again and deals its damage again' do
-      resolve('Grand Rending Chord', placement: { x: 10, y: 10 }, targets: [])
-      key = "channel:#{Encounter.state.combatant(@caster[:id])[:concentration].last[:id]}"
-      expect(targets_offered(key).first['place']).to eq('shape' => 'circle', 'size' => 4, 'save' => true)
-      body = resolve(key, placement: { x: 12, y: 10 }, targets: [{ id: @foe[:id], save: { successes: 0 } }])
-      expect(body['targets'].first['applied'].find { |e| e['kind'] == 'damage' }['amount']).to be > 0
+    it "Rending Chord's slashing damage bleeds at the damage dealt + twice the Tier" do
+      allow_any_instance_of(Encounter::State).to receive(:defender_reduction).and_return(2)
+      hit = { targets: [{ id: @foe[:id], save: { successes: 0 } }], placement: { x: 10, y: 10 } }
+      { 'Grand Rending Chord' => [6, 'deafened'], 'Steady Rending Chord' => [4, 'ringing_ears'] }.each do |spell, (twice, hearing)|
+        [false, true].each do |commit|
+          applied = resolve(spell, **hit, commit: commit)['targets'].first['applied']
+          dealt = applied.find { |e| e['kind'] == 'damage' }['amount']
+          expect(applied).to include(include('kind' => 'affliction', 'name' => 'bleeding', 'amount' => dealt + twice))
+          expect(applied.map { |e| e['name'] }).to include(hearing)
+          # Threshold 5 + Damage Resilience 5: the first 10 are minor.
+          expect(applied.find { |e| e['kind'] == 'damage' }['severity_map']['minor']).to eq([dealt, 10].min)
+        end
+      end
+      expect(Conditions.store.instance_for('orc').state.afflictions.keys.map(&:to_s)).to eq(['bleeding'])
     end
 
-    it 'Steady Rending Chord, channeled, attacks again' do
-      resolve('Steady Rending Chord', targets: [{ id: @foe[:id], defense: { choice: 'none' } }])
-      key = "channel:#{Encounter.state.combatant(@caster[:id])[:concentration].last[:id]}"
-      body = resolve(key, targets: [{ id: @near[:id], defense: { choice: 'none' } }])
-      expect(body['targets'].first['applied'].find { |e| e['kind'] == 'damage' }['amount']).to be > 0
+    it 'Rending Chord is over once cast, and bleeds nobody it does not hurt' do
+      allow_any_instance_of(Encounter::State).to receive(:defender_reduction).and_return(99)
+      body = resolve('Lesser Rending Chord', targets: [{ id: @foe[:id], defense: { choice: 'none' } }])
+      expect(body['targets'].first['applied'].map { |e| e['kind'] }).not_to include('affliction')
+      expect(body['sustain']).to be_nil
     end
   end
 end

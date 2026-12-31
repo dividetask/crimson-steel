@@ -424,33 +424,17 @@ Rending Chord:
   prefix: [Faint, Lesser, Steady, Grand]
   school: resonance
   subschool: amplification
-  range: Close
-  target: "1"
-  duration: concentration
-  attack_roll: true
+  duration: instant
   damage_type: slashing
+  threshold: 5 # as a slashing weapon's
   skills: [perform_string, perform_dance]
-  channel:
-    mode: fire
-    attack_roll: true
-    apply_on_cast: true
-    description: "Repeat the spell against the same target."
+  save: [{ attribute: dex, fail: full, success: halved }]
   variant_overrides:
-    - channel: null
-      duration: instant
-      description: "A struck chord sends cutting sound at target creature. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +0, and the target's armor takes a quarter of the damage dealt as Durability Damage."
-    - description: "Concentrate on striking chords at target creature; repeat each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +2, and the target's armor takes a quarter of the damage dealt as Durability Damage."
-    - range: Medium
-      channel: { mode: fire, attack_roll: true, apply_on_cast: true, retarget: true, description: "Repeat the spell against any foe within range." }
-      description: "Concentrate on striking chords at target creature; you may change targets each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +4, and the target's armor takes a quarter of the damage dealt as Durability Damage."
-    - range: Medium
-      target: null
-      area: { shape: circle, size: 4, anchor: point }
-      attack_roll: false
-      save: [{ attribute: dex, fail: full, success: halved }]
-      channel: { mode: fire, apply_on_cast: true, retarget: true, description: "Repeat the spell, moving the area anywhere within range." }
-      description: "Concentrate on striking chords at every creature in the area; you may move the area each turn. Each makes a save or takes slashing damage by Spiritual Weapon's formula +6, and half on a success. Its armor takes half of the damage dealt as Durability Damage."
-  description: "Cutting sound that tears at a foe and its armor."
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, description: "A cutting chord strikes target creature." }
+    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, description: "A cutting chord strikes target creature and splashes the creatures around it." }
+    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: point }, damage_mod: half, save: [{ attribute: dex, fail: ringing_ears, success: halved, fumble: muffled_hearing, duration: rank turns }], description: "A cutting chord rings out over the area." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: point, foes: true }, damage_mod: half, save: [{ attribute: dex, fail: deafened, success: [halved, muffled_hearing], duration: rank turns }], description: "A cutting chord tears through every enemy in the area." }
+  description: "Cutting sound that tears at flesh and ears."
 
 Ward:
   type: spell

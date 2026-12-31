@@ -256,7 +256,7 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `attack_roll` | bool | no | Default `false`. |
 | `trigger` | Trigger Spec | no | Presence makes the Ability fire during another action; see Triggers below. |
 | `damage_type` | string | no | Key into the damage_types catalog. Required when any damage Effect omits explicit Severity. |
-| `threshold` | non-neg int | conditional | Required when `damage_type: physical`; rejected otherwise. |
+| `threshold` | non-neg int | conditional | Required when `damage_type` is physical, bludgeoning, slashing or piercing; rejected otherwise. |
 | `damage_mod` | `none` / `quarter` / `half` | no | Which mod of the casting attribute the Spell adds to its default damage (none, Quarter Mod or Half Mod). Absent means Quarter Mod. Kept out of the description. |
 | `effects` | list of Effect | no | Unconditional Effects — apply regardless of save. In Combat a cast lays the Conditions named here only for a `polarity: forced` Spell without a Save (Faint Jingle). |
 | `condition_values` | mapping | no | The number a Condition the Spell lays carries, by Effect Name (Steady Jingle: `{ jingled: 2 }`). |
@@ -378,6 +378,8 @@ A creature that fails the Save dies, whatever its hit points, Temporary HP or Da
 A Spell with an `affliction` (`../conditions/conditions_afflictions.yaml`) inflicts it on every target: the outcome is `afflicted`. No Save stops it or lowers its potency; a Spell that also has a Save (Great Web) rolls it for its other effects alone, and one that has none (Poisonous Cloud) asks for no Save. Its potency is the damage the Spell deals, or would deal by *Spell damage*, + twice the Spell's Tier (Tier 0 counts as {{Tier Zero Value}}), with the casting check's Successes, at least 0, in place of net Successes.
 
 With no Area it is inflicted at the cast (Poisonous Vapors). An Area placed on the Map gives it instead to each creature that starts its turn inside (Poisonous Cloud): `../encounter/encounter_design.md` → *Afflicting Areas*. With no active Map the cast inflicts one dose on the creatures it names, and the Game Master gives the later ones.
+
+A Spell that deals bludgeoning, slashing or piercing damage (Rending Chord) also causes bleeding in each creature it damages, at a potency of the damage dealt, after the target's reductions, + twice the Spell's Tier.
 
 A bonus on saves against poison counts on the poison's own saves.
 
@@ -699,7 +701,7 @@ The Abilities module enforces the rules linking damage Effects to the damage_typ
 
 - A Catalog Ability may declare a `damage_type` matching a name in the catalog.
 - A damage Effect's Severity comes from the **explicit per-Effect form** (`"<formula> <severity> damage"`) when present, otherwise from the Ability's `damage_type`'s default Severity.
-- A Catalog Ability whose `damage_type` is **`physical`** must additionally declare a non-negative integer `threshold`. Physical damage opts into Runtime Bucketing, so Severity is decided at damage-application time by Combat — but the Threshold input is data the Ability itself must carry.
+- A Catalog Ability whose `damage_type` is **`physical`**, `bludgeoning`, `slashing` or `piercing` must additionally declare a non-negative integer `threshold`. Physical damage opts into Runtime Bucketing, so Severity is decided at damage-application time by Combat — but the Threshold input is data the Ability itself must carry.
 - A `threshold` field on a non-physical Ability is a validation error.
 - Every damage Effect must have a determinable Severity (explicit per-Effect or via the Ability's `damage_type`).
 - A Catalog Ability with `attack_roll: true` and **no** declared damage Effects is allowed — Combat computes the default Spell damage: Quarter Mod + every bonus on the casting roll + the hit's Degree of Success (*The Elemental Ladder* names the rungs that use the Half Mod).
@@ -801,7 +803,7 @@ Flat numeric bonuses while the Creature has the Ability are handled by Modifiers
 - Loading and validating `spells.yaml`, `talents.yaml`, `stateful_abilities.yaml`, `modifier_abilities.yaml`, `roll_tables.yaml`, and `abilities_config.yaml`.
 - Loading and validating **Roll Tables** (`roll_tables.yaml`): named die-tables an Ability rolls on. A Catalog Ability points at one, or at several in the order they are rolled, through its `roll_table:` field (a Talent like Kesser's Gambit → the *Kesser Reversal Table*; a Spell like Hearsay → *Town Spirits*, then *Spirit Interests*). Each table declares a `die` and its `entries`, keyed by face: a key is a face or an inclusive range of faces such as `2-3`, and together the keys cover `1..die` exactly once. A row carries a `name`, and may carry an `effect` or a `roll` list of tables to roll next; a row may be its `name` alone (the spirit a table lands on). The validator rejects a key that is neither a face nor a range, a face outside `1..die`, a face with no row or with more than one, a row with no `name`, a `roll` that is not a list of table names, and any Ability whose `roll_table` names a table that does not exist. A table named only in a row's `roll` need not exist yet. Exposed through `Abilities.roll_table(name)`, `Abilities.roll_table_row(table, face)` (the row a face lands on), `Abilities.roll_tables_for(ability)` (every table an Ability names, in order) and `Abilities.roll_table_for(ability)` (the one table an Ability fires on as a Reaction; none for a Spell, whose caster rolls its tables). The combat-side roll + resource spend lives in the Encounter domain (`../ui/encounter_roll_table_stub.md` for a Reaction's table; `../encounter/encounter_design.md` → *Roll Tables of a Spell* for the tables a Spell's caster rolls, `roll` chains included); Abilities only stores the table.
 - Schema validation: rejecting unknown Types, Schools, Casting Skills, Item Forms, Properties, Save Attributes, Save Outcome Keys, Action Aliases, Real-Time Aliases, Range names, Area Shapes, Damage Type names, Trigger Event names, Bonus Type names, Polarity values; checking Variant parallel-list lengths; rejecting overrides of structural fields; rejecting universal-entry leaks; rejecting Abilities that declare both `tier` (as a list) and `aspects`; rejecting `school`/`items`/`item_only`/`polarity` on Talents.
-- Validating Severity rules: every damage Effect has a determinable Severity; `damage_type: physical` requires `threshold`; `threshold` rejected on non-physical Abilities.
+- Validating Severity rules: every damage Effect has a determinable Severity; a physical `damage_type` requires `threshold`; `threshold` rejected on non-physical Abilities.
 - Resolving Variants: applying Overrides, constructing names, performing `{name}` and `{aspect}` substitution.
 - Resolving Effect Hash with axis-indexed picks and cross-reference Formula evaluation.
 - Classifying Effects (none / named / damage), parsing optional inline Severity from damage Effect strings.

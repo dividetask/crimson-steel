@@ -375,6 +375,7 @@ helpers do
                         (variant && variant.dig('reservoir', 'fill', 'source')).to_s == 'channel_dice'
 
     spell['damage_mod'] ||= variant['damage_mod'] if variant && variant['damage_mod']
+    spell['threshold'] ||= variant['threshold'] if variant && variant['threshold']
     if variant && variant['attack_roll'] && !reservoir_channel
       spell['attack_roll'] = true
       # abilities_design.md → Elemental Ladder: an attack roll with an Area
@@ -661,8 +662,6 @@ helpers do
     # A cone is aimed anew each turn: it leaves no Zone.
     return nil if spell['aimed']
     return nil if spell['slay'] || area['zone'] == false
-    # So is an Area its channel moves (Grand Rending Chord).
-    return nil if moving_area?(spell_variant_definition(spell['name'], spell['tier']), area)
     map_id = Atlas.state.active_map_id
     return nil unless map_id
     caster = payload['caster'] || {}
