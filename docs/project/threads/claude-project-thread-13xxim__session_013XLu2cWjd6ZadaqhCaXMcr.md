@@ -733,3 +733,11 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Said (in the project chat):** "Cunning is perfect, and trickery as well actually. Web is approved. Let's keep ethereal unaffected by web and grease, but mind effecting still affects it. That would be interesting having that tag actually be beneficial."
 
 **Done:** merged from `claude/project-thread-enrelj` into this branch and `claude/temp-main`: Web at Tiers 0 to 3 (arcana, druidic, Cunning and Trickery domains), a mind-affecting tag on every enchantment spell, and its use in Ethereal. The project chat's notes were refreshed. Every spell group now has Tiers 0 to 3, a description and an icon; the check of the whole catalog follows.
+
+## 84. The whole catalog checked for the next version (2026-12-31)
+
+**Asked (by the project chat, for Brett's goal of finishing the spells):** check every group on `claude/temp-main` for Tiers 0 to 3, a description, an icon and effects that follow the rules, and say whether the branch is ready for `main`.
+
+**Done:** all 97 groups have Tiers 0 to 3, a description and an icon. The report, `spells/catalog_check.md` in the project's files, lists nine wording and data fixes and six group descriptions, none of which changes what a spell does, and nine questions for Brett with the full spell text. Nothing was changed.
+
+**Open:** the nine questions, and leave to make the fixes.
