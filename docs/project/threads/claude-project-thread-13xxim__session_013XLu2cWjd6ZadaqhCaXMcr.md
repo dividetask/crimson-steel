@@ -964,3 +964,11 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 - No Character or Creature in the campaign is a Bloodrager. No Class counts spells by Tier (`tiered_count`) any more; its code is still there.
 
 **Open (with the author):** whether the points should use Charisma ÷ 4 instead of the fixed 4. The Tier 3 ceiling is not built: by the Arcane Trickster's rule, Tier 3 opens at level 8 and Tier 4 at level 16.
+
+## 101. Bloodragers share only the levels a Tier opens at (2026-12-31)
+
+**Said (in the project chat):** "Wait let me be more clear. Bloodragers and arcane Tricksters get the next tier of spells at the same rate. They follow different rules for number of spells as one is spontaneous and the other prepared" Then: "Look man. Our characters are level 4 and we don't have any bloodragers yet. What happens at 6 isn't of concern in this thread, and we don't need to hammer out the specifics for bloodragers."
+
+**Decided:** Bloodragers open new Tiers at the same levels as Arcane Tricksters and keep their own number of spells, for whenever it is built. Entry 100's points are undone and its open questions dropped.
+
+**Done:** the Bloodrager's own table is back as it was. It still gets the spells it picks, and its pick list no longer offers Divine Favor and Spiritual Weapon, which name no skill and are a Cleric's alone.

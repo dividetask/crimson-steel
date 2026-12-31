@@ -149,13 +149,16 @@ RSpec.describe LevelUpWizard do
     expect(walk(ash, 'bard', 'cha;cha', 'athletics_x')).to include(error: 'Choose 1.')
   end
 
-  it 'offers a Bloodrager its Spell Points, and Tier 2 spells for later' do
+  it 'asks a Bloodrager for its spells, a Tier at a time' do
     out = walk(garroth, 'barbarian', 'bloodrager')
-    expect(out[:question]).to include(title: '16 Spell Points', kind: 'buy', points: 16)
-    expect(out[:question][:options].map { |o| o[:tier] }.uniq).to eq([0, 1])
-    expect(out[:question][:later].find { |o| o[:tier] == 2 }).to include(unlock_level: 6)
-    out = walk(garroth, 'barbarian', 'bloodrager', 'Flicker')
-    expect(out[:ready][:picks]).to include(archetype: 'bloodrager', purchases: [{ learn: 'Flicker', replace: nil }])
+    expect(out[:question]).to include(title: '5 Tier 0 spells', kind: 'many', count: 5)
+    cheap = values(out).first(5)
+    out = walk(garroth, 'barbarian', 'bloodrager', cheap.join(';'))
+    expect(out[:question]).to include(title: '1 Tier 1 spell', count: 1)
+    dear = values(out).first
+    out = walk(garroth, 'barbarian', 'bloodrager', cheap.join(';'), dear)
+    expect(out[:summary]).to include("Spells: #{(cheap + [dear]).join(', ')}")
+    expect(out[:ready][:picks]).to include(archetype: 'bloodrager', spells: cheap + [dear])
   end
 
   it 'takes a new Class through its Skills and, for a Cleric, its deity, domains and spell series' do
