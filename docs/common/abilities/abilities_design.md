@@ -336,6 +336,8 @@ A Spell's own `tier` in an `add` Formula is the `tier` its Effect Hash reads (*E
 | `attacked_alone` | bool | Default `false`. A Condition this Save lays that ends when its Creature or an ally is attacked (lulled) ends only when the Creature itself is (Calm Crowd). |
 | `damage_on_success` | `none` | A made save takes none of the Spell's default damage, where it otherwise takes half (Overwhelming Grief). |
 | `success_duration` | Duration or absent | How long the Conditions of a made Save last, when that is not as long as a failed one's (Lesser Jingle: 1 turn). |
+| `deepens` | list of Effect Names or absent | On an Area's `on_enter` or `on_end_of_turn`: the steps a failed Save takes its creature down, one at a time, from the last it carries. It replaces `fail` and `fumble` there. A last step that is no Condition is the Game Master's (Quicksand: held, pinned, buried). |
+| `fail_enters` | bool | Default `false`. On a Spell's own `save`: failing it counts as entering the Area, so the creature then makes the Area's `on_enter` Save (Quicksand). |
 | `<outcome_key>` | Effect string | One entry per Save Outcome Key — `fail` (required), `success` (optional), `fumble` (optional). |
 
 An Effect string is one of:

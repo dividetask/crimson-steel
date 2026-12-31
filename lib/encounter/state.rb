@@ -2,6 +2,7 @@ require_relative '../test_dice'
 require_relative '../data_dir'
 require 'fileutils'
 require 'json'
+require 'securerandom'
 require_relative '../damage_feed'
 require_relative '../proficiencies'
 
@@ -103,6 +104,8 @@ module Encounter
       # Creatures asked whether to sheathe their weapons as the phase left
       # combat, until they answer (encounter_design.md → Sheathed and drawn weapons).
       @sheathe_asked       = Array(raw['sheathe_asked']).map(&:to_s)
+      # Saves that Spells' Zones ask (encounter_design.md → Area Saves).
+      @area_saves          = Array(raw['area_saves']).map { |s| symbolize(s) }
     end
 
     private :load_raw
@@ -127,7 +130,8 @@ module Encounter
         'dm_luck_points'       => @dm_luck_points,
         'phase'                => @phase.to_s,
         'current_scene_id'     => @current_scene_id,
-        'sheathe_asked'        => @sheathe_asked.dup
+        'sheathe_asked'        => @sheathe_asked.dup,
+        'area_saves'           => @area_saves.map { |s| stringify(s) }
       }
     end
 
@@ -369,6 +373,7 @@ module Encounter
       @ended_turns = []
       @turn_returns = []
       @granted_actions = []
+      @area_saves = []
       @dm_luck_points = 0
       # Initiative is per-fight — clear every Combatant's roll so the
       # next combat starts fresh (and Roll Init rolls everyone).
@@ -990,6 +995,8 @@ end
         out[:ended_tick] = @elapsed_time_ticks
       end
       note_ended_turn(out[:id]) if out
+      # What a Save did is shown until the turn it was rolled in ends.
+      @area_saves.reject! { |s| s[:result] }
       unless resume_waiting_turn
         guard = 0
         loop do
@@ -3286,12 +3293,79 @@ end
       c[:concentration].each { |e| e[:channeled_this_turn] = false }
       c[:casting].each { |e| e[:committed_this_turn] = false }
       end_turn_for_conditions(c)
+      AreaSaves.standing_in(c[:creature_id], round).each { |z| ask_area_save(c[:id], z, 'on_end_of_turn') }
       notes
+    end
+
+    # ---------- Area Saves (encounter_design.md → Area Saves) ----------
+
+    # The Saves asked and not landed, less those that no longer matter: the
+    # Zone or the Combatant is gone or dead, or nothing it could do is new.
+    def area_saves_due
+      @area_saves.select do |s|
+        next false if s[:result]
+        c = combatant_for(s[:combatant_id])
+        rule = c && AreaSaves.rule(s[:zone], s[:trigger])
+        rule && !creature_dead?(c[:id]) && area_save_matters?(c, rule)
+      end.map(&:dup)
+    end
+
+    # The ones landed in this turn, with what they did.
+    def area_saves_landed = @area_saves.select { |s| s[:result] }.map(&:dup)
+
+    # One waits at a time for each Combatant, Zone and trigger. Nil when
+    # nothing is asked.
+    def ask_area_save(combatant_id, zone_source, trigger)
+      c = combatant_for(combatant_id) or return nil
+      rule = AreaSaves.rule(zone_source, trigger) or return nil
+      return nil if creature_dead?(c[:id]) || !area_save_matters?(c, rule)
+      asked = { combatant_id: c[:id], zone: zone_source.to_s, trigger: trigger.to_s }
+      return nil if @area_saves.any? { |s| s[:result].nil? && s.slice(*asked.keys) == asked }
+      @area_saves << asked.merge(id: SecureRandom.hex(4))
+      persist!
+      @area_saves.last.dup
+    end
+
+    def note_area_save(id, **attrs)
+      s = @area_saves.find { |x| x[:id] == id.to_s } or return nil
+      s.merge!(attrs)
+      persist!
+      s.dup
+    end
+
+    def drop_area_save(id)
+      gone = @area_saves.reject! { |s| s[:id] == id.to_s }
+      persist! if gone
+      !gone.nil?
+    end
+
+    # Land a Save: +result+ is fail, fumble or success, +rounds+ how long what
+    # it lays lasts (nil: until removed). Returns the names it comes to, a step
+    # the catalog has no Condition for among them (buried): that one is the
+    # Game Master's.
+    def land_area_save(id, result, rounds: nil)
+      s = @area_saves.find { |x| x[:id] == id.to_s } or return nil
+      rule = AreaSaves.rule(s[:zone], s[:trigger]) or return nil
+      c = combatant_for(s[:combatant_id]) or return nil
+      inst = conditions_for(c[:creature_id])
+      active = active_condition_names(c[:creature_id])
+      names = AreaSaves.outcome(rule[:spec], result, active)
+      lesser = AreaSaves.with_lesser(active, inst.catalog) - active
+      (names - lesser).select { |n| inst.catalog.effect_name?(n) }.each do |n|
+        route_cast_effect(c[:id], { kind: 'effect', name: n, turns: rounds }, { source: rule[:source] })
+      end
+      names
     end
 
     # ---------- Internal ----------
 
     private
+
+    def area_save_matters?(c, rule)
+      inst = conditions_for(c[:creature_id])
+      laid = inst.effect_names_from("#{rule[:source]}:")
+      AreaSaves.matters?(rule[:spec], AreaSaves.with_lesser(laid, inst.catalog), active_condition_names(c[:creature_id]))
+    end
 
     def note_ended_turn(combatant_id)
       @ended_turns << combatant_id

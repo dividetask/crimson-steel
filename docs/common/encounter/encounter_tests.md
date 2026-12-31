@@ -670,6 +670,13 @@ The caster knows *Whisper to Spirits* (`roll_table: [Town Spirits, Spirit Intere
 - The same Save with no `fumble`, rolled at −3: `failed_save`, `distracted`.
 - A Spell whose Save and whose Area's `on_enter` both read `fail: [hampered, held]`, `fumble: [hampered, pinned]`, `success: hampered` (Strangling Vines): the target that rolls −2 carries `hampered` and `pinned`, not `held`; the one that rolls 0 `hampered` and `held`; the one that saves `hampered` alone.
 
+**Area Saves.** Lesser Web (`fail: hampered`, `fumble: held`) and Quicksand (`deepens: [held, pinned, buried]`):
+- A Token moved from outside a Zone to inside it: one Save is asked. Moved again inside, or out: none.
+- A creature hampered by Lesser Web ends its turn there: it is asked, since a fumble would hold it. Once held by it, it is not asked again.
+- Create Pit has no `on_end_of_turn`: ending a turn in it asks nothing.
+- Quicksand cast on a creature that fails its Dexterity Save: nothing is laid, and the Strength Save is asked. One that makes it is asked nothing.
+- Its Strength Saves failed one after another: held, then pinned, then *buried* named and nothing laid. Pinned, it cannot react, so the third fails without a roll.
+
 **Add / Remove Condition.** *Add Condition* `burning` with `amount = 3`: the Creature is Burning 3. Again with `amount = 5`: Burning 5, one Effect (same Source ID `dm:burning`). *Add Condition* with a name the catalog does not hold returns false and lays nothing. *Remove Condition* `burning` removes it, and removes a `stunned` laid by a Cast just the same.
 
 **Break Free.** A held Creature whose check has 2 Successes is no longer held; with 1 Success it stays held. Either way one Main Action is spent and the full round attack ends. A check of 5 dice spends 5 Combat Pool dice; of 4 dice, 4; a check of 3 dice would cost 4 (the Main Action Minimum). With 3 dice left in the Combat Pool a check of 4 dice is refused: the Creature stays held, with its 3 dice and both Main Actions. When the Game Master sends a figure of 2 for a check of 6 dice, 2 dice are spent. A pinned Creature that breaks free is held; a frozen one is hampered, and has nothing more to break free of. Pinned for 3 turns and broken free of: held with 3 turns left. A Creature both held and pinned breaks free of pinned first. *Break Free* for a Creature that is only prone is refused and spends nothing. Held's penalty on Strength and Dexterity checks is not on the Break Free's Roll, with Athletics or with Acrobatics; a shaken Creature's penalty is.

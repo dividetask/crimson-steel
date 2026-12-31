@@ -8,7 +8,7 @@ Encounter governs what is happening in the present moment of play — combat, do
 Sibling domains:
 - **Chronicle** owns the canonical Timestamp. Encounter reads it and notifies Chronicle when a Round elapses.
 - **Conditions** owns per-Creature mutable state (HP damage, ability damage, Active Effects, Acid Counter, Shock, Magic Toxicity, etc.) plus the module-level Zone Effects list. Encounter tells Conditions what damage / side-effect to apply but never stores any of it.
-- **Atlas** owns spatial state (Tokens and Zones). Encounter receives Atlas Movement Notifications when Combatant Tokens enter or exit Zones and surfaces them to the GM as event options.
+- **Atlas** owns spatial state (Tokens and Zones). Encounter compares the Zones a Combatant's Token stands in before and after a move, and asks what they ask (*Area Saves*).
 - **Dice Resolution** owns Roll mechanics. Encounter builds Rolls and invokes Dice Resolution; Combat-specific Roll variants for Initiative (no Target Number) live here.
 - **Damage Types** is folded into Encounter — the catalog is part of `encounter_config.yaml` and the Severity Calculation pipeline is owned here.
 
@@ -305,6 +305,7 @@ One entry per Long Cast a Combatant is currently performing (*Long Cast*, under 
 | `turn_returns` | list of `{ id, started }` | Who waits while a turn given back goes on (*Back A Turn*), the last to wait at the end: the Combat ID that was acting, null when nobody was, and whether its turn was started. Emptied at *Start Combat* and *End Combat*. |
 | `combatants` | list of Combatant | |
 | `granted_actions` | list of Granted Action | |
+| `area_saves` | list of `{ id, combatant_id, zone, trigger, approved, fudge, circumstance, result }` | The Saves Zones have asked (*Area Saves*); `result`, in words, once one has landed. |
 | `dm_luck_points` | integer | Cleared only at *End Combat*. |
 | `excluded_pcs` | list of Creature ID | PCs the consuming project should **not** auto-add to this Combat at render time. See *Player Characters always belong in active Combat* under *Start Combat*. Persisted across End/Start cycles so "Pippin is sitting this session out" survives between fights. Mutated via *Set PC Exclusions*. Excluded PCs are absent from `combatants` entirely (they are not Combatants — the list is the source of truth for "currently in this fight"). |
 | `phase` | one of `combat`, `looting`, `traveling`, `social`, `downtime` | The Encounter Phase — a DM-set view selector for the consuming project's Encounter page. It is **independent of the Combat state machine**: setting the Phase does not start or stop Combat, and *Start Combat* / *End Combat* do not change the Phase. Mutated via *Set Phase*. Defaults to `downtime`. |
@@ -342,7 +343,7 @@ Returns: the resulting Combat State.
 Inputs: none.
 
 Behavior:
-1. Clear the Combat-mode fields — `time_ticks_per_round`, `time_tick`, `combat_anchor`, `elapsed_time_ticks`, `acting_combatant_id`, `ended_turns`, `turn_returns`, `granted_actions`, `dm_luck_points` — and reset each Combatant's `initiative_string`: the Initiative order is gone (Initiative is per-fight).
+1. Clear the Combat-mode fields — `time_ticks_per_round`, `time_tick`, `combat_anchor`, `elapsed_time_ticks`, `acting_combatant_id`, `ended_turns`, `turn_returns`, `granted_actions`, `area_saves`, `dm_luck_points` — and reset each Combatant's `initiative_string`: the Initiative order is gone (Initiative is per-fight).
 2. **Refill every Combat Pool**: each Combatant's `combat_pool_spent` becomes 0.
 3. **Leave the Combatant roster in place.** The defeated enemies remain as Combatants so the consuming project can loot and clear them afterward (Crimson Steel does this through the *Looting* Phase and the post-combat creatures stub — see `../ui/equipment_post_combat_creatures_stub.md`). Combat itself neither removes nor loots Creatures.
 4. Persist.
@@ -746,17 +747,22 @@ Inputs: none.
 
 Behavior: For each Creature in the roster, lay the `casting` Condition (Source ID `long_cast`) if one of its Combatants holds a Casting Entry, and lift what was laid under that Source ID otherwise. A `casting` laid by hand is left alone. Called when the Combat State is loaded; *Begin Long Cast*, *Finish Long Cast*, *Cancel Long Cast*, the end-of-turn cast check, *End Channels And Casts Of Those Who Cannot Act* and *Remove Combatant* do the same for the one Creature they touch (*Long Cast → While casting*).
 
-### Handle Movement Notification
+### Area Saves
 
-Inputs: an Atlas Movement Notification — `{creature_id, map_id, entered, exited}`.
+The Saves a Spell's Zone asks after the cast (`../abilities/abilities_design.md` → *Area*): `on_enter` of a Combatant that enters it, `on_end_of_turn` of one that ends its turn in it. The Saves of the cast itself are the cast's (*Cast*).
 
-Behavior: For each `source_id` in `entered`, fetch the Zone Effect's `on_enter` trigger via Conditions' *Get Zone Triggers* and surface the trigger to the GM as an event option keyed to the moved Combatant. The GM decides whether to apply the trigger; on approval, Combat builds the appropriate Saving Throw. `exited` is informational — Combat surfaces the exit so the GM can clear conditional effects (e.g. removing a creature-leaving-Grease bonus), but no automatic save fires on exit.
+**Asked.**
+- *Entering*: the Combatant's Token is moved, its centre is inside the Zone where it stops, and was not where it started. How it got there is not read: for a Token dragged through a Zone and out again, and for a Zone moved over a Token, the Game Master calls for the Save.
+- *Ending a turn*: *Apply Per-Turn Cleanup* asks the outgoing Combatant whose Token is inside. A turn given back is not ended twice, so asks nothing (*Back A Turn*).
+- *A failed Save that enters*: a cast whose Save has `fail_enters` asks the `on_enter` Save of each creature that failed it, and lays nothing before that (Quicksand). With no active Map there is no Zone, and the cast lays the Zone's `fail` itself.
+- Not asked: of the dead, nor when no result would lay a Condition the Spell has not already laid on the Combatant. One pinned by a Web counts as held by it.
+- One waits at a time for each Combatant, Zone and trigger. It is kept in the state's `area_saves` until it lands or is dismissed, and is forgotten when its Zone or Combatant is gone, or the Combat ends.
 
-Combat does not gate triggers itself. The GM is the authority on whether a given enter/exit qualifies; Combat's role is to make the option visible.
+**Rolled.** Nothing waits for it: the next turn starts. The Game Master approves each one, with a fudge and the Roll's Circumstance if they want either, or dismisses it. A player with a tablet then rolls it there, with the dice shown to every player. Anyone else's is rolled at the Approve, and the players' tablets never list it.
+- The Roll is the named Save at its Dice Cap, with the modifiers of a Free Save (*Free Saves*). Nothing is rolled against it (*Saving Throws*).
+- A Combatant that cannot react fails a Strength or Dexterity Save without a roll.
 
-### Handle End-of-Turn Zone Triggers
-
-Called as part of *Apply Per-Turn Cleanup* on the outgoing Combatant. For each Zone Effect whose footprint currently contains the Combatant's Token (queried via Atlas's *Zones In Position*), fetch the Zone Effect's `on_end_of_turn` trigger via Conditions' *Get Zone Triggers* and surface it to the GM as an event option. As with Movement Notifications, the GM decides whether to apply the trigger.
+**Landed.** Its result's Conditions are laid under the cast's own source, so they end with the Spell. They last the Save Spec's `duration`, or else the Spell's, and never longer than the Zone has left. `deepens` lays the step past the last one the Combatant carries (`../abilities/abilities_design.md` → *Save Spec*); a step that is no Condition (buried) is only named, for the Game Master to handle. The result stays in the Game Master's notice until it is dismissed or the turn ends.
 
 ### Creature Can Act?
 
@@ -841,7 +847,7 @@ Inputs: actor Combat ID, target spec, the action data (weapon, spell name, item,
 
 Behavior: resolution is client-side (the JS Dice/Check engine) and comes back to Combat as a *resolved payload* that Combat applies. **Attack** is implemented via `resolve_attack_payload`; **Cast** via `resolve_cast_payload` (with the pure helpers in `Encounter::Cast`) — it spends Combat Pool (`Speed + dice`), debits Mana, lands the cast's Magic Toxicity on each target — never the caster — (the Spell's `effect_hash.saturation`, never below its `minimum_saturation`; a Potion's or Oil's own added; Improved Healing takes the Tier × 2, Tier 0 as ½, off a beneficial Spell its holder casts, never below 1; the target's Saturation Resistance comes off without going under the minimum; a Spell that heals or restores mana lands nothing but its damage and its toxicity on an Oversaturated target, read before the cast's own toxicity lands; a channel goes by what the target was when its Spell was cast, kept as `oversaturated` on the Concentration Entry), nets the casting check against each target's Save, routes the resolved Effects (damage through *Apply Damage*; heal / mana / Temporary HP / named Active Effect through Conditions; and a buff Spell's `modifiers:` — Magic Weapon, Magic Vestments, Expeditious Retreat, Resistance, Protection from Poison — evaluated against the caster and applied as timed modifier Active Effects via Conditions' *Apply Effect*, a turns-based `duration` setting expiry), and registers a Concentration / Long Cast Entry for a sustained spell. A Spell whose casting time is longer than its turn is only begun here — its Mana paid and its time settled — and comes back through *Cast* to be finished when the time is up: *Long Cast*, under Operations. The spell's Effects are produced by the Abilities domain (`Abilities.resolve_spell`); Combat never reads spell data, it only routes the resolved Effects, exactly as the Attack flow routes an already-evaluated weapon. **Use Item** is still future work (it needs the Equipment-consumable wiring).
 
-**Area Spells place a Zone.** A committed area Spell (Obscuring Mist, Darkness, Web, Create Pit, Silence) drops its footprint on the active Map: Combat anchors an Atlas Zone at the target's Token and pairs it with a Conditions Zone Effect carrying the area's triggers, with `ends_on_round` computed from the Spell's `duration` (turns count as Rounds; minutes/hours convert via Timekeeping's Round Length). The Zone **auto-expires at the caster's start of turn** — the turn-start side effects (`begin_turn_side_effects!`, run when the turn is started — *Start Turn*) remove the caster's elapsed Zone Effects via Conditions' *Expire Zone Effects For* and drop the paired Atlas Zones. A Zone a Round past its end, whose caster took no turn to end it (dead, or gone from Combat), goes the same way at the next turn to begin, whoever's it is. Resolving the Zone's on-enter / on-end-of-turn Saves during movement is still future work.
+**Area Spells place a Zone.** A committed area Spell (Obscuring Mist, Darkness, Web, Create Pit, Silence) drops its footprint on the active Map: Combat anchors an Atlas Zone at the target's Token and pairs it with a Conditions Zone Effect carrying the area's triggers, with `ends_on_round` computed from the Spell's `duration` (turns count as Rounds; minutes/hours convert via Timekeeping's Round Length). The Zone **auto-expires at the caster's start of turn** — the turn-start side effects (`begin_turn_side_effects!`, run when the turn is started — *Start Turn*) remove the caster's elapsed Zone Effects via Conditions' *Expire Zone Effects For* and drop the paired Atlas Zones. A Zone a Round past its end, whose caster took no turn to end it (dead, or gone from Combat), goes the same way at the next turn to begin, whoever's it is. The Saves the Zone asks later are *Area Saves*, under Operations.
 
 **A cast uses its own Tier's Variant.** The cast builder, the roll for an Area's Saves and the route that feeds `resolve_cast_payload` all read the Variant of the Tier the Spell is cast at (`../abilities/abilities_design.md` → *Variant resolution* → *A cast is its own Variant*): its casting skill, the Save or attack roll it calls for, its Area, and who it is aimed at. The first row that fits decides the aim:
 
@@ -1268,7 +1274,7 @@ The expected Round at any moment during Combat is `combat_anchor.round_of_day + 
 - Run the End-of-turn cast check.
 - Reset `channeled_this_turn` to false on each of the Combatant's Concentration Entries (ready for next turn).
 - Reset `committed_this_turn` to false on each of the Combatant's Casting Entries, as *Start Turn* does again: each turn is the caster's to give (*Long Cast → Maintaining*).
-- Run *Handle End-of-Turn Zone Triggers* for the outgoing Combatant.
+- Ask the outgoing Combatant the `on_end_of_turn` Saves of the Zones it stands in (*Area Saves*).
 - Count the turn off the outgoing Combatant's Effects timed in turns (Conditions' *End Turn* — see *Conditions on a turn*).
 
 **Apply Per-Turn Setup** (called by *Start Turn* on the Combatant whose turn is started, and by *Advance Turn* on every Dead Combatant it passes over on the way):

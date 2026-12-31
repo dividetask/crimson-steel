@@ -1889,6 +1889,9 @@ helpers do
       unless payload['begin'] || payload['channel_id']
         zone = (place_spell_area_zone!(payload) rescue nil) unless creature_saved_area?(payload, result)
         result = result.merge(zone: zone) if zone
+        if zone && save_enters?(spell_variant_definition(payload.dig('spell', 'name'), payload.dig('spell', 'tier')))
+          ask_saves_of_the_caught!(result, zone[:source_id])
+        end
         # Kept on the cast that placed it, so its end removes that Zone alone.
         if zone && (entry_id = result.dig(:sustain, :id))
           encounter_state.note_cast_zone(caster_id, entry_id, zone[:source_id])
