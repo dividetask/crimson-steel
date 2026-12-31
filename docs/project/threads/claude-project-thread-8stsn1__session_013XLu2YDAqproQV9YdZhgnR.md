@@ -74,3 +74,52 @@ is said, as CLAUDE.md describes: the project conversations too, and any thread
 the author replies in.
 
 **Done:** this file, covering the thread from its start.
+
+## 5. Answers to the open questions; context asked on four (2026-12-30)
+
+**Asked:** (in the project chat, answering a list that held questions 4 to 10
+of entry 1) "Context please. Always give me context": a question carries the
+full details of what it is about.
+
+**Decided:**
+- Question 5: drop Portent.
+- Question 7: Back a Turn only changes whose turn it is and gives that creature
+  its Main Actions back, nothing else. Nothing is put back.
+- Question 9: Standard Spiritual Shield and Lesser Spiritual Weapon replace the
+  old spells in the Simple Combat scenario.
+- Question 4, Cleanse: "Probably" concentration at Tiers 1 to 3; the author
+  asked for the details first.
+
+**Done:** context given on 4 (Cleanse), 6 (Spot Check and Compendium), 8
+(refused heals) and 10 (Suppress Magic and Nullify Magic).
+- Question 8 was wrongly listed as undecided. Nobody refuses a heal: it is
+  magic toxicity stopping one. The manual already says what happens, and the
+  code follows it since v0.159 b. Only whether the Mana and the potion are
+  spent is not spelled out there.
+- Question 10 concerns Tiers 4 and 5 only, which are set aside in
+  `spells_pending_tiers.yaml` and are not in this version.
+
+**Left open:** the author's confirmation on Cleanse, and which spell differed
+between the two screens, if it still happens. The other decisions are with
+other threads.
+
+## 6. Find the NPC spell that wards against teleportation (2026-12-30)
+
+**Asked** (project chat): "Let's talk about the ward subschool. It's kind of
+empty right? I believe I might have discussed a spell for NPCs that wards
+against teleportation. Let's find and review that spell. NPCs will need a
+defence against this fetch spell." A lookup only: no spell was changed.
+
+**Found:**
+- **Warded Walls**, designed and approved by the author on 2026-11-30 in
+  "Spells and abilities finalization", added in `c41cc30c` (v0.107 a) on
+  `claude/wizardly-ride-tbxz4c`. Its teleport block starts at Tier 4 (Dire).
+  It never reached the current catalog: `pc_spells_review.md` section 6 lists
+  it among ride's approved spells and asks whether to import them.
+- **Fetter** (Lesser, Tier 1), known only from its one-line summary in
+  `old_thread_project_summary.md`. Its full text is not in the repository.
+- Warding on `claude/project-thread-13xxim` (v0.240) holds Resist Energy, Ward
+  and Healing Word.
+
+**Left open:** whether Warded Walls comes back, and at which Tier it blocks
+teleportation, since the catalog now stops at Tier 3.
