@@ -9,7 +9,7 @@ Unless a test specifies otherwise, all tests use the values in `equipment_config
 - Consumable Surcharge Divisor: 10.
 - Innately Usable Price Multiplier: 2.0.
 - Tier Prefix Format: `"+{tier}"`, Tier Hidden For: `[Consumable]`, Default Property Position: `prefix`.
-- Consumable Saturation: `Base = [2, 4, 6, 8, 10, 12]`, `Minimum = [1, 2, 3, 4, 5, 6]`, `Lower Tier Multiplier = 2`.
+- Consumable Saturation: `Base = [1, 2, 3, 4, 5, 6]`, `Minimum = [1, 1, 1, 2, 2, 3]`, `Lower Tier Multiplier = 2`.
 - Potion Minimum Rank: `"tier + 1"`.
 - Slots, Weapons, Armor, Weapon / Armor Properties, Materials, Items, Consumables, Books, Misc Items: as configured.
 
@@ -278,15 +278,15 @@ A Tier 0 Potion is `floor(250 × 0.5 / 10 × 2.0) = 25`, a Tier 0 Scroll `floor(
 
 ### Item-Form Toxicity
 
-**Potion at target's Tier uses Base[item_tier].** A Tier 2 Potion consumed by a Tier 2 (or higher) target with `saturation_reducer: 0`: Toxicity Cost = `max(Base[2] − 0, Minimum[2]) = max(6, 3) = 6`.
+**Potion at target's Tier uses Base[item_tier].** A Tier 2 Potion consumed by a Tier 2 (or higher) target with `saturation_reducer: 0`: Toxicity Cost = `max(Base[2] − 0, Minimum[2]) = max(3, 1) = 3`.
 
-**Reducer lowers the cost down to Minimum[item_tier].** Same Tier 2 Potion on a Tier 2 target with `saturation_reducer: 5`: `max(6 − 5, 3) = 3`. The floor is `Minimum[2] = 3`; a larger reducer (e.g. 10) yields the same 3.
+**Reducer lowers the cost down to Minimum[item_tier].** Same Tier 2 Potion on a Tier 2 target with `saturation_reducer: 1`: `max(3 − 1, 1) = 2`. The floor is `Minimum[2] = 1`; a larger reducer (e.g. 10) yields 1.
 
-**Below-Tier target multiplies both Base and Minimum.** Same Tier 2 Potion on a Tier 1 target with `saturation_reducer: 0`: `Base[2] × Lower Tier Multiplier = 12`, `Minimum[2] × Lower Tier Multiplier = 6`; Toxicity Cost = `max(12 − 0, 6) = 12`.
+**Below-Tier target multiplies both Base and Minimum.** Same Tier 2 Potion on a Tier 1 target with `saturation_reducer: 0`: `Base[2] × Lower Tier Multiplier = 6`, `Minimum[2] × Lower Tier Multiplier = 2`; Toxicity Cost = `max(6 − 0, 2) = 6`.
 
-**Reducer applies after the multiplier.** Same Tier 2 Potion on a Tier 1 target with `saturation_reducer: 4`: `max(12 − 4, 6) = 8`. With `saturation_reducer: 10`: `max(12 − 10, 6) = 6` (floor).
+**Reducer applies after the multiplier.** Same Tier 2 Potion on a Tier 1 target with `saturation_reducer: 1`: `max(6 − 1, 2) = 5`. With `saturation_reducer: 10`: `max(6 − 10, 2) = 2` (floor).
 
-**Tier 0 Potion uses Base[0].** A Tier 0 Potion on a Tier 0+ target: Toxicity Cost = `max(Base[0] − 0, Minimum[0]) = max(2, 1) = 2`. On a Tier 0 target there is no below-Tier case (no Creature can be below Tier 0).
+**Tier 0 Potion uses Base[0].** A Tier 0 Potion on a Tier 0+ target: Toxicity Cost = `max(Base[0] − 0, Minimum[0]) = max(1, 1) = 1`. On a Tier 0 target there is no below-Tier case (no Creature can be below Tier 0).
 
 **Scroll consumption imposes no Equipment-side magic toxicity.** *Consume Item* on a Scroll Stack returns Toxicity Cost = 0 and does not call Conditions' *Apply Magic Toxicity*. The spell's own Mana cost is the Abilities domain's concern.
 
