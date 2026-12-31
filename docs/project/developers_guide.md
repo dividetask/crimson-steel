@@ -448,6 +448,7 @@ The Player's Manual is the rule. Where the code differs, change the code. Remove
 | Creation: the objects and structures conjured, their weight, and what a structure blocks | Text; the Game Master tracks them. The app marks only the structure's area | Atlas, Equipment |
 | Wall of Force: where the wall stands, pushing through it, and the penalty on ranged attacks through it | Text; the Game Master draws the wall and rolls its Strength. The app marks only the cage's area | Atlas, `lib/encounter/` |
 | Difficult terrain's double movement, on every spell and Map | Text; the Game Master counts it | Atlas |
+| Suffocation | Text: the Game Master calls for each Endurance check and adds the fatigue and the damage | Conditions |
 | Shape Stone: the penalty to dodge, Quicksand's Strength save after a failed Dexterity save, sinking past held, and the ground hardening | The app asks the Dexterity save at the cast and the Strength saves on entering and at the end of a turn, and lays held; the rest is text | `encounter_cast_ui.rb` (it reads a Spell's first Save), Conditions |
 | Blink: passing through things, being ethereal, and the attack Flicker answers | Text; Flicker is cast as a reaction, and the Game Master cancels or halves the hit | `encounter_cast_ui.rb`, Conditions |
 | Fear escalating: shaken or frightened again moves one step up (`ladder.escalates`) | Fatigue only (`FATIGUE_TRACK`) | `lib/conditions/instance.rb` |

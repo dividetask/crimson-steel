@@ -19,6 +19,10 @@ RSpec.describe 'Summon Mount' do
     expect(series['domains']).to eq(%w[Travel Nature])
   end
 
+  it 'calls a wild animal spirit' do
+    expect((0..1).map { |t| version(t)['description'] }).to all(include('wild animal spirit'))
+  end
+
   it 'never says the mount serves willingly' do
     expect((0..3).map { |t| version(t)['description'] }.join).not_to include('willingly')
   end

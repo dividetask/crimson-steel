@@ -76,7 +76,7 @@ Defines the vocabulary used by `encounter_design.md` and `encounter_tests.md`. C
 
 **Move**: A Main Action where a Combatant moves to another square.
 
-**Difficult Terrain**: Ground that is hard to cross, such as mud or rubble. Every square of it costs double movement.
+**Difficult Terrain**: Ground that is hard to cross, such as mud or rubble. Every square of it costs double movement, on top of any condition that slows you.
 
 **Draw**: Taking a ranged weapon's ammunition, or a thrown weapon, in hand. Done as part of the attack, where its cost is added to the weapon's Speed, or in advance as a Free Action on the Combatant's own turn. *(configurable: Draw Cost)*
 

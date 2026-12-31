@@ -162,7 +162,7 @@ Ladders, from least to most severe: shaken, frightened, panicked; flustered, rat
 | unconscious | You cannot act and are unaware. Your Strength, Dexterity, Intelligence, Wisdom and combat pool are {{conditions_effect_names.yaml > Effect Names > unconscious > mechanics > 3 > value}}. |
 | asleep | You are helpless and unaware until you wake. |
 | prone | Melee attacks against you gain +{{conditions_effect_names.yaml > Effect Names > prone > mechanics > 1 > amount}} circumstance; ranged attacks against you take {{conditions_effect_names.yaml > Effect Names > prone > mechanics > 0 > amount}}. |
-| hampered | Your speed is multiplied by {{conditions_effect_names.yaml > Effect Names > hampered > mechanics > 0 > factor}}, and you cannot run. |
+| hampered | Your speed is multiplied by {{conditions_effect_names.yaml > Effect Names > hampered > mechanics > 0 > factor}}, and you cannot run. In difficult terrain you move at a quarter of your speed. |
 | held | You cannot move. {{conditions_effect_names.yaml > Effect Names > held > mechanics > 1 > amount}} circumstance on Strength and Dexterity checks; attacks against you gain +{{conditions_effect_names.yaml > Effect Names > held > mechanics > 2 > amount}} circumstance. |
 | pinned | You can do nothing but break free. |
 | chilled | Hampered by extreme cold. |
@@ -187,6 +187,11 @@ Chilled, partially frozen and frozen are one ladder, from least to most severe.
 When a condition multiplies a value, round the loss down, not the result.
 
 *Example.* Winded, with Strength 15 and a factor of 0.75, you lose 3.75 Strength, rounded down to 3: your Strength is 12.
+
+### Suffocation
+
+@player
+A creature that can’t breathe makes an endurance check each round to hold its breath, at a circumstance penalty of 1 for each round it has already gone without air. Each failure adds a stage of fatigue: winded, tired, exhausted, then unconscious. An unconscious creature that still can’t breathe takes major damage equal to a quarter of its maximum hit points each round. Once it can breathe again, this fatigue ends after a minute.
 
 ## Rest and recovery
 

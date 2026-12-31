@@ -24,6 +24,8 @@ Unless a spell or ability says otherwise, a spirit does not wait for your comman
 
 Each spirit has its own attitude toward you, such as hostile or friendly. Some spells and feats can improve it.
 
+A ward, such as Warded Walls, stops spirits up to its tier, and ethereal creatures as well. While it has no charge it stops neither: to them the wall is ordinary stone.
+
 A wandering spirit may also choose to interact with what you are doing, which nudges your roll (Chapter 2).
 
 ## Summoned creatures
