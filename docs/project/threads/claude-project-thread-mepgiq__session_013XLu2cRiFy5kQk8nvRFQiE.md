@@ -106,3 +106,13 @@ Rated again: T2 on par at 2 major damage (a failed first save now always costs a
 Dropped because the test failed: a Fear save that ends it at once, half of radiant as major, ordinary spell damage for Harm.
 
 **Open (with the author):** which of the twelve to make, and whether 4 rounds is a fair fight length.
+
+## 10. Why Olga did less than Spiritual Weapon (2026-12-31)
+
+**Said (in the project chat):** "Why is Olga doing less. The bonuses should be the same. She gets half mod +2 + successes +bonuses. Spiritual gets half mod without the +2 and the same bonuses"
+
+**Done (no spell changed):** the author is right for each hit: 26 for Olga against 20 for Stumpy's Spiritual Weapon at Tier 2. The spell led a single turn only through its free attack (three attacks to two), and the comparison left out Olga's bleeding and major damage, used a stronger caster than the party has, and gave the spell 1 damage too many on a dodged attack.
+- Over the fight with bleeding, Tier 2: Olga 221, a good caster 203, Stumpy 177. The Tier 2 change is withdrawn.
+- Tier 3: 854 against 656 for a greataxe with the same attribute and bonuses. The suggestion is now one free attack a turn (646), not none (438).
+
+**Open (with the author):** which of the twelve to make, and whether 4 rounds is a fair fight length.
