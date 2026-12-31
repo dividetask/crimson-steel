@@ -352,3 +352,15 @@ Dropped because the test failed: a Fear save that ends it at once, half of radia
 **Done (nothing changed):** `spells/distracted.md`: the eight spells that lay distracted; no feat, race, class, creature or item does. If it changes, a new step "staggered" would take today's text (one main action, no reactions). Suggested: Daze, Laughing Fit and Smoke Cloud move to staggered, Nauseating Vapors to sickened, and the other four keep distracted. The Distract spell could then lay distracted at Tiers 2 and 3.
 
 **Open (with the author):** distracted and staggered; necrotic and demonic. From before: Sunder against magic armor; taking the four automatic effects out of the Tier 0 to 2 spells.
+
+## 30. Distracted stays, no staggered (2026-12-31)
+
+**Said (in the project chat):**
+- "Hmm. Ok let's keep distracted as it is / I don't like the overlap with sickened though"
+- "I don't want staggered. We shouldn't try to add conditions we don't need"
+
+**Decided:** distracted stays as it is, staggered is not added, and no spell moves. This rejects the proposal of entry 29. No condition is added unless it is needed.
+
+**Done:** the notes in `spells/distracted.md` and `spells/damage_type_ladders.md` say so.
+
+**Open (with the author):** sickened overlaps with distracted (a way out: drop sickened, and let acid use distracted, then nauseated); necrotic and demonic. From before: Sunder against magic armor; taking the four automatic effects out of the Tier 0 to 2 spells.
