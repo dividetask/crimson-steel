@@ -244,3 +244,13 @@ Dropped because the test failed: a Fear save that ends it at once, half of radia
 - Recommended: his version. The hit is reduced by hardness, then a quarter goes to the armor; the counter ignores hardness and a quarter of its damage goes to the armor; half the damage goes into the counter. This replaces the suggestion in entry 19 that all acid ignores hardness.
 
 **Open (with the author):** that version of acid; nauseated as drafted; Rain of Fire's text and Grease Fire's amount; what the armor penalties apply to; the other extra effects; which armor counts as metal; the app gaps of entry 17.
+
+## 21. The acid counter is the creature's, not the armor's (2026-12-31)
+
+**Said (in the project chat):** "No no no. The armor doesn't have an acid counter. The player does."
+
+**Decided:** the acid counter belongs to the creature and does nothing to its armor. This corrects entry 20, which had the counter wear the armor down.
+
+**Done (nothing built):** `spells/damage_types.md`, part 1. Only the hit damages armor: hardness comes off first, then a quarter of the rest comes off durability. Leather is destroyed in about 2 hits, hide in 4, a chain shirt in 17 to 29, chain mail in 39 to 85. Plate is practically immune below Tier 3.
+
+**Open (with the author):** whether metal armor should be practically immune; half or all of the damage in the counter; the rest of entry 20's list.
