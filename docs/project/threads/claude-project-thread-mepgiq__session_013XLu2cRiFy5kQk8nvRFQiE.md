@@ -33,3 +33,14 @@
 Rated again: T2 on par at 2 major damage (a failed first save now always costs a turn, 0.8 turns a cast). T3 strong (0.65 turns for each enemy in the area). T0 and T1 stay underpowered.
 
 **Open (with the author):** the damage. Suggested: T0 and T1 a quarter of the attribute plus bonuses, T2 stays 2, T3 its tier (3) instead of tier + competency. What major damage does to the combat pool is still unanswered.
+
+## 4. How deadly paralysis is (2026-12-31)
+
+**Said (in the project chat):** "Remember though, paralysis is far more then loosing a turn. Any ally can one shot a paralyzed monster. So even if it doesn't last more then a few creatures turn it is dangerous", then "23 damage would be how much major damage? Even if he survives can he fight?"
+
+**Done (no spell changed):**
+- The rules have no finishing blow: a helpless creature has no defense, and attacks gain +3. With the party's weapons one hit drops an average T2 enemy only for Olga (28%). One ally's whole turn does it 46% of the time, two allies 93%. At T1 one hit from Olga is enough (89%). Death Knell slays a helpless creature on a failed Charisma save.
+- 23 damage on an unarmored T2 enemy is 9 major from slashing, 11 from piercing, 13 from bludgeoning. As the rules stand it fights on at full dice.
+- Rated again: Call of Kali Ma T2 strong, T3 overpowered (suggested: 10-foot radius, 3 major damage). Mass Paralyze and the T3 lightning storm are also overpowered. The suggestion for Overwhelming Grief (save at the end of the turn) is withdrawn.
+
+**Open (with the author):** what major damage does to the combat pool; whether the rules should have a finishing blow; which balance fixes to make.
