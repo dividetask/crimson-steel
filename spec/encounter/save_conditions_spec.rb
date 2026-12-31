@@ -58,27 +58,30 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
   describe 'the cold and lightning ladders' do
     def names = target_conditions.map { |c| c[:name] }
 
-    it 'hampers a creature that fails against Ice Ball' do
+    it 'hampers a creature that Ice Ball deals enough damage to' do
       expect(cast('Ice Ball', save: 0)['outcome']).to eq('failed_save')
       expect(names).to eq(['hampered'])
       expect(target_conditions.first[:turns_left]).to eq(1)
     end
 
-    it 'freezes a creature in place that fails against Ice Storm, and hampers one that saves' do
+    it 'freezes a creature in place that fails against Ice Storm' do
       cast('Ice Storm', save: 0)
-      expect(names).to eq(['partially_frozen'])
-      @cond['2'].remove_condition('partially_frozen') rescue nil
-      @cond.delete('2')
-      cast('Ice Storm', save: 5)
-      expect(names).to eq(['hampered'])
+      expect(names).to contain_exactly('partially_frozen', 'hampered')
     end
 
-    it 'shocks a creature that fails against Ball Lightning by the damage it took' do
+    it 'shocks a creature that fails against Ball Lightning by a quarter of the damage' do
       out = cast('Ball Lightning', save: 0)
       dealt = out['applied'].find { |e| e['kind'] == 'damage' }['severity_map'].values.sum
-      expect(dealt).to be > 0
-      expect(out['applied']).to include('kind' => 'shock', 'amount' => dealt)
-      expect(@cond['2'].state.shock).to eq(dealt)
+      expect(dealt).to be >= 4
+      expect(@cond['2'].state.shock).to eq(dealt / 4)
+      expect(names).to eq([])
+    end
+
+    it 'adds the bonus against metal armor to the damage' do
+      dealt = -> { cast('Ball Lightning', save: 0, commit: false)['applied'].find { |e| e['kind'] == 'damage' }['severity_map'].values.sum }
+      allow(Equipment.instance).to receive(:metal_armor?).and_return(false, true)
+      plain = dealt.call
+      expect(dealt.call).to eq(plain + 1)
     end
   end
 

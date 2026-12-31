@@ -64,8 +64,15 @@ Scroll Price Fraction: 0.5
 # Stack may carry on top of its one primary Property.
 Max Secondary Properties: 1
 
-# An Item's Hardness is base_hardness + Hardness Per Tier x Tier.
-Hardness Per Tier: 2
+# What a +1 armor adds to its Material's hardness and durability. Each further
+# bonus doubles it (equipment_design.md → Hardness and durability).
+Magic Hardness: 5
+Magic Durability: 20
+
+# Armor that has lost this share of its durability takes the penalty. The worse replaces the other.
+Durability States:
+  damaged: { lost: 0.25, penalty: 1 }
+  broken: { lost: 0.5, penalty: 2 }
 
 # Weapons held at once, and how many Items a slot takes (default 1).
 Max Held Weapons: 2
@@ -623,9 +630,8 @@ Armor Category Defaults:
     resilience_increment: null
     thickness: 1
 
-# Materials. Effective Hardness = base_hardness + 2 * tier. The
-# `hit_points` string is a formula Combat evaluates; `thickness`
-# substitutes from the wearing Armor's Category Defaults.
+# Materials: hardness and durability before magic. `hit_points` is the
+# durability formula; `thickness` comes from the Armor's Category Defaults.
 Materials:
   Cloth:
     hardness: 0

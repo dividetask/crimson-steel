@@ -1812,7 +1812,12 @@ helpers do
       # Each caught creature's Inherent Tier Bonus rides its Save Roll — the
       # Inherent crossing is what Check Resolution derives Ascendancy from.
       bpl += Encounter::Attack.defender_tier_bonuses(defender_tier: ((acc&.tier rescue nil) || 0), inherent_table: inh_table)
-      { id: "save-#{c[:id]}", side: 'opposing', creature_name: tracker_name(c),
+      # One casting Roll meets every creature, so what it gains against metal
+      # armor is taken off that wearer's Save alone, and crosses to nobody.
+      metal = metal_armor_bonuses(c[:id], Array(v['damage_type']))
+      no_cross = metal.any? && bpl.none? { |type, _| type == DiceResolution::CIRCUMSTANCE } ? [DiceResolution::CIRCUMSTANCE] : []
+      bpl += metal.map { |type, n, why| [type, -n, why] }
+      { id: "save-#{c[:id]}", no_propagate: no_cross, side: 'opposing', creature_name: tracker_name(c),
         roll_name: (attr ? "#{attr_label(attr)} save" : 'Save'),
         die_size: die, tn: base_tn, starting_value: 0, base_tn: base_tn,
         bonus_penalty_list: bpl, dice_count: ri[:dice_cap].to_i, speed: 0, excluded: false }

@@ -57,6 +57,7 @@
 #       no_main_actions and single_main_action (the Main Actions a turn
 #       grants), cannot_react (no Reaction, so no Parry, Block or
 #       Dodge), break_free_only (the only action left is Break Free),
+#       move_only (the only Main Action left is a Move),
 #       cast_only (no action but to finish or stop a cast),
 #       no_aggressive_actions (no attack and no hostile Spell) and
 #       ends_when_attacked (the Effect ends when a hostile action is
@@ -162,6 +163,25 @@ Effect Names:
     mechanics:
       - kind: flag
         flag: single_main_action
+      - kind: flag
+        flag: cannot_react
+
+  # ---- Sick to the stomach: sickened → nauseated ----
+  sickened:
+    description: "The target may take only one Main Action on its turn instead of two. It can still take reactions. A creature that does not breathe is not affected."
+    ladder: { more_severe: nauseated }
+    mechanics:
+      - kind: flag
+        flag: single_main_action
+
+  nauseated:
+    description: "The only Main Action the target may take on its turn is one move. It cannot take reactions. A creature that does not breathe is not affected."
+    ladder: { less_severe: sickened }
+    mechanics:
+      - kind: flag
+        flag: single_main_action
+      - kind: flag
+        flag: move_only
       - kind: flag
         flag: cannot_react
 
@@ -452,7 +472,7 @@ Effect Names:
         text: "No reactions. d10 each turn: 1-3 attack nearest, 4-5 attack self, 6-7 move randomly, 8 nothing, 9-10 act normally."
 
   burning:
-    description: "The target is on fire and takes N fire damage at the start of each of its turns, written Burning N, +1 as all fire damage (Burning 3 deals 4). N is typically one quarter of the damage taken from the effect that set it alight; from a spell that deals no damage, N is the spell's Bonus Damage. It ends when the target makes a Dexterity save (a Main Action) or submerges itself in water."
+    description: "The target is on fire and takes N fire damage at the start of each of its turns, written Burning N, +1 as all fire damage (Burning 3 deals 4). N is a tenth of the damage that set it alight, rounded down, at least 1; from a spell that deals no damage, N is the spell's tier. It ends when the target makes a Dexterity save (a Main Action) or submerges itself in water."
     metadata: { burning: "N, required: the damage per turn" }
     mechanics:
       - kind: display

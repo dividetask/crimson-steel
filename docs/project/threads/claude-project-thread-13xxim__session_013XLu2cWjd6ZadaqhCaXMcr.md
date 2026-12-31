@@ -1098,3 +1098,42 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Also:** a Flaming weapon's damage card showed the Bleeding it takes off 1 too low; it now matches what is taken off. A turn panel test passed on an error page; it now reads the panel.
 
 **Point 2 (cold's shock):** not touched here; another thread is working out what it changes.
+
+## 113. Damage types, armor durability, secondary effects (2026-12-31)
+
+**Asked** (Brett, project chat, 22:12 to 22:47):
+- Physical is left out. Beneficial effects, such as less bleeding, count too. Force deals full damage to ethereal. Name each severity.
+- Cold: hampers for 1 round when it deals 5 or more. Electricity: a quarter of the damage as shock, and +1 circumstance against metal armor in place of +2 successes.
+- Acid also damages armor: the hit's damage when it is over the armor's hardness; the round after, half the damage goes to the creature and its armor, even if the hit did not get through. "That makes it sound better but it's actually a drawback as it destroys loot".
+- "Essentially armor has hardness and durability based upon material and thickness. Hardness is damage reduction. Less then Quarter damage is fine, then it's damaged -1 penalty, half damage is broken -2. At 0 durability it's destroyed. We will eventually need craft checks to fix".
+- Magic: "+5/+10/+20/+40 hardness for tier, doubling each time. Then 20/40/80 also doubling for durability". Mundane leather destroyed by one acid hit is fine.
+- One more effect for each type, common in spells but never automatic; written in a YAML, "just a suggestion or guide but one that should be defined".
+- Burning: a tenth of the damage, with something like oil in the text.
+
+**Done:** the damage types in config, book and app; *Hardness and durability* in the Equipment chapter; acid on worn body armor; damaged, broken and destroyed armor and shields; the DM's *Durability lost* field on the website's Inventory; Burning a tenth of the damage, or the Tier of a spell that deals none (Grease Fire: 4 a turn); Sunder reworded. Lightning and cold spells no longer name shock or hampered in their saves; Thunderstorm stuns only on a fumble. `demonic` now says major, as Vicious already forced.
+
+**Sunder tested first:** with a weapon's own bonus ignoring that much magic hardness, equal bonuses destroy armor in 2 to 16 swings at every bonus; without it, a +3 weapon never destroys +3 chain or plate. Its old text: "Make an attack as normal but treat their armor as though it were four times as effective. Every four points of damage you do deals 1 point of durability damage to their armor, reducing it by 1. Durability damage to natural armor is healed by 1 for every point of moderate healing the creature receives."
+
+**Read this way, not said:** a tenth is at least Burning 1. 160 durability at +4. The penalty comes off damage reduction, then resilience; a shield's comes off blocks. With one casting roll against many, a metal wearer takes the +1 as a penalty on its own save.
+
+**Left to the DM:** Sunder's damage, repairs, natural armor, full force damage to ethereal creatures, burning from a spell's text. Weapons, rings and cloaks have no durability.
+
+## 114. No tiers in the secondary effects (2026-12-31)
+
+**Asked** (Brett, project chat, 22:48): "No no no. We aren't defining which tier grants secondary effects. Simply saying what a more severe penalty for this damage is typically".
+
+**Done:** drafted without tiers, saves or fumbles; then held, see 115.
+
+## 115. Severe penalties as ladders of two (2026-12-31)
+
+**Asked** (Brett, project chat, 22:55): nauseated only allows a move, as in Pathfinder; sickened, the lighter step, could limit to one main action; the two are a ladder. His list: fire burning a tenth; acid sickened, nauseated; cold partially frozen, encased; electric lesser stun, stunned; emotional shaken, despondent; radiant "Major vs demons", dazzled, blind; necrotic and demonic open.
+
+**Done:** held until the list was checked; see 116.
+
+## 116. Sickened and nauseated approved (2026-12-31)
+
+**Asked** (Brett, project chat, 22:58): "Approved sickened and nauseated". "My last message wasn't meant to change anything I was attempting to remember the rules". He is considering making distracted allow only reactions, and wants a name for the lesser stun.
+
+**Done:** both conditions, as one ladder that does not climb by itself; nauseated leaves only a move and no reactions, in the app too. `docs/common/encounter/damage_type_effects.yaml` holds each type's severity, effect, and lighter and heavier penalty; the book prints it, and nothing applies it. Radiant is now major against creatures whose race is undead; before, only an `undead` tag counted, and the bestiary's undead have none.
+
+**Open:** electricity's lighter penalty; distracted stays as it is; necrotic and demonic penalties are left out. That a creature does not breathe is for the DM: no creature says so.

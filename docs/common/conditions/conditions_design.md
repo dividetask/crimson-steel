@@ -97,11 +97,11 @@ An affliction resolves once every round or once every day, as its entry says. In
 @player
 **Shock.** At the start of your turn, after your combat pool refills, each point of shock you carry takes one die out of it and is gone. Shock the pool cannot cover waits for your next turn.
 
-**Acid.** Acid damage is also added to your **acid counter**. At the start of each of your turns, divide the counter by {{Acid Counter Decay Divisor}}, rounding down, and take the result as minor damage. The counter ends at 0, or when the acid is washed off.
+**Acid.** Acid damage is also added to your **acid counter**. At the start of each of your turns, divide the counter by {{Acid Counter Decay Divisor}}, rounding down, and take the result as minor damage. Your armor takes the same damage (Chapter 9). The counter ends at 0, or when the acid is washed off.
 
 *Example.* An acid hit deals you 7 damage, so your acid counter is 7. On your next turn it falls to 3 and you take 3 minor damage. The turn after, it falls to 1 and you take 1. Then it ends.
 
-**Burning.** Burning N deals N fire damage, +1 as all fire damage, at the start of each of your turns. When a spell that deals no damage sets you alight, N is its Bonus Damage: its tier plus the caster’s competency bonus. Of several fires, only the fiercest burns. Burning ends when you spend a main action and make a Dexterity save, or submerge yourself in water.
+**Burning.** Burning N deals N fire damage, +1 as all fire damage, at the start of each of your turns. N is the damage that set you alight divided by {{encounter_config.yaml > Burning Damage Divisor}}, rounded down, at least 1. When a spell that deals no damage sets you alight, N is its tier. Of several fires, only the fiercest burns. Burning ends when you spend a main action and make a Dexterity save, or submerge yourself in water.
 
 ## Conditions
 
@@ -159,6 +159,8 @@ Ladders, from least to most severe: shaken, frightened, panicked; flustered, rat
 | Condition | Effect |
 | --- | --- |
 | distracted | One main action a turn instead of {{Main Actions Per Turn}}, and no reactions. |
+| sickened | One main action a turn. You can still take reactions. A creature that does not breathe is not affected. |
+| nauseated | The only main action you may take on your turn is one move. No reactions. A creature that does not breathe is not affected. |
 | stunned | No main actions, no reactions, and an empty combat pool. |
 | paralyzed | You cannot move or act. |
 | unconscious | You cannot act and are unaware. Your Strength, Dexterity, Intelligence, Wisdom and combat pool are {{conditions_effect_names.yaml > Effect Names > unconscious > mechanics > 3 > value}}. |
@@ -171,7 +173,7 @@ Ladders, from least to most severe: shaken, frightened, panicked; flustered, rat
 | partially frozen | Partly encased in ice: held by extreme cold. |
 | frozen | Encased in ice: helpless and held. You can do nothing but break free. |
 
-Chilled, partially frozen and frozen are one ladder, from least to most severe.
+Chilled, partially frozen and frozen are one ladder, from least to most severe. So are sickened and nauseated.
 
 **Breaking free.** A held, pinned or frozen creature may spend a main action on an athletics or acrobatics check, whichever is better for it, without held’s own penalty. It needs {{Break Free Successes}} net successes. Breaking free of held ends it. Breaking free of frozen ends it. Breaking free of pinned leaves you {{conditions_effect_names.yaml > Effect Names > pinned > break_free > leaves}}, for as long as the condition had left to run. A condition whose `break_free` names a `check` attribute is broken by that attribute's check instead, with no skill: partially frozen by a Strength check.
 

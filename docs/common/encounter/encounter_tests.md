@@ -444,9 +444,19 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **The Acid Counter bites at the start of a turn.** A Creature with an Acid Counter of 7 starts its turn: the counter is 3, it has taken 3 Minor damage, and it has an elemental wound of 3. At its next *Start Turn* the counter is 1 and it has taken 1 more. A counter of 1 becomes 0 and deals nothing. The tick is not acid damage through *Apply Damage*: the counter is not raised by it.
 
-**Cold inflicts Shock.** Defender takes 4 cold damage. Conditions receives `APPLY_HIT_POINT_DAMAGE {minor: 4}` and a Shock apply of 4.
+**Cold hampers from 5 damage.** Defender takes 4 cold damage: `{minor: 4}` and nothing else. At 5: `{minor: 5}` and `hampered` for 1 of its own turns.
+
+**Electricity inflicts a quarter as Shock.** Defender takes 11 electricity damage: `{moderate: 11}` and 2 Shock. At 3 damage: no Shock.
+
+**Electricity against metal armor.** The attack or cast Roll gains +1 Circumstance against a wearer of Chain mail, none against Leather armor. With an Area Save, the wearer's own Save takes −1 Circumstance and nobody else's changes.
+
+**Acid and armor.** A wearer of Plate mail (hardness 10, durability 90) takes 14 acid damage: the plate loses 4. At the starts of its next turns the counter deals 7, 3 and 1, and the plate loses as much each time: 75 left. Leather armor (2 and 5) is destroyed by the hit.
+
+**Burning from damage.** A Spell whose Save lays `burning` and which deals 24 fire damage lays Burning 2; one that deals 6, Burning 1. One that deals none (Grease Fire) lays its Tier: Burning 3.
 
 **Radiant upgrades undead targets.** Undead defender (subtype set via `creature_lookup`) takes 5 radiant damage. Base severity = moderate; the `upgrade_severity` mechanic upgrades to major. Conditions receives `{major: 5}`.
+
+**Undead by Race.** A creature whose Race is undead, or descends from it (banshee), takes radiant damage as major, with no tag.
 
 **Radiant against non-undead.** Non-undead defender takes 5 radiant damage. Base severity = moderate; the `upgrade_severity` mechanic does not fire. Conditions receives `{moderate: 5}`.
 

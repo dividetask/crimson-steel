@@ -455,6 +455,10 @@ helpers do
       end
     end
 
+    if es.move_only?(combatant[:id])
+      out.each { |o| o[:disabled_reason] ||= 'only a move' if o[:category] == 'main' && o[:key] != 'move' }
+    end
+
     # No aggressive actions (encounter_design.md): no attack, no Spell's
     # strike, no aggressive Spell.
     if (calm = aggression_barred_reason(combatant[:id]))

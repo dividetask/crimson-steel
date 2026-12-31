@@ -364,7 +364,17 @@ module CommonDocs
       listed = lookup(options['rows'], values, concept)
       options['rows'] = listed.is_a?(Array) ? listed : options['rows'].split(',').map(&:strip)
     end
-    CatalogTables.render(data, options) || missing("#{path} is not a table")
+    CatalogTables.render(filled(data, values, concept), options) || missing("#{path} is not a table")
+  end
+
+  # A catalog's own text may name config values too.
+  def filled(data, values, concept)
+    case data
+    when Hash   then data.transform_values { |v| filled(v, values, concept) }
+    when Array  then data.map { |v| filled(v, values, concept) }
+    when String then data.include?('{{') ? substitute(data, values, concept: concept) : data
+    else data
+    end
   end
 
   def chart(spec, values, concept)

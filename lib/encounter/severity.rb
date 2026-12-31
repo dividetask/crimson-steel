@@ -70,8 +70,12 @@ module Encounter
         when 'apply_acid_counter'
           side_effects << { kind: 'acid', amount: amount }
         when 'inflict'
-          amt = m['amount'].to_s == 'damage_dealt' ? amount : Integer(m['amount'] || 0)
-          side_effects << { kind: 'inflict', effect: m['effect'].to_s, amount: amt }
+          dealt = [amount, 0].max
+          next if dealt < m['at_least'].to_i
+          amt = dealt / (m['divisor'] || 1).to_i
+          side_effects << { kind: 'inflict', effect: m['effect'].to_s, amount: amt, turns: m['turns'] }.compact if amt.positive?
+        when 'corrode_armor'
+          side_effects << { kind: 'corrode_armor', amount: amount }
         when 'reduce_bleeding'
           side_effects << { kind: 'reduce_bleeding', constant: Integer(m['constant'] || 0) }
         end
@@ -117,7 +121,6 @@ module Encounter
       tags = Array(target_tags).map(&:to_s)
       case condition.to_s
       when /\Atarget_has_subtype:(.+)\z/ then tags.include?(Regexp.last_match(1))
-      when 'target_has_metal_armor'      then false # Equipment domain pending
       else false
       end
     end

@@ -915,7 +915,7 @@ module Conditions
     # ===== Flag =====
     # True while a `flag` Mechanic of this name is on the Creature. The flags
     # Encounter reads: `cannot_act`, `no_main_actions`, `single_main_action`,
-    # `cannot_react`, `break_free_only`, `no_aggressive_actions`,
+    # `cannot_react`, `break_free_only`, `move_only`, `no_aggressive_actions`,
     # `ends_when_attacked` (encounter_design.md → Conditions on a turn).
     def flag?(name)
       @state.named_effect_mechanics.any? do |m|

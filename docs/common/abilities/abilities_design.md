@@ -345,7 +345,6 @@ An Effect string is one of:
 - A damage Formula (per the rules in *Damage Object*).
 - The directive `halved` — the spell's full output is halved per the *Halved Effect* rule below. Useful when a successful save reduces but does not negate the spell's output.
 - The directive `slain` — the creature dies (*Slay Block*).
-- The directive `shock` — the creature gains shock equal to the damage the cast dealt it.
 
 An outcome may list several, e.g. `[halved, hampered]`.
 
@@ -642,10 +641,10 @@ Every elemental attack Spell (one per damage type) shares this ladder. The ladde
 
 | Element | Tier 1 | Tier 2 | Tier 3 |
 |---|---|---|---|
-| Cold | `hampered` on a fumble | `hampered` on a fail, `partially_frozen` on a fumble | `partially_frozen` on a fail, `hampered` on a success |
-| Electricity | `shock` on a fumble | `shock` on a fail; `shock` and `stunned` on a fumble | `shock` and `stunned` on a fail, `shock` on a success |
+| Cold | nothing | `partially_frozen` on a fumble | `partially_frozen` on a fail |
+| Electricity | nothing | `stunned` on a fumble | `stunned` on a fumble |
 
-Their conditions last 1 round (the Save Spec's `duration`). Fire, Acid and Sacred Flame add nothing beyond their damage type.
+Their conditions last 1 round (the Save Spec's `duration`). Fire, Acid and Sacred Flame add nothing beyond their damage type. What each damage type does by itself, and the penalties it typically brings, is in `../encounter/damage_type_effects.yaml`: a guide for writing a Spell, which nothing applies.
 
 **In the catalog.** A burst is a Variant with `attack_roll: true` and an Area whose `anchor` is `target`; Tier 1's carries `splash: bonus`. A Variant with an Area and no `target` is placed by its caster (Tiers 2 to 4). A Variant with `target: all` reaches every creature in range (Tier 5). Combat resolves the damage and the saves from those fields (`../encounter/encounter_design.md` → *Attack / Cast / Use Item* → *A burst*). Tier 3's *After the cast* is the Area's `linger: quarter`, which Combat applies (`../encounter/encounter_design.md` → *Lingering Areas*); the Tier 4 and Tier 5 rows of that column are applied by the DM.
 

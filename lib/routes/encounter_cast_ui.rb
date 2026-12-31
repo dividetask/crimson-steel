@@ -788,7 +788,7 @@ helpers do
         tier: (tacc&.tier rescue nil),
         dodge:   roll_inputs_for(tacc, Feats.dodge_proficiency(tacc), attribute_override: :dex),
         martial: (tmartial = roll_inputs_for(tacc, 'martial', attribute_override: :dex)),
-        block:   feat_competency_inputs(block_inputs(tacc), Feats.competency(tacc, 'block')),
+        block:   feat_competency_inputs(block_inputs(tacc, c[:creature_id]), Feats.competency(tacc, 'block')),
         has_shield: equipped_shield?(c[:creature_id]),
         # No Reaction — so no Dodge or Block — while helpless or distracted. A Save is not one.
         no_reactions: !(encounter_state.creature_can_react?(c[:id]) rescue true),
@@ -1018,7 +1018,7 @@ helpers do
       spells.each do |sp|
         opts = []
         def_inh = Encounter::Attack.defender_tier_bonuses(defender_tier: t[:tier], inherent_table: inh_table)
-        caster_bpl = cast_bonuses.call(sp[:skill], sp[:competency], sp)
+        caster_bpl = cast_bonuses.call(sp[:skill], sp[:competency], sp) + metal_armor_bonuses(t[:id], [sp[:damage_type]])
         if sp[:attack_roll]
           # The target's own state on an attack roll made against it:
           # encounter_design.md → Helpless, Attacks against a Condition.

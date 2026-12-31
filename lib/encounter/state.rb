@@ -575,6 +575,13 @@ module Encounter
       conditions_for(c[:creature_id]).flag?('break_free_only')
     end
 
+    # True while a Condition leaves the Creature no Main Action but a Move
+    # (nauseated).
+    def move_only?(combatant_id)
+      c = combatant_for(combatant_id) or return false
+      conditions_for(c[:creature_id]).flag?('move_only')
+    end
+
     # ---------- No aggressive actions (encounter_design.md) ----------
 
     # The Condition that holds the Combatant to no aggressive action (lulled),
@@ -1198,16 +1205,16 @@ end
       # `extra_resilience` is a one-shot Damage Resilience for this hit only
       # (Danger Sense), on top of the defender's armor + active Conditions.
       resilience = defender_damage_resilience(creature) + condition_resilience(c[:creature_id]) + extra_resilience.to_i
-      tags = creature ? Array(creature.tags) : []
 
       result = Severity.compute(raw: raw, type: type, threshold: threshold,
-                                damage_resilience: resilience, target_tags: tags)
+                                damage_resilience: resilience, target_tags: damage_tags(creature))
       inst = conditions_for(c[:creature_id])
       inst.apply_hit_point_damage(result[:severity_map]) unless result[:severity_map].empty?
       result[:side_effects].each do |fx|
         case fx[:kind]
         when 'acid' then inst.apply_acid_damage(fx[:amount])
-        when 'inflict' then inst.state.shock += fx[:amount] if fx[:effect] == 'shock'
+        when 'inflict' then inflict_by_type(combatant_id, inst, fx, type)
+        when 'corrode_armor' then corrode_armor(combatant_id, fx[:amount])
         end
       end
 
@@ -1230,6 +1237,29 @@ end
 
       { severity_map: result[:severity_map], side_effects: result[:side_effects],
         concentration_notifications: notifications, bleed_reduced: bleed_reduced }
+    end
+
+    # What a Damage Type does besides its damage: shock, or a Condition for a
+    # count of the target's own turns.
+    def inflict_by_type(combatant_id, inst, fx, type)
+      if fx[:effect] == 'shock'
+        inst.state.shock += fx[:amount]
+        DamageFeed.affliction(combatant_id, "Shock +#{fx[:amount]}")
+      elsif inst.respond_to?(:apply_named_effect)
+        inst.apply_named_effect(fx[:effect], source_id: "damage:#{type}", turns: own_turns(combatant_id, fx[:turns]))
+        DamageFeed.affliction(combatant_id, fx[:effect].split('_').map(&:capitalize).join(' '))
+      end
+    end
+
+    # Acid on the armor its target wears (equipment_design.md → Hardness and
+    # durability): the hit less its hardness, the acid counter's rounds whole.
+    def corrode_armor(combatant_id, amount, ignore_hardness: false)
+      c = combatant_for(combatant_id) or return nil
+      out = Equipment.instance.damage_armor("creature:#{c[:creature_id]}", amount.to_i, ignore_hardness: ignore_hardness)
+      return nil unless out
+      note = out[:state] ? " (#{out[:state]})" : ''
+      DamageFeed.affliction(combatant_id, "#{out[:name]} \u2212#{out[:lost]} durability#{note}")
+      out
     end
 
     # Whether a Damage Type is one whose unhealed damage shuts down
@@ -1640,7 +1670,10 @@ end
                                                          bonus: spell[:cast_bonus], successes: caster[:successes],
                                                          damage_mod: spell[:damage_mod]) }
         targets = targets.map do |t|
-          Array(t[:effects]).any? { |e| e[:kind].to_s == 'damage' } ? t : t.merge(effects: [default_fx] + Array(t[:effects]))
+          next t if Array(t[:effects]).any? { |e| e[:kind].to_s == 'damage' }
+          # A bonus against this target alone (metal armor) counts in its damage.
+          own = t[:cast_bonus] ? t[:cast_bonus].to_i - spell[:cast_bonus].to_i : 0
+          t.merge(effects: [default_fx.merge(amount: [default_fx[:amount] + own, 0].max)] + Array(t[:effects]))
         end
       end
 
@@ -1711,11 +1744,14 @@ end
         t.merge(effects: fx)
       end
 
-      # Burning N from a Spell that deals no damage: N is its Bonus Damage
-      # (conditions_design.md → Burning).
+      # Burning N: a share of the damage that sets the target alight, or the
+      # Tier of a Spell that deals none (conditions_design.md → Burning).
       resolved = resolved.map do |t|
         next t if Array(t[:effects]).none? { |e| e[:name].to_s == 'burning' }
-        n = Cast.default_spell_damage(casting_stat: 0, damage_mod: 'none', bonus: spell[:cast_bonus])
+        hurt = Array(t[:effects]).select { |e| e[:kind].to_s == 'damage' }
+        n = if hurt.empty? then spell[:tier].to_i
+            else hurt.sum { |e| e[:amount].to_i + Severity.damage_bonus(e[:damage_type]) } / Config.burning_damage_divisor end
+        n = [n, 1].max
         t.merge(effects: t[:effects].map { |e| e[:name].to_s == 'burning' ? { amount: n }.merge(e) : e })
       end
 
@@ -1855,6 +1891,13 @@ end
       spends.map { |s| by_id.key?(s[:id]) ? s.merge(amount: by_id[s[:id]]) : s }
     end
 
+    # What a Damage Type may ask of its target (`target_has_subtype:`): the
+    # Creature's tags, and the Races its own descends from.
+    def damage_tags(creature)
+      return [] unless creature
+      Array(creature.tags) + (creature.respond_to?(:race) ? Creatures::Races.lineage(creature.race) : [])
+    end
+
     # Severity bucketing for a hypothetical hit, without applying it — mirrors
     # the front of apply_damage so the preview shows the same Minor/Moderate/
     # Major split the commit will produce.
@@ -1863,7 +1906,7 @@ end
       creature = lookup!(c[:creature_id])
       Severity.compute(raw: raw, type: type, threshold: threshold,
                        damage_resilience: defender_damage_resilience(creature) + condition_resilience(c[:creature_id]) + extra_resilience.to_i,
-                       target_tags: creature ? Array(creature.tags) : [])[:severity_map]
+                       target_tags: damage_tags(creature))[:severity_map]
     rescue StandardError
       {}
     end
@@ -2316,6 +2359,7 @@ end
         dealt = inst.resolve_acid_turn_start
         DamageFeed.damage(c[:id], dealt, 'acid')
         inst.apply_elemental_wound(dealt) if dealt.positive?
+        corrode_armor(c[:id], dealt, ignore_hardness: true)
         dealt
       end
     rescue StandardError
@@ -3672,7 +3716,6 @@ end
         raw  = eff[:amount].to_i
         out  = apply_damage(target_id, raw, type, threshold: eff[:threshold].to_i,
                             extra_resilience: eff[:extra_resilience].to_i)
-        (@cast_damage_dealt ||= {})[target_id] = out[:severity_map].values.sum
         { kind: 'damage', amount: raw, damage_type: type, severity_map: out[:severity_map] }
       when 'affliction'
         inflict_affliction_on(target_id, eff[:name], eff[:amount], eff[:tier].to_i) unless eff[:on_turn]
@@ -3682,10 +3725,6 @@ end
       when 'slay'
         slay!(target_id, inst)
         { kind: 'slay' }
-      when 'shock'
-        amount = (@cast_damage_dealt || {}).delete(target_id).to_i
-        inst.state.shock += amount
-        { kind: 'shock', amount: amount }
       when 'heal'
         healed = inst.apply_heal(eff[:severity_map] || {})
         { kind: 'heal', healed: healed }

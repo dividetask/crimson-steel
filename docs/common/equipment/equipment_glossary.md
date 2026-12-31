@@ -22,7 +22,11 @@ Defines the vocabulary used by `equipment_design.md` and `equipment_tests.md`. E
 
 **Stack Merge**: Combining two matching-identity Stacks into one. Quantity is summed; identity is preserved.
 
-**Durability Damage**: A counter recording damage an Item has taken.
+**Hardness**: What an Armor or Shield takes off damage aimed at it, before its durability suffers.
+
+**Durability**: How much damage an Armor or Shield can take before it is destroyed.
+
+**Durability Damage**: How much Durability an Item has lost.
 
 **Stored Spell**: The single spell currently held in an item.
 
