@@ -254,3 +254,13 @@ Dropped because the test failed: a Fear save that ends it at once, half of radia
 **Done (nothing built):** `spells/damage_types.md`, part 1. Only the hit damages armor: hardness comes off first, then a quarter of the rest comes off durability. Leather is destroyed in about 2 hits, hide in 4, a chain shirt in 17 to 29, chain mail in 39 to 85. Plate is practically immune below Tier 3.
 
 **Open (with the author):** whether metal armor should be practically immune; half or all of the damage in the counter; the rest of entry 20's list.
+
+## 22. The acid rule, spelled out (2026-12-31)
+
+**Said (in the project chat):** "You are confusing me here. Acid damage is dealt. If it's greater then 10 then armor takes damage. Next round half damage is dealt to player and armor (even if none hit armor first turn"
+
+**Decided:** the hit damages the creature, and its armor takes what is above the hardness. Next round half is dealt to the creature and its armor, whether or not the hit got through. This replaces the readings in entries 20 and 21.
+
+**Done (nothing built):** `spells/damage_types.md`, part 1, with an example for plate and one for leather. Read as: it keeps halving each round as today, and the armor takes the full amount. At that, one hit destroys leather and usually hide, chain mail goes in about 5 hits at Tier 2 and plate in about 9. A table at a quarter stands beside it. The suggestion to halve the counter is dropped.
+
+**Open (with the author):** the full amount or a quarter; nauseated; Rain of Fire and Grease Fire; what the armor penalties apply to; the other extra effects; which armor counts as metal; the app gaps of entry 17.
