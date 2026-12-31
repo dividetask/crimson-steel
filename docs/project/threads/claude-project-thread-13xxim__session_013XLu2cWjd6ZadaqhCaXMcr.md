@@ -883,3 +883,17 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 - First dose of poison, a cloud before and after with no item: Tier 1 11/10, Tier 2 14/14, Tier 3 25/23. A spider's bite gives about 12, 14, 15 and a poisoned blade with no plus about 17, 20, 21.
 
 **Open:** weapons count Competency and the weapon's plus in the app, not Inherent, Morale or Circumstance, though the book says all bonuses. Call of Kali Ma keeps its own formula with Tier, and Rending Chord's +0/+2/+4/+6 is still not added.
+
+## 95. Save chances for enemies, bosses and player characters (2026-12-31)
+
+**Said (in the project chat):** "4% chance for tier 3 creature to save sounds wrong. I'm very dubious about your math. This is average between aligned and opposed? I don't think the average of those is helpful. T3 should be assumed to have at least +1 cloak and potentially a +3" Then: "Let's be clear. I don't care about townfolk. I only care about average enemies, boss enemies, and player characters"
+
+**Decided:** balance numbers cover only average enemies, boss enemies and player characters, each shown apart, with aligned and opposed saves apart. Tier 3 is assumed to have a +1 to +3 cloak.
+
+**Done:** worked out exactly, no code changed. The save chances and affliction figures in entry 94 averaged aligned and opposed saves, included townsfolk and gave nobody a cloak; these replace the save chances. Current rule, aligned / opposed:
+- Average Tier 2 enemies save 44/15% against Stumpy, 28/6% against Cottonballs with the +1 Drums, 56/26% against Lysander. Bosses 52/15, 33/6, 62/26.
+- Average Tier 3 enemies with a +1 cloak save 93/80, 89/71, 96/84; bosses 83/73, 76/64, 87/78.
+- The party (Tier 2, its own gear) saves 64–74 / 59–73% against average Tier 1 casters, 13–25 / 4–13% against average Tier 2 casters, and almost never against Tier 3 casters.
+- Nothing is tagged as a boss: the fort's leaders and the named figures of the Witch-Doctor's dream were used. No Tier 2 boss casts, and there is no Tier 1 or Tier 3 player character, so those were built.
+
+**Open (with the author):** whether a casting item should stop raising the target's save number. Recommended only together with cloaks no longer raising the caster's number: a +2 item then takes average Tier 2 enemies from 44% to 31% instead of 15%, and equal gear stays near today's result.
