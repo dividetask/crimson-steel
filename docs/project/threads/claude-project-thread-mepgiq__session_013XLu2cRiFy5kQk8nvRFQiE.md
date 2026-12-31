@@ -194,3 +194,13 @@ Dropped because the test failed: a Fear save that ends it at once, half of radia
 - Suggested for electricity: shock at a quarter of the damage. Half is too strong.
 
 **Open (with the author):** which effect cold gets; how much shock electricity gives; Thunderstorm (on hold); the other suggestions; Olga's archetype and feats.
+
+## 17. List of damage types and their effects (2026-12-31)
+
+**Said (in the project chat):** "Please list the damage types and their effects. We should also include the common additional effects for them that spells apply"
+
+**Done (nothing changed):** the list is in the project's files as `spells/damage_types.md`: severity, what each type does, what its spells add, its weapon property, what several spells or two types share, and what is undecided.
+- The book has the types in one table (Encounter, *Damage types*). It leaves out demonic damage and the spells' effects.
+- Found on the way: the app makes radiant damage major only for creatures tagged "undead". Undead by race, such as the Skeleton and the Wight, take moderate damage. Emotional spells count an ace as 2, where the book says 3. Electricity's +2 against metal armor is only a reminder.
+
+**Open (with the author):** whether to fix those app gaps; cold's effect; electricity's shock; Thunderstorm (on hold).
