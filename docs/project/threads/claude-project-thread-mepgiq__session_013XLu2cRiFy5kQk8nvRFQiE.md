@@ -153,3 +153,13 @@ Dropped because the test failed: a Fear save that ends it at once, half of radia
 - Strangling and Poisonous Vines are now optional. Harm's suggested numbers at Tiers 0 and 1 are lower.
 
 **Open (with the author):** Olga's archetype and feats, and which of the other eleven to make.
+
+## 14. Fire's +1 and moderate damage against cold (2026-12-31)
+
+**Said (in the project chat):** "The rules for fire is all damage is increased by 1 and it's moderate. Is that being applied? Cold is minor right, which is easier to heal"
+
+**Done (no rule changed):** the simulation matches the book and the app. Fire is moderate and gets +1 on every hit, splash and made save. Rain of Fire's later turns and burning do not get it: the book calls them no hit. Cold is minor. Rounding had hidden the +1.
+- A Heal mends 2, 6, 12 or 24 minor damage but only 0, 2, 4 or 8 moderate. That matters for a party member, rarely for an enemy in one fight.
+- Corrected in the walkthrough: Ice Storm stops 92% of enemies on their first turn, not 55%, because the zone hits again before they act. With half the dice it is 12%, not 0%. Halving is still the suggestion.
+
+**Open (with the author):** whether fire's +1 should also count on Rain of Fire's later turns and on burning; which of the eleven suggestions to make; Olga's archetype and feats.
