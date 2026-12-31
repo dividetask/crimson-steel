@@ -64,9 +64,21 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
       expect(target_conditions.first[:turns_left]).to eq(1)
     end
 
-    it 'freezes a creature in place that fails against Ice Storm' do
-      cast('Ice Storm', save: 0)
-      expect(names).to contain_exactly('partially_frozen', 'hampered')
+    it 'lays the spell\'s own effect on a fumble alone' do
+      { 'Ice Ball' => 'partially_frozen', 'Ice Storm' => 'partially_frozen', 'Ball Lightning' => 'stunned',
+        'Thunderstorm' => 'stunned', 'Sacred Orb' => 'dazzled' }.each do |spell, condition|
+        { -1 => false, -2 => true }.each do |save, laid|
+          @cond.clear
+          cast(spell, save: save)
+          expect(names.include?(condition)).to be(laid), "#{spell} #{save}"
+        end
+      end
+    end
+
+    it 'leaves what the damage type does out of the elemental spells' do
+      { 'Electricity' => 'shock', 'Cold' => 'hampered' }.each do |series, effect|
+        (0..3).each { |t| expect(Abilities.lookup(series, axis_index: t)['save'].to_s).not_to include(effect) }
+      end
     end
 
     it 'shocks a creature that fails against Ball Lightning by a quarter of the damage' do

@@ -1179,3 +1179,11 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Asked** (Brett, project chat, 23:40): "Don't write "Only for restricted spells and some clerical domains" in the description. That can be noted somewhere for our use but the description isn't for gaje design notes".
 
 **Done:** the damage type table in the book has no Note column any more. The notes (necrotic's, fire's fuel, force's distance, shaken's next step) stay in `damage_type_effects.yaml` as `design_note`, which nothing prints. The line under the table no longer speaks to spell writers. The condition, armor and Sunder texts of today had none.
+
+## 122. Elemental spells keep only their own effects (2026-12-31)
+
+**Asked** (Brett, project chat): 23:42 "Ball lightning should have shock as additional effect. The damage adds that effect not the spell". "It sounds like T3 is just area effect plus higher damage?". 23:45 "1. Yes 2. Yes" to: Ice Storm freezes only on a fumble; Sacred Orb dazzles.
+
+**Done:** Ice Storm partially freezes on a fumble only. Sacred Orb dazzles for 1 turn on a fumble. Ice Ball, Ice Storm, Ball Lightning, Thunderstorm and Sacred Orb now name their effect in their text. No elemental spell of Tiers 0 to 3 names shock or hampered: those come from the damage.
+
+**Read this way, not said:** the question about Sacred Orb said a failed save and the recommendation a fumble; fumble was taken.
