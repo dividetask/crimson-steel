@@ -289,3 +289,16 @@ Dropped because the test failed: a Fear save that ends it at once, half of radia
 - Tested for leather and hide: durability 15 and 20, 20 and 40, and the armor taking half. Recommended 20 and 40 (20 for each point of thickness): one Tier 2 hit then destroys +1 leather 18% of the time instead of 87%.
 
 **Open (with the author):** the durability of leather and hide; nauseated; Rain of Fire and Grease Fire; what the armor penalties apply to; the other extra effects; which armor counts as metal; the app gaps of entry 17.
+
+## 25. Magic doubles hardness and durability (2026-12-31)
+
+**Said (in the project chat):** "Let's do +5/+10/+20/+40 hardness for tier, doubling each time.  Then 20/40/80 also doubling for durability / Having mundane leather getting one shotted is fine. It's thin and not really designed to take an acid bath"
+
+**Decided:** +1 to +4 add 5, 10, 20 and 40 hardness, and 20, 40 and 80 durability. The fourth durability, 160, is read from "doubling". This replaces the Pathfinder scale of entries 23 and 24. Plain leather and hide keep the book's durability; the proposal of 20 and 40 in entry 24 is dropped.
+
+**Done (nothing built):** `spells/damage_types.md`, part 1: every table redone.
+- One Tier 2 acid hit destroys +1 leather 31% of the time and breaks it 85%. It never destroys +2 leather.
+- From +3, one hit hardly ever damages any armor. No armor is fully immune, because the rounds after the hit ignore hardness.
+- Sunder stops working against metal at +3. Suggested: it ignores as much magic hardness as its own weapon's bonus gives.
+
+**Open (with the author):** Sunder against magic armor; nauseated; Rain of Fire and Grease Fire; what the armor penalties apply to; the other extra effects; which armor counts as metal; the app gaps of entry 17.
