@@ -1058,3 +1058,15 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** Call of Kali Ma lists Restricted Magic alone, at every Tier. No class learns it until it has a domain, and Clerics can't draw it as a ritual through Sacred Rites. No creature or character had picked it.
 
 **Open (with the author):** which domains. The list of domains and their spells went to him, with Death recommended and Ruin as a second.
+
+## 109. Wording of later saves (2026-12-31)
+
+**Said (in the project chat):** "Let's adjust the wording of some spells / Saves are always beginning of round, but some saves take up a full round action to save. Essentially they lose their turn regardless. Kali ma is one of those spells". Earlier, on Kali Ma, built by another thread in v0.239: "Actually instead of moving it to the end of turn keep it where it is and just make the paralysis last till next turn on a failed save but remain for the turn on success".
+
+**Done:** nothing changed. A list of every spell with a later save, a general rule, new text and what the app needs went to the author for review.
+
+**Open (with the author):**
+- Which later saves are free and which take a Full Round Action. Recommended: Call and Wrath of Kali Ma, Paralyze and Lesser Paralyze take one. Hideous Laughter, Overwhelming Grief and Grip of Kali Ma could go either way.
+- Moving the end-of-turn saves (webs, Entangle, Quicksand, Contagious Laughter's spread) to the beginning of the turn.
+- One save a turn or one a round for Tier 3 creatures. Recommended: one a turn, as now.
+- Entry 108's domains, and whether Harm should lose Invocation too.
