@@ -156,6 +156,13 @@ damage_types:
       # Spiritual Weapon inflicts no Bleeding.
       - { kind: no_weapon_bleed }
 
+  # No Spell deals it yet.
+  necrotic:
+    severity: major
+    mechanics:
+      # Heals what it would have dealt, the worst wounds first.
+      - { kind: heal_instead, when: target_has_subtype:undead }
+
   # Vicious weapons and Call of Kali Ma.
   demonic:
     severity: major

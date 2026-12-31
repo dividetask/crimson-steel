@@ -1215,6 +1215,9 @@ end
         when 'acid' then inst.apply_acid_damage(fx[:amount])
         when 'inflict' then inflict_by_type(combatant_id, inst, fx, type)
         when 'corrode_armor' then corrode_armor(combatant_id, fx[:amount])
+        when 'heal'
+          healed = inst.apply_heal(major: fx[:amount]).values.sum
+          DamageFeed.affliction(combatant_id, "Healed #{healed}") if healed.positive?
         end
       end
 

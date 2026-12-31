@@ -20,6 +20,7 @@ RSpec.describe 'What the damage types do' do
     it 'prints in the book with the config values filled in' do
       html = CommonDocs.render_design(CommonDocs.concepts.find { |c| c.key == 'encounter' }, audience: :player)
       expect(html).to match(/deals 5 or more damage leaves the target hampered.*partially.frozen/im)
+      types.values.filter_map { |t| t['design_note'] }.each { |note| expect(html).not_to include(CGI.escapeHTML(note)) }
     end
   end
 
@@ -28,6 +29,19 @@ RSpec.describe 'What the damage types do' do
     tags = ->(race) { s.send(:damage_tags, Struct.new(:tags, :race).new([], race)) }
     map  = ->(race) { Encounter::Severity.compute(raw: 5, type: 'radiant', target_tags: tags.call(race))[:severity_map] }
     expect([map.call('undead'), map.call('banshee'), map.call('human')]).to eq([{ major: 5 }, { major: 5 }, { moderate: 5 }])
+  end
+
+  it 'heals undead by the necrotic damage it would have dealt, the worst wounds first' do
+    cond = Conditions::Instance.new(catalog: Conditions::Catalog.load)
+    undead = Struct.new(:tier, :tags, :race, :max_hit_points, :max_mana).new(0, [], 'undead', 60, 8)
+    s = Encounter::State.new({}, data_path: File.join(Dir.tmpdir, "necrotic-#{Process.pid}.json"),
+                                 creature_lookup: ->(_i) { undead }, conditions_for: ->(_i) { cond })
+    c = s.add_combatant('2')
+    cond.state.hp_damage = { major: 2, moderate: 3, minor: 4 }
+    expect(s.apply_damage(c[:id], 6, 'necrotic')[:severity_map]).to eq({})
+    expect(cond.state.hp_damage).to eq(minor: 3)
+    undead.race = 'human'
+    expect(s.apply_damage(c[:id], 6, 'necrotic')[:severity_map]).to eq(major: 6)
   end
 
   describe 'acid and lightning on armor' do
