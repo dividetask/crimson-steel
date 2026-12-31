@@ -136,3 +136,17 @@ and of its iconic spells.
 - Kesser's Ring's description (`equipment_config.yaml` → *Unique Items*) says what the author asked; its row no longer repeats the talent's text, which pointed at a table.
 
 **Open:** the Trailmix Bag's and the locket's words are their descriptions in `data/equipment_data.yaml`, which I did not change: asked whether to write them there, with the text proposed.
+
+## 9. The bag's and the locket's descriptions (2026-12-31)
+
+**Asked:** the locket was stolen by Petey from Lysander's backpack, which the players know now, so leave that part out. Put more details about the locket. For the bag, say *you* don't remember, not *Cottonballs*.
+
+**Done:** both descriptions written in `data/equipment_data.yaml` (the author's data, changed as asked):
+- **Trailmix Bag:** its food never runs out; *You don't remember where you got it.*
+- **Alric's Locket:** the picture inside and who it shows, who hired the party to steal it and his story, Alric taking it back, and its return from the cultist. From the shared notes in the chronicle. Who in the party held it, and how it reached Cottonballs, is left out.
+
+## 10. What Cottonballs saw in the locket (2026-12-31)
+
+**Asked:** Cotton also looked in the locket and saw his goat.
+
+**Done:** the locket's description says so (*When you looked, you saw your goat*), beside what Lysander saw. Why the picture differs is not said.
