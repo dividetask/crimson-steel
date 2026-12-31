@@ -641,10 +641,11 @@ Every elemental attack Spell (one per damage type) shares this ladder. The ladde
 
 | Element | Tier 1 | Tier 2 | Tier 3 |
 |---|---|---|---|
-| Cold | nothing | `partially_frozen` on a fumble | `partially_frozen` on a fail |
+| Cold | nothing | `partially_frozen` on a fumble | `partially_frozen` on a fumble |
 | Electricity | nothing | `stunned` on a fumble | `stunned` on a fumble |
+| Sacred Flame | nothing | `dazzled` on a fumble | nothing |
 
-Their conditions last 1 round (the Save Spec's `duration`). Fire, Acid and Sacred Flame add nothing beyond their damage type. What each damage type does by itself, and the penalties it typically brings, is in `../encounter/damage_type_effects.yaml`: a guide for writing a Spell, which nothing applies.
+Their conditions last 1 round (the Save Spec's `duration`). Fire and Acid add nothing beyond their damage type. What each damage type does by itself, and the penalties it typically brings, is in `../encounter/damage_type_effects.yaml`: a guide for writing a Spell, which nothing applies.
 
 **In the catalog.** A burst is a Variant with `attack_roll: true` and an Area whose `anchor` is `target`; Tier 1's carries `splash: bonus`. A Variant with an Area and no `target` is placed by its caster (Tiers 2 to 4). A Variant with `target: all` reaches every creature in range (Tier 5). Combat resolves the damage and the saves from those fields (`../encounter/encounter_design.md` → *Attack / Cast / Use Item* → *A burst*). Tier 3's *After the cast* is the Area's `linger: quarter`, which Combat applies (`../encounter/encounter_design.md` → *Lingering Areas*); the Tier 4 and Tier 5 rows of that column are applied by the DM.
 

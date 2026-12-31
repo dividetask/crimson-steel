@@ -42,9 +42,9 @@ Electricity:
   # the lingering and repeating damage. Tier names drafted for review.
   variant_overrides:
     - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of lightning strikes target creature." }
-    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: full, success: halved }], description: "A burst of lightning strikes target creature and splashes the creatures around it." }
-    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: full, success: halved, fumble: stunned, duration: 1 turn }], description: "A ball of lightning bursts over the area." }
-    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: full, success: halved, fumble: stunned, duration: 1 turn }], description: "Lightning rains down on the area." }
+    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, description: "A burst of lightning strikes target creature and splashes the creatures around it." }
+    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: full, success: halved, fumble: stunned, duration: 1 turn }], description: "A ball of lightning bursts over the area. A creature that fumbles its save is stunned for 1 turn." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: full, success: halved, fumble: stunned, duration: 1 turn }], description: "Lightning rains down on the area. A creature that fumbles its save is stunned for 1 turn." }
   description: "Lightning, from a single dart to a thunderstorm."
 
 Cold:
@@ -61,9 +61,9 @@ Cold:
   # the lingering and repeating damage. Tier names drafted for review.
   variant_overrides:
     - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of frost strikes target creature." }
-    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: full, success: halved }], description: "A burst of frost strikes target creature and splashes the creatures around it." }
-    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: full, success: halved, fumble: partially_frozen, duration: 1 turn }], description: "A ball of frost bursts over the area." }
-    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: partially_frozen, success: halved, duration: 1 turn }], description: "Ice rains down on the area." }
+    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, description: "A burst of frost strikes target creature and splashes the creatures around it." }
+    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: full, success: halved, fumble: partially_frozen, duration: 1 turn }], description: "A ball of frost bursts over the area. A creature that fumbles its save is partially frozen for 1 turn." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: full, success: halved, fumble: partially_frozen, duration: 1 turn }], description: "Ice rains down on the area. A creature that fumbles its save is partially frozen for 1 turn." }
   description: "Cold, from a single dart to an ice storm."
 
 Heal:
@@ -598,7 +598,7 @@ Sacred Flame:
   variant_overrides:
     - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of radiant energy strikes target creature." }
     - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, description: "A burst of radiant energy strikes target creature and splashes the creatures around it." }
-    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, description: "A ball of radiant energy bursts over the area." }
+    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: full, success: halved, fumble: dazzled, duration: 1 turn }], description: "A ball of radiant energy bursts over the area. A creature that fumbles its save is dazzled for 1 turn." }
     - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, description: "Holy light rains down on the area." }
   description: "Radiant energy, from a single dart to a rain of holy light."
 
