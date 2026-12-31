@@ -51,7 +51,7 @@ A rules introduction read on the way through the steps, on a new character and o
 |---|---|---|
 | **Fundamentals** | Before Race | Tier; magic toxicity; dice; attributes, ranks and dice. |
 | **Class guide** | After Class, for a class that has one | The class's key abilities, and its Archetypes. A spellcaster's also has: spells to consider, rituals and the Ritual Casting feat, spirits and Hearsay, wands. |
-| **Combat** | Before Equipment (before Name on a rebuild) | The combat pool and actions; initiative; wounds and magic toxicity. |
+| **Combat** | Before Equipment (before Name on a rebuild) | The combat pool and actions; initiative. |
 | **Gear** | Before Review | The character's Items of note; guidance, magic weapons and magic armor. |
 
 - **Classes with a guide:** Barbarian, Bard, Cleric and Rogue (author, 2026-12-31: the four classes played now). The Rogue's holds the Arcane Trickster's spellcasting pages, since an Archetype is chosen only at level 3. Any other class goes from Class straight to Skills.
@@ -59,7 +59,8 @@ A rules introduction read on the way through the steps, on a new character and o
 - **The Bard's two charts** are built from the catalogs, never written out: each Perform skill as an instrument or a performance with its description (skills.yaml), and each with its Versatile Performance skills and the spells only it casts (as the Skills step shows them).
 - **Spells to consider** name spell series by key in three lists: like a D&D spell, iconic here, and not what its name suggests. A test checks each is still offered to the class.
 - **Items of note** are the magical ones: an Item with a Tier above 0, a property, a stored or inscribed spell, a guidance bonus or a description of its own. On a new character they are the picked equipment and starting gear; on a rebuild, what the character holds (`POST /api/creation/preview` → `notable_items`: `[{ name, description }]`).
-- **Reading time:** the longest path (the Bard's) is about 2,000 words, some ten minutes.
+- **Nothing is explained twice** (author, 2026-12-31): magic toxicity has the one page, in Fundamentals.
+- **Reading time:** the longest path (the Bard's) is about 1,900 words, some ten minutes.
 
 ## Configuration
 

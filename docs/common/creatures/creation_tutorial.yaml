@@ -48,12 +48,10 @@ Fundamentals:
       You can see a creature's or an object's tier in the color of its aura.
 
   - title: Magic toxicity
+    # The author's wording (2026-12-31). "About" because the days are counted
+    # from a full threshold at tier 1; close enough here.
     text: |
-      Magic leaves a residue in the body: **magic toxicity**. Every healing spell, every spell that restores mana, and every potion or oil adds to it.
-
-      Your body safely holds your Charisma times your tier. Past that, magic can no longer heal you, and more of it harms you.
-
-      So no one can be healed without limit. Every wound you avoid matters, and Charisma is worth something to every character.
+      Healing spells and consumable magic items leave a residue in the body: **magic toxicity**. This toxicity lasts about {{Natural Recovery > Magic Toxicity Per Recovery Tick Divisor}} days before it dissipates, and the amount you can safely tolerate is based upon your Charisma. Too much, and healing spells harm rather than heal, or kill you outright.
 
   - title: Dice
     text: |
@@ -357,20 +355,6 @@ Combat:
 
       Throw dice equal to your Wisdom divided by {{Initiative Divisor}}, and line them up from highest to lowest. There is no target number. Compare your highest die with the other creature's, then the next, and so on: the first higher die acts first. If every die matches, the creature with more dice acts first.
 
-  - title: Wounds and magic toxicity
-    text: |
-      **Hit points** come from your Constitution and your tier, never from your level. Damage is minor, moderate or major: the more severe, the slower it heals. When the damage you carry reaches your hit points you are dying, and at {{Death Multiplier}} times your hit points you are dead.
-
-      Healing magic adds **magic toxicity**. A potion or an oil adds its own on top of its spell's: {{Consumable Saturation > Base > 0}} at tier 0 and {{Consumable Saturation > Base > 1}} at tier 1.
-
-      Your threshold is your Charisma times your tier. At or over it you are **oversaturated**:
-
-      - magic that heals you or restores your mana does nothing, and still adds its toxicity;
-      - each point of toxicity you gain deals 1 Charisma damage, which lowers your threshold further.
-
-      At {{Death Multiplier}} times your threshold, you are dead.
-
-      Each day of rest clears toxicity equal to your Charisma divided by {{Natural Recovery > Magic Toxicity Per Recovery Tick Divisor}}, and gives back one part in {{Natural Recovery > Mana Per Recovery Tick Divisor}} of your mana.
 
 Gear:
 
@@ -379,7 +363,7 @@ Gear:
     text: |
       An item does its work only while it is equipped. A weapon you carry starts sheathed, and drawing it in a fight is an action.
 
-      Potions, oils and scrolls are used up. A potion or an oil adds magic toxicity to whoever it is used on.
+      Potions, oils and scrolls are used up.
 
   - title: Guidance, magic weapons and magic armor
     text: |

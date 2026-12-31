@@ -72,3 +72,28 @@ and of its iconic spells.
 - The Cleric and Rogue got pages of my choosing (deity and domains, healing; Sneak Attack, skills and senses).
 - Items of note are the magical ones. Starting gear is mundane, so a new character sees *You hold nothing magical yet.*
 - Which Barbarian feats are worthwhile and which spells are listed are my picks.
+
+## 4. Nothing twice; a walk through Cottonballs' path (2026-12-31)
+
+**Asked:** nothing was meant to be said twice. Walk through what the players see, starting with Cottonballs.
+
+**Done:** listed his path as a rebuilt level 4 Bard (17 pages), read from a copy of the campaign. Found: magic toxicity on two pages; 15 Items of note, most a bare name; Kesser's Ring not listed (no Tier or description in the data); the shared Rituals page names the other classes.
+
+**Open:** which Items count as of note; whether the Rituals page is per class.
+
+## 5. The exact text (2026-12-31)
+
+**Asked:** to read exactly what he will read, and to have any images described.
+
+**Done:** gave the rendered text of all 17 pages. There are no images.
+
+## 6. The magic toxicity page; images (2026-12-31)
+
+**Asked:** the magic toxicity page's wording, given in full; "about four days" is close enough though it counts from a full threshold. Describe images worth making, and consider diagrams and existing images.
+
+**Done:**
+- The author's wording is the Fundamentals page (grammar only: *leave*, *than*). The days come from the recovery divisor, so the page reads "about 4 days".
+- Magic toxicity is now on that page alone: the *Wounds and magic toxicity* page (before Equipment) and the potion line on *Your items* are gone. The hit points and dying text went with it; it was never asked for.
+- Images: proposed a list of diagrams, existing icons to reuse and art to make. Nothing built: a tutorial page cannot show an image yet.
+
+**Open:** which images to build; the two points under entry 4.
