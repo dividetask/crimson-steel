@@ -1151,7 +1151,7 @@ A second cast of the same Spell by the same caster places a Zone of its own; the
 | Flag | Main Actions granted | Carried by |
 |---|---|---|
 | `no_main_actions` | none | stunned |
-| `single_main_action` | one | distracted, sickened, nauseated |
+| `single_main_action` | one | distracted, nauseated |
 
 `no_main_actions` wins when both apply. A turn that begins with fewer than `MAIN_ACTIONS_PER_TURN` Main Actions has no full round attack (`weapon_attacks_only` starts `false`).
 

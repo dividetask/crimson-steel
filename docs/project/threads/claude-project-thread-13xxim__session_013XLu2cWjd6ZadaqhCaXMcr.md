@@ -1145,3 +1145,13 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** electricity's lighter penalty is now distracted, in the YAML and so in the book. That is a reading of his answer (the lesser stun is distracted), not his words.
 
 **Open:** a sickened that is less like distracted. Its text is unchanged until he settles it.
+
+## 118. Sickened no longer limits main actions (2026-12-31)
+
+**Asked** (Brett, project chat, 23:14): "Keep sickened so acid has a lesser type bringing it inline with the others".
+
+**Done:** sickened is now -1 circumstance on all checks, and no eating, drinking or potions; creatures that do not breathe are still not affected. This replaces the one main action approved in 116, because of the overlap with distracted (117). Nauseated is unchanged.
+
+**Not confirmed:** Brett has not approved this wording. The coordinator proposed it to him and told him it is going in.
+
+**Left to the DM:** the app applies the -1 but does not stop a sickened creature from using a potion.
