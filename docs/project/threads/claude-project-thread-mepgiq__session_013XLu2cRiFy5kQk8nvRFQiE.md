@@ -364,3 +364,16 @@ Dropped because the test failed: a Fear save that ends it at once, half of radia
 **Done:** the notes in `spells/distracted.md` and `spells/damage_type_ladders.md` say so.
 
 **Open (with the author):** sickened overlaps with distracted (a way out: drop sickened, and let acid use distracted, then nauseated); necrotic and demonic. From before: Sunder against magic armor; taking the four automatic effects out of the Tier 0 to 2 spells.
+
+## 31. Spells focused on debilitation deal much less damage (2026-12-31)
+
+**Said (in the project chat):** "Walk me through it. Spells focused on debilitation, rather then damage, should do significantly less damage compared to damage spells of the same tier"
+
+**Decided:** the rule as said. It applies to every spell whose main point is debilitation.
+
+**Done (nothing changed):** `spells/debilitation_damage.md`.
+- Fear with no attribute in its damage does 7.0 at Tier 2 and 7.7 at Tier 3, against 15.0 and 17.3 for Fire. Today it does 15.7 and 18.7.
+- Also breaking the rule: Mockery at Tiers 1 to 3, Terrifying Phantasm, Pitch Darkness, and Starfall's later turns. A fix is suggested for each.
+- The earlier suggestion to raise Overwhelming Grief's damage is withdrawn.
+
+**Open (with the author):** those fixes; whether Mockery is a damage spell or a debilitation; sickened and distracted; the later save for Fear. From before: Sunder against magic armor.
