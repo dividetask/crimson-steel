@@ -279,6 +279,7 @@ export class TurnCast {
         .map((a) => TurnCast._fxText(a)).filter(Boolean).join(', ');
       notes.push({ label: `#${t.id}`, value: `${t.outcome || ''}${t.critical ? ', critical' : ''}${fx ? ' — ' + fx : ''}` });
     });
+    if (res.wand) notes.push(res.wand);
     // The casting check, nothing rolled against it, is a Critical.
     if (res.critical) notes.push({ label: 'Casting check', value: 'Critical' });
     // A Long Cast: its casting time is rolled as the cast is committed.

@@ -1,0 +1,12 @@
+title: Wand charges and recharging
+session: session_013XLu2Zk2zkGhFBjgk22DgL
+test: |
+  Cottonballs' Wand of Benign Transposition has 3 of 3 charges, the Wand of
+  Expeditious Excavation 1 of 3 (4 mana a charge). Cottonballs must be in the
+  encounter.
+  1. Cast Benign Transposition: the wand goes to 2 of 3 and Cottonballs' mana
+     does not change.
+  2. Cast Expeditious Excavation twice: the second is refused, the wand is empty.
+  3. Cast Minor Recharge on that wand: Cottonballs pays 4 mana, it goes to 1 of 3.
+  4. On Cottonballs' character sheet, Inventory: pick a crafter and press Roll
+     crafting check, then set the charges by hand. Neither gives more than 10.

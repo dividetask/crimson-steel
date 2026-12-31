@@ -3,7 +3,7 @@ module Equipment
     attr_accessor :item_type, :quantity, :tier, :properties, :inscribed_spells,
                   :stored_spell, :durability_damage, :name_override, :equipped, :drawn,
                   :value_in_gold, :gem_name, :guidance_bonus, :guidance_attribute,
-                  :restock_target, :description
+                  :restock_target, :description, :max_charges, :stored_mana
     # Above its bearer's Tier, so it does nothing. Set on the copies
     # Instance#inventory_in_effect hands out, never saved.
     attr_accessor :inert
@@ -14,7 +14,7 @@ module Equipment
                    name_override: nil, equipped: false, value_in_gold: nil,
                    gem_name: nil, guidance_bonus: nil, guidance_attribute: nil,
                    restock_target: nil, description: nil, daily_charges: nil,
-                   parry_used_day: nil, drawn: false)
+                   parry_used_day: nil, drawn: false, max_charges: nil, stored_mana: nil)
       @item_type         = item_type.to_s
       @quantity          = quantity
       @tier              = Integer(tier)
@@ -32,6 +32,9 @@ module Equipment
       @guidance_attribute = guidance_attribute&.to_s
       @restock_target    = restock_target.nil? ? nil : Integer(restock_target)
       @description       = description
+      # A Wand's charges (equipment_design.md → Wand charges); nil: the default, full.
+      @max_charges       = max_charges.nil? ? nil : Integer(max_charges)
+      @stored_mana       = stored_mana.nil? ? nil : Integer(stored_mana)
       # Per-day item charges keyed by feature (e.g. 'parry'): { day:, used: }.
       # The cap (uses per day) lives in the catalog; recharge is implicit — a
       # use stamped on an earlier day reads as 0 today.
@@ -66,7 +69,9 @@ module Equipment
         restock_target:    h['restock_target'],
         description:       h['description'],
         daily_charges:     h['daily_charges'],
-        parry_used_day:    h['parry_used_day']
+        parry_used_day:    h['parry_used_day'],
+        max_charges:       h['max_charges'],
+        stored_mana:       h['stored_mana']
       )
     end
 
@@ -126,7 +131,8 @@ module Equipment
         @properties.map { |p| [p[:name], p[:subtype], p[:cost]] },
         @inscribed_spells.dup,
         @stored_spell, @durability_damage, @name_override, @equipped, @drawn,
-        @value_in_gold, @gem_name, @guidance_bonus, @guidance_attribute
+        @value_in_gold, @gem_name, @guidance_bonus, @guidance_attribute,
+        @max_charges, @stored_mana
       ]
     end
 
@@ -160,7 +166,8 @@ module Equipment
         value_in_gold: @value_in_gold, gem_name: @gem_name,
         guidance_bonus: @guidance_bonus, guidance_attribute: @guidance_attribute,
         restock_target: @restock_target,
-        description: @description, daily_charges: serialize_daily_charges
+        description: @description, daily_charges: serialize_daily_charges,
+        max_charges: @max_charges, stored_mana: @stored_mana
       )
     end
 
@@ -209,6 +216,8 @@ module Equipment
       h['guidance_attribute'] = @guidance_attribute if @guidance_attribute
       h['restock_target']    = @restock_target    unless @restock_target.nil?
       h['description']       = @description        if @description
+      h['max_charges']       = @max_charges       unless @max_charges.nil?
+      h['stored_mana']       = @stored_mana       unless @stored_mana.nil?
       h['daily_charges']     = serialize_daily_charges unless @daily_charges.empty?
       h
     end

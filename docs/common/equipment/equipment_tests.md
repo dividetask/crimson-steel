@@ -115,15 +115,20 @@ Conditions, Combat, and Abilities are mocked as recorded-call stubs. A test asse
 
 **Innately Usable doubles the final price.** A `{Alchemist's fire, tier: 0, innately_usable: true}` Stack has Unit Price `25 × 2.0 = 50`. A `{Alchemist's fire, tier: 1}` Stack has Unit Price `(25 + 250 / 10) × 2.0 = 50 × 2 = 100`.
 
-**Item Forms price by their Spell's Tier.** With Scroll Price Fraction 0.5, Tier Zero Value 0.5 and a Wand's Base Price of 25, for Tiers 0 to 5:
+**Item Forms price by their Spell's Tier.** With Scroll Price Fraction 0.5, and Tier Zero Value 0.5, for Tiers 0 to 5:
 
 | Form | 0 | 1 | 2 | 3 | 4 | 5 |
 |---|---|---|---|---|---|---|
 | Potion, Oil | 25 | 50 | 200 | 800 | 3200 | 16000 |
 | Scroll | 12 | 25 | 100 | 400 | 1600 | 8000 |
-| Wand | 150 | 275 | 1025 | 4025 | 16025 | 80025 |
+| Wand, 1 charge | 125 | 250 | 1000 | 4000 | 16000 | 80000 |
+| Wand, 2 charges | 375 | 750 | 3000 | 12000 | 48000 | 240000 |
+| Wand, 3 charges | 625 | 1250 | 5000 | 20000 | 80000 | 400000 |
+| Wand, 5 charges | 940 | 1875 | 7500 | 30000 | 120000 | 600000 |
+| Wand, 8 charges | 1875 | 3750 | 15000 | 60000 | 240000 | 1200000 |
+| Wand, 10 charges | 2815 | 5625 | 22500 | 90000 | 360000 | 1800000 |
 
-A Tier 0 Potion is `floor(250 × 0.5 / 10 × 2.0) = 25`, a Tier 0 Scroll `floor(25 × 0.5) = 12`, a Tier 0 Wand `25 + 250 × 0.5 = 150`.
+A Tier 0 Potion is `floor(250 × 0.5 / 10 × 2.0) = 25`, a Tier 0 Scroll `floor(25 × 0.5) = 12`, a Tier 0 Wand of 5 charges `250 × 0.5 × 5 × 150% = 937.5`, rounded to 940. An empty Wand costs what a full one does.
 
 **Currency Unit Price is `value_in_gold`.** A Gold Stack prices at 1.0; Silver at 0.1; Copper at 0.01.
 
@@ -335,6 +340,12 @@ A Tier 0 Potion is `floor(250 × 0.5 / 10 × 2.0) = 25`, a Tier 0 Scroll `floor(
 ### Other
 
 **Item-Only spell exposed via Is Item-Only.** When the Abilities catalog flags `dragon_breath` as `item_only: true`, *Is Item-Only?* returns true. Other spells return false.
+
+**A Wand's charges.** A Tier 1 Wand (4 Mana a charge) with no record holds 3 of 3 charges, 12 Mana. A cast takes 4 and none of the caster's Mana. With 3 Mana stored it cannot be cast from; Minor Recharge (4 Mana) brings it to 7, one charge and 3 toward the next. With a maximum of 3, Basic Recharge twice stores 12, not 19.
+
+**A crafter's check sets the maximum.** A Tier 2 crafter making a Tier 1 Wand rolls with Inherent +2 and Inherent −1. 7 net successes: 7 of 7 charges. 13: 10 of 10. On a Tier 2 Wand the first 2 net successes give nothing: 7 gives 5. The Tier 2 crafter cannot make a Tier 3 Wand. −2: 1 of 1.
+
+**A Wand cannot recharge a Wand.** *Basic Recharge* cast through a Wand of Recharge at another Wand is refused, and takes no charge.
 
 **Non-Consumable Item Type is not decremented.** *Consume Item* on a Wand (Category `Item`, not `Consumable`) does not decrement Quantity. Consumable Items (Potions, Oils, Scrolls, Alchemist's fire, Acid jar) decrement by one.
 

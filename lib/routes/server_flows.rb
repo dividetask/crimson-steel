@@ -507,6 +507,7 @@ helpers do
       fx = 'nothing restored: too much magic toxicity' if t['oversaturated'] && fx.empty?
       notes << { label: f.name_of(t['id']), value: "#{t['outcome']}#{', critical' if t['critical']}#{" — #{fx}" unless fx.empty?}" }
     end
+    notes << { label: res['wand']['label'], value: res['wand']['value'] } if res['wand']
     notes << { label: 'Casting check', value: 'Critical' } if res['critical']
     if (time = res.dig('sustain', 'time'))
       notes << { label: 'Casting time', value: "#{time['dice'] || time['amount'].to_i} #{time['unit']}#{', rolled when approved' if time['dice']}" }
