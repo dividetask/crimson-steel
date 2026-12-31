@@ -168,11 +168,15 @@ Effect Names:
 
   # ---- Sick to the stomach: sickened → nauseated ----
   sickened:
-    description: "The target may take only one Main Action on its turn instead of two. It can still take reactions. A creature that does not breathe is not affected."
+    description: "The target suffers a -1 Circumstance penalty on all checks, and cannot eat, drink or use a potion. A creature that does not breathe is not affected."
     ladder: { more_severe: nauseated }
     mechanics:
-      - kind: flag
-        flag: single_main_action
+      - kind: modifier
+        modifier_type: Circumstance
+        amount: -1
+        applies_to: [attack_checks, ability_checks, spell_checks]
+      - kind: display
+        text: "Cannot eat, drink or use a potion."
 
   nauseated:
     description: "The only Main Action the target may take on its turn is one move. It cannot take reactions. A creature that does not breathe is not affected."

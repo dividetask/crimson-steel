@@ -330,7 +330,7 @@ With `charisma = 5`, `tier = 1` the Toxicity Threshold is `floor(5 × (1 + 1)) =
 
 ## Has Flag? / Adjust Value / Burning Amount
 
-**Flags.** `distracted` carries `single_main_action` and `cannot_react`; `sickened` carries `single_main_action`; `nauseated` carries `single_main_action`, `move_only` and `cannot_react`; `stunned` carries `no_main_actions`; `paralyzed` carries `cannot_act` and `helpless`; `frozen` and `pinned` carry `helpless`, `break_free_only` and `cannot_react` with no `cannot_act`; `casting` carries `cast_only` and `cannot_react`. A baseline Creature carries none.
+**Flags.** `distracted` carries `single_main_action` and `cannot_react`; `nauseated` carries `single_main_action`, `move_only` and `cannot_react`; `stunned` carries `no_main_actions`; `paralyzed` carries `cannot_act` and `helpless`; `frozen` and `pinned` carry `helpless`, `break_free_only` and `cannot_react` with no `cannot_act`; `casting` carries `cast_only` and `cannot_react`. A baseline Creature carries none.
 
 **The catalog's second spellings are read.** With `stunned` applied, *Adjust Value* `combat_pool, 6` returns 0 (the entry sets `combat_dice` to 0). With `hampered` applied, *Adjust Value* `speed, 30` returns 15 (the entry halves `movement`).
 
