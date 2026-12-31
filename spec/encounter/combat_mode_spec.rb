@@ -72,9 +72,11 @@ RSpec.describe 'Encounter combat-mode operations' do
   end
 
   describe Encounter::Severity do
-    it 'uses the catalog severity for non-physical damage (+damage_per_hit)' do
+    it 'uses the catalog severity for non-physical damage (+damage_bonus)' do
       out = described_class.compute(raw: 5, type: 'fire')
       expect(out[:severity_map]).to eq(moderate: 6)
+      expect(described_class.compute(raw: 0, type: 'fire')[:severity_map]).to eq(moderate: 1)
+      expect(described_class.compute(raw: 0, type: 'acid')[:severity_map]).to eq({})
     end
 
     it 'inherits runtime bucketing from the physical parent' do

@@ -93,7 +93,7 @@ module ItemMechanics
     Array(d['mechanics']).each do |m|
       case m['kind']
       when 'critical_value' then crit = m['amount'].to_i
-      when 'damage_per_hit' then notes << "+#{m['amount']} damage per hit"
+      when 'damage_bonus' then notes << "+#{m['amount']} damage"
       when 'inflict' then notes << "inflicting #{m['effect'].to_s.tr('_', ' ').capitalize} equal to the damage"
       when 'apply_acid_counter' then notes << 'leaving an Acid Counter'
       when 'bonus_successes_against' then notes << "with #{m['amount']} extra Successes against #{m['armor']} armor"

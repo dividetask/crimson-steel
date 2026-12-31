@@ -1192,11 +1192,7 @@ end
     # (no breakage) until a Check Resolution engine is wired in. On a
     # failed save the matching Concentration ends / Long Cast cancels
     # with reason: damage; those notifications are returned for dispatch.
-    #
-    # `hit: false` is damage that is not a hit (Burning): the Damage Type's
-    # per-hit adjustment does not add to it.
-    def apply_damage(combatant_id, raw, type, threshold: 0, save_resolver: ->(_) { true }, extra_resilience: 0,
-                     hit: true)
+    def apply_damage(combatant_id, raw, type, threshold: 0, save_resolver: ->(_) { true }, extra_resilience: 0)
       c = find!(combatant_id)
       creature = lookup!(c[:creature_id])
       # `extra_resilience` is a one-shot Damage Resilience for this hit only
@@ -1205,7 +1201,7 @@ end
       tags = creature ? Array(creature.tags) : []
 
       result = Severity.compute(raw: raw, type: type, threshold: threshold,
-                                damage_resilience: resilience, target_tags: tags, hit: hit)
+                                damage_resilience: resilience, target_tags: tags)
       inst = conditions_for(c[:creature_id])
       inst.apply_hit_point_damage(result[:severity_map]) unless result[:severity_map].empty?
       result[:side_effects].each do |fx|
@@ -1911,10 +1907,13 @@ end
         amount = over[:enchant_damage].to_i if over.key?(:enchant_damage)
         out[:damage] = amount
         out[:damage_type] = dtype
-        if amount.positive? && (rb = Severity.mechanic(dtype, :reduce_bleeding))
-          out[:bleed_reduction] = rb['constant'].to_i + amount
+        # A 0 the DM typed means none; one the reductions left still gets the Type's bonus.
+        none = amount.zero? && (over.key?(:enchant_damage) || Severity.damage_bonus(dtype).zero?)
+        out[:severity_map] = none ? {} : rider_target_severity(target_id, amount, ench, commit)
+        dealt = out[:severity_map].values.sum
+        if dealt.positive? && (rb = Severity.mechanic(dtype, :reduce_bleeding))
+          out[:bleed_reduction] = rb['constant'].to_i + dealt
         end
-        out[:severity_map] = rider_target_severity(target_id, amount, ench, commit)
       end
 
       if (sd = ench[:self_damage_per_one])
@@ -1938,8 +1937,8 @@ end
     # the rider's Damage Type drives a normal Severity Calculation —
     # separate from the weapon's base-damage calculation either way.
     def rider_target_severity(target_id, amount, rider, commit)
-      return {} unless amount.positive?
       if rider[:severity]
+        return {} unless amount.positive?
         map = { rider[:severity].to_s.to_sym => amount }
         apply_hp_severity(target_id, rider[:severity], amount) if commit
         map
@@ -2213,8 +2212,9 @@ end
       return if made
       amount = [save[:damage].to_i - TierMismatch.inherent_damage_reduction(combatant_tier(c[:id]), save[:caster_tier].to_i) -
                 defender_reduction(c[:id]), 0].max
-      return unless amount.positive?
-      DamageFeed.from(label: save[:spell].to_s) { apply_damage(c[:id], amount, save[:damage_type].to_s, hit: false) }
+      type = save[:damage_type].to_s
+      return unless amount.positive? || Severity.damage_bonus(type).positive?
+      DamageFeed.from(label: save[:spell].to_s) { apply_damage(c[:id], amount, type) }
     end
 
     # What a save of +dois+ would do to a Combatant's Affliction, nothing
@@ -2338,12 +2338,12 @@ end
         dealt  = a[:amount].to_i * (doubled_by?(c, a[:double]) ? 2 : 1)
         amount = [dealt - reduce, 0].max
         type   = a[:damage_type].to_s
-        out    = if amount.positive?
-                   DamageFeed.from(label: a[:spell].to_s) { apply_damage(c[:id], amount, type, hit: false) }
+        out    = if amount.positive? || Severity.damage_bonus(type).positive?
+                   DamageFeed.from(label: a[:spell].to_s) { apply_damage(c[:id], amount, type) }
                  else
                    { severity_map: {} }
                  end
-        { spell: a[:spell].to_s, amount: amount, damage_type: type, severity_map: out[:severity_map] }
+        { spell: a[:spell].to_s, amount: out[:severity_map].values.sum, damage_type: type, severity_map: out[:severity_map] }
       end
     rescue StandardError
       nil
@@ -2380,14 +2380,13 @@ end
     end
 
     # Burning N deals N fire damage at the start of each of the Creature's
-    # turns (conditions_effect_names.yaml → burning). Returns N, nil when the
-    # Creature is not burning.
+    # turns (conditions_effect_names.yaml → burning), and what fire always
+    # adds. Returns the damage dealt, nil when the Creature is not burning.
     def apply_burning(c)
       inst = conditions_for(c[:creature_id])
       n = inst.respond_to?(:burning_amount) ? inst.burning_amount.to_i : 0
       return nil unless n.positive?
-      DamageFeed.from(label: 'Burning') { apply_damage(c[:id], n, 'fire', hit: false) }
-      n
+      DamageFeed.from(label: 'Burning') { apply_damage(c[:id], n, 'fire') }[:severity_map].values.sum
     rescue StandardError
       nil
     end

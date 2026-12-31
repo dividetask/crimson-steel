@@ -168,7 +168,7 @@ Physical damage (bludgeoning, slashing and piercing) is split by severity (Chapt
 
 | Damage type | Severity | Side effect |
 | --- | --- | --- |
-| fire | {{damage_types > fire > severity}} | +{{damage_types > fire > mechanics > 0 > amount}} damage on every hit. Fire damage lowers the potency of the target’s bleeding by {{damage_types > fire > mechanics > 1 > constant}} plus the damage dealt, and a weapon with the fire property causes no bleeding. |
+| fire | {{damage_types > fire > severity}} | +{{damage_types > fire > mechanics > 0 > amount}} damage, always, even when reductions leave none. Fire damage lowers the potency of the target’s bleeding by {{damage_types > fire > mechanics > 1 > constant}} plus the damage dealt, and a weapon with the fire property causes no bleeding. |
 | cold | {{damage_types > cold > severity}} | The target gains shock equal to the damage dealt. |
 | acid | {{damage_types > acid > severity}} | The damage dealt is added to the target’s acid counter. |
 | electricity | {{damage_types > electricity > severity}} | Against metal armor, you gain {{damage_types > electricity > mechanics > 0 > amount}} successes. |
@@ -632,9 +632,7 @@ Returns: boolean. False while a Condition sets the Creature's movement to nothin
 
 ### Apply Damage
 
-Inputs: defender Combat ID, raw damage integer, Damage Type name, optional `threshold` (used only for Damage Types that Runtime-Bucket), optional `hit` (boolean, default true).
-
-`hit = false` is damage that is not a hit — Burning, a lingering Area — and skips the Damage Type's `damage_per_hit` adjustment.
+Inputs: defender Combat ID, raw damage integer, Damage Type name, optional `threshold` (used only for Damage Types that Runtime-Bucket).
 
 Behavior: Run the *Severity Calculation* pipeline (see Operations) and call Conditions' `APPLY_HIT_POINT_DAMAGE` with the resulting `{minor, moderate, major}` map. Apply Damage Type Mechanic side effects (e.g. Acid → call Conditions' `APPLY_ACID_DAMAGE`; Cold → call Conditions' Shock apply). If the defender has any Concentration entries or Casting entries, trigger one Concentration Save per entry (see *Concentration Damage Save* in Operations); on a failed save, call *End Concentration* for the matching Concentration entry, or *Cancel Long Cast* with `reason: damage` for the matching Casting entry.
 
@@ -1080,7 +1078,9 @@ Combat takes raw damage + Damage Type and turns it into per-Severity Hit Point D
 
 1. Look up the Damage Type catalog entry. If the entry declares a `parent`, inherit `severity` and `mechanics` from the parent (and recursively up the chain). The entry's own fields override what it inherits. Read the resolved declared Severity (or `runtime_bucketed: true`) and the resolved Mechanic list.
 2. Apply pre-bucketing Mechanics:
-   - `damage_per_hit` adjustments (skipped for damage that is not a hit).
+   - `damage_bonus`: added to all damage of the Type (a hit, a splash, a made
+     save, Burning, a lingering Area), after every reduction. Damage reduced
+     to 0 still deals it.
    - `damage_multiplier` factors.
    - `upgrade_severity` and other conditional tags
      (`target_has_metal_armor`, `target_has_subtype:undead`, etc.) —
@@ -1115,7 +1115,7 @@ Conditions stores a Creature's Conditions and says what each one carries (`condi
 **Turn upkeep.** When a Combatant's turn is started (*Start Turn*), in this order:
 
 1. *Clear Expired Effects* for the current Round.
-2. **Burning.** A Creature that is Burning N takes N fire damage through *Apply Damage* with `hit = false`: burning is not a hit, so the fire Damage Type's per-hit adjustment does not add to it. N is Conditions' *Burning Amount*: the highest N among its Burning Effects — several fires do not add up. Fire damage leaves an elemental wound, so a burning Creature does not regenerate.
+2. **Burning.** A Creature that is Burning N takes N fire damage through *Apply Damage*, which adds the fire Damage Type's `damage_bonus`: Burning 3 deals 4. N is Conditions' *Burning Amount*: the highest N among its Burning Effects — several fires do not add up. Fire damage leaves an elemental wound, so a burning Creature does not regenerate.
 3. **Acid Counter.** A Creature with an Acid Counter takes what Conditions' *Resolve Acid Turn Start* returns: the counter is divided by {{Acid Counter Decay Divisor}} (rounded down) and the rest dealt as Minor damage, with no Severity Calculation, no reduction and no Damage Type side effect — the tick adds nothing to the counter. Like any acid damage it leaves an elemental wound, so the Creature does not regenerate.
 4. **Lingering Areas.** A Creature whose Token stands in an Area that lingers takes that Area's damage — *Lingering Areas*, below.
 5. **Regeneration.** A Creature with the `regeneration` Ability mends through Conditions' *Regenerate Turn*, asked for Tier + {{Regeneration Minor Per Turn Bonus}} Minor Damage (Tier 0 counts as {{Tier Zero Value}}, rounded down after the sum), and through *Regenerate Hourly Majors*.
@@ -1129,7 +1129,7 @@ The upkeep runs before the turn's Main Actions are granted, so an Effect that ha
 **Lingering Areas.** An Area whose `linger` is set (`../abilities/abilities_design.md` → *Area*; the Elemental Ladder's Tier 3) keeps hurting for as long as its Zone stands. When the cast is committed, what it deals is fixed and kept with its Zone Effect (`metadata.linger`): the default Spell damage on no Successes — the `linger` mod of the casting attribute + every bonus on the casting roll — with the Spell's Damage Type and its caster's Tier.
 
 - **Who.** Each Creature that starts its turn with its Token inside the Zone on the active Map: the Token's centre within the circle's radius, or within the square. That is how the Map catches Creatures for the cast itself. The caster is no exception, unless the Area `spares_caster`. A Creature with no Token takes nothing.
-- **What.** The kept damage, doubled for a Race the Area's `double` names, with no roll and no save, less the Tier Mismatch reduction (against the caster's Tier at the cast) and the Creature's own damage reduction, through *Apply Damage* with `hit = false`. Several Areas each deal their own.
+- **What.** The kept damage, doubled for a Race the Area's `double` names, with no roll and no save, less the Tier Mismatch reduction (against the caster's Tier at the cast) and the Creature's own damage reduction, through *Apply Damage*. Several Areas each deal their own.
 - **How long.** Through the Round the Zone ends in: the caster's turn in that Round takes it off the Map, after the upkeep of that turn (*Area Spells place a Zone*).
 - **Shown.** What the upkeep dealt is kept on the Combatant until its next turn begins (`turn_start`) and is named on its turn panel.
 

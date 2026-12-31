@@ -195,7 +195,7 @@ The attack carries an `enchant` Roll (the weapon's X extra dice) and the weapon 
 
 **Untyped: everything is physical.** Net 5; damage `2 + 3 + 5 = 10`; no `enchantment` outcome.
 
-**Typed: bonus converts, flavored Successes deal typed damage only.** Flaming: physical `2 + (5 − 3) = 4`; fire `3 + 1 + 2 = 6` as its own Severity Calculation.
+**Typed: bonus converts, flavored Successes deal typed damage only.** Flaming: physical `2 + (5 − 3) = 4`; fire `3 + 1 + 2 = 6` as its own Severity Calculation, which adds fire's `damage_bonus`: 7.
 
 **Merciful:** `2 × (3 + 3) = 12` Shock instead of typed damage.
 
@@ -427,7 +427,7 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 ## Apply Damage / Severity Calculation
 
-**Non-physical damage uses the catalog Severity.** Defender takes 5 fire damage. Catalog: fire severity = moderate, +1 per hit. Conditions receives `{moderate: 6}` (5 + 1 hit, all moderate).
+**Non-physical damage uses the catalog Severity.** Defender takes 5 fire damage. Catalog: fire severity = moderate, `damage_bonus` 1. Conditions receives `{moderate: 6}`. 0 fire damage after reductions: `{moderate: 1}`.
 
 **Sub-type inherits from parent.** Damage Type `slashing` declares `parent: physical`. Catalog lookup resolves to physical's `severity: { runtime_bucketed: true }`. Slashing-damage Apply Damage calls go through Runtime Bucketing.
 
@@ -633,7 +633,7 @@ The caster knows *Whisper to Spirits* (`roll_table: [Town Spirits, Spirit Intere
 
 **A one-turn stun costs exactly one turn.** A is acting and lays `stunned` on B for 1 turn. B's next turn begins with 0 Main Actions; when that turn ends the Condition is gone, and the turn after it begins with 2. Had B been the Acting Combatant when the Condition landed, it would carry `turns_left = 2`: the turn it is in the middle of is not counted.
 
-**Burning.** A Combatant that is Burning 3 begins its turn: exactly 3 fire damage lands (`{moderate: 3}` — the fire Type's +1 per hit is not added, because burning is not a hit). A Creature with `regeneration` that is burning mends nothing that turn — the fire damage is an unhealed elemental wound.
+**Burning.** A Combatant that is Burning 3 begins its turn: 4 fire damage lands (`{moderate: 4}`: 3, and the fire Type's `damage_bonus` of 1). A Creature with `regeneration` that is burning mends nothing that turn — the fire damage is an unhealed elemental wound.
 
 **Regeneration by Tier.** A Tier 0 Creature with `regeneration` and 5 Minor Damage begins its turn: 4 Minor remain (`floor(0.5 + 1) = 1`). A Tier 2 one: 2 remain (`2 + 1 = 3`).
 
@@ -649,12 +649,12 @@ The caster knows *Whisper to Spirits* (`roll_table: [Town Spirits, Spirit Intere
 
 **Lingering Areas.** Fireball (Tier 3, `linger: quarter`), casting attribute 18, no Competency, caster of Tier 4 and rank 3, cast in Round 10 on (10, 10): its Zone Effect keeps `floor(18 / 4) + 3 = 7` fire damage, and ends in Round 13.
 
-- A Tier 4 Creature whose Token is at (10, 10) begins its turn: 7 fire damage, and its `turn_start` names Fireball with 7. Beginning a second turn there: 14 in all.
+- A Tier 4 Creature whose Token is at (10, 10) begins its turn: 7 + 1 (`damage_bonus`) = 8 fire damage, and its `turn_start` names Fireball with 8. Beginning a second turn there: 16 in all.
 - A Token at (13, 13) is inside the radius's bounding square and outside the circle (its centre is 4.9 squares away): nothing.
-- A Tier 5 Creature inside: `7 - 5 = 2` (Tier Mismatch).
-- A `paralyzed` Creature inside: nothing when *Advance Turn* lands on it, 7 once its turn is started.
+- A Tier 5 Creature inside: `7 - 5 + 1 = 3` (Tier Mismatch).
+- A `paralyzed` Creature inside: nothing when *Advance Turn* lands on it, 8 once its turn is started.
 - A Creature that has moved its Token out: nothing.
-- In Round 13 a Creature inside still takes 7; in Round 14 it takes nothing, and the next turn to begin takes the Zone off the Map.
+- In Round 13 a Creature inside still takes 8; in Round 14 it takes nothing, and the next turn to begin takes the Zone off the Map.
 - Sacred Pyre keeps radiant damage the same way. Firestorm (Tier 4, no `linger`) keeps none.
 - Fireball cast twice by the same caster: two Zone Effects and two Zones.
 - A Token of size 1 at (13, 10) is inside a radius-4 circle on (10, 10) and one at (14, 10) is not; at (11, 11) it is inside a square of side 4 there and at (12, 10) it is not.

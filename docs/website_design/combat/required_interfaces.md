@@ -60,7 +60,7 @@ under `docs/common/conditions`.
   + Damage Resilience` (Minor, then Moderate, then Major); fire **Damage Type
   Mechanics**.
 - **Damage Type catalog** — per type: default Severity or `runtime_bucketed`,
-  `parent` inheritance, and mechanics (`damage_per_hit`, `damage_multiplier`,
+  `parent` inheritance, and mechanics (`damage_bonus`, `damage_multiplier`,
   `upgrade_severity` + condition tags, `apply_acid_counter`, `inflict` e.g.
   cold → Shock, `critical_value`).
 - **Damage Resilience** — the defender's resilience value used during bucketing.
