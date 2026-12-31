@@ -163,3 +163,19 @@ Dropped because the test failed: a Fear save that ends it at once, half of radia
 - Corrected in the walkthrough: Ice Storm stops 92% of enemies on their first turn, not 55%, because the zone hits again before they act. With half the dice it is 12%, not 0%. Halving is still the suggestion.
 
 **Open (with the author):** whether fire's +1 should also count on Rain of Fire's later turns and on burning; which of the eleven suggestions to make; Olga's archetype and feats.
+
+## 15. Cold's shock at a quarter of the damage (2026-12-31)
+
+**Said (in the project chat):**
+- "All fire damage is always +1"
+- "I think you should move the shock from cold spells and move them into the cold damage type, so all cold damage inflicts shock. Make it 1/4 the damage though. How does that change things"
+
+**Decided:** all fire damage gets +1, later turns and burning included. It is being built in the thread "Finalize spells for next version".
+
+**Done (analysis only, nothing changed):**
+- The shock is already on the cold damage type, in the book and the app. The Cold spells do not mention it. Only the amount would change.
+- A quarter costs 2, 3 and 3 dice at Tiers 0 to 2, and 6 on Ice Storm's first turn (today 9, 13, 14 and 20). Nobody loses a turn to it. Cold is then on par with Fire.
+- Rounded down, a +1 Freezing weapon would never cause shock, so the suggestion is a quarter, at least 1.
+- Electricity's shock sits in its spells. The suggestion is the same quarter, left there. Thunderstorm still needs its stun limited to a fumble.
+
+**Open (with the author):** at least 1 or rounded down; electricity; the other suggestions; Olga's archetype and feats.
