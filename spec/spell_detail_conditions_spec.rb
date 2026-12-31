@@ -33,7 +33,7 @@ RSpec.describe 'SpellDetail glossary terms' do
     c = SpellDetail.view(Abilities.lookup('Darkness', axis_index: 1))[:conditions]
     light = c.find { |x| x[:name] == 'Light Level' }
     expect(light[:description]).to include('Magical Darkness, Darkness, Dim, Normal, Bright, Magically Illuminated')
-    expect(light[:description]).to include('Only an effect of Tier 3 or higher creates it')
+    expect(light[:description]).to include('Only an effect of Tier 3 or higher can create, lighten or darken Magical Darkness or Magical Illumination.')
     expect(light[:description].lines.drop(1).map { |l| l[/\A[^:]+/] }).to eq(GlossaryDocs::LIGHT_LEVELS)
   end
 

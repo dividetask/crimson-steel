@@ -808,3 +808,14 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 - Whether Jingle stays. The Fey Host in the campaign knows it, and the minstrel bard's spell loadout can draw it.
 - Whether Wizards and Sorcerers keep Confusion (it names Arcana for now).
 - Light of Tiers 0 to 2 raises the light level by 1 to 3 steps, which read literally lifts Magical Darkness. Reported, not changed.
+
+## 89. The light rule, Confusion, and what a reaction covers (2026-12-31)
+
+**Said (in the project chat):** "(A) why not reactions and all saves. I think a save is a reaction though so that might be redundant. Is it redundant? We could make them all  bonus actions thus justifying T0 being a single round. Actually....it is weak enough where removing the save wouldn't be terrible. T0 no save. T1 successful save lasts 1 turn, otherwise rank/turns / Wizards and Sorcerers should keep confusion. / I don't think I answered your stiffen question. Please reask itwith context. / Yes to light change"
+
+**Done:**
+- *Light Level* in the glossary: "Only an effect of Tier 3 or higher can create, lighten or darken Magical Darkness or Magical Illumination." It covers both levels, so the two sentences that only spoke of creating them are gone. Brilliant Light and Pitch Darkness are Tier 3 and work as before.
+- Confusion stays on Arcana.
+- Looked up for Jingle: a save is a Free Action, not a reaction, so "reactions and all saves" is not redundant. The jingled condition is only shown; the app applies no penalty for it.
+
+**Open:** Stiffen is at rank turns on the branch, but the author does not count it as answered. Jingle is being reworked as a bonus action, with no save at Tier 0 and a made save shortening it to 1 turn at Tier 1.
