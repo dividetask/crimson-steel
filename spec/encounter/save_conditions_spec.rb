@@ -186,6 +186,17 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     expect(held[:escape]).to include('action' => 'full turn', 'on_success' => 'step_down')
   end
 
+  it 'leaves the casting attribute out of the damage of Fear' do
+    require 'spell_detail'
+    (2..3).each do |t|
+      expect(SpellDetail.view(Abilities.lookup('Fear', axis_index: t))[:damage]).to eq('Successes + casting roll bonuses')
+    end
+    expect(SpellDetail.view(Abilities.lookup('Fire', axis_index: 2))[:damage]).to eq('Successes + Half Mod + casting roll bonuses')
+    dealt = ->(spell) { cast(spell, save: 0, commit: false)['applied'].find { |e| e['kind'] == 'damage' }['severity_map'].values.sum }
+    allow(Equipment.instance).to receive(:metal_armor?).and_return(false)
+    expect(dealt.call('Ball Lightning') - dealt.call('Standard Fear')).to eq(9) # half of 18
+  end
+
   it 'deals emotional damage with its Condition, half and the lesser one on a success (Standard Fear)' do
     failed = cast('Standard Fear', save: 0)
     expect(failed['applied'].find { |a| a['kind'] == 'damage' }).to include('damage_type' => 'emotional')

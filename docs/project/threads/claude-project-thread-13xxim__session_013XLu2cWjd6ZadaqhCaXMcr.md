@@ -1187,3 +1187,11 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** Ice Storm partially freezes on a fumble only. Sacred Orb dazzles for 1 turn on a fumble. Ice Ball, Ice Storm, Ball Lightning, Thunderstorm and Sacred Orb now name their effect in their text. No elemental spell of Tiers 0 to 3 names shock or hampered: those come from the damage.
 
 **Read this way, not said:** the question about Sacred Orb said a failed save and the recommendation a fumble; fumble was taken.
+
+## 123. Fear deals less damage (2026-12-31)
+
+**Asked** (Brett, project chat): 23:47 "Spells focused on debilitation, rather then damage, should do significantly less damage compared to damage spells of the same tier". 23:51 "Agree" to leaving the casting attribute out, "so it's only your bonuses and successes".
+
+**Done:** Standard Fear and Improved Fear deal successes + casting roll bonuses, half on a made save. Their cards say so.
+
+**Open:** a new save each turn for the fleeing; he asked to see the wording. Fear's text and duration are unchanged.
