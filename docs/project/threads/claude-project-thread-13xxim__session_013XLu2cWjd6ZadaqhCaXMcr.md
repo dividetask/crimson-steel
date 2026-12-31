@@ -766,3 +766,31 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 - All ten branches of this project's threads compared with `claude/temp-main`. Only `claude/project-thread-8stsn1` had something missing, the last two entries of its notes; they are merged. The notes of `hyr79n` and `y7ug8k` were already there in full.
 
 **Open:** the nine questions of entry 84. Merging into `main` and the Test Scene are outside this task.
+
+## 87. Answers to the nine questions (2026-12-31)
+
+**Said (in the project chat):**
+1. "Trivial Fear and Faint jingle grant very minor penalties. They don't prevent certain actions like reactions. Making them last 1 round would make them next to worthless. Do you think these spells would be equivelent to the other spells if they only lasted one round? Is there any spells you think should be increased to ranks per turn"
+2. "Yes they should be -1 for T1 and T0 for penalties to a skill or save. Only specific uses can be double. That being said we should make sure the spell remains a step up from t0. Light Descriptor is narrow enough for double tier"
+3. "Hmm.. It requires the course of action is reasonable, which means they aren't being compelled but rather convinced. The spell is helping things along by muddying the mind but it is still doing this action freely"
+4. "Yes" (Healing Word has no Scroll)
+5. "There is no mechanic difference between bright and magically illuminated for sight, so there is no reason or benefit to grant magically illuminated here. Make it just bright"
+6. "Hmm. If a domain mentions it then it shouldn't be invocation. Otherwise what is the point of granting it through a domain?Please correct the rules so wizards require arcana or craft to be mentioned"
+7. "yes to both."
+8. "Save"
+9. "can't rise as undead or be brought back to life. And is super evil. this part was mostly added so that players have a reason not to use this spell"
+
+"Yup no healing ethreal allies. / I don't know if I am happy with the values. I am very curious. Let's approve them and if I need to revisit later i will. WHen I say revisit I do not mean in this thread" (Wall of Force's Strengths)
+
+**Done:**
+- 2: Trivial Charm -1 Circumstance, Lesser Jingle -1, Guarded Sight +4, Mass Guarded Sight +6.
+- 3: Standard Charm lays charmed.
+- 4: Healing Word has no Scroll, and none turns up in a bard's loot.
+- 5: Basic and Improved Scry show Bright.
+- 6: a spell that names no skill no longer counts as Arcana. Twelve that relied on that now name Arcana (Message, Create Pit, Low Light Vision, Benign Transposition, Blind, Expeditious Retreat, Blindspot, Scry, Confusion, Latchwork, Distract, Dazzle). Divine Favor names none, so only War clerics learn it. No creature in `data/` loses a spell.
+- 7: Message and Surface Thoughts are mind-affecting.
+- 8: Disguise is seen through with an Intelligence save at every Tier.
+- 9: *Destroyed Soul* is a glossary term, shown beside the Death Knell spells.
+- 1: Trivial Fear and Faint Jingle stay at rank turns.
+
+**Open:** whether Stiffen goes to rank turns; what makes Lesser Jingle a step up now that it is also -1 (it lasts longer); Spiritual Weapon, which lists Invocation and the War domain; Confusion, which had a domain and no skill and was kept as Arcana.

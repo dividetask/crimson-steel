@@ -90,6 +90,8 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 **Ethereal**: You are in an adjacent dimension to the material plane, where physics are slightly different. You see the material plane faintly, pass through solid non-magical matter, and are a spirit while in this place, subject to their limitations. You are unaffected by non-magical attacks, and magical weapons and damaging spells do half damage. Force damage and effects, and mind-affecting spells, take full effect. Other spells, such as Web and Grease, do nothing to you. You can affect the material plane only with force. Two ethereal creatures affect each other normally. As a spirit you are stopped by a ward of your Tier or higher; walls whose ward has no charge are ordinary matter to you. If you return inside something solid, you appear in the nearest open space.
 
+**Destroyed Soul**: A creature whose soul is destroyed cannot rise as undead or be brought back to life. Destroying a soul is a profoundly evil act.
+
 **Suffocation**: A creature that cannot breathe makes an Endurance check each round or gains a stage of fatigue. Once it is unconscious it takes major damage every round (conditions_design.md → *Suffocation*).
 
 ## Channeling
