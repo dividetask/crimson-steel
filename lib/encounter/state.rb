@@ -1786,6 +1786,7 @@ end
         # Severity split is recomputed from exactly what the DM committed.
         apply_damage_override!(resolved, over[:damages]) if over[:damages]
         resolved = apply_cast_damage_reactions(resolved, p[:damage_reactions], commit: true)
+        resolved = resolved.map { |t| wound_bleeding(t, spell, tier) }
         pool_spends.each { |s| spend_combat_pool(s[:id], s[:amount].to_i) }
         apply_luck_spends(p[:luck])
         mana_spent = mana_cost.positive? ? caster_inst.apply_mana_cost(amount: mana_cost, mana_max: mana_max) : 0
@@ -1813,6 +1814,7 @@ end
         saturated = oversaturated_targets(resolved, held)
         tox = cast_toxicity(resolved, toxicity, tox_floor, commit: false)
         resolved = apply_cast_damage_reactions(resolved, p[:damage_reactions], commit: false)
+        resolved = resolved.map { |t| wound_bleeding(t, spell, tier) }
         previews = withhold_healing(resolved, saturated, spell).map { |t| preview_cast_target(t) }
         apply_bleed_reduction!(previews, spell[:bleed_reduction].to_i, commit: false)
         sus      = p[:sustain] && deep_symbolize(p[:sustain])
@@ -2006,6 +2008,17 @@ end
       DamageFeed.affliction(target_id, "Bleed #{amount}")
     rescue StandardError
       nil
+    end
+
+    # A Spell's physical damage causes bleeding (abilities_design.md → Affliction
+    # Spells): the damage dealt, after reductions, + twice the Spell's Tier.
+    def wound_bleeding(target, spell, inflicter_tier)
+      dealt = Array(target[:effects]).sum do |e|
+        e[:kind].to_s == 'damage' && Severity.physical?(e[:damage_type] || 'physical') ? e[:amount].to_i : 0
+      end
+      return target unless dealt.positive? && !bleed_immunity(target[:id])
+      potency = dealt + (Creatures::Config.tier_multiplier(spell[:tier].to_i) * 2).floor
+      target.merge(effects: target[:effects] + [{ kind: 'affliction', name: 'bleeding', amount: potency, tier: inflicter_tier }])
     end
 
     # Undead never bleed: the Ability that makes the target immune, or nil

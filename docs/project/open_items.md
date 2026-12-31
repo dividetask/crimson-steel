@@ -25,7 +25,7 @@ The author's rulings on how Spells are written and resolved: [spell_rework_conte
 
 ## Rules to define elsewhere
 
-- **Durability Damage** — what it does to an Item (Equipment stores the counter; nothing reads it). Rending Chord deals it.
+- **Durability Damage** — what it does to an Item (Equipment stores the counter; nothing reads it).
 - **Spirit Agenda tables** — the Human, Wild and Druid Agenda tables are still to be written; the spirit tables (`roll_tables.yaml`) already send rolls to them. Spirits are DM-run NPCs; the tables only help the DM generate one quickly.
 - **Mirrored** armor property — not yet defined.
 - **`mage_hand_legerdemain`** — modifies Mage Hand; Mage Hand still needs converting to a Tier 0–5 series.

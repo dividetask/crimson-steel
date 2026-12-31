@@ -1036,3 +1036,17 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Done:** Strangling Vines' and Poisonous Vines' bleeding and venom start from the damage dealt + double the Tier. This replaces entry 102's "before the target's reductions". A force hit causes no bleeding. The rule is in conditions_design.md → Afflictions. Sneak damage's +10s are written there only: the app doesn't run them.
 
 **Open (with the author):** the revised Rending Chord draft (entry 105).
+
+## 107. Rending Chord approved (2026-12-31)
+
+**Said (in the project chat), to the revised draft:** "Yes to rending chord"
+
+**Done:** built as drafted. Slashing damage once per cast, on the elemental spells' ladder.
+- Tier 0 strikes one creature; Tier 1 strikes one and splashes those around it.
+- Tier 2 is a 10-foot radius: ringing ears on a failed save, muffled hearing on a fumble.
+- Tier 3 is a 20-foot radius on enemies only: deafened on a failed save, muffled hearing on a made one. The hearing effects last rank turns.
+- Gone: repeating it each turn, and its Durability Damage. No spell places its area again by channel any more, so that code is removed.
+
+New rule: a spell that deals bludgeoning, slashing or piercing damage causes bleeding, at the damage dealt after armor + double the Tier. Rending Chord is the only spell it adds bleeding to; the vines' strikes already bled.
+
+**Picked by the project chat's Claude, not by the author:** Rending Chord's damage threshold is 5, a slashing weapon's. The draft named none, and at 0 most of its damage would have been major. The vines' strikes keep their 0.

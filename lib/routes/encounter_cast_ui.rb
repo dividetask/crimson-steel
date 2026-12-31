@@ -279,14 +279,14 @@ helpers do
   end
 
   # What channeling a held Spell does: :aim (a cone aimed again), :attack (a
-  # fire channel that attacks again: Rending Chord), :check (a fire channel
+  # fire channel that attacks again), :check (a fire channel
   # whose effect scales with a casting check: Heal's bleeding), or :upkeep
   # (nothing rolled; the Spell goes on).
   def channel_kind(variant, raw, area)
     return :aim if aimed_cone?(variant, area)
     ch = variant['channel'] || raw['channel'] || {}
     return :upkeep unless ch['mode'].to_s == 'fire'
-    return :attack if ch['attack_roll'] || moving_area?(variant, area)
+    return :attack if ch['attack_roll']
     return :check if (ch['effect_hash'] || {})['bleed_reduction']
     :upkeep
   end
@@ -295,13 +295,6 @@ helpers do
   def channel_attack?(variant)
     ch = (variant && variant['channel']) || {}
     ch['mode'].to_s == 'fire' && !!ch['attack_roll'] && !variant['attack_roll'] && Array(variant['save']).empty?
-  end
-
-  # A fire channel that places its Area anew each turn (Grand Rending Chord).
-  def moving_area?(variant, area)
-    ch = (variant && variant['channel']) || {}
-    area.is_a?(Hash) && area['anchor'].to_s != 'caster' && ch['mode'].to_s == 'fire' && !!ch['retarget'] &&
-      Array(variant['save']).any?
   end
 
   # Who has rolled a Save against an aimed Spell, as the panels read it:
