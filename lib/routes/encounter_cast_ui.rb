@@ -121,10 +121,11 @@ helpers do
              granted_item_castables(caster, acc, pool, mana_left, ready: names)
     lost = ready.reject { |e| spells.any? { |sp| sp[:finishing] && sp[:name].to_s == e[:spell_name].to_s } }
     spells = spells.flat_map { |sp| [sp, *alt_aim_castables(sp)] }
-    all = channel_castables(caster, acc, pool) + spells + lost.map do |e|
+    spells += lost.map do |e|
       castable_descriptor(acc, e[:spell_name].to_s, e[:spell_tier], pool, mana_left,
                           skill: e[:cast_skill], mana_cost: 0, finishing: true)
     end
+    all = channel_castables(caster, acc, pool) + spells.flat_map { |sp| [sp, *recharge_castables(caster, sp)] }
     mark_suppressed(caster, acc, all)
   end
 
@@ -410,10 +411,59 @@ helpers do
       vname = spell_variant_name(it[:spell], it[:tier])
       next if known.include?(vname)
       v    = spell_variant_definition(vname)
-      cost = mana_cost_for_tier(it[:tier])
-      castable_descriptor(acc, vname, it[:tier], pool, mana_left,
-                          skill: best_item_skill(acc, v), mana_cost: cost,
-                          finishing: ready.include?(vname.to_s)).merge(item_form: it[:form].to_s)
+      wand = it[:wand]
+      cost = wand ? 0 : mana_cost_for_tier(it[:tier])
+      sp = castable_descriptor(acc, vname, it[:tier], pool, mana_left,
+                               skill: best_item_skill(acc, v), mana_cost: cost,
+                               finishing: ready.include?(vname.to_s)).merge(item_form: it[:form].to_s)
+      next sp unless wand
+      sp[:wand] = wand
+      sp[:suppressed] = 'the wand is empty' if wand[:charges].zero? && !sp[:finishing]
+      sp
+    end
+  end
+
+  # equipment_design.md → Wand charges: the Wand a cast of +name+ is made
+  # through, { ref:, owner:, charges:, … }, or nil when its caster has the
+  # Spell from a class, or from an Item that is no Wand.
+  def cast_wand(creature_id, acc, name)
+    known = (CreatureSheet.spells(acc) rescue []).any? { |g| Array(g[:names]).map(&:to_s).include?(name.to_s) }
+    return nil if known
+    granted_spell_items(creature_id).find { |it| spell_variant_name(it[:spell], it[:tier]).to_s == name.to_s }&.dig(:wand)
+  end
+
+  WAND_KEY = /\A(.+)@wand:([^:|]+):(\d+)\z/.freeze
+
+  # The Mana a Spell restores (Recharge), 0 for any other.
+  def spell_mana_restored(name, tier)
+    base, = spell_base_axis(name)
+    Array((Abilities.resolve_spell(base, tier: tier) || {})[:effects]).sum { |e| e.transform_keys(&:to_s)['mana'].to_i }
+  rescue StandardError
+    0
+  end
+
+  # The Wands a caster may recharge: its own, and those of the Player
+  # Characters with it. Full ones are left out.
+  def rechargeable_wands(caster)
+    encounter_state.combatants.flat_map do |c|
+      next [] unless c[:id] == caster[:id] || creature_is_pc?(c[:creature_id])
+      (Equipment.instance.get_inventory(equipment_owner(c[:creature_id])) || []).each_with_index.filter_map do |s, i|
+        next unless Wands.wand?(s) && !(v = Wands.view(s))[:full]
+        { creature_id: c[:creature_id], ref: i, holder: tracker_name(c),
+          name: CreatureSheet.item_display_name(s, Equipment.catalog), **v }
+      end
+    end
+  end
+
+  # A Spell that restores Mana, cast on a Wand: one more entry in the Cast
+  # list for each Wand, with nothing to roll. Never from a Wand itself.
+  def recharge_castables(caster, sp)
+    return [] if sp[:channeling] || sp[:begins] || sp[:item] || sp[:wand] || !spell_mana_restored(sp[:name], sp[:tier]).positive?
+    rechargeable_wands(caster).map do |w|
+      sp.merge(key: "#{sp[:key]}@wand:#{w[:creature_id]}:#{w[:ref]}",
+               display: "#{sp[:display]} on #{w[:name]} (#{w[:holder]}, #{w[:charges]} of #{w[:max]} charges)",
+               requires_roll: false, save: nil, attack_roll: false, multi_max: nil, no_target: true, hostile: false,
+               skill_options: [Array(sp[:skill_options]).first].compact)
     end
   end
 
@@ -686,10 +736,20 @@ helpers do
       next [] unless defn['grants_spell']
       form = item_form_of(s.item_type, defn)
       display = CreatureSheet.item_display_name(s, cat)
+      wand = Wands.view(s, cat).merge(ref: i, owner: equipment_owner(creature_id), name: display) if Wands.wand?(s, cat)
       granted_spell_names(s, defn).map do |spell|
         { ref: i, item_type: s.item_type, display: display,
-          spell: spell, tier: granted_spell_tier(spell, s.tier), form: form }
+          spell: spell, tier: (wand ? Wands.spell(s, cat)[:tier] : granted_spell_tier(spell, s.tier)), form: form, wand: wand }
       end
+    end.then { |items| one_source_per_spell(items) }
+  end
+
+  # Of two sources of one Spell, the first Wand with a charge, else the Item
+  # that needs none, else an empty Wand.
+  def one_source_per_spell(items)
+    return items if items.none? { |it| it[:wand] }
+    items.group_by { |it| spell_variant_name(it[:spell], it[:tier]).to_s }.values.map do |same|
+      same.find { |it| it[:wand] && it[:wand][:charges].positive? } || same.find { |it| it[:wand].nil? } || same.first
     end
   end
 
@@ -728,27 +788,7 @@ helpers do
     names.compact.map(&:to_s)
   end
 
-  def granted_spell_tier(spell, stack_tier)
-    entry = (Abilities.catalog.ability(spell) rescue nil)
-    t = entry && entry['tier']
-    return t if t.is_a?(Integer) # single-tier base key
-    if entry && t.is_a?(Array)
-      # Tier-axis base key. When the spell distinguishes its tiers by name
-      # (a name/prefix/suffix axis, e.g. Spark Shower → Shooting Stars), the
-      # granted name is a specific variant, so use that variant's tier.
-      # When the tiers are nameless (e.g. Resistance), the item's stack tier
-      # selects the variant.
-      named = %w[name prefix suffix].any? { |k| entry[k].is_a?(Array) }
-      if named
-        info = (CreatureSheet.spell_info(spell) rescue nil)
-        return info[:tier].to_i if info && info[:tier]
-      end
-      return stack_tier
-    end
-    # Not a base key — a specific variant name (e.g. "Shooting Stars").
-    info = (CreatureSheet.spell_info(spell) rescue nil)
-    (info && info[:tier]) ? info[:tier].to_i : stack_tier
-  end
+  def granted_spell_tier(spell, stack_tier) = CreatureSheet.granted_spell_tier(spell, stack_tier)
 
   def consumable_spell_items(creature_id)
     cat   = Equipment.catalog

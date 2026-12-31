@@ -84,6 +84,26 @@ module Equipment
     end
 
     def scroll_price_fraction = Float(@data['Scroll Price Fraction'] || 0.5)
+    def default_wand_charges  = Integer(@data['Default Wand Charges'] || 3)
+    def wand_price_multiplier = Integer(@data['Wand Price Multiplier'] || 5)
+    def wand_price_share      = int_keyed(@data['Wand Price Share'] || {})
+    def wand_price_rounding   = Integer(@data['Wand Price Rounding'] || 5)
+
+    # A Wand that holds a Spell, not the plain Wand among the Misc Items.
+    def wand?(name) = self.class.wand_definition?(name, definition_of(name))
+
+    def self.wand_definition?(name, defn)
+      defn ||= {}
+      !!defn['grants_spell'] && (defn['form'] || name).to_s.downcase.include?('wand')
+    end
+
+    def wand_max_charges(stack)
+      (stack.max_charges || default_wand_charges).to_i.clamp(minimum_wand_charges, maximum_wand_charges)
+    end
+
+    def wand_check_overhead(tier) = int_keyed(@data['Wand Check Successes Before Charges'] || {})[tier.to_i].to_i
+    def minimum_wand_charges  = Integer(@data['Minimum Wand Charges'] || 1)
+    def maximum_wand_charges  = Integer(@data['Maximum Wand Charges'] || 10)
     def hardness_per_tier     = Integer(@data['Hardness Per Tier'] || 2)
     def max_held_weapons      = Integer(@data['Max Held Weapons'] || 2)
     # Items a slot holds at once; a slot not listed holds one.

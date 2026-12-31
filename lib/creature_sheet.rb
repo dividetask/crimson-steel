@@ -637,6 +637,8 @@ module CreatureSheet
       next unless defn['grants_spell']
       if defn['spells'].is_a?(Array)
         keys.concat(defn['spells'])
+      elsif Wands.wand?(s, cat)
+        keys << Wands.spell(s, cat)[:name]
       elsif defn['spell']
         keys << defn['spell']
       end
@@ -644,6 +646,29 @@ module CreatureSheet
     spell_groups(keys.compact)
   rescue StandardError
     []
+  end
+
+  # The Tier an Item casts the Spell it grants at.
+  def granted_spell_tier(spell, stack_tier)
+    entry = (Abilities.catalog.ability(spell) rescue nil)
+    t = entry && entry['tier']
+    return t if t.is_a?(Integer) # single-tier base key
+    if entry && t.is_a?(Array)
+      # Tier-axis base key. When the spell distinguishes its tiers by name
+      # (a name/prefix/suffix axis, e.g. Spark Shower → Shooting Stars), the
+      # granted name is a specific variant, so use that variant's tier.
+      # When the tiers are nameless (e.g. Resistance), the item's stack tier
+      # selects the variant.
+      named = %w[name prefix suffix].any? { |k| entry[k].is_a?(Array) }
+      if named
+        info = (spell_info(spell) rescue nil)
+        return info[:tier].to_i if info && info[:tier]
+      end
+      return stack_tier
+    end
+    # Not a base key — a specific variant name (e.g. "Shooting Stars").
+    info = (spell_info(spell) rescue nil)
+    (info && info[:tier]) ? info[:tier].to_i : stack_tier
   end
 
   # Group a list of spell keys into [{ tier:, names: }] ordered by Tier.

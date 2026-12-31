@@ -60,4 +60,27 @@ RSpec.describe Equipment::Pricing do
   it "prices a Gem at the Stack's own value_in_gold" do
     expect(price(catalog, item_type: 'Gem', value_in_gold: 250, tier: 0)).to eq(250)
   end
+
+  # equipment_tests.md → Item Forms price by their Spell's Tier.
+  describe 'a Wand' do
+    let(:catalog) { Equipment.catalog }
+
+    def wand(tier, charges, **more) = price(catalog, item_type: 'Wand of Benign Transposition', tier: tier, max_charges: charges, **more)
+
+    it 'is priced by its Tier and the charges it can hold' do
+      expect((1..10).map { |n| wand(1, n) }).to eq([250, 750, 1250, 1500, 1875, 2375, 3000, 3750, 4625, 5625])
+      expect((0..5).map { |t| wand(t, 3) }).to eq([625, 1250, 5000, 20_000, 80_000, 400_000])
+      expect([1, 2, 3, 5, 8, 10].map { |n| wand(0, n) }).to eq([125, 375, 625, 940, 1875, 2815])
+      expect(wand(5, 10)).to eq(1_800_000)
+    end
+
+    it 'costs the standard price with no charges recorded, and the same empty' do
+      expect(wand(1, nil)).to eq(1250)
+      expect(wand(1, 3, stored_mana: 0)).to eq(1250)
+    end
+
+    it 'leaves the plain Wand at its Base Price' do
+      expect(price(catalog, item_type: 'Wand', tier: 0)).to eq(25)
+    end
+  end
 end
