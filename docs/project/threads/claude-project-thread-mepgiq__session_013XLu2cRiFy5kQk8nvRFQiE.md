@@ -84,3 +84,25 @@ Rated again: T2 on par at 2 major damage (a failed first save now always costs a
 **Decided:** Call of Kali Ma keeps its damage and area at every tier, and the Paralysis spells stay as they are. The ratings file records it, and the suggestions for them are dropped.
 
 **Open (with the author):** the suggestions for the other spells, Mass Paralyze (Daze group) among them, and whether Call of Kali Ma should need Restricted Magic.
+
+## 9. Walkthrough of every spell to change (2026-12-31)
+
+**Said (in the project chat):** "Walk me through each spell you want to change. Show me each tier of it and when appropriate show me other spells that you are using to justify your reason to change"
+
+**Done (no spell changed):** `spells/balance_walkthrough.md` in the project's files takes twelve cases, strongest first: each tier as it is, the problem, the spells it is compared with, the change with simulated numbers before and after, and its cost.
+- Spiritual Weapon T2, T3: no free attacks.
+- Cold, all tiers: shock is half the damage.
+- Electricity: T3 stuns only on a fumble; shock is half the damage at T2 and T3.
+- Fear T1 to T3: a save at the start of each turn, ending the fear when that turn ends.
+- Spark Shower T2, T3: blind for 1 turn.
+- Radiant against undead: a quarter of it is major; Brilliant Light no longer doubles against undead.
+- Strangling and Poisonous Vines: threshold 3.
+- Mass Paralyze: 10-foot radius.
+- Acid: half the damage goes into the counter.
+- Terrifying Phantasm: another save after each later hit.
+- Harm T0 to T2: 8 minor; 10 and 4; 12 and 6.
+- Overwhelming Grief: half the attribute.
+
+Dropped because the test failed: a Fear save that ends it at once, half of radiant as major, ordinary spell damage for Harm.
+
+**Open (with the author):** which of the twelve to make, and whether 4 rounds is a fair fight length.
