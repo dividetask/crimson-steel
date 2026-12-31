@@ -28,7 +28,7 @@ module Wands
   end
 
   def max_charges(stack, catalog = Equipment.catalog)
-    (stack.max_charges || catalog.default_wand_charges).to_i
+    (stack.max_charges || catalog.default_wand_charges).to_i.clamp(0, catalog.maximum_wand_charges)
   end
 
   # A Wand nobody has recorded Mana for is full.
@@ -78,7 +78,7 @@ module Wands
   # The DM's own numbers; +charges+ nil fills it.
   def set!(owner, ref, max:, charges: nil)
     change(owner, ref) do |s|
-      s.max_charges = [max.to_i, Equipment.catalog.minimum_wand_charges].max
+      s.max_charges = max.to_i.clamp(Equipment.catalog.minimum_wand_charges, Equipment.catalog.maximum_wand_charges)
       n = charges.nil? ? s.max_charges : charges.to_i.clamp(0, s.max_charges)
       s.stored_mana = n * charge_cost(s)
     end

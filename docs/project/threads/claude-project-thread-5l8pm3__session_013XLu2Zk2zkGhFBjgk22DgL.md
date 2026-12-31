@@ -59,3 +59,25 @@ Wizards: Court Mage (Tier 1, level 4), Battle Mage (Tier 2, level 7), Archmage
 | Tier 3 | 13 (10–16) | 10 (7–13) | 7 (4–10) |
 
 **Open:** whether one charge per net success stays, and whether there is a cap.
+
+## 4. Cap, the two old wands, and what a wand is worth (2026-12-31)
+
+**Asked:** "Cap it at 10. Make it 3. We should determine values of these wands
+based upon charges and tier of spell. Pathfinder grants 50 charges but no
+refills. Their staves are the closest anology but they are super expensive.
+What do you recommend".
+
+**Done:** no wand holds more than 10 charges, by check or by hand
+(`Maximum Wand Charges`). A wand with no recorded check holds 3 instead of 5,
+which is what Cottonballs' two wands are; `data/` was not changed. One charge
+per net success stays. Pending issue 005 follows the new numbers.
+
+**Recommended, not built:** price = Base Price 25 + maximum charges × the
+price of a potion of the spell's Tier (the Tier Surcharge ÷ 5). 5 charges
+costs what every wand costs today; Cottonballs' wands are 175 gold each. No
+separate premium for the crafter's Tier, since a better crafter's wand has
+more charges. Pathfinder for comparison, per spell level × caster level:
+wand 750 (50 charges, 15 a charge), staff 400 (10 charges, 40 a charge,
+one regained a day, caster level at least 8).
+
+**Open:** whether the author agrees with the price formula.

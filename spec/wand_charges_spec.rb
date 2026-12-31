@@ -73,22 +73,22 @@ RSpec.describe 'Wand charges' do
   def castables(who = @cid, a = acc) = helpers.send(:spell_castables, who, a, 10, 20)
 
   it 'is full at the default maximum until its charges are recorded' do
-    expect(charges).to eq([5, 5])
+    expect(charges).to eq([3, 3])
     expect(stack.to_h).not_to include('max_charges', 'stored_mana')
   end
 
   it 'casts for one charge and none of the caster’s Mana' do
     status, res = cast('Benign Transposition')
     expect([status, res[:committed]]).to eq([200, true])
-    expect(charges).to eq([4, 5])
-    expect(stack.stored_mana).to eq(16)
+    expect(charges).to eq([2, 3])
+    expect(stack.stored_mana).to eq(8)
     expect(mana_spent).to eq(0)
   end
 
   it 'takes nothing for a preview' do
     _, res = cast('Benign Transposition', commit: false)
-    expect(res[:wand]).to eq(label: 'Wand of Benign Transposition', value: '1 charge (4 of 5 left)')
-    expect(charges).to eq([5, 5])
+    expect(res[:wand]).to eq(label: 'Wand of Benign Transposition', value: '1 charge (2 of 3 left)')
+    expect(charges).to eq([3, 3])
   end
 
   it 'takes the charge when a request with nothing to roll is applied out of combat' do
@@ -96,7 +96,7 @@ RSpec.describe 'Wand charges' do
                   actor_name: 'Cottonballs', declared_pool_cost: 0, done!: nil, kind: 'cast')
     allow(helpers).to receive(:flow_names).and_return(Hash.new('someone'))
     expect(helpers.send(:commit_plain_cast!, flow)).to be_nil
-    expect(charges).to eq([4, 5])
+    expect(charges).to eq([2, 3])
     expect(mana_spent).to eq(0)
   end
 
@@ -145,7 +145,7 @@ RSpec.describe 'Wand charges' do
       opts = helpers.send(:api_turn_options, @cid)
       through = opts.find { |o| o[:key] == 'cast:Benign Transposition' }
       expect(through).to include(mana_cost: 0, disabled: false)
-      expect(through[:detail]).to start_with('wand: 2 of 5 charges')
+      expect(through[:detail]).to start_with('wand: 2 of 3 charges')
       refill = opts.find { |o| o[:key] == 'cast:Minor Recharge@wand:r1:0' }
       expect(refill).to include(mana_cost: 4, target: 'none', disabled: false, dice: [])
       flow, err = helpers.send(:start_cast_flow, @cid, refill, nil, nil)
@@ -199,21 +199,30 @@ RSpec.describe 'Wand charges' do
       expect(charges).to eq([1, 1])
     end
 
+    it 'gives no more than the most a Wand holds' do
+      allow(RollLog.store).to receive(:add)
+      allow(ActionFlow).to receive(:dois).and_return(13)
+      post '/inventory/wand_check', { creature_id: 'r1', index: 0, crafter_id: 'r2' }, 'REMOTE_ADDR' => '127.0.0.1', 'HTTP_HOST' => 'localhost'
+      expect(charges).to eq([10, 10])
+    end
+
     it 'is the DM’s' do
       %w[wand wand_check].each do |path|
         post "/inventory/#{path}", { creature_id: 'r1', index: 0, crafter_id: 'r2', max: 9, charges: 9 }, 'REMOTE_ADDR' => '192.168.1.9', 'HTTP_HOST' => 'localhost'
         expect(last_response.status).to eq(403)
       end
-      expect(charges).to eq([5, 5])
+      expect(charges).to eq([3, 3])
     end
   end
 
   it 'the DM sets by hand' do
     post '/inventory/wand', { creature_id: 'r1', index: 0, max: 6, charges: 2 }, 'REMOTE_ADDR' => '127.0.0.1', 'HTTP_HOST' => 'localhost'
     expect(charges).to eq([2, 6])
+    post '/inventory/wand', { creature_id: 'r1', index: 0, max: 12, charges: 12 }, 'REMOTE_ADDR' => '127.0.0.1', 'HTTP_HOST' => 'localhost'
+    expect(charges).to eq([10, 10])
   end
 
   it 'reads on the Item’s card' do
-    expect(ItemMechanics.for(stack, Equipment.catalog)[:lines]).to eq(['5 of 5 charges, 4 mana each.'])
+    expect(ItemMechanics.for(stack, Equipment.catalog)[:lines]).to eq(['3 of 3 charges, 4 mana each.'])
   end
 end

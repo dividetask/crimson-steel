@@ -147,9 +147,11 @@ Default Property Position: prefix
 # WAND CHARGES
 # =====================================================================
 # The maximum of a Wand nobody has recorded a crafting check for.
-Default Wand Charges: 5
+Default Wand Charges: 3
 # The least a crafting check gives.
 Minimum Wand Charges: 1
+# The most any Wand holds, whoever made it.
+Maximum Wand Charges: 10
 
 # =====================================================================
 # ITEM CONSUMPTION

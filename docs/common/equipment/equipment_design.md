@@ -535,8 +535,8 @@ Tier, so its charges are `floor(stored Mana / Mana Cost)`.
   Dice Cap, in the skill they are best at for its Spell (*Casting skill*,
   above), with their own Inherent bonus and with the Wand's (*Tier Minimum
   Inherent Bonus* of the Wand's Tier) as an Inherent penalty. The net successes
-  are the maximum number of charges, never below {{Minimum Wand Charges}}. The
-  Wand is made full.
+  are the maximum number of charges, never below {{Minimum Wand Charges}} nor
+  above {{Maximum Wand Charges}}, which no Wand exceeds. The Wand is made full.
 - A Wand with no recorded check holds {{Default Wand Charges}}, and one with no
   recorded Mana is full.
 - A spell the wielder also has from a Class is cast as that Class casts it, for

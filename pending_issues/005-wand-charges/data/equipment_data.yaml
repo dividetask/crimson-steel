@@ -273,8 +273,8 @@ characters:
     - item: Wand of Benign Transposition
       tier: 1
       equipped: true
-      max_charges: 5
-      stored_mana: 20
+      max_charges: 3
+      stored_mana: 12
     - item: Wand of Expeditious Excavation
       tier: 1
       equipped: true

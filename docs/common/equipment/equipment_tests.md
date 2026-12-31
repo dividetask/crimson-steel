@@ -334,9 +334,9 @@ A Tier 0 Potion is `floor(250 × 0.5 / 10 × 2.0) = 25`, a Tier 0 Scroll `floor(
 
 **Item-Only spell exposed via Is Item-Only.** When the Abilities catalog flags `dragon_breath` as `item_only: true`, *Is Item-Only?* returns true. Other spells return false.
 
-**A Wand's charges.** A Tier 1 Wand (4 Mana a charge) with no record holds 5 of 5 charges, 20 Mana. A cast takes 4 and none of the caster's Mana. With 3 Mana stored it cannot be cast from; Minor Recharge (4 Mana) brings it to 7, one charge and 3 toward the next. With a maximum of 3, Basic Recharge twice stores 12, not 19.
+**A Wand's charges.** A Tier 1 Wand (4 Mana a charge) with no record holds 3 of 3 charges, 12 Mana. A cast takes 4 and none of the caster's Mana. With 3 Mana stored it cannot be cast from; Minor Recharge (4 Mana) brings it to 7, one charge and 3 toward the next. With a maximum of 3, Basic Recharge twice stores 12, not 19.
 
-**A crafter's check sets the maximum.** A Tier 2 crafter making a Tier 1 Wand rolls with Inherent +2 and Inherent −1. 7 net successes: 7 of 7 charges. −2: 1 of 1.
+**A crafter's check sets the maximum.** A Tier 2 crafter making a Tier 1 Wand rolls with Inherent +2 and Inherent −1. 7 net successes: 7 of 7 charges. 13: 10 of 10. −2: 1 of 1.
 
 **A Wand cannot recharge a Wand.** *Basic Recharge* cast through a Wand of Recharge at another Wand is refused, and takes no charge.
 
