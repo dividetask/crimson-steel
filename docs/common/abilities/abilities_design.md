@@ -21,7 +21,7 @@ Sibling domains:
 | --- | --- |
 | Tier | The spell tier, from 0 to 5. It sets the mana cost and adds to the casting roll. |
 | School | Its school of magic, sometimes with a subschool. |
-| Casting skills | The skills that can cast it; arcana if none is named. |
+| Casting skills | The skills that can cast it. A spell that names none is learned only by a cleric with its domain. |
 | Casting time | The action it takes: a main action unless stated. |
 | Range | Self, touch, close, medium, long, or a distance in feet. |
 | Target | You, an object, a number of creatures, or every creature in range. |
@@ -274,10 +274,10 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `description_prefix` | string | no | Text shared by every Variant, written once. The resolved description of a Variant is `description_prefix`, a space, then the Variant's `description`. |
 | `description_end` | string | no | Text shared by every Variant, written once, appended after the Variant's `description` with a space between. |
 | `roll_table` | string or list of string | no | Name, or names, of tables in `roll_tables.yaml`. On a Talent the table is rolled when the Ability fires. On a Spell, its caster rolls the tables once per Success of the casting check as the cast is committed, each table in the order named (Hearsay: for each spirit drawn, *Town Spirits* and then *Spirit Interests*) — `../encounter/encounter_design.md` → *Roll Tables of a Spell*. What one such draw is called when the players are told how many were made is `Roll Table Draw Names`, keyed by the Spell's first table. |
-| `skills` | list of string | no | Keys into `Casting Skills List`. **Default `[arcana]`** when omitted. |
+| `skills` | list of string | no | Keys into `Casting Skills List`. **Default `[]`** when omitted: no Class learns the Spell by its casting Skill, only a Cleric through its `domains`. |
 | `items` | list of string | spell only | Keys into `Item Forms`. **Default `[]`** when omitted. Rejected on Talents. Universal forms appended at lookup unless `item_only`. |
 | `item_only` | bool | spell only | Default `false`. Suppresses universal item form appending. Rejected on Talents. |
-| `no_scroll` | bool | spell only | Default `false`. The Spell has no Scroll, in the store or anywhere (Timely Inspiration, a reaction no Scroll is quick enough for). In a Variant Override, that version alone (Flicker). |
+| `no_scroll` | bool | spell only | Default `false`. The Spell has no Scroll, in the store or anywhere (Healing Word and Timely Inspiration, reactions no Scroll is quick enough for). In a Variant Override, that version alone (Flicker). |
 | `polarity` | enum | spell only | One of `positive` (a beneficial Spell: cure, buff, voluntary attunement) or `forced` (a harmful or involuntary one). It signs the damage magnitudes (*Resolve Spell*), and Improved Healing lowers the Magic Toxicity of `positive` Spells only. **Optional** — when omitted it is inferred at resolution time (`forced` when the Spell has `attack_roll: true`, a `damage_type`, or a damage Effect string; `positive` otherwise). Rejected on Talents. |
 | `area` | Area | no | Turns the Ability into AOE. |
 | `properties` | list of string | no | Keys into `Properties`. Shown after the school with the `descriptors`, and defined where the Spell's conditions are: *Enchantment (delusion) [language-dependent]*. |
@@ -298,7 +298,7 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 The loader applies these defaults to a Catalog Ability that does not declare the field:
 
 - `activation_time` → `main`
-- `skills` → `[arcana]`
+- `skills` → `[]`
 - `items` → `[]`
 - `save` → `[]`
 - `requires_willing` → `false` (or `true` if `target: self`)

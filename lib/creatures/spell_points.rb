@@ -65,7 +65,6 @@ module Creatures
 
     def in_pool?(sel, spell)
       skills = Array(spell['skills']).map(&:to_s)
-      skills = ['arcana'] if skills.empty? # catalog default per spells.yaml
       if lower_versions_needed?(sel)
         return false unless study_skills(sel).any? { |k| skills.any? { |s| k.end_with?('_') ? s.start_with?(k) : s == k } }
         schools = Array(sel['schools']).map(&:to_s)

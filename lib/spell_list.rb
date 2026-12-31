@@ -147,7 +147,7 @@ module SpellList
 
   def row_for(v, universal, spell = nil)
     tier   = v['tier'].is_a?(Integer) ? v['tier'] : Array(v['tier']).map(&:to_i).min
-    skills = base_skills(v).reject { |s| universal.include?(s) }
+    skills = Array(v['skills']).map(&:to_s).reject { |s| universal.include?(s) }
     saves  = Array(v['save']).filter_map { |s| s.is_a?(Hash) && s['attribute'] ? s['attribute'].to_s : nil }.uniq
     {
       name:         v['name'].to_s.strip,
@@ -161,11 +161,6 @@ module SpellList
       activation:   activation_label(v['activation_time']),
       icon:         SpellIcons.web_path_or_default(v['name'].to_s.strip, spell)
     }
-  end
-
-  def base_skills(entry)
-    s = Array(entry['skills']).map(&:to_s)
-    s.empty? ? ['arcana'] : s
   end
 
   def titleize(key)

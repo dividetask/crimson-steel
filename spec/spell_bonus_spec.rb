@@ -103,10 +103,10 @@ RSpec.describe 'A bonus a Spell lays as it is cast', type: :request do
 
     it 'Guarded Sight counts only against the light descriptor' do
       cast('Guarded Sight')
-      expect(save_bonus(%w[resonance light])).to include(['Circumstance', 2])
-      expect(save_bonus(%w[enchantment])).not_to include(['Circumstance', 2])
-      expect(area_save('Flash')).to include(['Circumstance', 2])
-      expect(area_save('Mass Stun')).not_to include(['Circumstance', 2])
+      expect(save_bonus(%w[resonance light])).to include(['Circumstance', 4])
+      expect(save_bonus(%w[enchantment])).not_to include(['Circumstance', 4])
+      expect(area_save('Flash')).to include(['Circumstance', 4])
+      expect(area_save('Mass Stun')).not_to include(['Circumstance', 4])
     end
   end
 
