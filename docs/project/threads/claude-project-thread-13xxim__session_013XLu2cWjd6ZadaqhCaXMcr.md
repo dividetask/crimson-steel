@@ -829,3 +829,16 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 - Grand Jingle simulated beside Improved Fear, Overwhelming Grief and Deadly Cloud (`spells/grand_jingle_power.md` in the project's files). It is still too strong: one Main Action nearly always kills lower-tier enemies anywhere in Long range. Suggested: it deals damage only while the caster concentrates.
 
 **Open:** Jingle, all four Tiers; nothing of it has changed yet.
+
+## 91. Jingle, all four Tiers (2026-12-31)
+
+**Said (in the project chat):** "They only have to end it once, not once per turn." Then, told that the tune's own penalty applied to the save that ends it: "Lol. It gives a penalty to saves including it's own. That is funny. Yes they shouldn't be affected by the spell for the save / Is that good now?" Then: "How are you calculating damage. This spell should be less damage then purely offensive spells of the same tier"
+
+**Done:**
+- Simulated with the ending save free of the -3: a same-tier enemy ends the tune in 1.3 tries (77% each), one a Tier lower in 3.2 (31%). No concentration needed. One success had always ended it for good; the penalty was what made that rare.
+- Damage lowered from a quarter of the attribute + Tier + Competency (12 for the caster tested, a storm's damage per turn) to Bonus Damage, Tier + Competency (6). The coordinator settled the amount to fit the author's rule and told the author the numbers.
+- The catalog: Faint (bonus action, 1 turn, no save), Lesser (bonus action, rank turns, 1 turn on a made save), Steady (every enemy in Close range, -2, concentration checks), Grand (Main Action, every enemy in Long range, -3, damage each turn, a Full Turn save to end it).
+- The app now applies the penalty to saves, shortens a made save to 1 turn, rolls Grand's save each turn and deals its damage, and leaves the -3 out of the save that ends it. The penalty to reactions and concentration checks is shown, not applied.
+- The project chat's notes to 01:26 UTC taken in (1d7ca68).
+
+**Open:** the author may still want another damage amount. Blur's partial concealment is not laid by a cast in Combat, only by its Potion out of it; seen on the way, not changed.

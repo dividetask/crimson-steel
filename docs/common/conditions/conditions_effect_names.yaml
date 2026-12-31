@@ -595,10 +595,15 @@ Effect Names:
         text: "Must attack only its challenger. Ends if the challenger is out of range."
 
   jingled:
-    description: "A tune is stuck in the target's head: a Circumstance penalty to its reactions and Perception checks, and at higher Tiers to Intelligence saves and concentration checks."
+    description: "A tune is stuck in the target's head, giving it a Circumstance penalty to reactions and saves, and to concentration checks from Tier 2."
+    metadata: { penalty: "the size of the penalty, 1 when absent" }
     mechanics:
+      - kind: modifier
+        modifier_type: Circumstance
+        amount: "0 - penalty"
+        applies_to: [save]
       - kind: display
-        text: "Penalty to reactions and Perception (and, by Tier, Intelligence saves and concentration)."
+        text: "The same penalty to reactions, and to concentration checks from Tier 2."
 
 # Not Conditions: what the app tracks on a creature. Applied, shown and
 # ended like an Effect Name, but never offered or defined as a Condition.

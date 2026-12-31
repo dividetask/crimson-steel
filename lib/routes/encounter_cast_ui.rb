@@ -63,7 +63,7 @@ helpers do
   # Save only calms (Calm) is not.
   def hostile_variant?(v)
     return false unless v.is_a?(Hash)
-    return true if v['attack_roll'] || v['slay'] || Array(v['damage_type']).compact.any?
+    return true if v['polarity'].to_s == 'forced' || v['attack_roll'] || v['slay'] || Array(v['damage_type']).compact.any?
     save = Array(v['save']).first or return false
     return false unless %w[target area_creatures].include?((save['save_target'] || 'target').to_s)
     laid = Array(save['fail']).map(&:to_s)

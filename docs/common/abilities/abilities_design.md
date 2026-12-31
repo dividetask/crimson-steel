@@ -260,7 +260,9 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `damage_mod` | `none` / `quarter` / `half` | no | Which mod of the casting attribute the Spell adds to its default damage (none, Quarter Mod or Half Mod). Absent means Quarter Mod. Kept out of the description. |
 | `damage_bonus` | `competency` / `skill_total` | no | What the casting Skill adds to default damage: its Competency (default), or its total bonus — Competency plus every other bonus on that Skill (an Item's, like magic drums on Perform: Percussion). |
 | `damage_successes` | `successes` / `aces` | no | What the casting check adds to default damage: 1 per Success (default), or 2 per Ace and nothing for other Successes. |
-| `effects` | list of Effect | no | Unconditional Effects — apply regardless of save. |
+| `effects` | list of Effect | no | Unconditional Effects — apply regardless of save. In Combat a cast lays the Conditions named here only for a `polarity: forced` Spell without a Save (Faint Jingle). |
+| `condition_values` | mapping | no | The number a Condition the Spell lays carries, by Effect Name (Steady Jingle: `{ jingled: 2 }`). |
+| `turn_save` | Turn Save | no | A Save against damage at the start of each of the target's turns. See *Turn Save*. |
 | `luck_grant` | `check_successes` | talent only | The Ability rolls a check with its `skills` and puts 1 Luck per Success in the user's own Luck pool, held until the start of the user's next turn (Magical Performance). Negative net Successes give the DM that much Luck instead. |
 | `effect_hash` | dict | no | Named values referenced from `description` and Effect strings. |
 | `channel` | Channel Block | no | Presence makes the Ability a Channeled Ability. |
@@ -335,6 +337,7 @@ A Spell's own `tier` in an `add` Formula is the `tier` its Effect Hash reads (*E
 | `above` | mapping or absent | Other results for a target whose score in `attribute` is higher than `score`: `{ attribute, score, <outcome_key>… }`, `fail` required. They replace every result of the Save Spec for that target. The score is the Effective Attribute, Ability Damage taken off (Lesser Paralyze: a Creature whose Wisdom is drained to 10 can be paralyzed). |
 | `attacked_alone` | bool | Default `false`. A Condition this Save lays that ends when its Creature or an ally is attacked (lulled) ends only when the Creature itself is (Calm Crowd). |
 | `damage_on_success` | `none` | A made save takes none of the Spell's default damage, where it otherwise takes half (Overwhelming Grief). |
+| `success_duration` | Duration or absent | How long the Conditions of a made Save last, when that is not as long as a failed one's (Lesser Jingle: 1 turn). |
 | `<outcome_key>` | Effect string | One entry per Save Outcome Key — `fail` (required), `success` (optional), `fumble` (optional). |
 
 An Effect string is one of:
@@ -402,8 +405,18 @@ On each of its caster's turns while the Spell lasts, the turn it is cast on incl
 | `attribute` | enum | Save attribute the target re-rolls. One of `str`, `dex`, `con`, `int`, `wis`, `cha`. |
 | `ends` | list of Effect Name | Free saves only: the Conditions a made save ends, of those the Spell laid; the others stay (Hideous Laughter: `[stunned]`, its target stays prone). All of them when absent. |
 | `on_success` | enum | `end` (default): a made save ends the effect. `step_down`: it moves the Spell's Condition one step down its ladder (blind → clouded vision → dazzled → none). A full turn action save is offered as *Save Again* (`../encounter/encounter_design.md` → *Break Free → Save Again*); a free one is rolled with the Affliction Saves before the turn starts (→ *Free Saves*). |
+| `unpenalized` | bool | Default `false`. The save ignores the penalty of the Condition it ends (Grand Jingle). Full turn saves only. |
 
 Resolution is caller-side: Combat presents the option to the target on its turn, whatever the effect takes away from that turn, and it is then the only action the turn offers a target that cannot otherwise act (`../encounter/encounter_design.md` → *A Creature that cannot act is skipped, not passed over*). On success, the effect ends.
+
+### Turn Save
+
+| Field | Type | Description |
+|---|---|---|
+| `attribute` | enum | Save attribute the target rolls. |
+| `damage_type` | Damage Type | The type of the damage a failed Save costs. |
+
+At the start of each of its turns, while a Condition the Spell laid lasts, the target makes the Save or takes the Spell's Bonus Damage, fixed at the cast (Grand Jingle). A made Save ends nothing. It is rolled with the Free Saves (`../encounter/encounter_design.md` → *Free Saves*).
 
 ### Channel Block
 

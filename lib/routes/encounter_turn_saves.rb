@@ -71,7 +71,7 @@ helpers do
         phone: phone, approved: !!rec[:approved], fudge: rec[:fudge] || 'none',
         circumstance: rec[:circumstance] || DiceResolution.circumstance_of(mods),
         rolled: !rec[:dois].nil?, amount: rec[:amount], new_potency: rec[:potency],
-        amount_label: free ? "#{free_save_conditions(free)} (1: stays, 0: ends)" : turn_save_amount_label(save[:affliction][:rule]['effect']),
+        amount_label: free ? free_save_amount_label(free) : turn_save_amount_label(save[:affliction][:rule]['effect']),
         dice_rolled: rec[:dice], save: save }
     end
   end
@@ -89,6 +89,11 @@ helpers do
   # "Stunned and Prone"
   def free_save_conditions(free) = free[:conditions].map { |c| condition_label(c[:name]) }.join(' and ')
 
+  def free_save_amount_label(free)
+    return "#{free[:damage]} #{free[:damage_type]} damage (1: taken, 0: not)" if free[:damage]
+    "#{free_save_conditions(free)} (1: stays, 0: ends)"
+  end
+
   # "Confused (Lingering Confusion)"
   def free_save_label(free)
     [free_save_conditions(free), ("(#{free[:spell]})" unless free[:spell].to_s.empty?)].compact.join(' ')
@@ -96,6 +101,7 @@ helpers do
 
   # What a Free Save does: +stays+, or what a made one leaves.
   def free_save_result_text(free, stays:)
+    return stays ? "#{free[:damage]} #{free[:damage_type]} damage" : 'no damage' if free[:damage]
     return "#{free_save_conditions(free)} stays" if stays
     free[:conditions].map do |c|
       c[:leaves] ? "#{condition_label(c[:name])} becomes #{condition_label(c[:leaves])}" : "#{condition_label(c[:name])} ends"
