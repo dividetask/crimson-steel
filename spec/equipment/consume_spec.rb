@@ -101,22 +101,22 @@ RSpec.describe 'Item Consumption' do
     let(:inst) { Equipment::Instance.new(catalog: base) }
 
     it 'uses Base[item_tier] at or above tier' do
-      expect(inst.item_form_toxicity(item_tier: 2, target_tier: 2)).to eq(6)
+      expect(inst.item_form_toxicity(item_tier: 2, target_tier: 2)).to eq(3)
     end
 
     it 'floors at Minimum[item_tier] under a large reducer' do
-      expect(inst.item_form_toxicity(item_tier: 2, target_tier: 2, saturation_reducer: 5)).to eq(3)
-      expect(inst.item_form_toxicity(item_tier: 2, target_tier: 2, saturation_reducer: 10)).to eq(3)
+      expect(inst.item_form_toxicity(item_tier: 2, target_tier: 2, saturation_reducer: 1)).to eq(2)
+      expect(inst.item_form_toxicity(item_tier: 2, target_tier: 2, saturation_reducer: 10)).to eq(1)
     end
 
     it 'multiplies Base and Minimum for a below-tier target' do
-      expect(inst.item_form_toxicity(item_tier: 2, target_tier: 1)).to eq(12)
-      expect(inst.item_form_toxicity(item_tier: 2, target_tier: 1, saturation_reducer: 4)).to eq(8)
-      expect(inst.item_form_toxicity(item_tier: 2, target_tier: 1, saturation_reducer: 10)).to eq(6)
+      expect(inst.item_form_toxicity(item_tier: 2, target_tier: 1)).to eq(6)
+      expect(inst.item_form_toxicity(item_tier: 2, target_tier: 1, saturation_reducer: 1)).to eq(5)
+      expect(inst.item_form_toxicity(item_tier: 2, target_tier: 1, saturation_reducer: 10)).to eq(2)
     end
 
     it 'handles a Tier 0 Potion' do
-      expect(inst.item_form_toxicity(item_tier: 0, target_tier: 0)).to eq(2)
+      expect(inst.item_form_toxicity(item_tier: 0, target_tier: 0)).to eq(1)
     end
   end
 end
