@@ -352,7 +352,7 @@ helpers do
     bm = res.dig('damage_math', 'bleed') || {}
     fields << { key: 'bleed', label: 'Bleed', value: res['bleed'].to_i,
                 after: if bm['immune'] then "(immune: #{bm['immune'].to_s.split('_').map(&:capitalize).join(' ')})"
-                       elsif res['bleed'].to_i.positive? then "(#{bm['weapon'].to_i} weapon Bleed + #{bm['damage'].to_i} damage)"
+                       elsif res['bleed'].to_i.positive? then "(#{bm['weapon'].to_i} #{bm['spell'] ? 'spell Tier' : 'weapon Bleed'} + #{bm['damage'].to_i} damage)"
                        end }
     fields << { key: 'poison', label: 'Poison', value: res['poison'].to_i, suffix: res['poison_name'] } if res['poison_name']
     r[:fields] = fields + server_pool_fields(f, res)

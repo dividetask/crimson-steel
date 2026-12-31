@@ -1487,12 +1487,16 @@ end
         # A Fire weapon inflicts no Bleeding (encounter_config.yaml → no_weapon_bleed).
         no_bleed = enchantment && Severity.mechanic(enchantment[:damage_type], :no_weapon_bleed) &&
                    enchantment[:damage_type].to_s
+        # A Spell's strike bleeds as its other Afflictions do: by the damage
+        # before the target's reductions (abilities_design.md → Strike Block).
+        bleed_damage = weapon[:spell] ? base + phys_net : damage
         bleed  = if bleed_immune || no_bleed then 0
                  elsif over.key?(:bleed) then over[:bleed].to_i
-                 elsif damage.positive? then weapon[:bleed].to_i + damage
+                 elsif damage.positive? then weapon[:bleed].to_i + bleed_damage
                  else 0
                  end
-        math[:bleed] = { weapon: weapon[:bleed].to_i, damage: damage }
+        math[:bleed] = { weapon: weapon[:bleed].to_i, damage: bleed_damage }
+        math[:bleed][:spell] = true if weapon[:spell]
         math[:bleed][:immune] = bleed_immune if bleed_immune
         math[:bleed][:no_bleed] = no_bleed if no_bleed
         # A weapon's poison equals the Bleed of the wound, even where the target

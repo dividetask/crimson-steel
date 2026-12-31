@@ -393,6 +393,8 @@ A Spell with `poison_relief` takes that much potency off every Affliction of cat
 | `damage_type` | string | What its attacks deal. |
 | `affliction` | string, optional | An Affliction (`../conditions/conditions_afflictions.yaml`) that each hit dealing damage inflicts, at a potency of the strike's damage before the target's reductions + twice the Spell's Tier. |
 
+A hit that deals damage also causes bleeding, at that same potency, as a Spiritual Weapon's does.
+
 On each of its caster's turns while the Spell lasts, the turn it is cast on included, it may make one light attack against each creature in its Area under one of those Conditions (Strangling Vines). It rolls the caster's casting skill as a melee attack and deals the default Spell damage. The attack is a Free action and costs no Combat Pool. Nothing keeps it up: neither damage to its caster nor a caster who cannot act ends it.
 
 ### Target Escape Save

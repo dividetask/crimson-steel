@@ -972,3 +972,22 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Decided:** Bloodragers open new Tiers at the same levels as Arcane Tricksters and keep their own number of spells, for whenever it is built. Entry 100's points are undone and its open questions dropped.
 
 **Done:** the Bloodrager's own table is back as it was. It still gets the spells it picks, and its pick list no longer offers Divine Favor and Spiritual Weapon, which name no skill and are a Cleric's alone.
+
+## 102. The leftover list (2026-12-31)
+
+**Said (in the project chat), to seven leftovers:** "1. Sure / 2. Yes there isn't a save to resist increases to affliction potency including initial dose / 3. Yes / 4. This is an activsted ability it has? That sounds like evocation to me, unless you have a better skill / 5. Bleeding is an affliction so it follows the same rules as other afflictions / 6. Sounds like the spell needs to be revised. Let's review it / 7. Yes"
+
+**Done:**
+- 1: Fear's group description is "Fill creatures with fear."
+- 2: Poison Bite is "The bite inflicts the creature's poison." and Ghoul Fever "The bite inflicts ghoul fever."; neither names a save any more.
+- 3: Resonance (elemental) is "Creating fire, cold and electricity, and drawing mist from the air. It can move air and water, but not make them."
+- 5: only a spell's strike causes bleeding: Spiritual Weapon at every Tier, Strangling Vines and Poisonous Vines. Its potency is now the strike's damage before the target's reductions + twice the spell's Tier, as Poisonous Vines' sleep venom is. It was the damage left after them. A strike that deals no damage still causes none.
+
+**Not changed:**
+- 4: the Cloaker's darkvision is not activated: it is a racial trait, always on, and the Cloaker has no Evocation.
+- 6: Rending Chord's rules, numbers and a proposed revision went to the author. Its +0/+2/+4/+6 were a Claude session's draft.
+- 7: saves on entering a spell's area go to a separate thread.
+
+**Open (with the author):**
+- Rending Chord's revision, and how far the Cloaker sees.
+- Against 2: the save against Poisonous Vapors, Poisonous Cloud, Deadly Cloud and Great Web lowers the potency their poison starts at (entry 41), and Sneak Attack's extra bleeding allows a Constitution save.
