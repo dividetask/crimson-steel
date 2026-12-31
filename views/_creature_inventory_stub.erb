@@ -60,7 +60,7 @@
               %(<ul class="inv-ritual-list">#{items}</ul>) +
               %(</div>)
     end
-    html += %(<div class="inv-wand">#{esc.call(row[:wand][:text])}</div>) if row[:wand]
+    html += %(<div class="inv-wand">#{esc.call(row[:wand][:text])}#{" · #{row[:wand][:price].to_s.gsub(/(?<=\d)(?=(\d{3})+$)/, ',')} gp" if dm?}</div>) if row[:wand]
     html
   end
 

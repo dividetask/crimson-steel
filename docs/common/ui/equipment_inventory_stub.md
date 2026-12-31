@@ -41,7 +41,7 @@ The Creature's unequipped Stacks. Each card offers:
 ### A Wand
 
 A Wand's card, equipped or carried, says its charges ("3 of 5 charges, 4 mana
-each"). For the DM it also has:
+each"). For the DM it also has its price and:
 
 - **Set charges** — the charges it has and its maximum, typed in.
 - **Roll crafting check** — by the crafter picked, of the Wand's Tier or higher:

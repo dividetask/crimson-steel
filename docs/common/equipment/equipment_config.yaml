@@ -161,6 +161,23 @@ Wand Check Successes Before Charges:
 Minimum Wand Charges: 1
 # The most any Wand holds, whoever made it.
 Maximum Wand Charges: 10
+# A Wand's price: the Tier Surcharge of its Spell's Tier (Tier 0: the Tier 1
+# surcharge × Tier Zero Value) × this, × the share for its maximum charges.
+Wand Price Multiplier: 5
+# Percent of the standard price, by maximum charges. The standard is 3 charges.
+Wand Price Share:
+  1: 20
+  2: 60
+  3: 100
+  4: 120
+  5: 150
+  6: 190
+  7: 240
+  8: 300
+  9: 370
+  10: 450
+# A Wand's price is rounded to the nearest multiple of this, in Gold.
+Wand Price Rounding: 5
 
 # =====================================================================
 # ITEM CONSUMPTION

@@ -186,12 +186,14 @@ A **unique item** is one of a kind and is never for sale. While worn it grants a
 | Other consumable | base price + (tier surcharge + property cost) ÷ {{Consumable Surcharge Divisor}} |
 
 - A potion, oil, orb, scroll or alchemical item costs {{Innately Usable Price Multiplier}} times the result.
-- A potion, oil or orb of a spell has no base price and takes the spell’s tier. A scroll costs {{Scroll Price Fraction}} of that potion’s price. A wand is gear: its base price plus the tier surcharge of its spell’s tier.
+- A potion, oil or orb of a spell has no base price and takes the spell’s tier. A scroll costs {{Scroll Price Fraction}} of that potion’s price. A wand’s standard price is {{Wand Price Multiplier}} times the tier surcharge of its spell’s tier, for one that holds {{Default Wand Charges}} charges; one that holds more or fewer costs the percentage below, full or empty.
 - A tier 0 potion, oil, orb, scroll or wand takes the tier 1 surcharge times {{Tier Zero Value}}.
 
 What a merchant pays you for an item is up to the DM.
 
 {{table: Default Tier Surcharge | label: Tier | value: Tier surcharge in gold}}
+
+{{table: Wand Price Share | label: Most charges the wand holds | value: Percent of the standard price}}
 
 {{table: Default Bonus Surcharge | label: Bonus | value: Bonus surcharge in gold}}
 
@@ -799,7 +801,7 @@ Two Stacks match for *Stack Merge* iff **every** identity field is equal under t
 |---|---|
 | Potion, Oil | `floor(Form Surcharge[tier] / Consumable Surcharge Divisor × Innately Usable Price Multiplier)` |
 | Scroll | `floor(Potion price × Scroll Price Fraction)`, from the unrounded Potion price |
-| Wand | `floor(Base Price + Form Surcharge[tier])`; a Wand is not `innately_usable` |
+| Wand | `Form Surcharge[tier] × Wand Price Multiplier × Wand Price Share[maximum charges] / 100`, rounded to the nearest *Wand Price Rounding*; no Base Price, and not `innately_usable`. The Mana it holds does not matter. |
 
 For every other Item, Tier 0 contributes 0 surcharge. Tier Surcharge is the Per-Item map when the Item Type declares one; otherwise the Default. When `innately_usable: true`, the final formula result is multiplied by *Innately Usable Price Multiplier*.
 

@@ -7,9 +7,7 @@ module Wands
   module_function
 
   def wand?(stack, catalog = Equipment.catalog)
-    defn = catalog.definition_of(stack.item_type) || {}
-    return false unless defn['grants_spell']
-    (defn['form'] || stack.item_type).to_s.downcase.include?('wand')
+    catalog.wand?(stack.item_type)
   end
 
   # The Spell's name at the Wand's Tier, and that Tier: a Wand of Recharge of
@@ -28,7 +26,7 @@ module Wands
   end
 
   def max_charges(stack, catalog = Equipment.catalog)
-    (stack.max_charges || catalog.default_wand_charges).to_i.clamp(0, catalog.maximum_wand_charges)
+    catalog.wand_max_charges(stack)
   end
 
   # A Wand nobody has recorded Mana for is full.

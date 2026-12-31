@@ -132,3 +132,18 @@ quarter Pearl of Power a charge (own mana, one fixed spell). Cottonballs'
 wands: 1,250 each.
 
 **Open:** whether the author agrees with these prices.
+
+## 7. Wand prices go in (2026-12-31)
+
+**Asked:** "Ten charges should be a higher premium but we are getting close
+with these numbers", then, to a table where each charge past 3 costs more than
+the last, "This is good."
+
+**Done:** a wand costs its Tier Surcharge × 5 × a share for its maximum
+charges: 20, 60, 100, 120, 150, 190, 240, 300, 370 and 450% for 1 to 10,
+rounded to the nearest 5 gold. At Tier 1: 1,250 for 3 charges, 5,625 for 10.
+Cottonballs' wands are 1,250 each. The DM sees the price on the wand's card.
+The store still sells no wands of a spell. A pull request to
+`claude/temp-main` is open for the wand work; merging is the author's.
+
+**Open:** testing both wands (pending issue 005).

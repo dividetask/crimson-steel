@@ -198,7 +198,8 @@ helpers do
       equipped:   stack.equipped,
       equippable: item_equippable?(stack.item_type, catalog),
       rituals:    inscribed_ritual_names(stack, catalog),
-      wand:       (Wands.view(stack, catalog).merge(text: Wands.text(stack, catalog), tier: stack.tier.to_i) if Wands.wand?(stack, catalog))
+      wand:       (Wands.view(stack, catalog).merge(text: Wands.text(stack, catalog), tier: stack.tier.to_i,
+                                                     price: Equipment::Pricing.unit_price(stack, catalog)) if Wands.wand?(stack, catalog))
     }
   end
 
