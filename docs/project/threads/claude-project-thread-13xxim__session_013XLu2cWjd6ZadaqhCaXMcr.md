@@ -1070,3 +1070,19 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 - Moving the end-of-turn saves (webs, Entangle, Quicksand, Contagious Laughter's spread) to the beginning of the turn.
 - One save a turn or one a round for Tier 3 creatures. Recommended: one a turn, as now.
 - Entry 108's domains, and whether Harm should lose Invocation too.
+
+## 110. Call of Kali Ma in the Death domain (2026-12-31)
+
+**Said (in the project chat):** "I mean death is an obvious choice. Maybe other ones are good too"
+
+**Done:** Call of Kali Ma has the domain Death, so a Cleric of Death can pick it.
+
+**Open (with the author):** more domains for it; Ruin and Vengeance were suggested.
+
+## 111. Death and Ruin; Harm keeps Invocation (2026-12-31)
+
+**Said (in the project chat):** "(1)Yeah death and ruin / (2)No, that's a classic cleric spell"
+
+**Done:** Call of Kali Ma has the domains Death and Ruin, and not Vengeance. Harm keeps Invocation beside Restricted Magic. This closes the domain questions of entries 108 to 110.
+
+**Open:** the later saves of entry 109.
