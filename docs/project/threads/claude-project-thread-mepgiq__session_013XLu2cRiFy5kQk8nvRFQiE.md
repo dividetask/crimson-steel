@@ -277,3 +277,15 @@ Dropped because the test failed: a Fear save that ends it at once, half of radia
 - One Tier 2 acid hit still usually destroys +1 leather; Stumpy's +1 plate takes about 11.
 
 **Open (with the author):** the lower or upper end; nauseated; Rain of Fire and Grease Fire; what the armor penalties apply to; the other extra effects; which armor counts as metal; the app gaps of entry 17.
+
+## 24. The higher magic scale, and leather too fragile (2026-12-31)
+
+**Said (in the project chat):** "Your numbers work using the higher ones. / One hit destroying +1 leather armor is rough. / What dealt 14? Which tier was that amount based upon"
+
+**Decided:** magic counts as Pathfinder's +1, +4, +6 and +8, so +2/+8/+12/+16 hardness and +10/+40/+60/+80 durability. One hit should not so easily destroy +1 leather.
+
+**Done (nothing built):** `spells/damage_types.md`, part 1: tables redone at the higher scale.
+- 14 was the average of the Tier 2 acid spell, after an enemy's usual armor, with made saves counted.
+- Tested for leather and hide: durability 15 and 20, 20 and 40, and the armor taking half. Recommended 20 and 40 (20 for each point of thickness): one Tier 2 hit then destroys +1 leather 18% of the time instead of 87%.
+
+**Open (with the author):** the durability of leather and hide; nauseated; Rain of Fire and Grease Fire; what the armor penalties apply to; the other extra effects; which armor counts as metal; the app gaps of entry 17.
