@@ -55,7 +55,7 @@ Times are UTC. This file records what was said in the chat: what the author aske
 
 **Revised by:** entry 14.
 
-**Open, never answered here:** how far the Cloaker's darkvision reaches (suggested: 60 feet), and new group descriptions for Blind and Fear. Hideous Laughter's was accepted in entry 13.
+**Open, never answered here:** how far the Cloaker's darkvision reaches (suggested: 60 feet), and a new group description for Fear. Blind's was settled in entry 60. Hideous Laughter's was accepted in entry 13.
 
 ## 6. No darkvision for player characters; Death Knell (03:01 to 03:11)
 
@@ -69,7 +69,7 @@ Times are UTC. This file records what was said in the chat: what the author aske
 - A slain creature's soul is destroyed, in every Tier. Approved.
 - On order of work (03:02): first no next spell until these were approved, then the next may be shown while these are redrafted, "Just make sure to come back to these other spells."
 
-**Open, never answered here:** whether a destroyed soul stops a creature from rising as undead or being brought back.
+**Settled in entry 61:** whether a destroyed soul stops a creature from rising as undead or being brought back.
 
 ## 7. Diagnose (03:19 to 03:20)
 
@@ -491,7 +491,7 @@ Times are UTC. This file records what was said in the chat: what the author aske
 - First asked to remove the penalty to ranged attacks, not knowing what it was, then: "I think a penalty to ranged attacks is right." It is double the Tier. Pushing through costs a Main Action.
 - Group description: "Conjures a wall of force blocking passage". "Approved."
 
-**Open, never answered here:** after the approval Claude corrected its odds: a very strong foe that spends its whole turn gets through 67% to 74% of the time, not 49% to 62%. Is the author still happy with the Strengths? (Suggested: keep them.)
+**Settled in entry 61:** after the approval Claude corrected its odds: a very strong foe that spends its whole turn gets through 67% to 74% of the time, not 49% to 62%. The author kept the Strengths.
 
 ## 52. Shape Stone; difficult terrain (22:40 to 22:49)
 
@@ -572,7 +572,98 @@ Times are UTC. This file records what was said in the chat: what the author aske
 - **Ethereal:** damaging spells do half. You can do nothing to the material world except with force. Two ethereal creatures affect each other normally. As a spirit, you are limited by wards only. A ward's Tier decides whether it stops you, and an uncharged wall is ordinary stone.
 - Other spells do nothing to an ethereal creature unless they are force or tagged mind-affecting.
 
-**Open:** Claude is checking the whole catalog against the project's goal, and whether `claude/temp-main` is ready for the author to merge into `main`.
+**Then:** Claude checked the whole catalog against the project's goal (entries 59 to 61).
+
+## 59. Outside this task: merging into `main`, and the Test Scene (December 31, 00:19 to 00:35)
+
+**Asked by Claude:** whether to remove the "Test Scene" from the campaign notes before the author merges `claude/temp-main` into `main`, which Claude reported as ready.
+
+**Said:** "You are not merging anything into main. Do not worry about merging into main. Just worry about when we have completed our task and can close out our current branch. Stop asking about the Test Scene. It concerns topics outside the scope of this task."
+
+**Done:** the check of the whole catalog found that all 97 groups have Tiers 0 to 3, a description and an icon. It left six descriptions (entry 60) and nine rules questions (entry 61).
+
+## 60. Six group descriptions (00:19 to 00:35)
+
+**Said:** Silence is "Smother sound, and make casting more difficult"; "otherwise your descriptions are good". **Rejected:** Claude's Silence, "Smother sound, and the spells that need it."
+
+**Settled with that approval:**
+- **Blind:** Take away a creature's sight.
+- **Muffle:** Keep your noise from reaching other ears.
+- **Dimensional Space:** Open a space outside the world to keep your belongings in.
+- **Latchwork:** Open and close things without touching them.
+- **Expeditious Excavation:** Dig and move earth in moments.
+
+## 61. Nine questions from the catalog check (00:19 to 00:58)
+
+**Said, by question:**
+1. Should Trivial Fear and Faint Jingle last 1 turn? **Rejected:** their penalties are very minor and prevent no action, so one round would make them "next to worthless". Asked instead which spells should go up to rank turns. (Only Stiffen: entry 63.)
+2. Penalties to a skill or save are -1 at Tiers 0 and 1. "Only specific uses can be double." The light descriptor is narrow enough for double the Tier, so Guarded Sight gives +4 and Mass Guarded Sight +6. Lesser Jingle must still be a step up from Tier 0 (entry 64).
+3. Standard Charm charms and does not compel. The course of action has to be reasonable, so the target is convinced: the spell muddies the mind, but it still acts freely.
+4. Healing Word loses its scroll.
+5. Basic Scry shows a place as Bright. For sight, nothing separates Bright from Magically Illuminated, so there is no reason to grant the latter.
+6. Divine Favor: **Rejected:** listing Invocation. "If a domain mentions it then it shouldn't be invocation. Otherwise what is the point of granting it through a domain?" Wizards can learn only spells that mention Arcana or Craft, and the rules are to say so.
+7. Message and Surface Thoughts are mind-affecting.
+8. Seeing through a Disguise is a save.
+9. A creature whose soul is destroyed can't rise as undead or be brought back to life, "and is super evil". This was mostly added "so that players have a reason not to use this spell".
+
+**Also said:**
+- "Yup no healing ethreal allies."
+- Wall of Force's Strengths: "I don't know if I am happy with the values. I am very curious. Let's approve them and if I need to revisit later i will." Not in this thread.
+- Wizards and Sorcerers keep Confusion, which had named no skill.
+
+**Done:** Arcana is written into the spells that named neither a skill nor a domain, so that no one loses one by accident. By the same rule on domains, Spiritual Weapon lost Invocation, so only War clerics have it.
+
+## 62. Scry and the light rule (00:53 to 00:58)
+
+**Said:** "Make sure Scry does not make magically dark places illuminated", corrected to "magical darkness, not magically dark".
+
+**Done:** Scry says that Magical Darkness still looks dark. The same fault turned up in Light: even Tier 0 could lighten Magical Darkness.
+
+**Settled:** "Yes to light change." Only an effect of Tier 3 or higher can create, lighten or darken Magical Darkness or Magical Illumination.
+
+## 63. Stiffen and Seize Up (00:49 to 01:15)
+
+**Asked by Claude:** should Stiffen last rank turns? Of the 17 Tier 0 spells that last one turn, it was the only one Claude would raise.
+
+**Said:**
+- Asked for the question again with its context, then for Stiffen and Trivial Fear beside their Tier 1s.
+- **Rejected:** a stun that could last. "We absolutely don't want them stunned for rounds from T0."
+- "If we are adjusting T0 then we need to do T1 too."
+- **T0 Stiffen** (rank turns): hampered on a failed save; on a fumble also stunned for 1 turn.
+- **T1 Seize Up** (rank turns): paralyzed for one round, and hampered for the remaining duration. A creature with a Wisdom higher than 10 is stunned for one round instead of paralyzed.
+
+**Told to the author, no answer:** with this text, a creature with a Wisdom above 10 that makes its save against Seize Up suffers nothing. It used to be hampered.
+
+## 64. Jingle reworked (00:48 to 01:26)
+
+**Said:**
+- **Rejected:** a ladder that adds Intelligence saves at Tier 1 and concentration checks at Tier 2. Intelligence saves are rare, and softening someone up for an illusion is weak beside softening them up for a debilitating spell. Going from rank rounds to rank minutes is also minor for an offensive spell, since combat rarely lasts longer. "I am wondering if this spell is worth it at any rank."
+- Offered a setup spell for bards (A) or dropping it (B), chose A, with changes: the penalty is on reactions and all saves. Asked whether a save is a reaction. (It is not, by the rules.) It is a bonus action, which justifies one round at Tier 0. It is weak enough for Tier 0 to have no save. At Tier 1 a successful save still leaves it for 1 turn.
+- **Rejected:** Tier 2 on one creature, as not a big enough step up. It affects all enemies in Close range, and Tier 3 all in Long range, with emotional damage each round on a failed save. "Is that too powerful now?"
+- Tier 3 is a Main Action, and a full round action allows a save to end it. Asked again about its power.
+- "how do 4 enemies lose 11 turns?" "They only have to end it once, not once per turn." (It was the group's total. The tune's own -3 made the save to end it fail two times in three.)
+- "Lol. It gives a penalty to saves including it's own. That is funny. Yes they shouldn't be affected by the spell for the save."
+
+**Rejected on the way:** Claude's fix of paying a Main Action each round to deal the damage. The author did not take it up, and the one above replaced it.
+
+**The numbers**, over 5 rounds with a strong Tier 3 caster, as totals for the group, assuming 12 damage per failed save:
+
+| Tier 3 spell | 4 enemies of the same tier | 8 enemies one tier lower |
+|---|---|---|
+| Grand Jingle, final | 43 damage, 5 turns lost | 202 damage, 25 turns lost, 45% dead |
+| Grand Jingle, before the last fix | 89 damage, 11 turns lost | 274 damage, 38 turns lost, 91% dead |
+| Improved Fear | 108 damage, 20 turns lost | 216 damage, 40 turns lost |
+| Overwhelming Grief | 84 damage, 1 turn lost | 168 damage, 15 turns lost |
+
+**Settled:**
+- **T0 Faint Jingle** (bonus action, Close, 1 turn, no save): -1 to reactions and saves.
+- **T1 Lesser Jingle** (bonus action, Close, rank turns, Wisdom save): the same, but longer; 1 turn on a successful save.
+- **T2 Steady Jingle** (bonus action, rank turns, Wisdom save): every enemy in Close range; -2, and concentration checks too.
+- **T3 Grand Jingle** (Main Action, rank turns, Wisdom save): every enemy in Long range; -3. At the start of each of its turns, an affected creature saves or takes emotional damage. A Full Turn allows another save, without the penalty, that ends the tune.
+
+**Decided by Claude, not objected to:** the old penalty to Perception is gone. The -3 still counts on the save against each round's damage.
+
+**Open:** nothing on the spells. Jingle's text, a full test run and the last build remain, after which Claude tells the author that the branch can be closed.
 
 ## Open across entries
 

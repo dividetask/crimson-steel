@@ -494,7 +494,10 @@ helpers do
   def break_free_roll(combatant)
     acc = (Creatures.lookup(combatant[:creature_id]) rescue nil) or return nil
     held = encounter_state.break_free_condition(combatant[:id]) || {}
-    return escape_save_roll(combatant, acc, held[:save].to_s, held.dig(:escape, 'descriptors')) if held[:save]
+    if held[:save]
+      return escape_save_roll(combatant, acc, held[:save].to_s, held.dig(:escape, 'descriptors'),
+                              except: (held[:name] if held.dig(:escape, 'unpenalized')))
+    end
     check = held[:check]
     return break_free_attribute_roll(combatant, acc, check.to_s) if check
     rolls = BREAK_FREE_SKILLS.filter_map.with_index do |skill, i|
@@ -533,9 +536,9 @@ helpers do
 
 # Save Again (encounter_design.md → Break Free → Save Again): the Saving
 # Throw at its Dice Cap, with the Creature's own save Modifiers.
-def escape_save_roll(combatant, acc, attr, descriptors = nil)
+def escape_save_roll(combatant, acc, attr, descriptors = nil, except: nil)
   ri   = roll_inputs_for(acc, "#{attr}_save", attribute_override: attr.to_sym)
-  bpl  = [ri[:competency_modifier]].compact + CreatureModifiers.save_modifiers(acc, attr, descriptors: descriptors)
+  bpl  = [ri[:competency_modifier]].compact + CreatureModifiers.save_modifiers(acc, attr, descriptors: descriptors, except: except)
   tn   = DiceResolution.compute_target_number(bpl)
   cfg  = DiceResolution.config
   { id: 'break_free', side: 'supporting', creature_name: tracker_name(combatant),
@@ -607,6 +610,7 @@ end
   def condition_badge(cond)
     label = condition_label(cond[:name])
     label += " #{cond[:burning]}" if cond[:burning].to_i.positive?
+    label += " −#{cond[:penalty]}" if cond[:penalty].to_i.positive?
     turns = cond[:turns_left]
     label += " (#{turns} #{turns == 1 ? 'turn' : 'turns'})" if turns
     badge = { kind: 'effect', label: label }

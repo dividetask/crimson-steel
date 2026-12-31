@@ -392,23 +392,31 @@ Jingle:
   subschool: delusion
   range: Close
   target: "1"
-  save:
-    - attribute: wis
-      fail: jingled
-      success: "0"
+  save: [{ attribute: wis, fail: jingled, success: jingled, success_duration: 1 turn }]
   duration: rank turns
+  activation_time: bonus
+  condition_values: { jingled: 1 }
   skills: [perform_sing, perform_oratory]
   variant_overrides:
-    - description: "A tune sticks in target creature's head. It makes a save or takes a -1 Circumstance penalty to every reaction and Perception check."
-    - duration: rank minutes
-      description: "A tune sticks in target creature's head. It makes a save or takes a -1 Circumstance penalty to every reaction and Perception check."
-    - duration: rank hours
-      description: "A tune sticks in target creature's head. It makes a save or takes a -2 Circumstance penalty to every reaction, Perception check and Intelligence save."
-    - range: Medium
+    - duration: 1 turn
+      save: null
+      polarity: forced
+      effects: [jingled]
+      description: "A tune sticks in target creature's head, giving it a -1 Circumstance penalty to reactions and saves."
+    - description: "As Faint Jingle, but it lasts longer. On a successful save it lasts only 1 turn."
+    - range: Self
       target: null
-      area: { shape: circle, size: 6, anchor: target }
-      duration: rank hours
-      description: "A tune sticks in the head of every foe in the area. Each makes a save or takes a -3 Circumstance penalty to every reaction, Perception check, Intelligence save and concentration check."
+      area: { shape: circle, size: Close, anchor: caster, foes: true, zone: false }
+      condition_values: { jingled: 2 }
+      description: "As Lesser Jingle, but it affects every enemy in Close range, and the penalty is -2 and also applies to concentration checks."
+    - activation_time: main
+      range: Self
+      target: null
+      area: { shape: circle, size: Long, anchor: caster, foes: true, zone: false }
+      condition_values: { jingled: 3 }
+      turn_save: { attribute: wis, damage_type: emotional }
+      target_escape_save: { action: full turn, attribute: wis, unpenalized: true }
+      description: "As Steady Jingle, but it affects every enemy in Long range and the penalty is -3. At the start of each of its turns, an affected creature makes a save or takes Bonus Damage, which is emotional. It can use a Full Turn to make another save, without the penalty, that ends the tune."
   description: "A tune that sticks in a creature's head and dulls its reactions."
 
 Rending Chord:

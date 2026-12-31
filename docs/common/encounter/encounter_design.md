@@ -480,7 +480,8 @@ A Condition laid by a Spell whose `target_escape_save` is a free action (Confusi
 - **The Roll** is the named Save at its Dice Cap, with the modifiers of an Affliction's Save: the Creature's own and its Inherent Bonus, less the caster's Inherent Bonus. The casting check does not oppose it, and there is no Potency.
 - **A made Save** reaches the Default Success Threshold and ends every Condition the Spell laid, or those its `ends` names (`on_success: step_down`: moves each one step down its ladder). Otherwise they stay. The Game Master may change which of the two it is until the turn starts.
 - It is kept in `turn_saves` under `free_save_<source>`: `amount` 1 when the Conditions stay, 0 when they end, and no `potency`.
-- Damage a Spell repeats until the Save is made is dealt by the Game Master.
+- **A Turn Save** (`../abilities/abilities_design.md` → *Turn Save*) is rolled the same way, beside them. It ends nothing: a failed one costs its Creature the damage, less its damage reduction and Tier Mismatch. `amount` is 1 when the damage is taken, 0 when not.
+- Any other damage a Spell repeats until the Save is made is dealt by the Game Master.
 
 ### Automate Turn
 
@@ -617,7 +618,7 @@ Returns: whether it was freed, the Condition, what was left in its place, the di
 A Condition laid by a Spell whose `target_escape_save` has a full turn action (Blinding Flash) is broken free of by a save instead (`../abilities/abilities_design.md` → *Target Escape Save*). The Condition carries the escape save in its metadata (`escape`), so the Creature can still save after the cast is over.
 
 - **The option** is *Save Again (<Condition>)*, in Break Free's place.
-- **The roll** is the named Saving Throw at its Dice Cap, with the Creature's own save Modifiers. It costs no Combat Pool, and Luck may be spent on it.
+- **The roll** is the named Saving Throw at its Dice Cap, with the Creature's own save Modifiers, less the Condition's own penalty when the escape save is `unpenalized`. It costs no Combat Pool, and Luck may be spent on it.
 - **A full turn action.** It is refused unless every Main Action of the turn is still unspent. It spends all of them and ends the full round attack, whether or not the save is made.
 - **A made save** reaches the Default Success Threshold. It ends the Condition, or, with `on_success: step_down`, lays the next less severe step of the Condition's ladder for the turns it had left (blind → clouded vision → dazzled → none). The step keeps the escape save, so the Creature can save against it on a later turn.
 

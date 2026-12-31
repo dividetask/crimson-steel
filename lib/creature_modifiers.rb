@@ -47,9 +47,10 @@ module CreatureModifiers
     end
   end
 
-  def save_modifiers(accessor, attr, descriptors: [])
+  # +except+: a Condition whose own penalty the Save ignores.
+  def save_modifiers(accessor, attr, descriptors: [], except: nil)
     ctx = Array(descriptors).map(&:to_s)
-    applicable = raw_save_entries(accessor, attr).select do |en|
+    applicable = raw_save_entries(accessor, attr, except: except).select do |en|
       !en[:conditional] || (en[:descriptors] & ctx).any?
     end
     held = ctx.flat_map { |d| condition_attribute_pairs(accessor, d) } # a Spell's bonus against that alone
@@ -88,7 +89,7 @@ module CreatureModifiers
   end
 
   # ---- internals -----------------------------------------------------
-  def raw_save_entries(accessor, attr)
+  def raw_save_entries(accessor, attr, except: nil)
     entries = []
     equipped_effects(accessor).each do |e|
       tk = e[:target_key].to_s
@@ -104,7 +105,7 @@ module CreatureModifiers
       conditional = !(d.empty? || d.include?('all'))
       entries << { type: m['type'].to_s, amount: amt, conditional: conditional, descriptors: d }
     end
-    condition_attribute_pairs(accessor, 'save').each do |type, amount|
+    condition_attribute_pairs(accessor, 'save', except: except).each do |type, amount|
       entries << { type: type, amount: amount, conditional: false, descriptors: [] }
     end
     entries
@@ -128,11 +129,11 @@ module CreatureModifiers
     pairs
   end
 
-  def condition_attribute_pairs(accessor, target)
+  def condition_attribute_pairs(accessor, target, except: nil)
     return [] unless defined?(Conditions)
     inst = (Conditions.store.instance_for(accessor.id) rescue nil)
     return [] unless inst
-    (inst.get_modifiers(target) rescue []).map { |type, amount| [type.to_s, amount.to_i] }
+    (inst.get_modifiers(target, except: except) rescue []).map { |type, amount| [type.to_s, amount.to_i] }
   rescue StandardError
     []
   end

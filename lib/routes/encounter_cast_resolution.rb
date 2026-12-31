@@ -212,6 +212,7 @@ helpers do
       spell['cast_competency'] += cast_skill_modifier_total(caster, spell['cast_skill']) if spell['damage_bonus'].to_s == 'skill_total'
     end
     set_spell_affliction!(payload)
+    set_turn_save!(payload)
   end
 
   # The Affliction the Spell inflicts (abilities_design.md → Affliction
@@ -389,6 +390,7 @@ helpers do
         fumbled += condition_effects(oe['fumble'], nil).reject { |e| fumbled.any? { |f| f['name'] == e['name'] } }
         replaced = condition_effects(oe['fail'], nil).map { |e| e['name'] }
       end
+      saved = condition_effects(save_meta['success'], save_meta['success_duration']) if rolls && save_meta['success_duration']
       Array(payload['targets']).each do |t|
         if rolls && above_score?(save_meta['above'], t['id'])
           own = save_meta['above']
@@ -405,6 +407,13 @@ helpers do
         t['save']['on_success'] ||= on_success
       end
     end
+
+    # A harmful Spell without a Save lays the Conditions of its `effects`.
+    if variant && variant['polarity'].to_s == 'forced' && save_meta.nil?
+      laid = condition_effects(variant['effects'], spell['duration'])
+      Array(payload['targets']).each { |t| t['effects'] = Array(t['effects']) + laid } unless laid.empty?
+    end
+    condition_values!(payload, variant)
 
     slay_payload!(payload, variant, area_hash) if variant && variant['slay']
 
@@ -454,6 +463,32 @@ helpers do
         spell['name'] = spell_variant_name(spell['name'], spell['tier']).to_s if item
       end
     end
+  end
+
+  # abilities_design.md → `condition_values`: the number a Condition the Spell lays carries.
+  def condition_values!(payload, variant)
+    values = (variant && variant['condition_values']) or return
+    Array(payload['targets']).each do |t|
+      %w[effects fail_conditions success_conditions fumble_conditions].each do |key|
+        next unless t[key]
+        t[key] = t[key].map { |e| e['kind'] == 'effect' && values[e['name']] ? e.merge('amount' => values[e['name']]) : e }
+      end
+    end
+  end
+
+  # abilities_design.md → Turn Save: its damage is fixed at the cast.
+  def set_turn_save!(payload)
+    spell = payload['spell']
+    spell.delete('turn_save')
+    variant = spell_variant_definition(spell['name'], spell['tier']) || {}
+    rule = variant['turn_save'] or return
+    acc  = (Creatures.lookup(combatant_for_id_creature(payload.dig('caster', 'id'))) rescue nil)
+    spell['turn_save'] = {
+      'attribute' => rule['attribute'], 'damage_type' => rule['damage_type'], 'spell' => spell['name'].to_s,
+      'descriptors' => save_descriptors(variant), 'caster_tier' => acc&.tier,
+      'damage' => Encounter::Cast.default_spell_damage(casting_stat: 0, damage_mod: 'none', tier: spell['tier'],
+                                                       successes: 0, competency: spell['cast_competency'].to_i)
+    }.compact
   end
 
   # abilities_design.md → Save Spec, `above`: the score Ability Damage leaves counts.

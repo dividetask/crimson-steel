@@ -2194,7 +2194,20 @@ end
 
     def resolve_free_save(combatant_id, key, made)
       c = combatant_for(combatant_id) or return nil
-      conditions_for(c[:creature_id]).end_free_save(key) if made
+      inst = conditions_for(c[:creature_id])
+      save = inst.free_saves.find { |s| s[:key] == key.to_s }
+      return deal_turn_save(c, save, made) if save && save[:damage]
+      inst.end_free_save(key) if made
+    end
+
+    # A Turn Save (abilities_design.md → Turn Save) ends nothing: failed, it
+    # costs the damage, reduced as a lingering Area's is.
+    def deal_turn_save(c, save, made)
+      return if made
+      amount = [save[:damage].to_i - TierMismatch.inherent_damage_reduction(combatant_tier(c[:id]), save[:caster_tier].to_i) -
+                defender_reduction(c[:id]), 0].max
+      return unless amount.positive?
+      DamageFeed.from(label: save[:spell].to_s) { apply_damage(c[:id], amount, save[:damage_type].to_s, hit: false) }
     end
 
     # What a save of +dois+ would do to a Combatant's Affliction, nothing
@@ -3692,10 +3705,13 @@ end
         # stunned and prone) keeps both.
         escape = spell[:escape] || spell['escape']
         alone  = spell[:attacked_alone] || spell['attacked_alone']
+        turn_save = spell[:turn_save] || spell['turn_save']
         inst.apply_named_effect(name, source_id: "#{cast_source_id(spell)}:#{name}",
                                       ends_on_round: eff[:ends_on_round],
                                       turns: own_turns(target_id, eff[:turns]),
                                       metadata: { 'escape' => escape&.transform_keys(&:to_s), 'attacked_alone' => alone,
+                                                  'turn_save' => turn_save&.transform_keys(&:to_s),
+                                                  'penalty' => (eff[:amount] if name == 'jingled'),
                                                   'burning' => (eff[:amount] if name == 'burning') }.compact)
         { kind: 'effect', name: name, turns: eff[:turns], amount: eff[:amount] }.compact
       when 'modifiers'
