@@ -116,3 +116,16 @@ Dropped because the test failed: a Fear save that ends it at once, half of radia
 - Tier 3: 854 against 656 for a greataxe with the same attribute and bonuses. The suggestion is now one free attack a turn (646), not none (438).
 
 **Open (with the author):** which of the twelve to make, and whether 4 rounds is a fair fight length.
+
+## 11. Olga's full attack rebuilt (2026-12-31)
+
+**Said (in the project chat):** "Look man, your math looks funny. Olga gets her level in free dice on a full attack. She gets +2 from the weapon enhancement and +2 for a two handed weapon. She also has two additional dice from the weapon enhancement. She has tons of feats that she hasn't picked that could enhance further. Furthermore she didnt spend a spell on this nor mana. / Your math on this I suspect is way off"
+
+**Done (no spell changed):** Olga's and Stumpy's turns were rebuilt from the live data, the server's builders and exact dice odds, and each hit was checked through the server's own attack resolution.
+- Wrong before: her dice were split into two large attacks, where a full attack allows three of 4 dice (51 a turn, not 42); the Berserker's free dice were missing; Tier 3 was a guess. The two +2s and the 2 extra dice were already counted.
+- Over a fight at Tier 2: Olga 271, as a raging Berserker 300, Stumpy's Spiritual Weapon 182. At Tier 3 (both level 8): 1142 raging, 595 without rage, 752 for the spell.
+- **Spiritual Weapon needs no change at any tier.** Entry 10's Tier 3 suggestion is withdrawn.
+- Olga's record is a plain barbarian at level 4 with no archetype and 5 open feat slots, so the app gives her no free dice. They come from the Berserker's Reckless Attacks, while raging.
+- Rechecked the other cases: only Mass Paralyze used the party's attacks in its argument. Its case is weaker and now optional.
+
+**Open (with the author):** Olga's archetype and feats, and which of the other eleven to make.
