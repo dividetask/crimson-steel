@@ -113,18 +113,25 @@ RSpec.describe CreationTutorial do
   describe 'the character’s Items' do
     def stacks(*list) = list.map { |h| Equipment::Stack.normalize(h) }
 
-    it 'says what a magic weapon does and gives one row to all the potions' do
+    it 'leaves out weapons, armor and mundane Items, and gives one row to all the potions' do
       groups = described_class.gear(stacks(
-        { 'item' => 'Long sword', 'quantity' => 1, 'tier' => 1, 'equipped' => true },
+        { 'item' => 'Long sword', 'quantity' => 1, 'tier' => 1, 'equipped' => true }, { 'item' => 'Kerosene', 'quantity' => 2 },
+        { 'item' => 'Pouch', 'name' => 'Trailmix Bag', 'equipped' => true, 'description' => 'Endless food.' },
         { 'item' => 'Potion of Heal', 'quantity' => 2, 'tier' => 1 }, { 'item' => 'Potion of Recharge', 'quantity' => 1, 'tier' => 1 }
       ))
-      expect(groups.map { |g| g[:heading] }).to eq(['Worn and wielded', 'Carried'])
-      sword = groups.first[:rows].first
-      expect(sword[:text]).to include('base damage', 'speed', '+1 Guidance')
+      expect(groups.map { |g| g[:heading] }).to eq(%w[Worn Carried])
+      expect(groups.first[:rows].map { |r| r[:title] }).to eq(['Trailmix Bag'])
+      expect(groups.first[:rows].first[:text]).to eq('Endless food.')
       potions = groups.last[:rows]
       expect(potions.size).to eq(1)
       expect(potions.first).to include(title: 'Potions', sub: '3')
       expect(potions.first[:text]).to include('magic toxicity', 'Yours:')
+    end
+
+    it 'says what a unique item grants in its own words' do
+      row = described_class.gear(stacks({ 'item' => "Kesser's Ring", 'quantity' => 1, 'equipped' => true })).first[:rows].first
+      expect(row[:text]).to include('random effect', "Kesser's Gambit: reaction, 4 mana.")
+      expect(row[:text]).not_to include('creatures_design')
     end
 
     it 'names a wand’s spell' do
@@ -175,12 +182,11 @@ RSpec.describe CreationTutorial do
       expect(last_response.status).to eq(404)
     end
 
-    it 'lists the Items with the preview' do
+    it 'lists the Items worth a word with the preview' do
       body = { 'choices' => { 'race' => 'human', 'class' => 'fighter', 'equipment' => { 'melee' => 'Long sword' } } }
       post '/api/creation/preview', JSON.generate(body), phone.merge('CONTENT_TYPE' => 'application/json')
-      rows = JSON.parse(last_response.body)['gear'].flat_map { |g| g['rows'] }
-      expect(rows.map { |r| r['title'] }).to include('Long sword')
-      expect(rows.find { |r| r['title'] == 'Long sword' }['text']).to include('base damage')
+      gear = JSON.parse(last_response.body)['gear']
+      expect(gear.flat_map { |g| g['rows'] }.map { |r| r['title'] }).not_to include('Long sword')
     end
   end
 end

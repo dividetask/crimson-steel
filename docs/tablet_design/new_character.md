@@ -86,9 +86,9 @@ The rules introduction ([player_creation.md](../project/player_creation.md) → 
 │ ┌──────────────────────────────────────────────────┐         │
 │ │ Target number 8   [10][9][8][8][6][4][3][1] = 4  │   ④     │
 │ └──────────────────────────────────────────────────┘         │
-│ WORN AND WIELDED                                       ⑤     │
-│ [icon] +1 Corrosive Shortbow                           ⑥     │
-│        Piercing damage, base damage Strength ÷ 4, …          │
+│ WORN                                                   ⑤     │
+│ [icon] +1 Drums                                        ⑥     │
+│        +1 Guidance to Perform Percussion.                    │
 └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -98,7 +98,7 @@ The rules introduction ([player_creation.md](../project/player_creation.md) → 
 | ② | Title | The page's title | 22 sp bold |
 | ③ | Text | Paragraphs, lists and tables | As a Compendium page ([compendium.md](compendium.md)); links do nothing |
 | ④ | Picture | A page's one picture: under the title when it is placed at the top, else under the text. A picture not made yet takes no room. | The column's width, its own shape kept; at most 260 dp high, narrowed to fit |
-| ⑤ | Group heading | *Like a D&D spell*, *Worn and wielded*, … (a group may have none) | 16 sp bold Gold |
+| ⑤ | Group heading | *Like a D&D spell*, *Worn*, … (a group may have none) | 16 sp bold Gold |
 | ⑥ | Row | A 48 dp picture (an empty square without one), then the name, a second line (*Instrument*, *like Charm Person*, the number held) and what it is, a line a point | Name 16 sp bold; second line 13 sp Gold; the rest 14 sp Dim |
 
 Rows follow the text and the picture: the Perform skills, the spells to consider, the Archetypes, and on the first Gear page the character's Items (*Loading…*, 14 sp Faint, until the server has answered).

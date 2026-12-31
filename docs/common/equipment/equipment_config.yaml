@@ -1054,7 +1054,7 @@ Unique Items:
     inherits_from: Ring
     no_store: true
     grants: [Kesser's Gambit]
-    description: "A plain band that hums with reversal. While worn, it grants Kesser's Gambit to the wielder."
+    description: "A plain band that hums with reversal. While worn, it grants Kesser's Gambit: as your reaction to another action, such as a check that has just failed or succeeded, it causes a random effect that may reverse the outcome."
   Ring of Parry:
     inherits_from: Ring
     no_store: true
