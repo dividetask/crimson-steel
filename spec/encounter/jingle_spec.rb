@@ -60,6 +60,21 @@ RSpec.describe 'Jingle', type: :request do
     expect(jingled).to include(turns_left: 5)
   end
 
+  it 'is shaken off with a Full Turn save free of its penalty from Tier 1, not at Tier 0' do
+    es.set_acting_combatant(@wolf[:id])
+    cast('Faint Jingle', save: nil)
+    expect(es.break_free_condition(@wolf[:id])).to be_nil
+    { 'Lesser Jingle' => -1, 'Steady Jingle' => -2 }.each do |name, penalty|
+      wolf.remove_effects_named('jingled')
+      cast(name)
+      expect(save_penalty).to eq(penalty)
+      expect(helper.send(:break_free_roll, es.combatant(@wolf[:id]))[:bonus_penalty_list]).not_to include(['Circumstance', penalty])
+      es.begin_turn_for(@wolf[:id])
+      expect(es.break_free(@wolf[:id], successes: 2)).to include(freed: true)
+      expect(jingled).to be_nil
+    end
+  end
+
   it 'Tier 2 is -2, on enemies only' do
     cast('Steady Jingle')
     expect(save_penalty).to eq(-2)
