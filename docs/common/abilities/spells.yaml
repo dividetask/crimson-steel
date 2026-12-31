@@ -781,7 +781,7 @@ Silence:
       alt_target: [point, object]
       area: { shape: circle, size: 6, anchor: target, suppress: items }
       description: "Complete silence fills the area, centered on a creature, object or point. A creature or object target carries the area with it; a creature target makes a save to negate the spell, the owner of an attended object makes a Charisma save to negate it, and other creatures inside an area cast on a point or object get no save. No sound issues from, enters, or passes through the area. No one inside can cast the spells they know without Silent Spell, or use a scroll or wand."
-  description: "Silence a creature, then an area around a creature, point or object, ending in an area where no magic works."
+  description: "Smother sound, and make casting more difficult."
 
 Message:
   type: spell
@@ -852,7 +852,7 @@ Muffle:
         anchor: point
       duration: rank hours
       description: "Creates a stationary bubble in which sound cannot escape but can still be heard inside. A spell you cast inside the bubble can have its area reduced so that it remains inside the bubble."
-  description: "Keep a break-in quiet: silent doors, steps, then bubbles of silence."
+  description: "Keep your noise from reaching other ears."
 
 Hideous Laughter:
   type: spell
@@ -1456,7 +1456,7 @@ Blind:
     - { duration: rank minutes, save: [{ attribute: wis, fail: clouded_vision, success: "0" }], description: "Target creature makes a save or has clouded vision." }
     - { description: "Target creature makes a save or is blinded." }
     - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in the area makes a save or is blinded." }
-  description: "Permanently blind a creature."
+  description: "Take away a creature's sight."
 
 Protection from Poison:
   type: spell
@@ -1566,7 +1566,7 @@ Expeditious Excavation:
     - { description: "Excavate and move earth, dust or sand in the area, or around yourself if you are buried. Creatures in the area make a save or fall prone in the pit; on a success, they can land on their feet in it or move to an adjacent square as a free action. Adjacent squares gain partial concealment for 1 turn." }
     - { area: { shape: square, size: 2 }, description: "As Expeditious Excavation, and you can also dig tunnels." }
     - { area: { shape: square, size: 4 }, description: "As Tunnel, and you can also excavate stone, or raise earth and stone in the area into walls or ramps." }
-  description: "You can excavate and move earth digging tunnels or pits."
+  description: "Dig and move earth in moments."
 
 Blindspot:
   type: spell
@@ -2057,7 +2057,7 @@ Dimensional Space:
     - { duration: "rank hours", description: "Turn any painting or drawing you touch, 5 inches or larger, into a 5-foot cube space for storing items. An object pressed against the picture vanishes into it and appears painted there, so anyone looking at the picture sees what it holds. Anyone can reach in to take it back out. When the spell ends, its contents spill out of the painting. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
     - { duration: "rank hours", description: "A backpack you touch holds a 10-foot cube space that only you can reach into. Creatures that fit through its opening can hide and rest inside. You may make it permanent. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
     - { duration: "rank hours", description: "Any pocket of your clothing opens onto a 20-foot cube space. You may make it permanent. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
-  description: "Open a space outside the world for storing items, reached through a painting, bag or pocket depending on the Tier."
+  description: "Open a space outside the world to keep your belongings in."
 
 Grace:
   type: spell
@@ -2253,7 +2253,7 @@ Latchwork:
     - { range: Medium, description: "Open or close one unlocked door, window, lid, drawer or curtain, or work a latch, bolt or bar that has no keyhole. It cannot work a lock." }
     - { range: Medium, description: "Unlock or lock one mechanical lock. A complex lock needs a casting check against its difficulty." }
     - { range: Medium, target: rank, description: "Unlock or lock up to rank mechanical locks, doors or containers." }
-  description: "Open and close things you can see; at higher Tiers, locks."
+  description: "Open and close things without touching them."
 
 Distract:
   type: spell
