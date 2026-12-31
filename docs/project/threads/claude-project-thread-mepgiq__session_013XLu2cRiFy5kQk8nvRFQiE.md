@@ -1,6 +1,6 @@
 # Thread log
 
-- **Branch:** `claude/project-thread-mepgiq` (started from `claude/temp-main` at v0.236)
+- **Branch:** `claude/project-thread-mepgiq` (started from `claude/temp-main` at v0.237)
 - **Session:** `session_013XLu2cRiFy5kQk8nvRFQiE`
 
 ## 1. Rate the damaging spells by power (2026-12-31)
