@@ -819,3 +819,13 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 - Looked up for Jingle: a save is a Free Action, not a reaction, so "reactions and all saves" is not redundant. The jingled condition is only shown; the app applies no penalty for it.
 
 **Open:** Stiffen is at rank turns on the branch, but the author does not count it as answered. Jingle is being reworked as a bonus action, with no save at Tier 0 and a made save shortening it to 1 turn at Tier 1.
+
+## 90. Stiffen and Seize Up; how strong Grand Jingle is (2026-12-31)
+
+**Said (in the project chat):** "Make T3 jingle a main action and allow them to make a save as a full round action to end it. Good Catch on that. How about it's power now? Still too much? / If we are adjusting T0 then we need to do T1 too / T0 Stiffen (rank turns): Target creature makes a save or is hampered; on a fumble it is also stunned for 1 turn. / T1 Seize Up (rank turns): Target creature makes a save or is paralyzed for one round and hampered for the remaining duration. A creature with a Wisdom higher than 10 is stunned on a failed save." Then: "Uhh.. maybe clarify it is stunned for 1 round instead of paralyzed for 1 round"
+
+**Done:**
+- Stiffen stands as entry 88 left it. Seize Up lasts rank turns, with the author's text and clarification: paralyzed, or stunned for a Wisdom above 10, for one round, and hampered for the rest. A made save now does nothing; it used to hamper a creature with a Wisdom above 10.
+- Grand Jingle simulated beside Improved Fear, Overwhelming Grief and Deadly Cloud (`spells/grand_jingle_power.md` in the project's files). It is still too strong: one Main Action nearly always kills lower-tier enemies anywhere in Long range. Suggested: it deals damage only while the caster concentrates.
+
+**Open:** Jingle, all four Tiers; nothing of it has changed yet.

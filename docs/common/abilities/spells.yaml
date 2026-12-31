@@ -719,9 +719,14 @@ Paralysis:
           condition_durations: { stunned: "1 turn" }
       target_escape_save: null
       description: "Target creature makes a save or is hampered; on a fumble it is also stunned for 1 turn."
-    - duration: "1 turn"
+    - save:
+        - attribute: wis
+          fail: [paralyzed, hampered]
+          success: "0"
+          above: { attribute: wis, score: 10, fail: [stunned, hampered], success: "0" }
+          condition_durations: { paralyzed: "1 turn", stunned: "1 turn" }
       target_escape_save: null
-      description: "Target creature makes a save or is paralyzed. A creature with a Wisdom higher than 10 is stunned on a failed save, and hampered on a successful one."
+      description: "Target creature makes a save or is paralyzed for one round and hampered for the remaining duration. A creature with a Wisdom higher than 10 is stunned for one round instead of paralyzed."
     - description: "Target creature makes a save or is paralyzed. A creature with a Wisdom higher than 10 is stunned on a failed save, and hampered on a successful one. At the start of each of its turns, an affected creature makes another save to end the effect."
     - save:
         - attribute: wis
