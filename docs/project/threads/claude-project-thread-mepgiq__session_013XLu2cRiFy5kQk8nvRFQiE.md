@@ -44,3 +44,14 @@ Rated again: T2 on par at 2 major damage (a failed first save now always costs a
 - Rated again: Call of Kali Ma T2 strong, T3 overpowered (suggested: 10-foot radius, 3 major damage). Mass Paralyze and the T3 lightning storm are also overpowered. The suggestion for Overwhelming Grief (save at the end of the turn) is withdrawn.
 
 **Open (with the author):** what major damage does to the combat pool; whether the rules should have a finishing blow; which balance fixes to make.
+
+## 5. Major damage costs 2 combat dice a point (2026-12-31)
+
+**Said (in the project chat):** "Each point reduces max combat pool by 2. 9 major is 18 combat dice lost until the major damage is healed". Another thread builds the rule.
+
+**Done (no spell changed):** every spell that deals major damage rated again with it.
+- A paralyzed T2 enemy is out of the fight (dropped, or under 4 dice) after one hit from Olga 95% of the time, and after a random ally's turn 60%.
+- Call of Kali Ma: T0 and T1 underpowered (suggested 2 and 3), T2 strong (stays 2), T3 overpowered (suggested 3, 10-foot radius).
+- Vines: T2 strong, T3 overpowered (suggested threshold 3). Rending Chord T3 strong. Radiant against undead overpowered at every tier (suggested: half becomes major). Spiritual Weapon deals no major damage.
+
+**Open (with the author):** which balance fixes to make.
