@@ -57,6 +57,7 @@ module Encounter
 
       amount = raw
       sev_override = nil
+      heals = false
       side_effects = []
 
       mechanics.each do |m|
@@ -67,6 +68,8 @@ module Encounter
           amount = (amount * (m['factor'] || m['amount'] || 1)).floor
         when 'upgrade_severity'
           sev_override = m['to'].to_sym if condition_met?(m['when'], target_tags)
+        when 'heal_instead'
+          heals = true if condition_met?(m['when'], target_tags)
         when 'apply_acid_counter'
           side_effects << { kind: 'acid', amount: amount }
         when 'inflict'
@@ -82,6 +85,7 @@ module Encounter
       end
 
       amount = 0 if amount.negative?
+      return { severity_map: {}, side_effects: [{ kind: 'heal', amount: amount }] } if heals
 
       severity_map =
         if resolved[:severity].is_a?(Hash) && resolved[:severity]['runtime_bucketed']

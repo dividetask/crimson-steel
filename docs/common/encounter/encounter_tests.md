@@ -462,6 +462,8 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Undead by Race.** A creature whose Race is undead, or descends from it (banshee), takes radiant damage as major, with no tag.
 
+**Necrotic heals undead.** 6 necrotic damage on a living creature: `{major: 6}`. On an undead with 2 major, 3 moderate and 4 minor damage: no damage, and 3 minor are left.
+
 **Radiant against non-undead.** Non-undead defender takes 5 radiant damage. Base severity = moderate; the `upgrade_severity` mechanic does not fire. Conditions receives `{moderate: 5}`.
 
 **Emotional damage uses critical_value: 3.** *Critical Modifier For* `emotional` returns 3. The attacker's Roll is built with `critical_modifier = 3`; each Ace on the attack Roll contributes 3 to DoIS (versus the default 2). Emotional damage that lands deals minor severity.

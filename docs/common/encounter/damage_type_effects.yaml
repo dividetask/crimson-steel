@@ -10,13 +10,13 @@
 #   effect     what the damage does by itself
 #   lighter, heavier   the typical penalties: an Effect Name (without its `_`) from
 #              ../conditions/conditions_effect_names.yaml, or `pushed`
-#   note       what a Spell that uses them should know
+#   design_note   for whoever writes the Spell. Never printed: the book leaves it out.
 Damage Type Effects:
   fire:
     severity: "{{damage_types > fire > severity}}"
     effect: "+{{damage_types > fire > mechanics > 0 > amount}} damage, always, even when reductions leave none. Lowers the potency of the target's bleeding by {{damage_types > fire > mechanics > 1 > constant}} plus the damage dealt. A weapon with the fire property causes no bleeding."
     lighter: burning
-    note: "The Spell's text names something that keeps burning, such as oil."
+    design_note: "The Spell's text names something that keeps burning, such as oil."
   cold:
     severity: "{{damage_types > cold > severity}}"
     effect: "A hit that deals {{damage_types > cold > mechanics > 0 > at_least}} or more damage leaves the target hampered until the end of its next turn."
@@ -42,12 +42,18 @@ Damage Type Effects:
     effect: "Each ace counts {{damage_types > emotional > mechanics > 0 > amount}}."
     lighter: shaken
     heavier: despondent
-    note: "Shaken again, a creature becomes frightened and flees."
+    design_note: "Shaken again, a creature becomes frightened and flees."
   force:
     severity: "{{damage_types > force > severity}}"
     effect: "Deals full damage to ethereal creatures. Causes no bleeding."
     lighter: pushed
-    note: "The Spell says how far."
+    design_note: "The Spell says how far."
+  necrotic:
+    severity: "{{damage_types > necrotic > severity}}"
+    effect: "Undead are healed by it instead of hurt."
+    lighter: winded
+    heavier: tired
+    design_note: "Only for restricted Spells and some clerical domains."
   demonic:
     severity: "{{damage_types > demonic > severity}}"
     lighter: compelled

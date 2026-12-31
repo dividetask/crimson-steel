@@ -1165,3 +1165,17 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **As before:** the app does not deal the damage Call of Kali Ma writes in its save; the DM does.
 
 **Open:** necrotic, not added.
+
+## 120. Necrotic damage (2026-12-31)
+
+**Asked** (Brett, project chat, 23:39): "Necrotic could heal undead". "Harm can remain untyped as we can't have it major". "Necrotic looks good as is, but obviously is too powerful outside of restricted spells and some clerical domains".
+
+**Done:** necrotic is always major; winded and tired are its typical penalties; undead are healed by it instead of hurt. The penalties file says it is only for restricted spells and some clerical domains. Harm is unchanged, and no spell deals necrotic yet.
+
+**Read this way, not said:** undead heal what it would have dealt, major wounds first, then moderate, then minor.
+
+## 121. No design notes in descriptions (2026-12-31)
+
+**Asked** (Brett, project chat, 23:40): "Don't write "Only for restricted spells and some clerical domains" in the description. That can be noted somewhere for our use but the description isn't for gaje design notes".
+
+**Done:** the damage type table in the book has no Note column any more. The notes (necrotic's, fire's fuel, force's distance, shaken's next step) stay in `damage_type_effects.yaml` as `design_note`, which nothing prints. The line under the table no longer speaks to spell writers. The condition, armor and Sunder texts of today had none.

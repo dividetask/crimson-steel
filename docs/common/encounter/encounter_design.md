@@ -168,9 +168,11 @@ Any hit dealing zero or less damage is considered a miss. A hit that deals physi
 @player
 Physical damage (bludgeoning, slashing and piercing) is split by severity (Chapter 11). Every other damage type lands whole at one severity:
 
-{{table: damage_type_effects.yaml > Damage Type Effects | columns: severity=Severity, effect=Effect, lighter=Penalty (lighter), heavier=Penalty (heavier), note=Note | label: Damage type}}
+{{table: damage_type_effects.yaml > Damage Type Effects | columns: severity=Severity, effect=Effect, lighter=Penalty (lighter), heavier=Penalty (heavier) | label: Damage type}}
 
-The **penalties** are what a harsher spell of that damage typically adds, one lighter and one heavier. The damage never does them by itself: a spell that does says so.
+A spell that also inflicts one of the **penalties** says so. The damage does not do it by itself.
+
+Necrotic damage heals undead by what it would have dealt: major wounds first, then moderate, then minor.
 
 Chapter 9 says what acid does to armor (*Hardness and durability*).
 
@@ -1106,6 +1108,9 @@ Combat takes raw damage + Damage Type and turns it into per-Severity Hit Point D
    - `inflict` → `shock`: Conditions' Shock counter rises by the damage divided
      by `divisor`. Any other Effect Name: *Apply Named Effect* for `turns` of
      the Creature's own turns. Nothing below `at_least` damage.
+   - `heal_instead` (when its condition holds: necrotic on undead) → no damage
+     and no other side effect. Conditions' *Apply Heal* with the damage as
+     major, so it heals major wounds first, then moderate, then minor.
    - `corrode_armor` → Equipment's *Damage Armor* with the damage dealt. What
      the Acid Counter deals at a turn's start does the same, ignoring hardness.
 
