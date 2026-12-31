@@ -103,7 +103,7 @@ helpers do
     name = dt.capitalize
     parts = Encounter::Severity.resolve_type(dt)[:mechanics].filter_map do |m|
       case m['kind']
-      when 'damage_per_hit' then "#{name} does #{m['amount']} more damage on a hit"
+      when 'damage_bonus' then "#{name} always does #{m['amount']} more damage"
       when 'reduce_bleeding' then "#{name} reduces Bleeding by #{m['constant']} + its damage"
       when 'no_weapon_bleed' then "#{name} inflicts no Bleeding"
       when 'critical_value' then "#{name} dice deal #{m['amount']} damage on an Ace instead of 2"

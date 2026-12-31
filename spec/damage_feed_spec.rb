@@ -107,7 +107,7 @@ RSpec.describe DamageFeed do
       commit: true)
     ev = DamageFeed.recent
     expect(ev.map { |e| [e[:by], e[:target], e[:damage]] })
-      .to eq([["C#{caster[:id]}", "C#{tgt[:id]}", [{ amount: 6, type: 'fire' }]]]) # fire adds 1 per hit
+      .to eq([["C#{caster[:id]}", "C#{tgt[:id]}", [{ amount: 6, type: 'fire' }]]]) # fire adds 1
   end
 
   it 'events older than an hour are gone' do

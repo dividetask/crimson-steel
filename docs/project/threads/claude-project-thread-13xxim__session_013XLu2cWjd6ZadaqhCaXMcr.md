@@ -1086,3 +1086,15 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** Call of Kali Ma has the domains Death and Ruin, and not Vengeance. Harm keeps Invocation beside Restricted Magic. This closes the domain questions of entries 108 to 110.
 
 **Open:** the later saves of entry 109.
+
+## 112. Fire damage is always +1 (2026-12-31)
+
+**Said (in the project chat):** "1. All fire damage is always +1 / 2. I think you should move the shock from cold spells and move them into the cold damage type, so all cold damage inflicts shock. Make it 1/4 the damage though. How does that change things"
+
+**Done (point 1):** Fire's +1 was only for hits, splashes and made saves. It now goes on all fire damage. New: Burning (Burning 3 deals 4), each later turn in Rain of Fire, and a throw of Alchemist's fire at an object. The Damage Type mechanic `damage_per_hit` is now `damage_bonus`, and Apply Damage no longer asks whether the damage was a hit.
+
+**Read this way, not said:** the 1 is added after reductions, so fire damage reduced to 0 still deals 1. Hits by fire spells already worked so; burning areas and the fire part of a Flaming weapon now do too. A 0 the DM types for a Flaming weapon's fire deals none.
+
+**Also:** a Flaming weapon's damage card showed the Bleeding it takes off 1 too low; it now matches what is taken off. A turn panel test passed on an error page; it now reads the panel.
+
+**Point 2 (cold's shock):** not touched here; another thread is working out what it changes.

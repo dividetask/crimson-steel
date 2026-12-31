@@ -109,15 +109,15 @@ RSpec.describe 'Conditions on a turn' do
   end
 
   describe 'Burning' do
-    it 'deals exactly N fire damage at the start of the turn' do
+    it 'deals N fire damage, +1 as all fire damage, at the start of the turn' do
       s, _a, b, = three
       s.add_condition(b, 'burning', amount: 3)
       next_turn(s)
-      expect(conditions['2'].state.hp_damage).to eq(moderate: 3) # no +1 per hit
+      expect(conditions['2'].state.hp_damage).to eq(moderate: 4)
       next_turn(s)
       next_turn(s)
       next_turn(s) # b again
-      expect(conditions['2'].state.hp_damage).to eq(moderate: 6)
+      expect(conditions['2'].state.hp_damage).to eq(moderate: 8)
     end
 
     it 'keeps a regenerating Creature from mending' do
@@ -126,7 +126,7 @@ RSpec.describe 'Conditions on a turn' do
       conditions['2'].state.hp_damage = { minor: 5 }
       s.add_condition(b, 'burning', amount: 3)
       next_turn(s)
-      expect(conditions['2'].state.hp_damage).to eq(minor: 5, moderate: 3)
+      expect(conditions['2'].state.hp_damage).to eq(minor: 5, moderate: 4)
     end
   end
 

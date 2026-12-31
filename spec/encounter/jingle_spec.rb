@@ -97,7 +97,7 @@ RSpec.describe 'Jingle', type: :request do
       due = es.free_saves_due(@wolf[:id])
       expect(due.size).to eq(1)
       expect(due.first).to include(damage: 4, damage_type: 'emotional', attribute: 'wis')
-      expect(es).to receive(:apply_damage).with(@wolf[:id], 4, 'emotional', hit: false).once.and_call_original
+      expect(es).to receive(:apply_damage).with(@wolf[:id], 4, 'emotional').once.and_call_original
       es.resolve_free_save(@wolf[:id], key, true)
       es.resolve_free_save(@wolf[:id], key, false)
       expect(jingled).to include(penalty: 3)

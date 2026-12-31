@@ -105,7 +105,7 @@ An affliction resolves once every round or once every day, as its entry says. In
 
 *Example.* An acid hit deals you 7 damage, so your acid counter is 7. On your next turn it falls to 3 and you take 3 minor damage. The turn after, it falls to 1 and you take 1. Then it ends.
 
-**Burning.** Burning N deals N fire damage at the start of each of your turns. When a spell that deals no damage sets you alight, N is its Bonus Damage: its tier plus the caster’s competency bonus. Of several fires, only the fiercest burns. Burning ends when you spend a main action and make a Dexterity save, or submerge yourself in water.
+**Burning.** Burning N deals N fire damage, +1 as all fire damage, at the start of each of your turns. When a spell that deals no damage sets you alight, N is its Bonus Damage: its tier plus the caster’s competency bonus. Of several fires, only the fiercest burns. Burning ends when you spend a main action and make a Dexterity save, or submerge yourself in water.
 
 ## Conditions
 

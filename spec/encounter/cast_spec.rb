@@ -186,7 +186,7 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
     )
     applied = out[:targets].first[:applied].first
     expect(applied[:kind]).to eq('damage')
-    expect(applied[:severity_map]).to eq(moderate: 5) # 4 fire, +1 per hit
+    expect(applied[:severity_map]).to eq(moderate: 5) # 4 fire, +1
     expect(cond.state.hp_damage.values.sum).to eq(5)
   end
 
@@ -393,7 +393,7 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
                   effects: [{ kind: 'damage', amount: 6, damage_type: 'fire', threshold: 0 }] }]
     )
     expect(out[:targets].first[:outcome]).to eq('saved_halved')
-    # 3 fire +1 per hit = 4 moderate.
+    # 3 fire +1 = 4 moderate.
     expect(out[:targets].first[:applied].first[:severity_map]).to eq(moderate: 4)
   end
 
@@ -408,7 +408,7 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
       targets: [{ id: tgt[:id], effects: [] }]
     )
     applied = out[:targets].first[:applied].first
-    # cha 16/4 = 4, + bonuses 2 + 4 successes = 10 fire; +1 per fire hit -> 11.
+    # cha 16/4 = 4, + bonuses 2 + 4 successes = 10 fire; +1 for fire -> 11.
     expect(applied[:amount]).to eq(10)
     expect(applied[:damage_type]).to eq('fire')
     expect(applied[:severity_map]).to eq(moderate: 11)
@@ -424,7 +424,7 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
                 damage_type: 'fire', casting_attribute: 'cha' },
       targets: [{ id: tgt[:id], save: { successes: 6, on_success: 'halved' }, effects: [] }]
     )
-    # Saved: default 10 -> halved 5 fire; +1 per hit -> 6.
+    # Saved: default 10 -> halved 5 fire; +1 -> 6.
     expect(out[:targets].first[:outcome]).to eq('saved_halved')
     expect(out[:targets].first[:applied].first[:amount]).to eq(5)
   end
@@ -567,7 +567,7 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
     applied = out[:targets].first[:applied].first
     expect(applied[:kind]).to eq('damage')
     expect(applied[:amount]).to eq(9)                     # the DM-entered amount, not 4
-    expect(cond.state.hp_damage.values.sum).to eq(10)    # 9 override + the standard +1 per hit
+    expect(cond.state.hp_damage.values.sum).to eq(10)    # 9 override + fire's +1
   end
 
   it 'rejects a payload with no caster id without mutating' do

@@ -112,7 +112,7 @@ damage_types:
     parent: elemental
     severity: moderate
     mechanics:
-      - { kind: damage_per_hit, amount: 1 }
+      - { kind: damage_bonus, amount: 1 }
       # Fire damage dealt reduces the target's Bleeding by constant + that damage.
       - { kind: reduce_bleeding, constant: 5 }
       # A weapon whose extra dice are this type inflicts no Bleeding.

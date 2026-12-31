@@ -452,11 +452,11 @@ Effect Names:
         text: "No reactions. d10 each turn: 1-3 attack nearest, 4-5 attack self, 6-7 move randomly, 8 nothing, 9-10 act normally."
 
   burning:
-    description: "The target is on fire and takes N fire damage at the start of each of its turns, written Burning N (Burning 3 deals 3). N is typically one quarter of the damage taken from the effect that set it alight; from a spell that deals no damage, N is the spell's Bonus Damage. It ends when the target makes a Dexterity save (a Main Action) or submerges itself in water."
+    description: "The target is on fire and takes N fire damage at the start of each of its turns, written Burning N, +1 as all fire damage (Burning 3 deals 4). N is typically one quarter of the damage taken from the effect that set it alight; from a spell that deals no damage, N is the spell's Bonus Damage. It ends when the target makes a Dexterity save (a Main Action) or submerges itself in water."
     metadata: { burning: "N, required: the damage per turn" }
     mechanics:
       - kind: display
-        text: "Burning N: N fire damage at the start of each turn. Ends on a Dexterity save (Main Action) or submersion in water."
+        text: "Burning N: N + 1 fire damage at the start of each turn. Ends on a Dexterity save (Main Action) or submersion in water."
 
   guileless:
     description: "Inventing lies is extremely difficult and slow. Lies prepared in advance can still be told with ease, but only without any adjustment, and are rolled as though this condition were not in effect. Bonuses to Deception are suppressed, and the target takes a -2 Circumstance penalty on all checks."
