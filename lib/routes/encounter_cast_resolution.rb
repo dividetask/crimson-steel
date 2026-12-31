@@ -392,9 +392,9 @@ helpers do
       Array(payload['targets']).each do |t|
         if rolls && above_score?(save_meta['above'], t['id'])
           own = save_meta['above']
-          t['fail_conditions']    = condition_effects(own['fail'], dur)
-          t['success_conditions'] = condition_effects(own['success'], dur)
-          t['fumble_conditions']  = condition_effects(own['fumble'], dur) if own.key?('fumble')
+          t['fail_conditions']    = condition_effects(own['fail'], dur, own_durs)
+          t['success_conditions'] = condition_effects(own['success'], dur, own_durs)
+          t['fumble_conditions']  = condition_effects(own['fumble'], dur, own_durs) if own.key?('fumble')
         else
           t['fail_conditions']    = failed unless failed.empty?
           t['success_conditions'] = saved unless saved.empty?

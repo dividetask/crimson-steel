@@ -110,6 +110,12 @@ RSpec.describe 'Calm: no aggressive actions', type: :request do
       expect(left).to include('stunned' => 1, 'hampered' => creature('c1').ranks_for('arcana'))
     end
 
+    it 'keeps that duration for a target above the Save\'s score too: Seize Up stuns for 1 turn, then hampers' do
+      cast('Seize Up') # Wisdom 14
+      left = Conditions.store.instance_for('c2').active_conditions.to_h { |c| [c[:name].to_s, c[:turns_left]] }
+      expect(left).to eq('stunned' => 1, 'hampered' => creature('c1').ranks_for('arcana'))
+    end
+
     it 'made, lays nothing' do
       cast('Fleeting Calm', saved: true)
       expect(lulled?(@orc)).to be(false)
