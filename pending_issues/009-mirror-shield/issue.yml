@@ -1,0 +1,11 @@
+title: "Quick test 3: Mirror Shield"
+session: session_013XLu2aYk7unCVDfghxn6Hq
+reference: PR 7
+test: |
+  The Name-taker's turn, three squares from Stumpy on a small test map. He
+  knows Ice Ball for this test only.
+  - Block: Cast, Cold Dart, 6 dice, Stumpy, Block.
+  - Dexterity save: Cast, Ice Ball, 6 dice, Place on the map, then click Stumpy or a square beside him.
+  A critical is rare, so type it in: the caster's Result 2, Stumpy's Result 7
+  and Crits 3, then Confirm. Stumpy reads "reflected, critical" and the
+  Name-taker takes the damage. With Crits 2 nothing is reflected.

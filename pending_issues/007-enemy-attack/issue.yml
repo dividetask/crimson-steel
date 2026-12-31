@@ -1,0 +1,11 @@
+title: "Quick test 1: Ring of Parry, Primal Tenacity, Danger Sense, Better Lucky Than Good"
+session: session_013XLu2aYk7unCVDfghxn6Hq
+reference: PR 6 and PR 7
+test: |
+  Gorbin's turn; Olga is already raging. On the Encounter page press Attack,
+  then a target, then Battleaxe with 4 dice (so one turn has room for four attacks).
+  - Olga → Ring of Parry: free, 10 dice, once a day. Attack her again and it is gone.
+  - Olga → No defense, Roll All, Confirm: on a hit, tick Primal Tenacity. Damage drops by 4 and it costs 4 mana.
+  - Lysander → No defense, Roll All, Confirm: on a hit, tick Danger Sense. More of the damage becomes Minor, for 4 mana.
+  - Cottonballs → Better Lucky: Gorbin rolls half his dice (never fewer than 3), for 4 mana.
+  If the roll misses, press Roll again before Confirm.

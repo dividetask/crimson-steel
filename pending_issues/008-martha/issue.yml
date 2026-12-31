@@ -1,0 +1,8 @@
+title: "Quick test 2: Martha"
+session: session_013XLu2aYk7unCVDfghxn6Hq
+reference: PR 7
+test: |
+  Olga's turn; Gorbin has already hurt her. On the Encounter page press
+  Attack, Gorbin, Gary Axe, any dice, No defense.
+  - A Luck step named Martha (Footwraps) offers +1. Pick it, then Roll All: one failed die is rerolled.
+  - Attack again this turn: Martha is offered again. After End Turn it is gone until she is next hurt.

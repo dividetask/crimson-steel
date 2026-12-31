@@ -1,0 +1,7 @@
+title: "Quick test 6: Narn"
+session: session_013XLu2aYk7unCVDfghxn6Hq
+reference: PR 7
+test: |
+  Social Phase. On the DM page, under Out-of-combat actions, press Stumpy, then Skill.
+  - Deception (boasting) and Intimidate (boasting) are 4 higher than the plain skills. Pick one and roll.
+  - On Stumpy's tablet, roll Intimidate or Deception from his sheet: the DM picks Boasting (+4) or Not boasting when approving, and the tablet never lists the bonus.

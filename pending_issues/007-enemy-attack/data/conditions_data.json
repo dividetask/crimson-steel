@@ -1,0 +1,52 @@
+{
+  "creatures": {
+    "2": {
+      "mana_spent": 4,
+      "effects": [
+        {
+          "target_key": [
+            "damage_reduction"
+          ],
+          "bonus_type": "Circumstance",
+          "amount": 2,
+          "ends_on_round": 26614,
+          "source_id": "special:2:Rage:rage:0",
+          "metadata": {
+            "level": 4,
+            "formula": "1 + level / 3",
+            "effect_name": "rage"
+          }
+        },
+        {
+          "target_key": [
+            "damage_resilience"
+          ],
+          "bonus_type": "Circumstance",
+          "amount": 3,
+          "ends_on_round": 26614,
+          "source_id": "special:2:Rage:rage:1",
+          "metadata": {
+            "level": 4,
+            "formula": "1 + level / 2",
+            "effect_name": "rage"
+          }
+        }
+      ],
+      "named_effect_mechanics": [
+        {
+          "source_id": "special:2:Rage:rage:2",
+          "kind": "flag",
+          "data": {
+            "kind": "flag",
+            "flag": "raging"
+          },
+          "ends_on_round": 26614,
+          "effect_name": "rage",
+          "metadata": {
+            "level": 4
+          }
+        }
+      ]
+    }
+  }
+}
