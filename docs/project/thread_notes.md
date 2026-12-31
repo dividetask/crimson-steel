@@ -68,7 +68,7 @@ Asked on 2026-12-04, numbered as asked so they can be answered by number. Questi
 1. **Other branch:** is there newer work to push to `claude/wizardly-allen-y2tj56`? Its spirit tables point to three tables that do not exist yet: *Wild Agenda*, *Human Agenda*, *Druid Agenda*.
 2. **Lull's sides:** the app knows two sides, Player Characters and everyone else, so an NPC fighting beside the party counts with the monsters. Should the Combat Tracker's NPC group count as the party's side, or should each Combatant have a side switch?
 3. **Critical:** the docs say 3 Aces and the author remembered 2. Set `Critical Ace Threshold` to 2? (It is 3, with `Critical Success Threshold: 4`, in `dice_resolution_config.yaml`.)
-4. **Magic toxicity:** the threshold is Charisma × Tier, at least 1. Was Charisma alone meant?
+4. **Magic toxicity:** the threshold was Charisma × Tier, at least 1. Was Charisma alone meant? *Answered 2026-12-31: Charisma × (1 + Tier).*
 5. **New Class:** its first level trains the full budget, `floor(int / 4)` plus the Class's bonus Skills (5 for a Fighter at Intelligence 13). Right, or fewer?
 6. **Budget rise:** every Class the character has trains a new Skill, so a Bard/Fighter gets 2. Or one for the character?
 7. **Barbarian:** it has 3 Archetypes, so Olga must choose one at her next Barbarian level. Correct? Should she be able to choose one without levelling?

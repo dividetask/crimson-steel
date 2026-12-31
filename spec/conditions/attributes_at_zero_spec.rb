@@ -53,13 +53,13 @@ RSpec.describe 'Attributes at zero' do
 
   it 'is reached by toxicity past the Threshold, short of death' do
     inst = build_instance(state: build_state(magic_toxicity: 4))
-    expect(inst.toxicity_threshold(2, 2)).to eq(4)
-    expect(inst.apply_magic_toxicity(amount: 2, charisma: 2, tier: 2)).to eq(2)
+    expect(inst.toxicity_threshold(2, 1)).to eq(4)
+    expect(inst.apply_magic_toxicity(amount: 2, charisma: 2, tier: 1)).to eq(2)
     expect(inst.can_act?(max_hit_points: 20, attribute_scores: { cha: 2 }, toxicity_threshold: 4)).to be(false)
     expect(inst.dead?(max_hit_points: 20, attribute_scores: { cha: 2 }, toxicity_threshold: 4)).to be(false)
 
     less = build_instance(state: build_state(magic_toxicity: 4))
-    less.apply_magic_toxicity(amount: 1, charisma: 2, tier: 2)
+    less.apply_magic_toxicity(amount: 1, charisma: 2, tier: 1)
     expect(less.can_act?(max_hit_points: 20, attribute_scores: { cha: 2 }, toxicity_threshold: 4)).to be(true)
   end
 
@@ -72,10 +72,10 @@ end
 
 RSpec.describe 'Toxicity Threshold minimum' do
   it 'is never less than the Minimum' do
-    expect(build_instance.toxicity_threshold(1, 0)).to eq(1)
+    expect(build_instance.toxicity_threshold(0, 0)).to eq(1)
     catalog = build_catalog
     catalog.config['Toxicity Threshold'] = { 'Attribute' => 'cha', 'Tier Scaled' => true, 'Minimum' => 0 }
-    expect(build_instance(catalog: catalog).toxicity_threshold(1, 0)).to eq(0)
+    expect(build_instance(catalog: catalog).toxicity_threshold(0, 0)).to eq(0)
   end
 
   it 'kills nobody through a cap of zero' do

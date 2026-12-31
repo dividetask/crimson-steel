@@ -83,7 +83,7 @@ its own section below.)
 - **Apply Acid Damage** / **Apply Shock** — route Damage Type side-effects.
 - **Apply Mana Cost** — `amount` → debit `mana_spent`.
 - **Apply Magic Toxicity** — `amount, source_kind` → gated by the Toxicity
-  Threshold (`floor(Charisma × Tier)`, Tier 0 = 0.5) for positive sources.
+  Threshold (`Charisma × (1 + Tier)`) for positive sources.
 - **Apply Named Effect / Apply Effect** — grant a Condition + its Modifiers, or a
   timed modifier Active Effect with a turns-based `duration`.
 - **Clear Expired Effects** — for the current Round. **Expire Zone Effects For** —

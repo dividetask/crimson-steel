@@ -177,7 +177,7 @@ module Conditions
 
     def toxicity_threshold(charisma, tier)
       threshold = if @catalog.toxicity_threshold_tier_scaled?
-                    (charisma * [Creatures::Config.tier_zero_value, tier].max).floor
+                    (charisma * (tier + @catalog.toxicity_threshold_added_to_tier)).floor
                   else
                     charisma.floor
                   end

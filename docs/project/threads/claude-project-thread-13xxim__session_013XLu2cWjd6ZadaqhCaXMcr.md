@@ -928,3 +928,17 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 - Of the campaign's 14 ordinary Tier 0 people (Charisma 10 to 15), a Tier 1 Potion of Heal takes all over their limit and kills none; a Tier 2 one kills all. Of the 17 other Tier 0 humanoids (mostly goblins, kobolds and orcs, Charisma 4 to 16), a Tier 1 one kills 12.
 
 **Open (with the author):** whether death uses Charisma before toxicity's own damage, and whether it comes at twice the limit or only above it.
+
+## 98. Toxicity limit (1 + tier) × Charisma, potions back to their old amounts (2026-12-31)
+
+**Said (in the project chat):** On a Tier 0 townsperson with Charisma 9 having a limit of 4.5 and dying at 9: "Huh. 4.5 and dies at 9. huh? That's way too low" On giving Tier 0 the same limit as Tier 1: "Naw. / Toxicity is charisma and increase at each tier up / (1+tier) * Charisma" On whether the death limit should ignore the Charisma damage toxicity causes: "Absolutely not" On the potions' amounts: "Put old amounts back in and show me some numbers from townfolk, and PCs of each tier up to 3" Then: "Give me non heal potions too"
+
+**Decided:**
+- The toxicity threshold is (1 + tier) × Charisma; Tier 0 counts as 0 here, not 0.5. Death stays at twice the threshold, and toxicity's Charisma damage keeps lowering both.
+- Potions and oils add 2/4/6/8 of their own again (entry 97's halving is undone), doubled for a drinker below their tier, plus their spell's.
+
+**Done:**
+- Built in the config, the server, the sheet's math and the rules. The old question whether Charisma alone was meant is closed.
+- One Potion of Heal from nothing: a Tier 1 potion takes most of the 14 ordinary Tier 0 people over their limit and kills none; a Tier 2 one kills 13 of them. No player character of Tier 1 to 3 dies of one potion up to Tier 3, by the Charisma each would have at that Tier.
+
+**Open (with the author):** a potion two tiers up no longer kills most Tier 1 drinkers (31 against a death limit of 4 × Charisma), though "too high should be at least 2 steps" was the goal.
