@@ -204,3 +204,14 @@ Dropped because the test failed: a Fear save that ends it at once, half of radia
 - Found on the way: the app makes radiant damage major only for creatures tagged "undead". Undead by race, such as the Skeleton and the Wight, take moderate damage. Emotional spells count an ace as 2, where the book says 3. Electricity's +2 against metal armor is only a reminder.
 
 **Open (with the author):** whether to fix those app gaps; cold's effect; electricity's shock; Thunderstorm (on hold).
+
+## 18. The author's version of the damage types (2026-12-31)
+
+**Said (in the project chat):** "Let's ignore physical for this line of thought. Each physical damage should have a default bleed and threshold. Don't forget beneficial effects for these types such as reducing bleeding. Force deals full to ethereal. The damage severity is worth mentioning too. Ok. Plus 1 for fire isn't exciting but it's still something. Hampering enemies for 1 round but only if 5 damage is dealt could be good for cold. 1/4 damage to shock and +2 successes against metal armor is extremely strong. Maybe +1 circumstance would be better and the shock. Acid is crazy good, but I think we should also have it damage armor. 1/4 damage to armor. That makes it sound better but it's actually a drawback as it destroys loot"
+
+**Done (nothing built):** drafted and tested in `spells/damage_types.md`, part 1.
+- Cold is the weakest but usable. +1 circumstance against metal is worth nearly the +2 successes, except that it does not stack with the +1 for a target that does not defend.
+- Acid at a quarter to armor matches the Sunder feat's durability damage. Nothing in the app writes or reads durability, and there is no Repair spell. One hit ruins light armor, three or four ruin plate. A short durability rule is drafted.
+- Force against ethereal creatures is already in the Abilities glossary. The three physical types have default threshold and bleed, but the vines do not use them.
+
+**Open (with the author):** half the damage into the acid counter; armor ruined or destroyed at 0; which armor counts as metal; Thunderstorm (on hold); the app gaps of entry 17.
