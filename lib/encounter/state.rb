@@ -1677,11 +1677,10 @@ end
         end
       end
 
-      # An Affliction Spell's Save stops nothing: it only lowers the potency.
+      # No Save stops or lowers what an Affliction Spell inflicts.
       if (af = spell[:affliction])
-        saves = targets.to_h { |t| [t[:id], t[:save]] }
+        potency = af[:potency].to_i + Cast.affliction_successes(caster[:successes])
         resolved = resolved.map do |t|
-          potency = af[:potency].to_i + Cast.affliction_net(caster[:successes], saves[t[:id]])
           fx = { kind: 'affliction', name: af[:name].to_s, amount: potency, tier: tier, on_turn: (true if af[:on_turn]) }.compact
           t.merge(outcome: 'afflicted', effects: Array(t[:effects]) + [fx])
         end

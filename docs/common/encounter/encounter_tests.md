@@ -645,7 +645,7 @@ The caster knows *Whisper to Spirits* (`roll_table: [Town Spirits, Spirit Intere
 
 **The Dead get no upkeep.** A Dead Combatant that is Burning 3 is passed over without taking the fire damage.
 
-**Afflicting Areas.** Poisonous Cloud (Tier 2), Competency 2, casting attribute 18, caster of Tier 3: 2 + 2 + 3 + 4 = 11 before Successes. Cast with 5 Successes at a Creature that rolls 1 on its Save: nothing yet; it starts its turn inside: choking death 15, first resolved on its next turn. A second turn inside: 11 more. A Creature that walks in after the cast: 11.
+**Afflicting Areas.** Poisonous Cloud (Tier 2), Competency 2, casting attribute 18, caster of Tier 3: 2 + 2 + 3 + 4 = 11 before Successes. Cast with 5 Successes on a Creature, which rolls no Save: nothing yet; it starts its turn inside: choking death 16, first resolved on its next turn. A second turn inside: 11 more. A Creature that walks in after the cast: 11.
 
 **Lingering Areas.** Fireball (Tier 3, `linger: quarter`), casting attribute 18, no Competency, caster of Tier 4 and rank 3, cast in Round 10 on (10, 10): its Zone Effect keeps `floor(18 / 4) + 3 = 7` fire damage, and ends in Round 13.
 

@@ -1001,3 +1001,25 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Done:** the trait says "You have darkvision out to 60 feet."; the Cloaker is the only race with it. The app shows the text and works out no sight from it. A new Rending Chord draft, not built, went to the author: the elemental spells' ladder, without damage on later turns, and with the hearing conditions (ringing ears, muffled hearing, deafened) as its own effect.
 
 **Open (with the author):** the Rending Chord draft; entry 102's questions on the save against a spell's first dose of poison, and on Sneak Attack's bleeding.
+
+## 104. No save lowers a spell's poison; Sneak Attack's bleeding; armor and afflictions (2026-12-31)
+
+**Said (in the project chat):** "1. Yes / 2. Yes / 3. Yes // Now I want to talk about armor and afflictions. Armor normally reduces affliction potency as potency is based on damage. Cloud kill though wouldn't be affected by armor. So it really depends on the spell"
+
+**Decided:** 1: the poison clouds and Great Web lose the save that lowered their first dose. 2: Sneak Attack's extra bleeding has no save; the slowed movement keeps its Constitution save. (3 is another thread's: saves in a spell's area.)
+
+**Done:** this replaces the save part of entry 41.
+- Poisonous Vapors, Poisonous Cloud and Deadly Cloud ask for no save. The first dose is the damage + double the Tier + all the caster's successes; later doses are as before.
+- Great Web keeps its Dexterity save against being held or pinned, and it no longer lowers the spider venom.
+- Bonuses on saves against poison count on the poison's own saves only.
+- Sneak Attack's text gives the Constitution save to the decreased speed alone. The app doesn't run either effect.
+
+**Open (with the author):** which afflictions armor lowers, spell by spell. A list went to him; nothing is changed yet.
+
+## 105. Rending Chord bleeds; Force typically doesn't (2026-12-31)
+
+**Said (in the project chat):** "Rending chord needs a damage type. Slashing is probably appropriate and that means it would inflict bleeding / Force effects typically don't inflict bleeding", then "Keep the hearing effects".
+
+**Decided:** Rending Chord deals slashing damage, causes bleeding and keeps its hearing effects.
+
+**Open (with the author):** the revised Rending Chord draft, not built. Spiritual Weapon deals force damage and causes bleeding today, the only Force effect that does; I recommend it stops.

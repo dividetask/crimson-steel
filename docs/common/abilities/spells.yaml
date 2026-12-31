@@ -1528,8 +1528,6 @@ Deadly Cloud:
   skills: [arcana]
   range: [Close, Close, Medium, Long]
   duration: [1 turn, instant, rank turns, rank minutes]
-  save:
-    - { attribute: con, fail: "0", success: "0" }
   variant_overrides:
     - save: [{ attribute: con, fail: distracted, success: "0" }]
       area: { shape: square, size: 1, anchor: point, texture: obscuringmist.png }

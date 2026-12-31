@@ -1784,6 +1784,7 @@ helpers do
     save = Array(v['save']).first || (area.is_a?(Hash) ? Array(area['on_enter']).first : nil)
     save = placed_save(area) if placed
     return [] if placed && !save
+    return [] if save.nil? && v['affliction']
     attr = save && save['attribute'].to_s
     die     = DiceResolution.config.die_size
     base_tn = DiceResolution.config.base_target_number
