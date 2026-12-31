@@ -373,7 +373,7 @@ Times are UTC. This file records what was said in the chat: what the author aske
 
 **Done:** thread "Fix Back a Turn behavior" started.
 
-**Open:** question 14, to be asked again on December 31.
+**Open:** question 14, to be asked again on December 31, the author's time.
 
 ## 40. Druids get the attribute spells; Glitterdust and Anticipate Peril (19:51 to 20:55)
 
@@ -663,8 +663,148 @@ Times are UTC. This file records what was said in the chat: what the author aske
 
 **Decided by Claude, not objected to:** the old penalty to Perception is gone. The -3 still counts on the save against each round's damage.
 
-**Open:** nothing on the spells. Jingle's text, a full test run and the last build remain, after which Claude tells the author that the branch can be closed.
+**Revised by:** entry 65, for the damage and for ending Tiers 1 and 2 early. Entry 69 withdraws the save chances behind these numbers.
+
+## 65. Grand Jingle's damage; shaking off the lower Tiers (01:27 to 01:34)
+
+**Said:**
+- "How are you calculating damage. This spell should be less damage then purely offensive spells of the same tier." **Rejected:** 12 per failed save, taken from the storm spells. It is halved to Tier + Competency, 6 for the same caster, which is below every offensive Tier 3 spell.
+- "Let's also allow lower tier versions to be shrugged of in the same manner." From Tier 1, a Full Turn allows another save, without the tune's penalty, that ends it. Tier 0 lasts one turn anyway.
+
+This revises the damage and Tiers 1 and 2 in entry 64.
+
+## 66. The damage steps; Terrifying Phantasm and Greater Illusion (01:31 to 01:47)
+
+**Asked:** is spell damage always none, a quarter or a half of the casting modifier, with the bonuses added the same way?
+
+**Answered:** yes. Half, Quarter, Lingering (a quarter, each round) and Bonus (none). Successes count only when the damage comes from the casting roll itself. Harm, Call of Kali Ma, Mockery and Rending Chord worked differently.
+
+**Said:** "Yes to phantasm and illusion suggested changes." Both dealt damage without saying how much:
+- **Terrifying Phantasm:** Quarter on a failed save, then Lingering on each later round of concentration.
+- **Greater Illusion:** Quarter.
+
+## 67. Spell Tier comes off the roll and the damage; all bonuses count (01:46 to 02:43)
+
+**Said:**
+- "+1 drums should affect the damage for all spells." Only Mockery counted them, and its rule should be the same as the others'.
+- "Only bards use instruments", though a wizard might find a wand or rod that acts like one. Do the drums and the spell's Tier cancel each other out? (Yes: both are Guidance bonuses, and only the higher counts.)
+- "Why don't we remove spell tier instead so the drums always help."
+- **Rejected:** taking Tier off the roll but keeping it in the damage. A bonus to damage should be typed, which would make it cancel out with the drums again. Claude's reason for keeping it was also wrong: "Tier 1 and 3 should never deal the same damage as the higher tier will either increase duration, step up attribute, or increase number of targets."
+- "Yes" to removing it from both.
+- **Rejected:** a rule that lists the bonuses that count. "Why not just say all bonuses? Specifying which bonuses is just confusing."
+
+**Rejected on the way:** Claude's three first options: drums that add to damage only, drums added on top of Tier, or no change.
+
+**Done:** both are on `claude/temp-main`. "All bonuses" also brings in the caster's own Tier bonus, so Grand Jingle stays at 6 and storms at 12 without an item. Petty Mockery lost its 2 damage per ace, as part of the one rule for every spell.
+
+## 68. Afflictions; items of a higher Tier (02:30 to 02:43)
+
+**Said:**
+- **Rejected:** leaving poison potency alone until the poisons are tested. Poison from weapons adds damage plus something, so a spell's affliction should at least equal the damage the spell would otherwise do.
+- "Make afflictions do double tier plus whatever damage would be. I think that's about par with bite attacks and poisoned blades."
+- **Rejected:** only capping an item's bonus at the caster's Tier. "Take it a step further and prevent them from using higher tier items."
+- **Rejected:** a ban on casting items only. "Everything higher tier is banned and does not function." Trying to wield it may cause damage, at the DM's discretion.
+
+**Done:** both are on `claude/temp-main`. Potency compares with bites at Tiers 1 and 2 and is ahead at Tier 3; it is behind poisoned blades at Tiers 1 and 2. The rule covers the three poison clouds, Poisonous Vines and Great Web. The ban stops Lysander's +3 Heart Seeker Arrows, and Witch-Doctor Guliyet's Scroll of Spiritual Weapon and Potion of Heal. No one's gear was changed.
+
+**Settled in entry 71:** whether potions are exempt from the ban (suggested: yes, with their extra magic toxicity as before).
+
+## 69. The save numbers corrected; who balance is for (02:47 to 02:52)
+
+**Said:**
+- **Rejected:** Claude's table of saves. "4% chance for tier 3 creature to save sounds wrong. I'm very dubious about your math." The average of aligned and opposed saves isn't helpful, and a Tier 3 creature should be assumed to have at least a +1 cloak, potentially a +3.
+- "Let's be clear. I don't care about townfolk. I only care about average enemies, boss enemies, and player characters."
+
+**Withdrawn by Claude:** every earlier save table. They averaged aligned and opposed saves, counted townsfolk, gave no one a cloak and used a strong caster. This includes the 77% behind Grand Jingle (entry 64): with a +1 cloak, a Full Turn ends the tune 97% of the time on an aligned save and 89% on an opposed one.
+
+**The numbers since,** by the rule now in place, as aligned / opposed:
+
+| Saving | Against | Chance |
+|---|---|---|
+| Average Tier 2 enemy | Stumpy; Cottonballs with +1 Drums; Lysander | 44 / 15%; 28 / 6%; 56 / 26% |
+| Boss, Tier 2 | the same three | 52 / 15%; 33 / 6%; 62 / 26% |
+| Average Tier 3 enemy, +1 cloak | the same three | 93 / 80%; 89 / 71%; 96 / 84% |
+| Boss, Tier 3, +1 cloak | the same three | 83 / 73%; 76 / 64%; 87 / 78% |
+| The four player characters | average Tier 2 caster | 13 to 25% / 4 to 13% |
+| The four player characters | boss Tier 2 caster | 8 to 16% / 2 to 8% |
+| The four player characters | Tier 3 caster, average or boss | 0 to 2% / 0 to 1% |
+
+Claude picked the bosses itself, since none are tagged, and made up the Tier 2 boss that casts.
+
+**Open:**
+- Whether casting items and cloaks each help only their owner's roll. Today an item also makes the other side's roll harder. (Suggested: yes, for both. Claude first suggested it for casting items only, then withdrew that because it would make cloaks worth twice as much. After entry 70 Claude put it off until the bonded item is designed; the author has not answered.)
+
+**Settled in entry 71:** that the party almost never saves against Tier 3 casters, and that weapon damage in the app counts all bonuses.
+
+## 70. An idea for later: bonded items (02:52)
+
+**Said, as a thought and not a decision:** only bards have casting items now. "We will see if they become common. I think wizards and sorcerers might get a bonded item granting it. Maybe clerics too. They will have to give something up for it."
+
+Nothing is being built. It also decides when to take up how items affect saves (entry 69).
+
+## 71. Potions, weapon damage and Tier 3 casters (02:54 to 03:01)
+
+**Said:**
+- Potions are exempt from the ban on higher-tier items (entry 68). "The magic toxicity should be severe."
+- Weapon damage in the app counts all bonuses, as the rulebook says.
+- The party almost never saves against Tier 3 casters, and that is right: "T3 should be crazy dangerous and hard."
+
+**Done:** each weapon hit deals 1, 2 or 3 more by the attacker's Tier. Bleeding and weapon poison start from the damage dealt, so they rise with it. Scrolls and all other items stay banned.
+
+## 72. Magic toxicity reworked (03:01 to 04:02)
+
+**Before:** a potion cost its own toxicity (2 / 4 / 6 / 8 by Tier) plus its spell's, and its own part doubled for a drinker below its Tier. The limit was Charisma × Tier, with Tier 0 as a half, and twice the limit was death.
+
+**Said:**
+- "That's too much toxicity. We need to revisit these rules. Yes too high should kill but too high should be at least 2 steps."
+- **Rejected:** a potion costing only the higher of its own or its spell's toxicity. "Nope. Absolutely not. Spells are always better and potions always add their toxicity to spell toxicity."
+- **Rejected:** no doubling for a drinker one Tier below. "Nope."
+- **Rejected:** a rule that such a potion can't kill unless you were already over the limit. "That's not a rule but a goal." The numbers have to reach it.
+- Of two ways to reach it, chose halving the potion's own toxicity to 1 / 2 / 3 / 4 over moving death to three times the limit. It was built, then undone below.
+- Asked for Tier 0 creatures in the numbers, curious how townsfolk fare. This is an exception to entry 69. On a limit of 4½ and death at 9: "That's way too low."
+- **Rejected:** giving Tier 0 the same limit as Tier 1. "Naw." Toxicity is Charisma and increases at each Tier: "(1+tier) * Charisma".
+- "Put old amounts back in", since the higher limit made the halved ones tame. Asked for numbers for townsfolk and player characters at each Tier up to 3, and for potions that don't heal.
+- **Rejected:** a death limit that ignores the Charisma damage toxicity causes. "Absolutely not."
+- A Tier 1 character surviving one Tier 3 healing potion is fine: "Yes. This looks good."
+
+**Settled:**
+- **Limit:** (1 + Tier) × Charisma. At Tier 0 that is Charisma itself, so here Tier 0 counts as 0 and not as a half.
+- **Death:** at twice the limit. Toxicity's Charisma damage lowers both.
+- **A potion:** its own 2 / 4 / 6 / 8 plus its spell's. Its own part doubles for a drinker below its Tier.
+
+**The numbers,** starting from zero. "2nd / 3rd" means the 2nd potion in a row goes over the limit and the 3rd kills; "1st" alone means one kills:
+
+| Potion of Heal, drinker | Tier 0 | Tier 1 | Tier 2 | Tier 3 |
+|---|---|---|---|---|
+| Townsfolk (Charisma 10) | 3rd / 4th | 1st / 2nd | 1st | 1st |
+| Olga as Tier 0 | 2nd / 3rd | 1st / 2nd | 1st | 1st |
+| Olga as Tier 1 | 5th / 6th | 2nd / 3rd | 1st / 2nd | 1st / 2nd |
+| Olga, Tier 2 | 8th / 9th | 4th / 5th | 2nd / 3rd | 1st / 2nd |
+| Olga as Tier 3 | 11th / 13th | 5th / 6th | 3rd / 4th | 2nd / 3rd |
+
+Olga has the party's lowest Charisma. Potions that don't heal, such as Ward, are milder. Recharge and Restoration are harsher: one Tier 3 potion kills Olga as Tier 1. A single Heal spell of any Tier no longer kills a townsperson or a party member.
+
+**Rejected on the way:** Claude's offers to stop a potion one point short of death, and to have death come only above twice the limit. The first was answered with "Yes too high should kill"; Claude dropped the second.
+
+**Done:** all of it is on `claude/temp-main`. With this the author has answered every question that held up closing the branch.
 
 ## Open across entries
 
-- None beyond those in the entries. Where finished work goes was settled in entry 36.
+Nothing here held up closing the branch. Where finished work goes was settled in entry 36.
+
+**The author asked to be asked again:**
+- Entry 39, question 14: spell text that reads differently in Spot Check and the Compendium. Due December 31, the author's time; not yet asked.
+
+**Put off:**
+- Entry 45: Warded Walls' Tiers 4 and 5.
+- Entry 69: whether casting items and cloaks help only their owner's roll, until the bonded item (entry 70) is designed.
+
+**Asked or shown, never answered in this chat:**
+- Entry 1: one icon per group, and the picture Detect Magic and Languages share.
+- Entry 5: how far the Cloaker's darkvision reaches, and a group description for Fear.
+- Entry 8: whether bleeding from spells keeps the weapon rule, and when to define the other afflictions.
+- Entry 10: automating saves for a creature that enters a spell's area.
+- Entry 22: the new elemental text.
+- Entry 24: the new texts of Poison Bite and Ghoul Fever.
+- Entry 28: whether Bloodragers stay at Tiers 0 and 1.
+- Entry 63: with the new Seize Up, a creature with a Wisdom above 10 that saves suffers nothing.

@@ -942,3 +942,11 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 - One Potion of Heal from nothing: a Tier 1 potion takes most of the 14 ordinary Tier 0 people over their limit and kills none; a Tier 2 one kills 13 of them. No player character of Tier 1 to 3 dies of one potion up to Tier 3, by the Charisma each would have at that Tier.
 
 **Open (with the author):** a potion two tiers up no longer kills most Tier 1 drinkers (31 against a death limit of 4 × Charisma), though "too high should be at least 2 steps" was the goal.
+
+## 99. Toxicity approved (2026-12-31)
+
+**Said (in the project chat):** On a Tier 1 character surviving one Tier 3 healing potion, with the full numbers for townsfolk and player characters: "Yes / This looks good"
+
+**Decided:** the toxicity limit and the potions' amounts of entry 98 stand. That entry's open question is settled: the survival is fine.
+
+**Left for later:** heavy testing of all poison rules, and the bonded item that may give Wizards, Sorcerers and maybe Clerics a casting item, with how items and cloaks then affect saves.
