@@ -373,7 +373,7 @@ Times are UTC. This file records what was said in the chat: what the author aske
 
 **Done:** thread "Fix Back a Turn behavior" started.
 
-**Open:** question 14, to be asked again on December 31.
+**Open:** question 14, to be asked again on December 31, the author's time.
 
 ## 40. Druids get the attribute spells; Glitterdust and Anticipate Peril (19:51 to 20:55)
 
@@ -707,7 +707,7 @@ This revises the damage and Tiers 1 and 2 in entry 64.
 
 **Done:** both are on `claude/temp-main`. Potency compares with bites at Tiers 1 and 2 and is ahead at Tier 3; it is behind poisoned blades at Tiers 1 and 2. The rule covers the three poison clouds, Poisonous Vines and Great Web. The ban stops Lysander's +3 Heart Seeker Arrows, and Witch-Doctor Guliyet's Scroll of Spiritual Weapon and Potion of Heal. No one's gear was changed.
 
-**Open:** whether potions are exempt from the ban (suggested: yes, with their extra magic toxicity as before).
+**Settled in entry 71:** whether potions are exempt from the ban (suggested: yes, with their extra magic toxicity as before).
 
 ## 69. The save numbers corrected; who balance is for (02:47 to 02:52)
 
@@ -733,8 +733,8 @@ Claude picked the bosses itself, since none are tagged, and made up the Tier 2 b
 
 **Open:**
 - Whether casting items and cloaks each help only their owner's roll. Today an item also makes the other side's roll harder. (Suggested: yes, for both. Claude first suggested it for casting items only, then withdrew that because it would make cloaks worth twice as much. After entry 70 Claude put it off until the bonded item is designed; the author has not answered.)
-- Whether it is fine that the party almost never saves against Tier 3 casters. (Suggested: leave it, if they are meant to be scary.)
-- Whether weapon damage in the app counts all bonuses, as the rulebook says. (Suggested: yes.)
+
+**Settled in entry 71:** that the party almost never saves against Tier 3 casters, and that weapon damage in the app counts all bonuses.
 
 ## 70. An idea for later: bonded items (02:52)
 
@@ -742,6 +742,69 @@ Claude picked the bosses itself, since none are tagged, and made up the Tier 2 b
 
 Nothing is being built. It also decides when to take up how items affect saves (entry 69).
 
+## 71. Potions, weapon damage and Tier 3 casters (02:54 to 03:01)
+
+**Said:**
+- Potions are exempt from the ban on higher-tier items (entry 68). "The magic toxicity should be severe."
+- Weapon damage in the app counts all bonuses, as the rulebook says.
+- The party almost never saves against Tier 3 casters, and that is right: "T3 should be crazy dangerous and hard."
+
+**Done:** each weapon hit deals 1, 2 or 3 more by the attacker's Tier. Bleeding and weapon poison start from the damage dealt, so they rise with it. Scrolls and all other items stay banned.
+
+## 72. Magic toxicity reworked (03:01 to 04:02)
+
+**Before:** a potion cost its own toxicity (2 / 4 / 6 / 8 by Tier) plus its spell's, and its own part doubled for a drinker below its Tier. The limit was Charisma × Tier, with Tier 0 as a half, and twice the limit was death.
+
+**Said:**
+- "That's too much toxicity. We need to revisit these rules. Yes too high should kill but too high should be at least 2 steps."
+- **Rejected:** a potion costing only the higher of its own or its spell's toxicity. "Nope. Absolutely not. Spells are always better and potions always add their toxicity to spell toxicity."
+- **Rejected:** no doubling for a drinker one Tier below. "Nope."
+- **Rejected:** a rule that such a potion can't kill unless you were already over the limit. "That's not a rule but a goal." The numbers have to reach it.
+- Of two ways to reach it, chose halving the potion's own toxicity to 1 / 2 / 3 / 4 over moving death to three times the limit. It was built, then undone below.
+- Asked for Tier 0 creatures in the numbers, curious how townsfolk fare. This is an exception to entry 69. On a limit of 4½ and death at 9: "That's way too low."
+- **Rejected:** giving Tier 0 the same limit as Tier 1. "Naw." Toxicity is Charisma and increases at each Tier: "(1+tier) * Charisma".
+- "Put old amounts back in", since the higher limit made the halved ones tame. Asked for numbers for townsfolk and player characters at each Tier up to 3, and for potions that don't heal.
+- **Rejected:** a death limit that ignores the Charisma damage toxicity causes. "Absolutely not."
+- A Tier 1 character surviving one Tier 3 healing potion is fine: "Yes. This looks good."
+
+**Settled:**
+- **Limit:** (1 + Tier) × Charisma. At Tier 0 that is Charisma itself, so here Tier 0 counts as 0 and not as a half.
+- **Death:** at twice the limit. Toxicity's Charisma damage lowers both.
+- **A potion:** its own 2 / 4 / 6 / 8 plus its spell's. Its own part doubles for a drinker below its Tier.
+
+**The numbers,** starting from zero. "2nd / 3rd" means the 2nd potion in a row goes over the limit and the 3rd kills; "1st" alone means one kills:
+
+| Potion of Heal, drinker | Tier 0 | Tier 1 | Tier 2 | Tier 3 |
+|---|---|---|---|---|
+| Townsfolk (Charisma 10) | 3rd / 4th | 1st / 2nd | 1st | 1st |
+| Olga as Tier 0 | 2nd / 3rd | 1st / 2nd | 1st | 1st |
+| Olga as Tier 1 | 5th / 6th | 2nd / 3rd | 1st / 2nd | 1st / 2nd |
+| Olga, Tier 2 | 8th / 9th | 4th / 5th | 2nd / 3rd | 1st / 2nd |
+| Olga as Tier 3 | 11th / 13th | 5th / 6th | 3rd / 4th | 2nd / 3rd |
+
+Olga has the party's lowest Charisma. Potions that don't heal, such as Ward, are milder. Recharge and Restoration are harsher: one Tier 3 potion kills Olga as Tier 1. A single Heal spell of any Tier no longer kills a townsperson or a party member.
+
+**Rejected on the way:** Claude's offers to stop a potion one point short of death, and to have death come only above twice the limit. The first was answered with "Yes too high should kill"; Claude dropped the second.
+
+**Done:** all of it is on `claude/temp-main`. With this the author has answered every question that held up closing the branch.
+
 ## Open across entries
 
-- None beyond those in the entries. Where finished work goes was settled in entry 36.
+Nothing here held up closing the branch. Where finished work goes was settled in entry 36.
+
+**The author asked to be asked again:**
+- Entry 39, question 14: spell text that reads differently in Spot Check and the Compendium. Due December 31, the author's time; not yet asked.
+
+**Put off:**
+- Entry 45: Warded Walls' Tiers 4 and 5.
+- Entry 69: whether casting items and cloaks help only their owner's roll, until the bonded item (entry 70) is designed.
+
+**Asked or shown, never answered in this chat:**
+- Entry 1: one icon per group, and the picture Detect Magic and Languages share.
+- Entry 5: how far the Cloaker's darkvision reaches, and a group description for Fear.
+- Entry 8: whether bleeding from spells keeps the weapon rule, and when to define the other afflictions.
+- Entry 10: automating saves for a creature that enters a spell's area.
+- Entry 22: the new elemental text.
+- Entry 24: the new texts of Poison Bite and Ghoul Fever.
+- Entry 28: whether Bloodragers stay at Tiers 0 and 1.
+- Entry 63: with the new Seize Up, a creature with a Wisdom above 10 that saves suffers nothing.
