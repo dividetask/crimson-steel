@@ -239,7 +239,7 @@ end
 
 post '/atlas/move_token' do
   require_dm!
-  result = atlas_state.move_token(params[:token_id].to_i, params[:x].to_f, params[:y].to_f)
+  result = move_token_through_areas!(params[:token_id].to_i, params[:x].to_f, params[:y].to_f)
   return atlas_error(404, 'unknown token') if result == Atlas::ERROR || result.nil?
   Encounter::MagicSuppression.nullify_sweep!(encounter_state)
   clear_player_drawings!
@@ -274,7 +274,7 @@ post '/atlas/edit_token' do
   return atlas_error(404, 'unknown token') unless token
   x = params[:x].to_s.empty? ? token[:x] : params[:x].to_f
   y = params[:y].to_s.empty? ? token[:y] : params[:y].to_f
-  atlas_state.move_token(token[:id], x, y)
+  move_token_through_areas!(token[:id], x, y)
   atlas_state.edit_token(token[:id], size: params[:size].to_f) unless params[:size].to_s.empty?
   Encounter::MagicSuppression.nullify_sweep!(encounter_state)
   clear_player_drawings!

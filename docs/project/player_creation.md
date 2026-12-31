@@ -52,19 +52,17 @@ A rules introduction read on the way through the steps, on a new character and o
 | **Fundamentals** | Before Race | Tier; magic toxicity; dice; attributes, ranks and dice. |
 | **Class guide** | After Class, for a class that has one | The class's key abilities, and its Archetypes. A spellcaster's also has: spells to consider, rituals and the Ritual Casting feat, spirits and Hearsay, wands. |
 | **Combat** | Before Equipment (before Name on a rebuild) | The combat pool and actions; initiative. |
-| **Gear** | Before Review | Every Item the character holds, with what it does; guidance, magic weapons and magic armor. |
+| **Gear** | Before Review | The character's magic and unique Items, with what each does; guidance, magic weapons and magic armor. |
 
 - **Classes with a guide:** Barbarian, Bard, Cleric and Rogue (author, 2026-12-31: the four classes played now). The Rogue's holds the Arcane Trickster's spellcasting pages, since an Archetype is chosen only at level 3. Any other class goes from Class straight to Skills.
 - **The text** is `creatures/creation_tutorial.yaml`, served with the catalog (`GET /api/creation` → `tutorial`) as the blocks the Compendium tab draws ([lib/doc_blocks.rb](../../lib/doc_blocks.rb)), so a wording change needs the server only. It takes `{{Config Key}}` substitution as the design documents do.
 - **The Bard's performances** are built from the catalogs, never written out: each Perform skill as an instrument or a performance with its description (skills.yaml), and a table of each with its Versatile Performance skills and the spells only it casts (as the Skills step shows them).
 - **Spells to consider** name spell series by key in three lists: like a D&D spell, iconic here, and not what its name suggests. A test checks each is still offered to the class.
-- **The character's Items** (author, 2026-12-31: a character is to know about all of its items, the mechanics of each, though not each potion or scroll). Every Item it holds has a row, under *Worn and wielded* or *Carried*: on a new character the picked equipment and starting gear, on a rebuild what the character holds (`POST /api/creation/preview` → `gear`). A row says, a line a point:
-  - a weapon's damage type, base damage, speed, threshold and bleed;
-  - its magic as its card on the sheet has it (`ItemMechanics`): a weapon's +X and enchantment, an armor's damage reduction and resilience, an item's guidance;
+- **The character's Items** (author, 2026-12-31: a character is to know about its items, the mechanics of each, though not each potion or scroll, and with no need to explain mundane items, weapons or armor). An Item has a row, under *Worn* or *Carried*, when it is magic (as the sheet marks it) or has a description of its own, and is neither a weapon nor armor: on a new character from the picked equipment and starting gear, on a rebuild from what the character holds (`POST /api/creation/preview` → `gear`). A row says, a line a point:
+  - its guidance, as its card on the sheet has it (`ItemMechanics`);
   - a wand's rule and its spell's description;
-  - an alchemical item's rule and damage type;
   - its own description, which is all an Item the rules do not know (a unique item) has: the DM writes it on the Item;
-  - each ability it grants, with its cost and description.
+  - each ability it grants, with its cost, and what it does unless the description says.
 - **Potions, oils, orbs and scrolls** have one row a kind, with the kind's rule (`creation_tutorial.yaml` → `Item Kinds`) and the names of those held.
 - **Pictures.** A page can hold one picture, above or below its text, and its rows a small one each.
   - **Diagrams** are drawn by the server from the rule values ([lib/tutorial_diagrams.rb](../../lib/tutorial_diagrams.rb), `GET /api/tutorial/diagram/<name>-<digest>.svg`): the tier ladder, the magic toxicity gauge, a sample roll, prowess to dice, a combat pool spent over a turn, initiative compared, and two guidance bonuses that do not add up.

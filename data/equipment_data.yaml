@@ -281,11 +281,19 @@ characters:
       equipped: true
       description: A seemingly unremarkable leather pouch of trail rations. It contains
         an assortment of nuts, berries, and sweets sufficient to feed five people.
-        Every night it is magically refilled.
+        Every night it is magically refilled, so the food never runs out. You don't
+        remember where you got it.
     - item: Amulet
       name: Alric's Locket
       equipped: true
-      description: An ordinary looking silver locket
+      description: An ordinary looking silver locket with a picture inside. Lysander
+        saw a middle-aged, elven-looking man, whom the party later met as Athach.
+        When you looked, you saw your goat. Orman Harrington hired
+        the party in Ashwood to steal it from a woman named Gilda. He said his late
+        brother, a jeweler, made it, and that the mage Alric stole it and gave it
+        to her. Alric took it back when he banished the party to the fey wilds. It
+        turned up again on a cultist, and while the party argued over taking it, it
+        vanished and reappeared among their belongings.
     - item: Potion of Heal
       tier: 2
     - item: Potion of Heal

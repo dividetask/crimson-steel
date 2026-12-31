@@ -830,11 +830,11 @@ helpers do
         payload['free_attack'] = { 'dice' => [free_use_dice(spell, :attack, cap), atk['dice'].to_i].min }
       end
       payload['attacker'] = atk
-      payload['weapon'] = { 'damage_types' => [spell_strike_spec(spell)&.fetch('damage_type') || 'force'], 'threshold' => 0, 'bleed' => 0,
+      payload['weapon'] = { 'damage_types' => [spell_strike_spec(spell)&.fetch('damage_type') || 'force'], 'threshold' => 0,
+                            'spell' => true, 'bleed' => spell_affliction_base(0, strike_cast(atk['id'].to_i, spell)&.fetch(:tier)),
                             'base_damage' => spell_strike_damage(payload, atk['id'].to_i, spell) }
       if (affliction = spell_strike_spec(spell)&.dig('affliction'))
-        payload['weapon'].merge!('affliction' => affliction, 'affliction_by' => 'successes',
-                                 'affliction_potency' => spell_strike_potency(payload, atk['id'].to_i, spell))
+        payload['weapon']['affliction'] = affliction
       end
       return
     end
@@ -974,13 +974,6 @@ helpers do
     comp  = inputs[:competency_modifier]
     { tier: entry[:spell_tier], stat: cstat, competency: comp ? comp[1].to_i : 0, caster: acc, skill: skill,
       skill_modifiers: inputs[:skill_modifiers] }
-  end
-
-  # What an Affliction a Spell's strike inflicts starts from, before the net
-  # Successes.
-  def spell_strike_potency(payload, combatant_id, spell_name)
-    cast = strike_cast(combatant_id, spell_name) or return 0
-    spell_affliction_base(spell_strike_damage(payload, combatant_id, spell_name), cast[:tier])
   end
 
   # An Affliction's potency before the net Successes (conditions_design.md →

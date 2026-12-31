@@ -363,6 +363,9 @@ helpers do
       payload['targets'] = Array(payload['targets']).select { |t| foes.include?(t['id']) }
     end
     oe = area_hash.is_a?(Hash) ? Array(area_hash['on_enter']).first : nil
+    # A failed Save that counts as entering lays nothing itself: the Zone asks
+    # its own (ask_saves_of_the_caught!). With no Map there is no Zone to ask.
+    oe = nil if save_enters?(variant) && Atlas.state.active_map_id
     effects += condition_effects(oe['fail'], oe['duration']) if oe
     Array(payload['targets']).each { |t| t['effects'] = effects }
 
@@ -375,6 +378,7 @@ helpers do
                         (variant && variant.dig('reservoir', 'fill', 'source')).to_s == 'channel_dice'
 
     spell['damage_mod'] ||= variant['damage_mod'] if variant && variant['damage_mod']
+    spell['threshold'] ||= variant['threshold'] if variant && variant['threshold']
     if variant && variant['attack_roll'] && !reservoir_channel
       spell['attack_roll'] = true
       # abilities_design.md → Elemental Ladder: an attack roll with an Area
@@ -605,6 +609,9 @@ helpers do
     payload['spell']['slay'] = { 'heal' => heal, 'modifiers' => Array(slay['modifiers']), 'duration' => variant['duration'] }
   end
 
+  # abilities_design.md → Save Spec, `fail_enters` (Quicksand).
+  def save_enters?(variant) = !!(variant && Array(variant['save']).first&.dig('fail_enters'))
+
   # The Combatants whose Token's centre is in an Area placed on the active Map.
   def combatants_in(zone)
     map_id = Atlas.state.active_map_id or return []
@@ -700,8 +707,6 @@ helpers do
     # A cone is aimed anew each turn: it leaves no Zone.
     return nil if spell['aimed']
     return nil if spell['slay'] || area['zone'] == false
-    # So is an Area its channel moves (Grand Rending Chord).
-    return nil if moving_area?(spell_variant_definition(spell['name'], spell['tier']), area)
     map_id = Atlas.state.active_map_id
     return nil unless map_id
     caster = payload['caster'] || {}
@@ -742,10 +747,20 @@ helpers do
                   on_start_of_turn: area['on_start_of_turn'], on_end_of_turn: area['on_end_of_turn'] },
       metadata: { 'caster_id' => caster['id'], 'linger' => lingering_damage(spell, cacc),
                   'afflict' => zone_affliction(payload, cacc),
+                  'save' => zone_save(spell, caster['id'], cacc, rank),
                   'suppress' => area['suppress'] }.compact
     )
     { source_id: source_id, atlas_zone_id: zone_id, map_id: map_id,
       shape: area['shape'], size: size, ends_on_round: ends }
+  end
+
+  # What the Saves this Zone asks later need of its cast (encounter_design.md → Area Saves).
+  def zone_save(spell, caster_id, caster_acc, rank)
+    return nil unless Encounter::AreaSaves::TRIGGERS.any? { |t| spell['area'][t] }
+    variant = spell_variant_definition(spell['name'], spell['tier']) || {}
+    { 'spell' => (variant['name'] || spell['name']).to_s, 'rank' => rank, 'duration' => spell['duration'],
+      'source' => (spell['source'] || "encounter:cast:#{spell['name']}@#{caster_id}").to_s,
+      'caster_tier' => (caster_acc&.tier rescue 0).to_i, 'descriptors' => save_descriptors(variant) }
   end
 
   # What an Area that lingers deals each creature that starts its turn in it
@@ -765,12 +780,12 @@ helpers do
 
   # What an Area that afflicts gives each creature that starts its turn in it
   # (encounter_design.md → Afflicting Areas): its potency, and for each
-  # creature the cast caught, the net Successes its first dose adds.
+  # creature the cast caught, the Successes its first dose adds.
   def zone_affliction(payload, caster_acc)
     spell = payload['spell']
     af = spell['affliction'] or return nil
-    cast = payload.dig('caster', 'successes').to_i
-    nets = Array(payload['targets']).to_h { |t| [t['id'].to_s, Encounter::Cast.affliction_net(cast, t['save'])] }
+    successes = Encounter::Cast.affliction_successes(payload.dig('caster', 'successes'))
+    nets = Array(payload['targets']).to_h { |t| [t['id'].to_s, successes] }
     { 'spell' => (spell_variant_name(spell['name'], spell['tier']) || spell['name']).to_s, 'name' => af['name'],
       'potency' => af['potency'], 'caster_tier' => (caster_acc&.tier rescue 0).to_i, 'nets' => nets }
   end

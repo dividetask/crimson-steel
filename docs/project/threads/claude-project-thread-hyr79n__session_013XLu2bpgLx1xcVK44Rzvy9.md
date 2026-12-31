@@ -256,7 +256,7 @@ Times are UTC. This file records what was said in the chat: what the author aske
 - "The YAML doesn't say bloodrager right? Bloodragers can learn any non advanced spell a sorcerer can." No spell names a class. Drafts stop listing classes.
 - Tier 3 is +6.
 
-**Open, never answered here:** whether Bloodragers stay limited to Tiers 0 and 1. Healing and Protection both offer it (entry 39).
+**Settled in entry 73:** whether Bloodragers stay limited to Tiers 0 and 1. Healing and Protection both offer it (entry 39).
 
 ## 29. Spark Shower (16:44 to 16:52)
 
@@ -788,23 +788,39 @@ Olga has the party's lowest Charisma. Potions that don't heal, such as Ward, are
 
 **Done:** all of it is on `claude/temp-main`. With this the author has answered every question that held up closing the branch.
 
+## 73. Bloodragers; is everything finished? (04:12 to 06:43)
+
+**Told to the author:** the spells are finished, and the branch `claude/project-thread-13xxim` can be closed. Saved for later: the author's testing of the poisons, the bonded item, and a few older questions.
+
+**Said:**
+- "Bloodragers follow the rules for arcane Trickster for spell progression. I think 3 is as high as they will go but that is beyond what we will code anytime soon."
+- **Rejected:** Claude's reading, which gave Bloodragers the Trickster's points as well. "Bloodragers and arcane Tricksters get the next tier of spells at the same rate. They follow different rules for number of spells as one is spontaneous and the other prepared."
+- **Rejected:** working out level 6. "Our characters are level 4 and we don't have any bloodragers yet. What happens at 6 isn't of concern in this thread, and we don't need to hammer out the specifics for bloodragers."
+- "All of your threads are finished and our work is pushed to temp main? You have no additional questions?"
+
+**Settled:** Bloodragers open a new Tier at the same levels as Arcane Tricksters and keep their own number of spells. Nothing more is built for them now.
+
+**Done:** the points were taken out again. The open questions below were checked against the catalog on `claude/temp-main` (b13656d) and sent to the chat for the author.
+
 ## Open across entries
 
-Nothing here held up closing the branch. Where finished work goes was settled in entry 36.
+Checked on December 31, 06:50, against `claude/temp-main` (b13656d). Where finished work goes was settled in entry 36.
 
-**The author asked to be asked again:**
-- Entry 39, question 14: spell text that reads differently in Spot Check and the Compendium. Due December 31, the author's time; not yet asked.
+**Needs the author's answer:**
+- Entry 39, question 14: which spell's text read differently in Spot Check and the Compendium. The author asked to be asked again on December 31. A comparison on December 29 found all 291 spell texts the same in both. The tablet keeps the text it fetched while its screen is open, so it can show an older one after a change. It needs an example.
+- Entry 10: whether to automate the saves of a creature that enters a spell's area. (Suggested: yes, as separate work.) Today the app asks only at the cast.
+- Entry 8: whether bleeding from spells follows the weapon rule. (Suggested: yes.) Today it does: the potency is the damage dealt. Entry 68's rule for afflictions came later and did not mention bleeding.
+- Entries 23 and 24: the texts of Poison Bite and Ghoul Fever. Both still ask for a save before the poison or disease lands, against the ruling in entry 23. (Suggested: "The bite inflicts the creature's poison." and "The bite inflicts ghoul fever.") No creature in the campaign has either.
+- Entry 22: the elemental text. It still says "Creating fire, acid, cold, electricity and vapor", though the acid spells moved to conjuration. (Suggested: "Creating fire, cold and electricity, and drawing mist from the air. It can move air and water, but not make them.")
+- Entry 5: Fear's group description, now "Frighten creatures." (Suggested: "Fill creatures with fear.")
+- Entry 5: how far a Cloaker's darkvision reaches. The rules give 5 feet per rank, and a Cloaker has no rank for it. (Suggested: 60 feet.)
 
 **Put off:**
-- Entry 45: Warded Walls' Tiers 4 and 5.
-- Entry 69: whether casting items and cloaks help only their owner's roll, until the bonded item (entry 70) is designed.
+- Entry 45: Warded Walls' Tiers 4 and 5, with every other spell above Tier 3.
+- Entry 8: defining more afflictions.
+- Entries 69 and 70: the bonded item, and whether casting items and cloaks help only their owner's roll.
+- The author's testing of the poisons (told in entry 73 as saved for later).
 
-**Asked or shown, never answered in this chat:**
-- Entry 1: one icon per group, and the picture Detect Magic and Languages share.
-- Entry 5: how far the Cloaker's darkvision reaches, and a group description for Fear.
-- Entry 8: whether bleeding from spells keeps the weapon rule, and when to define the other afflictions.
-- Entry 10: automating saves for a creature that enters a spell's area.
-- Entry 22: the new elemental text.
-- Entry 24: the new texts of Poison Bite and Ghoul Fever.
-- Entry 28: whether Bloodragers stay at Tiers 0 and 1.
-- Entry 63: with the new Seize Up, a creature with a Wisdom above 10 that saves suffers nothing.
+**Never answered, but the app already does what was suggested:**
+- Entry 1: one icon per group. Detect Magic and Languages now have different pictures.
+- Entry 63: Seize Up does nothing to a creature with a Wisdom above 10 that saves, as the author's text reads.

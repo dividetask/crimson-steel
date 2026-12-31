@@ -120,3 +120,33 @@ and of its iconic spells.
 - Items the rules do not know say only what their own description says: Alric's Locket (*An ordinary looking silver locket*) and Kerosene (nothing). Kesser's Ring gives Kesser's Gambit, whose text points at a table it does not show. The author writes these on the Item; `data/` was not touched.
 - Item lines reuse the sheet's wording, which says *Critical* and *Success* where the tutorial says *ace*.
 - Not seen on a tablet: the diagrams were checked in a browser, and the app draws them with AndroidSVG.
+
+## 8. Fewer Items; the ring; the locket's notes (2026-12-31)
+
+**Asked:**
+- Do I see the notes about Alric's Locket?
+- The Trailmix Bag contains endless food, and Cottonballs doesn't remember where he got it.
+- No need to explain mundane items, or his weapons and armor.
+- Explain that the ring creates random effects in response to another action, such as a failed or successful check, potentially reversing it.
+
+**Answered:** yes: four shared notes in the chronicle (*Orman Harrington Request*, *The Locket*, *Return of the Locket*, *A Botched Bribe*), and the note on the man who hired the party.
+
+**Done:**
+- The Items page leaves out weapons, armor and mundane Items. Cottonballs' is his drums, two wands, the Trailmix Bag, Alric's Locket, Kesser's Ring, and a row each for potions and scrolls.
+- Kesser's Ring's description (`equipment_config.yaml` → *Unique Items*) says what the author asked; its row no longer repeats the talent's text, which pointed at a table.
+
+**Open:** the Trailmix Bag's and the locket's words are their descriptions in `data/equipment_data.yaml`, which I did not change: asked whether to write them there, with the text proposed.
+
+## 9. The bag's and the locket's descriptions (2026-12-31)
+
+**Asked:** the locket was stolen by Petey from Lysander's backpack, which the players know now, so leave that part out. Put more details about the locket. For the bag, say *you* don't remember, not *Cottonballs*.
+
+**Done:** both descriptions written in `data/equipment_data.yaml` (the author's data, changed as asked):
+- **Trailmix Bag:** its food never runs out; *You don't remember where you got it.*
+- **Alric's Locket:** the picture inside and who it shows, who hired the party to steal it and his story, Alric taking it back, and its return from the cultist. From the shared notes in the chronicle. Who in the party held it, and how it reached Cottonballs, is left out.
+
+## 10. What Cottonballs saw in the locket (2026-12-31)
+
+**Asked:** Cotton also looked in the locket and saw his goat.
+
+**Done:** the locket's description says so (*When you looked, you saw your goat*), beside what Lysander saw. Why the picture differs is not said.

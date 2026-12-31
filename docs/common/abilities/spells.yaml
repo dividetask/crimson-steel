@@ -316,11 +316,10 @@ Shape Stone:
     - { area: { shape: square, size: 2, anchor: point }, description: "Turn earth or sand in the area into mud, which is difficult terrain. Creatures in the mud take a -1 Circumstance (Focus) penalty to dodge." }
     - { area: { shape: square, size: 4, anchor: point }, duration: rank minutes, description: "As Muddy Ground, but the area is a 20' cube and the penalty is -2. Any stone in the area turns into clay that can be dug by hand." }
     - { range: Touch, area: { shape: square, size: 6, anchor: point, zone: false }, duration: permanent, description: "Reshape stone in the area, a 30' cube, into any form, fine detail included, such as a door, a statue or a weapon. You can also open or seal a passage." }
-    # The cast asks the Dexterity save; the Strength save that follows a failed
-    # one, and the steps after held, are the Game Master's.
+    # Buried is no Condition: the Game Master handles it.
     - range: Medium
-      area: { shape: circle, size: 4, anchor: point, on_enter: [{ attribute: str, fail: held, success: "0" }], on_end_of_turn: [{ attribute: str, fail: held, success: "0" }] }
-      save: [{ attribute: dex, fail: "0", success: "0" }]
+      area: { shape: circle, size: 4, anchor: point, on_enter: [{ attribute: str, fail: held, deepens: [held, pinned, buried], success: "0" }], on_end_of_turn: [{ attribute: str, fail: held, deepens: [held, pinned, buried], success: "0" }] }
+      save: [{ attribute: dex, fail: "0", fail_enters: true, success: "0" }]
       duration: rank hours
       description: "Turn earth and stone on the ground in the area into quicksand, which is difficult terrain. Creatures in it take a -6 Circumstance (Focus) penalty to dodge. When this is cast, each creature in the area makes a Dexterity save to jump to the nearest square outside. A creature that fails, enters later or ends its turn in the quicksand makes a Strength save. Each failure drags it one step deeper: held, then pinned, then buried and unable to breathe. Breaking free raises it one step. When the spell ends, the ground hardens around anyone still in it, who must be dug out."
   description: "Soften earth and stone beneath your hands, and shape them as a potter shapes clay."
@@ -424,33 +423,17 @@ Rending Chord:
   prefix: [Faint, Lesser, Steady, Grand]
   school: resonance
   subschool: amplification
-  range: Close
-  target: "1"
-  duration: concentration
-  attack_roll: true
+  duration: instant
   damage_type: slashing
+  threshold: 5 # as a slashing weapon's
   skills: [perform_string, perform_dance]
-  channel:
-    mode: fire
-    attack_roll: true
-    apply_on_cast: true
-    description: "Repeat the spell against the same target."
+  save: [{ attribute: dex, fail: full, success: halved }]
   variant_overrides:
-    - channel: null
-      duration: instant
-      description: "A struck chord sends cutting sound at target creature. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +0, and the target's armor takes a quarter of the damage dealt as Durability Damage."
-    - description: "Concentrate on striking chords at target creature; repeat each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +2, and the target's armor takes a quarter of the damage dealt as Durability Damage."
-    - range: Medium
-      channel: { mode: fire, attack_roll: true, apply_on_cast: true, retarget: true, description: "Repeat the spell against any foe within range." }
-      description: "Concentrate on striking chords at target creature; you may change targets each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +4, and the target's armor takes a quarter of the damage dealt as Durability Damage."
-    - range: Medium
-      target: null
-      area: { shape: circle, size: 4, anchor: point }
-      attack_roll: false
-      save: [{ attribute: dex, fail: full, success: halved }]
-      channel: { mode: fire, apply_on_cast: true, retarget: true, description: "Repeat the spell, moving the area anywhere within range." }
-      description: "Concentrate on striking chords at every creature in the area; you may move the area each turn. Each makes a save or takes slashing damage by Spiritual Weapon's formula +6, and half on a success. Its armor takes half of the damage dealt as Durability Damage."
-  description: "Cutting sound that tears at a foe and its armor."
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, description: "A cutting chord strikes target creature." }
+    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, description: "A cutting chord strikes target creature and splashes the creatures around it." }
+    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: point }, damage_mod: half, save: [{ attribute: dex, fail: ringing_ears, success: halved, fumble: muffled_hearing, duration: rank turns }], description: "A cutting chord rings out over the area." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: point, foes: true }, damage_mod: half, save: [{ attribute: dex, fail: deafened, success: [halved, muffled_hearing], duration: rank turns }], description: "A cutting chord tears through every enemy in the area." }
+  description: "Cutting sound that tears at flesh and ears."
 
 Ward:
   type: spell
@@ -1528,8 +1511,6 @@ Deadly Cloud:
   skills: [arcana]
   range: [Close, Close, Medium, Long]
   duration: [1 turn, instant, rank turns, rank minutes]
-  save:
-    - { attribute: con, fail: "0", success: "0" }
   variant_overrides:
     - save: [{ attribute: con, fail: distracted, success: "0" }]
       area: { shape: square, size: 1, anchor: point, texture: obscuringmist.png }
@@ -1752,7 +1733,8 @@ Call of Kali Ma:
   name: [Pang of Kali Ma, Grip of Kali Ma, Call of Kali Ma, Wrath of Kali Ma]
   school: pneumancy
   subschool: smiting
-  skills: [invocation, restricted_magic]
+  domains: [Death, Ruin]
+  skills: [restricted_magic]
   range: Medium
   target: "1"
   save:
@@ -1762,14 +1744,15 @@ Call of Kali Ma:
   target_escape_save:
     action: free
     attribute: con
+    on_success: end_of_turn
   channel:
     mode: maintain
   duration: concentration
   variant_overrides:
     - { range: Close, save: [{ attribute: con, fail: "1 major damage", success: "0" }], target_escape_save: null, channel: null, duration: instant, description: "Remotely squeeze and damage the target's heart." }
     - { range: Close, save: [{ attribute: con, fail: "1 major damage", success: "0" }], description: "While concentrating squeeze and damage the target's heart until they make a successful save." }
-    - { description: "While concentrating squeeze and damage the target's heart and paralyze them until they make a successful save." }
-    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: point }, save: [{ attribute: con, fail: ["tier + competency major damage", paralyzed], success: "0" }], target_escape_save: { action: free, attribute: con }, channel: null, duration: rank turns, description: "Each round every creature in the area is paralyzed with pain as its heart is crushed, until it makes a successful save." }
+    - { description: "While concentrating squeeze and damage the target's heart and paralyze them. At the start of each of its turns, the target makes another save. On a failure it takes the damage again and stays paralyzed until its next turn; on a success the spell and the paralysis end when that turn does." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: point }, save: [{ attribute: con, fail: ["tier + competency major damage", paralyzed], success: "0" }], target_escape_save: { action: free, attribute: con, on_success: end_of_turn }, channel: null, duration: rank turns, description: "Every creature in the area is paralyzed with pain as its heart is crushed. At the start of each of its turns, it makes another save. On a failure it takes the damage again and stays paralyzed until its next turn; on a success the spell and the paralysis end for it when that turn does." }
   description: "Crush a target's heart."
 
 # --- Greed domain ---
@@ -2261,7 +2244,7 @@ Fear:
     - { description: "Target creature makes a save or is frightened; on a fumble it is panicked, on a success it is shaken." }
     - { range: Medium, target: null, area: { shape: square, size: 2, anchor: point }, damage_type: emotional, damage_mod: half, description: "Every creature in the area makes a save or takes emotional damage and is frightened; on a fumble it is panicked, on a success it takes half and is shaken." }
     - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point }, damage_type: emotional, damage_mod: half, description: "Every creature in the area makes a save or takes emotional damage and is frightened; on a fumble it is panicked, on a success it takes half and is shaken." }
-  description: "Frighten creatures."
+  description: "Fill creatures with fear."
 Latchwork:
   # Drafted for review (Arcane Trickster extra spell).
   type: spell

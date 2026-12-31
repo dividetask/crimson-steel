@@ -148,16 +148,23 @@ module CreationTutorial
 
   # ---- The character's Items ---------------------------------------------------
 
-  # The Gear part's Items page: every Item held, each with what it does, as
-  # groups of rows. Potions, oils, orbs and scrolls have one row a kind. `icon`
-  # gives a Stack's picture.
+  # The Gear part's Items page: the Items worth a word, each with what it
+  # does, as groups of rows. Weapons, armor and mundane Items are left out
+  # (author, 2026-12-31); potions, oils, orbs and scrolls have one row a
+  # kind. `icon` gives a Stack's picture.
   def gear(stacks, catalog = Equipment.catalog, icon: ->(_stack) {})
     single, bulk = Array(stacks).partition { |s| s.item_type.to_s !~ FORMS }
-    worn, carried = single.partition(&:equipped)
+    worn, carried = single.select { |s| explained?(s, catalog) }.partition(&:equipped)
     kinds = bulk.group_by { |s| s.item_type[FORMS, 1].downcase }.map { |form, list| kind_row(form, list, catalog, icon) }
-    [['Worn and wielded', worn.map { |s| item_row(s, catalog, icon) }],
+    [['Worn', worn.map { |s| item_row(s, catalog, icon) }],
      ['Carried', carried.map { |s| item_row(s, catalog, icon) } + kinds]]
       .filter_map { |heading, rows| { heading: heading, rows: rows } if rows.any? }
+  end
+
+  # Magic, or with a description of its own (a unique item), and neither a weapon nor armor.
+  def explained?(stack, catalog)
+    return false if %w[Weapon Armor].include?(catalog.category_of(stack.item_type))
+    ItemMechanics.magic?(stack, catalog) || !(Equipment::Details.item_details(stack, catalog)[:description] rescue nil).to_s.empty?
   end
 
   def display_name(stack, catalog)
@@ -179,39 +186,28 @@ module CreationTutorial
       text: item_lines(stack, catalog, Array(mech[:lines])).join("\n") }
   end
 
-  # What an Item does, a line a point: a weapon's figures, its magic
-  # (ItemMechanics, as its card on the sheet), a wand's spell, its own
-  # description, and the abilities it grants.
+  # What an Item does, a line a point: its guidance (ItemMechanics, as its
+  # card on the sheet), a wand's spell, its own description, and the
+  # abilities it grants: with what each does, unless the description names it.
   def item_lines(stack, catalog, magic)
     defn = (catalog.definition_of(stack.item_type) rescue nil) || {}
     kinds = source['Item Kinds'] || {}
     lines = []
-    lines << weapon_figures(stack, catalog) if catalog.category_of(stack.item_type) == 'Weapon'
     lines.concat(magic)
     if defn['grants_spell'] && defn['spell']
       spell = Abilities.lookup(defn['spell'], axis_index: stack.tier.to_i) || Abilities.lookup(defn['spell']) || {}
       lines << expand(kinds['wand'].to_s) << "#{spell['name']}: #{spell['description']}"
     end
-    lines << "#{expand(kinds['alchemical'].to_s)} It deals #{defn['damage_type']} damage." if defn['thrown'] && defn['category'] == 'Consumable'
-    lines << (Equipment::Details.item_details(stack, catalog)[:description] rescue nil).to_s
+    own = (Equipment::Details.item_details(stack, catalog)[:description] rescue nil).to_s
+    lines << own
     Array(defn['grants']).each do |name|
       ability = Abilities.lookup(name) || {}
       cost = [ability['activation_time'], ability['mana_cost'] && "#{ability['mana_cost']} mana"].compact.join(', ')
-      lines << "#{name}#{" (#{cost})" unless cost.empty?}: #{ability['description']}"
+      lines << (own.include?(name.to_s) ? "#{name}: #{cost}." : "#{name}#{" (#{cost})" unless cost.empty?}: #{ability['description']}")
     end
     lines.map(&:strip).reject(&:empty?)
   rescue StandardError
     Array(magic)
-  end
-
-  def weapon_figures(stack, catalog)
-    w = Equipment::Details.weapon_details(stack, catalog)
-    formula = w[:damage_formula].to_s.gsub('str', 'Strength').gsub(' / ', ' ÷ ').gsub(' - ', ' − ')
-    parts = ["#{Array(w[:damage_types]).join(' and ')} damage"]
-    parts << "base damage #{formula}" unless formula.empty?
-    parts << "speed #{w[:speed]}" << "threshold #{w[:threshold]}" << "bleed #{w[:bleed]}"
-    parts << "fires #{w[:ammo_type].to_s.downcase}s" if w[:ammo_type]
-    "#{parts.join(', ')}."
   end
 
   # ---- What the tablet shows, as Markdown ---------------------------------------

@@ -228,7 +228,7 @@ helpers do
     tt = Atlas.state.list_tokens(map_id: map_id, creature_id: target[:creature_id]).first
     return false unless ta && tt
     to = CombatManeuvers.push_position([ta[:x], ta[:y]], [tt[:x], tt[:y]], feet, feet_per_unit: Atlas::Config.feet_per_square.to_f)
-    Atlas.state.move_token(tt[:id], to[0].round, to[1].round)
+    move_token_through_areas!(tt[:id], to[0].round, to[1].round)
     true
   end
 

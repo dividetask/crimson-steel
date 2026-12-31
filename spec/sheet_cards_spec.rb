@@ -25,6 +25,13 @@ RSpec.describe SheetCards do
        '1 Remaining with the next die costing 4'])
   end
 
+  it 'names the dice Major damage takes off the Combat Pool' do
+    b = { size: 16, total: 10, major_loss: 6, feats: [], budget: 25, martial_ranks: 3, attribute_key: :wis, attribute: 13,
+          turns: 1, blocks: [], remaining: 1, next_die_cost: 4 }
+    expect(texts(described_class.combat_pool(b))).to include('10 Dice', '−6 major damage')
+    expect(SheetMath.combat_pool(b)[:note]).to eq('16 − 6 major damage = 10 dice. Next die costs 4')
+  end
+
   it 'writes a Hit Points formula attribute first, with its Tier' do
     b = { formula: '2 * con', vars: { con: 17 }, tier: 2 }
     expect(described_class.formula(b)).to eq('17 Con × 2 [Tier 2]')

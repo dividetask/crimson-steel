@@ -8,7 +8,7 @@ Encounter governs what is happening in the present moment of play — combat, do
 Sibling domains:
 - **Chronicle** owns the canonical Timestamp. Encounter reads it and notifies Chronicle when a Round elapses.
 - **Conditions** owns per-Creature mutable state (HP damage, ability damage, Active Effects, Acid Counter, Shock, Magic Toxicity, etc.) plus the module-level Zone Effects list. Encounter tells Conditions what damage / side-effect to apply but never stores any of it.
-- **Atlas** owns spatial state (Tokens and Zones). Encounter receives Atlas Movement Notifications when Combatant Tokens enter or exit Zones and surfaces them to the GM as event options.
+- **Atlas** owns spatial state (Tokens and Zones). Encounter compares the Zones a Combatant's Token stands in before and after a move, and asks what they ask (*Area Saves*).
 - **Dice Resolution** owns Roll mechanics. Encounter builds Rolls and invokes Dice Resolution; Combat-specific Roll variants for Initiative (no Target Number) live here.
 - **Damage Types** is folded into Encounter — the catalog is part of `encounter_config.yaml` and the Severity Calculation pipeline is owned here.
 
@@ -50,6 +50,8 @@ Your **combat pool** is the dice you can spend from the start of one of your tur
 Your combat pool size is calculated by first calculating your **budget**. Your budget is your martial ranks times {{Combat Pool Martial Multiplier}}, plus your Wisdom, divided by your turns per round. It buys dice in steps of {{Combat Pool Step}}: the first {{Combat Pool Step}} dice are free, each die of the next step costs 1, each die of the step after costs 2, and so on. The dice you can afford are your combat pool, with any remaining budget lost.
 
 *Example.* With 1 rank in martial and Wisdom 10, your budget is 1 × 4 + 10 = 14. The first 5 dice are free, the next 5 cost 5, and the remaining 9 buy 4 dice at 2 each: a combat pool of 14 dice.
+
+Major damage lowers your combat pool until it is healed (Chapter 11). With no dice left you can still take free actions that cost none, and make saves.
 
 ## Your turn
 
@@ -157,7 +159,7 @@ Damage = base damage + all your bonuses on the attack roll + the check’s net s
 - Your bonuses are the total you had on the attack roll, penalties included. A magical weapon’s bonus damage is the guidance bonus in that total, so it is not added again.
 - **Inherent damage reduction** is {{Inherent Damage Reduction Per Tier}} for each tier the target stands above the source of the damage. Both reductions also come off damage from spells and abilities.
 
-Any hit dealing zero or less damage is considered a miss. A hit that deals physical damage also causes bleeding, at a potency of the weapon’s bleed plus the damage dealt, and delivers any poison the weapon or natural attack carries, at the same potency (Chapter 11). A target that cannot bleed is still poisoned. Both first resolve at the start of the target’s next turn.
+Any hit dealing zero or less damage is considered a miss. A hit that deals physical damage also causes bleeding, at a potency of the weapon’s bleed plus the damage dealt, and delivers any poison the weapon or natural attack carries, at the same potency (Chapter 11). A target that cannot bleed is still poisoned. When a spell deals the physical damage, as Strangling Vines and Rending Chord do, double the spell’s tier takes the place of the weapon’s bleed. Both first resolve at the start of the target’s next turn.
 
 *Example.* You hit with 3 net successes. Your weapon’s base damage is 4, your attack roll had +1 competency (prowess) and +1 inherent, and the target’s armor has damage reduction 2. You deal 4 + 2 + 3 − 2 = 7 damage. If the weapon’s bleed is 5, the target bleeds at potency 12.
 
@@ -174,7 +176,7 @@ Physical damage (bludgeoning, slashing and piercing) is split by severity (Chapt
 | electricity | {{damage_types > electricity > severity}} | Against metal armor, you gain {{damage_types > electricity > mechanics > 0 > amount}} successes. |
 | radiant | {{damage_types > radiant > severity}} | Against undead it is {{damage_types > radiant > mechanics > 0 > to}}. |
 | emotional | {{damage_types > emotional > severity}} | Each ace counts {{damage_types > emotional > mechanics > 0 > amount}}. |
-| force | {{damage_types > force > severity}} | None. |
+| force | {{damage_types > force > severity}} | A hit causes no bleeding. |
 
 Fire, cold, acid and electricity are **elemental** damage.
 
@@ -305,6 +307,7 @@ One entry per Long Cast a Combatant is currently performing (*Long Cast*, under 
 | `turn_returns` | list of `{ id, started }` | Who waits while a turn given back goes on (*Back A Turn*), the last to wait at the end: the Combat ID that was acting, null when nobody was, and whether its turn was started. Emptied at *Start Combat* and *End Combat*. |
 | `combatants` | list of Combatant | |
 | `granted_actions` | list of Granted Action | |
+| `area_saves` | list of `{ id, combatant_id, zone, trigger, approved, fudge, circumstance, result }` | The Saves Zones have asked (*Area Saves*); `result`, in words, once one has landed. |
 | `dm_luck_points` | integer | Cleared only at *End Combat*. |
 | `excluded_pcs` | list of Creature ID | PCs the consuming project should **not** auto-add to this Combat at render time. See *Player Characters always belong in active Combat* under *Start Combat*. Persisted across End/Start cycles so "Pippin is sitting this session out" survives between fights. Mutated via *Set PC Exclusions*. Excluded PCs are absent from `combatants` entirely (they are not Combatants — the list is the source of truth for "currently in this fight"). |
 | `phase` | one of `combat`, `looting`, `traveling`, `social`, `downtime` | The Encounter Phase — a DM-set view selector for the consuming project's Encounter page. It is **independent of the Combat state machine**: setting the Phase does not start or stop Combat, and *Start Combat* / *End Combat* do not change the Phase. Mutated via *Set Phase*. Defaults to `downtime`. |
@@ -342,7 +345,7 @@ Returns: the resulting Combat State.
 Inputs: none.
 
 Behavior:
-1. Clear the Combat-mode fields — `time_ticks_per_round`, `time_tick`, `combat_anchor`, `elapsed_time_ticks`, `acting_combatant_id`, `ended_turns`, `turn_returns`, `granted_actions`, `dm_luck_points` — and reset each Combatant's `initiative_string`: the Initiative order is gone (Initiative is per-fight).
+1. Clear the Combat-mode fields — `time_ticks_per_round`, `time_tick`, `combat_anchor`, `elapsed_time_ticks`, `acting_combatant_id`, `ended_turns`, `turn_returns`, `granted_actions`, `area_saves`, `dm_luck_points` — and reset each Combatant's `initiative_string`: the Initiative order is gone (Initiative is per-fight).
 2. **Refill every Combat Pool**: each Combatant's `combat_pool_spent` becomes 0.
 3. **Leave the Combatant roster in place.** The defeated enemies remain as Combatants so the consuming project can loot and clear them afterward (Crimson Steel does this through the *Looting* Phase and the post-combat creatures stub — see `../ui/equipment_post_combat_creatures_stub.md`). Combat itself neither removes nor loots Creatures.
 4. Persist.
@@ -478,7 +481,7 @@ A Condition laid by a Spell whose `target_escape_save` is a free action (Confusi
 - **Due** at the start of every turn the Creature takes while the Condition lasts, the first being its next turn after the cast. Each is made once a turn. Outside Combat none is rolled.
 - **One Save per Spell**, however many Conditions the Spell laid.
 - **The Roll** is the named Save at its Dice Cap, with the modifiers of an Affliction's Save: the Creature's own and its Inherent Bonus, less the caster's Inherent Bonus. The casting check does not oppose it, and there is no Potency.
-- **A made Save** reaches the Default Success Threshold and ends every Condition the Spell laid, or those its `ends` names (`on_success: step_down`: moves each one step down its ladder). Otherwise they stay. The Game Master may change which of the two it is until the turn starts.
+- **A made Save** reaches the Default Success Threshold and ends every Condition the Spell laid, or those its `ends` names (`on_success: step_down`: moves each one step down its ladder; `end_of_turn`: each lasts until the end of this turn, and is not saved against again). Otherwise they stay. The Game Master may change which of the two it is until the turn starts.
 - It is kept in `turn_saves` under `free_save_<source>`: `amount` 1 when the Conditions stay, 0 when they end, and no `potency`.
 - **A Turn Save** (`../abilities/abilities_design.md` → *Turn Save*) is rolled the same way, beside them. It ends nothing: a failed one costs its Creature the damage, less its damage reduction and Tier Mismatch. `amount` is 1 when the damage is taken, 0 when not.
 - Any other damage a Spell repeats until the Save is made is dealt by the Game Master.
@@ -541,7 +544,7 @@ Returns: the Combatant's Combat Pool size (computed on demand from the underlyin
 
 Inputs: Combat ID, integer `amount`.
 
-Behavior: Increment the Combatant's `combat_pool_spent` by `amount`. Refuses negative amounts and amounts that would push `combat_pool_spent` above *Get Combat Pool* (returns an error sentinel; persistence does not happen). The pool **remaining** value the UI shows is computed on demand as `Get Combat Pool − combat_pool_spent`.
+Behavior: Increment the Combatant's `combat_pool_spent` by `amount`. Refuses negative amounts and amounts that would push `combat_pool_spent` above *Get Combat Pool* (returns an error sentinel; persistence does not happen). The pool **remaining** value the UI shows is computed on demand as `Get Combat Pool − combat_pool_spent`, never below 0: Major damage can shrink the pool under what was already spent. An `amount` of 0 is always accepted.
 
 Returns: the new remaining value, or an error sentinel.
 
@@ -746,17 +749,22 @@ Inputs: none.
 
 Behavior: For each Creature in the roster, lay the `casting` Condition (Source ID `long_cast`) if one of its Combatants holds a Casting Entry, and lift what was laid under that Source ID otherwise. A `casting` laid by hand is left alone. Called when the Combat State is loaded; *Begin Long Cast*, *Finish Long Cast*, *Cancel Long Cast*, the end-of-turn cast check, *End Channels And Casts Of Those Who Cannot Act* and *Remove Combatant* do the same for the one Creature they touch (*Long Cast → While casting*).
 
-### Handle Movement Notification
+### Area Saves
 
-Inputs: an Atlas Movement Notification — `{creature_id, map_id, entered, exited}`.
+The Saves a Spell's Zone asks after the cast (`../abilities/abilities_design.md` → *Area*): `on_enter` of a Combatant that enters it, `on_end_of_turn` of one that ends its turn in it. The Saves of the cast itself are the cast's (*Cast*).
 
-Behavior: For each `source_id` in `entered`, fetch the Zone Effect's `on_enter` trigger via Conditions' *Get Zone Triggers* and surface the trigger to the GM as an event option keyed to the moved Combatant. The GM decides whether to apply the trigger; on approval, Combat builds the appropriate Saving Throw. `exited` is informational — Combat surfaces the exit so the GM can clear conditional effects (e.g. removing a creature-leaving-Grease bonus), but no automatic save fires on exit.
+**Asked.**
+- *Entering*: the Combatant's Token is moved, its centre is inside the Zone where it stops, and was not where it started. How it got there is not read: for a Token dragged through a Zone and out again, and for a Zone moved over a Token, the Game Master calls for the Save.
+- *Ending a turn*: *Apply Per-Turn Cleanup* asks the outgoing Combatant whose Token is inside. A turn given back is not ended twice, so asks nothing (*Back A Turn*).
+- *A failed Save that enters*: a cast whose Save has `fail_enters` asks the `on_enter` Save of each creature that failed it, and lays nothing before that (Quicksand). With no active Map there is no Zone, and the cast lays the Zone's `fail` itself.
+- Not asked: of the dead, nor when no result would lay a Condition the Spell has not already laid on the Combatant. One pinned by a Web counts as held by it.
+- One waits at a time for each Combatant, Zone and trigger. It is kept in the state's `area_saves` until it lands or is dismissed, and is forgotten when its Zone or Combatant is gone, or the Combat ends.
 
-Combat does not gate triggers itself. The GM is the authority on whether a given enter/exit qualifies; Combat's role is to make the option visible.
+**Rolled.** Nothing waits for it: the next turn starts. The Game Master approves each one, with a fudge and the Roll's Circumstance if they want either, or dismisses it. A player with a tablet then rolls it there, with the dice shown to every player. Anyone else's is rolled at the Approve, and the players' tablets never list it.
+- The Roll is the named Save at its Dice Cap, with the modifiers of a Free Save (*Free Saves*). Nothing is rolled against it (*Saving Throws*).
+- A Combatant that cannot react fails a Strength or Dexterity Save without a roll.
 
-### Handle End-of-Turn Zone Triggers
-
-Called as part of *Apply Per-Turn Cleanup* on the outgoing Combatant. For each Zone Effect whose footprint currently contains the Combatant's Token (queried via Atlas's *Zones In Position*), fetch the Zone Effect's `on_end_of_turn` trigger via Conditions' *Get Zone Triggers* and surface it to the GM as an event option. As with Movement Notifications, the GM decides whether to apply the trigger.
+**Landed.** Its result's Conditions are laid under the cast's own source, so they end with the Spell. They last the Save Spec's `duration`, or else the Spell's, and never longer than the Zone has left. `deepens` lays the step past the last one the Combatant carries (`../abilities/abilities_design.md` → *Save Spec*); a step that is no Condition (buried) is only named, for the Game Master to handle. The result stays in the Game Master's notice until it is dismissed or the turn ends.
 
 ### Creature Can Act?
 
@@ -841,7 +849,7 @@ Inputs: actor Combat ID, target spec, the action data (weapon, spell name, item,
 
 Behavior: resolution is client-side (the JS Dice/Check engine) and comes back to Combat as a *resolved payload* that Combat applies. **Attack** is implemented via `resolve_attack_payload`; **Cast** via `resolve_cast_payload` (with the pure helpers in `Encounter::Cast`) — it spends Combat Pool (`Speed + dice`), debits Mana, lands the cast's Magic Toxicity on each target — never the caster — (the Spell's `effect_hash.saturation`, never below its `minimum_saturation`; a Potion's or Oil's own added; Improved Healing takes the Tier × 2, Tier 0 as ½, off a beneficial Spell its holder casts, never below 1; the target's Saturation Resistance comes off without going under the minimum; a Spell that heals or restores mana lands nothing but its damage and its toxicity on an Oversaturated target, read before the cast's own toxicity lands; a channel goes by what the target was when its Spell was cast, kept as `oversaturated` on the Concentration Entry), nets the casting check against each target's Save, routes the resolved Effects (damage through *Apply Damage*; heal / mana / Temporary HP / named Active Effect through Conditions; and a buff Spell's `modifiers:` — Magic Weapon, Magic Vestments, Expeditious Retreat, Resistance, Protection from Poison — evaluated against the caster and applied as timed modifier Active Effects via Conditions' *Apply Effect*, a turns-based `duration` setting expiry), and registers a Concentration / Long Cast Entry for a sustained spell. A Spell whose casting time is longer than its turn is only begun here — its Mana paid and its time settled — and comes back through *Cast* to be finished when the time is up: *Long Cast*, under Operations. The spell's Effects are produced by the Abilities domain (`Abilities.resolve_spell`); Combat never reads spell data, it only routes the resolved Effects, exactly as the Attack flow routes an already-evaluated weapon. **Use Item** is still future work (it needs the Equipment-consumable wiring).
 
-**Area Spells place a Zone.** A committed area Spell (Obscuring Mist, Darkness, Web, Create Pit, Silence) drops its footprint on the active Map: Combat anchors an Atlas Zone at the target's Token and pairs it with a Conditions Zone Effect carrying the area's triggers, with `ends_on_round` computed from the Spell's `duration` (turns count as Rounds; minutes/hours convert via Timekeeping's Round Length). The Zone **auto-expires at the caster's start of turn** — the turn-start side effects (`begin_turn_side_effects!`, run when the turn is started — *Start Turn*) remove the caster's elapsed Zone Effects via Conditions' *Expire Zone Effects For* and drop the paired Atlas Zones. A Zone a Round past its end, whose caster took no turn to end it (dead, or gone from Combat), goes the same way at the next turn to begin, whoever's it is. Resolving the Zone's on-enter / on-end-of-turn Saves during movement is still future work.
+**Area Spells place a Zone.** A committed area Spell (Obscuring Mist, Darkness, Web, Create Pit, Silence) drops its footprint on the active Map: Combat anchors an Atlas Zone at the target's Token and pairs it with a Conditions Zone Effect carrying the area's triggers, with `ends_on_round` computed from the Spell's `duration` (turns count as Rounds; minutes/hours convert via Timekeeping's Round Length). The Zone **auto-expires at the caster's start of turn** — the turn-start side effects (`begin_turn_side_effects!`, run when the turn is started — *Start Turn*) remove the caster's elapsed Zone Effects via Conditions' *Expire Zone Effects For* and drop the paired Atlas Zones. A Zone a Round past its end, whose caster took no turn to end it (dead, or gone from Combat), goes the same way at the next turn to begin, whoever's it is. The Saves the Zone asks later are *Area Saves*, under Operations.
 
 **A cast uses its own Tier's Variant.** The cast builder, the roll for an Area's Saves and the route that feeds `resolve_cast_payload` all read the Variant of the Tier the Spell is cast at (`../abilities/abilities_design.md` → *Variant resolution* → *A cast is its own Variant*): its casting skill, the Save or attack roll it calls for, its Area, and who it is aimed at. The first row that fits decides the aim:
 
@@ -894,7 +902,7 @@ In `resolve_cast_payload` the Spell carries `burst: true`; a target sent with a 
 **Channel a held Spell.** A cast is never a channel. Casting a Spell does what the Spell does, at once, whatever else its caster holds: Heal heals at every cast. Each cast of a Spell whose channel is `fire` or `maintain` (`../abilities/abilities_design.md` → *Channel Block*) — of a Spell the caster knows, from a Potion or from a Scroll — begins a Concentration Entry of its own, and the cast counts as that entry's channel for the turn.
 
 - **Its own channel.** While the entry is held, the caster's Cast list offers it as a channel beside the Spell: a Main Action, for no Mana, which keeps that cast going for the turn. Several casts of one Spell are several channels, each kept up or let go on its own. A caster who knows no Spell (the drinker of a Potion) has the Cast list for its channels alone.
-- **What it does** depends on the Spell: a cone is aimed again (*An aimed cone*); an `attack_roll` channel attacks again, at a target picked anew (Steady Rending Chord); a `fire` channel with `retarget`, an Area and a Save (Grand Rending Chord) places its Area again, and the creatures it catches save against the new check, so no Zone stays on the Map between turns; a channel whose effect scales with the casting check rolls it and applies only that effect, to the creatures its cast acted on (`targets`) that are still Combatants and nobody else — with none of them left it acts on nobody, and still keeps the cast going: Heal reduces their bleeding and heals nothing again, and the drinker of a Potion of Heal channels it on themselves; a channel that attacks where its cast did not strikes one creature and leaves the Area where it is (Greater Illusion); any other is upkeep, which rolls nothing and touches nobody (Mage Hand, Illusion, Phantasm), but for the damage of its `linger` (Terrifying Phantasm).
+- **What it does** depends on the Spell: a cone is aimed again (*An aimed cone*); an `attack_roll` channel attacks again, at a target picked anew; a channel whose effect scales with the casting check rolls it and applies only that effect, to the creatures its cast acted on (`targets`) that are still Combatants and nobody else — with none of them left it acts on nobody, and still keeps the cast going: Heal reduces their bleeding and heals nothing again, and the drinker of a Potion of Heal channels it on themselves; a channel that attacks where its cast did not strikes one creature and leaves the Area where it is (Greater Illusion); any other is upkeep, which rolls nothing and touches nobody (Mage Hand, Illusion, Phantasm), but for the damage of its `linger` (Terrifying Phantasm).
 - **Its Skill** is the one its cast was made with (`cast_skill`).
 - **Not channeled.** A turn that ends without an entry's channel ends that cast (*End-of-turn channel check*), and with it everything it laid (*End Concentration*) — and nothing of another cast of the same Spell.
 
@@ -934,13 +942,13 @@ What a Critical adds is the Spell's to say and the Game Master's to apply: who f
 
 **Light and Heavy.** The two ends of a dice choice carry their glossary names (`encounter_glossary.md` → *Light Attack*, *Heavy Attack*, *Light Block* / *Heavy Block*). The builders label the count that makes a Light Attack or a Light Block `Light N` and the Dice Cap `Heavy N` on a weapon's dice, an attack-roll Spell's dice, a Block's dice and the dice of an ally's shield Spell. A Light Attack is the fewest dice the attack allows and never fewer than the Main Action Minimum; a Light Block is the Main Action Minimum, though a Block may still be rolled with fewer dice, down to the Reaction Action Minimum. When the fewest dice are also the most, neither name is shown. A Dodge, a Parry and a Spell that makes no attack roll carry no names.
 
-**No-roll casts skip the roll and Luck.** The cast builder only asks the caster to roll a casting check when its Successes matter — a Save, attack-roll, or damage Spell, or one whose caster rolls its Roll Tables once per Success (*Roll Tables of a Spell*). The Dice step adapts to the Spell: a Spell with a **variable** dice count — a rolled cast — asks for a count from the Spell's **Action Minimum** (*A Spell's action*) up to the casting-skill Dice Cap. A Spell with a **known** dice count — a no-roll buff (Ward, Bless, Cure Wounds) costs exactly its Action Minimum — **skips the Dice step entirely**: its option is auto-applied with no button, so the DM never picks a count it can't change. For any no-roll Spell the builder also skips the Luck steps and hides *Roll All*, so the DM just confirms. The builder **hides Spells that take a minute or longer to cast** — they aren't cast in the heat of combat.
+**No-roll casts skip the roll and Luck.** The cast builder only asks the caster to roll a casting check when its Successes matter — a Save, attack-roll, damage or Affliction Spell, or one whose caster rolls its Roll Tables once per Success (*Roll Tables of a Spell*). The Dice step adapts to the Spell: a Spell with a **variable** dice count — a rolled cast — asks for a count from the Spell's **Action Minimum** (*A Spell's action*) up to the casting-skill Dice Cap. A Spell with a **known** dice count — a no-roll buff (Ward, Bless, Cure Wounds) costs exactly its Action Minimum — **skips the Dice step entirely**: its option is auto-applied with no button, so the DM never picks a count it can't change. For any no-roll Spell the builder also skips the Luck steps and hides *Roll All*, so the DM just confirms. The builder **hides Spells that take a minute or longer to cast** — they aren't cast in the heat of combat.
 
 **A Spiritual Shield guards an ally.** A Spell with `defends` (Spiritual Shield) grants the caster, on cast, a reaction tied to the chosen ally (`grant_action` with `defends: <ally combatant id>`). Nothing is charged at cast. When that ally is attacked, the attack builder offers the **caster's block as a second Hindering Roll** (the alternative is simply not defending), which leaves the target's own Defense Roll out. The block rolls up to the **caster's Dice Cap in the casting skill** (stored on the grant), paid from the caster's Combat Pool apart from its free blocks (*Free attacks and blocks are used first*) — **Direct Control**. `resolve_attack_payload` adds the shield's Successes to the attack's Hindering total (`p.shield = { id: caster, successes, dice }`) and, on commit, spends the dice from the caster's Combat Pool.
 
 **A Roll Table Reaction answers an attack from the table.** A Reaction Ability that fires on a provided table (talents.yaml `roll_table:`, e.g. Kesser's Gambit → the Kesser Reversal Table) is offered, during an attack, to a Combatant **other than the attacker** — in the same place as the Spiritual Shield's ally block. The channeler spends Combat Pool dice (rolled for **Channel Successes** in its Evocation or Invocation skill — Kesser's Ring channels with Evocation, a Cleric's Channel Divinity with Invocation) plus the Ability's Mana; a die is rolled on the table (`Encounter::State#use_roll_table_payload`) and the matched entry reported for the DM. Combat does **not** apply the entry — the DM adjudicates it. See `../ui/encounter_roll_table_stub.md`.
 
-**Spiritual Weapon strikes with the caster's own dice.** An `auto`-channel Spell (Spiritual Weapon) costs {{Main Action Minimum}} dice to cast (a Main Action) and does nothing on its own. While it lasts, the caster may spend a Main Action to strike: the attack builder offers a virtual **+N one-handed force weapon** (N = the Spell's Tier) whose dice run from {{Main Action Minimum}} (Main Action Minimum) up to the **casting skill's Dice Cap**, paid from the caster's Combat Pool like any attack. The strike rolls the casting skill (never Martial) with its casting bonuses and a Guidance Bonus of N, the weapon's own; its base damage is the default Spell damage: the casting stat's **Quarter Mod** at Tiers 0 and 1, its **Half Mod** from Tier 2 (the version's `damage_mod: half`), + every bonus on the strike's roll. Standard and higher add free attacks each round (spells.yaml). The strike is a **melee** attack whatever is sent with it: its target may Parry it, as well as Dodge or Block it (*Defensive Actions*). It is a timed channel that also needs **Concentration**: a failed damage-break Save ends it, as does its `duration` running out.
+**Spiritual Weapon strikes with the caster's own dice.** An `auto`-channel Spell (Spiritual Weapon) costs {{Main Action Minimum}} dice to cast (a Main Action) and does nothing on its own. While it lasts, the caster may spend a Main Action to strike: the attack builder offers a virtual **+N one-handed force weapon** (N = the Spell's Tier) whose dice run from {{Main Action Minimum}} (Main Action Minimum) up to the **casting skill's Dice Cap**, paid from the caster's Combat Pool like any attack. The strike rolls the casting skill (never Martial) with its casting bonuses and a Guidance Bonus of N, the weapon's own; its base damage is the default Spell damage: the casting stat's **Quarter Mod** at Tiers 0 and 1, its **Half Mod** from Tier 2 (the version's `damage_mod: half`), + every bonus on the strike's roll. It deals force damage, so it causes no bleeding. Standard and higher add free attacks each round (spells.yaml). The strike is a **melee** attack whatever is sent with it: its target may Parry it, as well as Dodge or Block it (*Defensive Actions*). It is a timed channel that also needs **Concentration**: a failed damage-break Save ends it, as does its `duration` running out.
 
 **A ranged weapon draws before it attacks.** `enrich_attack_payload!` adds the Draw Cost to the attacker's Speed when the weapon's piece is not in hand, and the commit uses the piece up (`Encounter::State#use_draw`). See *Draw*.
 
@@ -1072,7 +1080,7 @@ A Tier beyond the `Turns Per Round` array is an error rather than a clamp.
 
 **Stage 2 — Buy Combat Pool**: Points 1..Step are free (every Combatant therefore guaranteed at least `Combat Pool Step` points); points (k·Step)+1..(k+1)·Step cost `k` each. Combat Pool is the largest count P that fits within the Budget. Closed form: with `T = floor(P / Step)` and `R = P mod Step`, total cost = `Step · T·(T-1)/2 + R · T`.
 
-What the Creature's Feats add to the pool (Feats' *Effects*, `combat_pool`) and its Abilities' `combat_pool` Modifiers are added to P after the Buy; they cost no Budget.
+What the Creature's Feats add to the pool (Feats' *Effects*, `combat_pool`) and its Abilities' `combat_pool` Modifiers are added to P after the Buy; they cost no Budget. The sum then goes through Conditions' *Adjust Value* (`combat_pool`), which applies the Creature's Conditions and takes off the dice its Major damage costs.
 
 ### Severity Calculation (Runtime Bucketing)
 
@@ -1135,9 +1143,9 @@ The upkeep runs before the turn's Main Actions are granted, so an Effect that ha
 
 A second cast of the same Spell by the same caster places a Zone of its own; the first runs its course.
 
-**Afflicting Areas.** An Area of an Affliction Spell (`../abilities/abilities_design.md` → *Affliction Spells*) gives its Affliction to each Creature that starts its turn inside its Zone, as *Lingering Areas* finds them. The potency without Successes is fixed at the cast and kept with the Zone Effect (`metadata.afflict`), with the net Successes of the cast against each Creature it caught.
+**Afflicting Areas.** An Area of an Affliction Spell (`../abilities/abilities_design.md` → *Affliction Spells*) gives its Affliction to each Creature that starts its turn inside its Zone, as *Lingering Areas* finds them. The potency without Successes is fixed at the cast and kept with the Zone Effect (`metadata.afflict`), with the casting check's Successes for each Creature it caught.
 
-- **The first dose** of a Creature the cast caught adds its net Successes. Every later dose, and any dose of a Creature that walked in after the cast, does not.
+- **The first dose** of a Creature the cast caught adds those Successes. Every later dose, and any dose of a Creature that walked in after the cast, does not.
 - **Order.** The turn's saves are rolled before the upkeep, so a dose is resisted from the Creature's next turn on.
 - **Shown** in `turn_start`, as a lingering Area's damage is.
 
@@ -1268,7 +1276,7 @@ The expected Round at any moment during Combat is `combat_anchor.round_of_day + 
 - Run the End-of-turn cast check.
 - Reset `channeled_this_turn` to false on each of the Combatant's Concentration Entries (ready for next turn).
 - Reset `committed_this_turn` to false on each of the Combatant's Casting Entries, as *Start Turn* does again: each turn is the caster's to give (*Long Cast → Maintaining*).
-- Run *Handle End-of-Turn Zone Triggers* for the outgoing Combatant.
+- Ask the outgoing Combatant the `on_end_of_turn` Saves of the Zones it stands in (*Area Saves*).
 - Count the turn off the outgoing Combatant's Effects timed in turns (Conditions' *End Turn* — see *Conditions on a turn*).
 
 **Apply Per-Turn Setup** (called by *Start Turn* on the Combatant whose turn is started, and by *Advance Turn* on every Dead Combatant it passes over on the way):

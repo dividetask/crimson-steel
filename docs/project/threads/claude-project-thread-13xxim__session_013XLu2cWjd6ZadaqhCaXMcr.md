@@ -972,3 +972,117 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Decided:** Bloodragers open new Tiers at the same levels as Arcane Tricksters and keep their own number of spells, for whenever it is built. Entry 100's points are undone and its open questions dropped.
 
 **Done:** the Bloodrager's own table is back as it was. It still gets the spells it picks, and its pick list no longer offers Divine Favor and Spiritual Weapon, which name no skill and are a Cleric's alone.
+
+## 102. The leftover list (2026-12-31)
+
+**Said (in the project chat), to seven leftovers:** "1. Sure / 2. Yes there isn't a save to resist increases to affliction potency including initial dose / 3. Yes / 4. This is an activsted ability it has? That sounds like evocation to me, unless you have a better skill / 5. Bleeding is an affliction so it follows the same rules as other afflictions / 6. Sounds like the spell needs to be revised. Let's review it / 7. Yes"
+
+**Done:**
+- 1: Fear's group description is "Fill creatures with fear."
+- 2: Poison Bite is "The bite inflicts the creature's poison." and Ghoul Fever "The bite inflicts ghoul fever."; neither names a save any more.
+- 3: Resonance (elemental) is "Creating fire, cold and electricity, and drawing mist from the air. It can move air and water, but not make them."
+- 5: only a spell's strike causes bleeding: Spiritual Weapon at every Tier, Strangling Vines and Poisonous Vines. Its potency is now the strike's damage before the target's reductions + twice the spell's Tier, as Poisonous Vines' sleep venom is. It was the damage left after them. A strike that deals no damage still causes none.
+
+**Not changed:**
+- 4: the Cloaker's darkvision is not activated: it is a racial trait, always on, and the Cloaker has no Evocation.
+- 6: Rending Chord's rules, numbers and a proposed revision went to the author. Its +0/+2/+4/+6 were a Claude session's draft.
+- 7: saves on entering a spell's area go to a separate thread.
+
+**Open (with the author):**
+- Rending Chord's revision, and how far the Cloaker sees.
+- Against 2: the save against Poisonous Vapors, Poisonous Cloud, Deadly Cloud and Great Web lowers the potency their poison starts at (entry 41), and Sneak Attack's extra bleeding allows a Constitution save.
+
+## 103. Cloaker darkvision; Rending Chord once per cast (2026-12-31)
+
+**Said (in the project chat):** "Yeah make cloaker 60' / I don't think ending chord should do damage each turn and should follow similar pattern to other spells"
+
+**Decided:** the Cloaker's darkvision reaches a flat 60 feet, whatever the glossary's 5 feet per rank. Rending Chord deals its damage once per cast.
+
+**Done:** the trait says "You have darkvision out to 60 feet."; the Cloaker is the only race with it. The app shows the text and works out no sight from it. A new Rending Chord draft, not built, went to the author: the elemental spells' ladder, without damage on later turns, and with the hearing conditions (ringing ears, muffled hearing, deafened) as its own effect.
+
+**Open (with the author):** the Rending Chord draft; entry 102's questions on the save against a spell's first dose of poison, and on Sneak Attack's bleeding.
+
+## 104. No save lowers a spell's poison; Sneak Attack's bleeding; armor and afflictions (2026-12-31)
+
+**Said (in the project chat):** "1. Yes / 2. Yes / 3. Yes // Now I want to talk about armor and afflictions. Armor normally reduces affliction potency as potency is based on damage. Cloud kill though wouldn't be affected by armor. So it really depends on the spell"
+
+**Decided:** 1: the poison clouds and Great Web lose the save that lowered their first dose. 2: Sneak Attack's extra bleeding has no save; the slowed movement keeps its Constitution save. (3 is another thread's: saves in a spell's area.)
+
+**Done:** this replaces the save part of entry 41.
+- Poisonous Vapors, Poisonous Cloud and Deadly Cloud ask for no save. The first dose is the damage + double the Tier + all the caster's successes; later doses are as before.
+- Great Web keeps its Dexterity save against being held or pinned, and it no longer lowers the spider venom.
+- Bonuses on saves against poison count on the poison's own saves only.
+- Sneak Attack's text gives the Constitution save to the decreased speed alone. The app doesn't run either effect.
+
+**Open (with the author):** which afflictions armor lowers, spell by spell. A list went to him; nothing is changed yet.
+
+## 105. Rending Chord bleeds; Force typically doesn't (2026-12-31)
+
+**Said (in the project chat):** "Rending chord needs a damage type. Slashing is probably appropriate and that means it would inflict bleeding / Force effects typically don't inflict bleeding", then "Keep the hearing effects".
+
+**Decided:** Rending Chord deals slashing damage, causes bleeding and keeps its hearing effects.
+
+**Open (with the author):** the revised Rending Chord draft, not built. Spiritual Weapon deals force damage and causes bleeding today, the only Force effect that does; I recommend it stops.
+
+## 106. Armor lowers damage, never potency (2026-12-31)
+
+**Said (in the project chat), to the armor and affliction list:** "1. Perfect / 2. Yes / 3. Yes. Armor doesn't reduce potency, it reduces damage. If potency is based on damage then armor only indirectly reduces it not directly"
+
+**Decided:**
+- 1: an affliction that enters through the wound takes its potency from the damage dealt, after armor; one that gets in another way is not touched by armor. Poisonous Vines' sleep venom counts as a wound; Great Web's spider venom doesn't.
+- 2: Spiritual Weapon stops causing bleeding: no force effect does.
+- 3: the +10 per point of sneak damage (Sneak Attack, Precise Poisoner) counts in full if the hit deals any damage.
+
+**Done:** Strangling Vines' and Poisonous Vines' bleeding and venom start from the damage dealt + double the Tier. This replaces entry 102's "before the target's reductions". A force hit causes no bleeding. The rule is in conditions_design.md → Afflictions. Sneak damage's +10s are written there only: the app doesn't run them.
+
+**Open (with the author):** the revised Rending Chord draft (entry 105).
+
+## 107. Rending Chord approved (2026-12-31)
+
+**Said (in the project chat), to the revised draft:** "Yes to rending chord"
+
+**Done:** built as drafted. Slashing damage once per cast, on the elemental spells' ladder.
+- Tier 0 strikes one creature; Tier 1 strikes one and splashes those around it.
+- Tier 2 is a 10-foot radius: ringing ears on a failed save, muffled hearing on a fumble.
+- Tier 3 is a 20-foot radius on enemies only: deafened on a failed save, muffled hearing on a made one. The hearing effects last rank turns.
+- Gone: repeating it each turn, and its Durability Damage. No spell places its area again by channel any more, so that code is removed.
+
+New rule: a spell that deals bludgeoning, slashing or piercing damage causes bleeding, at the damage dealt after armor + double the Tier. Rending Chord is the only spell it adds bleeding to; the vines' strikes already bled.
+
+**Picked by the project chat's Claude, not by the author:** Rending Chord's damage threshold is 5, a slashing weapon's. The draft named none, and at 0 most of its damage would have been major. The vines' strikes keep their 0.
+
+## 108. Call of Kali Ma is no longer Invocation (2026-12-31)
+
+**Said (in the project chat):** "Kali Ma shouldn't be invocation but should have one or more domains". Before it, on its damage: "T0 doing major damage is already very strong. I don't normally want t0 to do any but the evil and restricted aspects is why I allow this exception. / Compare the spell to the other paralysis apell" (the comparison is with the thread "Rate damaging spells by power").
+
+**Done:** Call of Kali Ma lists Restricted Magic alone, at every Tier. No class learns it until it has a domain, and Clerics can't draw it as a ritual through Sacred Rites. No creature or character had picked it.
+
+**Open (with the author):** which domains. The list of domains and their spells went to him, with Death recommended and Ruin as a second.
+
+## 109. Wording of later saves (2026-12-31)
+
+**Said (in the project chat):** "Let's adjust the wording of some spells / Saves are always beginning of round, but some saves take up a full round action to save. Essentially they lose their turn regardless. Kali ma is one of those spells". Earlier, on Kali Ma, built by another thread in v0.239: "Actually instead of moving it to the end of turn keep it where it is and just make the paralysis last till next turn on a failed save but remain for the turn on success".
+
+**Done:** nothing changed. A list of every spell with a later save, a general rule, new text and what the app needs went to the author for review.
+
+**Open (with the author):**
+- Which later saves are free and which take a Full Round Action. Recommended: Call and Wrath of Kali Ma, Paralyze and Lesser Paralyze take one. Hideous Laughter, Overwhelming Grief and Grip of Kali Ma could go either way.
+- Moving the end-of-turn saves (webs, Entangle, Quicksand, Contagious Laughter's spread) to the beginning of the turn.
+- One save a turn or one a round for Tier 3 creatures. Recommended: one a turn, as now.
+- Entry 108's domains, and whether Harm should lose Invocation too.
+
+## 110. Call of Kali Ma in the Death domain (2026-12-31)
+
+**Said (in the project chat):** "I mean death is an obvious choice. Maybe other ones are good too"
+
+**Done:** Call of Kali Ma has the domain Death, so a Cleric of Death can pick it.
+
+**Open (with the author):** more domains for it; Ruin and Vengeance were suggested.
+
+## 111. Death and Ruin; Harm keeps Invocation (2026-12-31)
+
+**Said (in the project chat):** "(1)Yeah death and ruin / (2)No, that's a classic cleric spell"
+
+**Done:** Call of Kali Ma has the domains Death and Ruin, and not Vengeance. Harm keeps Invocation beside Restricted Magic. This closes the domain questions of entries 108 to 110.
+
+**Open:** the later saves of entry 109.

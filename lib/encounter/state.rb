@@ -2,6 +2,7 @@ require_relative '../test_dice'
 require_relative '../data_dir'
 require 'fileutils'
 require 'json'
+require 'securerandom'
 require_relative '../damage_feed'
 require_relative '../proficiencies'
 
@@ -103,6 +104,8 @@ module Encounter
       # Creatures asked whether to sheathe their weapons as the phase left
       # combat, until they answer (encounter_design.md → Sheathed and drawn weapons).
       @sheathe_asked       = Array(raw['sheathe_asked']).map(&:to_s)
+      # Saves that Spells' Zones ask (encounter_design.md → Area Saves).
+      @area_saves          = Array(raw['area_saves']).map { |s| symbolize(s) }
     end
 
     private :load_raw
@@ -127,7 +130,8 @@ module Encounter
         'dm_luck_points'       => @dm_luck_points,
         'phase'                => @phase.to_s,
         'current_scene_id'     => @current_scene_id,
-        'sheathe_asked'        => @sheathe_asked.dup
+        'sheathe_asked'        => @sheathe_asked.dup,
+        'area_saves'           => @area_saves.map { |s| stringify(s) }
       }
     end
 
@@ -371,6 +375,7 @@ module Encounter
       @ended_turns = []
       @turn_returns = []
       @granted_actions = []
+      @area_saves = []
       @dm_luck_points = 0
       # Initiative is per-fight — clear every Combatant's roll so the
       # next combat starts fresh (and Roll Init rolls everyone).
@@ -390,19 +395,21 @@ module Encounter
       c = find!(combatant_id)
       creature = lookup!(c[:creature_id])
       return 0 unless creature
-      fatigue_adjusted_pool(c[:creature_id], CombatPool.size_for(creature) + combat_pool_ability_bonus(creature, c[:creature_id]))
+      conditions_adjusted_pool(c[:creature_id], CombatPool.size_for(creature) + combat_pool_ability_bonus(creature, c[:creature_id]))
     end
 
-    # The pool after the Creature's Conditions (fatigue, stunned, unconscious).
-    def fatigue_adjusted_pool(creature_id, size)
+    # The pool after the Creature's Conditions (fatigue, stunned, unconscious)
+    # and its Major damage.
+    def conditions_adjusted_pool(creature_id, size)
       inst = conditions_for(creature_id)
       inst.respond_to?(:adjusted_value) ? inst.adjusted_value(:combat_pool, size) : size
     rescue StandardError
       size
     end
 
+    # Never below 0: Major damage can shrink the pool under what was spent.
     def combat_pool_remaining(combatant_id)
-      get_combat_pool(combatant_id) - find!(combatant_id)[:combat_pool_spent]
+      [get_combat_pool(combatant_id) - find!(combatant_id)[:combat_pool_spent], 0].max
     end
 
     # Increment combat_pool_spent. Refuses negative amounts or amounts
@@ -412,10 +419,10 @@ module Encounter
       return nil if amount.negative?
       c = find!(combatant_id)
       pool = get_combat_pool(combatant_id)
-      return nil if c[:combat_pool_spent] + amount > pool
+      return nil if amount.positive? && c[:combat_pool_spent] + amount > pool
       c[:combat_pool_spent] += amount
       persist!
-      pool - c[:combat_pool_spent]
+      [pool - c[:combat_pool_spent], 0].max
     end
 
     # The DM sets what is left of a Combat Pool by hand. Returns what is left.
@@ -995,6 +1002,8 @@ end
         out[:ended_tick] = @elapsed_time_ticks
       end
       note_ended_turn(out[:id]) if out
+      # What a Save did is shown until the turn it was rolled in ends.
+      @area_saves.reject! { |s| s[:result] }
       unless resume_waiting_turn
         guard = 0
         loop do
@@ -1514,25 +1523,23 @@ end
         end
         # No physical damage, no wound: nothing bleeds (author, 2026-12-18).
         bleed_immune = bleed_immunity(p[:target_id])
-        # A Fire weapon inflicts no Bleeding (encounter_config.yaml → no_weapon_bleed).
-        no_bleed = enchantment && Severity.mechanic(enchantment[:damage_type], :no_weapon_bleed) &&
-                   enchantment[:damage_type].to_s
+        # A Fire weapon and a Force strike (Spiritual Weapon) inflict no Bleeding
+        # (encounter_config.yaml → no_weapon_bleed).
+        no_bleed = [enchantment && enchantment[:damage_type], dtype].compact.map(&:to_s)
+                                                                    .find { |t| Severity.mechanic(t, :no_weapon_bleed) }
         bleed  = if bleed_immune || no_bleed then 0
                  elsif over.key?(:bleed) then over[:bleed].to_i
                  elsif damage.positive? then weapon[:bleed].to_i + damage
                  else 0
                  end
         math[:bleed] = { weapon: weapon[:bleed].to_i, damage: damage }
+        math[:bleed][:spell] = true if weapon[:spell]
         math[:bleed][:immune] = bleed_immune if bleed_immune
         math[:bleed][:no_bleed] = no_bleed if no_bleed
         # A weapon's poison equals the Bleed of the wound, even where the target
         # cannot bleed or fire closes it (encounter_design.md → damage).
         poison = if over.key?(:poison)
                    over[:poison].to_i
-                 elsif has_poison && weapon[:affliction_by].to_s == 'successes'
-                   # A Spell's: its bonuses + net Successes, if it did any damage
-                   # (abilities_design.md → Strike Block).
-                   damage.positive? ? [weapon[:affliction_potency].to_i + net, 1].max : 0
                  elsif has_poison && damage.positive?
                    weapon[:bleed].to_i + damage
                  else
@@ -1710,12 +1717,11 @@ end
 
       resolved.flatten!(1)
 
-      # An Affliction Spell's Save stops nothing: it only lowers the potency.
+      # No Save stops or lowers what an Affliction Spell inflicts.
       if (af = spell[:affliction])
-        saves = targets.to_h { |t| [t[:id], t[:save]] }
+        potency = af[:potency].to_i + Cast.affliction_successes(caster[:successes])
         resolved = resolved.map do |t|
           next t if t[:outcome] == 'reflected'
-          potency = af[:potency].to_i + Cast.affliction_net(caster[:successes], saves[t[:id]])
           fx = { kind: 'affliction', name: af[:name].to_s, amount: potency, tier: tier, on_turn: (true if af[:on_turn]) }.compact
           t.merge(outcome: 'afflicted', effects: Array(t[:effects]) + [fx])
         end
@@ -1820,6 +1826,7 @@ end
         # Severity split is recomputed from exactly what the DM committed.
         apply_damage_override!(resolved, over[:damages]) if over[:damages]
         resolved = apply_cast_damage_reactions(resolved, p[:damage_reactions], commit: true)
+        resolved = resolved.map { |t| wound_bleeding(t, spell, tier) }
         pool_spends.each { |s| spend_combat_pool(s[:id], s[:amount].to_i) }
         apply_luck_spends(p[:luck])
         mana_spent = mana_cost.positive? ? caster_inst.apply_mana_cost(amount: mana_cost, mana_max: mana_max) : 0
@@ -1847,6 +1854,7 @@ end
         saturated = oversaturated_targets(resolved, held)
         tox = cast_toxicity(resolved, toxicity, tox_floor, commit: false)
         resolved = apply_cast_damage_reactions(resolved, p[:damage_reactions], commit: false)
+        resolved = resolved.map { |t| wound_bleeding(t, spell, tier) }
         previews = withhold_healing(resolved, saturated, spell).map { |t| preview_cast_target(t) }
         apply_bleed_reduction!(previews, spell[:bleed_reduction].to_i, commit: false)
         sus      = p[:sustain] && deep_symbolize(p[:sustain])
@@ -2040,6 +2048,17 @@ end
       DamageFeed.affliction(target_id, "Bleed #{amount}")
     rescue StandardError
       nil
+    end
+
+    # A Spell's physical damage causes bleeding (abilities_design.md → Affliction
+    # Spells): the damage dealt, after reductions, + twice the Spell's Tier.
+    def wound_bleeding(target, spell, inflicter_tier)
+      dealt = Array(target[:effects]).sum do |e|
+        e[:kind].to_s == 'damage' && Severity.physical?(e[:damage_type] || 'physical') ? e[:amount].to_i : 0
+      end
+      return target unless dealt.positive? && !bleed_immunity(target[:id])
+      potency = dealt + (Creatures::Config.tier_multiplier(spell[:tier].to_i) * 2).floor
+      target.merge(effects: target[:effects] + [{ kind: 'affliction', name: 'bleeding', amount: potency, tier: inflicter_tier }])
     end
 
     # Undead never bleed: the Ability that makes the target immune, or nil
@@ -2524,7 +2543,9 @@ end
       c = combatant_for(combatant_id) or return false
       creature = lookup!(c[:creature_id]) or return false
       base = CombatPool.size_for(creature) + combat_pool_ability_bonus(creature, c[:creature_id], full_round: false)
-      c[:combat_pool_spent].to_i > fatigue_adjusted_pool(c[:creature_id], base)
+      base = conditions_adjusted_pool(c[:creature_id], base)
+      # A pool with no such dice can still be overspent: Major damage shrank it.
+      base < get_combat_pool(combatant_id) && c[:combat_pool_spent].to_i > base
     rescue StandardError
       false
     end
@@ -3320,12 +3341,79 @@ end
       c[:concentration].each { |e| e[:channeled_this_turn] = false }
       c[:casting].each { |e| e[:committed_this_turn] = false }
       end_turn_for_conditions(c)
+      AreaSaves.standing_in(c[:creature_id], round).each { |z| ask_area_save(c[:id], z, 'on_end_of_turn') }
       notes
+    end
+
+    # ---------- Area Saves (encounter_design.md → Area Saves) ----------
+
+    # The Saves asked and not landed, less those that no longer matter: the
+    # Zone or the Combatant is gone or dead, or nothing it could do is new.
+    def area_saves_due
+      @area_saves.select do |s|
+        next false if s[:result]
+        c = combatant_for(s[:combatant_id])
+        rule = c && AreaSaves.rule(s[:zone], s[:trigger])
+        rule && !creature_dead?(c[:id]) && area_save_matters?(c, rule)
+      end.map(&:dup)
+    end
+
+    # The ones landed in this turn, with what they did.
+    def area_saves_landed = @area_saves.select { |s| s[:result] }.map(&:dup)
+
+    # One waits at a time for each Combatant, Zone and trigger. Nil when
+    # nothing is asked.
+    def ask_area_save(combatant_id, zone_source, trigger)
+      c = combatant_for(combatant_id) or return nil
+      rule = AreaSaves.rule(zone_source, trigger) or return nil
+      return nil if creature_dead?(c[:id]) || !area_save_matters?(c, rule)
+      asked = { combatant_id: c[:id], zone: zone_source.to_s, trigger: trigger.to_s }
+      return nil if @area_saves.any? { |s| s[:result].nil? && s.slice(*asked.keys) == asked }
+      @area_saves << asked.merge(id: SecureRandom.hex(4))
+      persist!
+      @area_saves.last.dup
+    end
+
+    def note_area_save(id, **attrs)
+      s = @area_saves.find { |x| x[:id] == id.to_s } or return nil
+      s.merge!(attrs)
+      persist!
+      s.dup
+    end
+
+    def drop_area_save(id)
+      gone = @area_saves.reject! { |s| s[:id] == id.to_s }
+      persist! if gone
+      !gone.nil?
+    end
+
+    # Land a Save: +result+ is fail, fumble or success, +rounds+ how long what
+    # it lays lasts (nil: until removed). Returns the names it comes to, a step
+    # the catalog has no Condition for among them (buried): that one is the
+    # Game Master's.
+    def land_area_save(id, result, rounds: nil)
+      s = @area_saves.find { |x| x[:id] == id.to_s } or return nil
+      rule = AreaSaves.rule(s[:zone], s[:trigger]) or return nil
+      c = combatant_for(s[:combatant_id]) or return nil
+      inst = conditions_for(c[:creature_id])
+      active = active_condition_names(c[:creature_id])
+      names = AreaSaves.outcome(rule[:spec], result, active)
+      lesser = AreaSaves.with_lesser(active, inst.catalog) - active
+      (names - lesser).select { |n| inst.catalog.effect_name?(n) }.each do |n|
+        route_cast_effect(c[:id], { kind: 'effect', name: n, turns: rounds }, { source: rule[:source] })
+      end
+      names
     end
 
     # ---------- Internal ----------
 
     private
+
+    def area_save_matters?(c, rule)
+      inst = conditions_for(c[:creature_id])
+      laid = inst.effect_names_from("#{rule[:source]}:")
+      AreaSaves.matters?(rule[:spec], AreaSaves.with_lesser(laid, inst.catalog), active_condition_names(c[:creature_id]))
+    end
 
     def note_ended_turn(combatant_id)
       @ended_turns << combatant_id
@@ -4038,7 +4126,7 @@ end
     def combat_pool_size_for(combatant)
       creature = lookup!(combatant[:creature_id])
       return 0 unless creature
-      fatigue_adjusted_pool(combatant[:creature_id],
+      conditions_adjusted_pool(combatant[:creature_id],
                             CombatPool.size_for(creature) + combat_pool_ability_bonus(creature, combatant[:creature_id]))
     rescue StandardError
       0

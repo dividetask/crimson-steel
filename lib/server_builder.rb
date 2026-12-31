@@ -68,6 +68,7 @@ class ServerBuilder
     if opt['cast']
       @no_roll = !opt['cast']['roll']
       @burst = !!opt['cast']['burst']
+      @unsaved = !!opt['cast']['unsaved']
     end
     unless opt['spell_name'].nil?
       @spell_name = opt['spell_name']
@@ -126,7 +127,7 @@ class ServerBuilder
       { 'id' => r['id'].to_s, 'side' => r['side'], 'successes' => v['successes'].to_i, 'crits' => v['crits'].to_i,
         'dice_count' => r['dice_count'], 'speed' => r['speed'], 'tn' => r['tn'], 'dice' => v['final'] }
     end
-    { 'choices' => choice_values, 'rolls' => rolls, 'noRoll' => !!@no_roll, 'auto' => auto }
+    { 'choices' => choice_values, 'rolls' => rolls, 'caught' => (@caught if @unsaved), 'noRoll' => !!@no_roll, 'auto' => auto }
   end
 
   # The Save Rolls of the creatures a cast catches, asked for in #fetch
@@ -258,6 +259,7 @@ class ServerBuilder
   # there is no single Defense to choose.
   def caught(ids, names)
     @spread = true
+    @caught = ids
     @summaries['target'] = names
     skip_step('defense')
     # Aimed at a point ("Silence@point"): nobody saves,

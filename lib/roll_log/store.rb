@@ -83,6 +83,8 @@ module RollLog
         # Methodical's (feats.yaml); nil is the Default Fumble Threshold.
         'fumble_threshold'   => (e['fumble_threshold'].nil? ? nil : int.(e['fumble_threshold'])),
         'at'                 => int.(e['at']),
+        # Rolled for a creature no player plays: kept off the players' tablets.
+        'dm_only'            => e['dm_only'] == true,
         # The Scene it was rolled in: a Recent Action from another Scene is not shown.
         'scene_id'           => (e['scene_id'].nil? ? nil : int.(e['scene_id']))
       }

@@ -339,7 +339,7 @@ The caster has 4 ranks in the Skill it casts with, and a minute is 10 Rounds.
 
 **An Area for foes only.** Mass Paralyze, placed over an ally and a foe of its caster, asks the foe alone for a Save and paralyzes it; the ally is untouched. A foe that makes its Save is distracted.
 
-**An Area its channel moves.** Grand Rending Chord is placed on the Map, halves its damage on a Dexterity save and leaves no Zone; its channel is placed again and deals its damage again.
+**A Spell's physical damage bleeds.** Grand Rending Chord (Tier 3) deals a Creature 20 slashing damage after its reductions: bleeding 26. A save halves the damage first: 10, bleeding 16. No damage left, or an undead target: no bleeding.
 
 **A bonus written out is laid as written.** Minor Grace lays a +1 Guidance bonus on its target's Dexterity, Lesser Grace +2, Proper Grace +4 on its caster's, and that Dexterity reads that much higher each time: bonuses of one Type do not add up. Might, Vigor, Wit, Insight and Presence do the same for Strength, Constitution, Intelligence, Wisdom and Charisma.
 
@@ -384,6 +384,8 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 **Spend Combat Pool increments combat_pool_spent.** Combatant with Combat Pool = 8 and `combat_pool_spent` = 0. Spend Combat Pool of 3 → `combat_pool_spent` = 3, derived remaining = 5.
 
 **Spend Combat Pool refuses to overdraft.** Combat Pool = 8, `combat_pool_spent` = 6 (derived remaining = 2). Spend of 3 returns an error sentinel; `combat_pool_spent` stays at 6.
+
+**Major damage shrinks the pool at once.** Combat Pool = 19, `combat_pool_spent` = 5. The Creature takes 3 Major damage: *Get Combat Pool* is 13 and 8 dice remain. At 8 Major damage the pool is 3 and none remain; a spend of 1 is refused, a spend of 0 is not. *Start Turn* leaves 3. Healing the Major damage brings the pool back to 19.
 
 **Reset Combat Pool zeros combat_pool_spent.** A Combatant whose `combat_pool_spent` was 7 after spending; Reset Combat Pool sets `combat_pool_spent` to 0. Subsequent *Get Combat Pool* − `combat_pool_spent` queries return the full Combat Pool value (e.g. 8).
 
@@ -441,6 +443,8 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 **Shock shortens the next turn.** A Creature with a Combat Pool of 8 and 3 Shock starts its turn: 5 dice remain and its Shock is 0. With 11 Shock: no dice remain and 3 Shock stays; at its next *Start Turn* 5 dice remain and its Shock is 0. A Creature with no Shock starts with all 8.
 
 **A Free Save is rolled with the Afflictions.** A Creature is confused by Lingering Confusion and bleeding. Its turn waits with two Saves due: Constitution against Bleeding, Wisdom against the Spell. At 2 Successes on the Wisdom Save, *Start Turn* ends the confusion; at 1 it stays, and the Save is due again at the start of its next turn.
+
+**A made Save that ends with the turn.** A Creature is `paralyzed` by *Call of Kali Ma*. At 2 Successes *Start Turn* leaves it paralyzed with no Save left to make, and it is free once that turn ends; at 1 it is still paralyzed after the turn, and saves again at the start of its next.
 
 **The Acid Counter bites at the start of a turn.** A Creature with an Acid Counter of 7 starts its turn: the counter is 3, it has taken 3 Minor damage, and it has an elemental wound of 3. At its next *Start Turn* the counter is 1 and it has taken 1 more. A counter of 1 becomes 0 and deals nothing. The tick is not acid damage through *Apply Damage*: the counter is not raised by it.
 
@@ -645,7 +649,7 @@ The caster knows *Whisper to Spirits* (`roll_table: [Town Spirits, Spirit Intere
 
 **The Dead get no upkeep.** A Dead Combatant that is Burning 3 is passed over without taking the fire damage.
 
-**Afflicting Areas.** Poisonous Cloud (Tier 2), Competency 2, casting attribute 18, caster of Tier 3: 2 + 2 + 3 + 4 = 11 before Successes. Cast with 5 Successes at a Creature that rolls 1 on its Save: nothing yet; it starts its turn inside: choking death 15, first resolved on its next turn. A second turn inside: 11 more. A Creature that walks in after the cast: 11.
+**Afflicting Areas.** Poisonous Cloud (Tier 2), Competency 2, casting attribute 18, caster of Tier 3: 2 + 2 + 3 + 4 = 11 before Successes. Cast with 5 Successes on a Creature, which rolls no Save: nothing yet; it starts its turn inside: choking death 16, first resolved on its next turn. A second turn inside: 11 more. A Creature that walks in after the cast: 11.
 
 **Lingering Areas.** Fireball (Tier 3, `linger: quarter`), casting attribute 18, no Competency, caster of Tier 4 and rank 3, cast in Round 10 on (10, 10): its Zone Effect keeps `floor(18 / 4) + 3 = 7` fire damage, and ends in Round 13.
 
@@ -669,6 +673,13 @@ The caster knows *Whisper to Spirits* (`roll_table: [Town Spirits, Spirit Intere
 - The target rolls −2: `fumbled_save`, it carries `stunned` and not `distracted`.
 - The same Save with no `fumble`, rolled at −3: `failed_save`, `distracted`.
 - A Spell whose Save and whose Area's `on_enter` both read `fail: [hampered, held]`, `fumble: [hampered, pinned]`, `success: hampered` (Strangling Vines): the target that rolls −2 carries `hampered` and `pinned`, not `held`; the one that rolls 0 `hampered` and `held`; the one that saves `hampered` alone.
+
+**Area Saves.** Lesser Web (`fail: hampered`, `fumble: held`) and Quicksand (`deepens: [held, pinned, buried]`):
+- A Token moved from outside a Zone to inside it: one Save is asked. Moved again inside, or out: none.
+- A creature hampered by Lesser Web ends its turn there: it is asked, since a fumble would hold it. Once held by it, it is not asked again.
+- Create Pit has no `on_end_of_turn`: ending a turn in it asks nothing.
+- Quicksand cast on a creature that fails its Dexterity Save: nothing is laid, and the Strength Save is asked. One that makes it is asked nothing.
+- Its Strength Saves failed one after another: held, then pinned, then *buried* named and nothing laid. Pinned, it cannot react, so the third fails without a roll.
 
 **Add / Remove Condition.** *Add Condition* `burning` with `amount = 3`: the Creature is Burning 3. Again with `amount = 5`: Burning 5, one Effect (same Source ID `dm:burning`). *Add Condition* with a name the catalog does not hold returns false and lays nothing. *Remove Condition* `burning` removes it, and removes a `stunned` laid by a Cast just the same.
 

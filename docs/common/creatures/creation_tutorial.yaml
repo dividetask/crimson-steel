@@ -19,8 +19,9 @@
 #                     write a tunable value as a literal.
 #   { shared: key }   the page of that key under `Shared`, for pages several
 #                     Classes show.
-#   items: true       on a page: every Item the character holds follows its
-#                     text, each with what it does (`Item Kinds` below).
+#   items: true       on a page: the character's magic and unique Items
+#                     follow its text, each with what it does (`Item Kinds`
+#                     below). Weapons, armor and mundane Items are left out.
 #   figure: {…}       on a page: one picture.
 #                       diagram  one lib/tutorial_diagrams.rb draws from the
 #                                rule values: tier, toxicity, dice, prowess,
@@ -415,13 +416,6 @@ Gear:
     items: true
     text: |
       An item does its work only while it is equipped. A weapon you carry starts sheathed, and drawing it in a fight is an action.
-
-      A weapon has four figures:
-
-      - **Base damage** is added to the successes of your attack.
-      - **Speed** is the combat pool dice an attack costs on top of those you throw.
-      - **Threshold** is the damage it takes to make a wound more severe. Lower is better.
-      - **Bleed** is how hard the wound bleeds.
   - title: Guidance, magic weapons and magic armor
     figure: { diagram: guidance }
     text: |
@@ -466,4 +460,3 @@ Item Kinds:
     title: Scrolls
     text: "Reading one is a main action of at least {{Main Action Minimum}} dice, or its spell's casting time if that is longer. It costs no mana and is used up. A scroll above your tier does not work for you."
   wand: "While equipped, its spell is yours to cast, with your own mana and at its normal cost."
-  alchemical: "Needs no magic. Thrown like a weapon and used up."

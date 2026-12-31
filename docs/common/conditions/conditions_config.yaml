@@ -55,6 +55,10 @@ Toxicity Damage Severity: major
 # the canonical 1× and 2× thresholds).
 Death Multiplier: 2
 
+# Each point of Major Hit Point Damage a Creature carries takes this many
+# dice off its maximum Combat Pool until it is healed.
+Combat Pool Loss Per Major Damage: 2
+
 # An Affliction's magnitude: Base + floor(Potency / Potency Divisor).
 Base Affliction Magnitude: 1
 

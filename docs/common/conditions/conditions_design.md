@@ -21,6 +21,10 @@ Physical damage is split by severity. One share is the weapon’s threshold plus
 
 *Example.* A hit deals you 6 physical damage. The weapon’s threshold is 3 and your damage resilience is 1, so a share is 4: you take 4 minor and 2 moderate damage.
 
+Each point of major damage you carry lowers your maximum combat pool (Chapter 10) by {{Combat Pool Loss Per Major Damage}} dice, to no less than 0, until it is healed. The dice are gone at once, from what you have left this turn too.
+
+*Example.* Your combat pool is 14 dice and you have 9 left when you take 3 major damage. Your combat pool is now 8, with 3 left. It refills to 8 each turn until the major damage heals.
+
 **Temporary hit points** take damage before you do, the most severe damage first. You hold one grant at a time, and a new grant replaces it only if it is larger. They end with the effect that granted them.
 
 ## Healing
@@ -67,9 +71,11 @@ A Creature that saved against a Spell takes none of its toxicity: the caller doe
 @player
 An **affliction** is an ongoing harm such as bleeding, a poison, a disease or a curse. Each has a **potency**, its strength. An affliction you already carry adds the new potency to its own.
 
-A spell that inflicts an affliction gives it a potency equal to the damage the spell deals, or would deal (Chapter 12), plus double the spell’s tier. Net successes are your casting roll’s less those of the target’s save or defense, and never less than 0. The save doesn’t stop the affliction; it only lowers the potency it starts at. The affliction’s own saves come after, to resist its harm.
+A spell that inflicts an affliction gives it a potency equal to the damage the spell deals, or would deal (Chapter 12), plus double the spell’s tier. The damage counts all your casting roll’s successes, less only those of a defense against an attack, and never less than 0. No save lowers the potency an affliction starts at. The affliction’s own saves come after, to resist its harm.
 
-A cloud of poison gives its potency again at the start of each turn a creature spends in it. Only the first adds net successes.
+Armor reduces damage, never potency. An affliction that enters through a wound (bleeding, a venomous bite, the thorns of Poisonous Vines) takes its potency from the damage dealt, so less damage means a lower potency, and no damage means no affliction. One that gets in another way (a cloud you breathe, the tiny spiders of Great Web) takes it from the damage the spell would deal, whatever you wear. Potency added on top, as a sneak attack adds it, counts in full if the hit deals any damage.
+
+A cloud of poison gives its potency again at the start of each turn a creature spends in it. Only the first adds your successes.
 
 An affliction resolves once every round or once every day, as its entry says. In combat, one that is due resolves at the start of your first turn of the round. If time is skipped, it resolves once for each interval that passed. When it resolves:
 
@@ -704,6 +710,8 @@ Returns: one entry per `reroll` Mechanic on the Creature whose `applies_to` list
 Inputs: a derived value's name, and its unadjusted value.
 
 Returns: the value after the Creature's `set_value` and `scale_value` Mechanics for that name. A `set_value` wins over any `scale_value` (the lowest, when several apply); otherwise the smallest `factor` applies once, its reduction rounded down. Two names have a second spelling in the catalog and are read as one: `movement` is `speed`, and `combat_dice` is `combat_pool`.
+
+A `combat_pool` then loses `Combat Pool Loss Per Major Damage` ({{Combat Pool Loss Per Major Damage}}) for each point on the Major Hit Point Damage counter, never below 0. The loss comes after the Mechanics, so fatigue does not shrink it. Major Ability Damage takes no dice.
 
 ### Burning Amount
 

@@ -105,7 +105,7 @@ helpers do
       case m['kind']
       when 'damage_per_hit' then "#{name} does #{m['amount']} more damage on a hit"
       when 'reduce_bleeding' then "#{name} reduces Bleeding by #{m['constant']} + its damage"
-      when 'no_weapon_bleed' then "#{name} weapons inflict no Bleeding"
+      when 'no_weapon_bleed' then "#{name} inflicts no Bleeding"
       when 'critical_value' then "#{name} dice deal #{m['amount']} damage on an Ace instead of 2"
       when 'inflict' then "#{name} inflicts #{m['effect'].to_s.capitalize} equal to the damage dealt" if m['amount'].to_s == 'damage_dealt'
       when 'apply_acid_counter' then "#{name} adds its damage to the target's Pain"
@@ -210,7 +210,7 @@ helpers do
     mine = my_combatant_ids(acc)
     # A player's own saves before their turn starts come first; the DM
     # tablet's (+acc+ its Combatant ids) are rolled without dice.
-    saves = acc.is_a?(Array) ? [] : turn_save_prompts(acc)
+    saves = acc.is_a?(Array) ? [] : turn_save_prompts(acc) + area_save_prompts(acc)
     # A prompt stays until the builder moves on, closes, or the action ends —
     # however long the player takes (a DM page in a background tab syncs
     # less often, but its prompts stay).
@@ -271,7 +271,7 @@ helpers do
     scene = encounter_state.current_scene_id
     unseen = hidden_combatant_ids
     RollLog.store.recent(20).each do |e|
-      next if e['at'].to_f <= since || e['scene_id'] != scene
+      next if e['at'].to_f <= since || e['scene_id'] != scene || (e['dm_only'] && !dm)
       v = history_check_view(e, mine.include?(e['creature_id'].to_i), dm: dm)
       found << [e['at'].to_f, v.merge(action_line: v[:text], headline: v[:text], done: true, text: nil)]
     end
@@ -329,7 +329,7 @@ helpers do
                              yours: mine.include?(f.actor_id), rolls: rolls }]
     end
     mine_pcs = encounter_state.combatants.select { |c| mine.include?(c[:id]) }.map { |c| c[:creature_id].to_s }
-    checks = RollLog.store.recent(50).map { |e| [e['at'].to_f, history_check_view(e, mine_pcs.include?(e['creature_id'].to_s))] }
+    checks = RollLog.store.recent(50).reject { |e| e['dm_only'] && !acc.is_a?(Array) }.map { |e| [e['at'].to_f, history_check_view(e, mine_pcs.include?(e['creature_id'].to_s))] }
     (flows + checks).sort_by { |at, _| -at }.first(50).map(&:last)
   end
 

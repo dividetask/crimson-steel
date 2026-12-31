@@ -240,7 +240,7 @@ helpers do
 
   # What a save against this Spell is against, for the bonuses that count only then.
   def save_descriptors(variant)
-    [variant['school'], *variant['descriptors'], (Conditions::Catalog.shared.affliction(variant['affliction'])['category'] if variant['affliction'])].compact
+    [variant['school'], *variant['descriptors']].compact
   end
 
   # Whether a Spell that kills outright works on this Combatant (abilities_design.md → Slay Block).
@@ -279,14 +279,14 @@ helpers do
   end
 
   # What channeling a held Spell does: :aim (a cone aimed again), :attack (a
-  # fire channel that attacks again: Rending Chord), :check (a fire channel
+  # fire channel that attacks again), :check (a fire channel
   # whose effect scales with a casting check: Heal's bleeding), or :upkeep
   # (nothing rolled; the Spell goes on).
   def channel_kind(variant, raw, area)
     return :aim if aimed_cone?(variant, area)
     ch = variant['channel'] || raw['channel'] || {}
     return :upkeep unless ch['mode'].to_s == 'fire'
-    return :attack if ch['attack_roll'] || moving_area?(variant, area)
+    return :attack if ch['attack_roll']
     return :check if (ch['effect_hash'] || {})['bleed_reduction']
     :upkeep
   end
@@ -295,13 +295,6 @@ helpers do
   def channel_attack?(variant)
     ch = (variant && variant['channel']) || {}
     ch['mode'].to_s == 'fire' && !!ch['attack_roll'] && !variant['attack_roll'] && Array(variant['save']).empty?
-  end
-
-  # A fire channel that places its Area anew each turn (Grand Rending Chord).
-  def moving_area?(variant, area)
-    ch = (variant && variant['channel']) || {}
-    area.is_a?(Hash) && area['anchor'].to_s != 'caster' && ch['mode'].to_s == 'fire' && !!ch['retarget'] &&
-      Array(variant['save']).any?
   end
 
   # Who has rolled a Save against an aimed Spell, as the panels read it:
@@ -553,7 +546,7 @@ helpers do
     rolls_tables = Array(v['roll_table']).any?
     requires_roll = !fills_reservoir &&
                     !!(v['attack_roll'] || Array(v['save']).first || Array(v['damage_type']).compact.first ||
-                       channel_check || rolls_tables)
+                       channel_check || rolls_tables || v['affliction'])
 
     candidate_skills = (skill_options || [skill]).compact
     candidate_skills = ['evocation'] if candidate_skills.empty?
@@ -605,6 +598,8 @@ helpers do
       # creature that also catches the creatures around it.
       burst: !fills_reservoir && !!v['attack_roll'] && anchor == 'target',
       multi_max: multi_max,
+      # Its Affliction allows no Save: the creatures it catches are named, and roll nothing.
+      unsaved: !!v['affliction'] && Array(v['save']).empty? && !v['attack_roll'],
       requires_roll: requires_roll,
       reservoir: fills_reservoir,
       action_min: action_min,
@@ -849,7 +844,7 @@ helpers do
                 # A channel goes by its own key wherever the page names it
                 # (the Saves of the creatures its cone catches).
                 spell_name: (sp[:channeling] ? sp[:key] : sp[:name]), spell_tier: sp[:tier],
-                cast: { roll: sp[:requires_roll], reservoir: sp[:reservoir], burst: sp[:burst] },
+                cast: { roll: sp[:requires_roll], reservoir: sp[:reservoir], burst: sp[:burst], unsaved: sp[:unsaved] },
                 patch: patch }
         opt[:title] = sp[:suppressed] || calm if barred
         spell_opts << opt

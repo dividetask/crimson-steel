@@ -256,7 +256,7 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `attack_roll` | bool | no | Default `false`. |
 | `trigger` | Trigger Spec | no | Presence makes the Ability fire during another action; see Triggers below. |
 | `damage_type` | string | no | Key into the damage_types catalog. Required when any damage Effect omits explicit Severity. |
-| `threshold` | non-neg int | conditional | Required when `damage_type: physical`; rejected otherwise. |
+| `threshold` | non-neg int | conditional | Required when `damage_type` is physical, bludgeoning, slashing or piercing; rejected otherwise. |
 | `damage_mod` | `none` / `quarter` / `half` | no | Which mod of the casting attribute the Spell adds to its default damage (none, Quarter Mod or Half Mod). Absent means Quarter Mod. Kept out of the description. |
 | `effects` | list of Effect | no | Unconditional Effects — apply regardless of save. In Combat a cast lays the Conditions named here only for a `polarity: forced` Spell without a Save (Faint Jingle). |
 | `condition_values` | mapping | no | The number a Condition the Spell lays carries, by Effect Name (Steady Jingle: `{ jingled: 2 }`). |
@@ -336,6 +336,8 @@ A Spell's own `tier` in an `add` Formula is the `tier` its Effect Hash reads (*E
 | `attacked_alone` | bool | Default `false`. A Condition this Save lays that ends when its Creature or an ally is attacked (lulled) ends only when the Creature itself is (Calm Crowd). |
 | `damage_on_success` | `none` | A made save takes none of the Spell's default damage, where it otherwise takes half (Overwhelming Grief). |
 | `success_duration` | Duration or absent | How long the Conditions of a made Save last, when that is not as long as a failed one's (Lesser Jingle: 1 turn). |
+| `deepens` | list of Effect Names or absent | On an Area's `on_enter` or `on_end_of_turn`: the steps a failed Save takes its creature down, one at a time, from the last it carries. It replaces `fail` and `fumble` there. A last step that is no Condition is the Game Master's (Quicksand: held, pinned, buried). |
+| `fail_enters` | bool | Default `false`. On a Spell's own `save`: failing it counts as entering the Area, so the creature then makes the Area's `on_enter` Save (Quicksand). |
 | `<outcome_key>` | Effect string | One entry per Save Outcome Key — `fail` (required), `success` (optional), `fumble` (optional). |
 
 An Effect string is one of:
@@ -375,11 +377,13 @@ A creature that fails the Save dies, whatever its hit points, Temporary HP or Da
 
 ### Affliction Spells
 
-A Spell with an `affliction` (`../conditions/conditions_afflictions.yaml`) inflicts it on every target, whatever the Spell's Save rolls: the outcome is `afflicted`. Its potency is the damage the Spell deals, or would deal by *Spell damage*, + twice the Spell's Tier (Tier 0 counts as {{Tier Zero Value}}). Its net Successes are the casting check's less the Save's (one below 0 adds to them), at least 0. The Save's `fail` and `success` are `"0"`.
+A Spell with an `affliction` (`../conditions/conditions_afflictions.yaml`) inflicts it on every target: the outcome is `afflicted`. No Save stops it or lowers its potency; a Spell that also has a Save (Great Web) rolls it for its other effects alone, and one that has none (Poisonous Cloud) asks for no Save. Its potency is the damage the Spell deals, or would deal by *Spell damage*, + twice the Spell's Tier (Tier 0 counts as {{Tier Zero Value}}), with the casting check's Successes, at least 0, in place of net Successes.
 
 With no Area it is inflicted at the cast (Poisonous Vapors). An Area placed on the Map gives it instead to each creature that starts its turn inside (Poisonous Cloud): `../encounter/encounter_design.md` → *Afflicting Areas*. With no active Map the cast inflicts one dose on the creatures it names, and the Game Master gives the later ones.
 
-A bonus on saves against poison counts on the Save of a Spell whose Affliction is a poison, and on the poison's own saves.
+A Spell that deals bludgeoning, slashing or piercing damage (Rending Chord) also causes bleeding in each creature it damages, at a potency of the damage dealt, after the target's reductions, + twice the Spell's Tier.
+
+A bonus on saves against poison counts on the poison's own saves.
 
 ### Poison Relief
 
@@ -391,7 +395,9 @@ A Spell with `poison_relief` takes that much potency off every Affliction of cat
 |---|---|---|
 | `against` | list of string | The Conditions that lay a creature open to it: `[held, pinned]`. |
 | `damage_type` | string | What its attacks deal. |
-| `affliction` | string, optional | An Affliction (`../conditions/conditions_afflictions.yaml`) that each hit dealing damage inflicts, at a potency of the strike's damage before the target's reductions + twice the Spell's Tier. |
+| `affliction` | string, optional | An Affliction (`../conditions/conditions_afflictions.yaml`) that each hit dealing damage inflicts, at a potency of the damage dealt, after the target's reductions, + twice the Spell's Tier. |
+
+A hit that deals damage also causes bleeding, at that same potency, unless its `damage_type` is force.
 
 On each of its caster's turns while the Spell lasts, the turn it is cast on included, it may make one light attack against each creature in its Area under one of those Conditions (Strangling Vines). It rolls the caster's casting skill as a melee attack and deals the default Spell damage. The attack is a Free action and costs no Combat Pool. Nothing keeps it up: neither damage to its caster nor a caster who cannot act ends it.
 
@@ -402,7 +408,7 @@ On each of its caster's turns while the Spell lasts, the turn it is cast on incl
 | `action` | string | Activation Time string for the action the target spends on its own turn. |
 | `attribute` | enum | Save attribute the target re-rolls. One of `str`, `dex`, `con`, `int`, `wis`, `cha`. |
 | `ends` | list of Effect Name | Free saves only: the Conditions a made save ends, of those the Spell laid; the others stay (Hideous Laughter: `[stunned]`, its target stays prone). All of them when absent. |
-| `on_success` | enum | `end` (default): a made save ends the effect. `step_down`: it moves the Spell's Condition one step down its ladder (blind → clouded vision → dazzled → none). A full turn action save is offered as *Save Again* (`../encounter/encounter_design.md` → *Break Free → Save Again*); a free one is rolled with the Affliction Saves before the turn starts (→ *Free Saves*). |
+| `on_success` | enum | `end` (default): a made save ends the effect. `step_down`: it moves the Spell's Condition one step down its ladder (blind → clouded vision → dazzled → none). `end_of_turn` (free saves only): what the save ends lasts until the end of the turn it was made in (Call of Kali Ma). A full turn action save is offered as *Save Again* (`../encounter/encounter_design.md` → *Break Free → Save Again*); a free one is rolled with the Affliction Saves before the turn starts (→ *Free Saves*). |
 | `unpenalized` | bool | Default `false`. The save ignores the penalty of the Condition it ends (Lesser Jingle). Full turn saves only. |
 
 Resolution is caller-side: Combat presents the option to the target on its turn, whatever the effect takes away from that turn, and it is then the only action the turn offers a target that cannot otherwise act (`../encounter/encounter_design.md` → *A Creature that cannot act is skipped, not passed over*). On success, the effect ends.
@@ -697,7 +703,7 @@ The Abilities module enforces the rules linking damage Effects to the damage_typ
 
 - A Catalog Ability may declare a `damage_type` matching a name in the catalog.
 - A damage Effect's Severity comes from the **explicit per-Effect form** (`"<formula> <severity> damage"`) when present, otherwise from the Ability's `damage_type`'s default Severity.
-- A Catalog Ability whose `damage_type` is **`physical`** must additionally declare a non-negative integer `threshold`. Physical damage opts into Runtime Bucketing, so Severity is decided at damage-application time by Combat — but the Threshold input is data the Ability itself must carry.
+- A Catalog Ability whose `damage_type` is **`physical`**, `bludgeoning`, `slashing` or `piercing` must additionally declare a non-negative integer `threshold`. Physical damage opts into Runtime Bucketing, so Severity is decided at damage-application time by Combat — but the Threshold input is data the Ability itself must carry.
 - A `threshold` field on a non-physical Ability is a validation error.
 - Every damage Effect must have a determinable Severity (explicit per-Effect or via the Ability's `damage_type`).
 - A Catalog Ability with `attack_roll: true` and **no** declared damage Effects is allowed — Combat computes the default Spell damage: Quarter Mod + every bonus on the casting roll + the hit's Degree of Success (*The Elemental Ladder* names the rungs that use the Half Mod).
@@ -799,7 +805,7 @@ Flat numeric bonuses while the Creature has the Ability are handled by Modifiers
 - Loading and validating `spells.yaml`, `talents.yaml`, `stateful_abilities.yaml`, `modifier_abilities.yaml`, `roll_tables.yaml`, and `abilities_config.yaml`.
 - Loading and validating **Roll Tables** (`roll_tables.yaml`): named die-tables an Ability rolls on. A Catalog Ability points at one, or at several in the order they are rolled, through its `roll_table:` field (a Talent like Kesser's Gambit → the *Kesser Reversal Table*; a Spell like Hearsay → *Town Spirits*, then *Spirit Interests*). Each table declares a `die` and its `entries`, keyed by face: a key is a face or an inclusive range of faces such as `2-3`, and together the keys cover `1..die` exactly once. A row carries a `name`, and may carry an `effect` or a `roll` list of tables to roll next; a row may be its `name` alone (the spirit a table lands on). The validator rejects a key that is neither a face nor a range, a face outside `1..die`, a face with no row or with more than one, a row with no `name`, a `roll` that is not a list of table names, and any Ability whose `roll_table` names a table that does not exist. A table named only in a row's `roll` need not exist yet. Exposed through `Abilities.roll_table(name)`, `Abilities.roll_table_row(table, face)` (the row a face lands on), `Abilities.roll_tables_for(ability)` (every table an Ability names, in order) and `Abilities.roll_table_for(ability)` (the one table an Ability fires on as a Reaction; none for a Spell, whose caster rolls its tables). The combat-side roll + resource spend lives in the Encounter domain (`../ui/encounter_roll_table_stub.md` for a Reaction's table; `../encounter/encounter_design.md` → *Roll Tables of a Spell* for the tables a Spell's caster rolls, `roll` chains included); Abilities only stores the table.
 - Schema validation: rejecting unknown Types, Schools, Casting Skills, Item Forms, Properties, Save Attributes, Save Outcome Keys, Action Aliases, Real-Time Aliases, Range names, Area Shapes, Damage Type names, Trigger Event names, Bonus Type names, Polarity values; checking Variant parallel-list lengths; rejecting overrides of structural fields; rejecting universal-entry leaks; rejecting Abilities that declare both `tier` (as a list) and `aspects`; rejecting `school`/`items`/`item_only`/`polarity` on Talents.
-- Validating Severity rules: every damage Effect has a determinable Severity; `damage_type: physical` requires `threshold`; `threshold` rejected on non-physical Abilities.
+- Validating Severity rules: every damage Effect has a determinable Severity; a physical `damage_type` requires `threshold`; `threshold` rejected on non-physical Abilities.
 - Resolving Variants: applying Overrides, constructing names, performing `{name}` and `{aspect}` substitution.
 - Resolving Effect Hash with axis-indexed picks and cross-reference Formula evaluation.
 - Classifying Effects (none / named / damage), parsing optional inline Severity from damage Effect strings.

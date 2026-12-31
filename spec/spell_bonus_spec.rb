@@ -85,11 +85,9 @@ RSpec.describe 'A bonus a Spell lays as it is cast', type: :request do
       expect(save_bonus([])).not_to include(['Guidance', 4])
     end
 
-    it 'Protection from Poison counts on the save against a Spell that poisons' do
+    it 'Protection from Poison counts on no save against a Spell that poisons' do
       cast('Ward Poison')
-      specs = ['Poisonous Cloud', 'Mass Stun'].map { |s| area_save(s) }
-      expect(specs[0]).to include(['Guidance', 2])
-      expect(specs[1]).not_to include(['Guidance', 2])
+      expect(area_save('Great Web')).not_to include(['Guidance', 2])
     end
 
     it 'Purge Poison is +6, and takes 10 off each poison but nothing off other afflictions' do

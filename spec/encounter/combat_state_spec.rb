@@ -50,6 +50,24 @@ RSpec.describe 'Encounter::State combat mode' do
       expect(s.combat_pool_remaining(c[:id])).to eq(full_pool - 3)
     end
 
+    it 'shrinks at once with Major damage, and comes back as it heals' do
+      s = state
+      c = s.add_combatant('101')
+      inst = s.send(:conditions_for, '101')
+      s.spend_combat_pool(c[:id], 5)
+      inst.apply_hit_point_damage(major: 3)
+      expect([s.get_combat_pool(c[:id]), s.combat_pool_remaining(c[:id])]).to eq([full_pool - 6, full_pool - 11])
+      inst.apply_hit_point_damage(major: 5)
+      expect([s.get_combat_pool(c[:id]), s.combat_pool_remaining(c[:id])]).to eq([full_pool - 16, 0])
+      expect(s.spend_combat_pool(c[:id], 1)).to be_nil
+      expect(s.spend_combat_pool(c[:id], 0)).to eq(0)
+      expect(s.full_round_dice_spent?(c[:id])).to be(false)
+      s.reset_combat_pool(c[:id])
+      expect(s.combat_pool_remaining(c[:id])).to eq(full_pool - 16)
+      inst.apply_heal(major: 8)
+      expect(s.combat_pool_remaining(c[:id])).to eq(full_pool)
+    end
+
     it 'Reset zeroes the spend' do
       s = state
       c = s.add_combatant('101')

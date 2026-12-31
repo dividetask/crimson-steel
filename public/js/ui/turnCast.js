@@ -98,7 +98,8 @@ export class TurnCast {
   static targetsFor(container, choices, rolls) {
     const saves = rolls
       .filter((r) => String(r.id).indexOf('save-') === 0)
-      .map((r) => ({ id: parseInt(String(r.id).replace('save-', ''), 10), save: { successes: r.successes, aces: r.crits || 0 } }));
+      .map((r) => ({ id: parseInt(String(r.id).replace('save-', ''), 10), save: { successes: r.successes, aces: r.crits || 0 } }))
+      .concat(((container._builder && container._builder._cb.caught) || []).map((id) => ({ id: parseInt(id, 10) })));
     const picked = choices.target == null ? '' : String(choices.target);
     if (container._placement || picked === 'multi' || picked === 'place' || picked === 'around') return saves;
     // No target picked, or a Spell that has none (Hearsay).

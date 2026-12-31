@@ -112,8 +112,10 @@ module SheetMath
       end
       feats = Array(breakdown[:feats])
       note  = "Next die costs #{breakdown[:next_die_cost]}"
-      unless feats.empty?
-        note = "#{breakdown[:size]} " + feats.map { |p| "+ #{p[:amount]} #{p[:name]}" }.join(' ') + " = #{breakdown[:total]} dice. #{note}"
+      changes = feats.map { |p| "+ #{p[:amount]} #{p[:name]}" }
+      changes << "#{MINUS} #{breakdown[:major_loss]} major damage" if breakdown[:major_loss].to_i.positive?
+      unless changes.empty?
+        note = "#{breakdown[:size]} #{changes.join(' ')} = #{breakdown[:total]} dice. #{note}"
       end
       explanation('Combat Pool', lines,
                   table: { head: %w[Dice Each Cost Left], rows: rows,
