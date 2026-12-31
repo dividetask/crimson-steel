@@ -1137,3 +1137,11 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** both conditions, as one ladder that does not climb by itself; nauseated leaves only a move and no reactions, in the app too. `docs/common/encounter/damage_type_effects.yaml` holds each type's severity, effect, and lighter and heavier penalty; the book prints it, and nothing applies it. Radiant is now major against creatures whose race is undead; before, only an `undead` tag counted, and the bestiary's undead have none.
 
 **Open:** electricity's lighter penalty; distracted stays as it is; necrotic and demonic penalties are left out. That a creature does not breathe is for the DM: no creature says so.
+
+## 117. Distracted stays (2026-12-31)
+
+**Asked** (Brett, project chat, 23:11): "Ok let's keep distracted as it is". "I don't like the overlap with sickened though".
+
+**Done:** electricity's lighter penalty is now distracted, in the YAML and so in the book. That is a reading of his answer (the lesser stun is distracted), not his words.
+
+**Open:** a sickened that is less like distracted. Its text is unchanged until he settles it.
