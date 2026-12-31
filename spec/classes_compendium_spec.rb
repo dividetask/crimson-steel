@@ -78,10 +78,12 @@ RSpec.describe 'Compendium Classes', type: :request do
       expect(berserker[:archetypes]).to be_empty
     end
 
-    it 'shows the Bloodrager Spell Points, from level 3' do
-      detail = ClassList.detail('bloodrager')
-      expect(detail[:progression].map { |r| r[:spell_points] }).to eq([0, 0, 12, 14, 16, 18])
-      expect(detail[:spellcasting]).to include('No spell above Tier 1 before level 6')
+    it 'wires the Bloodrager spells per Tier, from level 3' do
+      prog = ClassList.detail('bloodrager')[:progression]
+      by_level = prog.map { |r| [r[:level], r[:spells_by_tier]] }.to_h
+      expect(by_level[1]).to eq([0, 0])   # no spellcasting before level 3
+      expect(by_level[3]).to eq([3, 1])   # Tier 0 = level, Tier 1 = floor(level/3)
+      expect(by_level[6]).to eq([6, 2])
     end
 
     it 'lists Tier advancement below the table (not in the Special column)' do

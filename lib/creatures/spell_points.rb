@@ -3,7 +3,7 @@ require_relative 'formula'
 
 module Creatures
   # Spell versions bought with points: the `spontaneous` spell_selection mode
-  # (Sorcerer, Bard, Bloodrager) and `prepared` (Wizard, Arcane Trickster). A version
+  # (Sorcerer, Bard) and `prepared` (Wizard, Arcane Trickster). A version
   # costs `costs[tier]`. Arcane Study also needs every lower version of the
   # series learned; `spontaneous` does not, so swapping a version for a higher one
   # costs the difference. See creatures_advancement.yaml.

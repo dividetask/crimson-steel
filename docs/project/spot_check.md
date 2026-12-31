@@ -12,8 +12,8 @@ Spells?"* and, confirmed, flags every Player Character (no NPC, no DM
 creature) for:
 
 - **skills** and **feats**, always;
-- **spells**, only with a Class that picks its spells now (Bard, Sorcerer and
-  Bloodrager points, Wizard and Arcane Trickster Arcane Study, Cleric domains, a Class
+- **spells**, only with a Class that picks its spells now (Bard and Sorcerer
+  points, Wizard and Arcane Trickster Arcane Study, Cleric domains, a Class
   that knows a number of each Tier). Feat spells are not part of it.
 
 Pressing it again sets every flag again. There is no clear for the DM.
