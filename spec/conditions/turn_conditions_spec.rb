@@ -77,6 +77,17 @@ RSpec.describe 'Conditions a turn reads' do
       expect(inst.adjusted_value(:combat_pool, 6)).to eq(0)
     end
 
+    it 'takes 2 Combat Pool dice for each point of Major damage, after fatigue, down to 0' do
+      inst = build_instance
+      inst.apply_hit_point_damage(minor: 4, moderate: 4, major: 3)
+      expect(inst.adjusted_value(:combat_pool, 16)).to eq(10)
+      expect(inst.adjusted_value(:speed, 30)).to eq(30)
+      inst.apply_named_effect('winded', source_id: 'x')
+      expect(inst.adjusted_value(:combat_pool, 16)).to eq(6)
+      inst.apply_hit_point_damage(major: 6)
+      expect(inst.adjusted_value(:combat_pool, 16)).to eq(0)
+    end
+
     it 'reads movement as speed' do
       inst = build_instance
       inst.apply_named_effect('hampered', source_id: 'x')

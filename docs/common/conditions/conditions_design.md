@@ -21,6 +21,10 @@ Physical damage is split by severity. One share is the weapon’s threshold plus
 
 *Example.* A hit deals you 6 physical damage. The weapon’s threshold is 3 and your damage resilience is 1, so a share is 4: you take 4 minor and 2 moderate damage.
 
+Each point of major damage you carry lowers your maximum combat pool (Chapter 10) by {{Combat Pool Loss Per Major Damage}} dice, to no less than 0, until it is healed. The dice are gone at once, from what you have left this turn too.
+
+*Example.* Your combat pool is 14 dice and you have 9 left when you take 3 major damage. Your combat pool is now 8, with 3 left. It refills to 8 each turn until the major damage heals.
+
 **Temporary hit points** take damage before you do, the most severe damage first. You hold one grant at a time, and a new grant replaces it only if it is larger. They end with the effect that granted them.
 
 ## Healing
@@ -706,6 +710,8 @@ Returns: one entry per `reroll` Mechanic on the Creature whose `applies_to` list
 Inputs: a derived value's name, and its unadjusted value.
 
 Returns: the value after the Creature's `set_value` and `scale_value` Mechanics for that name. A `set_value` wins over any `scale_value` (the lowest, when several apply); otherwise the smallest `factor` applies once, its reduction rounded down. Two names have a second spelling in the catalog and are read as one: `movement` is `speed`, and `combat_dice` is `combat_pool`.
+
+A `combat_pool` then loses `Combat Pool Loss Per Major Damage` ({{Combat Pool Loss Per Major Damage}}) for each point on the Major Hit Point Damage counter, never below 0. The loss comes after the Mechanics, so fatigue does not shrink it. Major Ability Damage takes no dice.
 
 ### Burning Amount
 

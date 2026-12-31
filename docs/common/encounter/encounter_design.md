@@ -51,6 +51,8 @@ Your combat pool size is calculated by first calculating your **budget**. Your b
 
 *Example.* With 1 rank in martial and Wisdom 10, your budget is 1 × 4 + 10 = 14. The first 5 dice are free, the next 5 cost 5, and the remaining 9 buy 4 dice at 2 each: a combat pool of 14 dice.
 
+Major damage lowers your combat pool until it is healed (Chapter 11). With no dice left you can still take free actions that cost none, and make saves.
+
 ## Your turn
 
 @player
@@ -542,7 +544,7 @@ Returns: the Combatant's Combat Pool size (computed on demand from the underlyin
 
 Inputs: Combat ID, integer `amount`.
 
-Behavior: Increment the Combatant's `combat_pool_spent` by `amount`. Refuses negative amounts and amounts that would push `combat_pool_spent` above *Get Combat Pool* (returns an error sentinel; persistence does not happen). The pool **remaining** value the UI shows is computed on demand as `Get Combat Pool − combat_pool_spent`.
+Behavior: Increment the Combatant's `combat_pool_spent` by `amount`. Refuses negative amounts and amounts that would push `combat_pool_spent` above *Get Combat Pool* (returns an error sentinel; persistence does not happen). The pool **remaining** value the UI shows is computed on demand as `Get Combat Pool − combat_pool_spent`, never below 0: Major damage can shrink the pool under what was already spent. An `amount` of 0 is always accepted.
 
 Returns: the new remaining value, or an error sentinel.
 
@@ -1078,7 +1080,7 @@ A Tier beyond the `Turns Per Round` array is an error rather than a clamp.
 
 **Stage 2 — Buy Combat Pool**: Points 1..Step are free (every Combatant therefore guaranteed at least `Combat Pool Step` points); points (k·Step)+1..(k+1)·Step cost `k` each. Combat Pool is the largest count P that fits within the Budget. Closed form: with `T = floor(P / Step)` and `R = P mod Step`, total cost = `Step · T·(T-1)/2 + R · T`.
 
-What the Creature's Feats add to the pool (Feats' *Effects*, `combat_pool`) and its Abilities' `combat_pool` Modifiers are added to P after the Buy; they cost no Budget.
+What the Creature's Feats add to the pool (Feats' *Effects*, `combat_pool`) and its Abilities' `combat_pool` Modifiers are added to P after the Buy; they cost no Budget. The sum then goes through Conditions' *Adjust Value* (`combat_pool`), which applies the Creature's Conditions and takes off the dice its Major damage costs.
 
 ### Severity Calculation (Runtime Bucketing)
 

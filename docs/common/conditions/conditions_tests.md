@@ -11,6 +11,7 @@ Unless a test specifies otherwise, all tests use the values in `conditions_confi
 - Default Potency Per Failure: 1
 - Default Potency Decay: `"tier"`
 - Base Affliction Magnitude: 1
+- Combat Pool Loss Per Major Damage: 2
 - Acid Counter Decay Divisor: 2
 - Regeneration Minor Per Turn Bonus: 1, Regeneration Moderate Interval Turns: 5
 - Attributes At Zero: `str`, `dex` → `prone`, `paralyzed`; `con` → `dead`; `int`, `wis`, `cha` → `unconscious`
@@ -332,6 +333,8 @@ With `charisma = 5`, `tier = 1` the Toxicity Threshold is `floor(5 × (1 + 1)) =
 **Flags.** `distracted` carries `single_main_action` and `cannot_react`; `stunned` carries `no_main_actions`; `paralyzed` carries `cannot_act` and `helpless`; `frozen` and `pinned` carry `helpless`, `break_free_only` and `cannot_react` with no `cannot_act`; `casting` carries `cast_only` and `cannot_react`. A baseline Creature carries none.
 
 **The catalog's second spellings are read.** With `stunned` applied, *Adjust Value* `combat_pool, 6` returns 0 (the entry sets `combat_dice` to 0). With `hampered` applied, *Adjust Value* `speed, 30` returns 15 (the entry halves `movement`).
+
+**Major damage takes Combat Pool dice.** With 3 Major damage, *Adjust Value* `combat_pool, 16` returns 10; with 9 it returns 0. Minor, Moderate and Major Ability Damage change nothing. With 3 Major damage and `winded`, 16 returns 6: fatigue first takes 4, then the damage 6. *Adjust Value* `speed, 30` returns 30.
 
 **Several fires burn as the highest.** With Burning 2 and Burning 3 applied under different Source IDs, *Burning Amount* is 3. With no Burning Effect it is 0.
 

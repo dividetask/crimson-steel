@@ -364,8 +364,21 @@ module Conditions
     # Names the catalog also uses for a derived value adjusted_value reads.
     VALUE_SYNONYMS = { 'movement' => 'speed', 'combat_dice' => 'combat_pool' }.freeze
 
-    # +value+ after this Creature's set_value / scale_value mechanics for +target+.
+    # Dice its Major damage takes off the maximum Combat Pool
+    # (conditions_design.md → Damage).
+    def combat_pool_loss
+      @state.hp_damage[:major].to_i * @catalog.combat_pool_loss_per_major_damage
+    end
+
+    # +value+ after this Creature's set_value / scale_value mechanics for
+    # +target+; a Combat Pool then loses the dice its Major damage takes.
     def adjusted_value(target, value)
+      adjusted = value_after_mechanics(target, value)
+      return adjusted unless target.to_s == 'combat_pool' && combat_pool_loss.positive?
+      [adjusted - combat_pool_loss, 0].max
+    end
+
+    def value_after_mechanics(target, value)
       t = target.to_s
       mechs = @state.named_effect_mechanics.select do |m|
         d = m[:data] || {}

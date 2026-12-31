@@ -385,6 +385,8 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Spend Combat Pool refuses to overdraft.** Combat Pool = 8, `combat_pool_spent` = 6 (derived remaining = 2). Spend of 3 returns an error sentinel; `combat_pool_spent` stays at 6.
 
+**Major damage shrinks the pool at once.** Combat Pool = 19, `combat_pool_spent` = 5. The Creature takes 3 Major damage: *Get Combat Pool* is 13 and 8 dice remain. At 8 Major damage the pool is 3 and none remain; a spend of 1 is refused, a spend of 0 is not. *Start Turn* leaves 3. Healing the Major damage brings the pool back to 19.
+
 **Reset Combat Pool zeros combat_pool_spent.** A Combatant whose `combat_pool_spent` was 7 after spending; Reset Combat Pool sets `combat_pool_spent` to 0. Subsequent *Get Combat Pool* − `combat_pool_spent` queries return the full Combat Pool value (e.g. 8).
 
 **Start Combat empties every Combatant's Combat Pool.** After *Start Combat*, each Combatant's `combat_pool_spent` equals its full *Get Combat Pool* size, so derived remaining is 0. The pool refills at the start of the Combatant's turn.

@@ -392,19 +392,21 @@ module Encounter
       c = find!(combatant_id)
       creature = lookup!(c[:creature_id])
       return 0 unless creature
-      fatigue_adjusted_pool(c[:creature_id], CombatPool.size_for(creature) + combat_pool_ability_bonus(creature, c[:creature_id]))
+      conditions_adjusted_pool(c[:creature_id], CombatPool.size_for(creature) + combat_pool_ability_bonus(creature, c[:creature_id]))
     end
 
-    # The pool after the Creature's Conditions (fatigue, stunned, unconscious).
-    def fatigue_adjusted_pool(creature_id, size)
+    # The pool after the Creature's Conditions (fatigue, stunned, unconscious)
+    # and its Major damage.
+    def conditions_adjusted_pool(creature_id, size)
       inst = conditions_for(creature_id)
       inst.respond_to?(:adjusted_value) ? inst.adjusted_value(:combat_pool, size) : size
     rescue StandardError
       size
     end
 
+    # Never below 0: Major damage can shrink the pool under what was spent.
     def combat_pool_remaining(combatant_id)
-      get_combat_pool(combatant_id) - find!(combatant_id)[:combat_pool_spent]
+      [get_combat_pool(combatant_id) - find!(combatant_id)[:combat_pool_spent], 0].max
     end
 
     # Increment combat_pool_spent. Refuses negative amounts or amounts
@@ -414,10 +416,10 @@ module Encounter
       return nil if amount.negative?
       c = find!(combatant_id)
       pool = get_combat_pool(combatant_id)
-      return nil if c[:combat_pool_spent] + amount > pool
+      return nil if amount.positive? && c[:combat_pool_spent] + amount > pool
       c[:combat_pool_spent] += amount
       persist!
-      pool - c[:combat_pool_spent]
+      [pool - c[:combat_pool_spent], 0].max
     end
 
     # The DM sets what is left of a Combat Pool by hand. Returns what is left.
@@ -2503,7 +2505,9 @@ end
       c = combatant_for(combatant_id) or return false
       creature = lookup!(c[:creature_id]) or return false
       base = CombatPool.size_for(creature) + combat_pool_ability_bonus(creature, c[:creature_id], full_round: false)
-      c[:combat_pool_spent].to_i > fatigue_adjusted_pool(c[:creature_id], base)
+      base = conditions_adjusted_pool(c[:creature_id], base)
+      # A pool with no such dice can still be overspent: Major damage shrank it.
+      base < get_combat_pool(combatant_id) && c[:combat_pool_spent].to_i > base
     rescue StandardError
       false
     end
@@ -4067,7 +4071,7 @@ end
     def combat_pool_size_for(combatant)
       creature = lookup!(combatant[:creature_id])
       return 0 unless creature
-      fatigue_adjusted_pool(combatant[:creature_id],
+      conditions_adjusted_pool(combatant[:creature_id],
                             CombatPool.size_for(creature) + combat_pool_ability_bonus(creature, combatant[:creature_id]))
     rescue StandardError
       0
