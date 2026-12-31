@@ -914,3 +914,17 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 - Every weapon hit deals 1, 2 or 3 more by the attacker's Tier, and 1 more against a target that does not defend. Bleeding and weapon poison rise with it.
 
 **Open (with the author):** whether the doubled toxicity should be able to kill a Tier 1 drinker outright.
+
+## 97. Potions add half as much toxicity of their own (2026-12-31)
+
+**Said (in the project chat):** On a Tier 1 character dying of a Tier 2 potion: "That's too much toxicity. We need to revisit these rules. Yes too high should kill but too high should be at least 2 steps" On the proposal that a potion costs only the higher of its own and its spell's toxicity: "Nope. Absolutely not. Spells are always better and potions always add their toxicity to spell toxicity" On no doubling one tier above: "Nope" On a potion one tier above never killing: "That's not a rule but a goal" Then, offered (A) halving the potion's own toxicity or (B) death at three times the limit: "(A) / Please include tier 0 creatures. I'm curious how NPCs townfolk are affected"
+
+**Decided:** a potion always adds its own toxicity to its spell's, and its own is doubled for a drinker below its tier. Its own is halved, from 2/4/6/8 to 1/2/3/4 at Tiers 0 to 3. That a potion one tier up should not kill by itself is a goal for the numbers, never an exception in the rules. For this question townsfolk count.
+
+**Done:**
+- Built for potions and oils at every Tier (5 and 6 at Tiers 4 and 5). The least a reducer can bring the potion's own part to is about half: 1/1/1/2/2/3.
+- One Potion of Heal of Tier 0/1/2/3 now gives a Tier 0 drinker 3/9/16/23, a Tier 1 drinker 3/7/16/23, a Tier 2 drinker 3/7/13/23.
+- The author was first told a Tier 3 drinker took 25 from a Tier 3 potion; it was 23, and is 19 now.
+- Of the campaign's 14 ordinary Tier 0 people (Charisma 10 to 15), a Tier 1 Potion of Heal takes all over their limit and kills none; a Tier 2 one kills all. Of the 17 other Tier 0 humanoids (mostly goblins, kobolds and orcs, Charisma 4 to 16), a Tier 1 one kills 12.
+
+**Open (with the author):** whether death uses Charisma before toxicity's own damage, and whether it comes at twice the limit or only above it.

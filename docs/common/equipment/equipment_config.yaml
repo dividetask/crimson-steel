@@ -186,8 +186,8 @@ Wand Price Rounding: 5
 # and Wands impose no saturation through Equipment.
 
 Consumable Saturation:
-  Minimum: [1, 2, 3, 4, 5, 6]
-  Base:    [2, 4, 6, 8, 10, 12]
+  Minimum: [1, 1, 1, 2, 2, 3]
+  Base:    [1, 2, 3, 4, 5, 6]
   Lower Tier Multiplier: 2
 
 # The least `rank` a Potion's Spell is cast with, as a Formula of the
