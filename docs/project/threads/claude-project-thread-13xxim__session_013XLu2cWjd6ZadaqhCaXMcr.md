@@ -756,3 +756,13 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 - Languages has its own icon (`whisper.png`).
 
 **Open:** the nine questions and six group descriptions; whether the Test Scene goes.
+
+## 86. Six group descriptions, and what is left before the branch closes (2026-12-31)
+
+**Said (in the project chat):** "You are not merging anything into main. Do not worry about merging into main. Just worry about when we have completed our task and can close out our current branch. Stop asking about the Test Scene. It concerns topics outside the scope of this task / Silence: Smother sound, and make casting more difficult / otherwise your descriptions are good"
+
+**Done:**
+- New group descriptions for Blind, Silence (the author's text), Muffle, Dimensional Space, Latchwork and Expeditious Excavation.
+- All ten branches of this project's threads compared with `claude/temp-main`. Only `claude/project-thread-8stsn1` had something missing, the last two entries of its notes; they are merged. The notes of `hyr79n` and `y7ug8k` were already there in full.
+
+**Open:** the nine questions of entry 84. Merging into `main` and the Test Scene are outside this task.
