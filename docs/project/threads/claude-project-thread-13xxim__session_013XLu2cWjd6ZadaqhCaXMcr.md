@@ -991,3 +991,13 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Open (with the author):**
 - Rending Chord's revision, and how far the Cloaker sees.
 - Against 2: the save against Poisonous Vapors, Poisonous Cloud, Deadly Cloud and Great Web lowers the potency their poison starts at (entry 41), and Sneak Attack's extra bleeding allows a Constitution save.
+
+## 103. Cloaker darkvision; Rending Chord once per cast (2026-12-31)
+
+**Said (in the project chat):** "Yeah make cloaker 60' / I don't think ending chord should do damage each turn and should follow similar pattern to other spells"
+
+**Decided:** the Cloaker's darkvision reaches a flat 60 feet, whatever the glossary's 5 feet per rank. Rending Chord deals its damage once per cast.
+
+**Done:** the trait says "You have darkvision out to 60 feet."; the Cloaker is the only race with it. The app shows the text and works out no sight from it. A new Rending Chord draft, not built, went to the author: the elemental spells' ladder, without damage on later turns, and with the hearing conditions (ringing ears, muffled hearing, deafened) as its own effect.
+
+**Open (with the author):** the Rending Chord draft; entry 102's questions on the save against a spell's first dose of poison, and on Sneak Attack's bleeding.
