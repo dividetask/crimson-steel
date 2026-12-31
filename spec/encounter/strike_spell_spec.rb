@@ -105,14 +105,14 @@ RSpec.describe 'A Spell that strikes by itself', type: :request do
     expect(payload['weapon']['damage_types']).to eq(['bludgeoning'])
   end
 
-  it 'causes bleeding at its damage before reductions + twice its Tier' do
+  it 'causes bleeding at the damage dealt after reductions + twice its Tier' do
     allow_any_instance_of(Encounter::State).to receive(:defender_reduction).and_return(3)
     cast!
     strike!(@failed)
     out = JSON.parse(last_response.body)
-    before = out['damage'] + 3
-    expect(out['bleed']).to eq(before + (2 * 2))
-    expect(held(@failed).state.afflictions.transform_keys(&:to_s)['bleeding'][:potency]).to eq(before + 4)
+    expect(out['damage_math']).to include('passive_dr' => 3)
+    expect(out['bleed']).to eq(out['damage'] + (2 * 2))
+    expect(held(@failed).state.afflictions.transform_keys(&:to_s)['bleeding'][:potency]).to eq(out['damage'] + 4)
     strike!(@fumbled, override: { damage: 0 })
     expect(held(@fumbled).state.afflictions).to be_empty
   end
@@ -131,6 +131,13 @@ RSpec.describe 'A Spell that strikes by itself', type: :request do
       Encounter.state.instance_variable_set(:@time_tick, Encounter.state.time_tick.to_i + 1)
       strike!(@failed, spell: POISON)
       expect(venom(@failed)[:potency]).to eq(38)
+    end
+
+    it 'inflicts less when armor lowers the damage' do
+      allow_any_instance_of(Encounter::State).to receive(:defender_reduction).and_return(3)
+      cast!(POISON)
+      strike!(@failed, spell: POISON)
+      expect(venom(@failed)[:potency]).to eq(19 - 3)
     end
 
     it 'inflicts none on a hit that deals no damage' do

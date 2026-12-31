@@ -69,6 +69,8 @@ An **affliction** is an ongoing harm such as bleeding, a poison, a disease or a 
 
 A spell that inflicts an affliction gives it a potency equal to the damage the spell deals, or would deal (Chapter 12), plus double the spell’s tier. The damage counts all your casting roll’s successes, less only those of a defense against an attack, and never less than 0. No save lowers the potency an affliction starts at. The affliction’s own saves come after, to resist its harm.
 
+Armor reduces damage, never potency. An affliction that enters through a wound (bleeding, a venomous bite, the thorns of Poisonous Vines) takes its potency from the damage dealt, so less damage means a lower potency, and no damage means no affliction. One that gets in another way (a cloud you breathe, the tiny spiders of Great Web) takes it from the damage the spell would deal, whatever you wear. Potency added on top, as a sneak attack adds it, counts in full if the hit deals any damage.
+
 A cloud of poison gives its potency again at the start of each turn a creature spends in it. Only the first adds your successes.
 
 An affliction resolves once every round or once every day, as its entry says. In combat, one that is due resolves at the start of your first turn of the round. If time is skipped, it resolves once for each interval that passed. When it resolves:

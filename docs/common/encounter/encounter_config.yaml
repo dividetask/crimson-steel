@@ -143,6 +143,9 @@ damage_types:
 
   force:
     severity: moderate
+    mechanics:
+      # Spiritual Weapon inflicts no Bleeding.
+      - { kind: no_weapon_bleed }
 
   # Vicious weapons' typed damage.
   demonic:

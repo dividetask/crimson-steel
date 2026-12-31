@@ -105,7 +105,7 @@ helpers do
       case m['kind']
       when 'damage_per_hit' then "#{name} does #{m['amount']} more damage on a hit"
       when 'reduce_bleeding' then "#{name} reduces Bleeding by #{m['constant']} + its damage"
-      when 'no_weapon_bleed' then "#{name} weapons inflict no Bleeding"
+      when 'no_weapon_bleed' then "#{name} inflicts no Bleeding"
       when 'critical_value' then "#{name} dice deal #{m['amount']} damage on an Ace instead of 2"
       when 'inflict' then "#{name} inflicts #{m['effect'].to_s.capitalize} equal to the damage dealt" if m['amount'].to_s == 'damage_dealt'
       when 'apply_acid_counter' then "#{name} adds its damage to the target's Pain"

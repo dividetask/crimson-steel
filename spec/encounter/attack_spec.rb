@@ -536,6 +536,14 @@ RSpec.describe 'Encounter::State#resolve_attack_payload (weapon-aware)' do
       expect(out[:enchantment][:severity_map]).to eq(moderate: 7) # fire: moderate, +1 per hit
     end
 
+    it 'a Force strike (Spiritual Weapon) inflicts no Bleeding' do
+      s = state(build_instance)
+      atk = s.add_combatant('1'); tgt = s.add_combatant('2')
+      out = hit(s, atk, tgt, { damage_types: ['force'], bleed: 4, spell: true })
+      expect(out).to include(damage_type: 'force', bleed: 0)
+      expect(out[:damage]).to be_positive
+    end
+
     it 'a Fire weapon inflicts no Bleeding, and its Fire damage reduces Bleeding by 5 + that damage' do
       cond = build_instance
       cond.inflict_affliction('bleeding', inflicter_tier: 1, delta: 20)
