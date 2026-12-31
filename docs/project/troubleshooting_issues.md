@@ -204,6 +204,17 @@ The entries name two version series. Issues 1–8 and T-01 to T-13 were seen on 
   - Weapon and natural attacks that carry a poison, such as spider bites: as much poison as bleeding, the weapon's bleed plus the damage dealt ([encounter_design.md](../common/encounter/encounter_design.md)).
 - **Left to the DM:** creatures that don't breathe, moving Deadly Cloud, the partial concealment in it, and creatures with no Token on the Map.
 
+### 12 — Named Items and the Ring of Parry need testing
+- **Reported:** 2026-12-30
+- **What happened:** "I don't remember ring of parry offering a chance to use it. We need to test this item", and "Add these to testing and review Martha, Mirror Shield, Mirror Marble, Heart Seeker Arrows, Poison Arrows, narn".
+- **Status:** fix pushed, awaiting test (v0.212 b). Narn: v0.213 a.
+- **Cause:** the ring was offered, but as a row of ten dice of which only the tenth could be tapped, with nothing saying it was free. It is not offered while Olga's axe is sheathed: a sheathed weapon cannot parry. The five other Items were text only.
+- **Fix:** the ring is one button, "Ring of Parry (Gary Axe) — 10 dice, free". The other Items do what [equipment_design.md](../common/equipment/equipment_design.md) → Named Items says.
+- **To test:** Pending Issues → Named Items and the Ring of Parry.
+- **Narn (author, 2026-12-30):** "Narn grants bonuses to intimidate and deception checks. But only when boasting about past (or fictional) achievements. This will always be a bonus double stumpies tier. These bonuses need to be hidden and not shown on stumpies sheet". The DM says when it is a boast.
+- **The others (author, 2026-12-30):** "Martha: 1 Luck when Olga is damaged for all attacks that round. Mirror Shield: it's a plus 1 shield. Critical saves versus effects reflect the spell at the caster. This requires the spell to either allow a block reaction or grant a dexterity save while target a square adjacent to stumpy. Heart Seeker Arrows: ignore a higher Tier, and each critical deals 4 damage instead of 2. Poison Arrows: moderate Constitution damage." Built in v0.213.
+- **Then (author, 2026-12-31):** "Remove Mirror Marble from our list. It will remain a magic item that isn't coded. Martha should affect her next turn after getting hit. You are reading mirror shield correctly".
+
 ## Earlier issues (T-01 to T-15)
 
 Reported 2026-12-09 on the tablet unless noted, and restored from commit `6d4d8a0` (this file was rewritten in `e638ba7`). No logs were sent with T-01 to T-14.

@@ -113,7 +113,7 @@ export class TurnCast {
     } else if (defType === 'dodge' || defType === 'block') {
       // Attack-roll Spell with a declared Defensive Action.
       target.defense = { choice: defType, successes: tgtRoll ? tgtRoll.successes : 0,
-                         dice: tgtRoll ? tgtRoll.dice_count : 0, speed: tgtRoll ? (tgtRoll.speed || 0) : 0 };
+                         aces: tgtRoll ? (tgtRoll.crits || 0) : 0, dice: tgtRoll ? tgtRoll.dice_count : 0, speed: tgtRoll ? (tgtRoll.speed || 0) : 0 };
     } else if (defType === 'none') {
       // Attack-roll Spell, no defense declared (net vs zero).
       target.defense = { choice: 'none' };

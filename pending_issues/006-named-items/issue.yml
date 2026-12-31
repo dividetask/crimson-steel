@@ -1,0 +1,23 @@
+title: Named Items and the Ring of Parry
+session: session_013XLu2amyMHTrucidvW1GqE
+reference: troubleshooting_issues.md → 12
+test: |
+  Current data, Phase Combat, with Gatehouse Captain Gorbin and The Name-taker
+  against the four PCs. Everyone's main weapon is drawn. Press Start Combat.
+  - Ring of Parry (Olga): attack her with Gorbin's Battleaxe. Her tablet offers
+    one button, "Ring of Parry (Gary Axe) — 10 dice, free", even with an empty
+    Combat Pool, once a day.
+  - Martha (Olga): damage her on another creature's turn. Every attack she
+    makes in her next turn offers 1 Luck, and none after that turn.
+  - Mirror Shield (Stumpy): his Block shows +1 Guidance. Cast Cold Dart at him
+    from The Name-taker: a critical Block (3 Aces, 4 net Successes) strikes the
+    caster. So does a critical Dexterity save against a Spell aimed at him or a
+    square beside him.
+  - Arrows (Lysander): the attack offers his bow with plain, Poison and Heart
+    Seeker Arrows. Shoot The Name-taker (Tier 3) with a Heart Seeker: his Tier
+    gives him nothing, and each Critical deals 4. A Poison Arrow that wounds
+    leaves Arrow Poison as strong as the Bleeding.
+  - Narn (Stumpy): from his sheet make a Public Roll of Intimidate or Deception.
+    The DM picks Boasting (+4) or Not boasting when approving; his tablet
+    never lists the bonus. In the Social Phase, group checks have a
+    "Deception (boasting) / Sense Motive" pair.

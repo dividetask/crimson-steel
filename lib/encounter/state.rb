@@ -339,6 +339,8 @@ module Encounter
         # Whoever is in the fight is in the turn order: nobody stays hidden.
         c[:hidden]              = false
         c[:luck_points]         = 0
+        c[:item_luck]           = 0
+        c[:item_luck_next]      = 0
         c[:concentration]       = []
         # A Long Cast goes on into the fight: `casting` is left as it is.
         # Combat starts with an empty Combat Pool for everyone; each
@@ -377,6 +379,7 @@ module Encounter
       @combatants.each { |c| c[:casting].each { |e| e[:turns_remaining] = 0 unless e[:ends_on_round] } }
       # Out of a fight every Combat Pool is whole again (author, 2026-12-16).
       @combatants.each { |c| c[:combat_pool_spent] = 0 }
+      @combatants.each { |c| c[:item_luck] = c[:item_luck_next] = 0 }
       persist!
       self
     end
@@ -779,6 +782,8 @@ end
         sid = s[:source_id]
         if sid.nil? || sid.to_s.empty? || sid.to_s == 'dm'
           spend_dm_luck(amt)
+        elsif sid.to_s.start_with?('item:')
+          next # on every attack of the turn: nothing to debit
         else
           c = combatant_for(sid.to_i) or next
           if c[:luck_points].to_i.positive?
@@ -1095,6 +1100,8 @@ end
       # A Luck pool lasts until the start of its holder's next turn: it is
       # spent as Reactions on other creatures' turns (talents.yaml → Bardic Inspiration).
       c[:luck_points] = 0
+      c[:item_luck] = c[:item_luck_next].to_i
+      c[:item_luck_next] = 0
     end
 
     def advance_time_tick
@@ -1231,9 +1238,24 @@ end
         inst.apply_elemental_wound(damage_dealt)
       end
       notifications = trigger_concentration_saves(c, damage_dealt, save_resolver)
+      gain_item_luck(c) if damage_dealt.positive?
 
       { severity_map: result[:severity_map], side_effects: result[:side_effects],
         concentration_notifications: notifications, bleed_reduced: bleed_reduced }
+    end
+
+    # Luck an Item gives a wearer damaged in Combat, on each of its own attacks
+    # in its next turn (equipment_design.md → Named Items).
+    def gain_item_luck(c)
+      return unless combat_active?
+      _, amount = Equipment::NamedItems.equipped(c[:creature_id], 'luck_on_damage')
+      return unless amount.to_i.positive?
+      c[:item_luck_next] = amount.to_i
+      persist!
+    end
+
+    def item_luck(c)
+      combat_active? && c[:id] == @acting_combatant_id && c[:turn_started] ? c[:item_luck].to_i : 0
     end
 
     # Whether a Damage Type is one whose unhealed damage shuts down
@@ -1415,6 +1437,7 @@ end
       atk_tier = combatant_tier(attacker[:id]) + attacker[:tier_bonus].to_i
       atk_eff_tier = Encounter::Attack.effective_attacker_tier(
         atk_tier, combatant_tier(p[:target_id]), weapon[:tier_advantage].to_i)
+      atk_eff_tier = [atk_eff_tier, combatant_tier(p[:target_id])].max if weapon[:ignores_tier]
       inherent_dr = TierMismatch.inherent_damage_reduction(combatant_tier(p[:target_id]), atk_eff_tier)
       # Passive Damage Reduction: the defender's equipped Armor + direct
       # attribute + active-effect DR Modifiers (e.g. Rage). Subtracted from
@@ -1439,6 +1462,13 @@ end
         else
           base += bonus_dmg
           phys_net = net
+        end
+        # Heart Seeker Arrows: what each Critical deals beyond the Successes it
+        # already counts for. A typed weapon's extra dice have their own.
+        if hit && weapon[:critical_modifier]
+          faces = Array(attacker[:faces]) + (enchantment ? [] : Array(ench_roll[:faces]))
+          extra = [weapon[:critical_modifier].to_i - DiceResolution.config.critical_modifier, 0].max
+          phys_net += faces.count { |v| v.to_i == DiceResolution.config.die_size } * extra
         end
         # Computed damage / bleed, each replaceable by a DM override. Bleed is
         # the weapon's Bleed plus the damage dealt (encounter_design.md →
@@ -1664,19 +1694,27 @@ end
         if burst && t[:save]
           fx = if splash then cast_attack_effects(t, spell.merge(damage_mod: 'none'), 0, casting_stat)
                else cast_attack_effects(t, spell, caster[:successes], casting_stat) end
-          cast_save_target(t.merge(effects: fx), caster)
+          t = t.merge(effects: fx)
+          hit = cast_save_target(t, caster)
+          reflected_spell(hit, t, spell, caster, casting_stat) || hit
         elsif attack_roll
           hit = cast_attack_target(t, spell, caster, casting_stat)
+          back = reflected_spell(hit, t, spell, caster, casting_stat)
+          next back if back
           burst && !splash ? at_least_half_damage(hit, t, spell, caster, casting_stat) : hit
         else
-          cast_save_target(t, caster)
+          hit = cast_save_target(t, caster)
+          reflected_spell(hit, t, spell, caster, casting_stat) || hit
         end
       end
+
+      resolved.flatten!(1)
 
       # An Affliction Spell's Save stops nothing: it only lowers the potency.
       if (af = spell[:affliction])
         saves = targets.to_h { |t| [t[:id], t[:save]] }
         resolved = resolved.map do |t|
+          next t if t[:outcome] == 'reflected'
           potency = af[:potency].to_i + Cast.affliction_net(caster[:successes], saves[t[:id]])
           fx = { kind: 'affliction', name: af[:name].to_s, amount: potency, tier: tier, on_turn: (true if af[:on_turn]) }.compact
           t.merge(outcome: 'afflicted', effects: Array(t[:effects]) + [fx])
@@ -3431,7 +3469,7 @@ end
     # (Saturation Resistance) but not below `floor`. Returns the totals and
     # each target's own (`targets`). A target that made its Save takes none.
     def cast_toxicity(targets, amount, floor, commit:)
-      landing = targets.reject { |t| t[:outcome].to_s.start_with?('saved') }
+      landing = targets.reject { |t| t[:outcome].to_s.start_with?('saved', 'reflected') }
       rows = amount.to_i.positive? ? landing.map { |t| target_toxicity(t[:id], amount.to_i, floor.to_i, commit) } : []
       { requested: rows.sum { |r| r[:requested].to_i },
         charisma_damage: rows.sum { |r| r[:charisma_damage].to_i },
@@ -3521,6 +3559,23 @@ end
         effects = effects.map { |e| e[:kind].to_s == 'damage' ? e.merge(extra_resilience: e[:extra_resilience].to_i + extra) : e }
       end
       { id: t[:id], outcome: 'hit', effects: effects, defender_pool: defender_pool, net_dos: net }
+    end
+
+    # A Spell turned on its caster by a Mirror Shield's Critical: a Block, with
+    # the Successes it won by behind the Spell, or a Dexterity save, as if the
+    # caster had failed it. [the bearer's own result, the caster's], or nil.
+    def reflected_spell(result, t, spell, caster, casting_stat)
+      return nil unless t[:reflects] && t[:id].to_i != caster[:id].to_i
+      effects =
+        if result[:critical]
+          Array(t[:effects]) + Array(t[:fail_conditions])
+        elsif result[:outcome] == 'defended' && t.dig(:defense, :choice).to_s == 'block' &&
+              DiceResolution.critical?(ace_count: t.dig(:defense, :aces), degree_of_success: -result[:net_dos].to_i)
+          cast_attack_effects(t, spell, -result[:net_dos].to_i, casting_stat)
+        end
+      return nil unless effects
+      [result.merge(outcome: 'reflected', critical: true, effects: []),
+       { id: caster[:id], outcome: 'hit', effects: effects, defender_pool: nil }]
     end
 
     # What an attack-roll Spell does to a target with that many Successes
@@ -4048,7 +4103,7 @@ end
     def blank_combatant(id, creature_id, name)
       { id: id, creature_id: creature_id, name: name,
         initiative_string: '', initiative_preroll: '', combat_pool_spent: 0, time_tick_schedule: [],
-        luck_points: 0, concentration: [], casting: [], drawn: [], main_actions_remaining: -1,
+        luck_points: 0, item_luck: 0, item_luck_next: 0, concentration: [], casting: [], drawn: [], main_actions_remaining: -1,
         weapon_attacks_only: false, ready_draw: nil, thrown: [], rend_held: nil, rend_round: nil, moved: false, stepped: false }
     end
 
@@ -4430,6 +4485,9 @@ end
         combat_pool_spent:   Integer(c['combat_pool_spent'] || 0),
         time_tick_schedule:  Array(c['time_tick_schedule']).map { |n| Integer(n) },
         luck_points:         Integer(c['luck_points'] || 0),
+        # Luck from an Item (Martha): this turn's, and what its next turn gets.
+        item_luck:           Integer(c['item_luck'] || 0),
+        item_luck_next:      Integer(c['item_luck_next'] || 0),
         concentration:       (c['concentration'] || []).map { |e| deep_symbolize(e) },
         casting:             (c['casting'] || []).map { |e| deep_symbolize(e) },
         drawn:               Array(c['drawn']).map { |e| deep_symbolize(e) },
@@ -4461,6 +4519,7 @@ end
         'hidden' => c[:hidden] == true,
         'combat_pool_spent' => c[:combat_pool_spent],
         'time_tick_schedule' => c[:time_tick_schedule], 'luck_points' => c[:luck_points],
+        'item_luck' => c[:item_luck].to_i, 'item_luck_next' => c[:item_luck_next].to_i,
         'concentration' => c[:concentration].map { |e| stringify(e) },
         'casting' => c[:casting].map { |e| stringify(e) },
         'drawn' => Array(c[:drawn]).map { |e| stringify(e) },

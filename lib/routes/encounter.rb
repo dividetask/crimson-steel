@@ -459,6 +459,7 @@ helpers do
                   clear: { kind: 'casting', name: e[:spell_name].to_s } }
     end
     badges << { kind: 'luck', label: "Luck: #{combatant[:luck_points]}" } if combatant[:luck_points].to_i.positive?
+    badges << { kind: 'luck', label: "Luck on own attacks: #{encounter_state.item_luck(combatant)}" } if encounter_state.item_luck(combatant).positive?
     # Ammunition or a thrown weapon drawn and held ready (encounter_design.md → Draw).
     (held = ready_draw_label(combatant)) && badges << { kind: 'ready', label: "#{held} ready" }
     if (state.hp_damage[:major] || 0).positive?
@@ -831,9 +832,38 @@ end
     natural = (acc ? CreatureSheet.granted_natural_weapons(acc) : []).map do |name|
       weapon_row(Equipment::Details.weapon_details(Equipment::Stack.from_catalog(name, cat), cat), name)
     end
+    rows += named_ammunition_rows(rows, inv)
     rows += thrown_consumables(inv, cat)
     # Everyone can attack Unarmed (Speed 0) — always offered, never carried.
     rows + natural + [weapon_row(Equipment::Details.weapon_details(Equipment::Stack.normalize('item' => 'Unarmed'), cat), 'Unarmed')]
+  end
+
+  # Each carried stack of named ammunition is a choice of its own with every
+  # weapon that fires it, used up by the attack (equipment_design.md → Named Items).
+  def named_ammunition_rows(rows, inv)
+    bows = rows.select { |w| w[:ammo_type] }
+    return [] if bows.empty?
+    inv.select { |s| s.quantity.to_i.positive? && !s.name_override.to_s.empty? }.flat_map do |s|
+      fx = Equipment::NamedItems.effects_of(s)
+      next [] if fx.empty? || s.tier.zero? # suppressed magic is a mundane Arrow
+      bows.select { |w| w[:ammo_type] == s.item_type }.map do |w|
+        name = s.name_override.to_s
+        w.merge(item_type: "#{w[:item_type]} with #{name}", base_type: w[:item_type], ammo_name: name,
+                display_name: "#{w[:display_name]} with #{name}", enhancement: [w[:enhancement].to_i, s.tier.to_i].max,
+                affliction: fx['affliction'] || w[:affliction], ignores_tier: !!fx['ignores_tier'],
+                critical_modifier: fx['critical_modifier'],
+                draw: w[:draw] && { key: "ammo:#{name}", label: name, thrown: false })
+      end
+    end
+  end
+
+  # One piece of the named ammunition an attack was made with.
+  def use_up_ammunition!(creature_id, weapon_type)
+    w = equipped_weapons(creature_id).find { |x| x[:item_type] == weapon_type.to_s && x[:ammo_name] } or return
+    owner = equipment_owner(creature_id)
+    ref = Equipment.instance.get_inventory(owner).index { |s| s.name_override.to_s == w[:ammo_name] && s.quantity.to_i.positive? } or return
+    Equipment.instance.remove_item(owner, ref, quantity: 1)
+    Equipment.instance.cleanup(owner)
   end
 
   # Carried Consumables thrown as weapons (Alchemist's fire, Acid jar): one
@@ -867,7 +897,7 @@ end
       groups: EquipmentTraining.weapon_groups(item_type, wd[:definition] || {}),
       speed: wd[:speed], damage_types: wd[:damage_types], threshold: wd[:threshold],
       bleed: wd[:bleed], damage_formula: wd[:damage_formula], affliction: wd[:affliction],
-      enhancement: wd[:enhancement].to_i, enchantment: wd[:enchantment],
+      enhancement: wd[:enhancement].to_i, enchantment: wd[:enchantment], ammo_type: (wd[:ammo_type] if ranged),
       draw: Encounter::Draw.piece(ranged: ranged, natural: natural, tags: wd[:tags], ammo_type: wd[:ammo_type],
                                   item_type: item_type, display_name: wd[:display_name]) }
   end
@@ -883,7 +913,7 @@ end
   # (encounter_design.md → Sheathed and drawn weapons). Their actions are
   # config (Draw Weapon Action, Sheathe Weapons Action).
   def weapon_draw_options(combatant)
-    weapons = equipped_weapons(combatant[:creature_id]).reject { |w| w[:natural] || w[:consumable] || w[:item_type] == 'Unarmed' }
+    weapons = equipped_weapons(combatant[:creature_id]).reject { |w| w[:natural] || w[:consumable] || w[:ammo_name] || w[:item_type] == 'Unarmed' }
     draw = Encounter::Config.draw_weapon_action
     out = weapons.select { |w| w[:sheathed] }.uniq { |w| w[:item_type] }.map do |w|
       { key: "draw_weapon:#{w[:item_type]}", label: "Draw #{w[:display_name]}", name: "Draw #{w[:display_name]}",
@@ -1695,6 +1725,7 @@ helpers do
       if (atk = encounter_state.combatant(attacker_id)) && thrown_consumable?(atk[:creature_id], payload['weapon_type'])
         use_up_thrown!(atk[:creature_id], payload['weapon_type'])
       end
+      use_up_ammunition!(atk[:creature_id], payload['weapon_type']) if atk
       # A spell's free attack (Spiritual Weapon) takes no Main Action.
       encounter_state.spend_main_action(payload.dig('attacker', 'id').to_i) unless payload['free_attack']
       # A spell's strike (Spiritual Weapon) is not a weapon attack: made as a

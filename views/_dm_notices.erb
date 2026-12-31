@@ -45,8 +45,8 @@
           <span class="dm-notice-what"><strong><%= h v[:actor] %></strong>: <%= h v[:text] %></span>
           <form method="post" action="/dm/checks/<%= c['id'] %>/approve" class="af-inline">
             <% if v[:lore_options] %>
-              <select name="lore" class="af-fudge" required title="Which Lore the player rolls (they never see it)">
-                <option value="">Which Lore?</option>
+              <select name="lore" class="af-fudge" required title="The player never sees this">
+                <option value=""><%= c.dig('roll', 'lore_any') ? 'Which Lore?' : 'Boasting?' %></option>
                 <% v[:lore_options].each do |o| %><option value="<%= h o[:key] %>"><%= h o[:name] %></option><% end %>
               </select>
             <% end %>

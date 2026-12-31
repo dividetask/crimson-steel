@@ -39,7 +39,8 @@ class CheckRequests
   # an app from before v0.156 sends: an amount added to it. Returns the entry,
   # or nil when it is gone.
   # +roll+ replaces what to roll (a Lore (any) check, once the DM picks the Lore); its name stays the player's.
-  def approve(id, fudge, circumstance: nil, modifier: nil, roll: nil)
+  # +secret+ is a Bonus entry that moves the TN and is never listed: the player reads the list.
+  def approve(id, fudge, circumstance: nil, modifier: nil, roll: nil, secret: nil)
     @mutex.synchronize do
       e = @entries.find { |x| x['id'] == id.to_s && x['status'] == 'waiting' } or return nil
       e['status'] = 'approved'
@@ -49,9 +50,9 @@ class CheckRequests
       natural = DiceResolution.circumstance_of(list)
       set = Integer(circumstance.to_s, exception: false) || (natural + Integer(modifier.to_s, exception: false).to_i)
       e['modifier'] = set - natural
-      if set != natural
-        list = DiceResolution.with_circumstance(list, set)
-        tn = DiceResolution.compute_target_number(list)
+      if set != natural || secret
+        list = DiceResolution.with_circumstance(list, set) if set != natural
+        tn = DiceResolution.compute_target_number(list + [secret].compact)
         e['roll'] = e['roll'].merge('tn' => tn[:tn], 'starting_value' => tn[:starting_value], 'bonus_penalty_list' => list)
       end
       e.dup

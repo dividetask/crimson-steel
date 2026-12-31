@@ -8,10 +8,12 @@ helpers do
   def check_request_view(e)
     r = e['roll'] || {}
     lores = r['lore_any'] ? check_lore_options(e['creature_id']) : nil
+    boast = check_boast(e)
     { kind: 'check', id: e['id'], actor: e['creature_name'], fudge: true,
       # What the roll's Circumstance amounts to: the DM's box starts there.
       circumstance: DiceResolution.circumstance_of(r['bonus_penalty_list']),
-      lore_options: lores,
+      # The app shows any options sent here and has the DM pick one.
+      lore_options: lores || (boast && [{ key: 'plain', name: 'Not boasting' }, { key: 'boast', name: "Boasting (+#{boast[1]})" }]),
       text: lores ? 'Lore (any) check' : "#{r['name']} (#{r['dice_count']} dice @ TN #{r['tn']})" }.compact
   end
 
@@ -26,6 +28,13 @@ helpers do
     end
   end
 
+  # What boasting would add to this check (equipment_design.md → Named Items), or nil.
+  def check_boast(e)
+    acc = (Creatures.lookup(e['creature_id']) rescue nil) or return nil
+    skill = Proficiencies.concrete_keys.find { |k| "#{Proficiencies.pretty_name(k)} check" == e.dig('roll', 'name') }
+    skill && Equipment::NamedItems.boast(acc, skill)
+  end
+
   # nil when the request needs no Lore; false when the DM picked none that fits.
   def check_lore_roll(e, key)
     return nil unless e && e.dig('roll', 'lore_any')
@@ -37,9 +46,11 @@ helpers do
   end
 
   def approve_check!(id, fudge, circumstance:, modifier: nil, lore: nil)
-    roll = check_lore_roll(check_requests.find(id), lore)
+    e = check_requests.find(id)
+    roll = check_lore_roll(e, lore)
     return :lore if roll == false
-    check_requests.approve(id, fudge, circumstance: circumstance, modifier: modifier, roll: roll) ? :ok : :gone
+    secret = e && lore == 'boast' ? check_boast(e) : nil
+    check_requests.approve(id, fudge, circumstance: circumstance, modifier: modifier, roll: roll, secret: secret) ? :ok : :gone
   end
 end
 

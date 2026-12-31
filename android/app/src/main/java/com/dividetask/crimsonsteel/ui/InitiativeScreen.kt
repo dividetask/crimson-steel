@@ -1061,7 +1061,7 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         val key = approvalKey(r)
         card.addView(buttonRow(
             "Approve" to approve@{
-                if (needsLore) { toast("Choose the Lore first"); return@approve }
+                if (needsLore) { toast("Choose one of the options first"); return@approve }
                 val fudge = requestFudge[r.id]?.takeIf { it != "none" }
                 val circ = requestCircumstance[r.id]
                 answer(key) { sent ->

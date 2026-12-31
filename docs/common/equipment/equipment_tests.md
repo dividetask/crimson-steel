@@ -474,6 +474,26 @@ With `Non-Proficient Armor Penalty` Light −1, Medium −2, Heavy −4, and `No
 
 ---
 
+## Named Items
+
+**Luck in the next turn.** A wearer of `luck_on_damage: 1` damaged twice since its last turn has 1 Luck on each attack of its next turn, however many it makes, also when that turn is in the next Round. The turn after has none. Damaged in its own turn, it gets the Luck in the following one.
+
+**A +1 shield.** The Block of a wearer of `enhancement: 1` carries +1 Guidance; its Dodge does not.
+
+**A critical Block reflects.** Fire Dart Blocked with 3 Aces and 4 net Successes hits its caster. With 2 Aces, with 3 net Successes, or Dodged, it does not.
+
+**A critical Dexterity save reflects.** A burst centered one square from the wearer, saved with a Critical, deals its caster the full damage. Centered two squares away, or saved by Constitution, it does not.
+
+**Named ammunition is its own choice.** A Longbow with Arrows, Poison Arrows and Heart Seeker Arrows is offered three times; committing one uses one of that Stack.
+
+**Ignores Tier.** A Tier 2 archer's Heart Seeker against a Tier 3 target meets no Tier Modifier and no inherent Damage Reduction.
+
+**Critical Modifier 4.** Each Critical on a Heart Seeker's attack dice deals 4.
+
+**A boast is hidden.** A Tier 2 wearer's Deception check approved as *Boasting* rolls at +4; the player's Bonus list is unchanged. Approved as *Not boasting*, or on a Perception check, nothing is added.
+
+**Another name does nothing.** The same Item Type under another name has none of these.
+
 ## Loot Economy
 
 Unless stated otherwise: Max Secondary Properties 1, Death Shatter Range 30, Death Shatter Dice `{1: 4, 2: 6, 3: 8, 4: 10, 5: 12}`, Mana Upkeep Price Fraction 0.125, Mana Upkeep Per Tier `{1: 3, 2: 6, 3: 12, 4: 18, 5: 24}`, Provenance Return Reward 0.1, Sentience Tier 3, Essence Shard Value `{1: 10, 2: 40, 3: 160, 4: 640, 5: 3200}`, Salvage Ratio 0.1, Reaping Minimum Intelligence 6. Long sword Base Price 35; Elemental cost 500; Vicious cost 2000; Oathbound cost 300; Death Shatter cost 750.

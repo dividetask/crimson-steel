@@ -101,7 +101,7 @@ function stepState(root, step) {
   const body = ActionBuilder._optionsFor(root, step).filter((o) => !o.header_only && o.kind !== 'info');
   const options = header.concat(body).map((o) => ({
     value: o.value, label: stripTags(o.label), summary: stripTags(o.summary || o.label),
-    group: o.group, disabled: !!o.disabled, speed: o.speed || 0,
+    group: o.group, disabled: !!o.disabled, speed: o.speed || 0, fixed: !!o.fixed,
   }));
   return { key: step.key, options };
 }
