@@ -1735,6 +1735,7 @@ Call of Kali Ma:
   subschool: smiting
   domains: [Death, Ruin]
   skills: [restricted_magic]
+  damage_type: demonic
   range: Medium
   target: "1"
   save:

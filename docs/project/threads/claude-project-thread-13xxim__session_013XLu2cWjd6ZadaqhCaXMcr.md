@@ -1155,3 +1155,13 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Not confirmed:** Brett has not approved this wording. The coordinator proposed it to him and told him it is going in.
 
 **Left to the DM:** the app applies the -1 but does not stop a sickened creature from using a potion.
+
+## 119. Demonic damage (2026-12-31)
+
+**Asked** (Brett, project chat, 23:36): "Demonic looks right, but shouldn't necrotic be major?" What looked right: always major, nothing else automatic; compelled and dominated as its typical penalties; Call of Kali Ma deals it, numbers unchanged.
+
+**Done:** all of that. The spell's card now shows its damage and type ("2 major demonic"); before, it showed none. Vicious weapons are unchanged.
+
+**As before:** the app does not deal the damage Call of Kali Ma writes in its save; the DM does.
+
+**Open:** necrotic, not added.

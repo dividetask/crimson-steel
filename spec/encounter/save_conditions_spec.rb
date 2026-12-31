@@ -85,6 +85,10 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     end
   end
 
+  it 'adds no default damage to the damage Call of Kali Ma writes in its Save' do
+    [0, 5].each { |save| expect(cast('Call of Kali Ma', save: save)['applied'].to_a.map { |e| e['kind'] }).not_to include('damage') }
+  end
+
   it 'lays the fail Condition for the Spell\'s turns on a target that fails' do
     out = cast('Giggles', save: 0) # fail: distracted, duration: 1 turn
     expect(out['outcome']).to eq('failed_save')

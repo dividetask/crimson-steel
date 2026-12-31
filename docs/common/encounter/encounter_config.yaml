@@ -156,7 +156,7 @@ damage_types:
       # Spiritual Weapon inflicts no Bleeding.
       - { kind: no_weapon_bleed }
 
-  # Vicious weapons' typed damage.
+  # Vicious weapons and Call of Kali Ma.
   demonic:
     severity: major
 

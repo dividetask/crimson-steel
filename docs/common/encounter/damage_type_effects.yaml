@@ -50,4 +50,5 @@ Damage Type Effects:
     note: "The Spell says how far."
   demonic:
     severity: "{{damage_types > demonic > severity}}"
-    effect: "Dealt by vicious weapons."
+    lighter: compelled
+    heavier: dominated
