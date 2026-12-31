@@ -458,10 +458,18 @@ helpers do
   # (`perform_`) as each of its Skills the user has trained — or evocation.
   def item_skill_options(variant, acc = nil)
     trained = Array((acc&.trained_skills rescue nil)).map(&:to_s)
-    listed = Array(variant && variant['skills']).map(&:to_s).flat_map do |s|
+    listed = spell_cast_skills(variant).flat_map do |s|
       s.end_with?('_') ? trained.select { |t| t.start_with?(s) }.sort : [s]
     end
     (listed + ['evocation']).uniq
+  end
+
+  # The Skills a Spell is cast with. One only a domain grants names none, and
+  # is cast with Invocation (abilities_design.md → `domains`).
+  def spell_cast_skills(variant)
+    skills = Array(variant && variant['skills']).map(&:to_s)
+    return skills unless variant && (skills - Abilities.catalog.config.universal_casting_skills).empty?
+    ['invocation'] + skills
   end
 
   # The one of them its user is best at: the highest bonus, then the highest

@@ -5,7 +5,7 @@
 #
 # Defaults (omit the field when it matches):
 #   activation_time: main
-#   skills: [] (a spell that names none is learned only through its domains)
+#   skills: [] (a spell that names none is learned only through its domains; one with domains never names invocation)
 #   items: []
 #   requires_willing: false (true when target: self)
 
@@ -675,11 +675,10 @@ Spiritual Weapon:
   prefix: [Trivial, Lesser, Standard, Improved]
   school: convergence
   subschool: force
-  domains: [War]
+  domains: [War] # names no skill: only a War Cleric learns it
   range: Medium
   target: "1"
   duration: "rank turns"
-  skills: [invocation]
   channel:
     mode: auto
     attack_roll: true
@@ -712,14 +711,14 @@ Paralysis:
   target_escape_save: { action: free, attribute: wis }
   duration: rank turns
   variant_overrides:
-    - duration: "1 turn"
-      save:
+    - save:
         - attribute: wis
           fail: hampered
-          fumble: stunned
+          fumble: [hampered, stunned]
           success: "0"
+          condition_durations: { stunned: "1 turn" }
       target_escape_save: null
-      description: "Target creature makes a save or is hampered; on a fumble it is stunned."
+      description: "Target creature makes a save or is hampered; on a fumble it is also stunned for 1 turn."
     - duration: "1 turn"
       target_escape_save: null
       description: "Target creature makes a save or is paralyzed. A creature with a Wisdom higher than 10 is stunned on a failed save, and hampered on a successful one."
@@ -1796,21 +1795,21 @@ Scry:
     - range: "50*rank"
       description: "See a remote location. Requires an unobstructed path. The location is not illuminated, and darkvision and other senses do not function through the scry."
     - range: "100*rank"
-      description: "See a remote location as though the light level was one step higher. Requires an unobstructed path. Darkvision and other senses do not function through the scry. The line can make small bends around trees, but cannot change direction more than 10 degrees from the direct path."
+      description: "See a remote location as though the light level was one step higher. Magical Darkness still looks dark. Requires an unobstructed path. Darkvision and other senses do not function through the scry. The line can make small bends around trees, but cannot change direction more than 10 degrees from the direct path."
     - range: "200*rank"
       save:
         - attribute: cha
           save_target: target
           fail: "0"
           success: "0"
-      description: "See a remote location as though the light level was Bright. May target a creature or a location within range. A targeted creature gets a save to negate the spell unless the caster has a piece of the target's body (hair, blood, etc.). Targeting a creature out of range fails, and the caster cannot tell a successful save from an out-of-range target."
+      description: "See a remote location as though the light level was Bright. Magical Darkness still looks dark. May target a creature or a location within range. A targeted creature gets a save to negate the spell unless the caster has a piece of the target's body (hair, blood, etc.). Targeting a creature out of range fails, and the caster cannot tell a successful save from an out-of-range target."
     - range: "1000*rank"
       save:
         - attribute: cha
           save_target: target
           fail: "0"
           success: "0"
-      description: "See a remote location as though the light level was Bright. May target a creature or a location within range. A targeted creature gets a save to negate the spell unless the caster has a piece of the target's body (hair, blood, etc.). Caster knows if target made a successful save. All senses can see through the scry as though the creature was in the target location as do any other detection spells."
+      description: "See a remote location as though the light level was Bright. Magical Darkness still looks dark. May target a creature or a location within range. A targeted creature gets a save to negate the spell unless the caster has a piece of the target's body (hair, blood, etc.). Caster knows if target made a successful save. All senses can see through the scry as though the creature was in the target location as do any other detection spells."
   description: "See a distant place or creature."
 
 Trailsense:
