@@ -31,6 +31,12 @@ module Encounter
     end
 
     # Whether a Damage Type has a mechanic of this kind (its parents' included).
+    # Bludgeoning, slashing, piercing, or untyped physical damage.
+    def physical?(type)
+      key = type.to_s.downcase
+      key == 'physical' || (Config.damage_types[key] || {})['parent'].to_s == 'physical'
+    end
+
     def mechanic(type, kind)
       resolve_type(type)[:mechanics].find { |m| m['kind'] == kind.to_s }
     end

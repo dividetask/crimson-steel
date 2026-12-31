@@ -339,7 +339,7 @@ The caster has 4 ranks in the Skill it casts with, and a minute is 10 Rounds.
 
 **An Area for foes only.** Mass Paralyze, placed over an ally and a foe of its caster, asks the foe alone for a Save and paralyzes it; the ally is untouched. A foe that makes its Save is distracted.
 
-**An Area its channel moves.** Grand Rending Chord is placed on the Map, halves its damage on a Dexterity save and leaves no Zone; its channel is placed again and deals its damage again.
+**A Spell's physical damage bleeds.** Grand Rending Chord (Tier 3) deals a Creature 20 slashing damage after its reductions: bleeding 26. A save halves the damage first: 10, bleeding 16. No damage left, or an undead target: no bleeding.
 
 **A bonus written out is laid as written.** Minor Grace lays a +1 Guidance bonus on its target's Dexterity, Lesser Grace +2, Proper Grace +4 on its caster's, and that Dexterity reads that much higher each time: bonuses of one Type do not add up. Might, Vigor, Wit, Insight and Presence do the same for Strength, Constitution, Intelligence, Wisdom and Charisma.
 
