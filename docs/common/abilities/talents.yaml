@@ -429,11 +429,7 @@ Poison Bite:
     effect:
       kind: invoke_named_effect
       name: poison
-  save:
-    - attribute: con
-      fail: poison
-      success: "0"
-  description: "Bite injects poison; target must save or take poison damage."
+  description: "The bite inflicts the creature's poison."
 
 Ghoul Fever:
   type: talent
@@ -443,11 +439,7 @@ Ghoul Fever:
     effect:
       kind: invoke_named_effect
       name: ghoul_fever
-  save:
-    - attribute: con
-      fail: ghoul_fever
-      success: "0"
-  description: "Disease inflicted on bite. Targets must make a Constitution save against contracting ghoul fever."
+  description: "The bite inflicts ghoul fever."
 
 Ghoul Paralysis:
   type: talent

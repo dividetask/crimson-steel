@@ -811,7 +811,8 @@ helpers do
         payload['free_attack'] = { 'dice' => [free_use_dice(spell, :attack, cap), atk['dice'].to_i].min }
       end
       payload['attacker'] = atk
-      payload['weapon'] = { 'damage_types' => [spell_strike_spec(spell)&.fetch('damage_type') || 'force'], 'threshold' => 0, 'bleed' => 0,
+      payload['weapon'] = { 'damage_types' => [spell_strike_spec(spell)&.fetch('damage_type') || 'force'], 'threshold' => 0,
+                            'spell' => true, 'bleed' => spell_affliction_base(0, strike_cast(atk['id'].to_i, spell)&.fetch(:tier)),
                             'base_damage' => spell_strike_damage(payload, atk['id'].to_i, spell) }
       if (affliction = spell_strike_spec(spell)&.dig('affliction'))
         payload['weapon'].merge!('affliction' => affliction, 'affliction_by' => 'successes',

@@ -105,6 +105,18 @@ RSpec.describe 'A Spell that strikes by itself', type: :request do
     expect(payload['weapon']['damage_types']).to eq(['bludgeoning'])
   end
 
+  it 'causes bleeding at its damage before reductions + twice its Tier' do
+    allow_any_instance_of(Encounter::State).to receive(:defender_reduction).and_return(3)
+    cast!
+    strike!(@failed)
+    out = JSON.parse(last_response.body)
+    before = out['damage'] + 3
+    expect(out['bleed']).to eq(before + (2 * 2))
+    expect(held(@failed).state.afflictions.transform_keys(&:to_s)['bleeding'][:potency]).to eq(before + 4)
+    strike!(@fumbled, override: { damage: 0 })
+    expect(held(@fumbled).state.afflictions).to be_empty
+  end
+
   describe 'Poisonous Vines' do
     def venom(who) = held(who).state.afflictions.transform_keys(&:to_s)['sleep_venom']
 
