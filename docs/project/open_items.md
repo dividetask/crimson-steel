@@ -191,7 +191,6 @@ Asked 2026-12-04 to 2026-12-08:
 
 - **Calm's sides.** The app knows two sides, Player Characters and everyone else, so an NPC fighting beside the party counts with the monsters. Should the Combat Tracker's NPC group count as the party's side, or should each Combatant have a side switch?
 - **Critical.** The docs say 3 Aces and the author remembered 2. `Critical Ace Threshold` is 3.
-- **Magic toxicity.** The threshold is Charisma × Tier, at least 1. Was Charisma alone meant?
 - **A new Class's Skills.** Its first level trains the full budget, `floor(int / 4)` plus the Class's bonus Skills. Right, or fewer?
 - **A rise in the Skill budget.** Every Class the character has trains a new Skill, so a Bard/Fighter gets 2. Or one for the character?
 - **An Intelligence item worn a week.** Nothing records when an item was put on. A DM **Train a Skill** button, or should the app track the week?

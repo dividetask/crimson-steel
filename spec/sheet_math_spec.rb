@@ -41,14 +41,14 @@ RSpec.describe SheetMath do
       )
     end
 
-    it 'shows the Toxicity Threshold, with Tier 0 counted as 0.5' do
+    it 'shows the Toxicity Threshold' do
       cha = accessor.attribute_value(:cha)
       expect(math[:toxicity]).to eq(title: 'Magic Toxicity',
-                                    lines: ["Threshold: #{cha} CHA × Tier 2 = #{vitals[:toxicity][:threshold]}"])
+                                    lines: ["Threshold: #{cha} CHA × (1 + Tier 2) = #{vitals[:toxicity][:threshold]}"])
 
       commoner = Creatures::Accessor.new(record(id: 9010, tier: 0))
       low = described_class.toxicity(commoner, CreatureSheet.build(commoner)[:vitals])
-      expect(low[:lines]).to eq(['Threshold: 10 CHA × 0.5 (Tier 0) = 5'])
+      expect(low[:lines]).to eq(['Threshold: 10 CHA × (1 + Tier 0) = 10'])
     end
 
     it 'lays the Combat Pool out as the Budget and the price table' do

@@ -73,7 +73,7 @@ RSpec.describe 'Items above their user\'s Tier', type: :request do
     expect(out[:error].to_s).not_to include('Tier 1 user')
     drinker = ->(t) { double(tier: t) }
     allow(Feats).to receive(:toxicity_reduction).and_return(0)
-    expect([1, 2].map { |t| helper.item_toxicity_on('potion', 2, 'Heal', drinker.(t)) }).to eq([16, 13])
+    expect([1, 2].map { |t| helper.item_toxicity_on('potion', 2, 'Heal', drinker.(t)) }).to eq([22, 16])
   end
 
   it 'leaves what a pile or a shop holds alone' do

@@ -276,7 +276,7 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
 
   it 'lands Magic Toxicity on the target, and heals nothing of an Oversaturated one' do
     cond = build_instance
-    s = state(cond, creature(cha: 10, tier: 0)) # threshold = floor(10 × 0.5) = 5
+    s = state(cond, creature(cha: 5, tier: 0)) # threshold 5
     caster = s.add_combatant('1')
     accepted = s.resolve_cast_payload(
       caster: { id: caster[:id], dice: 1, speed: 0, successes: 0 },
@@ -313,7 +313,7 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
     ward = { kind: 'temp_hp', amount: 5 }
     [[harm, 'forced'], [ward, 'positive']].each do |effect, polarity|
       cond = build_instance(state: build_state(magic_toxicity: 5))
-      s = state(cond, creature(cha: 10, tier: 0)) # threshold 5
+      s = state(cond, creature(cha: 5, tier: 0)) # threshold 5
       id = s.add_combatant('1')[:id]
       out = s.resolve_cast_payload(caster: { id: id, dice: 1, speed: 0, successes: 0 },
                                    spell: { name: 'X', tier: 1, mana_cost: 0, toxicity: 3, polarity: polarity },
@@ -326,7 +326,7 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
 
   it 'channels a healing Spell by what its target was when it was cast' do
       cond = build_instance
-      s = state(cond, creature(cha: 10, tier: 0)) # threshold 5
+      s = state(cond, creature(cha: 5, tier: 0)) # threshold 5
       id = s.add_combatant('1')[:id]
       cast = lambda do |**more|
         s.resolve_cast_payload(caster: { id: id, dice: 1, speed: 0, successes: 0 },
