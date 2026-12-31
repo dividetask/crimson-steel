@@ -76,3 +76,11 @@ Rated again: T2 on par at 2 major damage (a failed first save now always costs a
 - Changed: Terrifying Phantasm is overpowered (suggested: a save each turn to end it), Rending Chord T3 and Grease Fire on par. Spiritual Weapon's numbers no longer count bleeding.
 
 **Open (with the author):** as before, which suggestions to make.
+
+## 8. Call of Kali Ma is settled (2026-12-31)
+
+**Said (in the project chat):** "Yeah I think Call is fine. You are right the spell won't last more then 2 rounds because it's likely they will be killed before that. These spells are both very powerful."
+
+**Decided:** Call of Kali Ma keeps its damage and area at every tier, and the Paralysis spells stay as they are. The ratings file records it, and the suggestions for them are dropped.
+
+**Open (with the author):** the suggestions for the other spells, Mass Paralyze (Daze group) among them, and whether Call of Kali Ma should need Restricted Magic.
