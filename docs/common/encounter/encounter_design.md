@@ -479,7 +479,7 @@ A Condition laid by a Spell whose `target_escape_save` is a free action (Confusi
 - **Due** at the start of every turn the Creature takes while the Condition lasts, the first being its next turn after the cast. Each is made once a turn. Outside Combat none is rolled.
 - **One Save per Spell**, however many Conditions the Spell laid.
 - **The Roll** is the named Save at its Dice Cap, with the modifiers of an Affliction's Save: the Creature's own and its Inherent Bonus, less the caster's Inherent Bonus. The casting check does not oppose it, and there is no Potency.
-- **A made Save** reaches the Default Success Threshold and ends every Condition the Spell laid, or those its `ends` names (`on_success: step_down`: moves each one step down its ladder). Otherwise they stay. The Game Master may change which of the two it is until the turn starts.
+- **A made Save** reaches the Default Success Threshold and ends every Condition the Spell laid, or those its `ends` names (`on_success: step_down`: moves each one step down its ladder; `end_of_turn`: each lasts until the end of this turn, and is not saved against again). Otherwise they stay. The Game Master may change which of the two it is until the turn starts.
 - It is kept in `turn_saves` under `free_save_<source>`: `amount` 1 when the Conditions stay, 0 when they end, and no `potency`.
 - **A Turn Save** (`../abilities/abilities_design.md` → *Turn Save*) is rolled the same way, beside them. It ends nothing: a failed one costs its Creature the damage, less its damage reduction and Tier Mismatch. `amount` is 1 when the damage is taken, 0 when not.
 - Any other damage a Spell repeats until the Save is made is dealt by the Game Master.

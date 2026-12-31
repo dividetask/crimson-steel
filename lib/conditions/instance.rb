@@ -1074,21 +1074,33 @@ end
     end
 
     # A made Free Save ends everything its Spell laid (or what the save's
-    # `ends` names: Hideous Laughter's stun, not its fall), or steps it down;
-    # another Spell's Condition of the same name stays.
+    # `ends` names: Hideous Laughter's stun, not its fall), at once or with the
+    # turn (`on_success: end_of_turn`), or steps it down; another Spell's
+    # Condition of the same name stays.
     def end_free_save(key)
       save = free_saves.find { |s| s[:key] == key.to_s } or return nil
-      if save[:escape]['ends']
-        save[:conditions].each { |c| remove_effects_by_prefix("#{save[:source]}:#{c[:name]}:") }
-      else
-        remove_effects_by_prefix("#{save[:source]}:")
+      ends = save[:escape]['ends'] ? save[:conditions].map { |c| "#{save[:source]}:#{c[:name]}:" } : ["#{save[:source]}:"]
+      if save[:escape]['on_success'].to_s == 'end_of_turn'
+        ends.each { |prefix| end_with_turn(prefix) }
+        return save
       end
+      ends.each { |prefix| remove_effects_by_prefix(prefix) }
       save[:conditions].each do |c|
         next unless c[:leaves]
         apply_named_effect(c[:leaves], source_id: "#{save[:source]}:#{c[:leaves]}", turns: c[:turns_left],
                                        metadata: { 'escape' => save[:escape] })
       end
       save
+    end
+
+    # What +prefix+ laid lasts to the end of the Creature's turn (#end_turn),
+    # with nothing left to save against.
+    def end_with_turn(prefix)
+      (@state.named_effect_mechanics + @state.effects).each do |e|
+        next unless e[:source_id].to_s.start_with?(prefix)
+        e[:turns_left] = 1
+        e[:metadata] = e[:metadata].reject { |k, _| k.to_s == 'escape' } if e[:metadata]
+      end
     end
 
     # ===== Burning =====

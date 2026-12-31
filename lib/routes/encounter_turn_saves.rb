@@ -91,8 +91,10 @@ helpers do
 
   def free_save_amount_label(free)
     return "#{free[:damage]} #{free[:damage_type]} damage (1: taken, 0: not)" if free[:damage]
-    "#{free_save_conditions(free)} (1: stays, 0: ends)"
+    "#{free_save_conditions(free)} (1: stays, 0: #{free_save_ends(free)})"
   end
+
+  def free_save_ends(free) = free.dig(:escape, 'on_success').to_s == 'end_of_turn' ? 'ends after this turn' : 'ends'
 
   # "Confused (Lingering Confusion)"
   def free_save_label(free)
@@ -104,7 +106,7 @@ helpers do
     return stays ? "#{free[:damage]} #{free[:damage_type]} damage" : 'no damage' if free[:damage]
     return "#{free_save_conditions(free)} stays" if stays
     free[:conditions].map do |c|
-      c[:leaves] ? "#{condition_label(c[:name])} becomes #{condition_label(c[:leaves])}" : "#{condition_label(c[:name])} ends"
+      c[:leaves] ? "#{condition_label(c[:name])} becomes #{condition_label(c[:leaves])}" : "#{condition_label(c[:name])} #{free_save_ends(free)}"
     end.join(', ')
   end
 

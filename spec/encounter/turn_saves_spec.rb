@@ -367,6 +367,33 @@ RSpec.describe 'Saves at the start of a turn', type: :request do
       expect(conditions(wolf).free_saves.size).to eq(1)
     end
 
+    it 'ends the Condition with the turn, on_success: end_of_turn' do
+      lay(wolf, %w[paralyzed], escape: { 'on_success' => 'end_of_turn' })
+      set_result(wolf, false)
+      expect(get_json('/api/initiative', tab)[1]['turn_saves'].last['text']).to eq('Paralyzed ends after this turn')
+      dm_post('/encounter/start_turn')
+      expect(names(wolf)).to include('paralyzed')
+      expect(conditions(wolf).free_saves).to eq([])
+      expect(es.acting_combatant_id).to eq(wolf[:id])
+      dm_post('/encounter/advance_turn')
+      expect(names(wolf)).not_to include('paralyzed')
+    end
+
+    it 'keeps an on_success: end_of_turn Condition past the turn when failed' do
+      lay(wolf, %w[paralyzed], escape: { 'on_success' => 'end_of_turn' })
+      set_result(wolf, true)
+      dm_post('/encounter/start_turn')
+      dm_post('/encounter/advance_turn')
+      expect(names(wolf)).to include('paralyzed')
+      expect(conditions(wolf).free_saves.size).to eq(1)
+    end
+
+    it 'gives both paralyzing Tiers of Call of Kali Ma that save' do
+      [2, 3].each do |tier|
+        expect(Abilities.lookup('Call of Kali Ma', axis_index: tier)['target_escape_save']).to include('action' => 'free', 'on_success' => 'end_of_turn')
+      end
+    end
+
     it "is changed by the DM, on the page's dropdown and the tablet's number" do
       lay(wolf)
       dm_post('/encounter/turn_saves/roll')
