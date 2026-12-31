@@ -23,3 +23,13 @@
 - Vines' strikes have a threshold of 0, so about half their damage is major: now "strong". The Rending Chord draft names no threshold; at 0 it would be overpowered. Radiant damage is major against undead.
 
 **Open (with the author):** neither the book nor the app lowers the combat pool for major damage. How many dice a point costs, and whether to write and build it.
+
+## 3. Call of Kali Ma: the later save (2026-12-31)
+
+**Said (in the project chat):** "Move the save to the end of turn", replaced before it was pushed by "Actually instead of moving it to the end of turn keep it where it is and just make the paralysis last till next turn on a failed save but remain for the turn on success".
+
+**Done, on `claude/temp-main`:** the save stays at the start of the target's turn. Made, the paralysis ends when that turn does; failed, the target takes the damage and stays paralyzed until its next turn. New value `on_success: end_of_turn` for a free `target_escape_save`, used by Tiers 2 and 3. Tier 1 has no paralysis, so it is unchanged. Damage is still dealt by the DM.
+
+Rated again: T2 on par at 2 major damage (a failed first save now always costs a turn, 0.8 turns a cast). T3 strong (0.65 turns for each enemy in the area). T0 and T1 stay underpowered.
+
+**Open (with the author):** the damage. Suggested: T0 and T1 a quarter of the attribute plus bonuses, T2 stays 2, T3 its tier (3) instead of tier + competency. What major damage does to the combat pool is still unanswered.
