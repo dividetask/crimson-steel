@@ -30,9 +30,9 @@ RSpec.describe 'GET /spell-detail — school, advanced and damage', type: :reque
 
   it 'marks a language-dependent spell after its school, and says what that means' do
     laugh = SpellDetail.view(Abilities.lookup('Hideous Laughter', axis_index: 0))
-    expect(laugh[:school]).to eq('Enchantment (delusion) [language-dependent]')
+    expect(laugh[:school]).to eq('Enchantment (delusion) [language-dependent, mind-affecting]')
     expect(laugh[:conditions].find { |c| c[:name] == 'Language-Dependent' }[:description]).to include('share a language')
-    expect(SpellDetail.view(Abilities.lookup('Paralysis', axis_index: 0))[:school]).to eq('Enchantment (compulsion)')
+    expect(SpellDetail.view(Abilities.lookup('Paralysis', axis_index: 0))[:school]).to eq('Enchantment (compulsion) [mind-affecting]')
   end
 
   it 'writes the size of a spell\'s area after its range' do
@@ -61,9 +61,9 @@ RSpec.describe 'GET /spell-detail — school, advanced and damage', type: :reque
   end
 
   it 'names the mod a default-damage spell adds' do
-    expect(detail('Fire Dart')).to include('Successes + Quarter Mod + Tier + Competency')
-    expect(detail('Fire Burst')).to include('Successes + Half Mod + Tier + Competency')
-    expect(detail('Acid Dart')).to include('Successes + Quarter Mod + Tier + Competency')
+    expect(detail('Fire Dart')).to include('Successes + Quarter Mod + casting roll bonuses')
+    expect(detail('Fire Burst')).to include('Successes + Half Mod + casting roll bonuses')
+    expect(detail('Acid Dart')).to include('Successes + Quarter Mod + casting roll bonuses')
     expect(detail('Light')).not_to include('<th>Damage</th>')
   end
 

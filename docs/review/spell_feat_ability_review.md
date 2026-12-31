@@ -77,7 +77,7 @@ by line; spell balance, beyond a spell that is plainly dominated or duplicated.
     - Hushed Steps (Muffle Tier 1) says *touched creature* at range Close.
     - Entangle says *athletics checks* against a Strength save; Web says
       *grappled* against `held`.
-    - Trailsense says *rank* where Tier is meant.
+    - Settled: Trailsense shows a creature's Tier.
     - Illusion's `force_strength` gives Tier 2 a Strength of 12; its text says
       Tier 2 has no physical force.
     - Languages Tier 0 and 1 (*After 1d10 minutes*) and Illusion of Calm Tier 1
@@ -105,8 +105,8 @@ by line; spell balance, beyond a spell that is plainly dominated or duplicated.
 16. Protection from Poison (Tier 2, +1 Guidance against poison) is weaker than
     Trivial Resistance (Tier 0, +1 Guidance to all saves) and does not stack
     with it. Keep it?
-17. Summon Mount is the only `calling` spell and has a fixed casting time, so
-    Spirit Trapper and Bridled Spirit change nothing today. Acceptable for now?
+17. Settled: Summon Mount and Coalesce are `calling` spells that take 1d10
+    turns, so Spirit Trapper and Bridled Spirit work on both.
 
 ### Clean
 

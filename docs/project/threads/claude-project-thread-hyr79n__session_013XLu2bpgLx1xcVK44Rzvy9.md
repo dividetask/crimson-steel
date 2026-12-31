@@ -55,7 +55,7 @@ Times are UTC. This file records what was said in the chat: what the author aske
 
 **Revised by:** entry 14.
 
-**Open, never answered here:** how far the Cloaker's darkvision reaches (suggested: 60 feet), and new group descriptions for Blind and Fear. Hideous Laughter's was accepted in entry 13.
+**Open, never answered here:** how far the Cloaker's darkvision reaches (suggested: 60 feet), and a new group description for Fear. Blind's was settled in entry 60. Hideous Laughter's was accepted in entry 13.
 
 ## 6. No darkvision for player characters; Death Knell (03:01 to 03:11)
 
@@ -69,7 +69,7 @@ Times are UTC. This file records what was said in the chat: what the author aske
 - A slain creature's soul is destroyed, in every Tier. Approved.
 - On order of work (03:02): first no next spell until these were approved, then the next may be shown while these are redrafted, "Just make sure to come back to these other spells."
 
-**Open, never answered here:** whether a destroyed soul stops a creature from rising as undead or being brought back.
+**Settled in entry 61:** whether a destroyed soul stops a creature from rising as undead or being brought back.
 
 ## 7. Diagnose (03:19 to 03:20)
 
@@ -303,7 +303,7 @@ Times are UTC. This file records what was said in the chat: what the author aske
 
 **Decided by Claude, not objected to so far:** the wording of the plants' free will ("a voice, not a master"), and keeping the name Plant Witness for Tier 2, since Plant Allies suggests a loyalty the spell doesn't give.
 
-**Open:** Summon Mount is the next group, then Timely Inspiration, Trailsense and Web.
+**Settled in entries 54 to 57:** Summon Mount, Timely Inspiration, Trailsense and Web, the last groups.
 
 ## 34. Bards and Amplification; CLAUDE.md covers projects (18:37)
 
@@ -441,14 +441,229 @@ Times are UTC. This file records what was said in the chat: what the author aske
 
 **Open:** Warded Walls' Tiers 4 and 5 stay pending; their coverage and cost need new numbers.
 
-## 46. Recall (21:49 to 21:55), still in review
+## 46. Recall (21:49 to 21:55)
 
 **Said:**
 - "I'm not a big fan of this marked terminology? Do I have to cast it twice?" (No: one casting marks the place, and returning is part of it.) After a version without "mark": "Ok, we can keep the marked. The original descriptions were fine."
 - Returning costs more than a move action: a move action that stuns everyone teleported. Use the term "willing".
 - **Rejected:** a permanent Tier 3. "T3 spells typically aren't permanent. There are exceptions like the dimensional space spell but this shouldn't be an exception."
 
-**Open:** approval, with rank weeks suggested for Tier 3; whether Step Back distracts instead of stunning (suggested: yes); whether Travel clerics get it (suggested: yes).
+**Settled in entry 47:** approval, with rank weeks suggested for Tier 3; whether Step Back distracts instead of stunning (suggested: yes); whether Travel clerics get it (suggested: yes).
+
+## 47. Recall approved (22:00)
+
+**Said:** shorter reach than the draft, wider areas. Step Back: Close, rank turns, you only. Recall: Medium, rank minutes, you only. Waypoint: Long, rank hours, you and willing creatures within 10'. Word of Recall: rank miles, rank days, you and willing creatures within 20'. "It should stun you", at every Tier. Travel clerics get it.
+
+**Rejected:** return from anywhere on the plane, and Step Back only distracting.
+
+## 48. Recharge is an oil; Oil Spill's one save (22:03)
+
+**Said:**
+- "Recharging a wall needs oil not a potion. How does a wall drink a potion?"
+- Oil Spill needs one Dexterity save and no Charisma save. You shield an item from a wave of grease. It would be Charisma if the grease were created on the item, "but the grease is created from points outside of the aura". This corrects entry 43 for Oil Spill; Tier 1 Grease on a held item keeps its Charisma save.
+
+**Decided by Claude, for the author to change:** Recharge also stays a potion, because it restores a creature's mana and the campaign has some.
+
+## 49. Creation; Craft spells for Wizards and Sorcerers (22:07 to 22:15)
+
+**Said:**
+- "Creation sounds like craft not arcana." Wizards get Craft and Arcana spells, and it should be stated.
+- **Rejected:** a Tier for furniture, "which isn't very useful". Several items up to a combined weight instead, which still allows furniture and also plates, knives and cooking pots.
+- **Rejected:** "They are plain and crude unless you are trained in the craft that makes them", since the spell already needs Craft.
+- Conjure Structure: wrote its text, first with objects inside up to the remaining weight, then dropped that: "That's a lot of weight." Furnishing takes another casting of a lower Tier.
+- "Yes Sorcerers are cheaters." They cast without Craft, because they "just will stuff without actually understanding". "Sorcerers can learn whatever wizards can."
+- "Yes wizards get craft ritual casting."
+
+**Done:** Conjure Trinkets, Conjure Tools, Conjure Equipment and Conjure Structure are in the catalog.
+
+**Decided by Claude, not objected to:** metal starts at Tier 2, no precious metals or gems, Artifice clerics get it, and Wizards and Sorcerers can learn Warded Walls.
+
+## 50. Unseen Servant dropped (22:18)
+
+**Rejected:** the whole group. "It's the wrong school and spirits aren't willingly going to be your maid." Calling creates creatures; the spell describes manifesting force, which is a different school.
+
+## 51. Wall of Force (22:20 to 22:30)
+
+**Said:**
+- **Rejected:** "Nothing physical passes through it." "That's not how force works." It has a Strength score: it is a pushing effect. You can push through, and doing so doesn't break the spell.
+- Advanced. Protection domain. Tier 0 has concentration and lasts rank turns, since 1 turn is lackluster, and is 10', since 5' limits it too much. No concentration from Tier 1 is a good upgrade.
+- "You'll need to run numbers" on the Strength scores. They were changed from 8, 12, 16 and 24 to 12, 16, 20 and 24.
+- First asked to remove the penalty to ranged attacks, not knowing what it was, then: "I think a penalty to ranged attacks is right." It is double the Tier. Pushing through costs a Main Action.
+- Group description: "Conjures a wall of force blocking passage". "Approved."
+
+**Settled in entry 61:** after the approval Claude corrected its odds: a very strong foe that spends its whole turn gets through 67% to 74% of the time, not 49% to 62%. The author kept the Strengths.
+
+## 52. Shape Stone; difficult terrain (22:40 to 22:49)
+
+**Said:**
+- The sizes should be consistent, which also shortens the text.
+- **Rejected:** the first Tier 3, as underwhelming and a "really missed opportunity for a quicksand like effects".
+- Mud imposes a penalty to dodge, because moving through it is so slow. It is a focused circumstance penalty, "as it is very specific".
+- Soften Earth should not last hours, and 10' is a bit small. It is a 20' cube, and any stone in it turns to clay.
+- Quicksand has a Dexterity save to jump out. No one is lifted out when it ends: "This isnt a dimensional space like create pit."
+- "Difficult terrain is double movement." The rules had never said.
+- "This spell is awesome. You forgot clerics, I'm sure there is an appropriate domain. Approved." (Earth.)
+
+**Done:** Muddy Ground, Soften Earth, Stone Shape and Quicksand are in the catalog.
+
+## 53. Blink and ethereal (22:53 to 23:04)
+
+**Said:**
+- **Rejected:** "this once in the duration nonsense". Phase lasts a single round, and each move action in it can pass through the 6" wall.
+- It feels like a bard spell, "maybe only a specific instrument though". (Woodwind.)
+- **Rejected:** the draft's wording, as terrible. Flicker turns you ethereal as a reaction, for about a second.
+- Wrote the final texts of Flicker, Blink and Mass Blink. **Rejected:** Ethereal Jaunt.
+- "Do explain ethereal in spell descriptions", read as "Don't", since the author kept Flicker short and wrote one rules entry.
+- Wrote the entry **Ethereal**: an adjacent dimension where physics are slightly different. You see the material plane faintly, pass through solid non-magical matter, and are a spirit subject to their limitations. Non-magical attacks do nothing, magical weapons do half damage, force takes full effect. Returning inside something solid puts you in the nearest open space.
+
+**Decided by Claude, not objected to:** Travel clerics get it, and Flicker comes on no scroll.
+
+**Settled later:** the gaps in the entry, in entry 58. With this the 16 drafts are done.
+
+## 54. Summon Mount (23:05 to 23:16)
+
+**Said:**
+- **Rejected:** a mount that serves "willingly and well". "You know these mounts are inhabited by spirits and thus may not serve willingly."
+- Wrote all four Tiers: Summon Pack Animal, Summon Mount, Summon Warhorse, Summon Exotic Mount. The spirit controls the beast. A Handle Animal check wins it over; at Tier 0 a failure may make later attempts fail, at the DM's discretion. From Tier 1, one check per rank, and a failure means waiting for another spirit.
+- 23:59: the spirit is a wild animal spirit, not a nature spirit, since that table holds fire and tree spirits.
+
+**Decided by Claude, not objected to:** Travel and Nature clerics get it, and there is no limit on the number of mounts.
+
+## 55. Timely Inspiration (23:21 to 23:26)
+
+**Said:**
+- **Rejected:** "add your successes". "This what aid a check means."
+- Every Tier gives a bonus of the Tier on the check, and can be used after the roll. Tier 1 also aids the check. Tier 2 helps every ally affected by the same effect, and is a penalty to that effect's caster. Tier 3 is the same, and the bonus persists for rank turns.
+- **Rejected:** an area at Tier 2. It targets an enemy attack or other hostile effect, and helps any ally saving against or reacting to it.
+- The creature that caused the effect takes -2. Claude had left this out, thinking it would add up to -4: "How would the enemy take -4. Penalties don't stack."
+- **Rejected:** War clerics. "Don't give this to clerics. This is just bards."
+
+**Done:** Encouraging Word, Timely Inspiration, Rallying Cry and Heroic Inspiration are in the catalog, with Perform (Sing) added and no scrolls.
+
+## 56. Trailsense and Trackless Step (23:48 to 23:54)
+
+**Said:**
+- **Rejected:** a Tier 3 that "includes creatures of your own Tier". It implies the earlier Tiers can't see higher ones, which they don't say. Every Tier sees them.
+- What benefit is there in the spell lasting longer? (The area moves with you, so it lasts as long as you follow the trail.)
+- Final text: a trail shows the outline of vehicles, not "any large object". Tier 2 gives only vague emotions. Tier 3 watches what each creature did, as a rough outline and without sound. **Rejected:** seeing creatures clearly.
+- Druids need an ability that hides them from such effects, like D&D's leave no trail. **Trackless Step** (Druid, level 2), in the author's words: you leave no trail on natural ground and can't be directly tracked by spells or mundane methods. Spells can track you indirectly, such as by speaking with plants or spirits. You can suppress it as a free action. **Rejected:** Claude's draft, a penalty to trackers that stopped only magic of your Tier or lower.
+
+**Decided by Claude, not objected to:** Nature clerics get Trailsense.
+
+## 57. Web (23:59 to 00:12)
+
+**Said:**
+- Wrote Sticky Bolt (its webs come off with a full round action) and Lesser Web.
+- Great Web has poison: tiny spiders nip anyone starting a turn in the webs.
+- Conjuration is the right school.
+- Hampered and difficult terrain stack, for quarter movement.
+- "Nothing fits cleric domains? What are the domains again?" After the list: "Cunning is perfect, and trickery as well actually. Web is approved."
+
+**Decided by Claude, not objected to:** the poison is the Giant Spiders' spider venom. Either the target or someone beside it can pull off a Sticky Bolt.
+
+**Done:** every spell group has been reviewed.
+
+## 58. Suffocation; the gaps in ethereal (23:59 to 00:12)
+
+**Said:** "Yes" to the suffocation rule and to the five suggestions on ethereal. Then: ethereal creatures are unaffected by Web and Grease, "but mind effecting still affects it. That would be interesting having that tag actually be beneficial."
+
+**Settled with that approval:**
+- **Suffocation:** a creature that can't breathe makes an Endurance check each round, at -1 for each round already without air. Each failure adds a stage of fatigue, up to unconscious. An unconscious creature without air takes major damage equal to a quarter of its maximum hit points each round. It covers drowning and Quicksand.
+- **Ethereal:** damaging spells do half. You can do nothing to the material world except with force. Two ethereal creatures affect each other normally. As a spirit, you are limited by wards only. A ward's Tier decides whether it stops you, and an uncharged wall is ordinary stone.
+- Other spells do nothing to an ethereal creature unless they are force or tagged mind-affecting.
+
+**Then:** Claude checked the whole catalog against the project's goal (entries 59 to 61).
+
+## 59. Outside this task: merging into `main`, and the Test Scene (December 31, 00:19 to 00:35)
+
+**Asked by Claude:** whether to remove the "Test Scene" from the campaign notes before the author merges `claude/temp-main` into `main`, which Claude reported as ready.
+
+**Said:** "You are not merging anything into main. Do not worry about merging into main. Just worry about when we have completed our task and can close out our current branch. Stop asking about the Test Scene. It concerns topics outside the scope of this task."
+
+**Done:** the check of the whole catalog found that all 97 groups have Tiers 0 to 3, a description and an icon. It left six descriptions (entry 60) and nine rules questions (entry 61).
+
+## 60. Six group descriptions (00:19 to 00:35)
+
+**Said:** Silence is "Smother sound, and make casting more difficult"; "otherwise your descriptions are good". **Rejected:** Claude's Silence, "Smother sound, and the spells that need it."
+
+**Settled with that approval:**
+- **Blind:** Take away a creature's sight.
+- **Muffle:** Keep your noise from reaching other ears.
+- **Dimensional Space:** Open a space outside the world to keep your belongings in.
+- **Latchwork:** Open and close things without touching them.
+- **Expeditious Excavation:** Dig and move earth in moments.
+
+## 61. Nine questions from the catalog check (00:19 to 00:58)
+
+**Said, by question:**
+1. Should Trivial Fear and Faint Jingle last 1 turn? **Rejected:** their penalties are very minor and prevent no action, so one round would make them "next to worthless". Asked instead which spells should go up to rank turns. (Only Stiffen: entry 63.)
+2. Penalties to a skill or save are -1 at Tiers 0 and 1. "Only specific uses can be double." The light descriptor is narrow enough for double the Tier, so Guarded Sight gives +4 and Mass Guarded Sight +6. Lesser Jingle must still be a step up from Tier 0 (entry 64).
+3. Standard Charm charms and does not compel. The course of action has to be reasonable, so the target is convinced: the spell muddies the mind, but it still acts freely.
+4. Healing Word loses its scroll.
+5. Basic Scry shows a place as Bright. For sight, nothing separates Bright from Magically Illuminated, so there is no reason to grant the latter.
+6. Divine Favor: **Rejected:** listing Invocation. "If a domain mentions it then it shouldn't be invocation. Otherwise what is the point of granting it through a domain?" Wizards can learn only spells that mention Arcana or Craft, and the rules are to say so.
+7. Message and Surface Thoughts are mind-affecting.
+8. Seeing through a Disguise is a save.
+9. A creature whose soul is destroyed can't rise as undead or be brought back to life, "and is super evil". This was mostly added "so that players have a reason not to use this spell".
+
+**Also said:**
+- "Yup no healing ethreal allies."
+- Wall of Force's Strengths: "I don't know if I am happy with the values. I am very curious. Let's approve them and if I need to revisit later i will." Not in this thread.
+- Wizards and Sorcerers keep Confusion, which had named no skill.
+
+**Done:** Arcana is written into the spells that named neither a skill nor a domain, so that no one loses one by accident. By the same rule on domains, Spiritual Weapon lost Invocation, so only War clerics have it.
+
+## 62. Scry and the light rule (00:53 to 00:58)
+
+**Said:** "Make sure Scry does not make magically dark places illuminated", corrected to "magical darkness, not magically dark".
+
+**Done:** Scry says that Magical Darkness still looks dark. The same fault turned up in Light: even Tier 0 could lighten Magical Darkness.
+
+**Settled:** "Yes to light change." Only an effect of Tier 3 or higher can create, lighten or darken Magical Darkness or Magical Illumination.
+
+## 63. Stiffen and Seize Up (00:49 to 01:15)
+
+**Asked by Claude:** should Stiffen last rank turns? Of the 17 Tier 0 spells that last one turn, it was the only one Claude would raise.
+
+**Said:**
+- Asked for the question again with its context, then for Stiffen and Trivial Fear beside their Tier 1s.
+- **Rejected:** a stun that could last. "We absolutely don't want them stunned for rounds from T0."
+- "If we are adjusting T0 then we need to do T1 too."
+- **T0 Stiffen** (rank turns): hampered on a failed save; on a fumble also stunned for 1 turn.
+- **T1 Seize Up** (rank turns): paralyzed for one round, and hampered for the remaining duration. A creature with a Wisdom higher than 10 is stunned for one round instead of paralyzed.
+
+**Told to the author, no answer:** with this text, a creature with a Wisdom above 10 that makes its save against Seize Up suffers nothing. It used to be hampered.
+
+## 64. Jingle reworked (00:48 to 01:26)
+
+**Said:**
+- **Rejected:** a ladder that adds Intelligence saves at Tier 1 and concentration checks at Tier 2. Intelligence saves are rare, and softening someone up for an illusion is weak beside softening them up for a debilitating spell. Going from rank rounds to rank minutes is also minor for an offensive spell, since combat rarely lasts longer. "I am wondering if this spell is worth it at any rank."
+- Offered a setup spell for bards (A) or dropping it (B), chose A, with changes: the penalty is on reactions and all saves. Asked whether a save is a reaction. (It is not, by the rules.) It is a bonus action, which justifies one round at Tier 0. It is weak enough for Tier 0 to have no save. At Tier 1 a successful save still leaves it for 1 turn.
+- **Rejected:** Tier 2 on one creature, as not a big enough step up. It affects all enemies in Close range, and Tier 3 all in Long range, with emotional damage each round on a failed save. "Is that too powerful now?"
+- Tier 3 is a Main Action, and a full round action allows a save to end it. Asked again about its power.
+- "how do 4 enemies lose 11 turns?" "They only have to end it once, not once per turn." (It was the group's total. The tune's own -3 made the save to end it fail two times in three.)
+- "Lol. It gives a penalty to saves including it's own. That is funny. Yes they shouldn't be affected by the spell for the save."
+
+**Rejected on the way:** Claude's fix of paying a Main Action each round to deal the damage. The author did not take it up, and the one above replaced it.
+
+**The numbers**, over 5 rounds with a strong Tier 3 caster, as totals for the group, assuming 12 damage per failed save:
+
+| Tier 3 spell | 4 enemies of the same tier | 8 enemies one tier lower |
+|---|---|---|
+| Grand Jingle, final | 43 damage, 5 turns lost | 202 damage, 25 turns lost, 45% dead |
+| Grand Jingle, before the last fix | 89 damage, 11 turns lost | 274 damage, 38 turns lost, 91% dead |
+| Improved Fear | 108 damage, 20 turns lost | 216 damage, 40 turns lost |
+| Overwhelming Grief | 84 damage, 1 turn lost | 168 damage, 15 turns lost |
+
+**Settled:**
+- **T0 Faint Jingle** (bonus action, Close, 1 turn, no save): -1 to reactions and saves.
+- **T1 Lesser Jingle** (bonus action, Close, rank turns, Wisdom save): the same, but longer; 1 turn on a successful save.
+- **T2 Steady Jingle** (bonus action, rank turns, Wisdom save): every enemy in Close range; -2, and concentration checks too.
+- **T3 Grand Jingle** (Main Action, rank turns, Wisdom save): every enemy in Long range; -3. At the start of each of its turns, an affected creature saves or takes emotional damage. A Full Turn allows another save, without the penalty, that ends the tune.
+
+**Decided by Claude, not objected to:** the old penalty to Perception is gone. The -3 still counts on the save against each round's damage.
+
+**Open:** nothing on the spells. Jingle's text, a full test run and the last build remain, after which Claude tells the author that the branch can be closed.
 
 ## Open across entries
 

@@ -357,7 +357,7 @@ helpers do
       # A Bard picks which Perform Skill casts it; the first is the default.
       if rolled && Array(sp[:skill_options]).size > 1
         opt[:skills] = sp[:skill_options].map do |so|
-          api_skill_view(so[:label], so[:dice_cap], so[:competency]).merge(key: so[:skill].to_s)
+          api_skill_view(so[:label], so[:dice_cap], [nil, so[:bonus]]).merge(key: so[:skill].to_s)
         end
       end
       # Asked for on anyone's turn (encounter_design.md → A Reaction Spell).

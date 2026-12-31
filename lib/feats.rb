@@ -356,7 +356,6 @@ module Feats
     Abilities.list(type: 'spell').flat_map do |sp|
       next [] if sp['status'].to_s == 'draft'
       skills = Array(sp['skills']).map(&:to_s)
-      skills = ['arcana'] if skills.empty?
       next [] if skill && skills.none? { |s| skill_match?(s, skill) || skill_match?(skill, s) }
       held_for = focus && [sp['school'], sp['subschool']].map { |x| focus[normal(x)].to_i }.max
       next [] if held_for&.zero?

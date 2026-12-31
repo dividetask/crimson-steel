@@ -38,6 +38,9 @@ require 'equipment'
 Equipment.magic_suppressed = lambda do |owner|
   owner.start_with?('creature:') && Encounter::MagicSuppression.nullified?(owner.delete_prefix('creature:'))
 end
+Equipment.owner_tier = lambda do |owner|
+  owner.start_with?('creature:') ? Creatures.lookup(owner.delete_prefix('creature:'))&.tier : nil
+end
 require 'item_icons'
 require 'spell_icons'
 require 'uploads'

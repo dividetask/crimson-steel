@@ -494,16 +494,6 @@ Speak with Plants:
   skills: [nature]
   description: "Surrounding vegetation gains temporary sentience and can recall the events of the last 24 hours. They still retain any other limitations such as lack of sight, but can remember touch, temperature, and the feeling of light. As temporarily sentient plants they can make small movements of their leaves and branches but are not compelled to."
 
-Summon Mount:
-  type: spell
-  tier: 1
-  school: convergence
-  subschool: calling
-  activation_time: full turn
-  range: Close
-  duration: "rank hours"
-  description: "You summon a light horse or a pony (your choice) to serve you as a mount. The steed serves willingly and well. The mount comes with a bit and bridle and a riding saddle."
-
 Darkvision:
   type: spell
   tier: 2
@@ -658,26 +648,6 @@ Murderous Command:
 
 # --- Greed domain ---
 
-Trailsense:
-  type: spell
-  tier: [0, 1, 2]
-  prefix: [Faint, Keen, Greater]
-  school: augury
-  range: Self
-  target: self
-  duration: rank minutes
-  area:
-    - { shape: circle, size: "rank", anchor: caster }
-    - { shape: circle, size: "2*rank", anchor: caster }
-    - { shape: circle, size: "8*rank", anchor: caster }
-  variant_overrides:
-    - activation_time: "10 minutes"
-      description: "Detects the frequency of travel in the target area over a number of days equal to rank. You cannot see which creatures passed through but you can see their aura rank, travel direction, and any large objects (such as wagons) that accompanied them. In addition you can detect, within a few hours, when they were in this area last."
-    - activation_time: "5 minutes"
-      description: "Detects the frequency of travel in the target area over a number of days equal to rank. You cannot see which creatures passed through but you can see their vague outline, aura rank, travel direction, and any large objects (such as wagons) that accompanied them. In addition you can detect, within a few hours, when they were in this area last."
-    - activation_time: "2 turns"
-      description: "Detects the frequency of travel in the target area over a number of days equal to rank. You cannot see creatures of your rank or higher that passed through but you can see their vague outline, aura rank, travel direction, and any large objects (such as wagons) that accompanied them. In addition you can detect, within a few hours, when they were in this area last. Creatures of a lower rank can be seen clearly and you can glimpse faint emotions they had while passing through."
-
 # ---------------------------------------------------------------------------
 # PART 4: PROPOSED ON claude/wizardly-allen-y2tj56
 # ---------------------------------------------------------------------------
@@ -741,47 +711,3 @@ Jeer:
     - description: "Target creature makes a save or rerolls all its successes on its next turn."
     - { range: Medium, target: null, area: { shape: square, size: 2, anchor: point }, duration: rank turns, description: "Every enemy in a 10-foot square makes a save or rerolls all its successes for the duration." }
   description: "Curse an enemy's luck with mockery."
-
-# ---------------------------------------------------------------------------
-# PART 5: PROPOSED ON claude/temp-main (session_013XLu2ZzyRJWupJUEoWEh7i)
-# Spells for the Subschools that had fewer than three, and two Arcana
-# emotion spells for the Arcane Trickster. Each names the D&D 3.5 / 5e /
-# Pathfinder 1e / 2e spells it draws on.
-# ---------------------------------------------------------------------------
-
-Blink:
-  # From Blink and Ethereal Jaunt (3.5, PF1), Etherealness (5e) and Ethereal Jaunt (PF2).
-  type: spell
-  status: draft
-  tier: [0, 1, 2, 3]
-  name: [Phase, Blink, Ethereal Jaunt, Etherealness]
-  school: convergence
-  subschool: planar
-  range: Self
-  target: self
-  duration: rank turns
-  description_end: "While ethereal you see the world faintly, pass through solid matter, cannot touch or be touched by anything there, and return to the nearest open space when it ends."
-  variant_overrides:
-    - { duration: "1 turn", description: "Step partly out of the world: this turn you may move through one creature's space or through a door, grate or wall up to 6 inches thick." }
-    - { description: "Twice in the duration, at the end of your turn, you may become ethereal until the start of your next turn." }
-    - { description: "You become ethereal for the duration, and may end it early as a free action on your turn." }
-    - { range: Touch, target: rank, requires_willing: true, duration: rank minutes, description: "You and up to rank willing creatures you touch become ethereal for the duration. Each may end its own as a free action on its turn." }
-  description: "Step partly or wholly into the Ethereal, where solid matter and blows pass through you: for a moment, in flickers, then for as long as you like, then with companions."
-
-Shape Stone:
-  # From Mold Earth (5e), Soften Earth and Stone (3.5, PF1), Stone Shape and Transmute Rock to Mud (3.5, 5e, PF1, PF2).
-  type: spell
-  status: draft
-  tier: [0, 1, 2, 3]
-  name: [Mold Earth, Soften Earth, Stone Shape, Rock to Mud]
-  school: transmutation
-  subschool: alteration
-  range: Close
-  duration: permanent
-  skills: [arcana, druidic]
-  variant_overrides:
-    - { duration: rank hours, area: { shape: square, size: 1, anchor: point }, description: "Reshape loose earth, sand or mud in a 5-foot square: dig it out, pile it up, or make it difficult terrain or clear it." }
-    - { area: { shape: square, size: 2, anchor: point }, description: "Turn earth in a 10-foot square to mud, or stone to soft clay, to a depth of 5 feet. Creatures in it treat it as difficult terrain." }
-    - { range: Touch, area: { shape: square, size: 2, anchor: point }, description: "Reshape stone up to a 10-foot cube into any rough shape: open a passage, seal a door, raise a wall or make a crude weapon or coffer." }
-    - { range: Medium, area: { shape: circle, size: 4, anchor: point }, save: [{ attribute: str, fail: held, success: "0" }], description: "Turn natural stone in a 20-foot radius to deep mud. Each creature in it makes a save or is held, sinking to its waist; one that starts its turn held repeats the save, ending the effect on a success." }
-  description: "Reshape earth and stone: loose soil, then mud and clay, then solid stone, then deep mud that swallows creatures."

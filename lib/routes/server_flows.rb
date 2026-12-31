@@ -289,7 +289,8 @@ helpers do
     out = { 'target_id' => choices['target'], 'weapon_type' => choices['action'].to_s.split('|').first.to_s, 'commit' => commit,
             'luck' => server_luck_spends(choices), 'flow_id' => f.id,
             'attacker' => { 'id' => f.actor_id, 'dice' => atk['dice_count'], 'speed' => atk['speed'],
-                            'successes' => atk['successes'], 'faces' => atk['dice'] } }
+                            'successes' => atk['successes'], 'faces' => atk['dice'],
+                            'circumstance' => (r[:circumstances] || {})['attacker'] }.compact }
     # Power Attack: dice paid for and held back ("power|<n>").
     out['power_attack'] = choices['power'].to_s.split('|')[1].to_i if choices['power']
     if (ench = roll.call('enchant'))
@@ -440,7 +441,8 @@ helpers do
     out = { 'commit' => commit, 'spell_name' => name, 'spell' => { 'name' => name, 'cast_skill' => skill },
             'luck' => server_luck_spends(choices), 'flow_id' => f.id,
             'caster' => { 'id' => f.actor_id, 'dice' => caster['dice_count'], 'speed' => caster['speed'].to_i,
-                          'successes' => caster['successes'], 'aces' => caster['crits'].to_i },
+                          'successes' => caster['successes'], 'aces' => caster['crits'].to_i,
+                          'circumstance' => (r[:circumstances] || {})['caster'] }.compact,
             'targets' => server_cast_targets(choices, rolls) }
     if f.kind == 'item'
       out['spell']['tier'] = item && item['tier']

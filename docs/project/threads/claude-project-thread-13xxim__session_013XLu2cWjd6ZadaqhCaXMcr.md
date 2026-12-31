@@ -679,3 +679,238 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Done:** merged from `claude/project-thread-enrelj` into this branch and `claude/temp-main`: Wall of Force at Tiers 0 to 3, and the rule for the dice a spell's own Strength rolls. Checked against the text Brett was shown.
 
 **Open:** after the approval the project chat corrected its odds for two full tries in a turn (67% to 74% for the strongest foes) and asked whether the Strengths still suit Brett. If not, they change here.
+
+## 77. Shape Stone and difficult terrain (2026-12-30)
+
+**Said (in the project chat):**
+- "This is circumstances focus as it is very specific. There should be a dex save to jump out … T1 Soften Earth (Close, 20' cubic square … This isnt a dimensional space like create pit and this no one is lifted out when the spell ends".
+- "Difficult terrain is double movement. This spell is awesome. You forgot clerics, I'm sure there is an appropriate domain . Approved".
+
+**Done:** merged from `claude/project-thread-enrelj` into this branch and `claude/temp-main`: Shape Stone at Tiers 0 to 3 (arcana, druidic, Earth domain), difficult terrain at double movement, and "Circumstance (Focus)" for the penalty to dodge and Wall of Force's ranged penalty. Checked against the text Brett was shown.
+
+**Open:** no rule says what happens to a creature that cannot breathe, which Quicksand's last step needs.
+
+## 78. Blink and ethereal (2026-12-30)
+
+**Said (in the project chat):** Brett wrote the text of Flicker, Blink, Mass Blink and the Ethereal rules entry, quoted in full in entry 33 of `claude/project-thread-enrelj`'s log. "Do explain ethereal in spell descriptions" was read there as "Don't", and the project chat told Brett so.
+
+**Done:** merged from `claude/project-thread-enrelj` into this branch and `claude/temp-main`: Blink at Tiers 0 to 3 (arcana, woodwind, Travel domain), the Ethereal entry, and `no_scroll` for a version with no Scroll. Checked against Brett's text and the Phase Brett was shown. It was the last of the 16 draft series.
+
+**Open:** a spirit's limitations, spells other than force against an ethereal creature, acting while ethereal, two ethereal creatures, and enchanted walls are with Brett in the project chat.
+
+## 79. Summon Mount (2026-12-30)
+
+**Said (in the project chat):** Brett wrote all four Tiers, quoted in full in entry 35 of `claude/project-thread-enrelj`'s log.
+
+**Done:** merged from `claude/project-thread-enrelj` into this branch and `claude/temp-main`: Summon Mount at Tiers 0 to 3 (arcana, druidic, Travel and Nature domains), and Bloodragers picking single spell versions instead of whole groups, on the server and in the app. Checked against Brett's text.
+
+**Open:** which spirit table "a passing nature spirit" means.
+
+## 80. Timely Inspiration (2026-12-30)
+
+**Said (in the project chat):** Brett wrote Tier 2, and set the bonus by Tier, its use after the roll and what each Tier adds: quoted in full in entry 36 of `claude/project-thread-enrelj`'s log. "Don't give this to clerics. This is just bards".
+
+**Done:** merged from `claude/project-thread-enrelj` into this branch and `claude/temp-main`: Timely Inspiration at Tiers 0 to 3 for brass, dance and singing, with no domain and no Scroll. Checked against Brett's text and the text Brett was shown.
+
+**Open:** the app offers the aid only before an attack is rolled, and leaves the Morale bonus and penalty to the Game Master ([open_items.md](../open_items.md)).
+
+## 81. Trailsense and Trackless Step (2026-12-30)
+
+**Said (in the project chat):** Brett wrote Trailsense's Tiers 0, 2 and 3 and Trackless Step ("You leave no trail on natural ground and cannot be directly tracked by spells or mundane methods …"), quoted in full in entry 37 of `claude/project-thread-enrelj`'s log.
+
+**Done:** merged from `claude/project-thread-enrelj` into this branch and `claude/temp-main`: Trailsense at Tiers 0 to 3 (arcana, druidic, Nature domain), and Trackless Step for Druids at class level 2, which Rangers inherit. Checked against Brett's text. `claude/temp-main` also holds another session's draft of the creation tutorial, which stays.
+
+## 82. Suffocation, ethereal and difficult terrain (2026-12-30)
+
+**Said (in the project chat):** "should Summon Mount say wild animal spirit, and are my five ethereal suggestions and the suffocation rule approved?" "Yes". "Note hampered and difficult terrain should stack meaning quarter movement".
+
+**Done:** merged from `claude/project-thread-enrelj` into this branch and `claude/temp-main`: the Suffocation rule, the five additions to Ethereal, a quarter of the speed for a hampered creature in difficult terrain, and wild animal spirits in Summon Mount. Checked against the suggestions Brett was shown. This settles the open points of entries 77, 78 and 79.
+
+**Open:** Web, the last spell group.
+
+## 83. Web, the last spell group (2026-12-31)
+
+**Said (in the project chat):** "Cunning is perfect, and trickery as well actually. Web is approved. Let's keep ethereal unaffected by web and grease, but mind effecting still affects it. That would be interesting having that tag actually be beneficial."
+
+**Done:** merged from `claude/project-thread-enrelj` into this branch and `claude/temp-main`: Web at Tiers 0 to 3 (arcana, druidic, Cunning and Trickery domains), a mind-affecting tag on every enchantment spell, and its use in Ethereal. The project chat's notes were refreshed. Every spell group now has Tiers 0 to 3, a description and an icon; the check of the whole catalog follows.
+
+## 84. The whole catalog checked for the next version (2026-12-31)
+
+**Asked (by the project chat, for Brett's goal of finishing the spells):** check every group on `claude/temp-main` for Tiers 0 to 3, a description, an icon and effects that follow the rules, and say whether the branch is ready for `main`.
+
+**Done:** all 97 groups have Tiers 0 to 3, a description and an icon. The report, `spells/catalog_check.md` in the project's files, lists nine wording and data fixes and six group descriptions, none of which changes what a spell does, and nine questions for Brett with the full spell text. Nothing was changed.
+
+**Open:** the nine questions, and leave to make the fixes.
+
+## 85. The nine wording and data fixes (2026-12-31)
+
+**Asked (by the project chat, which told Brett and said he can reverse any of them):** make the nine fixes from entry 84 that don't change what a spell does, and put them on `claude/temp-main`. Hold the six group descriptions and the nine questions for Brett's answers.
+
+**Done:**
+- "One creature", "single target" and "target foe" read "target creature".
+- Save types, durations, casting times and "you can see" are out of the version texts. The save each spell uses is still in its data. Improved Silence keeps the Charisma save of an attended object's owner, which differs from its own.
+- Blind, Clouded Sight, Blinding Flash and Starburst name the current conditions (blinded, clouded vision).
+- Gag no longer explains what silenced means.
+- Harm and Trivial Restoration no longer list damage they never deal or restore.
+- Restoration and Faint Rending Chord are instant; the other Rending Chords last as long as concentration.
+- Languages has its own icon (`whisper.png`).
+
+**Open:** the nine questions and six group descriptions; whether the Test Scene goes.
+
+## 86. Six group descriptions, and what is left before the branch closes (2026-12-31)
+
+**Said (in the project chat):** "You are not merging anything into main. Do not worry about merging into main. Just worry about when we have completed our task and can close out our current branch. Stop asking about the Test Scene. It concerns topics outside the scope of this task / Silence: Smother sound, and make casting more difficult / otherwise your descriptions are good"
+
+**Done:**
+- New group descriptions for Blind, Silence (the author's text), Muffle, Dimensional Space, Latchwork and Expeditious Excavation.
+- All ten branches of this project's threads compared with `claude/temp-main`. Only `claude/project-thread-8stsn1` had something missing, the last two entries of its notes; they are merged. The notes of `hyr79n` and `y7ug8k` were already there in full.
+
+**Open:** the nine questions of entry 84. Merging into `main` and the Test Scene are outside this task.
+
+## 87. Answers to the nine questions (2026-12-31)
+
+**Said (in the project chat):**
+1. "Trivial Fear and Faint jingle grant very minor penalties. They don't prevent certain actions like reactions. Making them last 1 round would make them next to worthless. Do you think these spells would be equivelent to the other spells if they only lasted one round? Is there any spells you think should be increased to ranks per turn"
+2. "Yes they should be -1 for T1 and T0 for penalties to a skill or save. Only specific uses can be double. That being said we should make sure the spell remains a step up from t0. Light Descriptor is narrow enough for double tier"
+3. "Hmm.. It requires the course of action is reasonable, which means they aren't being compelled but rather convinced. The spell is helping things along by muddying the mind but it is still doing this action freely"
+4. "Yes" (Healing Word has no Scroll)
+5. "There is no mechanic difference between bright and magically illuminated for sight, so there is no reason or benefit to grant magically illuminated here. Make it just bright"
+6. "Hmm. If a domain mentions it then it shouldn't be invocation. Otherwise what is the point of granting it through a domain?Please correct the rules so wizards require arcana or craft to be mentioned"
+7. "yes to both."
+8. "Save"
+9. "can't rise as undead or be brought back to life. And is super evil. this part was mostly added so that players have a reason not to use this spell"
+
+"Yup no healing ethreal allies. / I don't know if I am happy with the values. I am very curious. Let's approve them and if I need to revisit later i will. WHen I say revisit I do not mean in this thread" (Wall of Force's Strengths)
+
+**Done:**
+- 2: Trivial Charm -1 Circumstance, Lesser Jingle -1, Guarded Sight +4, Mass Guarded Sight +6.
+- 3: Standard Charm lays charmed.
+- 4: Healing Word has no Scroll, and none turns up in a bard's loot.
+- 5: Basic and Improved Scry show Bright.
+- 6: a spell that names no skill no longer counts as Arcana. Twelve that relied on that now name Arcana (Message, Create Pit, Low Light Vision, Benign Transposition, Blind, Expeditious Retreat, Blindspot, Scry, Confusion, Latchwork, Distract, Dazzle). Divine Favor names none, so only War clerics learn it. No creature in `data/` loses a spell.
+- 7: Message and Surface Thoughts are mind-affecting.
+- 8: Disguise is seen through with an Intelligence save at every Tier.
+- 9: *Destroyed Soul* is a glossary term, shown beside the Death Knell spells.
+- 1: Trivial Fear and Faint Jingle stay at rank turns.
+
+**Open:** whether Stiffen goes to rank turns; what makes Lesser Jingle a step up now that it is also -1 (it lasts longer); Spiritual Weapon, which lists Invocation and the War domain; Confusion, which had a domain and no skill and was kept as Arcana.
+
+## 88. Spiritual Weapon without Invocation, Stiffen, and Scry in Magical Darkness (2026-12-31)
+
+**Said (in the project chat):** answering "should Stiffen last rank turns", "is the Jingle ladder approved, with Intelligence saves at Tier 1 and concentration checks at Tier 2" and "should Wizards and Sorcerers keep Confusion": "Shit. Make sure Scry does not make magically dark places illuminated. / 1. Good / 2. Intelligence saves are rare and softening someone up for an illusion is pretty weak compared to softening them up for a debilitating spell. Adding them isn't a big step up. Rank rounds to rank minutes for an offensive spell also is very minor as it is unlikely combat will last much longer then rounds/rank. I am wondering if this spell is worth it at any rank." Then: "I mean magical darkness, not magically dark"
+
+**Done:**
+- Spiritual Weapon no longer lists Invocation, by the answer to question 6 in entry 87. A spell with a domain may never list Invocation; the catalog refuses it, and abilities_design.md says why. Such a spell is still cast with Invocation, from an item too (a Scroll of Spiritual Weapon).
+- Stiffen lasts rank turns. A fumble also stuns, for 1 turn; the target stays hampered, so a fumble is never milder than a failure.
+- Lesser, Basic and Improved Scry: "Magical Darkness still looks dark."
+
+**Open:**
+- Whether Jingle stays. The Fey Host in the campaign knows it, and the minstrel bard's spell loadout can draw it.
+- Whether Wizards and Sorcerers keep Confusion (it names Arcana for now).
+- Light of Tiers 0 to 2 raises the light level by 1 to 3 steps, which read literally lifts Magical Darkness. Reported, not changed.
+
+## 89. The light rule, Confusion, and what a reaction covers (2026-12-31)
+
+**Said (in the project chat):** "(A) why not reactions and all saves. I think a save is a reaction though so that might be redundant. Is it redundant? We could make them all  bonus actions thus justifying T0 being a single round. Actually....it is weak enough where removing the save wouldn't be terrible. T0 no save. T1 successful save lasts 1 turn, otherwise rank/turns / Wizards and Sorcerers should keep confusion. / I don't think I answered your stiffen question. Please reask itwith context. / Yes to light change"
+
+**Done:**
+- *Light Level* in the glossary: "Only an effect of Tier 3 or higher can create, lighten or darken Magical Darkness or Magical Illumination." It covers both levels, so the two sentences that only spoke of creating them are gone. Brilliant Light and Pitch Darkness are Tier 3 and work as before.
+- Confusion stays on Arcana.
+- Looked up for Jingle: a save is a Free Action, not a reaction, so "reactions and all saves" is not redundant. The jingled condition is only shown; the app applies no penalty for it.
+
+**Open:** Stiffen is at rank turns on the branch, but the author does not count it as answered. Jingle is being reworked as a bonus action, with no save at Tier 0 and a made save shortening it to 1 turn at Tier 1.
+
+## 90. Stiffen and Seize Up; how strong Grand Jingle is (2026-12-31)
+
+**Said (in the project chat):** "Make T3 jingle a main action and allow them to make a save as a full round action to end it. Good Catch on that. How about it's power now? Still too much? / If we are adjusting T0 then we need to do T1 too / T0 Stiffen (rank turns): Target creature makes a save or is hampered; on a fumble it is also stunned for 1 turn. / T1 Seize Up (rank turns): Target creature makes a save or is paralyzed for one round and hampered for the remaining duration. A creature with a Wisdom higher than 10 is stunned on a failed save." Then: "Uhh.. maybe clarify it is stunned for 1 round instead of paralyzed for 1 round"
+
+**Done:**
+- Stiffen stands as entry 88 left it. Seize Up lasts rank turns, with the author's text and clarification: paralyzed, or stunned for a Wisdom above 10, for one round, and hampered for the rest. A made save now does nothing; it used to hamper a creature with a Wisdom above 10.
+- Grand Jingle simulated beside Improved Fear, Overwhelming Grief and Deadly Cloud (`spells/grand_jingle_power.md` in the project's files). It is still too strong: one Main Action nearly always kills lower-tier enemies anywhere in Long range. Suggested: it deals damage only while the caster concentrates.
+
+**Open:** Jingle, all four Tiers; nothing of it has changed yet.
+
+## 91. Jingle, all four Tiers (2026-12-31)
+
+**Said (in the project chat):** "They only have to end it once, not once per turn." Then, told that the tune's own penalty applied to the save that ends it: "Lol. It gives a penalty to saves including it's own. That is funny. Yes they shouldn't be affected by the spell for the save / Is that good now?" Then: "How are you calculating damage. This spell should be less damage then purely offensive spells of the same tier"
+
+**Done:**
+- Simulated with the ending save free of the -3: a same-tier enemy ends the tune in 1.3 tries (77% each), one a Tier lower in 3.2 (31%). No concentration needed. One success had always ended it for good; the penalty was what made that rare.
+- Damage lowered from a quarter of the attribute + Tier + Competency (12 for the caster tested, a storm's damage per turn) to Bonus Damage, Tier + Competency (6). The coordinator settled the amount to fit the author's rule and told the author the numbers.
+- The catalog: Faint (bonus action, 1 turn, no save), Lesser (bonus action, rank turns, 1 turn on a made save), Steady (every enemy in Close range, -2, concentration checks), Grand (Main Action, every enemy in Long range, -3, damage each turn, a Full Turn save to end it).
+- The app now applies the penalty to saves, shortens a made save to 1 turn, rolls Grand's save each turn and deals its damage, and leaves the -3 out of the save that ends it. The penalty to reactions and concentration checks is shown, not applied.
+- The project chat's notes to 01:26 UTC taken in (1d7ca68).
+
+**Open:** the author may still want another damage amount. Blur's partial concealment is not laid by a cast in Combat, only by its Potion out of it; seen on the way, not changed.
+
+## 92. Shaking off the lower Jingles; what spell damage adds up to (2026-12-31)
+
+**Said (in the project chat):** "That means spell damage is either no casting mod, quarter casting mod, or half casting mod. Correct? Otherwise the bonus are added the same?" Then: "Let's also allow lower tier versions to be shrugged of in the same manner"
+
+**Done:**
+- Lesser and Steady Jingle can be ended with a Full Turn save free of the tune's penalty, as Grand Jingle can. The sentence stands in Lesser Jingle; the others take it over through "As". Faint Jingle lasts 1 turn and has no such save.
+- Answered: yes, for spells on the default formula. Successes count only where the damage comes from the casting roll, not in damage dealt each turn or by a splash. Off the formula: Harm, Call of Kali Ma, Surgery, Create Pit's fall. Mockery adds the whole skill bonus; Rending Chord adds +0/+2/+4/+6, which the app does not add yet.
+
+**Open:** Terrifying Phantasm says it inflicts emotional damage and names no amount.
+
+## 93. Damage for Terrifying Phantasm and Greater Illusion; one damage rule asked for (2026-12-31)
+
+**Said (in the project chat):** "+1 drums should affect the damage for all spells. What else is mockery adding? Morale? The rules for it should be the same for others" Then: "Yes to phantasm and illusion suggested changes"
+
+**Done:**
+- Terrifying Phantasm deals Quarter damage on a failed save. Each later turn the caster concentrates, whoever still believes it takes Lingering damage (a quarter + Tier + Competency). A fumble stuns and is believed too, so the damage goes on.
+- Greater Illusion's attack is now a channel the app rolls: a spell attack for Quarter force damage at one creature; the illusion stays where it is.
+- Answered on Mockery: it adds the instrument's bonus, not Morale. The book already counts every bonus on the casting roll for every spell; the app counts only Competency and Tier for the others. A spell's Tier and an instrument are both Guidance, so by the book they do not stack.
+
+**Open (with the author):** whether Tier and an instrument stack, whether Morale and Circumstance count, whether Petty Mockery keeps 2 per ace, and whether weapons follow the same rule in the app. The shared damage rule is unchanged until then.
+
+## 94. One damage rule, items above your tier, stronger afflictions (2026-12-31)
+
+**Said (in the project chat):** "Why don't we remove spell tier instead so the drums always help" Then, asked whether Tier stays in the damage: "I don't know. If tier grants a bonus to damage then that should probably be typed damage right? / Tier 1 and 3 should never deal the same damage as the higher tier will either increase duration, step up attribute, or increase number of targets" Then: "1. Yes / 2. Take it a step further and prevent them from using higher tier items / 3. Why not just say all bonuses? Specifying which bonuses is just confusing / 4. Poison from weapons adds damage plus something, so spell afflictions should at minimum be equal to the damage they would otherwise do" Then: "Make afflictions do double tier plus whatever damage would be. I think that's about par with bite attacks and poisoned blades / Everything higher tier is banned and does not function. May cause damage trying to weld at DM descrition"
+
+**Decided:**
+- The spell's Tier adds nothing to the casting roll or the damage.
+- Damage counts all the bonuses on the casting roll: Competency, the caster's Inherent, items, Morale, Circumstance, penalties, and what the Game Master sets on the roll. Lingering and Bonus Damage too. Petty Mockery follows it and no longer counts 2 per ace.
+- No item of a higher Tier than its user works, of any kind.
+- A spell's affliction has a potency of the damage the spell would deal + double the spell's Tier.
+
+**Done:**
+- The roll and the damage read one list (`casting_bonuses`), so they cannot differ. An instrument's bonus now reaches the casting roll in Combat as well; before, only Mockery's damage counted it.
+- A spell attack's damage also counts a flat-footed, helpless or held target's bonus, as part of the roll. Spiritual Weapon keeps its +N on the strike and in its damage, as the weapon's own bonus; vines get none.
+- Items above the user's Tier cannot be equipped, count as not equipped if they are, and are refused when used. Read as covering potions and scrolls too.
+- Nobody's gear was changed. What stops working in the campaign: Lysander's +3 Heart Seeker Arrows (Tier 3, he is Tier 2), Witch-Doctor Guliyet's Scroll of Spiritual Weapon and Potion of Heal (Tier 2, Guliyet is Tier 1). The app does not track what an arrow does, so the arrows are for the table to refuse.
+- Simulated, a same-tier caster and enemy, half-attribute spell with a save, average damage before, after with no item, after with a matching item: Tier 1 14/12/15, Tier 2 16/14/18, Tier 3 26/23/29. Chance to save: 6/16/6%, 3/21/3%, 0/4/0%. Grand Jingle 6, 6, 9; a storm's lingering 12, 12, 15.
+- First dose of poison, a cloud before and after with no item: Tier 1 11/10, Tier 2 14/14, Tier 3 25/23. A spider's bite gives about 12, 14, 15 and a poisoned blade with no plus about 17, 20, 21.
+
+**Open:** weapons count Competency and the weapon's plus in the app, not Inherent, Morale or Circumstance, though the book says all bonuses. Call of Kali Ma keeps its own formula with Tier, and Rending Chord's +0/+2/+4/+6 is still not added.
+
+## 95. Save chances for enemies, bosses and player characters (2026-12-31)
+
+**Said (in the project chat):** "4% chance for tier 3 creature to save sounds wrong. I'm very dubious about your math. This is average between aligned and opposed? I don't think the average of those is helpful. T3 should be assumed to have at least +1 cloak and potentially a +3" Then: "Let's be clear. I don't care about townfolk. I only care about average enemies, boss enemies, and player characters"
+
+**Decided:** balance numbers cover only average enemies, boss enemies and player characters, each shown apart, with aligned and opposed saves apart. Tier 3 is assumed to have a +1 to +3 cloak.
+
+**Done:** worked out exactly, no code changed. The save chances and affliction figures in entry 94 averaged aligned and opposed saves, included townsfolk and gave nobody a cloak; these replace the save chances. Current rule, aligned / opposed:
+- Average Tier 2 enemies save 44/15% against Stumpy, 28/6% against Cottonballs with the +1 Drums, 56/26% against Lysander. Bosses 52/15, 33/6, 62/26.
+- Average Tier 3 enemies with a +1 cloak save 93/80, 89/71, 96/84; bosses 83/73, 76/64, 87/78.
+- The party (Tier 2, its own gear) saves 64–74 / 59–73% against average Tier 1 casters, 13–25 / 4–13% against average Tier 2 casters, and almost never against Tier 3 casters.
+- Nothing is tagged as a boss: the fort's leaders and the named figures of the Witch-Doctor's dream were used. No Tier 2 boss casts, and there is no Tier 1 or Tier 3 player character, so those were built.
+
+**Open (with the author):** whether a casting item should stop raising the target's save number. Recommended only together with cloaks no longer raising the caster's number: a +2 item then takes average Tier 2 enemies from 44% to 31% instead of 15%, and equal gear stays near today's result.
+
+## 96. Potions above your tier, and weapon damage counts all bonuses (2026-12-31)
+
+**Said (in the project chat):** On how items affect saves: "Right now the only characters with casting items are bards. We will see if they become common. I think wizards and sorcerers might get a bonded item granting it. Maybe clerics too. They will have to give something up for it" Then, on whether a low-tier character may drink a higher-tier potion, whether weapon damage in the app counts all bonuses, and whether it is fine that the Tier 2 party almost never saves against Tier 3 casters: "1. Yes. The magic toxicity should be severe / 2. Yes / 3. Yeah, T3 should be crazy dangerous and hard"
+
+**Decided:**
+- A potion above its drinker's Tier works, with severe magic toxicity. Scrolls and everything else stay banned.
+- Weapon damage counts every bonus on the attack roll.
+- Saves against Tier 3 casters stay as they are. How items and cloaks affect the other side's roll stays too, until the bonded item is designed.
+
+**Done:**
+- Potions are exempt from the ban. The older rule for a drinker below the potion's Tier still stood and was kept: the potion's own toxicity is doubled. A Potion of Heal gives a Tier 1 drinker 22 at Tier 2 (16 to a Tier 2 drinker) and 31 at Tier 3.
+- That is lethal from nothing to a Tier 1 drinker with Charisma 11 or less (Tier 2 potion) or 15 or less (Tier 3), as death comes at twice the threshold.
+- Weapon damage now adds the Inherent bonus, Conditions, the target being flat-footed, unaware, helpless or held, and the Game Master's Circumstance to the Competency and the weapon's plus. The damage card names each. A throw at an object counts its roll's bonuses.
+- Every weapon hit deals 1, 2 or 3 more by the attacker's Tier, and 1 more against a target that does not defend. Bleeding and weapon poison rise with it.
+
+**Open (with the author):** whether the doubled toxicity should be able to kill a Tier 1 drinker outright.

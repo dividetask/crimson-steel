@@ -106,7 +106,7 @@ Skill picks read `unmodified_attribute_value(:int)`, so ability damage does not 
 
 | Flow | Route | Code |
 | --- | --- | --- |
-| New character | `/api/creation*` | `PlayerCreation`, `CreationScreen.kt`. Choices stay in the app until Confirm. |
+| New character | `/api/creation*` | `PlayerCreation`, `CreationTutorial`, `CreationScreen.kt`. Choices stay in the app until Confirm. |
 | Level up | `/api/level_up` | `LevelUpWizard`, `LevelUpScreen.kt`. The levels owed are in `data/level_targets.json`. |
 
 ## Skills and feats
@@ -338,7 +338,7 @@ Inflicting it again adds potency, keeps the higher tier and does not move the sc
 - A spirit has no record. Its kind, tier and attitude are the DM's.
 - Hearsay rolls its tables once per success, at commit. Only the DM sees what is drawn; players see how many came.
 - A row's `roll:` is followed to the next table. A missing table prints "(no table yet)".
-- Coalesce rolls its casting time only. The DM adds the creature.
+- Coalesce and Summon Mount roll their casting time only. The DM adds the creature and calls for the Handle Animal check that wins a mount over.
 
 ## Time, map and chronicle
 
@@ -385,7 +385,6 @@ The Player's Manual is the rule. Where the code differs, change the code. Remove
 | Ability damage kills at more than the death multiple. | Kills at the multiple itself. | `dead?`, `lib/conditions/instance.rb` |
 | A hit that deals no damage is a miss. | Stays a hit. | `resolve_attack_payload`, `lib/encounter/state.rb` |
 | Halving drops the lost point one severity. | The point is lost. | `halve_severity_map`, `lib/encounter/cast.rb` |
-| Default spell damage adds every bonus on the casting roll. | Adds competency and tier only. Lingering damage too. | `default_spell_damage`, `lib/encounter/cast.rb` |
 | Nothing crosses to or from an assisting roll. | The lead hindering roll's bonuses cross to it, and its own cross back. | `ServerBuilder#propagate`, `propagation.js` |
 | The inherent bonus counts on skill checks. | Skill rolls leave it out. | `skill_roll`, `lib/creature_sheet.rb` |
 | Each target's save against an area spell has its own TN on the casting roll. | One TN for all. | `ServerBuilder#propagate`, `check.js` |
@@ -447,6 +446,10 @@ The Player's Manual is the rule. Where the code differs, change the code. Remove
 | Recall: the mark, the return to it as a move action, and the stun after it | Text; the Game Master moves the Tokens and adds stunned | Atlas, `lib/encounter/state.rb` |
 | Creation: the objects and structures conjured, their weight, and what a structure blocks | Text; the Game Master tracks them. The app marks only the structure's area | Atlas, Equipment |
 | Wall of Force: where the wall stands, pushing through it, and the penalty on ranged attacks through it | Text; the Game Master draws the wall and rolls its Strength. The app marks only the cage's area | Atlas, `lib/encounter/` |
+| Difficult terrain's double movement, on every spell and Map | Text; the Game Master counts it | Atlas |
+| Suffocation | Text: the Game Master calls for each Endurance check and adds the fatigue and the damage | Conditions |
+| Shape Stone: the penalty to dodge, Quicksand's Strength save after a failed Dexterity save, sinking past held, and the ground hardening | The app asks the Dexterity save at the cast and the Strength saves on entering and at the end of a turn, and lays held; the rest is text | `encounter_cast_ui.rb` (it reads a Spell's first Save), Conditions |
+| Blink: passing through things, being ethereal, and the attack Flicker answers | Text; Flicker is cast as a reaction, and the Game Master cancels or halves the hit | `encounter_cast_ui.rb`, Conditions |
 | Fear escalating: shaken or frightened again moves one step up (`ladder.escalates`) | Fatigue only (`FATIGUE_TRACK`) | `lib/conditions/instance.rb` |
 | The hearing ladder's penalty on spells with verbal components (`verbal_spell_checks`) | Data; initiative dice are cut, the penalty is not read | The casting check |
 | Falling damage | A method nothing calls, with no bleeding | Same |

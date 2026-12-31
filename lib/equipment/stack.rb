@@ -4,6 +4,9 @@ module Equipment
                   :stored_spell, :durability_damage, :name_override, :equipped, :drawn,
                   :value_in_gold, :gem_name, :guidance_bonus, :guidance_attribute,
                   :restock_target, :description, :max_charges, :stored_mana
+    # Above its bearer's Tier, so it does nothing. Set on the copies
+    # Instance#inventory_in_effect hands out, never saved.
+    attr_accessor :inert
     attr_reader :daily_charges
 
     def initialize(item_type:, quantity: 1, tier: 0, properties: [],
@@ -176,6 +179,14 @@ module Equipment
       s.guidance_bonus = nil
       s.inscribed_spells = []
       s.stored_spell = nil
+      s
+    end
+
+    # A copy that does nothing for its bearer.
+    def inert_copy
+      s = dup_identity
+      s.equipped = false
+      s.inert = true
       s
     end
 

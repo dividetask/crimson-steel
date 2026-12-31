@@ -328,15 +328,14 @@ helpers do
     atk_check_mods = acc ? (CreatureModifiers.check_modifiers(acc, 'attack_checks') rescue []) : []
 
     # The weapon's own Bonus list on the attacker's Roll: its Competency
-    # (martial for a weapon, the casting Skill for a Spell strike) plus any
-    # Guidance a Spell strike carries (Guidance equal to the Spell's Tier),
+    # (martial for a weapon, the casting Skill for a Spell strike) plus its
+    # Guidance (a Spiritual Weapon's +N), plus a Spell strike's Item bonuses,
     # plus any active-Condition attack Modifiers.
     weapon_bpl = lambda do |w|
       list = []
       list << w[:competency] if w[:competency]
       list << ['Guidance', w[:guidance].to_i] if w[:guidance].to_i.positive?
-      atk_check_mods.each { |pair| list << pair }
-      list
+      list + Array(w[:skill_modifiers]) + atk_check_mods
     end
 
     weapons = active_spells ? [] : attack_weapons(attacker, acc)
@@ -372,7 +371,8 @@ helpers do
         weapons << { item_type: 'spiritual_weapon', display_name: sw[:spell_name].to_s, ranged: false,
                      speed: 0, damage_types: [own ? own['damage_type'] : 'force'], threshold: 0, bleed: 0, base_damage: 0,
                      dice_cap: strike_in[:dice_cap].to_i, competency: strike_in[:competency_modifier],
-                     guidance: sw[:spell_tier].to_i, free_dice: free }
+                     guidance: own ? 0 : sw[:spell_tier].to_i, free_dice: free,
+                     skill_modifiers: strike_in[:skill_modifiers] }
       end
     end
 
@@ -685,7 +685,7 @@ helpers do
     min_react = Encounter::Config.reaction_action_minimum
     timely_inspirers(attacker).each do |bard|
       rid = "inspire-#{bard[:id]}"
-      rolls << { id: rid, side: 'opposing', creature_name: bard[:name], roll_name: TIMELY_INSPIRATION,
+      rolls << { id: rid, side: 'opposing', creature_name: bard[:name], roll_name: bard[:spell_name],
                  die_size: die, tn: base_tn, starting_value: 0, base_tn: base_tn,
                  bonus_penalty_list: [], dice_count: 0, speed: 0, excluded: true }
       bpl = [bard[:competency], *bard[:skill_mods],
@@ -699,16 +699,16 @@ helpers do
       targets.each do |t|
         next if t[:id] == bard[:id] || t[:is_pc] != bard[:is_pc]
         g = dice_count_group(prefix: "inspire:#{bard[:id]}", group: 'inspire', min: min_react, max: bard[:cap],
-                             aff: ->(_n) { true }, patch: patch, header_label: TIMELY_INSPIRATION,
-                             summary: ->(n) { "#{TIMELY_INSPIRATION} (#{bard[:name]}) — #{n} dice" },
-                             lead_label: "#{TIMELY_INSPIRATION} (#{bard[:name]}, #{bard[:mana_cost]} mana)",
+                             aff: ->(_n) { true }, patch: patch, header_label: bard[:spell_name],
+                             summary: ->(n) { "#{bard[:spell_name]} (#{bard[:name]}) — #{n} dice" },
+                             lead_label: "#{bard[:spell_name]} (#{bard[:name]}, #{bard[:mana_cost]} mana)",
                              names: light_heavy_names(min_react, bard[:cap]))
         map[t[:id].to_s] = [{ value: 'none', group: 'none', label: 'No inspiration', summary: 'No inspiration',
                               patch: { set_excluded: [{ id: rid, excluded: true }] } }] + g[:body]
         hmap[t[:id].to_s] = [{ value: 'none', label: 'No inspiration' }, g[:header]]
       end
       next if map.empty?
-      steps << { key: "inspire:#{bard[:id]}", label: "#{TIMELY_INSPIRATION} — #{bard[:name]}",
+      steps << { key: "inspire:#{bard[:id]}", label: "#{bard[:spell_name]} — #{bard[:name]}",
                  options_by: %w[target], options_map: map, header_options_by: %w[target], header_options_map: hmap }
     end
 
@@ -812,11 +812,10 @@ helpers do
       end
       payload['attacker'] = atk
       payload['weapon'] = { 'damage_types' => [spell_strike_spec(spell)&.fetch('damage_type') || 'force'], 'threshold' => 0, 'bleed' => 0,
-                            'base_damage' => spiritual_weapon_base_damage(combatant_id: atk['id'].to_i,
-                                                                          spell_name: payload['active_spell_name']) }
+                            'base_damage' => spell_strike_damage(payload, atk['id'].to_i, spell) }
       if (affliction = spell_strike_spec(spell)&.dig('affliction'))
         payload['weapon'].merge!('affliction' => affliction, 'affliction_by' => 'successes',
-                                 'affliction_potency' => spell_strike_potency(atk['id'].to_i, spell, affliction))
+                                 'affliction_potency' => spell_strike_potency(payload, atk['id'].to_i, spell))
       end
       return
     end
@@ -832,22 +831,42 @@ helpers do
     # The commit uses the piece up (Encounter::State#use_draw).
     w[:draw] ? atk['draw'] = w[:draw].transform_keys(&:to_s) : atk.delete('draw')
     payload['attacker'] = atk
-    # The skill bonus — the martial Competency Modifier plus the weapon's +X —
-    # applies to both the attack Roll and the damage. It is kept apart from
-    # the base damage because a typed weapon converts it to its enchantment's
-    # damage (equipment_design.md → Enhancement and Enchantment).
-    wri   = acc ? weapon_roll_inputs(acc, w) : {}
-    mcomp = wri[:competency_modifier]
-    focus = acc ? Feats.competency(acc, 'weapon_damage', weapon_groups: w[:groups]) : 0
-    focus += sneak_attack_raise(acc, payload)
+    # The attack Roll's bonuses count in the damage too (encounter_design.md →
+    # Damage). They are kept apart from the base damage because a typed weapon
+    # converts them to its enchantment's damage (equipment_design.md →
+    # Enhancement and Enchantment).
+    parts = weapon_damage_parts(acc, w, payload)
     payload['weapon'] = { 'damage_types' => w[:damage_types], 'threshold' => w[:threshold],
                           'bleed' => w[:bleed], 'affliction' => w[:affliction],
                           'base_damage' => evaluate_weapon_damage(w[:damage_formula], acc) + power,
                           'base_label' => damage_formula_label(w[:damage_formula]),
-                          'bonus_damage' => (mcomp ? mcomp[1].to_i : 0) + focus + w[:enhancement].to_i,
-                          # Named on the DM's damage card: a Feat's or Sneak Attack's raise is Competency too.
-                          'bonus_parts' => { 'competency' => (mcomp ? mcomp[1].to_i : 0) + focus, 'guidance' => w[:enhancement].to_i },
+                          'bonus_damage' => parts.values.sum,
+                          # Named on the DM's damage card.
+                          'bonus_parts' => parts,
                           'enchantment' => w[:enchantment] }
+  end
+
+  # The bonuses and penalties of a weapon's attack Roll, as the attack builder
+  # puts them on it.
+  def weapon_attack_bonuses(acc, w, payload)
+    target = payload['target_id'].to_i
+    [(weapon_check_inputs(acc, w)[:competency_modifier] if acc), ['Guidance', w[:enhancement].to_i],
+     ['Inherent', inherent_bonus_of_creature(acc)]].compact +
+      (acc ? CreatureModifiers.check_modifiers(acc, 'attack_checks') : []) +
+      attack_target_bonuses(target, payload['attack_kind'], payload['defense'], unaware: encounter_state.unaware?(target))
+  end
+
+  # What they add to its damage, by Bonus Type: { 'competency' => 2, … }. A
+  # damage Feat's and Sneak Attack's raise is Competency too. A Circumstance
+  # the DM set on the Roll replaces the Roll's own.
+  def weapon_damage_parts(acc, w, payload)
+    parts = weapon_attack_bonuses(acc, w, payload).group_by { |type, _| type.to_s.downcase }
+                                                  .transform_values { |list| DiceResolution.net_modifier(list) }
+    set = payload.dig('attacker', 'circumstance')
+    parts['circumstance'] = set.to_i unless set.nil?
+    raise_by = (acc ? Feats.competency(acc, 'weapon_damage', weapon_groups: w[:groups]) : 0) + sneak_attack_raise(acc, payload)
+    parts['competency'] = parts['competency'].to_i + raise_by
+    parts.reject { |_, n| n.zero? }
   end
 
   # Sneak Attack (talents.yaml): a Training Bonus to weapon damage against a
@@ -896,17 +915,27 @@ helpers do
     [held, held * per]
   end
 
-  # Base damage for a Spiritual Weapon strike: the default Spell damage
-  # (Encounter::Cast.default_spell_damage) — Quarter Mod of the casting stat,
-  # or Half Mod where the version declares `damage_mod: half` (Tier 2 and up),
-  # + the Spell's Tier + the casting Skill's Competency, which rides both roll
-  # and damage. Net Successes are added by resolve_attack_payload. 0 when the
-  # entry is gone.
-  def spiritual_weapon_base_damage(combatant_id:, spell_name:, damage_mod: nil)
+  # What a Spell's strike deals before its net Successes
+  # (abilities_design.md → Spell damage): the version's Quarter or Half Mod +
+  # every bonus on the strike's roll. 0 when the entry is gone.
+  def spell_strike_damage(payload, combatant_id, spell_name)
     cast = strike_cast(combatant_id, spell_name) or return 0
     variant = (spell_variant_definition(spell_name, cast[:tier]) rescue nil) || {}
-    Encounter::Cast.default_spell_damage(casting_stat: cast[:stat], tier: cast[:tier], successes: 0,
-                                         competency: cast[:competency], damage_mod: damage_mod || variant['damage_mod'])
+    Encounter::Cast.default_spell_damage(casting_stat: cast[:stat], damage_mod: variant['damage_mod'],
+                                         bonus: roll_bonus_total(strike_bonuses(payload, cast, spell_name),
+                                                                 payload.dig('attacker', 'circumstance')))
+  end
+
+  # The bonuses and penalties of a Spell's strike, as the attack builder puts
+  # them on its roll: its +N (a Spiritual Weapon's; a Strike Block has none),
+  # the casting Skill's, Inherent, and the target's state.
+  def strike_bonuses(payload, cast, spell_name)
+    own    = spell_strike_spec(spell_name) ? [] : [['Guidance', cast[:tier].to_i]]
+    checks = CreatureModifiers.check_modifiers(cast[:caster], 'attack_checks')
+    target = payload['target_id'].to_i
+    [['Competency', cast[:competency]], ['Inherent', inherent_bonus_of_creature(cast[:caster])]] + own +
+      Array(cast[:skill_modifiers]) + checks +
+      attack_target_bonuses(target, 'melee', payload['defense'], unaware: encounter_state.unaware?(target))
   end
 
   # The cast behind a Spell's strikes: its Tier, and its caster's casting stat
@@ -921,31 +950,27 @@ helpers do
     skill = entry[:cast_skill].to_s
     attr  = (Proficiencies.attribute_for(skill) || :cha)
     cstat = (acc&.attribute_value(attr) rescue 0).to_i
-    comp  = skill.empty? ? nil : roll_inputs_for(acc, skill)[:competency_modifier]
-    { tier: entry[:spell_tier], stat: cstat, competency: comp ? comp[1].to_i : 0, caster: acc, skill: skill }
+    inputs = skill.empty? ? {} : roll_inputs_for(acc, skill)
+    comp  = inputs[:competency_modifier]
+    { tier: entry[:spell_tier], stat: cstat, competency: comp ? comp[1].to_i : 0, caster: acc, skill: skill,
+      skill_modifiers: inputs[:skill_modifiers] }
   end
 
   # What an Affliction a Spell's strike inflicts starts from, before the net
   # Successes.
-  def spell_strike_potency(combatant_id, spell_name, affliction)
+  def spell_strike_potency(payload, combatant_id, spell_name)
     cast = strike_cast(combatant_id, spell_name) or return 0
-    competency = cast[:competency] + spell_feat_competency(cast[:caster], cast[:skill], spell_variant_definition(spell_name, cast[:tier]))
-    spell_affliction_base(affliction, combatant_id: combatant_id, tier: cast[:tier], competency: competency, stat: cast[:stat])
+    spell_affliction_base(spell_strike_damage(payload, combatant_id, spell_name), cast[:tier])
   end
 
   # An Affliction's potency before the net Successes (conditions_design.md →
-  # Afflictions): the Spell's Tier + all Competency, and for a poison the
-  # caster's Inherent Bonus + Quarter Mod of the casting attribute too. The
-  # Rolls already carry Ascendancy.
-  def spell_affliction_base(affliction, combatant_id:, tier:, competency:, stat:)
-    base = tier.to_i + competency
-    return base unless Conditions::Catalog.shared.affliction(affliction)&.dig('category') == 'poison'
-    base + inherent_bonus_of(combatant_id) + (stat / 4)
+  # Afflictions): the damage the Spell deals, or would, + twice its Tier.
+  def spell_affliction_base(damage, tier)
+    damage + (Creatures::Config.tier_multiplier(tier) * 2).floor
   end
 
-  def inherent_bonus_of(combatant_id)
-    c = encounter_state.combatant(combatant_id) or return 0
-    Encounter::Attack.inherent_amount(Creatures::Config.tier_minimum_inherent_bonus, (Creatures.lookup(c[:creature_id])&.tier rescue 0).to_i)
+  def inherent_bonus_of_creature(acc)
+    Encounter::Attack.inherent_amount(Creatures::Config.tier_minimum_inherent_bonus, (acc&.tier rescue 0).to_i)
   end
 
   POST_ROLL_REACTIONS = {
@@ -981,14 +1006,12 @@ helpers do
   # Who may answer an attack on an ally with Timely Inspiration: a Combatant
   # that knows it, can react, and can pay its Mana and the Reaction minimum.
   def timely_inspirers(attacker)
-    version = Creatures::SpellPoints.versions(TIMELY_INSPIRATION).first or return []
-    ids = [version[:name], version[:name].downcase.tr(' ', '_')]
-    cost = mana_cost_for_tier(version[:tier])
     encounter_state.combatants.filter_map do |c|
       next if c[:id] == attacker[:id]
       next unless (encounter_state.creature_can_react?(c[:id]) rescue true)
       acc = Creatures.lookup(c[:creature_id]) rescue nil
-      next unless acc && (acc.granted_abilities rescue []).any? { |g| ids.include?(g[:name].to_s) }
+      version = acc && inspiration_version(acc) or next
+      cost = mana_cost_for_tier(version[:tier])
       left = combatant_mana_left(c[:creature_id], acc)
       next if left && left < cost
       skill = (cast_skill_choices(acc, TIMELY_INSPIRATION).max_by { |k| roll_inputs_for(acc, k)[:dice_cap].to_i } ||
@@ -997,10 +1020,20 @@ helpers do
       cap = [ri[:dice_cap].to_i, (encounter_state.combat_pool_remaining(c[:id]) rescue 0).to_i].min
       next if cap < Encounter::Config.reaction_action_minimum
       { id: c[:id], name: tracker_name(c), is_pc: creature_is_pc?(c[:creature_id]), tier: (acc.tier rescue 0).to_i,
-        cap: cap, competency: ri[:competency_modifier], skill_mods: Array(ri[:skill_modifiers]), mana_cost: cost }
+        cap: cap, competency: ri[:competency_modifier], skill_mods: Array(ri[:skill_modifiers]), mana_cost: cost,
+        spell_name: version[:name] }
     end
   rescue StandardError
     []
+  end
+
+  # The highest version a Creature knows that aids the check: Tier 0 only
+  # gives a bonus, so it rolls nothing.
+  def inspiration_version(acc)
+    known = (acc.granted_abilities rescue []).map { |g| g[:name].to_s }
+    Creatures::SpellPoints.versions(TIMELY_INSPIRATION).select do |v|
+      v[:tier].positive? && (known.include?(v[:name]) || known.include?(v[:name].downcase.tr(' ', '_')))
+    end.last
   end
 
   # The highest Healing Word version a Combatant knows, with what it does:
@@ -1057,10 +1090,12 @@ helpers do
   def enrich_attack_reactions!(payload)
     enrich_healing_word!(payload)
     if payload['inspiration'].is_a?(Array)
-      version = Creatures::SpellPoints.versions(TIMELY_INSPIRATION).first
-      cost = version ? mana_cost_for_tier(version[:tier]) : 0
-      payload['inspiration'] = payload['inspiration'].select { |x| x.is_a?(Hash) && x['id'] }
-                                                     .map { |x| x.merge('mana_cost' => cost) }
+      payload['inspiration'] = payload['inspiration'].select { |x| x.is_a?(Hash) && x['id'] }.map do |x|
+        c = encounter_state.combatant(x['id'].to_i)
+        acc = c && (Creatures.lookup(c[:creature_id]) rescue nil)
+        version = acc && inspiration_version(acc)
+        x.merge('mana_cost' => version ? mana_cost_for_tier(version[:tier]) : 0)
+      end
     end
     dfn = payload['defense']
     if dfn.is_a?(Hash) && dfn['choice'].to_s == 'better_lucky'

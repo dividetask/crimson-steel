@@ -348,6 +348,9 @@ RSpec.describe 'Level Up', type: :model do
       pool   = Creatures::Advancement.spell_pool('arcana')
       cheap  = pool.select { |s| s[:tier].zero? }.map { |s| s[:key] }
       dear   = pool.select { |s| s[:tier] == 1 }.map { |s| s[:key] }
+      expect(cheap).to include('Phase')
+      expect(dear).to include('Flicker', 'Summon Mount')
+      expect(cheap + dear).not_to include('Blink')
       picks  = { archetype: 'bloodrager' }
       expect(level_up.apply(rec, 'barbarian', **picks)).to eq('Choose 3 Tier 0 spells.')
       expect(level_up.apply(rec, 'barbarian', **picks, spells: cheap.first(4))).to eq('Choose 3 Tier 0 spells.')

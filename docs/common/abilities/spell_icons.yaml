@@ -63,7 +63,7 @@ icons:
   Sift: net.png
   Trailsense: spectral_wolf.png
   Message: linked_minds.png
-  Languages: open_book.png
+  Languages: whisper.png
   Surface Thoughts: brain.png
   Speak with Plants: golden_tree.png
   Entangle: vine.png
@@ -88,7 +88,7 @@ icons:
   Glamour: hand_mirror.png
   Disguise: split_mask.png
   Phantasm: ghost.png
-  Timely Inspiration: hourglass.png
+  Timely Inspiration: horn.png
   Murderous Command: flaming_skull.png
   Death Knell: dripping_skull.png
   Call of Kali Ma: skeletal_hand.png
@@ -97,6 +97,8 @@ icons:
   Recall: portal.png
   Creation: anvil.png
   Wall of Force: light_dome.png
+  Shape Stone: stone_hand.png
+  Blink: white_vortex.png
   Grasp: webbed_hand.png
   Latchwork: rune_key.png
   Create Pit: pit.png

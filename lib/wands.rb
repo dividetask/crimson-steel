@@ -7,7 +7,7 @@ module Wands
   module_function
 
   def wand?(stack, catalog = Equipment.catalog)
-    catalog.wand?(stack.item_type)
+    Equipment::Catalog.wand_definition?(stack.item_type, catalog.definition_of(stack.item_type))
   end
 
   # The Spell's name at the Wand's Tier, and that Tier: a Wand of Recharge of

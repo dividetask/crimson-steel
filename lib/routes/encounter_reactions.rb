@@ -5,7 +5,7 @@ helpers do
   def equipped_granted_abilities(creature_id)
     return [] if Equipment.magic_suppressed?(equipment_owner(creature_id))
     cat = Equipment.catalog
-    inv = (Equipment.instance.get_inventory(equipment_owner(creature_id)) rescue [])
+    inv = (Equipment.instance.inventory_in_effect(equipment_owner(creature_id)) rescue [])
     inv.select(&:equipped).flat_map do |s|
       it = cat.item_type(s.item_type)
       Array(it && it[:definition] && it[:definition]['grants']).map do |g|

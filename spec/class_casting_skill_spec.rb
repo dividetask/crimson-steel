@@ -51,6 +51,12 @@ RSpec.describe 'The Skill a class casts with', type: :request do
       end
     end
 
+    it 'has a War Cleric cast the Spells only that domain grants with Invocation' do
+      own = cast_list('Thora Stoneveil').select { |sp| sp[:name].match?(/Divine Favor|Spiritual Weapon/) }
+      expect(own.map { |sp| sp[:name].split.last(2).join(' ') }.uniq).to contain_exactly('Divine Favor', 'Spiritual Weapon')
+      expect(own.map { |sp| sp[:skill] }.uniq).to eq(%w[invocation])
+    end
+
     it 'has a Sorcerer with no ranks in Evocation cast with it all the same' do
       rec = Marshal.load(Marshal.dump(accessor('Vessa Thornbridge').record))
       rec[:classes]['sorcerer'][:skills] = %w[arcana deception persuasion intimidate]

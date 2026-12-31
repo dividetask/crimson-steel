@@ -16,7 +16,7 @@ its tabs. Picking anything else for the device ends it.
 
 What each step looks like: [new_character.md](../tablet_design/new_character.md). The rules:
 
-- **Order:** Race, Class, Skills (with the Attributes), Feats, Deity, Spells, Levels, Equipment, Name, Review. Feats only when the choices give a Feat Slot, Deity for the Cleric, Spells for a class that picks them at level 1, Levels when the character starts above level 1, Equipment never on a rebuild.
+- **Order:** Race, Class, Skills (with the Attributes), Feats, Deity, Spells, Levels, Equipment, Name, Review, with the [tutorial](#the-tutorial)'s pages between them. Feats only when the choices give a Feat Slot, Deity for the Cleric, Spells for a class that picks them at level 1, Levels when the character starts above level 1, Equipment never on a rebuild.
 - **Every choice is kept** when going back, in the app's memory only: closing the app's process or restarting the tablet loses it.
 - **The player's name is not asked for** (author, 2026-12-11: players would enter their character's name); the DM is to add it later, which is not built yet.
 - **The numbers** on the sheet (Race, Class, Skills, every level question) are worked out by the server from the choices so far (`POST /api/creation/preview`). Until a race and a class are both chosen, each is the lowest any race or class not chosen yet could give.
@@ -43,6 +43,24 @@ What each step looks like: [new_character.md](../tablet_design/new_character.md)
 9. **Name.** At most 40 characters of letters, numbers, spaces, apostrophes, hyphens and periods; spaces at either end are dropped; the server refuses any other (see *What the server checks*).
 10. **Review.** The finished sheet, its Items included (the picked equipment equipped, the starting gear carried), then anything still missing. Confirm creates the character, gives it its items, and assigns the device to it; the app then opens on its tabs.
 
+## The tutorial
+
+A rules introduction read on the way through the steps, on a new character and on a rebuild alike. It cannot be skipped: its pages are steps, so Next and Back turn them one at a time. The DM's browser wizard does not show it.
+
+| Part | Shown | Pages |
+|---|---|---|
+| **Fundamentals** | Before Race | Tier; magic toxicity; dice; attributes, ranks and dice. |
+| **Class guide** | After Class, for a class that has one | The class's key abilities, and its Archetypes. A spellcaster's also has: spells to consider, rituals and the Ritual Casting feat, spirits and Hearsay, wands. |
+| **Combat** | Before Equipment (before Name on a rebuild) | The combat pool and actions; initiative; wounds and magic toxicity. |
+| **Gear** | Before Review | The character's Items of note; guidance, magic weapons and magic armor. |
+
+- **Classes with a guide:** Barbarian, Bard, Cleric and Rogue (author, 2026-12-31: the four classes played now). The Rogue's holds the Arcane Trickster's spellcasting pages, since an Archetype is chosen only at level 3. Any other class goes from Class straight to Skills.
+- **The text** is `creatures/creation_tutorial.yaml`, served with the catalog (`GET /api/creation` → `tutorial`) as the blocks the Compendium tab draws ([lib/doc_blocks.rb](../../lib/doc_blocks.rb)), so a wording change needs the server only. It takes `{{Config Key}}` substitution as the design documents do.
+- **The Bard's two charts** are built from the catalogs, never written out: each Perform skill as an instrument or a performance with its description (skills.yaml), and each with its Versatile Performance skills and the spells only it casts (as the Skills step shows them).
+- **Spells to consider** name spell series by key in three lists: like a D&D spell, iconic here, and not what its name suggests. A test checks each is still offered to the class.
+- **Items of note** are the magical ones: an Item with a Tier above 0, a property, a stored or inscribed spell, a guidance bonus or a description of its own. On a new character they are the picked equipment and starting gear; on a rebuild, what the character holds (`POST /api/creation/preview` → `notable_items`: `[{ name, description }]`).
+- **Reading time:** the longest path (the Bard's) is about 2,000 words, some ten minutes.
+
 ## Configuration
 
 | File | Provides |
@@ -61,8 +79,8 @@ Only a device marked New character; any other gets `409 not creating`.
 
 | Route | Does |
 |---|---|
-| `GET /api/creation` | The catalogs: point buy, races, classes (features, skill groups, spell selection, equipment options, starting gear), skills. |
-| `POST /api/creation/preview` | Body `{ "choices": {…}, "answers": [...]? }`: `{ errors: { step: [...] }, sheet, feat_slots, levels_owed }` — what each step still lacks, the sheet once race and class are chosen (with `answers`, as the levels leave it), the Feat Slots with their options, and the levels past 1 owed. Not a change: live updates are not told. |
+| `GET /api/creation` | The catalogs: point buy, races, classes (features, skill groups, spell selection, equipment options, starting gear), skills, and the [tutorial](#the-tutorial). |
+| `POST /api/creation/preview` | Body `{ "choices": {…}, "answers": [...]? }`: `{ errors: { step: [...] }, sheet, feat_slots, levels_owed, notable_items }` — what each step still lacks, the sheet once race and class are chosen (with `answers`, as the levels leave it), the Feat Slots with their options, and the levels past 1 owed. Not a change: live updates are not told. |
 | `POST /api/creation/levels` | Body `{ "choices": {…}, "answers": [...] }`: where the levels' answers lead, as `POST /api/level_up` answers. Not a change. |
 | `POST /api/creation` | Body `{ "choices": {…}, "answers": [...] }`: creates the character, takes its levels and assigns the device: `{ id }`, or `422` with the first error. |
 
@@ -92,5 +110,6 @@ characters, and a list to its first 100 entries.
 - **The Cleric's deity's favored weapon** is not offered: deities name no
   weapon yet.
 - **A Wizard's spellbook** is not among the starting gear.
+- **The tutorial** has no guide for the Druid, Fighter, Sorcerer or Wizard.
 
 The same steps rebuild an existing character, its old choices filled in: [rebuild_characters.md](rebuild_characters.md).

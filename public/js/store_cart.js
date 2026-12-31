@@ -109,12 +109,15 @@ function initCart(root) {
     const sp = spells.find((s) => s.name === name) || { tiers: [] };
     const prev = tierSel.value;
     tierSel.innerHTML = '';
-    sp.tiers.forEach((t) => {
+    // A Form some Tiers lack has no price there.
+    const form = card.querySelector('.spellitem-form').value;
+    const tiers = sp.tiers.filter((t) => t[form] != null);
+    tiers.forEach((t) => {
       const o = document.createElement('option');
       o.value = t.tier; o.textContent = t.tier;
       tierSel.appendChild(o);
     });
-    if (sp.tiers.some((t) => String(t.tier) === prev)) tierSel.value = prev;
+    if (tiers.some((t) => String(t.tier) === prev)) tierSel.value = prev;
   }
 
   // Read a Scrolls/Potions/Oils card into a priced state. The Spell list is

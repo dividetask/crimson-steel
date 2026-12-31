@@ -721,7 +721,7 @@ The Ascendancy (Check) half is tested in the JavaScript suite (`test/check_resol
 
 **Inherent DR is subtracted in resolve_attack_payload.** A Tier-3 defender struck by a Tier-1 attacker for net 12 takes `12 − (5 × 2) = 2`; the result reports `inherent_dr: 10`. No reduction applies when the attacker is equal or higher Tier.
 
-**Default Spell damage adds Quarter Mod, or Half Mod under `damage_mod: half`.** A casting stat of 14, a Tier 2 Spell and 3 Successes deal `3 + 2 + 3 = 8`; with `damage_mod: half` they deal `7 + 2 + 3 = 12`. Fire Dart (`quarter`) and Fire Bolt (`half`) cast with a stat of 18 and 3 net Successes deal `4 + 0.5 + 3 = 7` and `9 + 1 + 3 = 13` before Competency.
+**Default Spell damage adds Quarter Mod, or Half Mod under `damage_mod: half`.** A casting stat of 14, casting bonuses of 2 and 3 Successes deal `3 + 2 + 3 = 8`; with `damage_mod: half` they deal `7 + 2 + 3 = 12`. Fire Dart (`quarter`) and Fire Bolt (`half`) cast with a stat of 18 and 3 net Successes deal `4 + 3 = 7` and `9 + 3 = 12` before the casting bonuses. The Spell's Tier adds nothing; a penalty on the casting roll comes off.
 
 **Inherent DR also applies to spell damage (resolve_cast_payload).** A Tier-3 target hit by a Tier-1 caster's 14-damage spell takes `14 − (5 × 2) = 4`; it is subtracted from each resolved damage Effect (after Save halving) so preview and commit agree. None applies when the caster is equal or higher Tier; `caster.tier_bonus` (Glorious Charge) shrinks the gap.
 

@@ -326,7 +326,7 @@ module Creatures
         end
       end
 
-      # The spells such a Class picks from that it does not hold: [{ key:, label:, tier: }].
+      # The spells such a Class picks from that it does not hold: [{ key:, label:, tier:, series: }].
       def spell_options
         held = Array(@work[:classes][@key][:choices]['spellcasting']).map { |s| norm(s) }
         Advancement.spell_pool(selection['filter']).reject { |s| held.include?(norm(s[:key])) }

@@ -630,6 +630,7 @@ module CreatureSheet
     cat  = (Equipment.catalog rescue nil)
     keys = []
     inventory(accessor).each do |s|
+      next if Equipment.instance.beyond_tier("creature:#{accessor.id}", s)
       keys << s.stored_spell unless s.stored_spell.to_s.empty?
       next unless s.equipped && cat
       defn = (cat.definition_of(s.item_type) rescue nil) || {}

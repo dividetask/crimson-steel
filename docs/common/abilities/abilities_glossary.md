@@ -64,13 +64,13 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 **Area**: The area-of-effect of an Ability. Carries shape, size, and an Area Anchor.
 
-**Bonus Damage**: The Tier + Competency part of a Spell's default damage, with no mod and no successes. A splash deals it (abilities_design.md → *Elemental Ladder*), and it is the N of the Burning a Spell that deals no damage inflicts (Grease Fire).
+**Bonus Damage**: All your bonuses on the casting roll: a Spell's default damage, with no mod and no successes. A splash deals it (abilities_design.md → *Elemental Ladder*), and it is the N of the Burning a Spell that deals no damage inflicts (Grease Fire).
 
 **Aid the Outcome**: Your casting roll joins a creature's check. It is an assisting roll on a check the creature makes, and a hindering roll on an attack the creature defends against.
 
 **Area Anchor**: Where an Area is centered.
 
-**Light Level**: How lit a place is, on the scale Magical Darkness, Darkness, Dim, Normal, Bright, Magically Illuminated. A *step* is one place on that scale. *Magical Darkness:* complete and total darkness. Light is magically suppressed in the area. Only an effect of Tier 3 or higher creates it. Every creature inside has full concealment against all creatures, including those with darkvision. *Darkness:* complete and total darkness. Every creature inside has full concealment against all creatures without darkvision. *Dim:* every creature inside has partial concealment against all creatures further than 10 feet away, unless they have darkvision. *Normal:* normal light. *Bright:* sunlight. Creatures with light sensitivity are dazzled. *Magically Illuminated:* completely illuminated through a magical effect. Only an effect of Tier 3 or higher creates it. There are no shadows. Creatures with light sensitivity are blinded.
+**Light Level**: How lit a place is, on the scale Magical Darkness, Darkness, Dim, Normal, Bright, Magically Illuminated. A *step* is one place on that scale. Only an effect of Tier 3 or higher can create, lighten or darken Magical Darkness or Magical Illumination. *Magical Darkness:* complete and total darkness. Light is magically suppressed in the area. Every creature inside has full concealment against all creatures, including those with darkvision. *Darkness:* complete and total darkness. Every creature inside has full concealment against all creatures without darkvision. *Dim:* every creature inside has partial concealment against all creatures further than 10 feet away, unless they have darkvision. *Normal:* normal light. *Bright:* sunlight. Creatures with light sensitivity are dazzled. *Magically Illuminated:* completely illuminated through a magical effect. There are no shadows. Creatures with light sensitivity are blinded.
 
 **Light Descriptor**: Marks an effect that works through light. Some bonuses count only against such effects.
 
@@ -80,11 +80,19 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 **Language-Dependent**: The spell has no effect on a creature that does not share a language with the caster.
 
+**Mind-Affecting**: The spell works on the mind, as every enchantment spell does. It has its full effect on an ethereal creature.
+
 **Climb Speed**: You climb at this speed, and only need a climb check when the climb is especially hard.
 
 **Low-Light Vision**: See twice as far as a human in dim light: creatures in it have partial concealment against you only when further than 20 feet away.
 
 **Darkvision**: Can see in non-magical darkness as though there were bright light covering an area 5 feet per rank around them. This new sight is limited to black and white shapes and is unable to read flat text. Bright lights within the range of this spell can blind anyone using this spell.
+
+**Ethereal**: You are in an adjacent dimension to the material plane, where physics are slightly different. You see the material plane faintly, pass through solid non-magical matter, and are a spirit while in this place, subject to their limitations. You are unaffected by non-magical attacks, and magical weapons and damaging spells do half damage. Force damage and effects, and mind-affecting spells, take full effect. Other spells, such as Web and Grease, do nothing to you. You can affect the material plane only with force. Two ethereal creatures affect each other normally. As a spirit you are stopped by a ward of your Tier or higher; walls whose ward has no charge are ordinary matter to you. If you return inside something solid, you appear in the nearest open space.
+
+**Destroyed Soul**: A creature whose soul is destroyed cannot rise as undead or be brought back to life. Destroying a soul is a profoundly evil act.
+
+**Suffocation**: A creature that cannot breathe makes an Endurance check each round or gains a stage of fatigue. Once it is unconscious it takes major damage every round (conditions_design.md → *Suffocation*).
 
 ## Channeling
 

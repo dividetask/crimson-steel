@@ -8,12 +8,12 @@ RSpec.describe 'SpellDetail conditions' do
 
   it 'names the condition a Save inflicts, with what it does' do
     c = SpellDetail.view(Abilities.lookup('Confusion', axis_index: 0))[:conditions]
-    expect(c.map { |x| x[:name] }).to eq(['Confused'])
+    expect(c.map { |x| x[:name] }).to eq(['Confused', 'Mind-Affecting'])
     expect(c.first[:description]).not_to be_empty
   end
 
   it 'adds the conditions a higher version names in its text' do
-    expect(conditions('Fear', 0)).to eq(['Shaken'])
+    expect(conditions('Fear', 0)).to eq(['Shaken', 'Mind-Affecting'])
     expect(conditions('Fear', 1)).to include('Frightened', 'Panicked')
   end
 
@@ -33,7 +33,7 @@ RSpec.describe 'SpellDetail glossary terms' do
     c = SpellDetail.view(Abilities.lookup('Darkness', axis_index: 1))[:conditions]
     light = c.find { |x| x[:name] == 'Light Level' }
     expect(light[:description]).to include('Magical Darkness, Darkness, Dim, Normal, Bright, Magically Illuminated')
-    expect(light[:description]).to include('Only an effect of Tier 3 or higher creates it')
+    expect(light[:description]).to include('Only an effect of Tier 3 or higher can create, lighten or darken Magical Darkness or Magical Illumination.')
     expect(light[:description].lines.drop(1).map { |l| l[/\A[^:]+/] }).to eq(GlossaryDocs::LIGHT_LEVELS)
   end
 

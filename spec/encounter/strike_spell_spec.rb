@@ -108,16 +108,17 @@ RSpec.describe 'A Spell that strikes by itself', type: :request do
   describe 'Poisonous Vines' do
     def venom(who) = held(who).state.afflictions.transform_keys(&:to_s)['sleep_venom']
 
-    it 'inflicts sleep venom at its bonuses + Quarter Mod + net Successes, adding up' do
+    it 'inflicts sleep venom at its damage + twice its Tier, adding up' do
       cast!(POISON)
       strike!(@failed, spell: POISON, commit: false)
-      expect(JSON.parse(last_response.body)).to include('poison' => 3 + 3 + 2 + (16 / 4) + 2)
+      damage = (16 / 4) + 3 + 2 + 2 + 2 # Quarter Mod, Competency, Inherent, a held and flat-footed target, net Successes
+      expect(JSON.parse(last_response.body)).to include('damage' => damage, 'poison' => damage + (2 * 3))
       expect(venom(@failed)).to be_nil
       strike!(@failed, spell: POISON)
-      expect(venom(@failed)[:potency]).to eq(14)
+      expect(venom(@failed)[:potency]).to eq(19)
       Encounter.state.instance_variable_set(:@time_tick, Encounter.state.time_tick.to_i + 1)
       strike!(@failed, spell: POISON)
-      expect(venom(@failed)[:potency]).to eq(28)
+      expect(venom(@failed)[:potency]).to eq(38)
     end
 
     it 'inflicts none on a hit that deals no damage' do

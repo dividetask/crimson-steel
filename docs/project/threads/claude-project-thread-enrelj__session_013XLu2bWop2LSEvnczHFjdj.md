@@ -341,3 +341,121 @@
 - Merged `claude/project-thread-13xxim`, without its builds and logs.
 
 **Open:** Shape Stone is the next group; Brett is shown it in the project chat.
+
+## 32. Shape Stone settled (2026-12-30, in the project chat)
+
+**Said, in order:**
+- To an earlier version: "This is circumstances focus as it is very specific. There should be a dex save to jump out. T1 Soften Earth (Close, 20' cubic square. As Muddy Ground, but the penalty is -2. Any stone in the area turns into clay that can be dug by hand. This isnt a dimensional space like create pit and this no one is lifted out when the spell ends"
+- To the four Tiers with Quicksand, "Should difficult terrain cost double movement?" and "Should Earth clerics get the group?": "Difficult terrain is double movement. This spell is awesome. You forgot clerics, I'm sure there is an appropriate domain . Approved"
+
+**Done:**
+- Shape Stone is in the catalog at Tiers 0 to 3 (Muddy Ground, Soften Earth, Stone Shape, Quicksand), for Arcana, Druidic and the Earth domain, with the stone hand as its icon (Claude's pick). Tiers 1 and 2 say in their text that the area is a cube, since the app shows an area only as a square.
+- New rule: every square of difficult terrain costs double movement (encounter_design.md).
+- The penalty to dodge, and Wall of Force's on ranged attacks, are written "Circumstance (Focus)". The rules had (focus) for competency alone. It marks how narrow the penalty is; it still stacks as circumstance.
+- For Quicksand the app asks the Dexterity save at the cast, then the Strength save on entering and at the end of a turn. The Game Master calls for the Strength save right after a failed Dexterity save, and for pinned and buried.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open:** no rule says what happens to a creature that cannot breathe; one is suggested to the coordinator. Blink is the last group; Brett is shown it in the project chat.
+
+## 33. Blink settled (2026-12-30, in the project chat)
+
+**Said:** "Do explain ethereal in spell descriptions. T1 Flicker (Reaction, Self, about a second): You turn ethereal for about a second, just as something is about to hit you. That's all. T2 Blink (Main Action, Self, rank turns): You flicker in and out of the world. As a reaction or move action, you can turn ethereal for about a second, as Flicker or Phase. T3 Mass Blink (Main Action, 10' radius around you, rank minutes): You and every willing creature in the area become gains the effects of Blink. Ethereal (new rules entry): You are in an adjacent dimension to the material plane where physics are slightly different. You see the material plane faintly and pass through solid non magical matter and are a spirit while in this place subject to their limitations. You are unaffected by non magical attacks, and magical weapons do half damage. Force damage and effects take full effect. If you return inside something solid, you appear in the nearest open space."
+
+**Read as:** "Do explain" is "Don't explain", since the entry defines it once. The coordinator told Brett so.
+
+**Done:**
+- Blink is in the catalog at Tiers 0 to 3 (Phase, Flicker, Blink, Mass Blink), for Arcana, Woodwind and the Travel domain, in Brett's words with small slips fixed. Phase is as the coordinator last posted it. The icon is the white vortex (Claude's pick).
+- Ethereal is a glossary entry, shown on the spell screen wherever a description says the word.
+- Flicker has no Scroll: reading one is too slow for a reaction. A version can now be marked `no_scroll`, and the store leaves it out.
+- All 16 draft series are settled.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open, reported to the coordinator:** no rule says what a spirit's limitations are; what spells other than force do to an ethereal creature; whether it can attack, cast on or touch the material world; whether two ethereal creatures affect each other normally; whether an enchanted wall stops it at any Tier or only by the ward's Tier.
+
+## 34. Summon Mount and spirits (2026-12-30, in the project chat)
+
+**Said:** "You know these mounts are inhabited by spirits and thus may not serve willingly."
+
+**Done:** the rules on calling, spirits, Handle Animal and Bridled Spirit were looked up for the coordinator, with a suggestion for each Tier. "The steed serves willingly and well" in the catalog contradicts them. Nothing changed yet.
+
+## 35. Summon Mount settled (2026-12-30, in the project chat)
+
+**Said:** Brett wrote all four Tiers, replacing the coordinator's rework:
+- "T0 Summon Pack Animal: rank 10 minutes. Condense a mule or donkey for a passing nature spirit to inhabit. The spirit controls it, not you. It carries your gear if you win it over with a Handle Animal check. On a failure it refuses and future attempts might automatically fail depending on DM discretion."
+- "T1 Summon Mount: rank hours. As Summon Pack Animal, but a light horse or pony that will carry a rider. Handle animal checks may be attempted once per rank. Failing requires rerolling the casting duration and waiting for another nature spirit to arrive."
+- "T2 Summon Warhorse: As Summon Mount, but a tier 2 warhorse, with a military saddle and barding."
+- "T3 Summon Exotic Mount: As Summon Warhorse, but a mount of Tier 2 or lower that can fly or swim, such as a griffon or giant eagle. You can call a spirit you have met to inhabit it."
+
+**Rejected:** the coordinator's offering of something the spirit wants, and its lines on which mounts fight.
+
+**Done:**
+- Summon Mount is in the catalog at Tiers 0 to 3, for Arcana, Druidic and the Travel and Nature domains (the coordinator's pick, told to Brett), with a casting time of 1d10 turns. It replaces the single Tier 1, whose steed "serves willingly and well".
+- A fault this brought out: the Bloodrager picked whole groups, each counted at its lowest Tier. Summon Mount was the last group starting at Tier 1, so a Bloodrager could no longer pick its Tier 1 spell or level up; and picking Blink as a Tier 0 spell gave its Tier 2 version. It now picks single versions, on the server and in the app, as its text says ("a number of tier 0 and tier 1 spells"). No character in the campaign is a Bloodrager.
+- Nothing limits how many mounts a caster can have; Brett's text doesn't.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open:** the *Nature Spirits* table holds fire, water, wind, fungus and tree spirits, and animals are on *Wild Animal Spirits*. Which one "a passing nature spirit" means is asked of the coordinator.
+
+## 36. Timely Inspiration settled (2026-12-30, in the project chat)
+
+**Said, in order:**
+- "I don't want it saying add your successes. This what aid a check means. This spell should grant a +tier bonus on the check for all tiers. It should indicate this can be used after the roll. T1 can aid as well as grant the bonus. T2 should affect multiple allies when they all are affected by the same effect and give the bonus as a penalty to the caster (does it do that already?) T3 is the same but the bonuses persist for rank turns"
+- "T2 Rallying Cry (Medium, instant): As Timely Inspiration, but can target an enemy attack or other hostile effect granting the bonus to any ally saving or otherwise reacting to it. the bonus is +2. The creature that caused the effect takes a -2 Morale penalty to its roll against them."
+- To the coordinator's claim that the penalty would then be -4: "How would the enemy take -4. Penalties don't stack"
+- "Don't give this to clerics. This is just bards"
+
+**Rejected:** the War domain; leaving the penalty line out. Claude had told the coordinator that the line would count the penalty twice, which was wrong: a bonus crosses to the other side with its type kept, and a type never stacks with itself.
+
+**Done:**
+- Timely Inspiration is in the catalog at Tiers 0 to 3 (Encouraging Word, Timely Inspiration, Rallying Cry, Heroic Inspiration), for Perform (Brass), (Dance) and (Sing), with no domain. No Scroll (the coordinator's pick, told to Brett): `no_scroll` now works on a whole spell. The icon is the horn in place of the hourglass (Claude's pick).
+- The app's offer to aid an ally under attack uses the highest version the Bard knows from Tier 1 up. Tiers 0, 2 and 3 can be cast as a reaction on anyone's turn.
+
+**Open, in open_items.md:** the app does not offer it after the roll, on other checks, or add the Morale bonus and penalty.
+
+## 37. Trailsense and Trackless Step settled (2026-12-30, in the project chat)
+
+**Said, in order:**
+- To Tier 3's "this includes creatures of your own Tier": "This implies the earlier ones cannot see creatures of a higher tier, but they don't say that. Let's remove this. Allow the earlier one to see higher tier creatures. Druids will need an ability that hides them from such effects similiar to Dnd's leave no trail. What's this rank minutes? What benefit is there for the spell lasting longer?"
+- Tier 0: "You see the trails left around you in the last rank days, and can follow them as you move. Each trail shows its direction, its age to within a few hours, the creature's Tier, and the outline of any vehicles."
+- "T2 Greater Trailsense (2 turns to cast, 40' radius per rank, rank hours): As Keen Trailsense, but you can glimpse vague emotions felt by each creature."
+- "T3 True Trailsense (1 turn to cast, 80' radius per rank, rank hours): As Greater Trailsense, but trails go back rank weeks, and you can watch what each creature did as it passed, though you hear nothing and only see a rough outline of the creature."
+- "Trackless Step (Druid class ability, level 2). You leave no trail on natural ground and cannot be directly tracked by spells or mundane methods, however spells can track you indirectly such as speak with plants or spirits. This ability can be suppressed as a free action"
+
+**Rejected:** Claude's draft of Trackless Step, with a penalty to trackers and a limit by Tier; seeing creatures clearly at any Tier.
+
+**Done:**
+- Trailsense is in the catalog at Tiers 0 to 3 (Faint, Keen, Greater, True), for Arcana, Druidic and the Nature domain (the coordinator's pick, told to Brett). Its area moves with the caster, which is what a longer duration is for.
+- Trackless Step is a Druid ability at class level 2, for every archetype. It hides the Druid alone.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open:** Web is the last group.
+
+## 38. Ethereal, suffocation and difficult terrain (2026-12-30, in the project chat)
+
+**Said:**
+- To "should Summon Mount say wild animal spirit, and are my five ethereal suggestions and the suffocation rule approved?": "Yes"
+- "Note hampered and difficult terrain should stack meaning quarter movement"
+- On Web, still open: "T0 Sticky Bolt (Close, one creature, rank turns): Target creature makes a save or is hampered. The webs can be removed as a full round action removing the hampered effect." Tier 1 as the coordinator showed it. "Add poison to Great Web. Indicate there are tiny spiders that will nip your flesh inflicting poison on anyone starting their turn in webs." "Conjuration is correct". "Nothing fits cleric domains? What are the domains again?"
+
+**Done:**
+- Summon Mount calls a wild animal spirit at Tiers 0 and 1.
+- Ethereal: damaging spells do half; effects on the mind work in full; an ethereal creature affects the world only with force; two ethereal creatures affect each other normally; a ward stops one by the ward's Tier, and a wall whose ward has no charge is ordinary matter. What limits a spirit is that wards stop it, until Brett says more.
+- Suffocation is a rule (conditions_design.md → *Suffocation*). Its penalty is typed circumstance, since every penalty needs a type. The spell screen explains it for Quicksand.
+- Hampered and difficult terrain stack: a quarter of the speed.
+- For the coordinator: every domain with its spells, the poison rules, a line for Great Web that uses spider venom, and Cunning ("the snare that catches") as Web's domain.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open:** Web's Tiers 2 and 3 and its domain.
+
+## 39. Web settled, and mind-affecting (2026-12-31, in the project chat)
+
+**Said:** "Cunning is perfect, and trickery as well actually. Web is approved. Let's keep ethereal unaffected by web and grease, but mind effecting still affects it. That would be interesting having that tag actually be beneficial."
+
+**Done:**
+- Web is in the catalog at Tiers 0 to 3 (Sticky Bolt, Lesser Web, Web, Great Web), as convergence (conjuration), for Arcana, Druidic and the Cunning and Trickery domains. Great Web's spiders give spider venom at the start of a turn in the web, as Deadly Cloud gives its poison.
+- Sticky Bolt's webs can be pulled off by the target or by a creature next to it (the coordinator's pick, told to Brett).
+- Ethereal: spells such as Web and Grease do nothing to you unless they are force; mind-affecting spells work in full.
+- No spell had a mind-affecting tag. It exists now, on every enchantment spell (the school is "Influencing the minds of others"), and shows on the spell screen.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open:** whether Message and Surface Thoughts (augury, telepathy, with Wisdom saves) should be mind-affecting too. Every spell group on the list is settled.

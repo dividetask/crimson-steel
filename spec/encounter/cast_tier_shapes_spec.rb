@@ -118,9 +118,9 @@ RSpec.describe 'A cast uses its own Tier\'s Variant', type: :request do
     it 'halves Rain of Fire on a Dexterity save, with no defense to subtract' do
       body = resolve('Rain of Fire', targets: [{ id: @one[:id], save: { successes: 1 } },
                                            { id: @two[:id], save: { successes: 5 } }])
-      # Half Mod 9 (attribute 18) + Tier 3 + 3 Successes.
-      expect(outcome(body, @one)).to eq(['failed_save', 15])
-      expect(outcome(body, @two)).to eq(['saved_halved', 7])
+      # Half Mod 9 (attribute 18) + Inherent + 3 Successes.
+      expect(outcome(body, @one)).to eq(['failed_save', 17])
+      expect(outcome(body, @two)).to eq(['saved_halved', 8])
     end
 
     it 'leaves Rain of Fire\'s own area on the Map for its duration' do
@@ -133,7 +133,7 @@ RSpec.describe 'A cast uses its own Tier\'s Variant', type: :request do
 
     it 'resolves a series named by its key at the Tier sent with it (an Item\'s spell)' do
       body = resolve('Fire', tier: 3, targets: [{ id: @one[:id], save: { successes: 5 } }])
-      expect(outcome(body, @one)).to eq(['saved_halved', 7])
+      expect(outcome(body, @one)).to eq(['saved_halved', 8])
     end
   end
 end

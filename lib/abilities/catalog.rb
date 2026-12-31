@@ -25,8 +25,6 @@ module Abilities
     POLARITIES = %w[positive forced].freeze
     # Which mod of the casting attribute a Spell adds to its default damage.
     DAMAGE_MODS = %w[none quarter half].freeze
-    DAMAGE_BONUSES = %w[competency skill_total].freeze
-    DAMAGE_SUCCESSES = %w[successes aces].freeze
 
     attr_reader :config, :catalog, :stateful, :modifier_abilities, :roll_tables
 
@@ -216,6 +214,9 @@ module Abilities
       err(name, 'skills must be a list') unless skills.is_a?(Array)
       skills.each do |s|
         err(name, "unknown casting skill #{s.inspect}") unless @config.casting_skill?(s)
+        if s == 'invocation' && Array(a['domains']).any?
+          err(name, 'must not list invocation beside a domain (abilities_design.md → domains)')
+        end
         if @config.universal_casting_skills.include?(s)
           err(name, "must not list the universal casting skill #{s.inspect}")
         end
@@ -335,10 +336,6 @@ module Abilities
       ([a] + Array(a['variant_overrides']).grep(Hash)).each do |fields|
         mod = fields['damage_mod']
         err(name, "unknown damage_mod #{mod.inspect}") unless mod.nil? || DAMAGE_MODS.include?(mod.to_s)
-        b = fields['damage_bonus']
-        err(name, "unknown damage_bonus #{b.inspect}") unless b.nil? || DAMAGE_BONUSES.include?(b.to_s)
-        ds = fields['damage_successes']
-        err(name, "unknown damage_successes #{ds.inspect}") unless ds.nil? || DAMAGE_SUCCESSES.include?(ds.to_s)
       end
 
       has_damage_type = !dts.empty?

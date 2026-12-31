@@ -323,7 +323,7 @@ module Abilities
 
     def apply_defaults!(a)
       spell = (a['type'] == 'spell')
-      a['skills'] ||= ['arcana'] if spell
+      a['skills'] ||= [] if spell
       a['save'] ||= []
       a['items'] ||= [] if spell
       if a['requires_willing'].nil?
@@ -340,7 +340,7 @@ module Abilities
       end
       unless a['item_only']
         items = a['items'] || []
-        extra = @config.universal_item_forms.reject { |i| items.include?(i) }
+        extra = @config.universal_item_forms.reject { |i| items.include?(i) || (i == 'scroll' && a['no_scroll']) }
         a['items'] = items + extra
       end
     end

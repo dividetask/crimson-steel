@@ -91,6 +91,7 @@ RSpec.describe 'Equip and Reconcile Loadout' do
     end
 
     it 'uses hand:<index> keys for multiple equipped Weapons' do
+      allow(Equipment).to receive(:owner_tier).and_return(2)
       ench = { 'Sharp' => { 'min_tier' => 1, 'cost' => 0, 'applies_to' => ['melee'],
                             'display' => { 'word' => 'Sharp' },
                             'effects' => [{ 'target_key' => 'str', 'bonus_type' => 'Guidance', 'amount' => 1 }] } }

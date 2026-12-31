@@ -38,13 +38,13 @@ RSpec.describe 'A burst' do
     let(:aimed)  { state.add_combatant('2')[:id] }
     let(:near)   { state.add_combatant('3')[:id] }
 
-    # Half Mod 5 (Charisma 10) + Tier 2 + the Successes behind it.
+    # Half Mod 5 (Charisma 10) + bonuses 2 + the Successes behind it.
     def burst(successes:, targets:, burst: true)
       state.resolve_cast_payload(
         commit: false,
         caster: { id: caster, dice: 4, speed: 0, successes: successes },
         spell: { name: 'Fire Burst', tier: 2, mana_cost: 0, attack_roll: true, burst: burst,
-                 damage_type: 'fire', damage_mod: 'half', cast_competency: 0 },
+                 damage_type: 'fire', damage_mod: 'half', cast_bonus: 2 },
         targets: targets
       )[:targets]
     end
@@ -262,18 +262,18 @@ RSpec.describe 'A burst' do
       body = resolve([{ id: @ogre[:id], defense: { choice: 'none' } },
                       { id: @goblin[:id], save: { successes: 0 } },
                       { id: @wolf[:id], save: { successes: 5 } }])
-      # Fire Burst (Tier 1, `splash: bonus`): Half Mod 9 (attribute 18) + Tier 1
-      # + 3 Successes = 13 on the hit; Bonus Damage is Tier 1 + Competency 0.
-      expect(outcome(body, @ogre)).to eq(['hit', 13])
-      expect(outcome(body, @goblin)).to eq(['failed_save', 1])
-      expect(outcome(body, @wolf)).to eq(['saved_halved', 0])
+      # Fire Burst (Tier 1, `splash: bonus`): Half Mod 9 (attribute 18) + Inherent 2
+      # + Flatfooted 1 + 3 Successes on the hit; Bonus Damage is Inherent 2.
+      expect(outcome(body, @ogre)).to eq(['hit', 15])
+      expect(outcome(body, @goblin)).to eq(['failed_save', 2])
+      expect(outcome(body, @wolf)).to eq(['saved_halved', 1])
     end
 
     it 'leaves the aimed-at creature no damage when it defends' do
       body = resolve([{ id: @ogre[:id], defense: { choice: 'dodge', successes: 5, dice: 5, speed: 0 } },
                       { id: @goblin[:id], save: { successes: 0 } }])
       expect(outcome(body, @ogre)).to eq(['defended', nil])
-      expect(outcome(body, @goblin)).to eq(['failed_save', 1])
+      expect(outcome(body, @goblin)).to eq(['failed_save', 2])
     end
 
     it 'leaves nothing on the Map once it has resolved' do

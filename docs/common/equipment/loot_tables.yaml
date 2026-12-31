@@ -1179,9 +1179,6 @@ loot_tables:
       - { equipped: true, item: { item: Rapier } }
       - item: { item: Dagger }
       - item: { item: Trinket, name: "Well-worn lute" }
-      - when: { spell: Healing Word }
-        chance: 0.5
-        item: { item: Scroll of Healing Word }
       - when: { spell: Charm }
         chance: 0.3
         item: { item: Scroll of Charm }

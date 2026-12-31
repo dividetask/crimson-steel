@@ -5,7 +5,7 @@
 #
 # Defaults (omit the field when it matches):
 #   activation_time: main
-#   skills: [arcana]
+#   skills: [] (a spell that names none is learned only through its domains; one with domains never names invocation)
 #   items: []
 #   requires_willing: false (true when target: self)
 
@@ -22,8 +22,8 @@ Acid:
   # Elemental Ladder (abilities design) sets shape, range, damage_mod and
   # the lingering and repeating damage. Tier names drafted for review.
   variant_overrides:
-    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of acid strikes one creature." }
-    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, description: "A burst of acid strikes one creature and splashes the creatures around it." }
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of acid strikes target creature." }
+    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, description: "A burst of acid strikes target creature and splashes the creatures around it." }
     - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, description: "A ball of acid bursts over the area." }
     - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, description: "Acid rains down on the area." }
   description: "Acid, from a single dart to a rain of acid."
@@ -41,8 +41,8 @@ Electricity:
   # Elemental Ladder (abilities design) sets shape, range, damage_mod and
   # the lingering and repeating damage. Tier names drafted for review.
   variant_overrides:
-    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of lightning strikes one creature." }
-    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: full, success: halved, fumble: shock, duration: 1 turn }], description: "A burst of lightning strikes one creature and splashes the creatures around it." }
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of lightning strikes target creature." }
+    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: full, success: halved, fumble: shock, duration: 1 turn }], description: "A burst of lightning strikes target creature and splashes the creatures around it." }
     - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: shock, success: halved, fumble: [shock, stunned], duration: 1 turn }], description: "A ball of lightning bursts over the area." }
     - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: [shock, stunned], success: [halved, shock], duration: 1 turn }], description: "Lightning rains down on the area." }
   description: "Lightning, from a single dart to a thunderstorm."
@@ -60,8 +60,8 @@ Cold:
   # Elemental Ladder (abilities design) sets shape, range, damage_mod and
   # the lingering and repeating damage. Tier names drafted for review.
   variant_overrides:
-    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of frost strikes one creature." }
-    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: full, success: halved, fumble: hampered, duration: 1 turn }], description: "A burst of frost strikes one creature and splashes the creatures around it." }
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of frost strikes target creature." }
+    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: full, success: halved, fumble: hampered, duration: 1 turn }], description: "A burst of frost strikes target creature and splashes the creatures around it." }
     - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: hampered, success: halved, fumble: partially_frozen, duration: 1 turn }], description: "A ball of frost bursts over the area." }
     - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: partially_frozen, success: [halved, hampered], duration: 1 turn }], description: "Ice rains down on the area." }
   description: "Cold, from a single dart to an ice storm."
@@ -113,7 +113,7 @@ Mockery:
   subschool: emotion
   range: Close
   target: "1"
-  properties: [language_dependent]
+  properties: [language_dependent, mind_affecting]
   damage_type: emotional
   skills: [perform_sing, perform_comedy]
   save:
@@ -121,10 +121,8 @@ Mockery:
       fail: flustered
       success: "0"
   duration: rank turns
-  damage_bonus: skill_total
   variant_overrides:
     - duration: 1 turn
-      damage_successes: aces
       description: "Hurl stinging insults at target creature. It makes a save or takes emotional damage and is flustered; on a success it takes half."
     - damage_mod: half
       prerequisite: Petty Mockery
@@ -148,6 +146,7 @@ Grudge:
   tier: [0, 1, 2, 3]
   name: [Petty Grudge, Grudge, Seething Feud, Blood Feud]
   school: enchantment
+  properties: [mind_affecting]
   subschool: emotion
   domains: [Vengeance]
   skills: [arcana, perform_]
@@ -170,6 +169,7 @@ Despair:
   tier: [0, 1, 2, 3]
   name: [Pang of Despair, Despair, Crushing Despair, Overwhelming Grief]
   school: enchantment
+  properties: [mind_affecting]
   subschool: emotion
   domains: [Despair]
   skills: [arcana, perform_]
@@ -296,11 +296,53 @@ Wall of Force:
   range: Medium
   duration: rank turns
   variant_overrides:
-    - { range: Close, channel: { mode: maintain }, description: "Conjure a straight pane of force with Strength 12, up to 10' long and 10' high. It pushes back whatever tries to cross it. A creature can use a Main Action to push through with a Strength check against the force's Strength. On a failure it stays where it is. Ranged attacks through the force take a -1 Circumstance penalty." }
+    - { range: Close, channel: { mode: maintain }, description: "Conjure a straight pane of force with Strength 12, up to 10' long and 10' high. It pushes back whatever tries to cross it. A creature can use a Main Action to push through with a Strength check against the force's Strength. On a failure it stays where it is. Ranged attacks through the force take a -1 Circumstance (Focus) penalty." }
     - { description: "As Force Pane, but with Strength 16, up to 20' long and 10' high. The penalty is -2." }
     - { description: "As Force Barrier, but straight or curved, with Strength 20, up to 40' long and 20' high. The penalty is -4." }
     - { area: { shape: square, size: 2, anchor: point }, duration: rank minutes, description: "Conjure walls and a roof of force with Strength 24 around the area, pushing both inward and outward. They are crossed as Force Pane, and the penalty is -6." }
   description: "Conjures a wall of force blocking passage."
+
+Shape Stone:
+  type: spell
+  tier: [0, 1, 2, 3]
+  name: [Muddy Ground, Soften Earth, Stone Shape, Quicksand]
+  school: transmutation
+  subschool: alteration
+  domains: [Earth]
+  skills: [arcana, druidic]
+  range: Close
+  duration: rank turns
+  variant_overrides:
+    - { area: { shape: square, size: 2, anchor: point }, description: "Turn earth or sand in the area into mud, which is difficult terrain. Creatures in the mud take a -1 Circumstance (Focus) penalty to dodge." }
+    - { area: { shape: square, size: 4, anchor: point }, duration: rank minutes, description: "As Muddy Ground, but the area is a 20' cube and the penalty is -2. Any stone in the area turns into clay that can be dug by hand." }
+    - { range: Touch, area: { shape: square, size: 6, anchor: point, zone: false }, duration: permanent, description: "Reshape stone in the area, a 30' cube, into any form, fine detail included, such as a door, a statue or a weapon. You can also open or seal a passage." }
+    # The cast asks the Dexterity save; the Strength save that follows a failed
+    # one, and the steps after held, are the Game Master's.
+    - range: Medium
+      area: { shape: circle, size: 4, anchor: point, on_enter: [{ attribute: str, fail: held, success: "0" }], on_end_of_turn: [{ attribute: str, fail: held, success: "0" }] }
+      save: [{ attribute: dex, fail: "0", success: "0" }]
+      duration: rank hours
+      description: "Turn earth and stone on the ground in the area into quicksand, which is difficult terrain. Creatures in it take a -6 Circumstance (Focus) penalty to dodge. When this is cast, each creature in the area makes a Dexterity save to jump to the nearest square outside. A creature that fails, enters later or ends its turn in the quicksand makes a Strength save. Each failure drags it one step deeper: held, then pinned, then buried and unable to breathe. Breaking free raises it one step. When the spell ends, the ground hardens around anyone still in it, who must be dug out."
+  description: "Soften earth and stone beneath your hands, and shape them as a potter shapes clay."
+
+Blink:
+  type: spell
+  tier: [0, 1, 2, 3]
+  name: [Phase, Flicker, Blink, Mass Blink]
+  school: convergence
+  subschool: planar
+  domains: [Travel]
+  skills: [arcana, perform_woodwind]
+  range: Self
+  target: self
+  duration: rank turns
+  variant_overrides:
+    - { duration: 1 round, description: "Each time you use a move action, you can pass through one creature, or one door, grate or wall up to 6\" thick." }
+    # A Scroll takes a main action on its reader's own turn: too late to answer an attack.
+    - { activation_time: reaction, duration: instant, no_scroll: true, description: "You turn ethereal for about a second, just as something is about to hit you." }
+    - { description: "You flicker in and out of the world. As a reaction or move action, you can turn ethereal for about a second, as Flicker or Phase." }
+    - { target: null, area: { shape: circle, size: 2, anchor: caster, zone: false }, duration: rank minutes, description: "You and every willing creature in the area gain the effects of Blink." }
+  description: "Step sideways out of the world, and let walls and blades pass through you like mist."
 
 Foresight:
   type: spell
@@ -344,26 +386,36 @@ Jingle:
   tier: [0, 1, 2, 3]
   prefix: [Faint, Lesser, Steady, Grand]
   school: enchantment
+  properties: [mind_affecting]
   subschool: delusion
   range: Close
   target: "1"
-  save:
-    - attribute: wis
-      fail: jingled
-      success: "0"
+  save: [{ attribute: wis, fail: jingled, success: jingled, success_duration: 1 turn }]
   duration: rank turns
+  activation_time: bonus
+  condition_values: { jingled: 1 }
+  target_escape_save: { action: full turn, attribute: wis, unpenalized: true }
   skills: [perform_sing, perform_oratory]
   variant_overrides:
-    - description: "A tune sticks in one creature's head: on a failed Wisdom save it takes a -1 Circumstance penalty to every reaction and Perception check."
-    - duration: rank minutes
-      description: "A tune sticks in one creature's head: on a failed Wisdom save it takes a -2 Circumstance penalty to every reaction and Perception check."
-    - duration: rank hours
-      description: "A tune sticks in one creature's head: on a failed Wisdom save it takes a -2 Circumstance penalty to every reaction, Perception check and Intelligence save."
-    - range: Medium
+    - duration: 1 turn
+      save: null
+      target_escape_save: null
+      polarity: forced
+      effects: [jingled]
+      description: "A tune sticks in target creature's head, giving it a -1 Circumstance penalty to reactions and saves."
+    - description: "As Faint Jingle, but it lasts longer. On a successful save it lasts only 1 turn. An affected creature can use a Full Turn to make another save, without the penalty, that ends the tune."
+    - range: Self
       target: null
-      area: { shape: circle, size: 6, anchor: target }
-      duration: rank hours
-      description: "A tune sticks in the head of every foe in the area: each that fails a Wisdom save takes a -3 Circumstance penalty to every reaction, Perception check, Intelligence save and concentration check."
+      area: { shape: circle, size: Close, anchor: caster, foes: true, zone: false }
+      condition_values: { jingled: 2 }
+      description: "As Lesser Jingle, but it affects every enemy in Close range, and the penalty is -2 and also applies to concentration checks."
+    - activation_time: main
+      range: Self
+      target: null
+      area: { shape: circle, size: Long, anchor: caster, foes: true, zone: false }
+      condition_values: { jingled: 3 }
+      turn_save: { attribute: wis, damage_type: emotional }
+      description: "As Steady Jingle, but it affects every enemy in Long range and the penalty is -3. At the start of each of its turns, an affected creature makes a save or takes Bonus Damage, which is emotional."
   description: "A tune that sticks in a creature's head and dulls its reactions."
 
 Rending Chord:
@@ -374,6 +426,7 @@ Rending Chord:
   subschool: amplification
   range: Close
   target: "1"
+  duration: concentration
   attack_roll: true
   damage_type: slashing
   skills: [perform_string, perform_dance]
@@ -384,11 +437,12 @@ Rending Chord:
     description: "Repeat the spell against the same target."
   variant_overrides:
     - channel: null
-      description: "A struck chord sends cutting sound at target foe. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +0, and the target's armor takes a quarter of the damage dealt as Durability Damage."
-    - description: "Concentrate on striking chords at target foe; repeat each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +2, and the target's armor takes a quarter of the damage dealt as Durability Damage."
+      duration: instant
+      description: "A struck chord sends cutting sound at target creature. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +0, and the target's armor takes a quarter of the damage dealt as Durability Damage."
+    - description: "Concentrate on striking chords at target creature; repeat each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +2, and the target's armor takes a quarter of the damage dealt as Durability Damage."
     - range: Medium
       channel: { mode: fire, attack_roll: true, apply_on_cast: true, retarget: true, description: "Repeat the spell against any foe within range." }
-      description: "Concentrate on striking chords at target foe; you may change targets each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +4, and the target's armor takes a quarter of the damage dealt as Durability Damage."
+      description: "Concentrate on striking chords at target creature; you may change targets each turn. Roll an attack with your casting skill: it deals slashing damage by Spiritual Weapon's formula +4, and the target's armor takes a quarter of the damage dealt as Durability Damage."
     - range: Medium
       target: null
       area: { shape: circle, size: 4, anchor: point }
@@ -558,8 +612,8 @@ Sacred Flame:
   # Elemental Ladder (abilities design) sets shape, range, damage_mod and
   # the lingering and repeating damage. Tier names drafted for review.
   variant_overrides:
-    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of radiant energy strikes one creature." }
-    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, description: "A burst of radiant energy strikes one creature and splashes the creatures around it." }
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of radiant energy strikes target creature." }
+    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, description: "A burst of radiant energy strikes target creature and splashes the creatures around it." }
     - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, description: "A ball of radiant energy bursts over the area." }
     - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, description: "Holy light rains down on the area." }
   description: "Radiant energy, from a single dart to a rain of holy light."
@@ -578,7 +632,7 @@ Command:
       success: "0"
   duration: "1 turn"
   skills: [arcana, perform_string, perform_oratory, invocation]
-  properties: [language_dependent]
+  properties: [language_dependent, mind_affecting]
   variant_overrides:
     - { description: "Target creature is unable to move upon a failed save." }
     - { description: "Target creature is compelled to obey one of the following commands upon a failed save: drop (held items), approach, flee, or stay." }
@@ -591,7 +645,7 @@ Divine Favor:
   prefix: [Trivial, Lesser, Standard, Improved]
   school: pneumancy
   subschool: blessing
-  domains: [War]
+  domains: [War] # names no skill: only a War Cleric learns it
   activation_time: bonus
   range: Self
   target: object
@@ -628,11 +682,10 @@ Spiritual Weapon:
   prefix: [Trivial, Lesser, Standard, Improved]
   school: convergence
   subschool: force
-  domains: [War]
+  domains: [War] # names no skill: only a War Cleric learns it
   range: Medium
   target: "1"
   duration: "rank turns"
-  skills: [invocation]
   channel:
     mode: auto
     attack_roll: true
@@ -653,6 +706,7 @@ Paralysis:
   advanced: true
   skills: [arcana, invocation]
   school: enchantment
+  properties: [mind_affecting]
   subschool: compulsion
   range: Close
   target: "1"
@@ -664,17 +718,22 @@ Paralysis:
   target_escape_save: { action: free, attribute: wis }
   duration: rank turns
   variant_overrides:
-    - duration: "1 turn"
-      save:
+    - save:
         - attribute: wis
           fail: hampered
-          fumble: stunned
+          fumble: [hampered, stunned]
           success: "0"
+          condition_durations: { stunned: "1 turn" }
       target_escape_save: null
-      description: "Target creature makes a save or is hampered; on a fumble it is stunned."
-    - duration: "1 turn"
+      description: "Target creature makes a save or is hampered; on a fumble it is also stunned for 1 turn."
+    - save:
+        - attribute: wis
+          fail: [paralyzed, hampered]
+          success: "0"
+          above: { attribute: wis, score: 10, fail: [stunned, hampered], success: "0" }
+          condition_durations: { paralyzed: "1 turn", stunned: "1 turn" }
       target_escape_save: null
-      description: "Target creature makes a save or is paralyzed. A creature with a Wisdom higher than 10 is stunned on a failed save, and hampered on a successful one."
+      description: "Target creature makes a save or is paralyzed for one round and hampered for the remaining duration. A creature with a Wisdom higher than 10 is stunned for one round instead of paralyzed."
     - description: "Target creature makes a save or is paralyzed. A creature with a Wisdom higher than 10 is stunned on a failed save, and hampered on a successful one. At the start of each of its turns, an affected creature makes another save to end the effect."
     - save:
         - attribute: wis
@@ -722,18 +781,18 @@ Silence:
             fail: silenced
             success: "0"
         description: "Make a casting check against the target's Wisdom save. If you win, the target is silenced until your next turn; if you lose, the spell ends."
-      description: "Concentrate on target creature. Each turn make a casting check against its Wisdom save: if you win it is silenced until your next turn; if you lose the spell ends."
+      description: "Concentrate on target creature. Each turn make a casting check against its save: if you win it is silenced until your next turn; if you lose the spell ends."
     - range: Close
       area: null
       alt_target: null
       duration: "rank turns"
-      description: "Target creature makes a Wisdom save or is silenced: it cannot speak, or cast the spells it knows without Silent Spell."
-    - description: "Complete silence fills the area, centered on a creature or point. A creature target carries the area with it and makes a Wisdom save to negate the spell; creatures inside an area cast on a point get no save. No sound issues from, enters, or passes through the area, and no one inside can cast the spells they know without Silent Spell."
+      description: "Target creature makes a save or is silenced."
+    - description: "Complete silence fills the area, centered on a creature or point. A creature target carries the area with it and makes a save to negate the spell; creatures inside an area cast on a point get no save. No sound issues from, enters, or passes through the area, and no one inside can cast the spells they know without Silent Spell."
     - range: Long
       alt_target: [point, object]
       area: { shape: circle, size: 6, anchor: target, suppress: items }
-      description: "Complete silence fills the area, centered on a creature, object or point. A creature or object target carries the area with it; a creature target makes a Wisdom save to negate the spell, the owner of an attended object makes a Charisma save to negate it, and other creatures inside an area cast on a point or object get no save. No sound issues from, enters, or passes through the area. No one inside can cast the spells they know without Silent Spell, or use a scroll or wand."
-  description: "Silence a creature, then an area around a creature, point or object, ending in an area where no magic works."
+      description: "Complete silence fills the area, centered on a creature, object or point. A creature or object target carries the area with it; a creature target makes a save to negate the spell, the owner of an attended object makes a Charisma save to negate it, and other creatures inside an area cast on a point or object get no save. No sound issues from, enters, or passes through the area. No one inside can cast the spells they know without Silent Spell, or use a scroll or wand."
+  description: "Smother sound, and make casting more difficult."
 
 Message:
   type: spell
@@ -741,11 +800,13 @@ Message:
   name: [Message, Telepathy, Linked Minds, Shared Mind]
   school: augury
   subschool: telepathy
+  properties: [mind_affecting]
+  skills: [arcana]
   range: Medium
   target: rank
   duration: "rank*10 minutes"
   variant_overrides:
-    - { target: "1", description: "One target hears your whispered message in its mind and must whisper its reply aloud for you to hear it." }
+    - { target: "1", description: "Target creature hears your whispered message in its mind and must whisper its reply aloud for you to hear it." }
     - { range: Long, description: "You and every target can speak mind to mind while within range." }
     - { range: Long, description: "You and every target can speak mind to mind while within range, and each knows which conditions, if any, affect the others." }
     - { range: Long, save: [{ attribute: wis, fail: "0", success: "0" }], description: "You and every target can speak mind to mind while within range, each knows which conditions, if any, affect the others, and you share one mind: complex ideas pass instantly, each second feeling like a minute. Ideas a creature is actively thinking about may be shared at the DM's discretion; a creature makes a save to hide specific knowledge relevant to the conversation." }
@@ -804,7 +865,7 @@ Muffle:
         anchor: point
       duration: rank hours
       description: "Creates a stationary bubble in which sound cannot escape but can still be heard inside. A spell you cast inside the bubble can have its area reduced so that it remains inside the bubble."
-  description: "Keep a break-in quiet: silent doors, steps, then bubbles of silence."
+  description: "Keep your noise from reaching other ears."
 
 Hideous Laughter:
   type: spell
@@ -814,7 +875,7 @@ Hideous Laughter:
   subschool: delusion
   range: Medium
   target: "1"
-  properties: [language_dependent]
+  properties: [language_dependent, mind_affecting]
   save:
     - attribute: wis
       fail: [stunned, prone]
@@ -939,20 +1000,26 @@ Mage Hand:
         - attribute: str
           fail: "0"
           success: "0"
-      description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves one object, or one creature that fails a save, within range, and can do fine work. You direct it as a free action, which can also perform a bull rush or steal combat maneuver using your casting skill check."
+      description: "A glowing incorporeal hand with Strength {hand_strength}, Dexterity {hand_dexterity} and a move speed of {hand_speed} lifts and moves target object, or target creature that fails a save, and can do fine work. You direct it as a free action, which can also perform a bull rush or steal combat maneuver using your casting skill check."
   description: "A glowing incorporeal hand that lifts and moves things at a distance."
 
 Summon Mount:
   type: spell
-  tier: 1
+  tier: [0, 1, 2, 3]
+  name: [Summon Pack Animal, Summon Mount, Summon Warhorse, Summon Exotic Mount]
   school: convergence
   subschool: calling
-  activation_time: full turn
+  domains: [Travel, Nature]
+  skills: [arcana, druidic]
+  activation_time: 1d10 turns
   range: Close
-  duration: "rank hours"
+  duration: rank hours
   variant_overrides:
-    - { description: "You summon a light horse or a pony (your choice) to serve you as a mount. The steed serves willingly and well. The mount comes with a bit and bridle and a riding saddle." }
-  description: "Summon a horse or pony to serve as your mount."
+    - { duration: "rank*10 minutes", description: "Condense a mule or donkey for a passing wild animal spirit to inhabit. The spirit controls it, not you. It carries your gear if you win it over with a Handle Animal check. On a failure it refuses, and future attempts might automatically fail depending on DM discretion." }
+    - { description: "As Summon Pack Animal, but a light horse or pony that will carry a rider. Handle Animal checks may be attempted once per rank. Failing requires rerolling the casting duration and waiting for another wild animal spirit to arrive." }
+    - { description: "As Summon Mount, but a Tier 2 warhorse, with a military saddle and barding." }
+    - { description: "As Summon Warhorse, but a mount of Tier 2 or lower that can fly or swim, such as a griffon or giant eagle. You can call a spirit you have met to inhabit it." }
+  description: "Shape a beast of burden, and hope the spirit that wakes in it cares for your company."
 
 Coalesce:
   type: spell
@@ -999,7 +1066,7 @@ Calm:
   subschool: delusion
   range: Close
   target: "1"
-  properties: [language_dependent]
+  properties: [language_dependent, mind_affecting]
   save:
     - attribute: wis
       fail: lulled
@@ -1027,6 +1094,7 @@ Daze:
   tier: [0, 1, 2, 3]
   name: [Daze, Stun, Mass Stun, Mass Paralyze]
   school: enchantment
+  properties: [mind_affecting]
   subschool: delusion
   range: Close
   target: "1"
@@ -1069,6 +1137,7 @@ Glamour:
   tier: [0, 1, 2, 3]
   name: [Targeted Glamour, Lesser Glamour, Glamour, Greater Glamour]
   school: enchantment
+  properties: [mind_affecting]
   subschool: delusion
   activation_time: reaction
   range: [Close, Self, Self, Self]
@@ -1121,6 +1190,7 @@ Surface Thoughts:
   prefix: [Trivial, Lesser, Standard, Improved]
   school: augury
   subschool: telepathy
+  properties: [mind_affecting]
   range: Self
   area: { shape: cone, size: 6, anchor: caster }
   save:
@@ -1180,45 +1250,53 @@ Omen:
 
 Timely Inspiration:
   type: spell
-  tier: 1
+  tier: [0, 1, 2, 3]
+  name: [Encouraging Word, Timely Inspiration, Rallying Cry, Heroic Inspiration]
   school: enchantment
+  properties: [mind_affecting]
   subschool: emotion
   activation_time: reaction
   range: Close
   target: "1"
   duration: instant
-  skills: [perform_brass, perform_dance]
+  skills: [perform_brass, perform_dance, perform_sing]
+  # A Scroll takes a main action on its reader's own turn: too late for a check already rolled.
+  no_scroll: true
+  # Tier 1 is offered where an attack on an ally is resolved. The others are
+  # cast as any Reaction Spell, on anyone's turn, since they answer more than attacks.
   reaction_trigger: "ally within range is attacked"
   variant_overrides:
-    - { description: "Aid the outcome of target ally's defense against an attack." }
-  description: "Help an ally within range succeed when they would otherwise fail."
+    - { reaction_trigger: null, description: "Target ally gains a +1 Morale bonus to a check it is making. You can cast this after seeing the roll." }
+    - { description: "As Encouraging Word, but you also aid the check." }
+    - { range: Medium, reaction_trigger: null, description: "As Timely Inspiration, but can target an enemy attack or other hostile effect, granting the bonus to any ally saving or otherwise reacting to it. The bonus is +2. The creature that caused the effect takes a -2 Morale penalty to its roll against them." }
+    - { range: Medium, reaction_trigger: null, duration: rank turns, description: "As Rallying Cry, but the bonus is +3, and those allies keep it on every check for the duration." }
+  description: "A bold note at the right moment can turn a stumble into a triumph."
 
 Web:
   type: spell
-  tier: 2
-  school: transmutation
-  subschool: alteration
-  range: Long
-  area:
-    shape: circle
-    size: 4
-    texture: web.png
-    on_enter:
-      - attribute: dex
-        fail: held
-        success: "0"
-    on_end_of_turn:
-      - attribute: dex
-        fail: held
-        success: "0"
-  save:
-    - attribute: dex
-      fail: held
-      success: "0"
-  duration: "rank minutes"
+  tier: [0, 1, 2, 3]
+  name: [Sticky Bolt, Lesser Web, Web, Great Web]
+  school: convergence
+  subschool: conjuration
+  domains: [Cunning, Trickery]
+  skills: [arcana, druidic]
+  range: [Close, Medium, Long, Long]
+  duration: [rank turns, rank minutes, rank minutes, rank minutes]
+  save: [{ attribute: dex, fail: held, success: "0" }]
   variant_overrides:
-    - { description: "Web creates a many-layered mass of strong, sticky strands. These strands trap those caught in them. The strands are similar to spiderwebs but far larger and tougher. These masses must be anchored to two or more solid and diametrically opposed points or else the web collapses upon itself and disappears. Creatures caught within a web become grappled by the sticky fibers. Attacking a creature in a web doesn't cause you to become grappled." }
-  description: "Creates a many-layered mass of strong, sticky strands to trap and restrain targets."
+    - target: "1"
+      save: [{ attribute: dex, fail: hampered, success: "0" }]
+      description: "Target creature makes a save or is hampered. The webs can be removed by the target or by a creature next to it as a Full Turn action, ending the hampered effect."
+    - save: [{ attribute: dex, fail: hampered, fumble: held, success: "0" }]
+      area: { shape: square, size: 2, anchor: point, texture: web.png, on_enter: [{ attribute: dex, fail: hampered, fumble: held, success: "0" }], on_end_of_turn: [{ attribute: dex, fail: hampered, fumble: held, success: "0" }] }
+      description: "Sticky strands fill the area, making it difficult terrain. A creature makes a save when this is cast, when it enters, and when it ends its turn there. On a failure it is hampered, and on a fumble it is held. Fire burns away any part of the web it touches."
+    - area: { shape: circle, size: 4, anchor: point, texture: web.png, on_enter: [{ attribute: dex, fail: held, success: "0" }], on_end_of_turn: [{ attribute: dex, fail: held, success: "0" }] }
+      description: "As Lesser Web, but a creature is held on a failure."
+    - save: [{ attribute: dex, fail: held, fumble: pinned, success: "0" }]
+      affliction: spider_venom
+      area: { shape: circle, size: 6, anchor: point, texture: web.png, on_enter: [{ attribute: dex, fail: held, fumble: pinned, success: "0" }], on_end_of_turn: [{ attribute: dex, fail: held, fumble: pinned, success: "0" }] }
+      description: "As Web, but a creature is pinned on a fumble. Tiny spiders swarm the strands and nip at flesh: any creature that starts its turn in the web is afflicted with spider venom."
+  description: "Fling out thick, clinging strands, and leave your foes struggling like flies."
 
 Create Pit:
   type: spell
@@ -1226,6 +1304,7 @@ Create Pit:
   name: [Create Hole, Create Pit, Create Spiked Pit, Create Acid Pit]
   school: convergence
   subschool: planar
+  skills: [arcana]
   range: Close
   area:
     shape: square
@@ -1307,6 +1386,7 @@ Low Light Vision:
   former_names: [Darkvision]
   school: transmutation
   subschool: enhancement
+  skills: [arcana]
   range: Touch
   target: "1"
   requires_willing: true
@@ -1319,15 +1399,15 @@ Low Light Vision:
       description: "You gain low-light vision."
     - description: "Target creature gains low-light vision."
     - modifiers:
-        - { target: save, type: Circumstance, descriptors: [light], add: 2 }
-      description: "Target creature gains low-light vision and a +2 Circumstance bonus on saves against effects with the light descriptor."
+        - { target: save, type: Circumstance, descriptors: [light], add: 4 }
+      description: "Target creature gains low-light vision and a +4 Circumstance bonus on saves against effects with the light descriptor."
     - range: Self
       target: null
       area: { shape: circle, size: 2, anchor: caster }
       duration: rank hours
       modifiers:
-        - { target: save, type: Circumstance, descriptors: [light], add: 3 }
-      description: "You and every ally in the area gain low-light vision and a +3 Circumstance bonus on saves against effects with the light descriptor."
+        - { target: save, type: Circumstance, descriptors: [light], add: 6 }
+      description: "You and every ally in the area gain low-light vision and a +6 Circumstance bonus on saves against effects with the light descriptor."
   description: "Grants low-light vision."
 
 Benign Transposition:
@@ -1337,6 +1417,7 @@ Benign Transposition:
   name: [Short Transposition, Benign Transposition, Forced Transposition, Grand Transposition]
   school: convergence
   subschool: translocation
+  skills: [arcana]
   range: Medium
   target: "2"
   requires_willing: true
@@ -1356,6 +1437,7 @@ Healing Word:
   subschool: warding
   polarity: positive
   activation_time: reaction
+  no_scroll: true
   range: Close
   target: "1"
   duration: instant
@@ -1380,6 +1462,7 @@ Blind:
   name: [Fleeting Blindness, Clouded Sight, Blind, Mass Blind]
   school: pneumancy
   subschool: soul
+  skills: [arcana]
   range: Medium
   target: "1"
   save:
@@ -1388,11 +1471,11 @@ Blind:
       success: "0"
   duration: permanent
   variant_overrides:
-    - { duration: 1 turn, description: "A single target must make a save or gain the blinded condition." }
-    - { duration: rank minutes, save: [{ attribute: wis, fail: clouded_vision, success: "0" }], description: "Target creature makes a save or is partially blinded." }
-    - { description: "A single target must make a save or gain the blinded condition. The effect is permanent until removed by other means." }
-    - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in the area must make a save or gain the blinded condition. The effect is permanent until removed by other means." }
-  description: "Permanently blind a creature."
+    - { duration: 1 turn, description: "Target creature makes a save or is blinded." }
+    - { duration: rank minutes, save: [{ attribute: wis, fail: clouded_vision, success: "0" }], description: "Target creature makes a save or has clouded vision." }
+    - { description: "Target creature makes a save or is blinded." }
+    - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in the area makes a save or is blinded." }
+  description: "Take away a creature's sight."
 
 Protection from Poison:
   type: spell
@@ -1468,6 +1551,7 @@ Expeditious Retreat:
   name: [Quick Step, Personal Retreat, Rapid Escape, Wind Runners]
   school: transmutation
   subschool: enhancement
+  skills: [arcana]
   range: Self
   target: self
   duration: ["rank turns", "rank minutes", "rank minutes", "rank minutes"]
@@ -1502,14 +1586,16 @@ Expeditious Excavation:
     - { description: "Excavate and move earth, dust or sand in the area, or around yourself if you are buried. Creatures in the area make a save or fall prone in the pit; on a success, they can land on their feet in it or move to an adjacent square as a free action. Adjacent squares gain partial concealment for 1 turn." }
     - { area: { shape: square, size: 2 }, description: "As Expeditious Excavation, and you can also dig tunnels." }
     - { area: { shape: square, size: 4 }, description: "As Tunnel, and you can also excavate stone, or raise earth and stone in the area into walls or ramps." }
-  description: "You can excavate and move earth digging tunnels or pits."
+  description: "Dig and move earth in moments."
 
 Blindspot:
   type: spell
   tier: [0, 1, 2, 3]
   name: [Fade, Unnoticed, Blindspot, Greater Blindspot]
   school: enchantment
+  properties: [mind_affecting]
   subschool: delusion
+  skills: [arcana]
   range: Close
   target: "1"
   requires_willing: true
@@ -1601,6 +1687,7 @@ Murderous Command:
   tier: [0, 1, 2, 3]
   name: [Spiteful Command, Murderous Command, Mutinous Command, Bloodbath]
   school: enchantment
+  properties: [mind_affecting]
   subschool: compulsion
   range: Close
   target: "1"
@@ -1612,7 +1699,7 @@ Murderous Command:
   skills: [arcana, perform_string, perform_oratory, invocation]
   variant_overrides:
     - { description: "Target creature failing its save makes one attack against its nearest ally, if one is in reach." }
-    - { description: "A creature failing its save spends its next turn moving to and attacking its nearest ally." }
+    - { description: "Target creature failing its save spends its next turn moving to and attacking its nearest ally." }
     - { range: Medium, area: { shape: square, size: 2, anchor: target }, description: "Each creature in the area that fails its save spends its next turn moving to and attacking its nearest ally. On each later turn you may concentrate as a Full Round Action to extend the spell a turn: each creature still under it saves again, and one that succeeds is free of it." }
     - { range: Medium, area: { shape: circle, size: 6, anchor: target }, description: "Each creature in the area that fails its save spends its next turn moving to and attacking its nearest ally, with a +3 Morale bonus on those attacks. On each later turn you may concentrate as a Full Round Action to extend the spell a turn: each creature still under it saves again, and one that succeeds is free of it." }
   description: "A single overriding command: attack your own allies. Its narrow purpose needs no shared language."
@@ -1711,6 +1798,7 @@ Scry:
   prefix: [Petty, Lesser, Basic, Improved]
   school: augury
   subschool: clairvoyance
+  skills: [arcana]
   target: [self, self, "1", "1"]
   duration: rank minutes
   resolution: dm
@@ -1719,44 +1807,45 @@ Scry:
     - range: "50*rank"
       description: "See a remote location. Requires an unobstructed path. The location is not illuminated, and darkvision and other senses do not function through the scry."
     - range: "100*rank"
-      description: "See a remote location as though the light level was one step higher. Requires an unobstructed path. Darkvision and other senses do not function through the scry. The line can make small bends around trees, but cannot change direction more than 10 degrees from the direct path."
+      description: "See a remote location as though the light level was one step higher. Magical Darkness still looks dark. Requires an unobstructed path. Darkvision and other senses do not function through the scry. The line can make small bends around trees, but cannot change direction more than 10 degrees from the direct path."
     - range: "200*rank"
       save:
         - attribute: cha
           save_target: target
           fail: "0"
           success: "0"
-      description: "See a remote location as though the light level was Magically Illuminated. May target a creature or a location within range. A targeted creature gets a save to negate the spell unless the caster has a piece of the target's body (hair, blood, etc.). Targeting a creature out of range fails, and the caster cannot tell a successful save from an out-of-range target."
+      description: "See a remote location as though the light level was Bright. Magical Darkness still looks dark. May target a creature or a location within range. A targeted creature gets a save to negate the spell unless the caster has a piece of the target's body (hair, blood, etc.). Targeting a creature out of range fails, and the caster cannot tell a successful save from an out-of-range target."
     - range: "1000*rank"
       save:
         - attribute: cha
           save_target: target
           fail: "0"
           success: "0"
-      description: "See a remote location as though the light level was Magically Illuminated. May target a creature or a location within range. A targeted creature gets a save to negate the spell unless the caster has a piece of the target's body (hair, blood, etc.). Caster knows if target made a successful save. All senses can see through the scry as though the creature was in the target location as do any other detection spells."
+      description: "See a remote location as though the light level was Bright. Magical Darkness still looks dark. May target a creature or a location within range. A targeted creature gets a save to negate the spell unless the caster has a piece of the target's body (hair, blood, etc.). Caster knows if target made a successful save. All senses can see through the scry as though the creature was in the target location as do any other detection spells."
   description: "See a distant place or creature."
 
 Trailsense:
   type: spell
-  tier: [0, 1, 2]
-  prefix: [Faint, Keen, Greater]
+  tier: [0, 1, 2, 3]
+  prefix: [Faint, Keen, Greater, "True"]
   school: augury
   subschool: clairvoyance
+  domains: [Nature]
+  skills: [arcana, druidic]
   range: Self
   target: self
-  duration: rank minutes
+  duration: [rank minutes, "rank*10 minutes", rank hours, rank hours]
   area:
     - { shape: circle, size: "rank", anchor: caster }
     - { shape: circle, size: "2*rank", anchor: caster }
     - { shape: circle, size: "8*rank", anchor: caster }
+    - { shape: circle, size: "16*rank", anchor: caster }
   variant_overrides:
-    - activation_time: "10 minutes"
-      description: "Detects the frequency of travel in the target area over a number of days equal to rank. You cannot see which creatures passed through but you can see their aura rank, travel direction, and any large objects (such as wagons) that accompanied them. In addition you can detect, within a few hours, when they were in this area last."
-    - activation_time: "5 minutes"
-      description: "Detects the frequency of travel in the target area over a number of days equal to rank. You cannot see which creatures passed through but you can see their vague outline, aura rank, travel direction, and any large objects (such as wagons) that accompanied them. In addition you can detect, within a few hours, when they were in this area last."
-    - activation_time: "2 turns"
-      description: "Detects the frequency of travel in the target area over a number of days equal to rank. You cannot see creatures of your rank or higher that passed through but you can see their vague outline, aura rank, travel direction, and any large objects (such as wagons) that accompanied them. In addition you can detect, within a few hours, when they were in this area last. Creatures of a lower rank can be seen clearly and you can glimpse faint emotions they had while passing through."
-  description: "Read who and what has passed through an area."
+    - { activation_time: 10 minutes, description: "You see the trails left around you in the last rank days, and can follow them as you move. Each trail shows its direction, its age to within a few hours, the creature's Tier, and the outline of any vehicles." }
+    - { activation_time: 5 minutes, description: "As Faint Trailsense, but you also see each creature's vague outline." }
+    - { activation_time: 2 turns, description: "As Keen Trailsense, but you can glimpse vague emotions felt by each creature." }
+    - { activation_time: 1 turn, description: "As Greater Trailsense, but trails go back rank weeks, and you can watch what each creature did as it passed, though you hear nothing and only see a rough outline of the creature." }
+  description: "Every road remembers its travelers, and you have learned to ask."
 Spiritual Shield:
   type: spell
   tier: [0, 1, 2, 3]
@@ -1800,10 +1889,10 @@ Harm:
     major_damage: [0, 0, 0, 0]
     saturation: "tier*5"
   variant_overrides:
-    - { description: "Deals up to {minor_damage} minor damage, {moderate_damage} moderate damage and {major_damage} major damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
-    - { description: "Deals up to {minor_damage} minor damage, {moderate_damage} moderate damage and {major_damage} major damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
-    - { description: "Deals up to {minor_damage} minor damage, {moderate_damage} moderate damage and {major_damage} major damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
-    - { description: "Deals up to {minor_damage} minor damage, {moderate_damage} moderate damage and {major_damage} major damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
+    - { description: "Deals up to {minor_damage} minor damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
+    - { description: "Deals up to {minor_damage} minor and {moderate_damage} moderate damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
+    - { description: "Deals up to {minor_damage} minor and {moderate_damage} moderate damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
+    - { description: "Deals up to {minor_damage} minor and {moderate_damage} moderate damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
   description: "Wound a creature."
 
 Surgery:
@@ -1842,6 +1931,7 @@ Restoration:
   polarity: positive
   range: Touch
   target: "1"
+  duration: instant
   skills: [healing, druidic, perform_]
   items: [potion, oil]
   # Heal's formula applied to ability damage, at double Heal's magic toxicity.
@@ -1851,7 +1941,7 @@ Restoration:
     minimum_saturation: "tier*4"
     saturation: "tier*10"
   variant_overrides:
-    - { description: "Restores up to {minor_ability_damage} minor and {moderate_ability_damage} moderate ability damage to the target. It does not restore major ability damage below Superior." }
+    - { description: "Restores up to {minor_ability_damage} minor ability damage to the target. It does not restore major ability damage below Superior." }
     - { description: "Restores up to {minor_ability_damage} minor and {moderate_ability_damage} moderate ability damage to the target. It does not restore major ability damage below Superior." }
     - { description: "Restores up to {minor_ability_damage} minor and {moderate_ability_damage} moderate ability damage to the target. It does not restore major ability damage below Superior." }
     - { description: "Restores up to {minor_ability_damage} minor and {moderate_ability_damage} moderate ability damage to the target. It does not restore major ability damage below Superior." }
@@ -1910,8 +2000,8 @@ Fire:
   # Elemental Ladder (abilities design) sets shape, range, damage_mod and
   # the lingering and repeating damage. Tier names drafted for review.
   variant_overrides:
-    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of flame strikes one creature." }
-    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, description: "A burst of flame strikes one creature and splashes the creatures around it." }
+    - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of flame strikes target creature." }
+    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, description: "A burst of flame strikes target creature and splashes the creatures around it." }
     - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, description: "A ball of flame bursts over the area." }
     - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, description: "Fire rains down on the area." }
   description: "Flame, from a single dart to a rain of fire."
@@ -1935,7 +2025,7 @@ Illusion:
     - { range: Close, area: { shape: square, size: 1 }, description: "Create an illusory sound: voices, music, footsteps or a roar loud enough to drown out speech." }
     - { range: Medium, area: { shape: square, size: 2 }, description: "Create an illusory image: a still or moving picture, a glow, or a scene that hides what is behind it." }
     - { range: Medium, area: { shape: square, size: 4 }, description: "Create an illusory scene that can be seen and heard: convincing figures that move and speak." }
-    - { range: Long, area: { shape: square, size: 8 }, channel: { mode: fire, attack_roll: true, retarget: true, description: "The illusion attacks one creature." }, description: "Create an illusion that can be seen, heard and felt. Its force has a Strength equal to your casting attribute: it can block a passage, push or lift. Each concentrate action lets the illusion attack a creature, dealing force damage." }
+    - { range: Long, area: { shape: square, size: 8 }, damage_mod: quarter, channel: { mode: fire, attack_roll: true, damage_type: force, retarget: true, description: "The illusion attacks one creature." }, description: "Create an illusion that can be seen, heard and felt. Its force has a Strength equal to your casting attribute: it can block a passage, push or lift. Each concentrate action lets the illusion attack a creature, dealing force damage." }
   description: "Create illusions that can be seen, heard and felt."
 
 Phantasm:
@@ -1943,6 +2033,7 @@ Phantasm:
   tier: [0, 1, 2, 3]
   name: [Fleeting Sound, Phantasmal Speech, Phantasm, Terrifying Phantasm]
   school: enchantment
+  properties: [mind_affecting]
   subschool: delusion
   range: Medium
   target: "rank"
@@ -1960,7 +2051,8 @@ Phantasm:
     - { target: "1", channel: null, description: "Target creature makes a save or hears an imagined sound such as footsteps or the roar of a dragon. This cannot include intelligible speech and the details of this sound are based upon the target's knowledge, not yours. The sound is still heard on a successful save, but the target knows the sound to be illusionary." }
     - { description: "Target creatures make a save or hear imagined sound such as their chieftain's voice. This can include intelligible speech in languages you do not know, and the details of this sound are based upon the target's knowledge, not yours. The sounds are still heard on a successful save, but the target knows the sounds to be illusionary. The details of the sound can be changed by concentrating on the spell." }
     - { description: "Target creatures make a save or see illusionary images along with sound, heat, and other sensations. These sensations feel real but do not do any damage. All aspects of this illusion are based upon the creature's knowledge, which may result in each target seeing very different illusions. The details of the illusion can be changed by concentrating on the spell." }
-    - { save: [{ attribute: wis, fail: believes_illusion, fumble: stunned, success: "0" }], description: "Target creatures make a save or see illusionary images along with sound, heat, and other sensations. These sensations feel real and inflict emotional damage. All aspects of this illusion are based upon the creature's knowledge, which may result in each target seeing very different illusions. The details of the illusion, and additional damage inflicted, can be changed by concentrating on the spell." }
+    # A held phantasm hurts whoever still believes it (channel `linger`).
+    - { damage_type: emotional, damage_mod: quarter, channel: { mode: maintain, linger: quarter, description: "Change the phantasm. Creatures that believe it take emotional damage." }, save: [{ attribute: wis, fail: believes_illusion, fumble: [stunned, believes_illusion], success: "0", damage_on_success: none }], description: "Target creatures make a save or see illusionary images along with sound, heat, and other sensations. These sensations feel real and inflict emotional damage. All aspects of this illusion are based upon the creature's knowledge, which may result in each target seeing very different illusions. The details of the illusion, and additional damage inflicted, can be changed by concentrating on the spell." }
   description: "Create imaginary experiences in the minds of other creatures."
 
 Dimensional Space:
@@ -1988,7 +2080,7 @@ Dimensional Space:
     - { duration: "rank hours", description: "Turn any painting or drawing you touch, 5 inches or larger, into a 5-foot cube space for storing items. An object pressed against the picture vanishes into it and appears painted there, so anyone looking at the picture sees what it holds. Anyone can reach in to take it back out. When the spell ends, its contents spill out of the painting. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
     - { duration: "rank hours", description: "A backpack you touch holds a 10-foot cube space that only you can reach into. Creatures that fit through its opening can hide and rest inside. You may make it permanent. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
     - { duration: "rank hours", description: "Any pocket of your clothing opens onto a 20-foot cube space. You may make it permanent. You can hold one space at a time. Creating one beyond the limit collapses your oldest, and its contents appear beside its entrance." }
-  description: "Open a space outside the world for storing items, reached through a painting, bag or pocket depending on the Tier."
+  description: "Open a space outside the world to keep your belongings in."
 
 Grace:
   type: spell
@@ -2090,14 +2182,14 @@ Charm:
       success: "0"
   duration: rank minutes
   skills: [arcana, perform_string, perform_oratory]
-  properties: [language_dependent]
+  properties: [language_dependent, mind_affecting]
   # Cast in combat or on a hostile creature, the casting check takes this.
   hostile_penalty: { type: Circumstance, amount: -2 }
   # Advanced and Superior charms are curse effects (conditions_afflictions.yaml).
   variant_overrides:
-    - { save: [{ attribute: wis, fail: guidance_effect, success: "0" }], duration: "rank minutes", description: "Target creature makes a save or takes a -2 penalty when resisting your Charisma skill checks (Persuasion, Deception, Intimidate). When it ends, the creature realizes it was charmed." }
+    - { save: [{ attribute: wis, fail: guidance_effect, success: "0" }], duration: "rank minutes", description: "Target creature makes a save or takes a -1 Circumstance penalty when resisting your Charisma skill checks (Persuasion, Deception, Intimidate). When it ends, the creature realizes it was charmed." }
     - { duration: "rank hours", description: "Target creature makes a save or is charmed: it treats you as a trusted friend. When it ends, the creature realizes it was charmed." }
-    - { save: [{ attribute: wis, fail: compelled, success: "0" }], duration: "rank hours", description: "Target creature makes a save or is charmed, and follows one reasonable course of action you suggest. When it ends, the creature realizes it was charmed." }
+    - { duration: "rank hours", description: "Target creature makes a save or is charmed, and follows one reasonable course of action you suggest. When it ends, the creature realizes it was charmed." }
     - { save: [{ attribute: wis, fail: enthralled, success: "0" }], duration: "rank days", description: "Target creature makes a save or is enthralled with you: it wants to do whatever you request. It makes a new save each day. Alternatively, every creature in a 30-foot radius suffers Standard Charm instead. When it ends, the creature realizes it was charmed." }
   description: "Beguile a creature."
 
@@ -2110,18 +2202,19 @@ Disguise:
   subschool: illusion
   range: Self
   target: self
+  save: [{ attribute: int, save_target: observers, fail: "0", success: "0" }]
   duration: rank hours
   skills: [arcana, perform_woodwind, perform_act]
   variant_overrides:
     - duration: rank*10 minutes
-      description: "Alter your face and hair. A creature that suspects the illusion sees through it with an Intelligence check."
-    - description: "Alter your whole appearance, clothing and gear included, to look like a different person of the same creature type, up to 1 foot shorter or taller. A creature that suspects the illusion sees through it with an Intelligence check."
+      description: "Alter your face and hair. A creature that suspects the illusion makes a save to see through it."
+    - description: "Alter your whole appearance, clothing and gear included, to look like a different person of the same creature type, up to 1 foot shorter or taller. A creature that suspects the illusion makes a save to see through it."
     - range: Touch
       target: "1"
-      description: "Alter the whole appearance of target creature, which may be you, clothing and gear included, to look like a different person of the same creature type, up to 1 foot shorter or taller, or to pass as another creature type of similar size. The illusion has force, so its textures feel real to the touch: fur, scales, rough skin or fine cloth. A creature that suspects it sees through it with an Intelligence check."
+      description: "Alter the whole appearance of target creature, which may be you, clothing and gear included, to look like a different person of the same creature type, up to 1 foot shorter or taller, or to pass as another creature type of similar size. The illusion has force, so its textures feel real to the touch: fur, scales, rough skin or fine cloth. A creature that suspects the illusion makes a save to see through it."
     - range: Touch
       target: "rank/2"
-      description: "Alter the appearance of the targets, as Disguise, and their temperature as well, so that they feel warmer or colder, such as the chill of the undead. You may spend a Main Action on any later turn to change any target's disguise. A creature that suspects the illusion sees through it with an Intelligence check."
+      description: "Alter the appearance of the targets, as Disguise, and their temperature as well, so that they feel warmer or colder, such as the chill of the undead. You may spend a Main Action on any later turn to change any target's disguise. A creature that suspects the illusion makes a save to see through it."
   description: "Alter your appearance with an illusion."
 
 Confusion:
@@ -2130,7 +2223,9 @@ Confusion:
   tier: [0, 1, 2, 3]
   prefix: [Fleeting, Lingering, null, Deep]
   school: enchantment
+  properties: [mind_affecting]
   subschool: delusion
+  skills: [arcana]
   items: [orb]
   domains: [Chaos]
   range: Close
@@ -2149,6 +2244,7 @@ Fear:
   tier: [0, 1, 2, 3]
   prefix: [Trivial, Lesser, Standard, Improved]
   school: enchantment
+  properties: [mind_affecting]
   subschool: emotion
   domains: [Death]
   skills: [arcana, perform_]
@@ -2174,22 +2270,25 @@ Latchwork:
   name: [Latchwork, Latch, Picklock, Lockwork]
   school: transmutation
   subschool: telekinesis
+  skills: [arcana]
   range: Close
   target: object
   duration: instant
   variant_overrides:
-    - { description: "Open or close one unlocked door, window, lid, drawer or curtain you can see. It cannot work a lock or lift a bar." }
-    - { range: Medium, description: "Open or close one unlocked door, window, lid, drawer or curtain you can see, or work a latch, bolt or bar that has no keyhole. It cannot work a lock." }
-    - { range: Medium, description: "Unlock or lock one mechanical lock you can see. A complex lock needs a casting check against its difficulty." }
-    - { range: Medium, target: rank, description: "Unlock or lock up to rank mechanical locks, doors or containers you can see." }
-  description: "Open and close things you can see; at higher Tiers, locks."
+    - { description: "Open or close one unlocked door, window, lid, drawer or curtain. It cannot work a lock or lift a bar." }
+    - { range: Medium, description: "Open or close one unlocked door, window, lid, drawer or curtain, or work a latch, bolt or bar that has no keyhole. It cannot work a lock." }
+    - { range: Medium, description: "Unlock or lock one mechanical lock. A complex lock needs a casting check against its difficulty." }
+    - { range: Medium, target: rank, description: "Unlock or lock up to rank mechanical locks, doors or containers." }
+  description: "Open and close things without touching them."
 
 Distract:
   type: spell
   tier: [0, 1, 2, 3]
   name: [Distract, Quick Distraction, Persistent Distraction, Deadly Distraction]
   school: enchantment
+  properties: [mind_affecting]
   subschool: delusion
+  skills: [arcana]
   range: Close
   target: "1"
   save:
@@ -2198,10 +2297,10 @@ Distract:
       success: "0"
   duration: "rank turns"
   variant_overrides:
-    - { duration: "1 turn", description: "One creature makes a save or is flatfooted against the next attack made against it." }
-    - { activation_time: bonus, duration: "1 turn", description: "One creature makes a save or is flatfooted against the next attack made against it." }
-    - { description: "One creature makes a save or is flatfooted. It can spend a Full Round Action to attempt another save against the spell." }
-    - { description: "One creature makes a save or is flatfooted, and sneak attack damage against it is doubled while it is flatfooted. It can spend a Full Round Action to attempt another save against the spell." }
+    - { duration: "1 turn", description: "Target creature makes a save or is flatfooted against the next attack made against it." }
+    - { activation_time: bonus, duration: "1 turn", description: "Target creature makes a save or is flatfooted against the next attack made against it." }
+    - { description: "Target creature makes a save or is flatfooted. It can spend a Full Round Action to attempt another save against the spell." }
+    - { description: "Target creature makes a save or is flatfooted, and sneak attack damage against it is doubled while it is flatfooted. It can spend a Full Round Action to attempt another save against the spell." }
   description: "Draw a creature's attention away from what matters."
 
 Dazzle:
@@ -2211,6 +2310,7 @@ Dazzle:
   name: [Dazzle, Flash, Blinding Flash, Starburst]
   school: resonance
   subschool: amplification
+  skills: [arcana]
   descriptors: [light]
   range: Close
   target: "1"
@@ -2220,10 +2320,10 @@ Dazzle:
       success: "0"
   duration: "rank turns"
   variant_overrides:
-    - { description: "A spark of light before one creature's eyes: it makes a save or is dazzled." }
+    - { description: "A spark of light before target creature's eyes: it makes a save or is dazzled." }
     - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in the area makes a save or is dazzled." }
-    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point }, save: [{ attribute: dex, fail: clouded_vision, fumble: blind, success: dazzled }], target_escape_save: { action: full turn, attribute: dex, on_success: step_down }, description: "Every creature in the area is blinded on a fumbled save, partially blinded on a failed one, or dazzled on a success. They can spend a full round action to make a new save to reduce the severity of this condition by one step." }
-    - { range: Long, target: null, area: { shape: circle, size: 6, anchor: point }, save: [{ attribute: dex, fail: blind, success: clouded_vision }], description: "Every creature in the area is blinded on a failed save, or partially blinded on a successful one." }
+    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point }, save: [{ attribute: dex, fail: clouded_vision, fumble: blind, success: dazzled }], target_escape_save: { action: full turn, attribute: dex, on_success: step_down }, description: "Every creature in the area makes a save or has clouded vision; on a fumble it is blinded, and on a success it is dazzled. They can spend a full round action to make a new save to reduce the severity of this condition by one step." }
+    - { range: Long, target: null, area: { shape: circle, size: 6, anchor: point }, save: [{ attribute: dex, fail: blind, success: clouded_vision }], description: "Every creature in the area makes a save or is blinded; on a success it has clouded vision." }
   description: "A flash of light that spoils a creature's sight."
 
 Diagnose:
@@ -2258,8 +2358,8 @@ Prayer:
   duration: instant
   skills: [invocation]
   variant_overrides:
-    - description: "Pray for 5 minutes to call on your god: a creature you touch receives the effects of any one Tier 0 spell that lists Healing as a casting skill, whether or not you know it."
-    - description: "Pray for 5 minutes to call on your god: a creature you touch receives the effects of any one Tier 1 spell that lists Healing as a casting skill, whether or not you know it."
-    - description: "Pray for 5 minutes to call on your god: a creature you touch receives the effects of any one Tier 2 spell that lists Healing as a casting skill, whether or not you know it."
-    - description: "Pray for 5 minutes to call on your god: a creature you touch receives the effects of any one Tier 3 spell that lists Healing as a casting skill, whether or not you know it."
+    - description: "Call on your god: target creature receives the effects of any one Tier 0 spell that lists Healing as a casting skill, whether or not you know it."
+    - description: "Call on your god: target creature receives the effects of any one Tier 1 spell that lists Healing as a casting skill, whether or not you know it."
+    - description: "Call on your god: target creature receives the effects of any one Tier 2 spell that lists Healing as a casting skill, whether or not you know it."
+    - description: "Call on your god: target creature receives the effects of any one Tier 3 spell that lists Healing as a casting skill, whether or not you know it."
   description: "Call upon your deity to heal a creature."

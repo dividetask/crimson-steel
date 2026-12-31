@@ -243,9 +243,6 @@ helpers do
     spell['cast_skill'] ||= Encounter::Cast::DEFAULT_CAST_SKILL
     set_cast_toxicity!(payload, item_toxicity) if spell['name'] && !payload['channel_id']
 
-    # Casting-skill Competency also feeds the default Spell-damage formula
-    # (Quarter or Half Mod + Tier + Competency + Successes): Competency applies to
-    # both the casting Roll and the damage. Resolve it from the caster + skill.
     if spell['cast_competency'].nil? && caster['id']
       ccomb = (encounter_state.combatant(caster['id'].to_i) rescue nil)
       cacc  = ccomb && (Creatures.lookup(ccomb[:creature_id]) rescue nil)
@@ -253,9 +250,11 @@ helpers do
       comp  = cri[:competency_modifier]
       spell['cast_competency'] = (comp ? comp[1].to_i : 0) +
                                  spell_feat_competency(cacc, spell['cast_skill'], spell_variant_definition(spell['name'], spell['tier']))
-      spell['cast_competency'] += cast_skill_modifier_total(caster, spell['cast_skill']) if spell['damage_bonus'].to_s == 'skill_total'
     end
+    set_cast_bonus!(payload)
     set_spell_affliction!(payload)
+    set_turn_save!(payload)
+    channel_linger!(payload)
   end
 
   # The Affliction the Spell inflicts (abilities_design.md → Affliction
@@ -270,8 +269,10 @@ helpers do
     stat = (acc&.attribute_value((Proficiencies.attribute_for(spell['cast_skill']) || :cha).to_sym) rescue 0).to_i
     spell['affliction'] = {
       'name' => name.to_s,
-      'potency' => spell_affliction_base(name, combatant_id: caster_id.to_i, tier: spell['tier'],
-                                               competency: spell['cast_competency'].to_i, stat: stat),
+      'potency' => spell_affliction_base(
+        Encounter::Cast.default_spell_damage(casting_stat: stat, bonus: spell['cast_bonus'], damage_mod: spell['damage_mod']),
+        spell['tier']
+      ),
       'on_turn' => spell['area'].is_a?(Hash) && !Atlas.state.active_map_id.nil?
     }
   end
@@ -329,12 +330,42 @@ helpers do
     Array(cacc && (cacc.granted_abilities rescue [])).any? { |g| g[:name].to_s.tr('_', ' ').casecmp?('improved healing') }
   end
 
-  # The casting Skill's bonuses beyond Competency (an Item's, like magic drums).
-  def cast_skill_modifier_total(caster, skill)
-    ccomb = caster['id'] && (encounter_state.combatant(caster['id'].to_i) rescue nil)
-    cacc  = ccomb && (Creatures.lookup(ccomb[:creature_id]) rescue nil)
-    return 0 unless cacc && skill
-    Array(roll_inputs_for(cacc, skill)[:skill_modifiers]).sum { |_type, amt| amt.to_i }
+  # What the caster's bonuses on the casting roll add to its damage
+  # (abilities_design.md → Spell damage). An attack roll's also depend on whom
+  # it is made against, so each target carries its own.
+  def set_cast_bonus!(payload)
+    caster = payload['caster'] || {}
+    spell  = payload['spell']
+    ccomb  = caster['id'] && (encounter_state.combatant(caster['id'].to_i) rescue nil)
+    acc    = ccomb && (Creatures.lookup(ccomb[:creature_id]) rescue nil)
+    comp   = spell['cast_competency'].to_i
+    list   = casting_bonuses(acc, spell['cast_skill'], competency: (['Competency', comp] unless comp.zero?),
+                                                       attack_roll: spell['attack_roll'])
+    spell['cast_bonus'] = roll_bonus_total(list, caster['circumstance'])
+    return unless spell['attack_roll']
+    kind = Array(spell_variant_definition(spell['name'], spell['tier'])['range']).first.to_s.casecmp?('touch') ? 'melee' : 'ranged'
+    Array(payload['targets']).each do |t|
+      next if t['save']
+      t['cast_bonus'] = roll_bonus_total(list + attack_target_bonuses(t['id'], kind, t['defense']), caster['circumstance'])
+    end
+  end
+
+  # +circumstance+: the DM's own total for the roll, in place of its
+  # Circumstance bonuses (server_builder.rb → propagate).
+  def roll_bonus_total(list, circumstance = nil)
+    return DiceResolution.net_modifier(list) if circumstance.nil?
+    DiceResolution.net_modifier(list.reject { |type, _| type == DiceResolution::CIRCUMSTANCE }) + circumstance.to_i
+  end
+
+  # What a target's own state adds to an attack roll made against it, as the
+  # builders put it on the roll.
+  def attack_target_bonuses(combatant_id, kind, defense, unaware: false)
+    target = encounter_state.combatant(combatant_id.to_i) or return []
+    immune = flatfooted_immune?((Creatures.lookup(target[:creature_id]) rescue nil))
+    open   = ['', 'none'].include?((defense || {})['choice'].to_s) && !immune
+    attacks_against_modifiers(target[:id], kind) +
+      Encounter::Attack.attacker_bonuses(flatfooted: open, unaware: open && unaware,
+                                         helpless: (encounter_state.creature_helpless?(target[:id]) rescue false))
   end
 
   def apply_resolved_spell!(payload, resolved)
@@ -344,7 +375,7 @@ helpers do
 
     # The cast Tier's own Variant (an Item names the series and carries the Tier).
     variant = spell_variant_definition(spell['name'], spell['tier'])
-    spell['cast_skill'] ||= (Array(variant && variant['skills']).first || Encounter::Cast::DEFAULT_CAST_SKILL)
+    spell['cast_skill'] ||= (spell_cast_skills(variant).first || Encounter::Cast::DEFAULT_CAST_SKILL)
 
     effects = cast_effects_from_consumption(r['effects'])
     spell['duration'] ||= variant['duration'] if variant && variant['duration']
@@ -388,8 +419,6 @@ helpers do
                         (variant && variant.dig('reservoir', 'fill', 'source')).to_s == 'channel_dice'
 
     spell['damage_mod'] ||= variant['damage_mod'] if variant && variant['damage_mod']
-    spell['damage_successes'] ||= variant['damage_successes'] if variant && variant['damage_successes']
-    spell['damage_bonus'] ||= variant['damage_bonus'] if variant && variant['damage_bonus']
     if variant && variant['attack_roll'] && !reservoir_channel
       spell['attack_roll'] = true
       # abilities_design.md → Elemental Ladder: an attack roll with an Area
@@ -423,21 +452,23 @@ helpers do
       rolls   = %w[target area_creatures].include?((save_meta['save_target'] || 'target').to_s)
       # A Save Spec's own `duration` outlasts an instant Spell (Ice Ball: hampered for 1 turn).
       dur     = save_meta['duration'] || spell['duration'] || variant['duration']
-      failed  = rolls ? condition_effects(save_meta['fail'], dur) : []
-      saved   = rolls ? condition_effects(save_meta['success'], dur) : []
+      own_durs = save_meta['condition_durations']
+      failed  = rolls ? condition_effects(save_meta['fail'], dur, own_durs) : []
+      saved   = rolls ? condition_effects(save_meta['success'], dur, own_durs) : []
       # A fumbled Save lays what `fumble` names in place of `fail` — the
       # Area's own `on_enter` likewise (Strangling Vines: pinned, not held).
-      fumbled = rolls && save_meta.key?('fumble') ? condition_effects(save_meta['fumble'], dur) : nil
+      fumbled = rolls && save_meta.key?('fumble') ? condition_effects(save_meta['fumble'], dur, own_durs) : nil
       if fumbled && oe && oe.key?('fumble')
         fumbled += condition_effects(oe['fumble'], nil).reject { |e| fumbled.any? { |f| f['name'] == e['name'] } }
         replaced = condition_effects(oe['fail'], nil).map { |e| e['name'] }
       end
+      saved = condition_effects(save_meta['success'], save_meta['success_duration']) if rolls && save_meta['success_duration']
       Array(payload['targets']).each do |t|
         if rolls && above_score?(save_meta['above'], t['id'])
           own = save_meta['above']
-          t['fail_conditions']    = condition_effects(own['fail'], dur)
-          t['success_conditions'] = condition_effects(own['success'], dur)
-          t['fumble_conditions']  = condition_effects(own['fumble'], dur) if own.key?('fumble')
+          t['fail_conditions']    = condition_effects(own['fail'], dur, own_durs)
+          t['success_conditions'] = condition_effects(own['success'], dur, own_durs)
+          t['fumble_conditions']  = condition_effects(own['fumble'], dur, own_durs) if own.key?('fumble')
         else
           t['fail_conditions']    = failed unless failed.empty?
           t['success_conditions'] = saved unless saved.empty?
@@ -448,6 +479,13 @@ helpers do
         t['save']['on_success'] ||= on_success
       end
     end
+
+    # A harmful Spell without a Save lays the Conditions of its `effects`.
+    if variant && variant['polarity'].to_s == 'forced' && save_meta.nil?
+      laid = condition_effects(variant['effects'], spell['duration'])
+      Array(payload['targets']).each { |t| t['effects'] = Array(t['effects']) + laid } unless laid.empty?
+    end
+    condition_values!(payload, variant)
 
     slay_payload!(payload, variant, area_hash) if variant && variant['slay']
 
@@ -468,6 +506,12 @@ helpers do
       spell['mana_cost'] = 0
       payload.delete('sustain')
       apply_channel_shape!(payload, channel_kind(variant || {}, raw_entry, area_hash), held)
+      if channel_attack?(variant)
+        spell.delete('area')
+        spell.merge!('attack_roll' => true, 'damage_type' => (variant.dig('channel', 'damage_type') || 'force').to_s,
+                     'damage_mod' => variant['damage_mod'],
+                     'casting_attribute' => (Proficiencies.attribute_for(spell['cast_skill']) || :cha).to_s)
+      end
     end
     # Roll Tables its caster rolls (Hearsay's spirits: abilities_design.md → `roll_table`).
     tables = Array(variant && variant['roll_table']).map(&:to_s)
@@ -497,6 +541,31 @@ helpers do
         spell['name'] = spell_variant_name(spell['name'], spell['tier']).to_s if item
       end
     end
+  end
+
+  # abilities_design.md → `condition_values`: the number a Condition the Spell lays carries.
+  def condition_values!(payload, variant)
+    values = (variant && variant['condition_values']) or return
+    Array(payload['targets']).each do |t|
+      %w[effects fail_conditions success_conditions fumble_conditions].each do |key|
+        next unless t[key]
+        t[key] = t[key].map { |e| e['kind'] == 'effect' && values[e['name']] ? e.merge('amount' => values[e['name']]) : e }
+      end
+    end
+  end
+
+  # abilities_design.md → Turn Save: its damage is fixed at the cast.
+  def set_turn_save!(payload)
+    spell = payload['spell']
+    spell.delete('turn_save')
+    variant = spell_variant_definition(spell['name'], spell['tier']) || {}
+    rule = variant['turn_save'] or return
+    acc  = (Creatures.lookup(combatant_for_id_creature(payload.dig('caster', 'id'))) rescue nil)
+    spell['turn_save'] = {
+      'attribute' => rule['attribute'], 'damage_type' => rule['damage_type'], 'spell' => spell['name'].to_s,
+      'descriptors' => save_descriptors(variant), 'caster_tier' => acc&.tier,
+      'damage' => Encounter::Cast.default_spell_damage(casting_stat: 0, damage_mod: 'none', bonus: spell['cast_bonus'])
+    }.compact
   end
 
   # abilities_design.md → Save Spec, `above`: the score Ability Damage leaves counts.
@@ -692,8 +761,7 @@ helpers do
     variant = (spell_variant_definition(spell['name'], spell['tier']) rescue nil) || {}
     stat = (caster_acc&.attribute_value((spell['casting_attribute'] || Proficiencies.attribute_for(spell['cast_skill']) || 'cha').to_sym) rescue 0).to_i
     { 'spell'       => (variant['name'] || spell['name']).to_s,
-      'amount'      => Encounter::Cast.default_spell_damage(casting_stat: stat, tier: spell['tier'], successes: 0,
-                                                            competency: spell['cast_competency'].to_i, damage_mod: mod),
+      'amount'      => Encounter::Cast.default_spell_damage(casting_stat: stat, bonus: spell['cast_bonus'], damage_mod: mod),
       'damage_type' => (spell.dig('area', 'damage_type') || spell['damage_type'] || Array(variant['damage_type']).compact.first || 'force').to_s,
       'caster_tier' => (caster_acc&.tier rescue 0).to_i,
       'spares'      => (caster_acc&.id if spell.dig('area', 'spares_caster')),
@@ -726,6 +794,28 @@ helpers do
   # (encounter_design.md → Channel a held Spell): an upkeep touches nobody;
   # a check channel (Heal) only reduces the bleeding of the creatures the
   # cast acted on, whoever the page names.
+  # abilities_design.md → Channel Block, `linger`: what a kept-up channel
+  # deals the creatures its cast still has under a Condition, with no roll.
+  def channel_linger!(payload)
+    return unless payload['channel_id']
+    spell = payload['spell']
+    variant = spell_variant_definition(spell['name'], spell['tier']) || {}
+    mod  = variant.dig('channel', 'linger') or return
+    held = encounter_state.concentration_entry(payload.dig('caster', 'id').to_i, payload['channel_id'])
+    acc  = (Creatures.lookup(combatant_for_id_creature(payload.dig('caster', 'id'))) rescue nil)
+    stat = (acc&.attribute_value((Proficiencies.attribute_for(spell['cast_skill']) || :cha).to_sym) rescue 0).to_i
+    hurt = { 'kind' => 'damage', 'damage_type' => Array(variant['damage_type']).compact.first.to_s, 'threshold' => 0,
+             'amount' => Encounter::Cast.default_spell_damage(casting_stat: stat, bonus: spell['cast_bonus'], damage_mod: mod) }
+    names = Array(variant['save']).flat_map { |s| Array(s['fail']) }.map(&:to_s)
+    under = Array(held_cast_present_targets(held)).select do |id|
+      state = Conditions.store.instance_for(combatant_for_id_creature(id)).state
+      (state.named_effect_mechanics + state.effects).any? do |e|
+        names.any? { |n| e[:source_id].to_s.start_with?("#{held[:source]}:#{n}:") }
+      end
+    end
+    payload['targets'] = under.map { |id| { 'id' => id, 'effects' => [hurt] } }
+  end
+
   def apply_channel_shape!(payload, kind, held = nil)
     spell = payload['spell']
     case kind
@@ -897,13 +987,14 @@ helpers do
   # Condition and give none.
   # `shock` (abilities_design.md → Save Spec) is no Condition but the shock
   # counter: as much as the cast's damage dealt to that creature.
-  def condition_effects(outcome, duration)
+  # `own` holds the durations of Conditions that have one of their own (Save Spec → `condition_durations`).
+  def condition_effects(outcome, duration, own = nil)
     known = Conditions.store.catalog
     names = Array(outcome).map(&:to_s)
     shock = names.include?('shock') ? [{ 'kind' => 'shock' }] : []
     names.select { |n| known.effect_name?(n) }.map do |n|
       # A fire burns until it is put out, not for the Spell's duration.
-      { 'kind' => 'effect', 'name' => n, 'duration' => (duration unless n == 'burning') }.compact
+      { 'kind' => 'effect', 'name' => n, 'duration' => ((own || {})[n] || duration unless n == 'burning') }.compact
     end + shock
   rescue StandardError
     []

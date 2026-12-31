@@ -47,7 +47,7 @@ module SpellDetail
                    else titleize(spell['activation_time'])
                    end,
       save:        saves.empty? ? '—' : saves.uniq.join(' / '),
-      damage:      default_damage && "Successes + #{spell['damage_mod'].to_s == 'half' ? 'Half' : 'Quarter'} Mod + Tier + Competency",
+      damage:      spell['turn_save'] ? 'Casting roll bonuses' : default_damage && "Successes + #{spell['damage_mod'].to_s == 'half' ? 'Half' : 'Quarter'} Mod + casting roll bonuses",
       skills:      Array(spell['skills']).reject { |s| universal.include?(s.to_s) }.map { |s| titleize(s) },
       description: spell['description'].to_s.strip.empty? ? nil : spell['description'].to_s,
       channel:     channel.to_s.empty? ? nil : channel.to_s,

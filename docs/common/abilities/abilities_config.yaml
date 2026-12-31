@@ -99,6 +99,7 @@ Save Outcome Keys:
 # Allowed `properties` keywords on Catalog Abilities.
 Properties:
   language_dependent: "The Ability relies on the target understanding the caster's words; targets that do not share a language with the caster are unaffected."
+  mind_affecting: "The Ability works on the target's mind. Every Enchantment Spell carries it; it reaches an ethereal creature in full."
 
 # Allowed `descriptors` on Spells: what an effect is made of, for the bonuses
 # that count only against it (a Modifier Entry's `descriptors`).
@@ -222,5 +223,8 @@ Spell Screen Terms:
   Darkness Descriptor: [darkness descriptor]
   Low-Light Vision: [low-light vision, low light vision]
   Darkvision: [darkvision]
+  Ethereal: [ethereal]
+  Suffocation: [unable to breathe]
+  Destroyed Soul: [soul is destroyed]
   Aid the Outcome: [aid the outcome]
   Climb Speed: [climb speed]

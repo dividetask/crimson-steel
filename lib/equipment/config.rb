@@ -90,8 +90,10 @@ module Equipment
     def wand_price_rounding   = Integer(@data['Wand Price Rounding'] || 5)
 
     # A Wand that holds a Spell, not the plain Wand among the Misc Items.
-    def wand?(name)
-      defn = definition_of(name) || {}
+    def wand?(name) = self.class.wand_definition?(name, definition_of(name))
+
+    def self.wand_definition?(name, defn)
+      defn ||= {}
       !!defn['grants_spell'] && (defn['form'] || name).to_s.downcase.include?('wand')
     end
 
@@ -257,7 +259,8 @@ module Equipment
         next if spell.nil? || spell.to_s.empty?
         tier  = sp['tier']
         items = Array(sp['items']).map(&:to_s)
-        forms["Scroll of #{spell}"] = consumable_form(spell, tier)
+        scrolls = scroll_tiers(sp)
+        forms["Scroll of #{spell}"] = consumable_form(spell, scrolls) unless scrolls == []
         forms["Wand of #{spell}"]   = wand_form(spell, tier)
         forms["Potion of #{spell}"] = consumable_form(spell, tier) if items.include?('potion')
         forms["Oil of #{spell}"]    = consumable_form(spell, tier) if items.include?('oil')
@@ -266,6 +269,15 @@ module Equipment
         end
       end
       forms
+    end
+
+    # The Tiers a Spell comes as a Scroll at: all but its `no_scroll` versions.
+    def scroll_tiers(spell_entry)
+      return [] if spell_entry['no_scroll']
+      tier = spell_entry['tier']
+      return tier unless tier.is_a?(Array)
+      overrides = Array(spell_entry['variant_overrides'])
+      tier.reject.with_index { |_, i| overrides[i].is_a?(Hash) && overrides[i]['no_scroll'] }
     end
 
     def consumable_form(spell, tier)
