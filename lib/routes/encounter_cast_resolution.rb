@@ -213,6 +213,7 @@ helpers do
     end
     set_spell_affliction!(payload)
     set_turn_save!(payload)
+    channel_linger!(payload)
   end
 
   # The Affliction the Spell inflicts (abilities_design.md → Affliction
@@ -434,6 +435,12 @@ helpers do
       spell['mana_cost'] = 0
       payload.delete('sustain')
       apply_channel_shape!(payload, channel_kind(variant || {}, raw_entry, area_hash), held)
+      if channel_attack?(variant)
+        spell.delete('area')
+        spell.merge!('attack_roll' => true, 'damage_type' => (variant.dig('channel', 'damage_type') || 'force').to_s,
+                     'damage_mod' => variant['damage_mod'],
+                     'casting_attribute' => (Proficiencies.attribute_for(spell['cast_skill']) || :cha).to_s)
+      end
     end
     # Roll Tables its caster rolls (Hearsay's spirits: abilities_design.md → `roll_table`).
     tables = Array(variant && variant['roll_table']).map(&:to_s)
@@ -718,6 +725,29 @@ helpers do
   # (encounter_design.md → Channel a held Spell): an upkeep touches nobody;
   # a check channel (Heal) only reduces the bleeding of the creatures the
   # cast acted on, whoever the page names.
+  # abilities_design.md → Channel Block, `linger`: what a kept-up channel
+  # deals the creatures its cast still has under a Condition, with no roll.
+  def channel_linger!(payload)
+    return unless payload['channel_id']
+    spell = payload['spell']
+    variant = spell_variant_definition(spell['name'], spell['tier']) || {}
+    mod  = variant.dig('channel', 'linger') or return
+    held = encounter_state.concentration_entry(payload.dig('caster', 'id').to_i, payload['channel_id'])
+    acc  = (Creatures.lookup(combatant_for_id_creature(payload.dig('caster', 'id'))) rescue nil)
+    stat = (acc&.attribute_value((Proficiencies.attribute_for(spell['cast_skill']) || :cha).to_sym) rescue 0).to_i
+    hurt = { 'kind' => 'damage', 'damage_type' => Array(variant['damage_type']).compact.first.to_s, 'threshold' => 0,
+             'amount' => Encounter::Cast.default_spell_damage(casting_stat: stat, tier: spell['tier'], successes: 0,
+                                                              competency: spell['cast_competency'].to_i, damage_mod: mod) }
+    names = Array(variant['save']).flat_map { |s| Array(s['fail']) }.map(&:to_s)
+    under = Array(held_cast_present_targets(held)).select do |id|
+      state = Conditions.store.instance_for(combatant_for_id_creature(id)).state
+      (state.named_effect_mechanics + state.effects).any? do |e|
+        names.any? { |n| e[:source_id].to_s.start_with?("#{held[:source]}:#{n}:") }
+      end
+    end
+    payload['targets'] = under.map { |id| { 'id' => id, 'effects' => [hurt] } }
+  end
+
   def apply_channel_shape!(payload, kind, held = nil)
     spell = payload['spell']
     case kind

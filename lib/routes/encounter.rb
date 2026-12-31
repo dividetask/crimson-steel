@@ -1840,7 +1840,8 @@ helpers do
     end
     # No aggressive actions (encounter_design.md). A Long Cast that is only
     # begun aims at nobody yet.
-    hostile = !payload['begin'] && hostile_spell?(spell_name, payload.dig('spell', 'tier'))
+    hostile = !payload['begin'] && (hostile_spell?(spell_name, payload.dig('spell', 'tier')) ||
+      (!!payload['channel_id'] && channel_attack?(spell_variant_definition(spell_name, payload.dig('spell', 'tier')))))
     if hostile && (calm = aggression_barred_reason(caster_id))
       c = encounter_state.combatant(caster_id)
       return [422, { ok: false, error: "#{c ? tracker_name(c) : 'That Combatant'} is #{calm}" }]
