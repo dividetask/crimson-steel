@@ -81,3 +81,22 @@ wand 750 (50 charges, 15 a charge), staff 400 (10 charges, 40 a charge,
 one regained a day, caster level at least 8).
 
 **Open:** whether the author agrees with the price formula.
+
+## 5. Wand prices: rejected, priced again as a mana battery (2026-12-31)
+
+**Asked:** on the price of 4, "That's way too low. This allows him to cast
+spells he can't normally. If he has recharge he can fill it up himself. This
+is kinda like the pearl in DND granting spellcasters additional spell slots.
+They can store up mana in it like a battery during downtime".
+
+**Rejected:** 25 gold + one potion's price per charge.
+
+**Recommended, not built:** 25 gold + access to the spell + stored mana.
+Access is 4 × the Tier Surcharge, Pathfinder's Page of Spell Knowledge and
+Pearl of Power at 1st and 2nd level (1,000 and 4,000). Each charge is
+2 × the Tier Surcharge, half a pearl, because a pearl gives its spell back
+free every day and a wand is filled with the caster's own mana. Cottonballs'
+wands come to 2,525 gold each.
+
+**Open:** whether the author agrees; the alternative is a full pearl a charge
+(4,025 each).
