@@ -429,3 +429,20 @@
 - Merged `claude/project-thread-13xxim`, without its builds and logs.
 
 **Open:** Web is the last group.
+
+## 38. Ethereal, suffocation and difficult terrain (2026-12-30, in the project chat)
+
+**Said:**
+- To "should Summon Mount say wild animal spirit, and are my five ethereal suggestions and the suffocation rule approved?": "Yes"
+- "Note hampered and difficult terrain should stack meaning quarter movement"
+- On Web, still open: "T0 Sticky Bolt (Close, one creature, rank turns): Target creature makes a save or is hampered. The webs can be removed as a full round action removing the hampered effect." Tier 1 as the coordinator showed it. "Add poison to Great Web. Indicate there are tiny spiders that will nip your flesh inflicting poison on anyone starting their turn in webs." "Conjuration is correct". "Nothing fits cleric domains? What are the domains again?"
+
+**Done:**
+- Summon Mount calls a wild animal spirit at Tiers 0 and 1.
+- Ethereal: damaging spells do half; effects on the mind work in full; an ethereal creature affects the world only with force; two ethereal creatures affect each other normally; a ward stops one by the ward's Tier, and a wall whose ward has no charge is ordinary matter. What limits a spirit is that wards stop it, until Brett says more.
+- Suffocation is a rule (conditions_design.md → *Suffocation*). Its penalty is typed circumstance, since every penalty needs a type. The spell screen explains it for Quicksand.
+- Hampered and difficult terrain stack: a quarter of the speed.
+- For the coordinator: every domain with its spells, the poison rules, a line for Great Web that uses spider venom, and Cunning ("the snare that catches") as Web's domain.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open:** Web's Tiers 2 and 3 and its domain.

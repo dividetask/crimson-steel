@@ -719,3 +719,11 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Said (in the project chat):** Brett wrote Trailsense's Tiers 0, 2 and 3 and Trackless Step ("You leave no trail on natural ground and cannot be directly tracked by spells or mundane methods …"), quoted in full in entry 37 of `claude/project-thread-enrelj`'s log.
 
 **Done:** merged from `claude/project-thread-enrelj` into this branch and `claude/temp-main`: Trailsense at Tiers 0 to 3 (arcana, druidic, Nature domain), and Trackless Step for Druids at class level 2, which Rangers inherit. Checked against Brett's text. `claude/temp-main` also holds another session's draft of the creation tutorial, which stays.
+
+## 82. Suffocation, ethereal and difficult terrain (2026-12-30)
+
+**Said (in the project chat):** "should Summon Mount say wild animal spirit, and are my five ethereal suggestions and the suffocation rule approved?" "Yes". "Note hampered and difficult terrain should stack meaning quarter movement".
+
+**Done:** merged from `claude/project-thread-enrelj` into this branch and `claude/temp-main`: the Suffocation rule, the five additions to Ethereal, a quarter of the speed for a hampered creature in difficult terrain, and wild animal spirits in Summon Mount. Checked against the suggestions Brett was shown. This settles the open points of entries 77, 78 and 79.
+
+**Open:** Web, the last spell group.
