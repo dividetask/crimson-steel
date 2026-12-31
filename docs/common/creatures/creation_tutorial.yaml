@@ -19,7 +19,19 @@
 #                     write a tunable value as a literal.
 #   { shared: key }   the page of that key under `Shared`, for pages several
 #                     Classes show.
-#   items: true       on a page: the character's Items of note follow its text.
+#   items: true       on a page: every Item the character holds follows its
+#                     text, each with what it does (`Item Kinds` below).
+#   figure: {…}       on a page: one picture.
+#                       diagram  one lib/tutorial_diagrams.rb draws from the
+#                                rule values: tier, toxicity, dice, prowess,
+#                                pool, initiative, guidance.
+#                       file     a picture under public/. While the file is
+#                                not there the page shows nothing in its
+#                                place, and `note` says what it is to show.
+#                       place    top (under the title) or bottom (default).
+#   rows: […]         on a page: rows of { title, sub, text, icon }, `text`
+#                     plain. `icon` is { file, note } as a figure's. Or
+#                     `rows: perform types` for the Perform skills.
 #   spells: {…}       on a page: lists of spell series follow its text, each
 #                     named by its key in spells.yaml so a test can check the
 #                     Class is still offered it.
@@ -30,9 +42,9 @@
 #                       different  shares a D&D spell's name and does
 #                                  something else: { spell, note }.
 #
-# Two charts are built from the catalogs, so they cannot fall behind them:
-#   {{chart: perform types}}    each Perform skill: an instrument or a
-#                               performance, and what it is.
+# Built from the catalogs, so they cannot fall behind them:
+#   rows: perform types         each Perform skill: an instrument or a
+#                               performance, and what it is (`Perform Icons`).
 #   {{chart: perform spells}}   each Perform skill: the two skills Versatile
 #                               Performance lets it stand in for, and the
 #                               spells only it casts.
@@ -40,6 +52,7 @@
 Fundamentals:
 
   - title: Tier
+    figure: { diagram: tier }
     text: |
       Everything in this world holds magic: every creature, every spell, every object. How dense that magic is, is its **tier**, from 0 to 5. Most people are tier 0. You start at tier 1 and reach tier 2 at level {{creatures_advancement.yaml > Tier Breakpoints > player_character > 2}}.
 
@@ -48,12 +61,14 @@ Fundamentals:
       You can see a creature's or an object's tier in the color of its aura.
 
   - title: Magic toxicity
+    figure: { diagram: toxicity }
     # The author's wording (2026-12-31). "About" because the days are counted
     # from a full threshold at tier 1; close enough here.
     text: |
       Healing spells and consumable magic items leave a residue in the body: **magic toxicity**. This toxicity lasts about {{Natural Recovery > Magic Toxicity Per Recovery Tick Divisor}} days before it dissipates, and the amount you can safely tolerate is based upon your Charisma. Too much, and healing spells harm rather than heal, or kill you outright.
 
   - title: Dice
+    figure: { diagram: dice }
     text: |
       Every roll is a handful of ten-sided dice: {{Minimum Dice Count}} to {{Maximum Dice Count}} of them. A die that reaches the **target number (TN)** is a success. The TN starts at {{Base Target Number}}. Each point of bonus lowers it, and each point of penalty raises it.
 
@@ -65,6 +80,7 @@ Fundamentals:
       When a creature rolls against you, such as dodging your attack, its net successes come off yours.
 
   - title: Attributes, ranks and dice
+    figure: { diagram: prowess }
     text: |
       Six **attributes** describe you. Each also has a **save**, which you roll to resist spells, poisons and traps.
 
@@ -127,18 +143,23 @@ Class Guide:
         - **Weapon Specialization:** +1 on every check with one weapon group.
     - title: Archetypes
       text: |
-        At level {{Archetype Level}} you choose one:
-
-        - **Berserker:** when you spend all the dice left in your combat pool on one attack, you add dice equal to your level. Later, rage makes you immune to charm and fear.
-        - **Weretouched Barbarian:** you grow two claws and a bite while raging, and your damage reduction rises. Silver weapons pass your rage's protection.
-        - **Bloodrager:** you learn a few tier 0 and tier 1 arcane spells and cast them, with evocation, while raging. You gain more mana, and martial slows to unaligned.
+        At level {{Archetype Level}} you choose one.
+      rows:
+        - title: Berserker
+          icon: { file: "images/icons/Collection/Warriors, Fighters, Rogues, Rangers e.t.c/blood-mad berserker.png" }
+          text: "When you spend all the dice left in your combat pool on one attack, you add dice equal to your level. Later, rage makes you immune to charm and fear."
+        - title: Weretouched Barbarian
+          icon: { file: "images/icons/Collection/Werewolves, Wolves/fearsome werewolf.png" }
+          text: "You grow two claws and a bite while raging, and your damage reduction rises. Silver weapons pass your rage's protection."
+        - title: Bloodrager
+          icon: { file: "images/icons/Collection/Warriors, Fighters, Rogues, Rangers e.t.c/raging hexblade.png" }
+          text: "You learn a few tier 0 and tier 1 arcane spells and cast them, with evocation, while raging. You gain more mana, and martial slows to unaligned."
 
   bard:
     - title: Your performances
       text: |
         You cast every spell with a **perform** skill, and each kind of performance is a skill of its own. You must train at least one. Train two or more, with at least one that needs no instrument.
-
-        {{chart: perform types}}
+      rows: perform types
     - title: What each performance gives
       text: |
         Some spells can be cast with any perform skill. Others belong to one or two performances, and you can learn those only if you trained one of them.
@@ -147,6 +168,10 @@ Class Guide:
 
         {{chart: perform spells}}
     - title: Magical Performance
+      figure:
+        file: tutorial_images/magical_performance.png
+        place: top
+        note: A bard playing, with glowing coins or clover leaves drifting from the instrument toward an ally's dice. Wide, about 3 to 1.
       text: |
         **Magical Performance** is a main action that costs {{talents.yaml > Magical Performance > mana_cost}} mana. You roll a perform check and gain a point of **luck** for each success. The luck lasts until the start of your next turn.
 
@@ -189,12 +214,20 @@ Class Guide:
     - shared: wands
     - title: Archetypes
       text: |
-        At level {{Archetype Level}} you choose one:
-
-        - **Scoundrel:** a Bard who fights. Martial becomes aligned, you add medium armor and martial weapons, and you gain a Fighter's Weapon Training and Armor Training at half your level.
-        - **Mountebank:** **Winning Smile** makes a creature willing to talk friendlier toward you. It is not magic, so a creature that resists never knows.
-        - **Loremaster:** a bonus on every lore check, and when you identify a monster your allies gain a bonus on attacks against it.
-        - **Magician:** you also learn arcane spells as a Wizard does, with half the points, and cast them with arcana. You gain more mana.
+        At level {{Archetype Level}} you choose one.
+      rows:
+        - title: Scoundrel
+          icon: { file: "images/icons/Collection/Warriors, Fighters, Rogues, Rangers e.t.c/rogue swashbuckler.png" }
+          text: "A Bard who fights. Martial becomes aligned, you add medium armor and martial weapons, and you gain a Fighter's Weapon Training and Armor Training at half your level."
+        - title: Mountebank
+          icon: { file: "images/icons/Collection/Humans/Humans Male/scoundrel.png" }
+          text: "Winning Smile makes a creature willing to talk friendlier toward you. It is not magic, so a creature that resists never knows."
+        - title: Loremaster
+          icon: { file: "images/icons/Collection/Humans/Humans Male/inquisitive scholar.png" }
+          text: "A bonus on every lore check, and when you identify a monster your allies gain a bonus on attacks against it."
+        - title: Magician
+          icon: { file: "images/icons/Collection/Humans/Humans Male/arcane conjurer.png" }
+          text: "You also learn arcane spells as a Wizard does, with half the points, and cast them with arcana. You gain more mana."
 
   cleric:
     - title: Deity, domains and spells
@@ -239,11 +272,17 @@ Class Guide:
     - shared: wands
     - title: Archetypes
       text: |
-        At level {{Archetype Level}} you choose one:
-
-        - **Mystic Theurge:** you also learn arcane spells as a Wizard does, with half the points, and cast them with arcana. You gain more mana and lose medium armor.
-        - **Paladin:** a holy warrior. Martial becomes aligned, you add heavy armor and martial weapons, undead near you are shaken, and from level 4 you heal with a touch.
-        - **Evangelist:** each day you hold a pool of luck to reroll your allies' failed dice, and from level 4 a sermon gives every ally who hears it a bonus.
+        At level {{Archetype Level}} you choose one.
+      rows:
+        - title: Mystic Theurge
+          icon: { file: "images/icons/Collection/Humans/Humans Male/elder mystic-scholar.png" }
+          text: "You also learn arcane spells as a Wizard does, with half the points, and cast them with arcana. You gain more mana and lose medium armor."
+        - title: Paladin
+          icon: { file: "images/icons/Collection/Warriors, Fighters, Rogues, Rangers e.t.c/paladin of light.png" }
+          text: "A holy warrior. Martial becomes aligned, you add heavy armor and martial weapons, undead near you are shaken, and from level 4 you heal with a touch."
+        - title: Evangelist
+          icon: { file: "images/icons/Collection/Humans/Humans Female/gifted orator.png" }
+          text: "Each day you hold a pool of luck to reroll your allies' failed dice, and from level 4 a sermon gives every ally who hears it a bonus."
 
   rogue:
     - title: Sneak Attack
@@ -262,10 +301,14 @@ Class Guide:
         Martial is unaligned, so your combat pool is smaller than a Barbarian's. Choose your fights.
     - title: Archetypes
       text: |
-        At level {{Archetype Level}} you choose one:
-
-        - **Arcane Trickster:** you learn arcane spells of illusion and enchantment, and a few others, and cast them with arcana. Mage Hand is yours from the start, and yours can be invisible and reach into a creature's space. You gain more mana.
-        - **Poisoner:** you brew simple poisons for your own use, and a sneak attack with a poisoned weapon makes the poison stronger.
+        At level {{Archetype Level}} you choose one.
+      rows:
+        - title: Arcane Trickster
+          icon: { file: "images/icons/Collection/Warriors, Fighters, Rogues, Rangers e.t.c/rogue arcane trickster.png" }
+          text: "You learn arcane spells of illusion and enchantment, and a few others, and cast them with arcana. Mage Hand is yours from the start, and yours can be invisible and reach into a creature's space. You gain more mana."
+        - title: Poisoner
+          icon: { file: "images/icons/Collection/Spellcasters varied/Cultists/cultist poisoner.png" }
+          text: "You brew simple poisons for your own use, and a sneak attack with a poisoned weapon makes the poison stronger."
     - title: Arcane Trickster spells to consider
       text: |
         An Arcane Trickster buys spells with **arcane study points**, which grow with Intelligence and level. A spell here is a **series**: one spell with a version at each tier, and you may hold a version only if you hold every lower one. You learn nothing above tier {{creatures_advancement.yaml > Classes > arcane_trickster > spell_selection > tier_limit > max_tier}} before level {{creatures_advancement.yaml > Classes > arcane_trickster > spell_selection > tier_limit > below_level}}.
@@ -300,6 +343,10 @@ Shared:
 
   rituals:
     title: Rituals and the Ritual Casting feat
+    figure:
+      file: tutorial_images/ritual_circle.png
+      place: top
+      note: A chalk circle on a stone floor seen from above, candles at its points, an open book at its edge, gold coins dissolving into the lines. Wide, about 3 to 1.
     text: |
       A **ritual** casts a spell you never learned. You draw a circle, which costs gold and minutes by the spell's tier: {{Ritual > gold > 0}} gold and {{Ritual > cast_time > 0}} minute at tier 0, {{Ritual > gold > 1}} gold and {{Ritual > cast_time > 1}} minutes at tier 1. The cast then costs its normal mana.
 
@@ -313,6 +360,10 @@ Shared:
 
   spirits:
     title: Spirits and Hearsay
+    figure:
+      file: tutorial_images/spirits_hearsay.png
+      place: top
+      note: Night rooftops of a town with pale wisps leaning toward a listening figure, one wisp whispering in its ear. Wide, about 3 to 1.
     text: |
       **Spirits** wander the world: of the elements, of forests, of animals, and of people who once lived. They carry rumors, and they are what gives life to a summoned creature.
 
@@ -334,6 +385,7 @@ Shared:
 Combat:
 
   - title: The combat pool and actions
+    figure: { diagram: pool }
     text: |
       A fight runs in rounds, and everyone takes a turn each round.
 
@@ -350,6 +402,7 @@ Combat:
       If you answer with nothing you are **flatfooted**, and the attack gains +{{Flatfooted Bonus > amount}}.
 
   - title: Initiative
+    figure: { diagram: initiative }
     text: |
       **Initiative** sets the order of turns. You roll it once, when the fight starts.
 
@@ -363,9 +416,14 @@ Gear:
     text: |
       An item does its work only while it is equipped. A weapon you carry starts sheathed, and drawing it in a fight is an action.
 
-      Potions, oils and scrolls are used up.
+      A weapon has four figures:
 
+      - **Base damage** is added to the successes of your attack.
+      - **Speed** is the combat pool dice an attack costs on top of those you throw.
+      - **Threshold** is the damage it takes to make a wound more severe. Lower is better.
+      - **Bleed** is how hard the wound bleeds.
   - title: Guidance, magic weapons and magic armor
+    figure: { diagram: guidance }
     text: |
       A magic weapon or suit of armor is written +1, +2 and so on. That number is its tier.
 
@@ -378,3 +436,34 @@ Gear:
       - A ring that raises Strength and a Might spell give you the larger bonus, not their sum.
 
       A spell that would only repeat what your gear already gives is mana wasted.
+
+# The picture beside each Perform skill, by its key in skills.yaml.
+Perform Icons:
+  sing:          { file: tutorial_images/perform_sing.png, note: "An open mouth with notes rising from it. Square, in the style of the spell icons." }
+  string:        { file: item_images/lute.svg }
+  woodwind:      { file: item_images/flute.svg }
+  percussion:    { file: item_images/drums.svg }
+  brass:         { file: spell_images/horn.png }
+  act:           { file: spell_images/theater_masks.png }
+  comedy:        { file: spell_images/laughing_mouth.png }
+  dance:         { file: tutorial_images/perform_dance.png, note: "A figure mid-spin, a ribbon or skirt trailing the turn. Square, in the style of the spell icons." }
+  oratory:       { file: tutorial_images/perform_oratory.png, note: "A speaker at a lectern with one hand raised. Square, in the style of the spell icons." }
+  ventriloquism: { file: tutorial_images/perform_ventriloquism.png, note: "A figure with a hand puppet, a voice line leading away from the puppet's mouth. Square, in the style of the spell icons." }
+
+# What the Gear part says of the Items held in numbers, once for each kind
+# rather than for each Item. Plain text.
+Item Kinds:
+  potion:
+    title: Potions
+    text: "Drinking one is a main action of at least {{Main Action Minimum}} dice. It costs no mana, is used up, and works on whoever drinks it. It adds magic toxicity of its own on top of its spell's: by its tier from 0 up, {{Consumable Saturation > Base}}. A potion above your tier still works, at {{Consumable Saturation > Lower Tier Multiplier}} times that toxicity."
+  oil:
+    title: Oils
+    text: "Applied to a creature or an object, which takes 1 minute. It costs no mana and is used up. On a creature it adds magic toxicity as a potion does."
+  orb:
+    title: Orbs
+    text: "Thrown at a creature or a point as a thrown weapon. A hit deals 1 physical damage on top of its spell. It costs no mana and is used up."
+  scroll:
+    title: Scrolls
+    text: "Reading one is a main action of at least {{Main Action Minimum}} dice, or its spell's casting time if that is longer. It costs no mana and is used up. A scroll above your tier does not work for you."
+  wand: "While equipped, its spell is yours to cast, with your own mana and at its normal cost."
+  alchemical: "Needs no magic. Thrown like a weapon and used up."

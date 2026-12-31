@@ -97,3 +97,26 @@ and of its iconic spells.
 - Images: proposed a list of diagrams, existing icons to reuse and art to make. Nothing built: a tutorial page cannot show an image yet.
 
 **Open:** which images to build; the two points under entry 4.
+
+## 7. Pictures, and every Item explained (2026-12-31)
+
+**Asked:**
+- The app already shows images: what did "requires a small server" mean?
+- The author will make the images when they can. Until then keep the notes on what each should look like, and show where each will appear whenever asked what the tablet will show.
+- Cottonballs should know about all of his items: not each potion or scroll, but the mechanics of each item, including ones not coded.
+- Decorate as I think best.
+
+**Answered:** it meant a small change to the server and to the app. The app shows pictures elsewhere, but a tutorial page was text and tables only.
+
+**Done:**
+- A page can hold one picture and rows with a small picture each ([player_creation.md](../player_creation.md) → The tutorial → Pictures).
+- Seven diagrams drawn by the server from the rule values (`lib/tutorial_diagrams.rb`): tier, magic toxicity, dice, prowess, combat pool, initiative, guidance.
+- Existing pictures reused: spell icons on the spells to consider, item icons on the Items, six Perform icons, and a portrait token from the collection for each of the twelve Archetypes (my picks, looked at on a contact sheet).
+- Seven pictures the author is to make are named in `creation_tutorial.yaml` with a note each: the Sing, Dance, Oratory and Ventriloquism icons, and wide pictures for Magical Performance, Rituals, and Spirits and Hearsay. Each shows once its file is in `public/tutorial_images/`.
+- The Gear page lists every Item with what it does; potions and scrolls have one row a kind.
+- `bin/tutorial_walkthrough.rb <name>` prints what a character is shown, each picture named where it stands.
+
+**Left open:**
+- Items the rules do not know say only what their own description says: Alric's Locket (*An ordinary looking silver locket*) and Kerosene (nothing). Kesser's Ring gives Kesser's Gambit, whose text points at a table it does not show. The author writes these on the Item; `data/` was not touched.
+- Item lines reuse the sheet's wording, which says *Critical* and *Success* where the tutorial says *ace*.
+- Not seen on a tablet: the diagrams were checked in a browser, and the app draws them with AndroidSVG.

@@ -13,6 +13,10 @@ RSpec.describe CreationTutorial do
 
   def all_pages = catalog.values_at(:fundamentals, :combat, :gear).flatten + catalog[:classes].values.flatten
 
+  def source_pages
+    (source.values_at('Fundamentals', 'Combat', 'Gear') + source['Class Guide'].values + [source['Shared'].values]).flatten
+  end
+
   def text_of(value)
     case value
     when Hash then value.map { |k, v| k == :k ? '' : text_of(v) }.join(' ')
@@ -35,11 +39,16 @@ RSpec.describe CreationTutorial do
     expect(catalog[:gear].first[:items]).to be(true)
   end
 
+  it 'explains magic toxicity on one page only' do
+    titled = all_pages.select { |p| p[:title] =~ /toxicity/i }
+    expect(titled.size).to eq(1)
+  end
+
   it 'gives every page a title and text, with every config value found' do
     all_pages.each do |page|
       expect(page[:title]).not_to be_empty
       expect(page[:blocks]).not_to be_empty, page[:title]
-      expect(text_of(page[:blocks])).not_to match(/\[unknown|is not a (number|table)\]|\{\{/), page[:title]
+      expect(text_of([page[:blocks], page[:groups]])).not_to match(/\[unknown|is not a (number|table)\]|\{\{/), page[:title]
     end
   end
 
@@ -62,15 +71,71 @@ RSpec.describe CreationTutorial do
     end
   end
 
-  it 'builds the Bard’s charts from the Perform skills' do
-    bard = text_of(catalog[:classes]['bard'].first(2).map { |p| p[:blocks] })
-    expect(bard).to include('Sing', 'Instrument', 'Oratory', 'Performance', 'Hearsay', 'Sense Motive')
+  describe 'pictures' do
+    it 'draws every diagram a page names' do
+      named = source_pages.filter_map { |p| p.is_a?(Hash) && p.dig('figure', 'diagram') }
+      expect(named).not_to be_empty
+      named.each do |name|
+        svg = TutorialDiagrams.render(name)
+        expect(svg).to start_with('<svg'), name
+        expect(TutorialDiagrams.figure(name)).to include(w: 760)
+      end
+    end
+
+    it 'leaves out a picture that is not made yet, and keeps its note' do
+      pending = source_pages.select { |p| p.is_a?(Hash) && p.dig('figure', 'file') && !described_class.icon(p['figure']) }
+      pending.each do |p|
+        expect(p['figure']['note'].to_s).not_to be_empty, p['title']
+        expect(described_class.page(p)).not_to have_key(:figure)
+      end
+    end
+
+    it 'sends no row a key without a value' do
+      rows = all_pages.flat_map { |p| p[:groups].flat_map { |g| g[:rows] } }
+      expect(rows).not_to be_empty
+      expect(rows.flat_map(&:values)).to all(satisfy { |v| !v.to_s.empty? })
+    end
+
+    it 'has a picture on file for every Archetype' do
+      archetypes = catalog[:classes].values.flatten.select { |p| p[:title] == 'Archetypes' }.flat_map { |p| p[:groups].flat_map { |g| g[:rows] } }
+      expect(archetypes.size).to be >= 12
+      archetypes.each { |r| expect(File.file?(File.join(described_class::PUBLIC, r[:icon].to_s))).to be(true), r[:title] }
+    end
   end
 
-  it 'lists only the magical Items as Items of note' do
-    stacks = [{ 'item' => 'Long sword', 'quantity' => 1 }, { 'item' => 'Long sword', 'quantity' => 1, 'tier' => 1 }]
-             .map { |h| Equipment::Stack.normalize(h) }
-    expect(described_class.notable_items(stacks).size).to eq(1)
+  it 'lists the Perform skills from the skill catalog' do
+    rows = catalog[:classes]['bard'].first[:groups].first[:rows]
+    expect(rows.map { |r| r[:title] }).to include('Sing', 'Oratory')
+    expect(rows.find { |r| r[:title] == 'Sing' }[:sub]).to eq('Instrument')
+    expect(text_of(catalog[:classes]['bard'][1][:blocks])).to include('Hearsay', 'Sense Motive')
+  end
+
+  describe 'the character’s Items' do
+    def stacks(*list) = list.map { |h| Equipment::Stack.normalize(h) }
+
+    it 'says what a magic weapon does and gives one row to all the potions' do
+      groups = described_class.gear(stacks(
+        { 'item' => 'Long sword', 'quantity' => 1, 'tier' => 1, 'equipped' => true },
+        { 'item' => 'Potion of Heal', 'quantity' => 2, 'tier' => 1 }, { 'item' => 'Potion of Recharge', 'quantity' => 1, 'tier' => 1 }
+      ))
+      expect(groups.map { |g| g[:heading] }).to eq(['Worn and wielded', 'Carried'])
+      sword = groups.first[:rows].first
+      expect(sword[:text]).to include('base damage', 'speed', '+1 Guidance')
+      potions = groups.last[:rows]
+      expect(potions.size).to eq(1)
+      expect(potions.first).to include(title: 'Potions', sub: '3')
+      expect(potions.first[:text]).to include('magic toxicity', 'Yours:')
+    end
+
+    it 'names a wand’s spell' do
+      row = described_class.gear(stacks({ 'item' => 'Wand of Blur', 'quantity' => 1, 'tier' => 1, 'equipped' => true })).first[:rows].first
+      expect(row[:text]).to include('your own mana', 'Blur')
+    end
+  end
+
+  it 'writes out what the tablet shows, naming each picture' do
+    text = described_class.walkthrough('bard')
+    expect(text).to include('THE BASICS — 1 OF 4', '[Diagram, drawn by the server: dice]', 'YOUR GEAR')
   end
 
   describe 'over the API', type: :request do
@@ -98,13 +163,24 @@ RSpec.describe CreationTutorial do
       tutorial = JSON.parse(last_response.body)['tutorial']
       expect(tutorial['fundamentals'].first['title']).to eq('Tier')
       expect(tutorial['fundamentals'].first['blocks'].first['t']).to eq('p')
+      expect(tutorial['fundamentals'].first['figure']['src']).to match(%r{\A/api/tutorial/diagram/tier-\h+\.svg\z})
       expect(tutorial['classes']['bard'].map { |p| p['title'] }).to include('Wands', 'Archetypes')
     end
 
-    it 'names the Items of note with the preview' do
+    it 'serves a diagram to a player’s tablet' do
+      get TutorialDiagrams.figure('dice')[:src], {}, phone
+      expect(last_response.status).to eq(200)
+      expect(last_response.content_type).to include('image/svg+xml')
+      get '/api/tutorial/diagram/nothing-00.svg', {}, phone
+      expect(last_response.status).to eq(404)
+    end
+
+    it 'lists the Items with the preview' do
       body = { 'choices' => { 'race' => 'human', 'class' => 'fighter', 'equipment' => { 'melee' => 'Long sword' } } }
       post '/api/creation/preview', JSON.generate(body), phone.merge('CONTENT_TYPE' => 'application/json')
-      expect(JSON.parse(last_response.body)['notable_items']).to eq([])
+      rows = JSON.parse(last_response.body)['gear'].flat_map { |g| g['rows'] }
+      expect(rows.map { |r| r['title'] }).to include('Long sword')
+      expect(rows.find { |r| r['title'] == 'Long sword' }['text']).to include('base damage')
     end
   end
 end

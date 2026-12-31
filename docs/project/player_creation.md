@@ -52,15 +52,27 @@ A rules introduction read on the way through the steps, on a new character and o
 | **Fundamentals** | Before Race | Tier; magic toxicity; dice; attributes, ranks and dice. |
 | **Class guide** | After Class, for a class that has one | The class's key abilities, and its Archetypes. A spellcaster's also has: spells to consider, rituals and the Ritual Casting feat, spirits and Hearsay, wands. |
 | **Combat** | Before Equipment (before Name on a rebuild) | The combat pool and actions; initiative. |
-| **Gear** | Before Review | The character's Items of note; guidance, magic weapons and magic armor. |
+| **Gear** | Before Review | Every Item the character holds, with what it does; guidance, magic weapons and magic armor. |
 
 - **Classes with a guide:** Barbarian, Bard, Cleric and Rogue (author, 2026-12-31: the four classes played now). The Rogue's holds the Arcane Trickster's spellcasting pages, since an Archetype is chosen only at level 3. Any other class goes from Class straight to Skills.
 - **The text** is `creatures/creation_tutorial.yaml`, served with the catalog (`GET /api/creation` → `tutorial`) as the blocks the Compendium tab draws ([lib/doc_blocks.rb](../../lib/doc_blocks.rb)), so a wording change needs the server only. It takes `{{Config Key}}` substitution as the design documents do.
-- **The Bard's two charts** are built from the catalogs, never written out: each Perform skill as an instrument or a performance with its description (skills.yaml), and each with its Versatile Performance skills and the spells only it casts (as the Skills step shows them).
+- **The Bard's performances** are built from the catalogs, never written out: each Perform skill as an instrument or a performance with its description (skills.yaml), and a table of each with its Versatile Performance skills and the spells only it casts (as the Skills step shows them).
 - **Spells to consider** name spell series by key in three lists: like a D&D spell, iconic here, and not what its name suggests. A test checks each is still offered to the class.
-- **Items of note** are the magical ones: an Item with a Tier above 0, a property, a stored or inscribed spell, a guidance bonus or a description of its own. On a new character they are the picked equipment and starting gear; on a rebuild, what the character holds (`POST /api/creation/preview` → `notable_items`: `[{ name, description }]`).
+- **The character's Items** (author, 2026-12-31: a character is to know about all of its items, the mechanics of each, though not each potion or scroll). Every Item it holds has a row, under *Worn and wielded* or *Carried*: on a new character the picked equipment and starting gear, on a rebuild what the character holds (`POST /api/creation/preview` → `gear`). A row says, a line a point:
+  - a weapon's damage type, base damage, speed, threshold and bleed;
+  - its magic as its card on the sheet has it (`ItemMechanics`): a weapon's +X and enchantment, an armor's damage reduction and resilience, an item's guidance;
+  - a wand's rule and its spell's description;
+  - an alchemical item's rule and damage type;
+  - its own description, which is all an Item the rules do not know (a unique item) has: the DM writes it on the Item;
+  - each ability it grants, with its cost and description.
+- **Potions, oils, orbs and scrolls** have one row a kind, with the kind's rule (`creation_tutorial.yaml` → `Item Kinds`) and the names of those held.
+- **Pictures.** A page can hold one picture, above or below its text, and its rows a small one each.
+  - **Diagrams** are drawn by the server from the rule values ([lib/tutorial_diagrams.rb](../../lib/tutorial_diagrams.rb), `GET /api/tutorial/diagram/<name>-<digest>.svg`): the tier ladder, the magic toxicity gauge, a sample roll, prowess to dice, a combat pool spent over a turn, initiative compared, and two guidance bonuses that do not add up.
+  - **Pictures on file** are under `public/`: the spell icons beside the spells to consider, each Item's icon, the Perform skills' icons, a portrait token for each Archetype.
+  - **A picture not made yet** is named in the file with a `note` of what it is to show. The tablet leaves it out; it appears once its file is in `public/tutorial_images/` under that name, with no other change.
+- **What the tablet shows** a character, as text with each picture named where it stands: `bundle exec ruby bin/tutorial_walkthrough.rb <name>` (or `--class <key>`). It reads a copy of `data/`.
 - **Nothing is explained twice** (author, 2026-12-31): magic toxicity has the one page, in Fundamentals.
-- **Reading time:** the longest path (the Bard's) is about 1,900 words, some ten minutes.
+- **Reading time:** the longest path (the Bard's) is about 2,000 words before the character's own Items, some ten minutes.
 
 ## Configuration
 
@@ -81,7 +93,7 @@ Only a device marked New character; any other gets `409 not creating`.
 | Route | Does |
 |---|---|
 | `GET /api/creation` | The catalogs: point buy, races, classes (features, skill groups, spell selection, equipment options, starting gear), skills, and the [tutorial](#the-tutorial). |
-| `POST /api/creation/preview` | Body `{ "choices": {…}, "answers": [...]? }`: `{ errors: { step: [...] }, sheet, feat_slots, levels_owed, notable_items }` — what each step still lacks, the sheet once race and class are chosen (with `answers`, as the levels leave it), the Feat Slots with their options, and the levels past 1 owed. Not a change: live updates are not told. |
+| `POST /api/creation/preview` | Body `{ "choices": {…}, "answers": [...]? }`: `{ errors: { step: [...] }, sheet, feat_slots, levels_owed, gear }` — what each step still lacks, the sheet once race and class are chosen (with `answers`, as the levels leave it), the Feat Slots with their options, and the levels past 1 owed. Not a change: live updates are not told. |
 | `POST /api/creation/levels` | Body `{ "choices": {…}, "answers": [...] }`: where the levels' answers lead, as `POST /api/level_up` answers. Not a change. |
 | `POST /api/creation` | Body `{ "choices": {…}, "answers": [...] }`: creates the character, takes its levels and assigns the device: `{ id }`, or `422` with the first error. |
 
