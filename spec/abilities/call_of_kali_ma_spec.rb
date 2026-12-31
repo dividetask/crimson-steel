@@ -1,4 +1,6 @@
 require 'spec_helper'
+require 'abilities'
+require 'creatures'
 
 # The author, 2026-12-31: Restricted Magic, never Invocation.
 RSpec.describe 'Who learns Call of Kali Ma' do
