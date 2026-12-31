@@ -264,3 +264,16 @@ Dropped because the test failed: a Fear save that ends it at once, half of radia
 **Done (nothing built):** `spells/damage_types.md`, part 1, with an example for plate and one for leather. Read as: it keeps halving each round as today, and the armor takes the full amount. At that, one hit destroys leather and usually hide, chain mail goes in about 5 hits at Tier 2 and plate in about 9. A table at a quarter stands beside it. The suggestion to halve the counter is dropped.
 
 **Open (with the author):** the full amount or a quarter; nauseated; Rain of Fire and Grease Fire; what the armor penalties apply to; the other extra effects; which armor counts as metal; the app gaps of entry 17.
+
+## 23. Magic raises hardness and durability (2026-12-31)
+
+**Said (in the project chat):** "Mostly right. Magic plays a role and I believe I outlined it somewhere based upon Pathfinder rules but those rules are weaker then they should be. +1 should be equivalent to Pathfinder, but +2 is closer to +3 or 4, +3 is about 5 or 6, 4 is about 7 or 8 / Essentially both hardness and durability take a big step up when magical"
+
+**Decided:** the acid rule of entry 22 stands, with the armor taking the full amount (the question of a quarter is read as settled by "mostly right"). Magic raises both hardness and durability, on the scale above.
+
+**Done (nothing built):** `spells/damage_types.md`, part 1.
+- Pathfinder adds 2 hardness and 10 hit points for each +1. The repository has only the hardness half (`Hardness Per Tier: 2` in the equipment config). Nothing on durability was found.
+- Drafted at the lower end of each range: +1, +3, +5 and +7, which gives +2/+6/+10/+14 hardness and +10/+30/+50/+70 durability. Tables for every armor and shield from plain to +4, and acid hits at each Tier.
+- One Tier 2 acid hit still usually destroys +1 leather; Stumpy's +1 plate takes about 11.
+
+**Open (with the author):** the lower or upper end; nauseated; Rain of Fire and Grease Fire; what the armor penalties apply to; the other extra effects; which armor counts as metal; the app gaps of entry 17.
