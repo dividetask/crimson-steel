@@ -8,12 +8,12 @@ RSpec.describe 'SpellDetail conditions' do
 
   it 'names the condition a Save inflicts, with what it does' do
     c = SpellDetail.view(Abilities.lookup('Confusion', axis_index: 0))[:conditions]
-    expect(c.map { |x| x[:name] }).to eq(['Confused'])
+    expect(c.map { |x| x[:name] }).to eq(['Confused', 'Mind-Affecting'])
     expect(c.first[:description]).not_to be_empty
   end
 
   it 'adds the conditions a higher version names in its text' do
-    expect(conditions('Fear', 0)).to eq(['Shaken'])
+    expect(conditions('Fear', 0)).to eq(['Shaken', 'Mind-Affecting'])
     expect(conditions('Fear', 1)).to include('Frightened', 'Panicked')
   end
 

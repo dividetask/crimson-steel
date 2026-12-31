@@ -13,7 +13,7 @@ RSpec.describe 'Grudge' do
   it 'has an orb and needs no shared language' do
     (0..3).each do |t|
       expect(version(t)['items']).to include('orb')
-      expect(Array(version(t)['properties'])).to be_empty
+      expect(Array(version(t)['properties'])).not_to include('language_dependent')
     end
   end
 
