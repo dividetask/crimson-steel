@@ -340,3 +340,15 @@ Dropped because the test failed: a Fear save that ends it at once, half of radia
 - Suggested: necrotic stops magical healing for a turn, then winded and tired; demonic stays all major, then compelled and dominated.
 
 **Open (with the author):** what "half acid counter" means; undead, demons or both; the two drafts; necrotic and demonic. From before: Sunder against magic armor; taking the four automatic effects out of the Tier 0 to 2 spells.
+
+## 29. Sickened and nauseated approved; distracted and "lesser stun" (2026-12-31)
+
+**Said (in the project chat):** "I want to consider making distracted only take reactions. What's its ladder? / Approved sickened and nauseated / What is lesser stun? I was hoping you would figure out the name of the condition I meant / My last message wasn't meant to change anything I was attempting to remember the rules"
+
+**Decided:** sickened and nauseated as drafted in entry 28. The list in entry 28 changes no rule: acid keeps the full counter and radiant stays with undead.
+
+**Considering:** distracted takes away only reactions. Its ladder today: distracted, stunned, paralyzed.
+
+**Done (nothing changed):** `spells/distracted.md`: the eight spells that lay distracted; no feat, race, class, creature or item does. If it changes, a new step "staggered" would take today's text (one main action, no reactions). Suggested: Daze, Laughing Fit and Smoke Cloud move to staggered, Nauseating Vapors to sickened, and the other four keep distracted. The Distract spell could then lay distracted at Tiers 2 and 3.
+
+**Open (with the author):** distracted and staggered; necrotic and demonic. From before: Sunder against magic armor; taking the four automatic effects out of the Tier 0 to 2 spells.
