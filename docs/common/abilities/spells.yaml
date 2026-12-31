@@ -996,8 +996,8 @@ Summon Mount:
   range: Close
   duration: rank hours
   variant_overrides:
-    - { duration: "rank*10 minutes", description: "Condense a mule or donkey for a passing nature spirit to inhabit. The spirit controls it, not you. It carries your gear if you win it over with a Handle Animal check. On a failure it refuses, and future attempts might automatically fail depending on DM discretion." }
-    - { description: "As Summon Pack Animal, but a light horse or pony that will carry a rider. Handle Animal checks may be attempted once per rank. Failing requires rerolling the casting duration and waiting for another nature spirit to arrive." }
+    - { duration: "rank*10 minutes", description: "Condense a mule or donkey for a passing wild animal spirit to inhabit. The spirit controls it, not you. It carries your gear if you win it over with a Handle Animal check. On a failure it refuses, and future attempts might automatically fail depending on DM discretion." }
+    - { description: "As Summon Pack Animal, but a light horse or pony that will carry a rider. Handle Animal checks may be attempted once per rank. Failing requires rerolling the casting duration and waiting for another wild animal spirit to arrive." }
     - { description: "As Summon Mount, but a Tier 2 warhorse, with a military saddle and barding." }
     - { description: "As Summon Warhorse, but a mount of Tier 2 or lower that can fly or swim, such as a griffon or giant eagle. You can call a spirit you have met to inhabit it." }
   description: "Shape a beast of burden, and hope the spirit that wakes in it cares for your company."
