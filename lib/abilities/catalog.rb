@@ -216,6 +216,9 @@ module Abilities
       err(name, 'skills must be a list') unless skills.is_a?(Array)
       skills.each do |s|
         err(name, "unknown casting skill #{s.inspect}") unless @config.casting_skill?(s)
+        if s == 'invocation' && Array(a['domains']).any?
+          err(name, 'must not list invocation beside a domain (abilities_design.md → domains)')
+        end
         if @config.universal_casting_skills.include?(s)
           err(name, "must not list the universal casting skill #{s.inspect}")
         end

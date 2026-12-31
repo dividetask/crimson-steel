@@ -794,3 +794,17 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 - 1: Trivial Fear and Faint Jingle stay at rank turns.
 
 **Open:** whether Stiffen goes to rank turns; what makes Lesser Jingle a step up now that it is also -1 (it lasts longer); Spiritual Weapon, which lists Invocation and the War domain; Confusion, which had a domain and no skill and was kept as Arcana.
+
+## 88. Spiritual Weapon without Invocation, Stiffen, and Scry in Magical Darkness (2026-12-31)
+
+**Said (in the project chat):** answering "should Stiffen last rank turns", "is the Jingle ladder approved, with Intelligence saves at Tier 1 and concentration checks at Tier 2" and "should Wizards and Sorcerers keep Confusion": "Shit. Make sure Scry does not make magically dark places illuminated. / 1. Good / 2. Intelligence saves are rare and softening someone up for an illusion is pretty weak compared to softening them up for a debilitating spell. Adding them isn't a big step up. Rank rounds to rank minutes for an offensive spell also is very minor as it is unlikely combat will last much longer then rounds/rank. I am wondering if this spell is worth it at any rank." Then: "I mean magical darkness, not magically dark"
+
+**Done:**
+- Spiritual Weapon no longer lists Invocation, by the answer to question 6 in entry 87. A spell with a domain may never list Invocation; the catalog refuses it, and abilities_design.md says why. Such a spell is still cast with Invocation, from an item too (a Scroll of Spiritual Weapon).
+- Stiffen lasts rank turns. A fumble also stuns, for 1 turn; the target stays hampered, so a fumble is never milder than a failure.
+- Lesser, Basic and Improved Scry: "Magical Darkness still looks dark."
+
+**Open:**
+- Whether Jingle stays. The Fey Host in the campaign knows it, and the minstrel bard's spell loadout can draw it.
+- Whether Wizards and Sorcerers keep Confusion (it names Arcana for now).
+- Light of Tiers 0 to 2 raises the light level by 1 to 3 steps, which read literally lifts Magical Darkness. Reported, not changed.

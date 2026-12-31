@@ -498,7 +498,8 @@ casting check uses a skill defined on the spell (or a Universal Spell Casting
 Skill, {{Universal Spell Casting Skills}}): the spell's
 `skills:` list in `abilities/spells.yaml`, a family of skills (`perform_`)
 standing for each of its skills the user has trained. The consumer need not be
-a caster; the item supplies the spell and the spell supplies the skill.
+a caster; the item supplies the spell and the spell supplies the skill. A spell
+that only a domain grants names no skill, and is cast with Invocation.
 
 An item's spell is always cast with the one of those skills its user is best
 at, whatever the item — a Potion, a Scroll, a Wand, a Ring; nobody picks. Best

@@ -300,7 +300,7 @@ helpers do
 
     # The cast Tier's own Variant (an Item names the series and carries the Tier).
     variant = spell_variant_definition(spell['name'], spell['tier'])
-    spell['cast_skill'] ||= (Array(variant && variant['skills']).first || Encounter::Cast::DEFAULT_CAST_SKILL)
+    spell['cast_skill'] ||= (spell_cast_skills(variant).first || Encounter::Cast::DEFAULT_CAST_SKILL)
 
     effects = cast_effects_from_consumption(r['effects'])
     spell['duration'] ||= variant['duration'] if variant && variant['duration']
@@ -379,11 +379,12 @@ helpers do
       rolls   = %w[target area_creatures].include?((save_meta['save_target'] || 'target').to_s)
       # A Save Spec's own `duration` outlasts an instant Spell (Ice Ball: hampered for 1 turn).
       dur     = save_meta['duration'] || spell['duration'] || variant['duration']
-      failed  = rolls ? condition_effects(save_meta['fail'], dur) : []
-      saved   = rolls ? condition_effects(save_meta['success'], dur) : []
+      own_durs = save_meta['condition_durations']
+      failed  = rolls ? condition_effects(save_meta['fail'], dur, own_durs) : []
+      saved   = rolls ? condition_effects(save_meta['success'], dur, own_durs) : []
       # A fumbled Save lays what `fumble` names in place of `fail` — the
       # Area's own `on_enter` likewise (Strangling Vines: pinned, not held).
-      fumbled = rolls && save_meta.key?('fumble') ? condition_effects(save_meta['fumble'], dur) : nil
+      fumbled = rolls && save_meta.key?('fumble') ? condition_effects(save_meta['fumble'], dur, own_durs) : nil
       if fumbled && oe && oe.key?('fumble')
         fumbled += condition_effects(oe['fumble'], nil).reject { |e| fumbled.any? { |f| f['name'] == e['name'] } }
         replaced = condition_effects(oe['fail'], nil).map { |e| e['name'] }
@@ -853,13 +854,14 @@ helpers do
   # Condition and give none.
   # `shock` (abilities_design.md → Save Spec) is no Condition but the shock
   # counter: as much as the cast's damage dealt to that creature.
-  def condition_effects(outcome, duration)
+  # `own` holds the durations of Conditions that have one of their own (Save Spec → `condition_durations`).
+  def condition_effects(outcome, duration, own = nil)
     known = Conditions.store.catalog
     names = Array(outcome).map(&:to_s)
     shock = names.include?('shock') ? [{ 'kind' => 'shock' }] : []
     names.select { |n| known.effect_name?(n) }.map do |n|
       # A fire burns until it is put out, not for the Spell's duration.
-      { 'kind' => 'effect', 'name' => n, 'duration' => (duration unless n == 'burning') }.compact
+      { 'kind' => 'effect', 'name' => n, 'duration' => ((own || {})[n] || duration unless n == 'burning') }.compact
     end + shock
   rescue StandardError
     []

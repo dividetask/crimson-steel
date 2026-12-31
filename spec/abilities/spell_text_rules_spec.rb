@@ -9,8 +9,13 @@ RSpec.describe 'A Spell that names no casting Skill' do
 
   it 'has a domain, so a Cleric can learn it' do
     unnamed = spells.select { |_, e| Array(e['skills']).empty? }
-    expect(unnamed.keys).to eq(['Divine Favor'])
+    expect(unnamed.keys).to contain_exactly('Divine Favor', 'Spiritual Weapon')
     expect(unnamed.values).to all(include('domains' => be_any))
+  end
+
+  it 'has no Invocation beside a domain, so Sacred Rites draws none of them' do
+    both = spells.select { |_, e| Array(e['domains']).any? && Array(e['skills']).include?('invocation') }
+    expect(both).to be_empty
   end
 
   it 'is no Wizard or Sorcerer Spell' do

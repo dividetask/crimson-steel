@@ -23,6 +23,13 @@ RSpec.describe 'Item-cast skills and pane listing', type: :request do
       expect(helpers.send(:item_skill_options, v, bard)).to eq(%w[healing druidic perform_dance evocation])
       expect(helpers.send(:item_skill_options, v, plain)).to eq(%w[healing druidic evocation])
     end
+
+    it 'casts a Spell only a domain grants with Invocation, or Evocation' do
+      v = Abilities.lookup('Spiritual Weapon', axis_index: 2)
+      expect(helpers.send(:item_skill_options, v)).to eq(%w[invocation evocation])
+      untrained = Abilities.lookup('Silence') # a family alone, with none of it trained
+      expect(helpers.send(:item_skill_options, untrained, double(trained_skills: []))).to eq(%w[evocation])
+    end
   end
 
   describe 'Wand / Ring grants under both Item and Cast' do
