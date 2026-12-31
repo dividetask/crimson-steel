@@ -66,3 +66,13 @@ Rated again: T2 on par at 2 major damage (a failed first save now always costs a
 - Found: Kali Ma lists Invocation beside Restricted Magic, so any cleric can learn and cast it with no restriction. Death Knell lists Restricted Magic alone.
 
 **Open (with the author):** which suggestions to make, and whether Kali Ma should need Restricted Magic.
+
+## 7. Every spell over its full duration (2026-12-31)
+
+**Said (in the project chat):** "If you are going to compare spells you need to take into account duration. How much total damage is each tier doing on average?"
+
+**Done (no spell changed):** the ratings file now counts every damaging spell over its full duration, cut off at an assumed fight of 4 rounds after the cast, for an enemy that leaves the area and one that stays.
+- Call of Kali Ma, major damage per cast: 0.9, 0.9, 1.6 and 3.9 (each creature at T3); dice lost 1.7, 1.9, 3.2 and 7.4. The earlier numbers already counted the repeats. Its ratings do not change.
+- Changed: Terrifying Phantasm is overpowered (suggested: a save each turn to end it), Rending Chord T3 and Grease Fire on par. Spiritual Weapon's numbers no longer count bleeding.
+
+**Open (with the author):** as before, which suggestions to make.
