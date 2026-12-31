@@ -302,3 +302,26 @@ Dropped because the test failed: a Fear save that ends it at once, half of radia
 - Sunder stops working against metal at +3. Suggested: it ignores as much magic hardness as its own weapon's bonus gives.
 
 **Open (with the author):** Sunder against magic armor; nauseated; Rain of Fire and Grease Fire; what the armor penalties apply to; the other extra effects; which armor counts as metal; the app gaps of entry 17.
+
+## 26. The Tier 0 to 2 elemental spells (2026-12-31)
+
+**Said (in the project chat):** "Great now that that's settled. Let's revisit the T0-2 elemental spells. / I want to write out the secondary effects in a YAML so they are defined. These secondary effects are just a suggestion or guide but one that should be defined"
+
+**Decided:** the damage types and the armor rule are settled. The secondary effects go into a YAML, as a guide. That and the rules are built in the thread "Finalize spells for next version"; this thread reviews the spells.
+
+**Done (nothing changed):** `spells/elemental_t0_t2.md`: Fire, Cold, Acid, Electricity and Sacred Flame at Tiers 0 to 2, as they are and as they would be.
+- Hampered and shock leave the spells, because the types give them.
+- A first version tied the secondary effects to tiers and aces. The author rejected that before it was sent (entry 27).
+- Flagged: acid does 1.6 to 1.7 times Fire's damage at every one of these Tiers.
+
+**Open:** see entry 27.
+
+## 27. Secondary effects are not tied to tiers (2026-12-31)
+
+**Said (in the project chat):** "No no no. We aren't defining which tier grants secondary effects. Simply saying what a more severe penalty for this damage is typically"
+
+**Decided:** a type's secondary effect only names what a more severe penalty for that damage typically is. No tier grants it.
+
+**Done (nothing changed in the rules):** `spells/damage_types.md` lists one per type with no tiers. `spells/elemental_t0_t2.md` proposes only to take out hampered and shock, which the types now give. Ice Ball keeps partially frozen and Ball Lightning keeps stunned, both on a fumble as today. No spell gains anything; a few options are listed for single spells.
+
+**Open (with the author):** that proposal; whether any of these spells gets a new secondary effect; acid's strength. From before: Sunder against magic armor.
