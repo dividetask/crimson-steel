@@ -55,3 +55,14 @@ Rated again: T2 on par at 2 major damage (a failed first save now always costs a
 - Vines: T2 strong, T3 overpowered (suggested threshold 3). Rending Chord T3 strong. Radiant against undead overpowered at every tier (suggested: half becomes major). Spiritual Weapon deals no major damage.
 
 **Open (with the author):** which balance fixes to make.
+
+## 6. Call of Kali Ma beside the Paralysis spells (2026-12-31)
+
+**Said (in the project chat):** "T0 doing major damage is already very strong. I don't normally want t0 to do any but the evil and restricted aspects is why I allow this exception. / Compare the spell to the other paralysis apell"
+
+**Done (no spell changed):** compared at every tier with the Paralysis group and Mass Paralyze; the tables are in the ratings file.
+- T0 about even, T1 Seize Up far better, T2 Kali Ma better, T3 Kali Ma far better than Paralyze.
+- The suggestion to raise T0 is dropped. T1: 2 major damage. T2: as it is. T3: 3 major damage and a 10-foot radius.
+- Found: Kali Ma lists Invocation beside Restricted Magic, so any cleric can learn and cast it with no restriction. Death Knell lists Restricted Magic alone.
+
+**Open (with the author):** which suggestions to make, and whether Kali Ma should need Restricted Magic.
