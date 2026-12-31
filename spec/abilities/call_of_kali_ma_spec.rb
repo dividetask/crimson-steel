@@ -11,4 +11,9 @@ RSpec.describe 'Who learns Call of Kali Ma' do
     expect(Creatures::Deities.candidate_series(nil, [])).to include('Paralysis')
     expect(Creatures::Deities.candidate_series(nil, [])).not_to include('Call of Kali Ma')
   end
+
+  it 'is offered to Clerics of Death and of Ruin alone' do
+    offered = Creatures::Deities.domains.keys.select { |d| Creatures::Deities.candidate_series(nil, [d]).include?('Call of Kali Ma') }
+    expect(offered).to contain_exactly('Death', 'Ruin')
+  end
 end

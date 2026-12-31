@@ -1734,6 +1734,7 @@ Call of Kali Ma:
   name: [Pang of Kali Ma, Grip of Kali Ma, Call of Kali Ma, Wrath of Kali Ma]
   school: pneumancy
   subschool: smiting
+  domains: [Death, Ruin]
   skills: [restricted_magic]
   range: Medium
   target: "1"
