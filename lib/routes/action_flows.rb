@@ -107,9 +107,10 @@ helpers do
       when 'reduce_bleeding' then "#{name} reduces Bleeding by #{m['constant']} + its damage"
       when 'no_weapon_bleed' then "#{name} inflicts no Bleeding"
       when 'critical_value' then "#{name} dice deal #{m['amount']} damage on an Ace instead of 2"
-      when 'inflict' then "#{name} inflicts #{m['effect'].to_s.capitalize} equal to the damage dealt" if m['amount'].to_s == 'damage_dealt'
+      when 'inflict' then "#{name} #{ItemMechanics.inflicts(m)}"
+      when 'corrode_armor' then "#{name} damages the target's armor"
       when 'apply_acid_counter' then "#{name} adds its damage to the target's Pain"
-      when 'bonus_successes_against' then "#{name} gains #{m['amount']} Successes against #{m['armor']} armor"
+      when 'circumstance_against' then "#{name} gains +#{m['amount']} Circumstance against #{m['armor']} armor"
       when 'upgrade_severity' then "#{name} damage is #{m['to'].to_s.capitalize} against #{m['when'].to_s.split(':').last}"
       end
     end

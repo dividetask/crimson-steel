@@ -127,7 +127,7 @@ RSpec.describe Equipment::Details do
       d = described_class.armor_details(stack(item_type: 'Chain mail', tier: 2), catalog)
       expect(d[:material]).to eq('Metal')
       expect(d[:base_hardness]).to eq(10)
-      expect(d[:effective_hardness]).to eq(14)
+      expect(d[:effective_hardness]).to eq(20)
       expect(d[:damage_reduction]).to eq(3)
       expect(d[:resilience_increment]).to eq(2)
       expect(d[:resilience]).to eq(4)

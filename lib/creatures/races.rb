@@ -37,15 +37,17 @@ module Creatures
     end
 
     # Whether a Race is `ancestor` or has it up its `parent` chain.
-    def descends_from?(race_key, ancestor)
+    def descends_from?(race_key, ancestor) = lineage(race_key).include?(ancestor.to_s)
+
+    # The Race and every one up its `parent` chain.
+    def lineage(race_key)
       key = race_key.to_s
       seen = []
       while data.key?(key) && !seen.include?(key)
-        return true if key == ancestor.to_s
         seen << key
         key = data[key]['parent'].to_s
       end
-      false
+      seen
     end
 
     # Starts over when the race data or the attribute keys are loaded again.

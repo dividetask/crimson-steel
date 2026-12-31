@@ -87,6 +87,14 @@ RSpec.describe 'A cast uses its own Tier\'s Variant', type: :request do
   end
 
   describe 'GET /encounter/cast_area_rolls' do
+    it 'takes the bonus against metal armor off that wearer\'s Save alone' do
+      allow(Equipment.instance).to receive(:metal_armor?) { |o| o == "creature:#{Encounter.state.combatant(@one[:id])[:creature_id]}" }
+      get '/encounter/cast_area_rolls', caster_id: @caster[:id], spell: 'Ball Lightning', affected: [@one[:id], @two[:id]]
+      rolls = last_response.body.split(/(?=data-roll-id=)/).drop(1)
+      expect(rolls.map { |r| r.include?('metal armor') }).to eq([true, false])
+      expect(CGI.unescapeHTML(rolls.first)).to match(/-1[^"]*metal armor|metal armor[^>]*-1|"Circumstance",-1/)
+    end
+
     it 'rolls the cast Tier\'s Save for each creature caught' do
       get '/encounter/cast_area_rolls', caster_id: @caster[:id], spell: 'Rain of Fire', affected: [@one[:id], @two[:id]]
       expect(last_response.body.scan(/data-roll-id="([^"]+)"/).flatten)

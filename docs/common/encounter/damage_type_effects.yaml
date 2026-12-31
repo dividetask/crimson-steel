@@ -1,0 +1,53 @@
+# Damage type effects: what each Damage Type does, and what a more severe
+# penalty for that damage typically is, lighter and heavier. A guide for
+# writing Spells.
+#
+# Nothing applies the penalties from here: each Spell decides for itself
+# whether it uses one and when. What the server applies by itself is `damage_types` in
+# encounter_config.yaml. encounter_design.md → Damage types prints this file.
+#
+#   severity   the Severity it lands at
+#   effect     what the damage does by itself
+#   lighter, heavier   the typical penalties: an Effect Name (without its `_`) from
+#              ../conditions/conditions_effect_names.yaml, or `pushed`
+#   note       what a Spell that uses them should know
+Damage Type Effects:
+  fire:
+    severity: "{{damage_types > fire > severity}}"
+    effect: "+{{damage_types > fire > mechanics > 0 > amount}} damage, always, even when reductions leave none. Lowers the potency of the target's bleeding by {{damage_types > fire > mechanics > 1 > constant}} plus the damage dealt. A weapon with the fire property causes no bleeding."
+    lighter: burning
+    note: "The Spell's text names something that keeps burning, such as oil."
+  cold:
+    severity: "{{damage_types > cold > severity}}"
+    effect: "A hit that deals {{damage_types > cold > mechanics > 0 > at_least}} or more damage leaves the target hampered until the end of its next turn."
+    lighter: partially frozen
+    heavier: frozen
+  acid:
+    severity: "{{damage_types > acid > severity}}"
+    effect: "The damage dealt is added to the target's acid counter. It also damages the target's armor."
+    lighter: sickened
+    heavier: nauseated
+  electricity:
+    severity: "{{damage_types > electricity > severity}}"
+    effect: "The target gains shock equal to the damage dealt divided by {{damage_types > electricity > mechanics > 0 > divisor}}. +{{damage_types > electricity > mechanics > 1 > amount}} circumstance on the roll against metal armor."
+    # The lighter one is not settled yet.
+    heavier: stunned
+  radiant:
+    severity: "{{damage_types > radiant > severity}}"
+    effect: "Against undead it is {{damage_types > radiant > mechanics > 0 > to}}."
+    lighter: dazzled
+    heavier: blind
+  emotional:
+    severity: "{{damage_types > emotional > severity}}"
+    effect: "Each ace counts {{damage_types > emotional > mechanics > 0 > amount}}."
+    lighter: shaken
+    heavier: despondent
+    note: "Shaken again, a creature becomes frightened and flees."
+  force:
+    severity: "{{damage_types > force > severity}}"
+    effect: "Deals full damage to ethereal creatures. Causes no bleeding."
+    lighter: pushed
+    note: "The Spell says how far."
+  demonic:
+    severity: "{{damage_types > demonic > severity}}"
+    effect: "Dealt by vicious weapons."

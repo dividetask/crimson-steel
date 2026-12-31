@@ -272,6 +272,14 @@ RSpec.describe 'Conditions on a turn' do
       expect(s.creature_can_act?(b)).to be(true)
     end
 
+    it 'is open to the sickened, who have one Main Action, and closed to the nauseated, who may only Move' do
+      s, _a, b, = three
+      s.add_condition(b, 'sickened')
+      expect([s.creature_can_react?(b), s.main_actions_for('2'), s.move_only?(b)]).to eq([true, 1, false])
+      s.add_condition(b, 'nauseated')
+      expect([s.creature_can_react?(b), s.main_actions_for('2'), s.move_only?(b)]).to eq([false, 1, true])
+    end
+
     it 'is closed to a Combatant that cannot act' do
       s, _a, b, = three
       s.add_condition(b, 'paralyzed')

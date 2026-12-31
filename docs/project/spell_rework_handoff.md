@@ -56,7 +56,7 @@ Known spells are renamed by `lib/data_migrations.rb`: Sift and Detect Traps → 
 10. **Lightning** departs from the ladder at tiers 3–4 (storm cloud rolls each turn; save to halve and avoid deafened). Keep?
 11. **Harvest** uses concentration from tier 1. OK?
 
-Also open: Illusion of Calm needs expansion beyond tier 1; Spirit Agenda tables and spirit tiers are undefined; Durability Damage, Mirrored armor property and `casting_feat` are undefined ([open_items.md](open_items.md)).
+Also open: Illusion of Calm needs expansion beyond tier 1; Spirit Agenda tables and spirit tiers are undefined; Mirrored armor property and `casting_feat` are undefined ([open_items.md](open_items.md)).
 
 ## 5. Not approved — do not load into the catalog
 

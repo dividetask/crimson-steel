@@ -298,11 +298,18 @@ helpers do
     list   = casting_bonuses(acc, spell['cast_skill'], competency: (['Competency', comp] unless comp.zero?),
                                                        attack_roll: spell['attack_roll'])
     spell['cast_bonus'] = roll_bonus_total(list, caster['circumstance'])
-    return unless spell['attack_roll']
+    type = spell['damage_type']
+    unless spell['attack_roll']
+      Array(payload['targets']).each do |t|
+        metal = metal_armor_bonuses(t['id'], [type])
+        t['cast_bonus'] = roll_bonus_total(list + metal, caster['circumstance']) if metal.any?
+      end
+      return
+    end
     kind = Array(spell_variant_definition(spell['name'], spell['tier'])['range']).first.to_s.casecmp?('touch') ? 'melee' : 'ranged'
     Array(payload['targets']).each do |t|
       next if t['save']
-      t['cast_bonus'] = roll_bonus_total(list + attack_target_bonuses(t['id'], kind, t['defense']), caster['circumstance'])
+      t['cast_bonus'] = roll_bonus_total(list + attack_target_bonuses(t['id'], kind, t['defense'], types: [type]), caster['circumstance'])
     end
   end
 
@@ -315,13 +322,23 @@ helpers do
 
   # What a target's own state adds to an attack roll made against it, as the
   # builders put it on the roll.
-  def attack_target_bonuses(combatant_id, kind, defense, unaware: false)
+  def attack_target_bonuses(combatant_id, kind, defense, unaware: false, types: [])
     target = encounter_state.combatant(combatant_id.to_i) or return []
     immune = flatfooted_immune?((Creatures.lookup(target[:creature_id]) rescue nil))
     open   = ['', 'none'].include?((defense || {})['choice'].to_s) && !immune
-    attacks_against_modifiers(target[:id], kind) +
+    attacks_against_modifiers(target[:id], kind) + metal_armor_bonuses(target[:id], types) +
       Encounter::Attack.attacker_bonuses(flatfooted: open, unaware: open && unaware,
                                          helpless: (encounter_state.creature_helpless?(target[:id]) rescue false))
+  end
+
+  # The Circumstance bonus of a Damage Type on a Roll against a creature that
+  # wears metal armor (encounter_config.yaml → circumstance_against).
+  def metal_armor_bonuses(combatant_id, types)
+    n = Array(types).map { |t| Encounter::Severity.mechanic(t, :circumstance_against).to_h['amount'].to_i }.max.to_i
+    return [] unless n.positive?
+    target = encounter_state.combatant(combatant_id.to_i) or return []
+    return [] unless Equipment.instance.metal_armor?("creature:#{target[:creature_id]}")
+    [[DiceResolution::CIRCUMSTANCE, n, 'metal armor']]
   end
 
   def apply_resolved_spell!(payload, resolved)
@@ -956,17 +973,14 @@ helpers do
   # Effect Name it lists (a single name or a list — abilities_design.md →
   # Flavored conditions). `"0"`, `halved`, `full` and damage Formulas name no
   # Condition and give none.
-  # `shock` (abilities_design.md → Save Spec) is no Condition but the shock
-  # counter: as much as the cast's damage dealt to that creature.
   # `own` holds the durations of Conditions that have one of their own (Save Spec → `condition_durations`).
   def condition_effects(outcome, duration, own = nil)
     known = Conditions.store.catalog
     names = Array(outcome).map(&:to_s)
-    shock = names.include?('shock') ? [{ 'kind' => 'shock' }] : []
     names.select { |n| known.effect_name?(n) }.map do |n|
       # A fire burns until it is put out, not for the Spell's duration.
       { 'kind' => 'effect', 'name' => n, 'duration' => ((own || {})[n] || duration unless n == 'burning') }.compact
-    end + shock
+    end
   rescue StandardError
     []
   end

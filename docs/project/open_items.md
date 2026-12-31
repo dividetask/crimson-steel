@@ -25,7 +25,7 @@ The author's rulings on how Spells are written and resolved: [spell_rework_conte
 
 ## Rules to define elsewhere
 
-- **Durability Damage** — what it does to an Item (Equipment stores the counter; nothing reads it).
+- **Repairing armor** — Craft checks to restore lost durability. Until then the DM sets it.
 - **Spirit Agenda tables** — the Human, Wild and Druid Agenda tables are still to be written; the spirit tables (`roll_tables.yaml`) already send rolls to them. Spirits are DM-run NPCs; the tables only help the DM generate one quickly.
 - **Mirrored** armor property — not yet defined.
 - **`mage_hand_legerdemain`** — modifies Mage Hand; Mage Hand still needs converting to a Tier 0–5 series.
@@ -106,7 +106,7 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 - **Hampered**'s half speed shows on the sheet only: a Move has no distance, so nothing stops a hampered Creature moving its full speed. (Held, frozen and pinned are built: [encounter_design.md](../common/encounter/encounter_design.md) → *Break Free*.)
 
 - **Attacks against a Condition**: prone and held change the attack rolls made against their creature; paralyzed, frozen, pinned and unconscious give no bonus of their own and are Helpless, the most an attacker gains ([encounter_design.md](../common/encounter/encounter_design.md) → *Attacks against a Condition*). An attack-roll Spell reads them too, and gains the Helpless bonus; it still gains nothing from Flatfooted or Unaware. A Spell answered by a Saving Throw is not an attack and takes none of it.
-- **Burning from a spell** is laid by the DM: no spell field says how much a hit sets burning.
+- **Burning from a spell's text** is laid by the DM. A Save that names `burning` lays it by itself ([conditions_design.md](../common/conditions/conditions_design.md) → *Shock, acid and burning*).
 - **Rerolls from Conditions** (concealment, blind) are applied to an attack roll at one target. The DM still applies them to an attack-roll spell aimed at several creatures, and to sight-based checks such as Perception.
 - **Elemental Ladder, after the cast**: the Tier 3 lingering damage is dealt at the start of a creature's turn ([encounter_design.md](../common/encounter/encounter_design.md) → *Lingering Areas*). It reads the Tokens on the Map, so with no Map, or for a creature with no Token, the DM applies it. The phones do not show it, and it is not in their History. The Tier 4 re-roll and the Tier 5 re-attack are applied by the DM.
 - **Inferno** (Fire, Tier 5) is a 16-square circle in the catalog; the ladder says Tier 5 reaches every enemy in range, as Judgment (`target: all`) does.

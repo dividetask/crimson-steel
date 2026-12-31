@@ -200,7 +200,8 @@ helpers do
       quantity:   stack.quantity,
       equipped:   stack.equipped,
       equippable: item_equippable?(stack.item_type, catalog),
-      rituals:    inscribed_ritual_names(stack, catalog)
+      rituals:    inscribed_ritual_names(stack, catalog),
+      durability: Equipment::Details.durability(stack, catalog)
     }
   end
 
@@ -285,6 +286,16 @@ post '/inventory/claim' do
       inst.transfer_stack('party', "creature:#{cid}", idx, quantity: qty)
       inst.cleanup('party')
     end
+  end
+  redirect inventory_redirect(cid, params[:detail])
+end
+
+# Durability an Armor or Shield has lost, by hand: a Sunder, a repair. DM-only.
+post '/inventory/durability' do
+  halt 403 unless dm?
+  cid = params[:creature_id].to_s
+  if manageable_creature?(cid) && (lost = Integer(params[:lost].to_s, exception: false))
+    Equipment.instance.set_durability_damage("creature:#{cid}", params[:index].to_i, lost)
   end
   redirect inventory_redirect(cid, params[:detail])
 end

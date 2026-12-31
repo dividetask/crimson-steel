@@ -168,15 +168,11 @@ Any hit dealing zero or less damage is considered a miss. A hit that deals physi
 @player
 Physical damage (bludgeoning, slashing and piercing) is split by severity (Chapter 11). Every other damage type lands whole at one severity:
 
-| Damage type | Severity | Side effect |
-| --- | --- | --- |
-| fire | {{damage_types > fire > severity}} | +{{damage_types > fire > mechanics > 0 > amount}} damage, always, even when reductions leave none. Fire damage lowers the potency of the target’s bleeding by {{damage_types > fire > mechanics > 1 > constant}} plus the damage dealt, and a weapon with the fire property causes no bleeding. |
-| cold | {{damage_types > cold > severity}} | The target gains shock equal to the damage dealt. |
-| acid | {{damage_types > acid > severity}} | The damage dealt is added to the target’s acid counter. |
-| electricity | {{damage_types > electricity > severity}} | Against metal armor, you gain {{damage_types > electricity > mechanics > 0 > amount}} successes. |
-| radiant | {{damage_types > radiant > severity}} | Against undead it is {{damage_types > radiant > mechanics > 0 > to}}. |
-| emotional | {{damage_types > emotional > severity}} | Each ace counts {{damage_types > emotional > mechanics > 0 > amount}}. |
-| force | {{damage_types > force > severity}} | A hit causes no bleeding. |
+{{table: damage_type_effects.yaml > Damage Type Effects | columns: severity=Severity, effect=Effect, lighter=Penalty (lighter), heavier=Penalty (heavier), note=Note | label: Damage type}}
+
+The **penalties** are what a harsher spell of that damage typically adds, one lighter and one heavier. The damage never does them by itself: a spell that does says so.
+
+Chapter 9 says what acid does to armor (*Hardness and durability*).
 
 Fire, cold, acid and electricity are **elemental** damage.
 
@@ -1091,7 +1087,8 @@ Combat takes raw damage + Damage Type and turns it into per-Severity Hit Point D
      to 0 still deals it.
    - `damage_multiplier` factors.
    - `upgrade_severity` and other conditional tags
-     (`target_has_metal_armor`, `target_has_subtype:undead`, etc.) —
+     (`target_has_subtype:undead`, etc.: a tag, or a Race the Creature's own
+     descends from) —
      interpreted here against equipment / Creature state read through
      `creature_lookup`.
 3. Determine Severity:
@@ -1106,9 +1103,17 @@ Combat takes raw damage + Damage Type and turns it into per-Severity Hit Point D
 4. Call Conditions' `APPLY_HIT_POINT_DAMAGE` with the resulting `{minor, moderate, major}` map.
 5. Apply post-damage side-effects:
    - Acid → call Conditions' `APPLY_ACID_DAMAGE`.
-   - Cold → call Conditions' Shock apply with the damage amount.
-   - Damage Types may declare additional `inflict` Mechanics that route
-     through Conditions' generic effect application.
+   - `inflict` → `shock`: Conditions' Shock counter rises by the damage divided
+     by `divisor`. Any other Effect Name: *Apply Named Effect* for `turns` of
+     the Creature's own turns. Nothing below `at_least` damage.
+   - `corrode_armor` → Equipment's *Damage Armor* with the damage dealt. What
+     the Acid Counter deals at a turn's start does the same, ignoring hardness.
+
+`circumstance_against` is no part of this pipeline: the attack and cast builders
+give the Roll its Circumstance Bonus against a wearer of metal armor (the Armor
+table's `metal`, shields included), and it counts in the damage as every bonus
+does. One casting Roll that meets several saving creatures cannot carry it for
+some of them, so each wearer takes it as a penalty on its own Save instead.
 
 ### Affliction scheduling (combat)
 
@@ -1154,13 +1159,15 @@ A second cast of the same Spell by the same caster places a Zone of its own; the
 | Flag | Main Actions granted | Carried by |
 |---|---|---|
 | `no_main_actions` | none | stunned |
-| `single_main_action` | one | distracted |
+| `single_main_action` | one | distracted, sickened, nauseated |
 
 `no_main_actions` wins when both apply. A turn that begins with fewer than `MAIN_ACTIONS_PER_TURN` Main Actions has no full round attack (`weapon_attacks_only` starts `false`).
 
 A stunned Creature keeps its place in the order: its turn comes up with no Main Actions and an empty Combat Pool (the Condition sets its Combat Pool to nothing, which *Get Combat Pool* reads through Conditions' *Adjust Value*). A Target Escape Save is offered whatever the Condition takes away: a stunned Creature still makes a full turn one (*Break Free → Save Again*), and a free one (Hideous Laughter) is rolled before the turn starts, so a Creature that makes it has its whole turn. A Creature whose Condition carries `cannot_act` (paralyzed, unconscious) is skipped (*A Creature that cannot act is skipped, not passed over*, above); the Dead are passed over.
 
-**No reactions.** *Creature Can React?* closes every Reaction to a Combatant that cannot act, whose Condition carries `cannot_react` (distracted, frozen, pinned, casting), or that is in the middle of a Long Cast (*Long Cast → While casting*) — see *Defensive Actions → No reactions*.
+**Move only.** While one of the Creature's Conditions carries `move_only` (nauseated), the only Main Action its turn offers is a Move. Bonus and Free Actions are offered as usual.
+
+**No reactions.** *Creature Can React?* closes every Reaction to a Combatant that cannot act, whose Condition carries `cannot_react` (distracted, nauseated, frozen, pinned, casting), or that is in the middle of a Long Cast (*Long Cast → While casting*) — see *Defensive Actions → No reactions*.
 
 **Cast only.** While one of the Creature's Conditions carries `cast_only` (casting), its turn is given to a cast: *Cast Only?* is true and the turn offers what *Long Cast → While casting* leaves it, and nothing else.
 
@@ -1341,4 +1348,3 @@ Mutations write `encounter_data.json` atomically. Reads at startup are tolerant:
 - **Non-divisible Turns Per Round mixes.** When a Combatant's `Turns Per Round[tier]` does not divide cleanly into the active Time Ticks Per Round (e.g., 3 vs 5), the floor-midpoint formula produces unevenly-spaced time ticks. Needs explicit LCM-based handling.
 - **Initiative reroll edge cases.** Multiple iterations of Insight on the same dice list may repeatedly pick the same die unless values change.
 - **Reserved Defense Dice / ally-block flow** (e.g. Spiritual Shield). Combat's Granted Action registry can carry such an action, but the exact integration with the attack pipeline depends on the pipeline landing first.
-- **Metal Armor classification.** Listed as a configurable list in `encounter_config.yaml` for now; will likely move to Equipment when that domain is designed.

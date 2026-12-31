@@ -73,6 +73,7 @@ module Encounter
     def set_value_spend_ratio = Integer(data['Set Value Spend Ratio'] || 1)
 
     # ---- Falling damage ----
+    def burning_damage_divisor      = Integer(data['Burning Damage Divisor'] || 10)
     def falling_damage_per_10_feet  = Integer(data['Falling Damage Per 10 Feet'] || 2)
     def falling_damage_threshold    = Integer(data['Falling Damage Threshold'] || 5)
     def falling_damage_bleed_constant = Integer(data['Falling Damage Bleed Constant'] || 0)
@@ -90,6 +91,5 @@ module Encounter
 
     # ---- Damage Types ----
     def damage_types = (data['damage_types'] || {})
-    def metal_armor_categories = (data['Metal Armor Categories'] || [])
   end
 end

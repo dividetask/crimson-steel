@@ -52,6 +52,7 @@
   # Condition says so (frozen, pinned). No Move while it cannot move.
   break_free = (out_of_combat || incapacitated) ? nil : encounter_state.break_free_condition(acting[:combatant_id])
   break_free_only = break_free && encounter_state.break_free_only?(acting[:combatant_id])
+  move_only = !out_of_combat && !incapacitated && encounter_state.move_only?(acting[:combatant_id])
   break_free_btn = break_free && { key: 'break_free', label: break_free_label(break_free) }
   can_move = out_of_combat || incapacitated || encounter_state.can_move?(acting[:combatant_id])
   # No aggressive actions (encounter_design.md): Attack and a Spell's strike
@@ -73,6 +74,8 @@
                    casts_ready.empty? ? [] : [{ key: 'cast', label: (casts_ready.size == 1 ? "Finish #{casts_ready.first[:spell]}" : 'Finish casting') }]
                  elsif break_free_only
                    [break_free_btn]
+                 elsif move_only
+                   can_move ? [{ key: 'move', label: 'Move' }] : []
                  else
                    [break_free_btn].compact +
                      (out_of_combat ? [] : [{ key: 'attack', label: 'Attack', disabled: !!calm, title: calm }] +
@@ -97,6 +100,11 @@
   specials = (incapacitated || break_free_only || casting_now.any?) ? [] : special_options
   special_by_cat = Hash.new { |h, k| h[k] = [] }
   specials.each { |o| special_by_cat[o[:activation].to_s] << o }
+
+  if move_only
+    special_by_cat.delete('main')
+    weapon_acts = weapon_acts.reject { |w| w[:category].to_s == 'main' }
+  end
 
   # Reaction (turn_action_stub.md → Reaction): the other Combatants who can
   # cast a Spell as a Reaction to this turn, one button each.
