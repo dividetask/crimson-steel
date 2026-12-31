@@ -177,7 +177,7 @@ Clicking a Spell's button opens its pane on an **options step** — the choices 
 
 **End** dismisses the Spell (`POST /encounter/end_active_spell`, confirm-guarded; a held cast is named by its `entry_id`, so another cast of the same Spell goes on): it drops the Combatant's concentration entry, clears the caster-side Active Effect the Spell flagged, and tears down any granted defend-action + `shielded` marker (so a Lesser Spiritual Shield — which is *only* a defend-action — ends here too). This is the manual counterpart to timing out — a Spell with a `duration` expires on its own (Spiritual Weapon lasts `rank turns`, dropped by per-turn cleanup), but a Spell with **no** expiry lasts forever, so End is how the DM removes one.
 
-The strike rolls the Spell's **casting Check**, so its Roll carries the same bonuses a normal cast of that Spell does (see *Cast*): the caster's **Competency** from their casting Skill (e.g. a Cleric's Invocation) and a **Guidance** Bonus equal to the **Spell's Tier**. (Every Spell adds Guidance equal to its Tier to its casting Check.) The attacker's own Tier Inherent Bonus rides the Roll through the standard attack machinery.
+The strike rolls the Spell's **casting Check**, so its Roll carries the same bonuses a normal cast of that Spell does (see *Cast*): the caster's **Competency** from their casting Skill (e.g. a Cleric's Invocation) what an Item adds to that Skill, and, for a Spiritual Weapon, a **Guidance** Bonus equal to its +N. The attacker's own Tier Inherent Bonus rides the Roll through the standard attack machinery.
 
 ### Reaction
 

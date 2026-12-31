@@ -179,6 +179,9 @@ helpers do
   # or the EquipRules blockers when refused (troubleshooting T-07).
   def equip_with_rules(owner, inv, stack, idx, raw_unequip)
     inst = Equipment.instance
+    if (why = inst.beyond_tier(owner, stack))
+      return { message: "It does not work for you: #{why}.", unequip: [], choose: false }
+    end
     blk = EquipRules.blockers(inv, stack, Equipment.catalog, skip: idx)
     if blk
       return blk unless equip_choice_ok?(blk, raw_unequip)
@@ -314,7 +317,9 @@ post '/inventory/claim_equip' do
     stack = inst.get_inventory('party')[idx]
     if stack && item_equippable?(stack.item_type)
       blk = EquipRules.blockers(inst.get_inventory(owner), stack, Equipment.catalog)
-      if blk && !equip_choice_ok?(blk, params[:unequip])
+      if (why = inst.beyond_tier(owner, stack))
+        halt 409, "It does not work for you: #{why}." if params[:reply] == 'json'
+      elsif blk && !equip_choice_ok?(blk, params[:unequip])
         halt 409, blk[:message] if params[:reply] == 'json'
       else
         dest = inst.transfer_stack('party', owner, idx, quantity: 1)

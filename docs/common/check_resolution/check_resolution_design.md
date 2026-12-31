@@ -207,7 +207,7 @@ Worked examples — Adam is the Primary Roll, Dawn the lead Hindering Roll, Caro
 2. **Adam +2 vs Dawn +1.** Adam ends `Inherent +2`, `Inherent −1` (Dawn's, crossed) → TN computation derives `Ascendancy +{{Ascendancy Per Point}}`. Dawn ends `Inherent +1`, `Inherent −2` → `Ascendancy −{{Ascendancy Per Point}}`.
 3. **Adam +2 vs Dawn +1 (the lead Hindering Roll) and Carol +3 (hindering).** Adam receives every Hindering Roll's Inherent (−1 and −3); per-Type stacking counts only the −3 → `Ascendancy −{{Ascendancy Per Point}}`. Carol receives Adam's +2 (`Inherent +3`, `Inherent −2`) → `Ascendancy +{{Ascendancy Per Point}}`. Dawn receives the +2 (`Inherent +1`, `Inherent −2`) → `Ascendancy −{{Ascendancy Per Point}}`.
 
-Combat is what places Inherent entries on Rolls — a Creature's own Tier Inherent on its attack, cast, and defense Rolls (emitted even at Tier 0, as a `0`, so it crosses and the opponent's Ascendancy gate fires; a Spell's Tier rides the casting Roll as a **Guidance** Bonus, not an Inherent, so it stays out of the Ascendancy). When one side does not roll at all (a No-defense attack), the combat builder injects the un-rolled side's Inherent, negated — `0` included — so the gap, and the derived Ascendancy, match the defended case. Opposed *skill* checks carry no Inherent entries and so derive nothing.
+Combat is what places Inherent entries on Rolls — a Creature's own Tier Inherent on its attack, cast, and defense Rolls (emitted even at Tier 0, as a `0`, so it crosses and the opponent's Ascendancy gate fires). When one side does not roll at all (a No-defense attack), the combat builder injects the un-rolled side's Inherent, negated — `0` included — so the gap, and the derived Ascendancy, match the defended case. Opposed *skill* checks carry no Inherent entries and so derive nothing.
 
 ### Spread Check (area effects)
 
@@ -216,7 +216,7 @@ A Check flagged `spread: true` models an **area effect**: every creature caught 
 
 A Spread Check is **one Saving Throw for each caught creature, all sharing the caster's dice**. Each follows the Saving Throw rules by itself:
 
-- **Preparation is per save.** For each caught creature the save and the casting Roll are prepared as a Check of their own: the caster's casting bonuses (Competency, the caster's own Tier Inherent, the Spell's Tier as a Guidance Bonus, …) invert onto that save, and that save's bonuses, and no other creature's, invert onto the casting Roll. TN computation derives each Roll's Ascendancy from that pair's Inherent imbalance. So the casting Roll has **one Target Number for each save**, which may differ from creature to creature.
+- **Preparation is per save.** For each caught creature the save and the casting Roll are prepared as a Check of their own: the caster's casting bonuses (Competency, the caster's own Tier Inherent, an Item's Guidance, …) invert onto that save, and that save's bonuses, and no other creature's, invert onto the casting Roll. TN computation derives each Roll's Ascendancy from that pair's Inherent imbalance. So the casting Roll has **one Target Number for each save**, which may differ from creature to creature.
 - **The dice are rolled once.** The caster rolls one set of dice. Against each save the same faces are counted at the Target Number that save gave the casting Roll, into a hindering DoIS for that save.
 - **Resolution is per save.** `degree_of_success_i = Save_i DoIS − Hindering DoIS_i`, classified into its own Outcome. There is **no single Check-level Degree of Success** — the result is one Outcome per caught creature.
 

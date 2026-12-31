@@ -68,11 +68,11 @@ RSpec.describe 'A lingering Area', type: :request do
   def linger_of(zone_effect) = zone_effect[:metadata]['linger']
 
   describe 'cast' do
-    it 'keeps what Rain of Fire deals each turn with its Zone: Quarter Mod + Tier + Competency' do
+    it 'keeps what Rain of Fire deals each turn with its Zone: Quarter Mod + the casting bonuses' do
       cast('Rain of Fire')
-      # Quarter Mod 4 (attribute 18) + Tier 3.
+      # Quarter Mod 4 (attribute 18) + Inherent 4.
       expect(linger_of(Conditions.store.list_zone_effects.first))
-        .to eq('spell' => 'Rain of Fire', 'amount' => 7, 'damage_type' => 'fire', 'caster_tier' => 4)
+        .to eq('spell' => 'Rain of Fire', 'amount' => 8, 'damage_type' => 'fire', 'caster_tier' => 4)
     end
 
     it 'does the same for Sacred Pyre, as radiant damage' do
@@ -93,14 +93,14 @@ RSpec.describe 'A lingering Area', type: :request do
 
     it 'deals its damage to a creature inside, with no roll and no save' do
       upkeep = Encounter.state.begin_turn_for(@inside[:id])
-      expect(upkeep[:lingering]).to contain_exactly(include(spell: 'Rain of Fire', amount: 7, damage_type: 'fire'))
-      expect(damage_on('l2')).to eq(7)
-      expect(Encounter.state.turn_start(@inside[:id]).first).to include(spell: 'Rain of Fire', amount: 7)
+      expect(upkeep[:lingering]).to contain_exactly(include(spell: 'Rain of Fire', amount: 8, damage_type: 'fire'))
+      expect(damage_on('l2')).to eq(8)
+      expect(Encounter.state.turn_start(@inside[:id]).first).to include(spell: 'Rain of Fire', amount: 8)
     end
 
     it 'deals it again on each of its turns' do
       2.times { Encounter.state.begin_turn_for(@inside[:id]) }
-      expect(damage_on('l2')).to eq(14)
+      expect(damage_on('l2')).to eq(16)
     end
 
     it 'passes over a creature outside the circle, even inside its bounding square' do
@@ -113,7 +113,7 @@ RSpec.describe 'A lingering Area', type: :request do
     it 'is reduced by Tier Mismatch like any Spell damage' do
       Encounter.state.begin_turn_for(@giant[:id])
       # One Tier above the caster: 5 less.
-      expect(damage_on('l4')).to eq(2)
+      expect(damage_on('l4')).to eq(3)
     end
 
     it 'reaches a creature that cannot act, once its turn is started' do
@@ -123,7 +123,7 @@ RSpec.describe 'A lingering Area', type: :request do
       expect(Encounter.state.advance_turn).to eq(@inside[:id])
       expect(damage_on('l2')).to eq(0)
       Encounter.state.start_turn(@inside[:id])
-      expect(damage_on('l2')).to eq(7)
+      expect(damage_on('l2')).to eq(8)
     end
 
     it 'waits for the turn to be started when the creature can act' do
@@ -132,7 +132,7 @@ RSpec.describe 'A lingering Area', type: :request do
       expect(Encounter.state.advance_turn).to eq(@inside[:id])
       expect(damage_on('l2')).to eq(0)
       Encounter.state.start_turn(@inside[:id])
-      expect(damage_on('l2')).to eq(7)
+      expect(damage_on('l2')).to eq(8)
     end
 
     it 'leaves a creature that has walked out alone' do
