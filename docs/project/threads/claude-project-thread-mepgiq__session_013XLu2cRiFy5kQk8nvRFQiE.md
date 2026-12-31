@@ -228,3 +228,19 @@ Dropped because the test failed: a Fear save that ends it at once, half of radia
 - Sunder needs new wording to work with durability.
 
 **Open (with the author):** whether acid ignores hardness; what the penalties apply to; the extra effects; half the damage into the acid counter; which armor counts as metal; the app gaps of entry 17.
+
+## 20. Burning at a tenth, nauseated, and acid against hardness (2026-12-31)
+
+**Said (in the project chat):**
+- "Burning should require some description involving oil or something. Typically 1/10 damage as burning damage I think with a reflex save as a main action to put out / Do we have the nautiated condition? / If acid ignores hardness then the initial hit would probably destroy it"
+- "Acid counter ignores hardness though....that might work"
+
+**Decided:** burning needs something in the spell's text that keeps burning, at about a tenth of the damage. The rest is a leaning, not a decision.
+
+**Done (nothing built):** `spells/damage_types.md`, part 1.
+- Burning at a tenth is 2 to 3 a turn. The Dexterity save as a main action is already the rule. Only Grease Fire fits today; Rain of Fire would with "burning oil" in its text.
+- The game has no nauseated or sickened condition. Nauseated is drafted as acid's extra effect: one main action, no eating, drinking or potions. This replaces "corroded" of entry 19.
+- The author is right about leather: the first hit breaks it about 80% of the time at Tier 2 and destroys it 53% of the time at Tier 3, if acid ignores hardness.
+- Recommended: his version. The hit is reduced by hardness, then a quarter goes to the armor; the counter ignores hardness and a quarter of its damage goes to the armor; half the damage goes into the counter. This replaces the suggestion in entry 19 that all acid ignores hardness.
+
+**Open (with the author):** that version of acid; nauseated as drafted; Rain of Fire's text and Grease Fire's amount; what the armor penalties apply to; the other extra effects; which armor counts as metal; the app gaps of entry 17.
