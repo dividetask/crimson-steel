@@ -126,7 +126,7 @@ helpers do
     if dm_device?
       roll['dice'] = Array.new(roll['dice_count']) { TestDice.rng('object throw').rand(1..ActionFlow.die_size) }
       dois = ActionFlow.dois(roll['dice'], roll['tn'], roll['starting_value'])
-      text = object_throw_result!(roll['throw'], dois)
+      text = object_throw_result!(roll, dois)
       RollLog.store.add('scene_id' => encounter_state.current_scene_id, 'creature_id' => acc.id, 'creature_name' => acc.name, 'roll_name' => text, 'tn' => roll['tn'],
                         'bonus_penalty_list' => roll['bonus_penalty_list'], 'dice_count' => roll['dice_count'],
                         'starting_value' => roll['starting_value'], 'dice' => roll['dice'], 'dois' => dois, 'at' => Time.now.to_i)
@@ -156,8 +156,9 @@ helpers do
   end
 
   # Rolled: the item and the dice are spent, and the line the DM sees says
-  # what the throw did — damage as against a flat-footed creature.
-  def object_throw_result!(th, dois)
+  # what the throw did — its Roll's bonuses count in the damage.
+  def object_throw_result!(roll, dois)
+    th  = roll['throw']
     cid = th['creature_id']
     w   = equipped_weapons(cid).find { |x| x[:item_type] == th['item_type'] }
     acc = (Creatures.lookup(cid) rescue nil)
@@ -165,9 +166,7 @@ helpers do
     use_up_thrown!(cid, th['item_type'])
     name = w ? w[:display_name] : th['item_type']
     return "#{name} at an object: miss" unless w && DiceResolution.success?(dois)
-    wri   = acc ? weapon_roll_inputs(acc, w) : {}
-    mcomp = wri[:competency_modifier]
-    bonus = (mcomp ? mcomp[1].to_i : 0) + (acc ? Feats.competency(acc, 'weapon_damage', weapon_groups: w[:groups]) : 0) + imbue_weapon(cid, w)[:enhancement].to_i
+    bonus = DiceResolution.net_modifier(roll['bonus_penalty_list']) + (acc ? Feats.competency(acc, 'weapon_damage', weapon_groups: w[:groups]) : 0)
     dmg = [evaluate_weapon_damage(w[:damage_formula], acc) + bonus + dois, 0].max
     "#{name} at an object: #{dmg} #{Array(w[:damage_types]).first || 'physical'} damage"
   end

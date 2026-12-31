@@ -110,11 +110,13 @@ An item does its work only while it is equipped.
 ### Items above your tier
 
 @player
-An item of a higher tier than yours does not work for you: no weapon, armor, instrument, potion or scroll, nor any other item. Trying to wield one may hurt you, as the Game Master decides.
+An item of a higher tier than yours does not work for you: no weapon, armor, instrument or scroll, nor any other item but a potion. Trying to wield one may hurt you, as the Game Master decides.
+
+A potion of a higher tier works in full, but its own magic toxicity is multiplied by {{Consumable Saturation > Lower Tier Multiplier}} (Chapter 11).
 
 @implementation
 - **An item's Tier** is its Stack's `tier`. An item with no Tier of its own that gives a Guidance Bonus takes the Tier its Item Type lists for that bonus, or the bonus itself where the type lists none (`+1 Drums` are Tier 1): *Item Tier* (`Instance#item_tier`).
-- **What it does.** It cannot be equipped: *Equip* and *Claim and equip* are refused with the two Tiers. One that is equipped all the same, a Tattoo included, counts as not equipped (`Instance#inventory_in_effect`): no attack, no Damage Reduction, no Block, no bonus, no Spell. A Consumable above its user's Tier is refused when it is used; the user is whoever uses it, not its target.
+- **What it does.** It cannot be equipped: *Equip* and *Claim and equip* are refused with the two Tiers. One that is equipped all the same, a Tattoo included, counts as not equipped (`Instance#inventory_in_effect`): no attack, no Damage Reduction, no Block, no bonus, no Spell. A Consumable above its user's Tier is refused when it is used, a Potion excepted; the user is whoever uses it, not its target. What a Potion costs a drinker below its Tier: *Item-Form Toxicity*.
 - An owner that is no Creature (a pile, a shop) has no Tier and holds anything. Any harm is the Game Master's to deal.
 
 ## Magical gear
@@ -441,7 +443,7 @@ Behavior:
 2. For each equipped Stack in the Owner's Inventory, apply every Active Effect the Stack should post. Each Active Effect's `source_id` is `equipment:<owner_id>:<stable_stack_key>` (with a Property index suffix when the Stack posts more than one Effect — `:0`, `:1`, …).
 
 Effects are derived from:
-- The Item Type's declared Guidance Bonus, if any (Bonus Type `Guidance`, Target Key `guidance_attribute`, Amount `guidance_bonus`). For weapons, a `+N` enhancement contributes `+N Guidance` to both the attack Roll and the damage Roll — the dual application is handled by Combat at resolution time using the same Guidance entry; Equipment posts one Active Effect that Combat reads in both pipelines.
+- The Item Type's declared Guidance Bonus, if any (Bonus Type `Guidance`, Target Key `guidance_attribute`, Amount `guidance_bonus`). For weapons, a `+N` enhancement contributes `+N Guidance` to both the attack Roll and the damage — the dual application is handled by Combat at resolution time using the same Guidance entry; Equipment posts one Active Effect that Combat reads in both pipelines.
 - Each Property's declared static effects (see *Property Effects* in Operations).
 
 The mundane portion of an Item (the base armor's damage reduction, etc.) is conventionally a `Circumstance` Bonus on top of which the magical enhancement layers as `Guidance`. See the Bonus Types List in `abilities/abilities_config.yaml` for the canonical list and the per-Type descriptions.
@@ -812,7 +814,7 @@ A weapon's **+X** is its Tier. A weapon holds **at most one enchantment** — on
 
 - **+X (any weapon).** +X Guidance on the attack Roll (it lowers the TN) and +X bonus damage. The attack also rolls **X extra dice**, at the attack's TN. They are free: no Combat Pool, not limited by the Dice Cap, and they never get the attack's Starting Value. Their Successes count toward the attack.
 - **Untyped weapon.** The extra dice are plain: their Successes add physical damage like any other.
-- **Typed weapon (an enchantment).** The extra dice are **flavored**. All the bonus damage (Competency + the +X) converts to the flavor's Damage Type. A flavored die's Successes count toward the attack but add **no** physical damage; instead, when the attack hits, each flavored die that rolled a Success deals 1 damage of the flavor's type (an Ace deals the type's critical value, 2 by default). A +0 typed weapon rolls no extra dice; it only converts the bonus damage. Damage Reduction, Inherent damage reduction and a Reaction's reduction come off the physical damage first; what is left of them comes off the flavored damage, floored at 0.
+- **Typed weapon (an enchantment).** The extra dice are **flavored**. All the bonus damage (every bonus on the attack Roll) converts to the flavor's Damage Type. A flavored die's Successes count toward the attack but add **no** physical damage; instead, when the attack hits, each flavored die that rolled a Success deals 1 damage of the flavor's type (an Ace deals the type's critical value, 2 by default). A +0 typed weapon rolls no extra dice; it only converts the bonus damage. Damage Reduction, Inherent damage reduction and a Reaction's reduction come off the physical damage first; what is left of them comes off the flavored damage, floored at 0.
 
 The typed damage is its **own** Severity Calculation, separate from the weapon's physical damage.
 

@@ -831,22 +831,42 @@ helpers do
     # The commit uses the piece up (Encounter::State#use_draw).
     w[:draw] ? atk['draw'] = w[:draw].transform_keys(&:to_s) : atk.delete('draw')
     payload['attacker'] = atk
-    # The skill bonus — the martial Competency Modifier plus the weapon's +X —
-    # applies to both the attack Roll and the damage. It is kept apart from
-    # the base damage because a typed weapon converts it to its enchantment's
-    # damage (equipment_design.md → Enhancement and Enchantment).
-    wri   = acc ? weapon_roll_inputs(acc, w) : {}
-    mcomp = wri[:competency_modifier]
-    focus = acc ? Feats.competency(acc, 'weapon_damage', weapon_groups: w[:groups]) : 0
-    focus += sneak_attack_raise(acc, payload)
+    # The attack Roll's bonuses count in the damage too (encounter_design.md →
+    # Damage). They are kept apart from the base damage because a typed weapon
+    # converts them to its enchantment's damage (equipment_design.md →
+    # Enhancement and Enchantment).
+    parts = weapon_damage_parts(acc, w, payload)
     payload['weapon'] = { 'damage_types' => w[:damage_types], 'threshold' => w[:threshold],
                           'bleed' => w[:bleed], 'affliction' => w[:affliction],
                           'base_damage' => evaluate_weapon_damage(w[:damage_formula], acc) + power,
                           'base_label' => damage_formula_label(w[:damage_formula]),
-                          'bonus_damage' => (mcomp ? mcomp[1].to_i : 0) + focus + w[:enhancement].to_i,
-                          # Named on the DM's damage card: a Feat's or Sneak Attack's raise is Competency too.
-                          'bonus_parts' => { 'competency' => (mcomp ? mcomp[1].to_i : 0) + focus, 'guidance' => w[:enhancement].to_i },
+                          'bonus_damage' => parts.values.sum,
+                          # Named on the DM's damage card.
+                          'bonus_parts' => parts,
                           'enchantment' => w[:enchantment] }
+  end
+
+  # The bonuses and penalties of a weapon's attack Roll, as the attack builder
+  # puts them on it.
+  def weapon_attack_bonuses(acc, w, payload)
+    target = payload['target_id'].to_i
+    [(weapon_check_inputs(acc, w)[:competency_modifier] if acc), ['Guidance', w[:enhancement].to_i],
+     ['Inherent', inherent_bonus_of_creature(acc)]].compact +
+      (acc ? CreatureModifiers.check_modifiers(acc, 'attack_checks') : []) +
+      attack_target_bonuses(target, payload['attack_kind'], payload['defense'], unaware: encounter_state.unaware?(target))
+  end
+
+  # What they add to its damage, by Bonus Type: { 'competency' => 2, … }. A
+  # damage Feat's and Sneak Attack's raise is Competency too. A Circumstance
+  # the DM set on the Roll replaces the Roll's own.
+  def weapon_damage_parts(acc, w, payload)
+    parts = weapon_attack_bonuses(acc, w, payload).group_by { |type, _| type.to_s.downcase }
+                                                  .transform_values { |list| DiceResolution.net_modifier(list) }
+    set = payload.dig('attacker', 'circumstance')
+    parts['circumstance'] = set.to_i unless set.nil?
+    raise_by = (acc ? Feats.competency(acc, 'weapon_damage', weapon_groups: w[:groups]) : 0) + sneak_attack_raise(acc, payload)
+    parts['competency'] = parts['competency'].to_i + raise_by
+    parts.reject { |_, n| n.zero? }
   end
 
   # Sneak Attack (talents.yaml): a Training Bonus to weapon damage against a
