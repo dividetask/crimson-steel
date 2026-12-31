@@ -215,3 +215,16 @@ Dropped because the test failed: a Fear save that ends it at once, half of radia
 - Force against ethereal creatures is already in the Abilities glossary. The three physical types have default threshold and bleed, but the vines do not use them.
 
 **Open (with the author):** half the damage into the acid counter; armor ruined or destroyed at 0; which armor counts as metal; Thunderstorm (on hold); the app gaps of entry 17.
+
+## 19. Armor durability, and one extra effect for each damage type (2026-12-31)
+
+**Said (in the project chat):** "Essentially armor has hardness and durability based upon material and thickness. Hardness is damage reduction. Less then Quarter damage is fine, then it's damaged -1 penalty, half damage is broken -2. At 0 durability it's destroyed. We will eventually need craft checks to fix. Let's make one additional effect for each type that is a common additional effect for spells rather then automatically applied"
+
+**Decided:** armor has hardness and durability; damaged (−1) at a quarter lost, broken (−2) at half, destroyed at 0. Craft checks to repair come later. This replaces the durability rule of entry 18. Each damage type gets one extra effect that its spells add.
+
+**Done (nothing built):** both drafted and tested in `spells/damage_types.md`, part 1.
+- The book already has hardness and durability by material and thickness, unused. With hardness, a quarter of acid damage never harms metal, so the suggestion is that acid ignores it. Leather is then destroyed in about 2 hits, chain mail in 16 to 20, plate in 29 to 39.
+- Extra effects suggested: fire burning, cold partially frozen, electricity stunned (on a fumble), acid corroded (half the damage to armor), radiant dazzled, emotional flustered, force pushed, demonic none.
+- Sunder needs new wording to work with durability.
+
+**Open (with the author):** whether acid ignores hardness; what the penalties apply to; the extra effects; half the damage into the acid counter; which armor counts as metal; the app gaps of entry 17.
