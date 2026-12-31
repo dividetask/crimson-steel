@@ -400,7 +400,7 @@ helpers do
         parry_weapons: equipped_melee_weapons(c[:creature_id]).map { |w| w.merge(inputs: weapon_check_inputs(tacc, w)) },
         has_shield:    equipped_shield?(c[:creature_id]),
         ring_parry:    ring_parry_available?(c[:creature_id]),
-        abilities: ((tacc&.granted_abilities rescue nil) || []).map { |g| g[:name] },
+        abilities: granted_ability_names(tacc),
         mana_left: combatant_mana_left(c[:creature_id], tacc),
         raging:    creature_raging?(c[:creature_id]) }
     end
@@ -978,6 +978,14 @@ helpers do
     'primal_tenacity' => 'Primal Tenacity'
   }.freeze
 
+  # The talents catalog's names of what a Creature is granted: a Class grants
+  # `primal_tenacity`, the catalog lists it as Primal Tenacity.
+  def granted_ability_names(acc)
+    (acc&.granted_abilities || []).map { |g| CreatureSheet.titleize_ability(g[:name]) }
+  rescue StandardError
+    []
+  end
+
   def attach_defender_reactions(result, payload)
     return result if result[:ok] == false
     return result unless result[:damage].to_i.positive?
@@ -986,7 +994,7 @@ helpers do
     c   = encounter_state.combatant(payload['target_id'].to_i) or return result
     return result unless (encounter_state.creature_can_react?(c[:id]) rescue true)
     acc = Creatures.lookup(c[:creature_id]) rescue nil
-    abilities = (acc&.granted_abilities rescue []).map { |g| g[:name] }
+    abilities = granted_ability_names(acc)
     mana_left = combatant_mana_left(c[:creature_id], acc)
     raging    = creature_raging?(c[:creature_id])
     avail = POST_ROLL_REACTIONS.filter_map do |key, name|

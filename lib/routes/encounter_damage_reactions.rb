@@ -51,7 +51,7 @@ helpers do
           offer[:hw_roll] ||= spec if top >= rmin
         end
         next unless self_hit
-        abilities = (acc.granted_abilities rescue []).map { |g| g[:name] }
+        abilities = granted_ability_names(acc)
         POST_ROLL_REACTIONS.each do |key, name|
           next unless abilities.include?(name)
           next if name == 'Primal Tenacity' && !creature_raging?(c[:creature_id])
