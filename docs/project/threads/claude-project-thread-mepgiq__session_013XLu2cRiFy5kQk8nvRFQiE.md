@@ -325,3 +325,18 @@ Dropped because the test failed: a Fear save that ends it at once, half of radia
 **Done (nothing changed in the rules):** `spells/damage_types.md` lists one per type with no tiers. `spells/elemental_t0_t2.md` proposes only to take out hampered and shock, which the types now give. Ice Ball keeps partially frozen and Ball Lightning keeps stunned, both on a fumble as today. No spell gains anything; a few options are listed for single spells.
 
 **Open (with the author):** that proposal; whether any of these spells gets a new secondary effect; acid's strength. From before: Sunder against magic armor.
+
+## 28. The author's list of damage types, with severe penalties in two steps (2026-12-31)
+
+**Said (in the project chat):** "Nauseated, in Pathfinder, only allows a move. I like that. Sickened I think is just minuses, but could limit to one main action. These would be on a ladder. Do we already have something limiting you to one main action? / So / Fire +1 damage and reduce bleed, Severe: 1/10 burning / Acid Half Acid Counter plus durability damage, Severe Sickened/nauseated / Cold Hampered, Severe partially frozen/encased / Electric 1/4 shock, +1 circumstance against metal, Severe: lesser stun/stunned / Emotional +3 ace damage, Severe: shaken/despondent / Radiant Major vs demons, Severe: dazzled/blind / Necrotic? / Demonic?"
+
+**Decided:** the list above. It replaces the secondary effects of entry 27. Nauseated allows only a move; sickened limits to one main action.
+
+**Done (nothing changed):** `spells/damage_type_ladders.md`.
+- Only distracted limits a creature to one main action today, and it also stops reactions. Sickened is drafted as the same with reactions kept.
+- Missing: sickened and nauseated, both drafted. "Encased" is the game's frozen, "lesser stun" its distracted.
+- Only fear and fatigue climb when repeated, and the app does not do it by itself.
+- Radiant is major to undead in the book. Demons appear only in Brilliant Light. The app misses undead whose race is undead but who lack the tag.
+- Suggested: necrotic stops magical healing for a turn, then winded and tired; demonic stays all major, then compelled and dominated.
+
+**Open (with the author):** what "half acid counter" means; undead, demons or both; the two drafts; necrotic and demonic. From before: Sunder against magic armor; taking the four automatic effects out of the Tier 0 to 2 spells.
