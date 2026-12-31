@@ -139,3 +139,17 @@ Dropped because the test failed: a Fear save that ends it at once, half of radia
 - Every simulated damage number was 5 to 12% too high. The walkthrough has the corrected ones. No suggestion changes: Spiritual Weapon still needs none (Olga 260 over a Tier 2 fight, the spell 173), and Mass Paralyze is weaker still.
 
 **Open (with the author):** as in entry 11.
+
+## 13. Enemies defend every attack, Olga uses maximum dice (2026-12-31)
+
+**Said (in the project chat):**
+- "Are the enemies dodging? Is she always hitting?"
+- "Why is she only using 4? She typically uses max dice on each attack except the last uses the remaining"
+- "4 dice against 2 Dodge is probably going to miss often. Each attack has 3 speed right? So she is wasting half the dice on speed by using 4"
+
+**Done (no spell changed):** only the first attack of a turn had been defended, which was my assumption. The rules allow one defense per attack, limited only by dice. The walkthrough now has every attack defended, maximum dice first, from half the enemy's dice, and Olga at maximum dice: 10 and 5, or 10 and 9 as a raging Berserker.
+- Over a Tier 2 fight: Olga 179, Berserker 198, Spiritual Weapon 153. At Tier 3 the spell is ahead on plain damage (698 against 584), but the Berserker ends an enemy sooner. Still no change suggested.
+- A 4-dice attack lands 78% against a 2-dice dodge, a 10-dice one 95%. Small attacks still average more, because each hit brings 12 + bonuses. Maximum dice is the standard because it is how she is played.
+- Strangling and Poisonous Vines are now optional. Harm's suggested numbers at Tiers 0 and 1 are lower.
+
+**Open (with the author):** Olga's archetype and feats, and which of the other eleven to make.
