@@ -495,7 +495,10 @@ helpers do
   def break_free_roll(combatant)
     acc = (Creatures.lookup(combatant[:creature_id]) rescue nil) or return nil
     held = encounter_state.break_free_condition(combatant[:id]) || {}
-    return escape_save_roll(combatant, acc, held[:save].to_s, held.dig(:escape, 'descriptors')) if held[:save]
+    if held[:save]
+      return escape_save_roll(combatant, acc, held[:save].to_s, held.dig(:escape, 'descriptors'),
+                              except: (held[:name] if held.dig(:escape, 'unpenalized')))
+    end
     check = held[:check]
     return break_free_attribute_roll(combatant, acc, check.to_s) if check
     rolls = BREAK_FREE_SKILLS.filter_map.with_index do |skill, i|
@@ -534,9 +537,9 @@ helpers do
 
 # Save Again (encounter_design.md → Break Free → Save Again): the Saving
 # Throw at its Dice Cap, with the Creature's own save Modifiers.
-def escape_save_roll(combatant, acc, attr, descriptors = nil)
+def escape_save_roll(combatant, acc, attr, descriptors = nil, except: nil)
   ri   = roll_inputs_for(acc, "#{attr}_save", attribute_override: attr.to_sym)
-  bpl  = [ri[:competency_modifier]].compact + CreatureModifiers.save_modifiers(acc, attr, descriptors: descriptors)
+  bpl  = [ri[:competency_modifier]].compact + CreatureModifiers.save_modifiers(acc, attr, descriptors: descriptors, except: except)
   tn   = DiceResolution.compute_target_number(bpl)
   cfg  = DiceResolution.config
   { id: 'break_free', side: 'supporting', creature_name: tracker_name(combatant),
@@ -608,6 +611,7 @@ end
   def condition_badge(cond)
     label = condition_label(cond[:name])
     label += " #{cond[:burning]}" if cond[:burning].to_i.positive?
+    label += " −#{cond[:penalty]}" if cond[:penalty].to_i.positive?
     turns = cond[:turns_left]
     label += " (#{turns} #{turns == 1 ? 'turn' : 'turns'})" if turns
     badge = { kind: 'effect', label: label }
@@ -841,7 +845,7 @@ end
     return [] if bows.empty?
     inv.select { |s| s.quantity.to_i.positive? && !s.name_override.to_s.empty? }.flat_map do |s|
       fx = Equipment::NamedItems.effects_of(s)
-      next [] if fx.empty? || s.tier.zero? # suppressed magic is a mundane Arrow
+      next [] if fx.empty? || s.inert || s.tier.zero? # suppressed magic is a mundane Arrow
       bows.select { |w| w[:ammo_type] == s.item_type }.map do |w|
         name = s.name_override.to_s
         w.merge(item_type: "#{w[:item_type]} with #{name}", base_type: w[:item_type], ammo_name: name,
@@ -865,7 +869,7 @@ end
   # Carried Consumables thrown as weapons (Alchemist's fire, Acid jar): one
   # row per kind, used up by the attack (equipment_config.yaml → `thrown`).
   def thrown_consumables(inv, cat)
-    inv.select { |s| s.quantity.to_i.positive? && cat.category_of(s.item_type) == 'Consumable' && (cat.definition_of(s.item_type) || {})['thrown'] }
+    inv.select { |s| !s.inert && s.quantity.to_i.positive? && cat.category_of(s.item_type) == 'Consumable' && (cat.definition_of(s.item_type) || {})['thrown'] }
        .uniq(&:item_type)
        .map { |s| weapon_row(Equipment::Details.weapon_details(s, cat), s.item_type, ranged: true).merge(consumable: true) }
   end
@@ -955,9 +959,16 @@ end
     false
   end
 
+  # Why the item a cast comes from does not work for its user, or nil.
+  def item_beyond_user(item)
+    return nil unless item.is_a?(Hash) && item['owner_id'] && item['ref']
+    stack = Equipment.instance.get_inventory(item['owner_id'].to_s)[item['ref'].to_i] or return nil
+    Equipment.instance.beyond_tier(item['owner_id'].to_s, stack)
+  end
+
   def equipped_shield?(creature_id)
     cat = Equipment.catalog
-    inv = (Equipment.instance.get_inventory(equipment_owner(creature_id)) rescue [])
+    inv = (Equipment.instance.inventory_in_effect(equipment_owner(creature_id)) rescue [])
     inv.any? do |s|
       next false unless s.equipped
       it = cat.item_type(s.item_type)
@@ -1867,7 +1878,8 @@ helpers do
     end
     # No aggressive actions (encounter_design.md). A Long Cast that is only
     # begun aims at nobody yet.
-    hostile = !payload['begin'] && hostile_spell?(spell_name, payload.dig('spell', 'tier'))
+    hostile = !payload['begin'] && (hostile_spell?(spell_name, payload.dig('spell', 'tier')) ||
+      (!!payload['channel_id'] && channel_attack?(spell_variant_definition(spell_name, payload.dig('spell', 'tier')))))
     if hostile && (calm = aggression_barred_reason(caster_id))
       c = encounter_state.combatant(caster_id)
       return [422, { ok: false, error: "#{c ? tracker_name(c) : 'That Combatant'} is #{calm}" }]
@@ -1875,6 +1887,9 @@ helpers do
     if (held = cast_suppressed_reason(payload))
       c = encounter_state.combatant(caster_id)
       return [422, { ok: false, error: "#{c ? tracker_name(c) : 'That Combatant'}: #{held}" }]
+    end
+    if (why = item_beyond_user(payload['item']))
+      return [422, { ok: false, error: why }]
     end
     apply_cast_damage_reactions!(payload) if payload['commit'] != false
     enrich_cast_payload!(payload)

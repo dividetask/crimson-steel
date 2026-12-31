@@ -66,9 +66,9 @@ RSpec.describe 'A Spell that inflicts an Affliction', type: :request do
   def poison(c) = Conditions.store.instance_for(c[:creature_id]).state.afflictions.transform_keys(&:to_s)['choking_death']
   def potency(c) = poison(c)&.fetch(:potency)
 
-  # Attribute 18: Quarter Mod 4. Inherent 3, Competency 2, and the Spell's Tier.
+  # Attribute 18: Quarter Mod 4. Inherent 3, Competency 2, and twice the Spell's Tier.
   describe 'Poisonous Vapors' do
-    let(:base) { 1 + 2 + 3 + 4 }
+    let(:base) { (2 * 1) + 2 + 3 + 4 }
 
     it 'gives every bonus, Quarter Mod and the net Successes against the save' do
       cast('Poisonous Vapors', { @inside => 2 })
@@ -95,7 +95,7 @@ RSpec.describe 'A Spell that inflicts an Affliction', type: :request do
   end
 
   describe 'Poisonous Cloud' do
-    let(:base) { 2 + 2 + 3 + 4 }
+    let(:base) { (2 * 2) + 2 + 3 + 4 }
     let(:at) { { x: 10, y: 10 } }
 
     before do

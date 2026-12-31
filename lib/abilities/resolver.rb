@@ -323,7 +323,7 @@ module Abilities
 
     def apply_defaults!(a)
       spell = (a['type'] == 'spell')
-      a['skills'] ||= ['arcana'] if spell
+      a['skills'] ||= [] if spell
       a['save'] ||= []
       a['items'] ||= [] if spell
       if a['requires_willing'].nil?

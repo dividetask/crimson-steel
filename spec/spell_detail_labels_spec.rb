@@ -61,9 +61,9 @@ RSpec.describe 'GET /spell-detail — school, advanced and damage', type: :reque
   end
 
   it 'names the mod a default-damage spell adds' do
-    expect(detail('Fire Dart')).to include('Successes + Quarter Mod + Tier + Competency')
-    expect(detail('Fire Burst')).to include('Successes + Half Mod + Tier + Competency')
-    expect(detail('Acid Dart')).to include('Successes + Quarter Mod + Tier + Competency')
+    expect(detail('Fire Dart')).to include('Successes + Quarter Mod + casting roll bonuses')
+    expect(detail('Fire Burst')).to include('Successes + Half Mod + casting roll bonuses')
+    expect(detail('Acid Dart')).to include('Successes + Quarter Mod + casting roll bonuses')
     expect(detail('Light')).not_to include('<th>Damage</th>')
   end
 

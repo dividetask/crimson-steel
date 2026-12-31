@@ -43,7 +43,7 @@ RSpec.describe 'Spell versions bought with points', type: :model do
 
     it 'gives Sorcerers and Bloodragers craft spells, cast with evocation' do
       expect(points.allowed_series(selection('sorcerer'))).to include('Warded Walls', 'Daze')
-      expect(Creatures::Advancement.spell_pool(selection('bloodrager')['filter']).map { |s| s[:key] }).to include('Warded Walls', 'Daze')
+      expect(Creatures::Advancement.spell_pool(selection('bloodrager')['filter']).map { |s| s[:key] }).to include('Warded Walls', 'Daze').and(satisfy { |keys| keys.none? { |k| k.include?('Divine Favor') } })
       expect(%w[sorcerer bloodrager].map { |c| Creatures::Advancement.casting_skill(c) }).to eq(%w[evocation evocation])
     end
 
@@ -85,6 +85,11 @@ RSpec.describe 'Spell versions bought with points', type: :model do
       picks = ['Trivial Charm', 'Lesser Charm', 'Standard Charm']
       expect(sheet_line(:arcane_trickster, picks, level: 5)).to include(max_tier: 1, over_tier: ['Standard Charm'])
       expect(sheet_line(:arcane_trickster, picks, level: 6)).to include(max_tier: 2, over_tier: [])
+    end
+
+    it 'grants a Bloodrager the spells it picked' do
+      granted = Creatures::Accessor.new(caster(:bloodrager, ['trivial_charm'], level: 3)).granted_abilities
+      expect(granted).to include(hash_including(name: 'trivial_charm', source: 'class:bloodrager'))
     end
   end
 

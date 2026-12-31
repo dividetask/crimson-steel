@@ -66,10 +66,30 @@ module Equipment
     end
 
     # The owner's Stacks as they work right now: mundane while its magic is
-    # suppressed (Equipment.magic_suppressed?). Read-only: never written back.
+    # suppressed (Equipment.magic_suppressed?), and one above its bearer's Tier
+    # is inert and not equipped. Read-only: never written back.
     def inventory_in_effect(owner_id)
       inv = read_inventory(owner_id)
-      Equipment.magic_suppressed?(owner_id) ? inv.map(&:mundane) : inv
+      return inv.map(&:mundane) if Equipment.magic_suppressed?(owner_id)
+      return inv if inv.none? { |s| item_tier(s).positive? }
+      inv.map { |s| beyond_tier(owner_id, s) ? s.inert_copy : s }
+    end
+
+    # An item's Tier: its own, else what its Guidance Bonus takes.
+    def item_tier(stack)
+      return stack.tier.to_i if stack.tier.to_i.positive? || stack.guidance_bonus.nil?
+      defn = @catalog.definition_of(stack.item_type) || {}
+      at   = Array(defn['guidance_bonus']).index(stack.guidance_bonus)
+      (at && Array(defn['tier'])[at]) || stack.guidance_bonus.to_i
+    end
+
+    # Why +owner_id+ cannot use +stack+ (equipment_design.md → Items above
+    # your tier), nil when it can. A Potion always works, at the price of its
+    # Item-Form Toxicity.
+    def beyond_tier(owner_id, stack)
+      return nil if !item_tier(stack).positive? || item_form(stack.item_type, @catalog.definition_of(stack.item_type) || {}) == :potion
+      tier = Equipment.owner_tier(owner_id) or return nil
+      item_tier(stack) > tier.to_i ? "Tier #{item_tier(stack)} item, Tier #{tier.to_i} user" : nil
     end
 
     def add_item(owner_id, stack)
@@ -357,6 +377,7 @@ module Equipment
     end
 
     def effectively_equipped?(stack)
+      return false if stack.inert
       stack.equipped || @catalog.category_of(stack.item_type) == 'Tattoo'
     end
 

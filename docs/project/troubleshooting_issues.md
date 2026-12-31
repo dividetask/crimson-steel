@@ -214,6 +214,7 @@ The entries name two version series. Issues 1–8 and T-01 to T-13 were seen on 
 - **Narn (author, 2026-12-30):** "Narn grants bonuses to intimidate and deception checks. But only when boasting about past (or fictional) achievements. This will always be a bonus double stumpies tier. These bonuses need to be hidden and not shown on stumpies sheet". The DM says when it is a boast.
 - **The others (author, 2026-12-30):** "Martha: 1 Luck when Olga is damaged for all attacks that round. Mirror Shield: it's a plus 1 shield. Critical saves versus effects reflect the spell at the caster. This requires the spell to either allow a block reaction or grant a dexterity save while target a square adjacent to stumpy. Heart Seeker Arrows: ignore a higher Tier, and each critical deals 4 damage instead of 2. Poison Arrows: moderate Constitution damage." Built in v0.213.
 - **Then (author, 2026-12-31):** "Remove Mirror Marble from our list. It will remain a magic item that isn't coded. Martha should affect her next turn after getting hit. You are reading mirror shield correctly".
+- **Open:** items above their user's Tier do nothing, so Lysander (Tier 2) is not offered his +3 Heart Seeker Arrows (Tier 3).
 
 ## Earlier issues (T-01 to T-15)
 

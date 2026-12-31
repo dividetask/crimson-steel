@@ -1664,7 +1664,7 @@ end
                        0
                      end
 
-      # Default Spell damage (Quarter or Half Mod of the casting stat + Tier + Successes) for a
+      # Default Spell damage (Cast.default_spell_damage) for a
       # Save-based damage Spell that declares no explicit damage Effect. Injected
       # per target before Save resolution, so the target's Save still halves /
       # negates it. Attack-roll Spells instead compute damage from the *net*
@@ -1673,10 +1673,8 @@ end
         default_fx = { kind: 'damage', damage_type: (spell[:damage_type] || 'force').to_s,
                        threshold: spell[:threshold].to_i,
                        amount: Cast.default_spell_damage(casting_stat: casting_stat,
-                                                         tier: spell[:tier], successes: caster[:successes],
-                                                         competency: spell[:cast_competency].to_i,
-                                                         damage_mod: spell[:damage_mod], aces: caster[:aces],
-                                                         damage_successes: spell[:damage_successes]) }
+                                                         bonus: spell[:cast_bonus], successes: caster[:successes],
+                                                         damage_mod: spell[:damage_mod]) }
         targets = targets.map do |t|
           Array(t[:effects]).any? { |e| e[:kind].to_s == 'damage' } ? t : t.merge(effects: [default_fx] + Array(t[:effects]))
         end
@@ -1762,8 +1760,7 @@ end
       # (conditions_design.md → Burning).
       resolved = resolved.map do |t|
         next t if Array(t[:effects]).none? { |e| e[:name].to_s == 'burning' }
-        n = Cast.default_spell_damage(casting_stat: 0, damage_mod: 'none', tier: spell[:tier], successes: 0,
-                                      competency: spell[:cast_competency].to_i)
+        n = Cast.default_spell_damage(casting_stat: 0, damage_mod: 'none', bonus: spell[:cast_bonus])
         t.merge(effects: t[:effects].map { |e| e[:name].to_s == 'burning' ? { amount: n }.merge(e) : e })
       end
 
@@ -2232,7 +2229,20 @@ end
 
     def resolve_free_save(combatant_id, key, made)
       c = combatant_for(combatant_id) or return nil
-      conditions_for(c[:creature_id]).end_free_save(key) if made
+      inst = conditions_for(c[:creature_id])
+      save = inst.free_saves.find { |s| s[:key] == key.to_s }
+      return deal_turn_save(c, save, made) if save && save[:damage]
+      inst.end_free_save(key) if made
+    end
+
+    # A Turn Save (abilities_design.md → Turn Save) ends nothing: failed, it
+    # costs the damage, reduced as a lingering Area's is.
+    def deal_turn_save(c, save, made)
+      return if made
+      amount = [save[:damage].to_i - TierMismatch.inherent_damage_reduction(combatant_tier(c[:id]), save[:caster_tier].to_i) -
+                defender_reduction(c[:id]), 0].max
+      return unless amount.positive?
+      DamageFeed.from(label: save[:spell].to_s) { apply_damage(c[:id], amount, save[:damage_type].to_s, hit: false) }
     end
 
     # What a save of +dois+ would do to a Combatant's Affliction, nothing
@@ -3574,9 +3584,8 @@ end
     def cast_attack_effects(t, spell, successes, casting_stat)
       base_effects = Array(t[:effects])
       return base_effects if base_effects.any? { |e| e[:kind].to_s == 'damage' }
-      dmg = Cast.default_spell_damage(casting_stat: casting_stat, tier: spell[:tier], successes: successes,
-                                      competency: spell[:cast_competency].to_i,
-                                      damage_mod: spell[:damage_mod])
+      dmg = Cast.default_spell_damage(casting_stat: casting_stat, bonus: t[:cast_bonus] || spell[:cast_bonus],
+                                      successes: successes, damage_mod: spell[:damage_mod])
       [{ kind: 'damage', damage_type: (spell[:damage_type] || 'force').to_s,
          threshold: spell[:threshold].to_i, amount: dmg }] + base_effects
     end
@@ -3747,10 +3756,13 @@ end
         # stunned and prone) keeps both.
         escape = spell[:escape] || spell['escape']
         alone  = spell[:attacked_alone] || spell['attacked_alone']
+        turn_save = spell[:turn_save] || spell['turn_save']
         inst.apply_named_effect(name, source_id: "#{cast_source_id(spell)}:#{name}",
                                       ends_on_round: eff[:ends_on_round],
                                       turns: own_turns(target_id, eff[:turns]),
                                       metadata: { 'escape' => escape&.transform_keys(&:to_s), 'attacked_alone' => alone,
+                                                  'turn_save' => turn_save&.transform_keys(&:to_s),
+                                                  'penalty' => (eff[:amount] if name == 'jingled'),
                                                   'burning' => (eff[:amount] if name == 'burning') }.compact)
         { kind: 'effect', name: name, turns: eff[:turns], amount: eff[:amount] }.compact
       when 'modifiers'

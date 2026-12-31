@@ -58,6 +58,19 @@ end
       inventory: api_sheet_inventory(acc).merge(manageable: false, sell: []) }
   end
 
+  # The tutorial's Items page (CreationTutorial.gear): a rebuilt character's
+  # own Items, else the ones it is created with.
+  def creation_gear(choices)
+    stacks = if rebuild_id
+               CreatureSheet.inventory(Creatures::Accessor.new(Creatures::Dataset.get(rebuild_id)))
+             else
+               PlayerCreation.items(choices).map { |h| Equipment::Stack.normalize(h) }
+             end
+    CreationTutorial.wire(CreationTutorial.gear(stacks, icon: ->(stack) { stack_icon_web_path(stack) }))
+  rescue StandardError
+    []
+  end
+
   def creation_body
     @creation_body ||= begin
       body = (JSON.parse(request.body.read) rescue nil)
@@ -94,7 +107,16 @@ post '/api/creation/preview' do
   sheet = acc ? api_sheet(acc).merge(inventory: creation_inventory(choices)) : lowest_sheet(choices)
   sheet = sheet.merge(rebuild_keeps(rebuild_id)) if rebuild_id
   api_json(ok: true, errors: PlayerCreation.errors(choices), sheet: sheet,
-           feat_slots: PlayerCreation.feat_slots(choices), levels_owed: PlayerCreation.levels_owed(rebuild_id))
+           feat_slots: PlayerCreation.feat_slots(choices), levels_owed: PlayerCreation.levels_owed(rebuild_id),
+           gear: creation_gear(choices))
+end
+
+# A tutorial diagram (lib/tutorial_diagrams.rb). The digest in the name only
+# makes a changed picture a new path for the tablets, which keep pictures.
+get %r{/api/tutorial/diagram/([a-z]+)-\h+\.svg} do |name|
+  svg = TutorialDiagrams.render(name) or halt 404
+  content_type 'image/svg+xml'
+  svg
 end
 
 # The levels a new character is built up to, asked on the New Character steps

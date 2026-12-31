@@ -178,7 +178,6 @@ Ruled 2026-12-20: the Map needs significant work before it is built further. Pla
 - **The Druid knows no Spell** (`mode: attuned` grants nothing yet). **Repair**'s Tiers 1–5 read "TBD".
 - **Signature Spell** halves a Spell's Mana cost, rounded down, so a Tier 0 Spell is free (ruled: intended; the Feat is taken once). The mana code does not halve it.
 - **Skill Specialization** can be picked and does nothing. Its choices are now the Skill Uses (`skill_uses.yaml`); the rulings they still need are in [skill_uses.md](skill_uses.md), with the held-back YAML the new Endurance Skill needs.
-- **`bloodrager_spellcasting`** is not one of the Abilities that grant a Class's Spell picks (`Creatures::Accessor::SPELLCASTING_ABILITIES`), so a Bloodrager's picks give it no Spell.
 
 ## Creatures
 
@@ -191,7 +190,6 @@ Asked 2026-12-04 to 2026-12-08:
 
 - **Calm's sides.** The app knows two sides, Player Characters and everyone else, so an NPC fighting beside the party counts with the monsters. Should the Combat Tracker's NPC group count as the party's side, or should each Combatant have a side switch?
 - **Critical.** The docs say 3 Aces and the author remembered 2. `Critical Ace Threshold` is 3.
-- **Magic toxicity.** The threshold is Charisma × Tier, at least 1. Was Charisma alone meant?
 - **A new Class's Skills.** Its first level trains the full budget, `floor(int / 4)` plus the Class's bonus Skills. Right, or fewer?
 - **A rise in the Skill budget.** Every Class the character has trains a new Skill, so a Bard/Fighter gets 2. Or one for the character?
 - **An Intelligence item worn a week.** Nothing records when an item was put on. A DM **Train a Skill** button, or should the app track the week?

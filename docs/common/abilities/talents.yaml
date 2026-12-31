@@ -204,9 +204,7 @@ Lycanthropic Resistance:
   required_condition: rage
   description: "All damage reduction and damage reduction from rage is increased by 2. All damage from silver weapons bypasses damage reduction and damage resistance gained from rage. All damage from silver weapons is increased one step in severity."
 
-# Bloodrager. The per-Tier arcana spell counts (Tier 0 = level capped at 6,
-# Tier 1 = floor(level/3) capped at 4) and casting-while-raging are described
-# here; wiring them into spell selection / casting is pending engine support.
+# The counts are the Bloodrager's `by_level` table (creatures_advancement.yaml).
 Bloodrager Spellcasting:
   type: talent
   description: "Gain a number of arcana spells known that can be cast while raging. You know a number of Tier 0 spells equal to your class level (max 6) and a number of Tier 1 spells equal to 1/3 your level (max 4). These spells can only be cast using Evocation."

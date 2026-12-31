@@ -177,7 +177,7 @@ module Conditions
 
     def toxicity_threshold(charisma, tier)
       threshold = if @catalog.toxicity_threshold_tier_scaled?
-                    (charisma * [Creatures::Config.tier_zero_value, tier].max).floor
+                    (charisma * (tier + @catalog.toxicity_threshold_added_to_tier)).floor
                   else
                     charisma.floor
                   end
@@ -419,8 +419,10 @@ module Conditions
     end
 
     # ===== Get Modifiers =====
-    def get_modifiers(target_key, current_round: nil)
+    # +except+: an Effect Name whose own Modifiers are left out.
+    def get_modifiers(target_key, current_round: nil, except: nil)
       relevant = @state.effects.select do |e|
+        next false if except && ((e[:metadata] || {}).then { |md| md['effect_name'] || md[:effect_name] }).to_s == except.to_s
         next false unless effect_targets?(e[:target_key], target_key)
         next false if current_round && e[:ends_on_round] && e[:ends_on_round] <= current_round
         next false unless e[:amount].is_a?(Integer)
@@ -734,6 +736,7 @@ module Conditions
       end
       entry = @catalog.effect_name(name)
       mechanics = entry['mechanics'] || []
+      bindings = { 'penalty' => (metadata['penalty'] || 1).to_i } if name.to_s == 'jingled' && bindings.empty?
       applied_ids = []
 
       mechanics.each_with_index do |mech, idx|
@@ -1029,12 +1032,13 @@ end
       found = {}
       (@state.named_effect_mechanics + @state.effects).each do |e|
         next if current_round && e[:ends_on_round] && e[:ends_on_round] <= current_round
-        md  = (e[:metadata] || {}).transform_keys(&:to_s)
+        md   = (e[:metadata] || {}).transform_keys(&:to_s)
+        name = (e[:effect_name] || md['effect_name']).to_s
+        add_turn_save(found, e, name, md['turn_save']) if md['turn_save'].is_a?(Hash)
         esc = md['escape']
         next unless esc.is_a?(Hash)
         esc = esc.transform_keys(&:to_s)
         next unless esc['action'].to_s == 'free'
-        name   = (e[:effect_name] || md['effect_name']).to_s
         next if esc['ends'] && !Array(esc['ends']).include?(name)
         source = e[:source_id].to_s.sub(/:#{Regexp.escape(name)}:\d+\z/, '')
         save = found[source] ||= {
@@ -1047,6 +1051,19 @@ end
                              .slice(:name, :leaves, :turns_left)
       end
       found.values
+    end
+
+    # The Turn Save of a Spell (abilities_design.md → Turn Save), beside its
+    # Free Saves: `damage:` and `damage_type:` are what a failed one costs.
+    def add_turn_save(found, entry, name, rule)
+      rule = rule.transform_keys(&:to_s)
+      source = "#{entry[:source_id].to_s.sub(/:#{Regexp.escape(name)}:\d+\z/, '')}:turn"
+      found[source] ||= {
+        key: FREE_SAVE_PREFIX + source.downcase.gsub(/[^a-z0-9]+/, '_'), source: source,
+        attribute: (rule['attribute'] || 'wis').to_s, spell: rule['spell'], descriptors: Array(rule['descriptors']),
+        caster_tier: rule['caster_tier'], escape: {}, damage: rule['damage'].to_i, damage_type: rule['damage_type'].to_s,
+        conditions: [{ name: name, leaves: nil, turns_left: entry[:turns_left] }]
+      }
     end
 
     # A made Free Save ends everything its Spell laid (or what the save's
@@ -1164,6 +1181,7 @@ end
         turns = entries.filter_map { |e| e[:turns_left] }.max
         out = { name: name.to_s, turns_left: turns }
         out[:burning] = burning_amount if name.to_s == 'burning'
+        out[:penalty] = entries.map { |e| (e[:metadata] || {}).then { |md| md['penalty'] || md[:penalty] }.to_i }.max if name.to_s == 'jingled'
         out
       end
     end

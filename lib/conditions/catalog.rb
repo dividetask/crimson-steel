@@ -58,6 +58,10 @@ module Conditions
       v.nil? ? true : v
     end
 
+    def toxicity_threshold_added_to_tier
+      (@config.dig('Toxicity Threshold', 'Added To Tier') || 1).to_i
+    end
+
     # The least a Toxicity Threshold can be, whatever its formula gives.
     def toxicity_threshold_minimum
       (@config.dig('Toxicity Threshold', 'Minimum') || 1).to_i

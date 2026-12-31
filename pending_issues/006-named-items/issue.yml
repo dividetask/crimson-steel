@@ -17,6 +17,8 @@ test: |
     Seeker Arrows. Shoot The Name-taker (Tier 3) with a Heart Seeker: his Tier
     gives him nothing, and each Critical deals 4. A Poison Arrow that wounds
     leaves Arrow Poison as strong as the Bleeding.
+    In this data the Heart Seekers are Tier 2; in the campaign they are Tier 3
+    and Lysander, Tier 2, is not offered them.
   - Narn (Stumpy): from his sheet make a Public Roll of Intimidate or Deception.
     The DM picks Boasting (+4) or Not boasting when approving; his tablet
     never lists the bonus. In the Social Phase, group checks have a

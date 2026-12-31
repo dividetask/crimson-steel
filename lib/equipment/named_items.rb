@@ -9,11 +9,11 @@ module Equipment
     end
 
     # [stack, effects] of each named Item +creature_id+ carries and can use:
-    # none while its magic is suppressed.
+    # none while its magic is suppressed, or above its bearer's Tier.
     def carried(creature_id)
       owner = "creature:#{creature_id}"
       return [] if Equipment.magic_suppressed?(owner)
-      Equipment.instance.get_inventory(owner)
+      Equipment.instance.inventory_in_effect(owner).reject(&:inert)
                .map { |s| [s, effects_of(s)] }
                .select { |s, e| e.any? && s.quantity.to_i.positive? }
     end

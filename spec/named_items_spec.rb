@@ -247,6 +247,14 @@ RSpec.describe 'Named Items', type: :request do
        { item: 'Arrow', tier: 2, quantity: 5, name: 'Poison Arrows' }, { item: 'Arrow', tier: 3, name: '+3 Heart Seeker Arrows' }]
     end
 
+    before { allow(Equipment).to receive(:owner_tier).and_return(3) }
+
+    it 'above the archer\'s Tier are not offered' do
+      allow(Equipment).to receive(:owner_tier).and_return(2)
+      expect(option(phone, 'with Poison Arrows')).not_to be_nil
+      expect(option(phone, 'Heart Seeker')).to be_nil
+    end
+
     def shoot(weapon, die: 10)
       f = ask(phone, weapon, wolf)
       post_json("/api/dm/flows/#{f.id}/command", { action: 'approve' }, tab) unless f.server_run?

@@ -55,7 +55,7 @@ Times are UTC. This file records what was said in the chat: what the author aske
 
 **Revised by:** entry 14.
 
-**Open, never answered here:** how far the Cloaker's darkvision reaches (suggested: 60 feet), and new group descriptions for Blind and Fear. Hideous Laughter's was accepted in entry 13.
+**Open, never answered here:** how far the Cloaker's darkvision reaches (suggested: 60 feet), and a new group description for Fear. Blind's was settled in entry 60. Hideous Laughter's was accepted in entry 13.
 
 ## 6. No darkvision for player characters; Death Knell (03:01 to 03:11)
 
@@ -69,7 +69,7 @@ Times are UTC. This file records what was said in the chat: what the author aske
 - A slain creature's soul is destroyed, in every Tier. Approved.
 - On order of work (03:02): first no next spell until these were approved, then the next may be shown while these are redrafted, "Just make sure to come back to these other spells."
 
-**Open, never answered here:** whether a destroyed soul stops a creature from rising as undead or being brought back.
+**Settled in entry 61:** whether a destroyed soul stops a creature from rising as undead or being brought back.
 
 ## 7. Diagnose (03:19 to 03:20)
 
@@ -373,7 +373,7 @@ Times are UTC. This file records what was said in the chat: what the author aske
 
 **Done:** thread "Fix Back a Turn behavior" started.
 
-**Open:** question 14, to be asked again on December 31.
+**Open:** question 14, to be asked again on December 31, the author's time.
 
 ## 40. Druids get the attribute spells; Glitterdust and Anticipate Peril (19:51 to 20:55)
 
@@ -491,7 +491,7 @@ Times are UTC. This file records what was said in the chat: what the author aske
 - First asked to remove the penalty to ranged attacks, not knowing what it was, then: "I think a penalty to ranged attacks is right." It is double the Tier. Pushing through costs a Main Action.
 - Group description: "Conjures a wall of force blocking passage". "Approved."
 
-**Open, never answered here:** after the approval Claude corrected its odds: a very strong foe that spends its whole turn gets through 67% to 74% of the time, not 49% to 62%. Is the author still happy with the Strengths? (Suggested: keep them.)
+**Settled in entry 61:** after the approval Claude corrected its odds: a very strong foe that spends its whole turn gets through 67% to 74% of the time, not 49% to 62%. The author kept the Strengths.
 
 ## 52. Shape Stone; difficult terrain (22:40 to 22:49)
 
@@ -572,8 +572,239 @@ Times are UTC. This file records what was said in the chat: what the author aske
 - **Ethereal:** damaging spells do half. You can do nothing to the material world except with force. Two ethereal creatures affect each other normally. As a spirit, you are limited by wards only. A ward's Tier decides whether it stops you, and an uncharged wall is ordinary stone.
 - Other spells do nothing to an ethereal creature unless they are force or tagged mind-affecting.
 
-**Open:** Claude is checking the whole catalog against the project's goal, and whether `claude/temp-main` is ready for the author to merge into `main`.
+**Then:** Claude checked the whole catalog against the project's goal (entries 59 to 61).
+
+## 59. Outside this task: merging into `main`, and the Test Scene (December 31, 00:19 to 00:35)
+
+**Asked by Claude:** whether to remove the "Test Scene" from the campaign notes before the author merges `claude/temp-main` into `main`, which Claude reported as ready.
+
+**Said:** "You are not merging anything into main. Do not worry about merging into main. Just worry about when we have completed our task and can close out our current branch. Stop asking about the Test Scene. It concerns topics outside the scope of this task."
+
+**Done:** the check of the whole catalog found that all 97 groups have Tiers 0 to 3, a description and an icon. It left six descriptions (entry 60) and nine rules questions (entry 61).
+
+## 60. Six group descriptions (00:19 to 00:35)
+
+**Said:** Silence is "Smother sound, and make casting more difficult"; "otherwise your descriptions are good". **Rejected:** Claude's Silence, "Smother sound, and the spells that need it."
+
+**Settled with that approval:**
+- **Blind:** Take away a creature's sight.
+- **Muffle:** Keep your noise from reaching other ears.
+- **Dimensional Space:** Open a space outside the world to keep your belongings in.
+- **Latchwork:** Open and close things without touching them.
+- **Expeditious Excavation:** Dig and move earth in moments.
+
+## 61. Nine questions from the catalog check (00:19 to 00:58)
+
+**Said, by question:**
+1. Should Trivial Fear and Faint Jingle last 1 turn? **Rejected:** their penalties are very minor and prevent no action, so one round would make them "next to worthless". Asked instead which spells should go up to rank turns. (Only Stiffen: entry 63.)
+2. Penalties to a skill or save are -1 at Tiers 0 and 1. "Only specific uses can be double." The light descriptor is narrow enough for double the Tier, so Guarded Sight gives +4 and Mass Guarded Sight +6. Lesser Jingle must still be a step up from Tier 0 (entry 64).
+3. Standard Charm charms and does not compel. The course of action has to be reasonable, so the target is convinced: the spell muddies the mind, but it still acts freely.
+4. Healing Word loses its scroll.
+5. Basic Scry shows a place as Bright. For sight, nothing separates Bright from Magically Illuminated, so there is no reason to grant the latter.
+6. Divine Favor: **Rejected:** listing Invocation. "If a domain mentions it then it shouldn't be invocation. Otherwise what is the point of granting it through a domain?" Wizards can learn only spells that mention Arcana or Craft, and the rules are to say so.
+7. Message and Surface Thoughts are mind-affecting.
+8. Seeing through a Disguise is a save.
+9. A creature whose soul is destroyed can't rise as undead or be brought back to life, "and is super evil". This was mostly added "so that players have a reason not to use this spell".
+
+**Also said:**
+- "Yup no healing ethreal allies."
+- Wall of Force's Strengths: "I don't know if I am happy with the values. I am very curious. Let's approve them and if I need to revisit later i will." Not in this thread.
+- Wizards and Sorcerers keep Confusion, which had named no skill.
+
+**Done:** Arcana is written into the spells that named neither a skill nor a domain, so that no one loses one by accident. By the same rule on domains, Spiritual Weapon lost Invocation, so only War clerics have it.
+
+## 62. Scry and the light rule (00:53 to 00:58)
+
+**Said:** "Make sure Scry does not make magically dark places illuminated", corrected to "magical darkness, not magically dark".
+
+**Done:** Scry says that Magical Darkness still looks dark. The same fault turned up in Light: even Tier 0 could lighten Magical Darkness.
+
+**Settled:** "Yes to light change." Only an effect of Tier 3 or higher can create, lighten or darken Magical Darkness or Magical Illumination.
+
+## 63. Stiffen and Seize Up (00:49 to 01:15)
+
+**Asked by Claude:** should Stiffen last rank turns? Of the 17 Tier 0 spells that last one turn, it was the only one Claude would raise.
+
+**Said:**
+- Asked for the question again with its context, then for Stiffen and Trivial Fear beside their Tier 1s.
+- **Rejected:** a stun that could last. "We absolutely don't want them stunned for rounds from T0."
+- "If we are adjusting T0 then we need to do T1 too."
+- **T0 Stiffen** (rank turns): hampered on a failed save; on a fumble also stunned for 1 turn.
+- **T1 Seize Up** (rank turns): paralyzed for one round, and hampered for the remaining duration. A creature with a Wisdom higher than 10 is stunned for one round instead of paralyzed.
+
+**Told to the author, no answer:** with this text, a creature with a Wisdom above 10 that makes its save against Seize Up suffers nothing. It used to be hampered.
+
+## 64. Jingle reworked (00:48 to 01:26)
+
+**Said:**
+- **Rejected:** a ladder that adds Intelligence saves at Tier 1 and concentration checks at Tier 2. Intelligence saves are rare, and softening someone up for an illusion is weak beside softening them up for a debilitating spell. Going from rank rounds to rank minutes is also minor for an offensive spell, since combat rarely lasts longer. "I am wondering if this spell is worth it at any rank."
+- Offered a setup spell for bards (A) or dropping it (B), chose A, with changes: the penalty is on reactions and all saves. Asked whether a save is a reaction. (It is not, by the rules.) It is a bonus action, which justifies one round at Tier 0. It is weak enough for Tier 0 to have no save. At Tier 1 a successful save still leaves it for 1 turn.
+- **Rejected:** Tier 2 on one creature, as not a big enough step up. It affects all enemies in Close range, and Tier 3 all in Long range, with emotional damage each round on a failed save. "Is that too powerful now?"
+- Tier 3 is a Main Action, and a full round action allows a save to end it. Asked again about its power.
+- "how do 4 enemies lose 11 turns?" "They only have to end it once, not once per turn." (It was the group's total. The tune's own -3 made the save to end it fail two times in three.)
+- "Lol. It gives a penalty to saves including it's own. That is funny. Yes they shouldn't be affected by the spell for the save."
+
+**Rejected on the way:** Claude's fix of paying a Main Action each round to deal the damage. The author did not take it up, and the one above replaced it.
+
+**The numbers**, over 5 rounds with a strong Tier 3 caster, as totals for the group, assuming 12 damage per failed save:
+
+| Tier 3 spell | 4 enemies of the same tier | 8 enemies one tier lower |
+|---|---|---|
+| Grand Jingle, final | 43 damage, 5 turns lost | 202 damage, 25 turns lost, 45% dead |
+| Grand Jingle, before the last fix | 89 damage, 11 turns lost | 274 damage, 38 turns lost, 91% dead |
+| Improved Fear | 108 damage, 20 turns lost | 216 damage, 40 turns lost |
+| Overwhelming Grief | 84 damage, 1 turn lost | 168 damage, 15 turns lost |
+
+**Settled:**
+- **T0 Faint Jingle** (bonus action, Close, 1 turn, no save): -1 to reactions and saves.
+- **T1 Lesser Jingle** (bonus action, Close, rank turns, Wisdom save): the same, but longer; 1 turn on a successful save.
+- **T2 Steady Jingle** (bonus action, rank turns, Wisdom save): every enemy in Close range; -2, and concentration checks too.
+- **T3 Grand Jingle** (Main Action, rank turns, Wisdom save): every enemy in Long range; -3. At the start of each of its turns, an affected creature saves or takes emotional damage. A Full Turn allows another save, without the penalty, that ends the tune.
+
+**Decided by Claude, not objected to:** the old penalty to Perception is gone. The -3 still counts on the save against each round's damage.
+
+**Revised by:** entry 65, for the damage and for ending Tiers 1 and 2 early. Entry 69 withdraws the save chances behind these numbers.
+
+## 65. Grand Jingle's damage; shaking off the lower Tiers (01:27 to 01:34)
+
+**Said:**
+- "How are you calculating damage. This spell should be less damage then purely offensive spells of the same tier." **Rejected:** 12 per failed save, taken from the storm spells. It is halved to Tier + Competency, 6 for the same caster, which is below every offensive Tier 3 spell.
+- "Let's also allow lower tier versions to be shrugged of in the same manner." From Tier 1, a Full Turn allows another save, without the tune's penalty, that ends it. Tier 0 lasts one turn anyway.
+
+This revises the damage and Tiers 1 and 2 in entry 64.
+
+## 66. The damage steps; Terrifying Phantasm and Greater Illusion (01:31 to 01:47)
+
+**Asked:** is spell damage always none, a quarter or a half of the casting modifier, with the bonuses added the same way?
+
+**Answered:** yes. Half, Quarter, Lingering (a quarter, each round) and Bonus (none). Successes count only when the damage comes from the casting roll itself. Harm, Call of Kali Ma, Mockery and Rending Chord worked differently.
+
+**Said:** "Yes to phantasm and illusion suggested changes." Both dealt damage without saying how much:
+- **Terrifying Phantasm:** Quarter on a failed save, then Lingering on each later round of concentration.
+- **Greater Illusion:** Quarter.
+
+## 67. Spell Tier comes off the roll and the damage; all bonuses count (01:46 to 02:43)
+
+**Said:**
+- "+1 drums should affect the damage for all spells." Only Mockery counted them, and its rule should be the same as the others'.
+- "Only bards use instruments", though a wizard might find a wand or rod that acts like one. Do the drums and the spell's Tier cancel each other out? (Yes: both are Guidance bonuses, and only the higher counts.)
+- "Why don't we remove spell tier instead so the drums always help."
+- **Rejected:** taking Tier off the roll but keeping it in the damage. A bonus to damage should be typed, which would make it cancel out with the drums again. Claude's reason for keeping it was also wrong: "Tier 1 and 3 should never deal the same damage as the higher tier will either increase duration, step up attribute, or increase number of targets."
+- "Yes" to removing it from both.
+- **Rejected:** a rule that lists the bonuses that count. "Why not just say all bonuses? Specifying which bonuses is just confusing."
+
+**Rejected on the way:** Claude's three first options: drums that add to damage only, drums added on top of Tier, or no change.
+
+**Done:** both are on `claude/temp-main`. "All bonuses" also brings in the caster's own Tier bonus, so Grand Jingle stays at 6 and storms at 12 without an item. Petty Mockery lost its 2 damage per ace, as part of the one rule for every spell.
+
+## 68. Afflictions; items of a higher Tier (02:30 to 02:43)
+
+**Said:**
+- **Rejected:** leaving poison potency alone until the poisons are tested. Poison from weapons adds damage plus something, so a spell's affliction should at least equal the damage the spell would otherwise do.
+- "Make afflictions do double tier plus whatever damage would be. I think that's about par with bite attacks and poisoned blades."
+- **Rejected:** only capping an item's bonus at the caster's Tier. "Take it a step further and prevent them from using higher tier items."
+- **Rejected:** a ban on casting items only. "Everything higher tier is banned and does not function." Trying to wield it may cause damage, at the DM's discretion.
+
+**Done:** both are on `claude/temp-main`. Potency compares with bites at Tiers 1 and 2 and is ahead at Tier 3; it is behind poisoned blades at Tiers 1 and 2. The rule covers the three poison clouds, Poisonous Vines and Great Web. The ban stops Lysander's +3 Heart Seeker Arrows, and Witch-Doctor Guliyet's Scroll of Spiritual Weapon and Potion of Heal. No one's gear was changed.
+
+**Settled in entry 71:** whether potions are exempt from the ban (suggested: yes, with their extra magic toxicity as before).
+
+## 69. The save numbers corrected; who balance is for (02:47 to 02:52)
+
+**Said:**
+- **Rejected:** Claude's table of saves. "4% chance for tier 3 creature to save sounds wrong. I'm very dubious about your math." The average of aligned and opposed saves isn't helpful, and a Tier 3 creature should be assumed to have at least a +1 cloak, potentially a +3.
+- "Let's be clear. I don't care about townfolk. I only care about average enemies, boss enemies, and player characters."
+
+**Withdrawn by Claude:** every earlier save table. They averaged aligned and opposed saves, counted townsfolk, gave no one a cloak and used a strong caster. This includes the 77% behind Grand Jingle (entry 64): with a +1 cloak, a Full Turn ends the tune 97% of the time on an aligned save and 89% on an opposed one.
+
+**The numbers since,** by the rule now in place, as aligned / opposed:
+
+| Saving | Against | Chance |
+|---|---|---|
+| Average Tier 2 enemy | Stumpy; Cottonballs with +1 Drums; Lysander | 44 / 15%; 28 / 6%; 56 / 26% |
+| Boss, Tier 2 | the same three | 52 / 15%; 33 / 6%; 62 / 26% |
+| Average Tier 3 enemy, +1 cloak | the same three | 93 / 80%; 89 / 71%; 96 / 84% |
+| Boss, Tier 3, +1 cloak | the same three | 83 / 73%; 76 / 64%; 87 / 78% |
+| The four player characters | average Tier 2 caster | 13 to 25% / 4 to 13% |
+| The four player characters | boss Tier 2 caster | 8 to 16% / 2 to 8% |
+| The four player characters | Tier 3 caster, average or boss | 0 to 2% / 0 to 1% |
+
+Claude picked the bosses itself, since none are tagged, and made up the Tier 2 boss that casts.
+
+**Open:**
+- Whether casting items and cloaks each help only their owner's roll. Today an item also makes the other side's roll harder. (Suggested: yes, for both. Claude first suggested it for casting items only, then withdrew that because it would make cloaks worth twice as much. After entry 70 Claude put it off until the bonded item is designed; the author has not answered.)
+
+**Settled in entry 71:** that the party almost never saves against Tier 3 casters, and that weapon damage in the app counts all bonuses.
+
+## 70. An idea for later: bonded items (02:52)
+
+**Said, as a thought and not a decision:** only bards have casting items now. "We will see if they become common. I think wizards and sorcerers might get a bonded item granting it. Maybe clerics too. They will have to give something up for it."
+
+Nothing is being built. It also decides when to take up how items affect saves (entry 69).
+
+## 71. Potions, weapon damage and Tier 3 casters (02:54 to 03:01)
+
+**Said:**
+- Potions are exempt from the ban on higher-tier items (entry 68). "The magic toxicity should be severe."
+- Weapon damage in the app counts all bonuses, as the rulebook says.
+- The party almost never saves against Tier 3 casters, and that is right: "T3 should be crazy dangerous and hard."
+
+**Done:** each weapon hit deals 1, 2 or 3 more by the attacker's Tier. Bleeding and weapon poison start from the damage dealt, so they rise with it. Scrolls and all other items stay banned.
+
+## 72. Magic toxicity reworked (03:01 to 04:02)
+
+**Before:** a potion cost its own toxicity (2 / 4 / 6 / 8 by Tier) plus its spell's, and its own part doubled for a drinker below its Tier. The limit was Charisma × Tier, with Tier 0 as a half, and twice the limit was death.
+
+**Said:**
+- "That's too much toxicity. We need to revisit these rules. Yes too high should kill but too high should be at least 2 steps."
+- **Rejected:** a potion costing only the higher of its own or its spell's toxicity. "Nope. Absolutely not. Spells are always better and potions always add their toxicity to spell toxicity."
+- **Rejected:** no doubling for a drinker one Tier below. "Nope."
+- **Rejected:** a rule that such a potion can't kill unless you were already over the limit. "That's not a rule but a goal." The numbers have to reach it.
+- Of two ways to reach it, chose halving the potion's own toxicity to 1 / 2 / 3 / 4 over moving death to three times the limit. It was built, then undone below.
+- Asked for Tier 0 creatures in the numbers, curious how townsfolk fare. This is an exception to entry 69. On a limit of 4½ and death at 9: "That's way too low."
+- **Rejected:** giving Tier 0 the same limit as Tier 1. "Naw." Toxicity is Charisma and increases at each Tier: "(1+tier) * Charisma".
+- "Put old amounts back in", since the higher limit made the halved ones tame. Asked for numbers for townsfolk and player characters at each Tier up to 3, and for potions that don't heal.
+- **Rejected:** a death limit that ignores the Charisma damage toxicity causes. "Absolutely not."
+- A Tier 1 character surviving one Tier 3 healing potion is fine: "Yes. This looks good."
+
+**Settled:**
+- **Limit:** (1 + Tier) × Charisma. At Tier 0 that is Charisma itself, so here Tier 0 counts as 0 and not as a half.
+- **Death:** at twice the limit. Toxicity's Charisma damage lowers both.
+- **A potion:** its own 2 / 4 / 6 / 8 plus its spell's. Its own part doubles for a drinker below its Tier.
+
+**The numbers,** starting from zero. "2nd / 3rd" means the 2nd potion in a row goes over the limit and the 3rd kills; "1st" alone means one kills:
+
+| Potion of Heal, drinker | Tier 0 | Tier 1 | Tier 2 | Tier 3 |
+|---|---|---|---|---|
+| Townsfolk (Charisma 10) | 3rd / 4th | 1st / 2nd | 1st | 1st |
+| Olga as Tier 0 | 2nd / 3rd | 1st / 2nd | 1st | 1st |
+| Olga as Tier 1 | 5th / 6th | 2nd / 3rd | 1st / 2nd | 1st / 2nd |
+| Olga, Tier 2 | 8th / 9th | 4th / 5th | 2nd / 3rd | 1st / 2nd |
+| Olga as Tier 3 | 11th / 13th | 5th / 6th | 3rd / 4th | 2nd / 3rd |
+
+Olga has the party's lowest Charisma. Potions that don't heal, such as Ward, are milder. Recharge and Restoration are harsher: one Tier 3 potion kills Olga as Tier 1. A single Heal spell of any Tier no longer kills a townsperson or a party member.
+
+**Rejected on the way:** Claude's offers to stop a potion one point short of death, and to have death come only above twice the limit. The first was answered with "Yes too high should kill"; Claude dropped the second.
+
+**Done:** all of it is on `claude/temp-main`. With this the author has answered every question that held up closing the branch.
 
 ## Open across entries
 
-- None beyond those in the entries. Where finished work goes was settled in entry 36.
+Nothing here held up closing the branch. Where finished work goes was settled in entry 36.
+
+**The author asked to be asked again:**
+- Entry 39, question 14: spell text that reads differently in Spot Check and the Compendium. Due December 31, the author's time; not yet asked.
+
+**Put off:**
+- Entry 45: Warded Walls' Tiers 4 and 5.
+- Entry 69: whether casting items and cloaks help only their owner's roll, until the bonded item (entry 70) is designed.
+
+**Asked or shown, never answered in this chat:**
+- Entry 1: one icon per group, and the picture Detect Magic and Languages share.
+- Entry 5: how far the Cloaker's darkvision reaches, and a group description for Fear.
+- Entry 8: whether bleeding from spells keeps the weapon rule, and when to define the other afflictions.
+- Entry 10: automating saves for a creature that enters a spell's area.
+- Entry 22: the new elemental text.
+- Entry 24: the new texts of Poison Bite and Ghoul Fever.
+- Entry 28: whether Bloodragers stay at Tiers 0 and 1.
+- Entry 63: with the new Seize Up, a creature with a Wisdom above 10 that saves suffers nothing.

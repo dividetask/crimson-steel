@@ -318,9 +318,13 @@ Returned list (in encounter order, deduplicated): `low_light_vision`, `dwarven_r
 
 **A Wizard studies arcana and craft spells.** `Warded Walls` (masonry, carpentry or glasswork) may be studied by a Wizard, not by an Arcane Trickster, and is cast with arcana.
 
+**A spell that names no skill is a cleric's alone.** `Divine Favor` lists the War domain and no skill: it is in the pool of a Cleric of War, and in no Wizard's, Sorcerer's or Bloodrager's.
+
 **A Sorcerer learns whatever a Wizard can.** The two pools hold the same Spells, and a change to the Wizard's `spell_selection` reaches both.
 
 **Bloodragers learn arcana and craft spells.** `Warded Walls` is in their pool and is cast with evocation.
+
+**A Bloodrager casts the spells it picked.** A Bloodrager 3 with `Trivial Charm` among its picks has it in *Get Granted Abilities*, with `source = "class:bloodrager"`.
 
 **No AP before `starts_at_level`.** An Arcane Trickster 2 has 0 AP whatever its Intelligence.
 

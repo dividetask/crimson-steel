@@ -200,12 +200,12 @@ helpers do
     out
   end
 
-  # The weapon's bonus damage by what it is: "2 Competency + 1 Guidance"; a
+  # The weapon's bonus damage by Bonus Type: "2 Competency + 1 Inherent"; a
   # payload from before the split reads "3 Bonus".
   def bonus_terms(m)
     parts = m['bonus_parts']
     return [[m['bonus'], 'Bonus']] unless parts.is_a?(Hash) && !parts.empty?
-    [[parts['competency'], 'Competency'], [parts['guidance'], 'Guidance']]
+    parts.map { |type, n| [n, type.to_s.capitalize] }
   end
 
   # "30 Damage (8 Strength + 4 Bonus + 13 successes)"; a DM-set total keeps the
@@ -213,7 +213,7 @@ helpers do
   def damage_line(amount, type, key, terms, reduce, computed, severity)
     parts = terms.reject { |v, _| v.to_i.zero? }.map { |v, l| l ? "#{v.to_i} #{l}" : successes_text(v.to_i) }
     parts = ['0'] if parts.empty?
-    text = parts.join(' + ') + reduce.reject { |v, _| v.to_i.zero? }.map { |v, l| " \u2212 #{v.to_i} #{l}" }.join
+    text = parts.join(' + ').gsub(' + -', " \u2212 ") + reduce.reject { |v, _| v.to_i.zero? }.map { |v, l| " \u2212 #{v.to_i} #{l}" }.join
     text = "set; was #{computed.to_i}: #{text}" if computed && amount.to_i != computed.to_i
     label = [type.to_s.empty? ? nil : type.to_s.capitalize, 'Damage'].compact.join(' ')
     { amount: amount.to_i, key: key, label: label, math: text,

@@ -50,18 +50,18 @@ RSpec.describe 'Spark Shower', type: :request do
   def laid(applied) = applied.select { |a| a['kind'] == 'effect' }.map { |a| a.values_at('name', 'turns') }
   def target_damage = Conditions.store.instance_for('s2').state.hp_damage.values.sum
 
-  # Quarter Mod 4 + Competency 2 + Tier + Successes.
+  # Quarter Mod 4 + Competency 2 + Inherent 3 + Successes.
   { 'Spark Shower' => [0, 'dazzled', 1], 'Shooting Stars' => [1, 'blind', 1],
     'Falling Stars' => [2, 'blind', 3], 'Starfall' => [3, 'blind', 3] }.each do |spell, (tier, condition, turns)|
     it "#{spell} deals radiant damage and leaves its target #{condition} on a failed save" do
       out = cast(spell, 0)
-      expect(damage(out)).to include('damage_type' => 'radiant', 'amount' => 4 + 2 + tier + 4)
+      expect(damage(out)).to include('damage_type' => 'radiant', 'amount' => 4 + 2 + 3 + 4)
       expect(laid(out)).to eq([[condition, turns]])
     end
 
     it "#{spell} deals half on a made save, and no condition" do
       out = cast(spell, 9)
-      expect(damage(out)['amount']).to eq((4 + 2 + tier + 4) / 2)
+      expect(damage(out)['amount']).to eq((4 + 2 + 3 + 4) / 2)
       expect(laid(out)).to be_empty
     end
   end

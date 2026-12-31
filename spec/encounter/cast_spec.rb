@@ -96,26 +96,20 @@ RSpec.describe Encounter::Cast do
   end
 
   describe '.default_spell_damage' do
-    it 'is floor(casting stat / 4) + Tier + Successes (Competency defaults to 0)' do
-      # 14/4 = 3, + tier 2 + 3 successes = 8.
-      expect(described_class.default_spell_damage(casting_stat: 14, tier: 2, successes: 3)).to eq(8)
+    it 'is floor(casting stat / 4) + the bonuses of the casting roll + Successes' do
+      expect(described_class.default_spell_damage(casting_stat: 14, bonus: 2, successes: 3)).to eq(8)
+      expect(described_class.default_spell_damage(casting_stat: 14, successes: 3)).to eq(6)
     end
 
-    it 'adds the casting-skill Competency to the damage' do
-      # 18/4 = 4, + tier 2 + Competency 3 + 6 successes = 15 (the Spiritual
-      # Weapon example: 18 Wisdom, Invocation +3, Tier-2 spell, 6 successes).
-      expect(described_class.default_spell_damage(casting_stat: 18, tier: 2, successes: 6, competency: 3)).to eq(15)
+    it 'adds Half Mod or nothing of the casting stat, per damage_mod' do
+      expect(described_class.default_spell_damage(casting_stat: 14, bonus: 2, successes: 3, damage_mod: 'half')).to eq(12)
+      expect(described_class.default_spell_damage(casting_stat: 14, bonus: 2, successes: 3, damage_mod: 'quarter')).to eq(8)
+      expect(described_class.default_spell_damage(casting_stat: 14, bonus: 2, damage_mod: 'none')).to eq(2)
     end
 
-    it 'adds Half Mod of the casting stat under damage_mod: half' do
-      # 14/2 = 7, + tier 2 + 3 successes = 12; `quarter` and absent are the same.
-      expect(described_class.default_spell_damage(casting_stat: 14, tier: 2, successes: 3, damage_mod: 'half')).to eq(12)
-      expect(described_class.default_spell_damage(casting_stat: 14, tier: 2, successes: 3, damage_mod: 'quarter')).to eq(8)
-    end
-
-    it 'treats Tier 0 as 0.5 and floors the total (with Competency)' do
-      # 14/4 = 3, + 0.5 + Competency 2 + 3 successes = 8.5 -> 8.
-      expect(described_class.default_spell_damage(casting_stat: 14, tier: 0, successes: 3, competency: 2)).to eq(8)
+    it 'takes penalties off, never below 0' do
+      expect(described_class.default_spell_damage(casting_stat: 14, bonus: -2)).to eq(1)
+      expect(described_class.default_spell_damage(casting_stat: 8, bonus: -4)).to eq(0)
     end
   end
 
@@ -282,7 +276,7 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
 
   it 'lands Magic Toxicity on the target, and heals nothing of an Oversaturated one' do
     cond = build_instance
-    s = state(cond, creature(cha: 10, tier: 0)) # threshold = floor(10 × 0.5) = 5
+    s = state(cond, creature(cha: 5, tier: 0)) # threshold 5
     caster = s.add_combatant('1')
     accepted = s.resolve_cast_payload(
       caster: { id: caster[:id], dice: 1, speed: 0, successes: 0 },
@@ -319,7 +313,7 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
     ward = { kind: 'temp_hp', amount: 5 }
     [[harm, 'forced'], [ward, 'positive']].each do |effect, polarity|
       cond = build_instance(state: build_state(magic_toxicity: 5))
-      s = state(cond, creature(cha: 10, tier: 0)) # threshold 5
+      s = state(cond, creature(cha: 5, tier: 0)) # threshold 5
       id = s.add_combatant('1')[:id]
       out = s.resolve_cast_payload(caster: { id: id, dice: 1, speed: 0, successes: 0 },
                                    spell: { name: 'X', tier: 1, mana_cost: 0, toxicity: 3, polarity: polarity },
@@ -332,7 +326,7 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
 
   it 'channels a healing Spell by what its target was when it was cast' do
       cond = build_instance
-      s = state(cond, creature(cha: 10, tier: 0)) # threshold 5
+      s = state(cond, creature(cha: 5, tier: 0)) # threshold 5
       id = s.add_combatant('1')[:id]
       cast = lambda do |**more|
         s.resolve_cast_payload(caster: { id: id, dice: 1, speed: 0, successes: 0 },
@@ -403,18 +397,18 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
     expect(out[:targets].first[:applied].first[:severity_map]).to eq(moderate: 4)
   end
 
-  it 'computes default Spell damage (floor(stat/4) + Tier + Successes) when none is given' do
+  it 'computes default Spell damage (floor(stat/4) + bonuses + Successes) when none is given' do
     cond = build_instance
     s = state(cond, creature(cha: 16))
     caster = s.add_combatant('1'); tgt = s.add_combatant('2')
     out = s.resolve_cast_payload(
       caster: { id: caster[:id], dice: 3, speed: 1, successes: 4 },
-      spell:  { name: 'Scorch', tier: 2, mana_cost: 0, default_damage: true,
+      spell:  { name: 'Scorch', tier: 2, mana_cost: 0, default_damage: true, cast_bonus: 2,
                 damage_type: 'fire', casting_attribute: 'cha' },
       targets: [{ id: tgt[:id], effects: [] }]
     )
     applied = out[:targets].first[:applied].first
-    # cha 16/4 = 4, + tier 2 + 4 successes = 10 fire; +1 per fire hit -> 11.
+    # cha 16/4 = 4, + bonuses 2 + 4 successes = 10 fire; +1 per fire hit -> 11.
     expect(applied[:amount]).to eq(10)
     expect(applied[:damage_type]).to eq('fire')
     expect(applied[:severity_map]).to eq(moderate: 11)
@@ -426,7 +420,7 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
     caster = s.add_combatant('1'); tgt = s.add_combatant('2')
     out = s.resolve_cast_payload(
       caster: { id: caster[:id], dice: 3, speed: 1, successes: 4 },
-      spell:  { name: 'Scorch', tier: 2, mana_cost: 0, default_damage: true,
+      spell:  { name: 'Scorch', tier: 2, mana_cost: 0, default_damage: true, cast_bonus: 2,
                 damage_type: 'fire', casting_attribute: 'cha' },
       targets: [{ id: tgt[:id], save: { successes: 6, on_success: 'halved' }, effects: [] }]
     )

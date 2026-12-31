@@ -67,3 +67,5 @@
 **Done:** Mirror Marble's effect was taken out again; the Item and its text are untouched. Martha's Luck is on each of Olga's attacks in her next turn after she is damaged, whichever Round that is. Mirror Shield is unchanged.
 
 **Open:** the author's test.
+
+**Merged with `claude/temp-main` (v0.216 a):** its rule that items above their user's Tier do nothing now covers the Named Items. Lysander (Tier 2) is therefore not offered his Tier 3 Heart Seeker Arrows; the test data has them at Tier 2 so they can be tried. **Open:** whether the arrows are an exception.

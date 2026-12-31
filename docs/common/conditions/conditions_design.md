@@ -47,13 +47,13 @@ An attribute reaching zero from damage or spell effects leaves you prone and par
 @player
 **Magic toxicity** is the residue magic leaves in a body. Healing spells, recharge spells and the Harm spell inflict toxicity, as do potions and oils.
 
-Your **toxicity threshold** is your Charisma × your tier, rounded down, and never less than {{Toxicity Threshold > Minimum}}.
+Your **toxicity threshold** is your Charisma × ({{Toxicity Threshold > Added To Tier}} + your tier), and never less than {{Toxicity Threshold > Minimum}}.
 
 - At or over your threshold you are **oversaturated**: magic that heals you or restores your mana has no beneficial effect, but still adds its toxicity.
 - While you are oversaturated, magic toxicity inflicts 1 {{Toxicity Damage Severity}} Charisma damage for each point you gain, whatever its source, which lowers your threshold.
 - Effects bringing you past your threshold work as normal and inflict no damage, provided you were not oversaturated when they were cast.
 
-*Example.* With Charisma 12 at tier 2, your threshold is 24. At 22 magic toxicity you drink a healing potion that adds 4. It heals you in full, and your magic toxicity rises to 26: you are now oversaturated. A second potion heals nothing, raises your magic toxicity to 30 and inflicts 4 Charisma damage: your Charisma is now 8 and your threshold 16.
+*Example.* With Charisma 12 at tier 2, your threshold is 36. At 34 magic toxicity you drink a healing potion that adds 4. It heals you in full, and your magic toxicity rises to 38: you are now oversaturated. A second potion heals nothing, raises your magic toxicity to 42 and inflicts 4 Charisma damage: your Charisma is now 8 and your threshold 24.
 
 @implementation
 **Oversaturated.** `magic_toxicity ≥ threshold`, read before a cast's own toxicity lands. *Apply Magic Toxicity* never refuses: the caller asks *Oversaturated?* first and withholds the healing and the restored mana. Magic that does neither lands as usual.
@@ -67,7 +67,7 @@ A Creature that saved against a Spell takes none of its toxicity: the caller doe
 @player
 An **affliction** is an ongoing harm such as bleeding, a poison, a disease or a curse. Each has a **potency**, its strength. An affliction you already carry adds the new potency to its own.
 
-A spell that inflicts an affliction gives it a potency equal to your bonuses on the roll plus your net successes. A **poison** a spell gives has a potency equal to its tier (guidance), all your competency, your tier’s inherent bonus, a quarter of the attribute you cast with, and your net successes. Net successes are your casting roll’s less those of the target’s save or defense, and never less than 0. The save doesn’t stop the affliction; it only lowers the potency it starts at. The affliction’s own saves come after, to resist its harm.
+A spell that inflicts an affliction gives it a potency equal to the damage the spell deals, or would deal (Chapter 12), plus double the spell’s tier. Net successes are your casting roll’s less those of the target’s save or defense, and never less than 0. The save doesn’t stop the affliction; it only lowers the potency it starts at. The affliction’s own saves come after, to resist its harm.
 
 A cloud of poison gives its potency again at the start of each turn a creature spends in it. Only the first adds net successes.
 
@@ -800,9 +800,9 @@ Expiry is handled by *Clear Expired Effects*; when a Temporary HP grant expires 
 
 ### Toxicity Threshold
 
-`Threshold(charisma, tier)` is configurable in shape so a consuming project can model "Charisma alone," "Charisma × Tier," or any other simple function of those two values without code changes. The default formula is `floor(charisma × tier_value)`, where `tier_value = max(0.5, tier)` per the project-wide Tier 0 → 0.5 convention. The config keys `Toxicity Threshold.Attribute` and `Toxicity Threshold.Tier Scaled` toggle this between the two common modes — see `conditions_config.yaml`.
+`Threshold(charisma, tier)` is configurable in shape so a consuming project can model "Charisma alone," "Charisma × (1 + Tier)," or any other simple function of those two values without code changes. The default formula is `floor(charisma × (Added To Tier + tier))`. Tier 0 counts as 0 here, not as the 0.5 of other formulas. The config keys `Toxicity Threshold.Attribute` and `Toxicity Threshold.Tier Scaled` toggle this between the two common modes — see `conditions_config.yaml`.
 
-The result is never less than `Toxicity Threshold.Minimum`: the floor of the Tier 0 half would otherwise leave a Creature with the least Charisma no Threshold at all.
+The result is never less than `Toxicity Threshold.Minimum`, which a Creature whose Charisma is at zero falls back on.
 
 ### Affliction Resolution
 

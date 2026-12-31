@@ -52,7 +52,7 @@ RSpec.describe 'POST /encounter/resolve_cast — damage_mod', type: :request do
   end
 
   it 'adds Quarter Mod for Fire Dart and Half Mod for Fire Burst' do
-    expect(damage_of('Fire Dart')).to eq(7)  # 18 / 4 + 0.5 (Tier 0) + 3, floored
-    expect(damage_of('Fire Burst')).to eq(13) # 18 / 2 + 1 + 3
+    expect(damage_of('Fire Dart')).to eq(9) # 18 / 4 + Inherent + Flatfooted + 3
+    expect(damage_of('Fire Burst')).to eq(14) # 18 / 2 + Inherent + Flatfooted + 3
   end
 end

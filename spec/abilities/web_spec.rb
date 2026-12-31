@@ -28,11 +28,13 @@ RSpec.describe 'Web' do
 end
 
 RSpec.describe 'Mind-affecting' do
-  it 'marks every Enchantment Spell and no other' do
+  it 'marks every Enchantment Spell, and the two that touch a mind by telepathy' do
     spells = Abilities.catalog.catalog.select { |_, e| e['type'] == 'spell' }.keys
     versions = spells.flat_map { |n| Array.new(Abilities.catalog.variant_count(n)) { |i| Abilities.lookup(n, axis_index: i) } }
     marked, rest = versions.partition { |v| Array(v['properties']).include?('mind_affecting') }
-    expect(marked.map { |v| v['school'] }.uniq).to eq(['enchantment'])
+    others = marked.reject { |v| v['school'] == 'enchantment' }.map { |v| v['name'] }
+    expect(others).to contain_exactly('Message', 'Telepathy', 'Linked Minds', 'Shared Mind', 'Trivial Surface Thoughts',
+                                      'Lesser Surface Thoughts', 'Standard Surface Thoughts', 'Improved Surface Thoughts')
     expect(rest.map { |v| v['school'] }).not_to include('enchantment')
   end
 end

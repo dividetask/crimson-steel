@@ -202,7 +202,7 @@ characters:
       name: Poison Arrows
       description: Injury poison. Causes moderate constitution damage.
     - item: Arrow
-      tier: 3
+      tier: 2
       name: "+3 Heart Seeker Arrows"
       description: Bypasses tier disparity. Inflicts 4x damage on crit.
     - item: Trinket

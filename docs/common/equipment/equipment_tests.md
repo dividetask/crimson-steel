@@ -306,6 +306,8 @@ A Tier 0 Potion is `floor(250 × 0.5 / 10 × 2.0) = 25`, a Tier 0 Scroll `floor(
 
 **A family of skills is each one trained.** A spell listing `perform_` and `arcana`, for a user who has trained `perform_sing`, `perform_dance` and `arcana`: the skills are `perform_dance`, `perform_sing`, `arcana`, `evocation`. For a user with none trained, a spell listing `perform_` alone: `evocation`.
 
+**A domain's spell takes Invocation.** *Spiritual Weapon* names no skill: a Scroll of it is cast with the better of `invocation` and `evocation`.
+
 **Nobody picks.** A Potion or a Scroll offers one skill. Cast with `evocation` sent in its place by a user who is best at `druidic`: the cast, and the Concentration it begins, carry `druidic`.
 
 **A Wand or a Ring is the same.** *Spark Shower* lists `druidic` and `arcana`. The wearer of a Ring that grants it, with 6 ranks in `arcana` and none in `druidic` or `evocation`, is offered it with `arcana` alone, and casts it with `arcana` whatever skill is sent. With 6 ranks in `evocation` and none in the others: `evocation`. With no ranks in any: `druidic`, the first listed.

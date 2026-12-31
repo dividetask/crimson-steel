@@ -109,6 +109,37 @@ RSpec.describe 'Attack builder — enchantment dice', type: :request do
     end
   end
 
+  describe 'the damage counts every bonus on the attack Roll' do
+    def parts(defense: 'dodge', checks: [], **attacker)
+      setup_fight(target_tier: 1, enchantment: nil)
+      allow(CreatureModifiers).to receive(:check_modifiers).and_return(checks)
+      payload = { 'attacker' => { 'id' => @atk[:id], 'dice' => 2 }.merge(attacker.transform_keys(&:to_s)), 'weapon_type' => 'Long sword',
+                  'target_id' => @tgt[:id], 'defense' => { 'choice' => defense } }
+      app.new!.enrich_attack_payload!(payload)
+      expect(payload['weapon']['bonus_damage']).to eq(payload['weapon']['bonus_parts'].values.sum)
+      payload['weapon']['bonus_parts']
+    end
+
+    it 'its Inherent and the weapon\'s Guidance' do
+      expect(parts).to include('inherent' => 1, 'guidance' => 2)
+      expect(parts).not_to include('circumstance')
+    end
+
+    it 'the target\'s state and the attacker\'s Conditions, a penalty included' do
+      expect(parts(defense: 'none', checks: [['Morale', -2]])).to include('circumstance' => 1, 'morale' => -2)
+    end
+
+    it 'the DM\'s Circumstance, in place of the Roll\'s own' do
+      expect(parts(defense: 'none', circumstance: 4)).to include('circumstance' => 4)
+      expect(parts(defense: 'none', circumstance: 0)).not_to include('circumstance')
+    end
+
+    it 'reads a penalty as a subtraction on the damage card' do
+      line = app.new!.damage_line(5, nil, 'damage', [[4, 'Strength'], *app.new!.bonus_terms('bonus_parts' => { 'inherent' => 1, 'morale' => -2 }), [2, nil]], [], 5, {})
+      expect(line[:math]).to eq("4 Strength + 1 Inherent \u2212 2 Morale + 2 successes")
+    end
+  end
+
   it 'reads what the spell laid on the wielder, until it ends' do
     Conditions.store = Conditions::Store.new({}, data_path: File.join(tmp, 'c.json'))
     Conditions.store.instance_for('1').apply_effect('target_key' => 'weapon_guidance', 'bonus_type' => 'Guidance', 'amount' => 2,

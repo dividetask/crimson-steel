@@ -56,26 +56,17 @@ module Encounter
     end
 
     # Default damage for a damage-dealing Spell that declares no explicit damage
-    # Effect: Quarter Mod (or Half Mod, per the Spell's `damage_mod`) of the
-    # casting stat + Spell Tier + casting-skill Competency +
-    # Successes rolled. The casting stat is the attribute backing the Spell's
-    # casting skill; the Competency is that skill's Competency Modifier (which
-    # also rides the casting-check Roll — Competency applies to both the roll
-    # and the damage). Tier 0 is treated as 0.5 (project formula convention);
-    # the total is floored. A Spell that states its own damage formula overrides
-    # this default.
-    # `damage_mod: none` adds no attribute. `damage_successes: aces` counts
-    # Critical Modifier per Ace instead of the Successes (abilities_design.md → damage_successes).
-    def default_spell_damage(casting_stat:, tier:, successes:, competency: 0, damage_mod: nil,
-                             aces: 0, damage_successes: nil)
-      tier_value = Creatures::Config.tier_multiplier(tier)
+    # Effect (abilities_design.md → Spell damage): Quarter Mod (or Half Mod, or
+    # none, per `damage_mod`) of the casting stat + every bonus and penalty of
+    # the casting roll (+bonus+, their net) + Successes. The Spell's Tier is no
+    # part of it.
+    def default_spell_damage(casting_stat:, bonus: 0, successes: 0, damage_mod: nil)
       mod = case damage_mod.to_s
             when 'none' then 0
             when 'half' then casting_stat.to_i / 2
             else casting_stat.to_i / 4
             end
-      rolled = damage_successes.to_s == 'aces' ? aces.to_i * DiceResolution.config.critical_modifier : successes.to_i
-      (mod + tier_value + competency.to_i + rolled).floor
+      [mod + bonus.to_i + successes.to_i, 0].max
     end
 
     # Floor-halve a single resolved Effect for the Halved rule. Damage /

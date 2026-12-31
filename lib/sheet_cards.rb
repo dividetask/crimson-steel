@@ -90,8 +90,7 @@ module SheetCards
       attr = cat.toxicity_threshold_attribute
       score = "#{accessor.attribute_value(attr)} #{attr.to_s.capitalize}"
       rule = if !cat.toxicity_threshold_tier_scaled? then score
-             elsif accessor.tier.zero? then "#{score} × #{Creatures::Config.tier_zero_value} Tier"
-             else "#{score} × #{accessor.tier} Tier"
+             else "#{score} × (#{cat.toxicity_threshold_added_to_tier} + #{accessor.tier} Tier)"
              end
       threshold = tox[:threshold].to_i
       mult = cat.death_multiplier
