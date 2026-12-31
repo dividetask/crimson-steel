@@ -177,8 +177,8 @@ module ClassList
     (sel.is_a?(Hash) && sel['mode'].to_s == 'tiered_count') ? sel : nil
   end
 
-  # The Spell Tiers a Class tracks in its progression table (e.g. [0, 1]
-  # for the Bloodrager), or nil when the Class has no per-Tier Spell progression.
+  # The Spell Tiers a Class tracks in its progression table (e.g. [0, 1]),
+  # or nil when the Class has no per-Tier Spell progression.
   # Only `tiered_count` Classes show Spell columns — no counts are invented
   # for the others; they carry only the spellcasting note.
   def spell_tiers(cls)
@@ -187,7 +187,7 @@ module ClassList
   end
 
   # The `spontaneous` spell_selection block when the Class buys spell versions
-  # with a pool set by level alone (Sorcerer, Bard) — the table shows it per
+  # with a pool set by level alone (Sorcerer, Bard, Bloodrager) — the table shows it per
   # level. Arcane Study pools also depend on Intelligence, so they get none.
   def point_pool(cls)
     sel = cls['spell_selection']
@@ -239,7 +239,7 @@ module ClassList
   end
 
   # The table runs to level 5, or deeper when a Class has authored Spell
-  # progression beyond it: a per-Tier table (the Bloodrager's runs to 6), or
+  # progression beyond it: a per-Tier table, or
   # the level its spell Tier limit lifts (the Bard's, at 6).
   def table_levels(cls)
     sel = cls['spell_selection']

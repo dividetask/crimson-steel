@@ -104,7 +104,6 @@ Found by the review thread and told to the author on 2026-12-08. Not answered:
 
 Found while the author's answers of 2026-12-08 were put in ([spell_rework_context.md](spell_rework_context.md) → Mechanics); none answered yet:
 
-- **Bloodrager spellcasting is not wired**: `bloodrager_spellcasting` is not one of the abilities that grant a Class's spell picks (`Creatures::Accessor::SPELLCASTING_ABILITIES`), so a Bloodrager's picks give it no Spell.
 - **A ritual is run by hand.** The sheet lists a Ritual book's Spells with what drawing each takes; nothing casts one. The Game Master lays `casting`, moves the clock and takes the gold ([encounter_design.md](../common/encounter/encounter_design.md) → *`casting` laid by hand*). A Spell's Tier above its caster's is not held back from that list.
 - **A race's Spell is still cast in a turn** (a Doppelganger's Surface Thoughts, a Cloaker's Darkvision): a spell-like ability, not a Class's Spell ([abilities_design.md](../common/abilities/abilities_design.md) → *Who casts a Spell*).
 

@@ -213,9 +213,8 @@ module CharacterCreation
     when 'tiered_count'
       # The Creature picks a number of spells of each Tier (the creation-level
       # row of the Class's per-Tier progression), from the filtered pool. When
-      # every Tier's cap is 0 at the creation level (e.g. the Bloodrager, whose
-      # spellcasting only begins at level 3), there is nothing to pick — skip
-      # the step.
+      # every Tier's cap is 0 at the creation level, there is nothing to pick —
+      # skip the step.
       caps = tier_caps(sel)
       if caps.values.all?(&:zero?)
         nil
@@ -373,7 +372,7 @@ module CharacterCreation
   # The picker for a Class that buys spell versions with points: every
   # version it can buy at creation, with its cost. Arcane Study budgets come
   # by Effective Intelligence (the client knows the Intelligence). nil when
-  # the Class has no points at creation (Arcane Tricksters start at 3).
+  # the Class has no points at creation (Arcane Tricksters and Bloodragers start at 3).
   def spell_points_blob(sel)
     points = Creatures::SpellPoints
     by_int = (0..Creatures::Config.maximum_attribute_score).to_h { |i| [i, points.budget(sel, level: CharacterCreation.creation_level, int: i)] }
