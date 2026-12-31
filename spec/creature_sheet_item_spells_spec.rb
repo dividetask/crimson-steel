@@ -17,7 +17,8 @@ RSpec.describe 'CreatureSheet.item_spells — granted-spell items' do
     end.new
   end
 
-  let(:accessor) { Object.new }
+  let(:accessor) { double(id: 'x') }
+  before { allow(Equipment.instance).to receive(:beyond_tier).and_return(nil) }
 
   it 'lists every Spell named in an equipped item\'s `spells` list, at each Spell\'s own Tier' do
     stack = Stack.new(item_type: 'Ring of Shooting Stars', equipped: true, stored_spell: nil)

@@ -19,7 +19,7 @@ Sibling domains:
 @player
 | Entry | What it tells you |
 | --- | --- |
-| Tier | The spell tier, from 0 to 5. It sets the mana cost and adds to the casting roll. |
+| Tier | The spell tier, from 0 to 5. It sets the mana cost. |
 | School | Its school of magic, sometimes with a subschool. |
 | Casting skills | The skills that can cast it. A spell that names none is learned only by a cleric with its domain. |
 | Casting time | The action it takes: a main action unless stated. |
@@ -89,7 +89,7 @@ The casting skill used for a spell is defined by the ability granting it, or is 
 
 1. Pay the spell’s mana. It is spent whether or not the spell works.
 2. Choose your dice, from the fewest dice of the spell’s action up to your dice cap with the casting skill (Chapter 10).
-3. Roll with the casting skill, adding a guidance bonus equal to the spell’s tier (none at tier 0).
+3. Roll with the casting skill. The spell’s tier adds nothing to the roll.
 
 {{table: Mana Cost Per Tier | label: Spell tier | value: Mana}}
 
@@ -104,7 +104,7 @@ Some spells let the target **shake them off**: on its turn it spends the action 
 
 **Attack roll.** The spell is a spell attack (Chapter 10). It can be dodged or blocked, but not parried. The strike of a Spiritual Weapon is a melee attack, and can be parried.
 
-*Example.* Mira, a tier 1 Wizard, casts a tier 1 spell that calls for a Wisdom save. She pays {{Mana Cost Per Tier > 1}} mana and throws 8 dice with arcana, with competency +1, inherent +1 and guidance +1 for the spell’s tier. The guard throws his Wisdom save, 7 dice, with competency +1 and inherent +1. From a base TN of 8, the bonuses cross: Mira rolls at TN 7 and the guard at TN 9. Mira nets 2 successes and the guard 1. The check’s net successes are 1 − 2 = −1, so the guard fails his save.
+*Example.* Mira, a tier 1 Wizard, casts a tier 1 spell that calls for a Wisdom save. She pays {{Mana Cost Per Tier > 1}} mana and throws 8 dice with arcana, with competency +1 and inherent +1. The guard throws his Wisdom save, 7 dice, with competency +1 and inherent +1. The bonuses cross and cancel, so both roll at the base TN of 8. Mira nets 2 successes and the guard 1. The check’s net successes are 1 − 2 = −1, so the guard fails his save.
 
 ### Spells with a Strength
 
@@ -138,7 +138,7 @@ No code reads whether an object is attended: the DM rules on it.
 A damaging spell uses the formula in its entry. Without one it deals **default spell damage**, the sum of:
 
 - a quarter of the casting skill’s attribute, or half where the entry says so;
-- all your bonuses on the casting roll, penalties included;
+- all your bonuses on the casting roll;
 - your net successes: the casting roll’s own for a spell with a save, the check’s for a spell attack.
 
 Round the total down. A successful save halves default spell damage, unless the spell says otherwise. What is left is reduced like any other damage (Chapter 10).
@@ -158,7 +158,7 @@ An area sits on a point you choose, or is centred on a creature and moves with i
 
 **Zones.** An area with a duration stays as a **zone**. Creatures inside it when it appears save at once, and the spell may call for another save when a creature enters the zone or ends its turn there. Leaving the zone ends whatever held only inside it. The zone vanishes at the start of your turn once its duration is up.
 
-**Lingering.** A zone that **lingers** damages each creature that starts its turn inside it, you included, with no roll and no save. The damage is fixed at the cast: a quarter or half of the casting skill’s attribute, as the entry says, plus all your bonuses on the casting roll, penalties included.
+**Lingering.** A zone that **lingers** damages each creature that starts its turn inside it, you included, with no roll and no save. The damage is fixed at the cast: a quarter or half of the casting skill’s attribute, as the entry says, plus all your bonuses on the casting roll.
 
 ## Channeling
 
@@ -258,8 +258,6 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `damage_type` | string | no | Key into the damage_types catalog. Required when any damage Effect omits explicit Severity. |
 | `threshold` | non-neg int | conditional | Required when `damage_type: physical`; rejected otherwise. |
 | `damage_mod` | `none` / `quarter` / `half` | no | Which mod of the casting attribute the Spell adds to its default damage (none, Quarter Mod or Half Mod). Absent means Quarter Mod. Kept out of the description. |
-| `damage_bonus` | `competency` / `skill_total` | no | What the casting Skill adds to default damage: its Competency (default), or its total bonus — Competency plus every other bonus on that Skill (an Item's, like magic drums on Perform: Percussion). |
-| `damage_successes` | `successes` / `aces` | no | What the casting check adds to default damage: 1 per Success (default), or 2 per Ace and nothing for other Successes. |
 | `effects` | list of Effect | no | Unconditional Effects — apply regardless of save. In Combat a cast lays the Conditions named here only for a `polarity: forced` Spell without a Save (Faint Jingle). |
 | `condition_values` | mapping | no | The number a Condition the Spell lays carries, by Effect Name (Steady Jingle: `{ jingled: 2 }`). |
 | `turn_save` | Turn Save | no | A Save against damage at the start of each of the target's turns. See *Turn Save*. |
@@ -377,7 +375,7 @@ A creature that fails the Save dies, whatever its hit points, Temporary HP or Da
 
 ### Affliction Spells
 
-A Spell with an `affliction` (`../conditions/conditions_afflictions.yaml`) inflicts it on every target, whatever the Spell's Save rolls: the outcome is `afflicted`. Its potency is reckoned as for a strike (*Strike Block*), and its net Successes are the casting check's less the Save's (one below 0 adds to them), at least 0. The Save's `fail` and `success` are `"0"`.
+A Spell with an `affliction` (`../conditions/conditions_afflictions.yaml`) inflicts it on every target, whatever the Spell's Save rolls: the outcome is `afflicted`. Its potency is the damage the Spell deals, or would deal by *Spell damage*, + twice the Spell's Tier (Tier 0 counts as {{Tier Zero Value}}). Its net Successes are the casting check's less the Save's (one below 0 adds to them), at least 0. The Save's `fail` and `success` are `"0"`.
 
 With no Area it is inflicted at the cast (Poisonous Vapors). An Area placed on the Map gives it instead to each creature that starts its turn inside (Poisonous Cloud): `../encounter/encounter_design.md` → *Afflicting Areas*. With no active Map the cast inflicts one dose on the creatures it names, and the Game Master gives the later ones.
 
@@ -393,7 +391,7 @@ A Spell with `poison_relief` takes that much potency off every Affliction of cat
 |---|---|---|
 | `against` | list of string | The Conditions that lay a creature open to it: `[held, pinned]`. |
 | `damage_type` | string | What its attacks deal. |
-| `affliction` | string, optional | An Affliction (`../conditions/conditions_afflictions.yaml`) that each hit dealing damage inflicts, at a potency of the caster's bonuses on the attack plus its net Successes; a poison's is the Spell's Tier + all Competency + the caster's Inherent Bonus + Quarter Mod of the casting attribute + net Successes. Ascendancy is in the Rolls already. |
+| `affliction` | string, optional | An Affliction (`../conditions/conditions_afflictions.yaml`) that each hit dealing damage inflicts, at a potency of the strike's damage before the target's reductions + twice the Spell's Tier. |
 
 On each of its caster's turns while the Spell lasts, the turn it is cast on included, it may make one light attack against each creature in its Area under one of those Conditions (Strangling Vines). It rolls the caster's casting skill as a melee attack and deals the default Spell damage. The attack is a Free action and costs no Combat Pool. Nothing keeps it up: neither damage to its caster nor a caster who cannot act ends it.
 
@@ -619,7 +617,7 @@ The Channel Block's `attack_roll` and `save` (in fire mode) are **independent** 
 
 ### Elemental Ladder
 
-Every elemental attack Spell (one per damage type) shares this ladder. The ladder fixes shape, range and damage; each Spell adds only its element's own effects. None needs concentration: a Spell cast once runs its course. Rolled damage is the attack's net successes + the casting attribute's mod (`damage_mod`) + Tier + Competency. **Bonus Damage** is the Tier + Competency part alone.
+Every elemental attack Spell (one per damage type) shares this ladder. The ladder fixes shape, range and damage; each Spell adds only its element's own effects. None needs concentration: a Spell cast once runs its course. Rolled damage is the attack's net successes + the casting attribute's mod (`damage_mod`) + every bonus on the casting roll. **Bonus Damage** is those bonuses alone.
 
 | Tier | Shape | Range | `damage_mod` | After the cast |
 |---|---|---|---|---|
@@ -702,7 +700,7 @@ The Abilities module enforces the rules linking damage Effects to the damage_typ
 - A Catalog Ability whose `damage_type` is **`physical`** must additionally declare a non-negative integer `threshold`. Physical damage opts into Runtime Bucketing, so Severity is decided at damage-application time by Combat — but the Threshold input is data the Ability itself must carry.
 - A `threshold` field on a non-physical Ability is a validation error.
 - Every damage Effect must have a determinable Severity (explicit per-Effect or via the Ability's `damage_type`).
-- A Catalog Ability with `attack_roll: true` and **no** declared damage Effects is allowed — Combat computes the default Spell damage: Quarter Mod + Tier + Competency + the hit's Degree of Success (*The Elemental Ladder* names the rungs that use the Half Mod).
+- A Catalog Ability with `attack_roll: true` and **no** declared damage Effects is allowed — Combat computes the default Spell damage: Quarter Mod + every bonus on the casting roll + the hit's Degree of Success (*The Elemental Ladder* names the rungs that use the Half Mod).
 
 Aspect-axis Abilities that vary `damage_type` per aspect declare it as a parallel list (e.g. `damage_type: [fire, acid, electricity, cold]`).
 

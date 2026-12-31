@@ -199,9 +199,6 @@ helpers do
     spell['cast_skill'] ||= Encounter::Cast::DEFAULT_CAST_SKILL
     set_cast_toxicity!(payload, item_toxicity) if spell['name'] && !payload['channel_id']
 
-    # Casting-skill Competency also feeds the default Spell-damage formula
-    # (Quarter or Half Mod + Tier + Competency + Successes): Competency applies to
-    # both the casting Roll and the damage. Resolve it from the caster + skill.
     if spell['cast_competency'].nil? && caster['id']
       ccomb = (encounter_state.combatant(caster['id'].to_i) rescue nil)
       cacc  = ccomb && (Creatures.lookup(ccomb[:creature_id]) rescue nil)
@@ -209,8 +206,8 @@ helpers do
       comp  = cri[:competency_modifier]
       spell['cast_competency'] = (comp ? comp[1].to_i : 0) +
                                  spell_feat_competency(cacc, spell['cast_skill'], spell_variant_definition(spell['name'], spell['tier']))
-      spell['cast_competency'] += cast_skill_modifier_total(caster, spell['cast_skill']) if spell['damage_bonus'].to_s == 'skill_total'
     end
+    set_cast_bonus!(payload)
     set_spell_affliction!(payload)
     set_turn_save!(payload)
     channel_linger!(payload)
@@ -228,8 +225,10 @@ helpers do
     stat = (acc&.attribute_value((Proficiencies.attribute_for(spell['cast_skill']) || :cha).to_sym) rescue 0).to_i
     spell['affliction'] = {
       'name' => name.to_s,
-      'potency' => spell_affliction_base(name, combatant_id: caster_id.to_i, tier: spell['tier'],
-                                               competency: spell['cast_competency'].to_i, stat: stat),
+      'potency' => spell_affliction_base(
+        Encounter::Cast.default_spell_damage(casting_stat: stat, bonus: spell['cast_bonus'], damage_mod: spell['damage_mod']),
+        spell['tier']
+      ),
       'on_turn' => spell['area'].is_a?(Hash) && !Atlas.state.active_map_id.nil?
     }
   end
@@ -287,12 +286,42 @@ helpers do
     Array(cacc && (cacc.granted_abilities rescue [])).any? { |g| g[:name].to_s.tr('_', ' ').casecmp?('improved healing') }
   end
 
-  # The casting Skill's bonuses beyond Competency (an Item's, like magic drums).
-  def cast_skill_modifier_total(caster, skill)
-    ccomb = caster['id'] && (encounter_state.combatant(caster['id'].to_i) rescue nil)
-    cacc  = ccomb && (Creatures.lookup(ccomb[:creature_id]) rescue nil)
-    return 0 unless cacc && skill
-    Array(roll_inputs_for(cacc, skill)[:skill_modifiers]).sum { |_type, amt| amt.to_i }
+  # What the caster's bonuses on the casting roll add to its damage
+  # (abilities_design.md → Spell damage). An attack roll's also depend on whom
+  # it is made against, so each target carries its own.
+  def set_cast_bonus!(payload)
+    caster = payload['caster'] || {}
+    spell  = payload['spell']
+    ccomb  = caster['id'] && (encounter_state.combatant(caster['id'].to_i) rescue nil)
+    acc    = ccomb && (Creatures.lookup(ccomb[:creature_id]) rescue nil)
+    comp   = spell['cast_competency'].to_i
+    list   = casting_bonuses(acc, spell['cast_skill'], competency: (['Competency', comp] unless comp.zero?),
+                                                       attack_roll: spell['attack_roll'])
+    spell['cast_bonus'] = roll_bonus_total(list, caster['circumstance'])
+    return unless spell['attack_roll']
+    kind = Array(spell_variant_definition(spell['name'], spell['tier'])['range']).first.to_s.casecmp?('touch') ? 'melee' : 'ranged'
+    Array(payload['targets']).each do |t|
+      next if t['save']
+      t['cast_bonus'] = roll_bonus_total(list + attack_target_bonuses(t['id'], kind, t['defense']), caster['circumstance'])
+    end
+  end
+
+  # +circumstance+: the DM's own total for the roll, in place of its
+  # Circumstance bonuses (server_builder.rb → propagate).
+  def roll_bonus_total(list, circumstance = nil)
+    return DiceResolution.net_modifier(list) if circumstance.nil?
+    DiceResolution.net_modifier(list.reject { |type, _| type == DiceResolution::CIRCUMSTANCE }) + circumstance.to_i
+  end
+
+  # What a target's own state adds to an attack roll made against it, as the
+  # builders put it on the roll.
+  def attack_target_bonuses(combatant_id, kind, defense, unaware: false)
+    target = encounter_state.combatant(combatant_id.to_i) or return []
+    immune = flatfooted_immune?((Creatures.lookup(target[:creature_id]) rescue nil))
+    open   = ['', 'none'].include?((defense || {})['choice'].to_s) && !immune
+    attacks_against_modifiers(target[:id], kind) +
+      Encounter::Attack.attacker_bonuses(flatfooted: open, unaware: open && unaware,
+                                         helpless: (encounter_state.creature_helpless?(target[:id]) rescue false))
   end
 
   def apply_resolved_spell!(payload, resolved)
@@ -346,8 +375,6 @@ helpers do
                         (variant && variant.dig('reservoir', 'fill', 'source')).to_s == 'channel_dice'
 
     spell['damage_mod'] ||= variant['damage_mod'] if variant && variant['damage_mod']
-    spell['damage_successes'] ||= variant['damage_successes'] if variant && variant['damage_successes']
-    spell['damage_bonus'] ||= variant['damage_bonus'] if variant && variant['damage_bonus']
     if variant && variant['attack_roll'] && !reservoir_channel
       spell['attack_roll'] = true
       # abilities_design.md → Elemental Ladder: an attack roll with an Area
@@ -493,8 +520,7 @@ helpers do
     spell['turn_save'] = {
       'attribute' => rule['attribute'], 'damage_type' => rule['damage_type'], 'spell' => spell['name'].to_s,
       'descriptors' => save_descriptors(variant), 'caster_tier' => acc&.tier,
-      'damage' => Encounter::Cast.default_spell_damage(casting_stat: 0, damage_mod: 'none', tier: spell['tier'],
-                                                       successes: 0, competency: spell['cast_competency'].to_i)
+      'damage' => Encounter::Cast.default_spell_damage(casting_stat: 0, damage_mod: 'none', bonus: spell['cast_bonus'])
     }.compact
   end
 
@@ -691,8 +717,7 @@ helpers do
     variant = (spell_variant_definition(spell['name'], spell['tier']) rescue nil) || {}
     stat = (caster_acc&.attribute_value((spell['casting_attribute'] || Proficiencies.attribute_for(spell['cast_skill']) || 'cha').to_sym) rescue 0).to_i
     { 'spell'       => (variant['name'] || spell['name']).to_s,
-      'amount'      => Encounter::Cast.default_spell_damage(casting_stat: stat, tier: spell['tier'], successes: 0,
-                                                            competency: spell['cast_competency'].to_i, damage_mod: mod),
+      'amount'      => Encounter::Cast.default_spell_damage(casting_stat: stat, bonus: spell['cast_bonus'], damage_mod: mod),
       'damage_type' => (spell.dig('area', 'damage_type') || spell['damage_type'] || Array(variant['damage_type']).compact.first || 'force').to_s,
       'caster_tier' => (caster_acc&.tier rescue 0).to_i,
       'spares'      => (caster_acc&.id if spell.dig('area', 'spares_caster')),
@@ -736,8 +761,7 @@ helpers do
     acc  = (Creatures.lookup(combatant_for_id_creature(payload.dig('caster', 'id'))) rescue nil)
     stat = (acc&.attribute_value((Proficiencies.attribute_for(spell['cast_skill']) || :cha).to_sym) rescue 0).to_i
     hurt = { 'kind' => 'damage', 'damage_type' => Array(variant['damage_type']).compact.first.to_s, 'threshold' => 0,
-             'amount' => Encounter::Cast.default_spell_damage(casting_stat: stat, tier: spell['tier'], successes: 0,
-                                                              competency: spell['cast_competency'].to_i, damage_mod: mod) }
+             'amount' => Encounter::Cast.default_spell_damage(casting_stat: stat, bonus: spell['cast_bonus'], damage_mod: mod) }
     names = Array(variant['save']).flat_map { |s| Array(s['fail']) }.map(&:to_s)
     under = Array(held_cast_present_targets(held)).select do |id|
       state = Conditions.store.instance_for(combatant_for_id_creature(id)).state

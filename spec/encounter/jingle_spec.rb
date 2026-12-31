@@ -93,11 +93,11 @@ RSpec.describe 'Jingle', type: :request do
 
     let(:key) { es.free_saves_due(@wolf[:id]).first[:key] }
 
-    it 'costs Tier + Competency emotional damage on a failed save each turn, and a made one ends nothing' do
+    it 'costs its Bonus Damage in emotional damage on a failed save each turn, and a made one ends nothing' do
       due = es.free_saves_due(@wolf[:id])
       expect(due.size).to eq(1)
-      expect(due.first).to include(damage: 6, damage_type: 'emotional', attribute: 'wis')
-      expect(es).to receive(:apply_damage).with(@wolf[:id], 6, 'emotional', hit: false).once.and_call_original
+      expect(due.first).to include(damage: 4, damage_type: 'emotional', attribute: 'wis')
+      expect(es).to receive(:apply_damage).with(@wolf[:id], 4, 'emotional', hit: false).once.and_call_original
       es.resolve_free_save(@wolf[:id], key, true)
       es.resolve_free_save(@wolf[:id], key, false)
       expect(jingled).to include(penalty: 3)
@@ -105,7 +105,7 @@ RSpec.describe 'Jingle', type: :request do
 
     it 'is shown as damage taken or not' do
       row = helper.send(:turn_save_rows, es.combatant(@wolf[:id])).first
-      expect(row[:amount_label]).to include('6 emotional damage')
+      expect(row[:amount_label]).to include('4 emotional damage')
       expect(helper.send(:free_save_result_text, row[:free], stays: false)).to eq('no damage')
     end
 

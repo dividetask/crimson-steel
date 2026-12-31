@@ -121,10 +121,8 @@ Mockery:
       fail: flustered
       success: "0"
   duration: rank turns
-  damage_bonus: skill_total
   variant_overrides:
     - duration: 1 turn
-      damage_successes: aces
       description: "Hurl stinging insults at target creature. It makes a save or takes emotional damage and is flustered; on a success it takes half."
     - damage_mod: half
       prerequisite: Petty Mockery

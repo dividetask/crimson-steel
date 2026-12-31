@@ -93,7 +93,7 @@ RSpec.describe 'Damage a channel deals', type: :request do
                        channel: es.combatant(@mage[:id])[:concentration].first)
     expect(desc).to include(attack_roll: true, area: nil, self_only: false, requires_roll: true)
     out = cast(channel, [{ id: @orc[:id], defense: { choice: 'none' } }])
-    expect(damage(out)).to eq(@orc[:id] => [[16, 'force']])
+    expect(damage(out)).to eq(@orc[:id] => [[17, 'force']]) # Flatfooted 1
     expect(es.combatant(@mage[:id])[:concentration].size).to eq(1)
   end
 end

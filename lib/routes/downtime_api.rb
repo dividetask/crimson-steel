@@ -310,6 +310,9 @@ post '/api/downtime/use_item' do
            else encounter_state.combatant(body['target_id'].to_i)
            end
   api_error(422, 'choose a target') unless target
+  if (why = Equipment.instance.beyond_tier("creature:#{acc.id}", Equipment.instance.get_inventory("creature:#{acc.id}")[ref]))
+    api_error(422, "#{item[:name]} does not work for #{acc.name}: #{why}")
+  end
   api_error(422, 'throw it at someone else or an object') if item[:thrown] && target[:id] == mine[:id]
   downtime_throw!(mine, acc, item, target, body['dice']) if item[:thrown]
   es = encounter_state

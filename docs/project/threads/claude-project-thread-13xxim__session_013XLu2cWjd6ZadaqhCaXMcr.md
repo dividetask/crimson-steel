@@ -863,3 +863,23 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 - Answered on Mockery: it adds the instrument's bonus, not Morale. The book already counts every bonus on the casting roll for every spell; the app counts only Competency and Tier for the others. A spell's Tier and an instrument are both Guidance, so by the book they do not stack.
 
 **Open (with the author):** whether Tier and an instrument stack, whether Morale and Circumstance count, whether Petty Mockery keeps 2 per ace, and whether weapons follow the same rule in the app. The shared damage rule is unchanged until then.
+
+## 94. One damage rule, items above your tier, stronger afflictions (2026-12-31)
+
+**Said (in the project chat):** "Why don't we remove spell tier instead so the drums always help" Then, asked whether Tier stays in the damage: "I don't know. If tier grants a bonus to damage then that should probably be typed damage right? / Tier 1 and 3 should never deal the same damage as the higher tier will either increase duration, step up attribute, or increase number of targets" Then: "1. Yes / 2. Take it a step further and prevent them from using higher tier items / 3. Why not just say all bonuses? Specifying which bonuses is just confusing / 4. Poison from weapons adds damage plus something, so spell afflictions should at minimum be equal to the damage they would otherwise do" Then: "Make afflictions do double tier plus whatever damage would be. I think that's about par with bite attacks and poisoned blades / Everything higher tier is banned and does not function. May cause damage trying to weld at DM descrition"
+
+**Decided:**
+- The spell's Tier adds nothing to the casting roll or the damage.
+- Damage counts all the bonuses on the casting roll: Competency, the caster's Inherent, items, Morale, Circumstance, penalties, and what the Game Master sets on the roll. Lingering and Bonus Damage too. Petty Mockery follows it and no longer counts 2 per ace.
+- No item of a higher Tier than its user works, of any kind.
+- A spell's affliction has a potency of the damage the spell would deal + double the spell's Tier.
+
+**Done:**
+- The roll and the damage read one list (`casting_bonuses`), so they cannot differ. An instrument's bonus now reaches the casting roll in Combat as well; before, only Mockery's damage counted it.
+- A spell attack's damage also counts a flat-footed, helpless or held target's bonus, as part of the roll. Spiritual Weapon keeps its +N on the strike and in its damage, as the weapon's own bonus; vines get none.
+- Items above the user's Tier cannot be equipped, count as not equipped if they are, and are refused when used. Read as covering potions and scrolls too.
+- Nobody's gear was changed. What stops working in the campaign: Lysander's +3 Heart Seeker Arrows (Tier 3, he is Tier 2), Witch-Doctor Guliyet's Scroll of Spiritual Weapon and Potion of Heal (Tier 2, Guliyet is Tier 1). The app does not track what an arrow does, so the arrows are for the table to refuse.
+- Simulated, a same-tier caster and enemy, half-attribute spell with a save, average damage before, after with no item, after with a matching item: Tier 1 14/12/15, Tier 2 16/14/18, Tier 3 26/23/29. Chance to save: 6/16/6%, 3/21/3%, 0/4/0%. Grand Jingle 6, 6, 9; a storm's lingering 12, 12, 15.
+- First dose of poison, a cloud before and after with no item: Tier 1 11/10, Tier 2 14/14, Tier 3 25/23. A spider's bite gives about 12, 14, 15 and a poisoned blade with no plus about 17, 20, 21.
+
+**Open:** weapons count Competency and the weapon's plus in the app, not Inherent, Morale or Circumstance, though the book says all bonuses. Call of Kali Ma keeps its own formula with Tier, and Rending Chord's +0/+2/+4/+6 is still not added.

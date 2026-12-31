@@ -839,7 +839,7 @@ end
   # Carried Consumables thrown as weapons (Alchemist's fire, Acid jar): one
   # row per kind, used up by the attack (equipment_config.yaml → `thrown`).
   def thrown_consumables(inv, cat)
-    inv.select { |s| s.quantity.to_i.positive? && cat.category_of(s.item_type) == 'Consumable' && (cat.definition_of(s.item_type) || {})['thrown'] }
+    inv.select { |s| !s.inert && s.quantity.to_i.positive? && cat.category_of(s.item_type) == 'Consumable' && (cat.definition_of(s.item_type) || {})['thrown'] }
        .uniq(&:item_type)
        .map { |s| weapon_row(Equipment::Details.weapon_details(s, cat), s.item_type, ranged: true).merge(consumable: true) }
   end
@@ -929,9 +929,16 @@ end
     false
   end
 
+  # Why the item a cast comes from does not work for its user, or nil.
+  def item_beyond_user(item)
+    return nil unless item.is_a?(Hash) && item['owner_id'] && item['ref']
+    stack = Equipment.instance.get_inventory(item['owner_id'].to_s)[item['ref'].to_i] or return nil
+    Equipment.instance.beyond_tier(item['owner_id'].to_s, stack)
+  end
+
   def equipped_shield?(creature_id)
     cat = Equipment.catalog
-    inv = (Equipment.instance.get_inventory(equipment_owner(creature_id)) rescue [])
+    inv = (Equipment.instance.inventory_in_effect(equipment_owner(creature_id)) rescue [])
     inv.any? do |s|
       next false unless s.equipped
       it = cat.item_type(s.item_type)
@@ -1849,6 +1856,9 @@ helpers do
     if (held = cast_suppressed_reason(payload))
       c = encounter_state.combatant(caster_id)
       return [422, { ok: false, error: "#{c ? tracker_name(c) : 'That Combatant'}: #{held}" }]
+    end
+    if (why = item_beyond_user(payload['item']))
+      return [422, { ok: false, error: why }]
     end
     apply_cast_damage_reactions!(payload) if payload['commit'] != false
     enrich_cast_payload!(payload)

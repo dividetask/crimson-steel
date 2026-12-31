@@ -134,6 +134,7 @@ helpers do
     spells.each do |sp|
       form = sp[:item] ? sp[:item][:form] : sp[:item_form]
       why = Encounter::MagicSuppression.cast_barred(caster[:creature_id], acc, form: form, skill: sp[:skill])
+      why ||= sp[:item] && sp[:item][:beyond]
       sp[:suppressed] = why if why
     end
   end
@@ -436,6 +437,20 @@ helpers do
     Feats.competency(acc, 'spell_check', skill: skill, schools: [definition['school'], definition['subschool']].compact)
   end
 
+  # The caster's own bonuses and penalties on a casting roll
+  # (encounter_design.md → Casting Action): +competency+ (a [type, amount]
+  # pair), Inherent, the Skill's from Items, and what its Conditions do to a
+  # casting check (`spell_checks`: the fear ladder, flustered) and to an
+  # attack (`attack_checks`: dazzled). The damage counts the same list.
+  def casting_bonuses(acc, skill, competency:, attack_roll:)
+    tier   = (acc&.tier rescue nil) || 0
+    checks = %w[spell_checks] + (attack_roll ? %w[attack_checks] : [])
+    held   = acc ? checks.flat_map { |key| CreatureModifiers.check_modifiers(acc, key) } : []
+    items  = acc ? Array(roll_inputs_for(acc, skill)[:skill_modifiers]) : []
+    [competency, ['Inherent', Encounter::Attack.inherent_amount(Creatures::Config.tier_minimum_inherent_bonus, tier)]].compact +
+      items + CreatureModifiers.stack_pairs(held)
+  end
+
   def spell_variant_definition(name, tier = nil)
     unless tier.nil?
       axis = Array((Abilities.catalog.ability(name) rescue nil)&.dig('tier')).index(tier.to_i)
@@ -546,7 +561,8 @@ helpers do
       r = roll_inputs_for(acc, sk)
       comp = Feats.raise_competency(r[:competency_modifier], spell_feat_competency(acc, sk, v))
       { skill: sk, label: Encounter::Special.pretty_skill(sk),
-        dice_cap: r[:dice_cap].to_i, competency: comp, bonus: (comp ? comp[1].to_i : 0) }
+        dice_cap: r[:dice_cap].to_i, competency: comp,
+        bonus: DiceResolution.net_modifier([comp, *Array(r[:skill_modifiers])].compact) }
     end
     # The Skill its caster is best at leads: the one cast with when none is picked.
     skopts = skopts.each_with_index.sort_by { |o, i| skill_standing(acc, o[:skill]).map(&:-@) + [i] }.map(&:first)
@@ -663,7 +679,7 @@ helpers do
   def granted_spell_items(creature_id)
     return [] if Equipment.magic_suppressed?(equipment_owner(creature_id))
     cat = Equipment.catalog
-    inv = (Equipment.instance.get_inventory(equipment_owner(creature_id)) rescue [])
+    inv = (Equipment.instance.inventory_in_effect(equipment_owner(creature_id)) rescue [])
     inv.each_with_index.flat_map do |s, i|
       next [] unless s.equipped
       defn = cat.definition_of(s.item_type) || {}
@@ -680,7 +696,7 @@ helpers do
   def ring_parry_item(creature_id)
     return nil if Equipment.magic_suppressed?(equipment_owner(creature_id))
     cat = Equipment.catalog
-    inv = (Equipment.instance.get_inventory(equipment_owner(creature_id)) rescue [])
+    inv = (Equipment.instance.inventory_in_effect(equipment_owner(creature_id)) rescue [])
     inv.each_with_index do |s, i|
       next unless s.equipped
       defn = cat.definition_of(s.item_type) || {}
@@ -749,6 +765,7 @@ helpers do
       { ref: i, owner_id: owner, item_type: s.item_type,
         display: item_display_with_variant(s, cat, spell, s.tier),
         spell: spell, tier: s.tier, form: form, quantity: s.quantity,
+        beyond: Equipment.instance.beyond_tier(owner, s),
         icon: (stack_icon_web_path(s) rescue nil) }
     end
   end
@@ -799,13 +816,11 @@ helpers do
     has_skill_step = spells.any? { |sp| Array(sp[:skill_options]).size > 1 }
 
     inh_table  = (Creatures::Config.tier_minimum_inherent_bonus rescue [])
-    caster_inh = Encounter::Attack.inherent_amount(inh_table, ((acc&.tier rescue nil) || 0))
-    # What the caster's Conditions do to a casting check (`spell_checks`: the
-    # fear ladder, flustered) and, for a Spell that rolls an attack, to an
-    # attack (`attack_checks`: dazzled).
-    spell_mods  = acc ? (CreatureModifiers.check_modifiers(acc, 'spell_checks') rescue []) : []
-    attack_mods = acc ? (CreatureModifiers.check_modifiers(acc, 'attack_checks') rescue []) : []
-    cond_mods   = ->(sp) { CreatureModifiers.stack_pairs(spell_mods + (sp[:attack_roll] ? attack_mods : [])) }
+    known_bonuses = {}
+    cast_bonuses = lambda do |skill, competency, sp|
+      known_bonuses[[skill, competency, !!sp[:attack_roll]]] ||=
+        casting_bonuses(acc, skill, competency: competency, attack_roll: sp[:attack_roll])
+    end
     calm = aggression_barred_reason(caster[:id])
     spell_opts = []
     by_tier = spells.group_by { |sp| sp[:tier].to_i }
@@ -822,12 +837,7 @@ helpers do
                   set_name:  [{ id: 'caster', roll_name: "#{cast_verb} #{sp[:display]}" }],
                   set_primary: [{ id: 'caster', primary: !(sp[:save] && !sp[:attack_roll]) }] }
         unless has_skill_step
-          bpl = []
-          bpl << sp[:competency] if sp[:competency]
-          bpl << ['Inherent', caster_inh]
-          bpl << ['Guidance', sp[:tier].to_i] if sp[:tier].to_i.positive?
-          bpl.concat(cond_mods.call(sp))
-          patch[:set_bpl] = [{ id: 'caster', bonus_penalty_list: bpl }]
+          patch[:set_bpl] = [{ id: 'caster', bonus_penalty_list: cast_bonuses.call(sp[:skill], sp[:competency], sp) }]
         end
         button = sp[:quantity].to_i > 1 ? "#{sp[:display]} ×#{sp[:quantity]}" : sp[:display]
         button = "#{button} (#{sp[:cast_time]})" if sp[:cast_time]
@@ -856,19 +866,19 @@ helpers do
 
     dice_map = {}
     header_map = {}
-    # The "which skill" button shows the Skill name plus the Character's own
-    # Competency bonus for that Skill (e.g. "Arcana +3"), so the DM can compare
-    # skills at a glance. The Competency is the skill-specific part of the Roll's
-    # bonuses (Inherent / Guidance are the same whichever Skill is chosen).
+    # The "which skill" button shows the Skill name plus what the Skill itself
+    # brings to the Roll, Competency and Items (e.g. "Arcana +3"), so the DM can
+    # compare skills at a glance. The other bonuses are the same for every Skill.
     skill_lead_label = lambda do |so|
-      amt  = (so[:competency] && so[:competency][1]).to_i
+      amt  = so[:bonus].to_i
       sign = amt >= 0 ? "+#{amt}" : amt.to_s
       %(#{so[:label]} <span class="cb-skill-bonus">#{sign}</span>)
     end
     spells.each do |sp|
       variants = has_skill_step ? Array(sp[:skill_options]) :
                  [{ skill: sp[:skill], label: Encounter::Special.pretty_skill(sp[:skill]),
-                    dice_cap: sp[:dice_cap], competency: sp[:competency] }]
+                    dice_cap: sp[:dice_cap], competency: sp[:competency],
+                    bonus: (sp[:skill_options]&.first || {})[:bonus] }]
       body   = []
       header = []
       variants.each_with_index do |so, idx|
@@ -881,12 +891,7 @@ helpers do
           patch[:set_condition_reroll] =
             [sp[:attack_roll] ? condition_reroll_patch('caster', caster[:creature_id]) : { id: 'caster', clear: true }]
           if has_skill_step
-            bpl = []
-            bpl << so[:competency] if so[:competency]
-            bpl << ['Inherent', caster_inh]
-            bpl << ['Guidance', sp[:tier].to_i] if sp[:tier].to_i.positive?
-            bpl.concat(cond_mods.call(sp))
-            patch[:set_bpl] = [{ id: 'caster', bonus_penalty_list: bpl }]
+            patch[:set_bpl] = [{ id: 'caster', bonus_penalty_list: cast_bonuses.call(so[:skill], so[:competency], sp) }]
           end
           patch
         end
@@ -1018,11 +1023,7 @@ helpers do
       spells.each do |sp|
         opts = []
         def_inh = Encounter::Attack.defender_tier_bonuses(defender_tier: t[:tier], inherent_table: inh_table)
-        caster_bpl = []
-        caster_bpl << sp[:competency] if sp[:competency]
-        caster_bpl << ['Inherent', caster_inh]
-        caster_bpl << ['Guidance', sp[:tier].to_i] if sp[:tier].to_i.positive?
-        caster_bpl.concat(cond_mods.call(sp))
+        caster_bpl = cast_bonuses.call(sp[:skill], sp[:competency], sp)
         if sp[:attack_roll]
           # The target's own state on an attack roll made against it:
           # encounter_design.md → Helpless, Attacks against a Condition.

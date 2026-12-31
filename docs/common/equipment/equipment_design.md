@@ -107,6 +107,16 @@ A worn item fills a slot: {{Slots}}. Each slot except the bag holds one item, or
 
 An item does its work only while it is equipped.
 
+### Items above your tier
+
+@player
+An item of a higher tier than yours does not work for you: no weapon, armor, instrument, potion or scroll, nor any other item. Trying to wield one may hurt you, as the Game Master decides.
+
+@implementation
+- **An item's Tier** is its Stack's `tier`. An item with no Tier of its own that gives a Guidance Bonus takes the Tier its Item Type lists for that bonus, or the bonus itself where the type lists none (`+1 Drums` are Tier 1): *Item Tier* (`Instance#item_tier`).
+- **What it does.** It cannot be equipped: *Equip* and *Claim and equip* are refused with the two Tiers. One that is equipped all the same, a Tattoo included, counts as not equipped (`Instance#inventory_in_effect`): no attack, no Damage Reduction, no Block, no bonus, no Spell. A Consumable above its user's Tier is refused when it is used; the user is whoever uses it, not its target.
+- An owner that is no Creature (a pile, a shop) has no Tier and holds anything. Any harm is the Game Master's to deal.
+
 ## Magical gear
 
 @player

@@ -1634,7 +1634,7 @@ end
                        0
                      end
 
-      # Default Spell damage (Quarter or Half Mod of the casting stat + Tier + Successes) for a
+      # Default Spell damage (Cast.default_spell_damage) for a
       # Save-based damage Spell that declares no explicit damage Effect. Injected
       # per target before Save resolution, so the target's Save still halves /
       # negates it. Attack-roll Spells instead compute damage from the *net*
@@ -1643,10 +1643,8 @@ end
         default_fx = { kind: 'damage', damage_type: (spell[:damage_type] || 'force').to_s,
                        threshold: spell[:threshold].to_i,
                        amount: Cast.default_spell_damage(casting_stat: casting_stat,
-                                                         tier: spell[:tier], successes: caster[:successes],
-                                                         competency: spell[:cast_competency].to_i,
-                                                         damage_mod: spell[:damage_mod], aces: caster[:aces],
-                                                         damage_successes: spell[:damage_successes]) }
+                                                         bonus: spell[:cast_bonus], successes: caster[:successes],
+                                                         damage_mod: spell[:damage_mod]) }
         targets = targets.map do |t|
           Array(t[:effects]).any? { |e| e[:kind].to_s == 'damage' } ? t : t.merge(effects: [default_fx] + Array(t[:effects]))
         end
@@ -1724,8 +1722,7 @@ end
       # (conditions_design.md → Burning).
       resolved = resolved.map do |t|
         next t if Array(t[:effects]).none? { |e| e[:name].to_s == 'burning' }
-        n = Cast.default_spell_damage(casting_stat: 0, damage_mod: 'none', tier: spell[:tier], successes: 0,
-                                      competency: spell[:cast_competency].to_i)
+        n = Cast.default_spell_damage(casting_stat: 0, damage_mod: 'none', bonus: spell[:cast_bonus])
         t.merge(effects: t[:effects].map { |e| e[:name].to_s == 'burning' ? { amount: n }.merge(e) : e })
       end
 
@@ -3532,9 +3529,8 @@ end
     def cast_attack_effects(t, spell, successes, casting_stat)
       base_effects = Array(t[:effects])
       return base_effects if base_effects.any? { |e| e[:kind].to_s == 'damage' }
-      dmg = Cast.default_spell_damage(casting_stat: casting_stat, tier: spell[:tier], successes: successes,
-                                      competency: spell[:cast_competency].to_i,
-                                      damage_mod: spell[:damage_mod])
+      dmg = Cast.default_spell_damage(casting_stat: casting_stat, bonus: t[:cast_bonus] || spell[:cast_bonus],
+                                      successes: successes, damage_mod: spell[:damage_mod])
       [{ kind: 'damage', damage_type: (spell[:damage_type] || 'force').to_s,
          threshold: spell[:threshold].to_i, amount: dmg }] + base_effects
     end

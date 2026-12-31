@@ -54,6 +54,18 @@ module Equipment
     @magic_suppressed = test
   end
 
+  # The Tier of an owner, nil for one that has none (a pile, a shop): an item
+  # above it does nothing (equipment_design.md → Items above your tier).
+  def owner_tier=(test)
+    @owner_tier = test
+  end
+
+  def owner_tier(owner_id)
+    @owner_tier&.call(owner_id.to_s)
+  rescue StandardError
+    nil
+  end
+
   def magic_suppressed?(owner_id)
     !!(@magic_suppressed && @magic_suppressed.call(owner_id.to_s))
   rescue StandardError
