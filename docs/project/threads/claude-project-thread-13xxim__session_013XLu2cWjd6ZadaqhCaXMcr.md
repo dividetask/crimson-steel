@@ -842,3 +842,13 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 - The project chat's notes to 01:26 UTC taken in (1d7ca68).
 
 **Open:** the author may still want another damage amount. Blur's partial concealment is not laid by a cast in Combat, only by its Potion out of it; seen on the way, not changed.
+
+## 92. Shaking off the lower Jingles; what spell damage adds up to (2026-12-31)
+
+**Said (in the project chat):** "That means spell damage is either no casting mod, quarter casting mod, or half casting mod. Correct? Otherwise the bonus are added the same?" Then: "Let's also allow lower tier versions to be shrugged of in the same manner"
+
+**Done:**
+- Lesser and Steady Jingle can be ended with a Full Turn save free of the tune's penalty, as Grand Jingle can. The sentence stands in Lesser Jingle; the others take it over through "As". Faint Jingle lasts 1 turn and has no such save.
+- Answered: yes, for spells on the default formula. Successes count only where the damage comes from the casting roll, not in damage dealt each turn or by a splash. Off the formula: Harm, Call of Kali Ma, Surgery, Create Pit's fall. Mockery adds the whole skill bonus; Rending Chord adds +0/+2/+4/+6, which the app does not add yet.
+
+**Open:** Terrifying Phantasm says it inflicts emotional damage and names no amount.

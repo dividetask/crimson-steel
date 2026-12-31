@@ -396,14 +396,16 @@ Jingle:
   duration: rank turns
   activation_time: bonus
   condition_values: { jingled: 1 }
+  target_escape_save: { action: full turn, attribute: wis, unpenalized: true }
   skills: [perform_sing, perform_oratory]
   variant_overrides:
     - duration: 1 turn
       save: null
+      target_escape_save: null
       polarity: forced
       effects: [jingled]
       description: "A tune sticks in target creature's head, giving it a -1 Circumstance penalty to reactions and saves."
-    - description: "As Faint Jingle, but it lasts longer. On a successful save it lasts only 1 turn."
+    - description: "As Faint Jingle, but it lasts longer. On a successful save it lasts only 1 turn. An affected creature can use a Full Turn to make another save, without the penalty, that ends the tune."
     - range: Self
       target: null
       area: { shape: circle, size: Close, anchor: caster, foes: true, zone: false }
@@ -415,8 +417,7 @@ Jingle:
       area: { shape: circle, size: Long, anchor: caster, foes: true, zone: false }
       condition_values: { jingled: 3 }
       turn_save: { attribute: wis, damage_type: emotional }
-      target_escape_save: { action: full turn, attribute: wis, unpenalized: true }
-      description: "As Steady Jingle, but it affects every enemy in Long range and the penalty is -3. At the start of each of its turns, an affected creature makes a save or takes Bonus Damage, which is emotional. It can use a Full Turn to make another save, without the penalty, that ends the tune."
+      description: "As Steady Jingle, but it affects every enemy in Long range and the penalty is -3. At the start of each of its turns, an affected creature makes a save or takes Bonus Damage, which is emotional."
   description: "A tune that sticks in a creature's head and dulls its reactions."
 
 Rending Chord:
