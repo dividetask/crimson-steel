@@ -446,3 +446,16 @@
 - Merged `claude/project-thread-13xxim`, without its builds and logs.
 
 **Open:** Web's Tiers 2 and 3 and its domain.
+
+## 39. Web settled, and mind-affecting (2026-12-31, in the project chat)
+
+**Said:** "Cunning is perfect, and trickery as well actually. Web is approved. Let's keep ethereal unaffected by web and grease, but mind effecting still affects it. That would be interesting having that tag actually be beneficial."
+
+**Done:**
+- Web is in the catalog at Tiers 0 to 3 (Sticky Bolt, Lesser Web, Web, Great Web), as convergence (conjuration), for Arcana, Druidic and the Cunning and Trickery domains. Great Web's spiders give spider venom at the start of a turn in the web, as Deadly Cloud gives its poison.
+- Sticky Bolt's webs can be pulled off by the target or by a creature next to it (the coordinator's pick, told to Brett).
+- Ethereal: spells such as Web and Grease do nothing to you unless they are force; mind-affecting spells work in full.
+- No spell had a mind-affecting tag. It exists now, on every enchantment spell (the school is "Influencing the minds of others"), and shows on the spell screen.
+- Merged `claude/project-thread-13xxim`, without its builds and logs.
+
+**Open:** whether Message and Surface Thoughts (augury, telepathy, with Wisdom saves) should be mind-affecting too. Every spell group on the list is settled.

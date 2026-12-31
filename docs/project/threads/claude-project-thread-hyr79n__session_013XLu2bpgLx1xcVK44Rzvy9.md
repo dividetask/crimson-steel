@@ -303,7 +303,7 @@ Times are UTC. This file records what was said in the chat: what the author aske
 
 **Decided by Claude, not objected to so far:** the wording of the plants' free will ("a voice, not a master"), and keeping the name Plant Witness for Tier 2, since Plant Allies suggests a loyalty the spell doesn't give.
 
-**Open:** Summon Mount is the next group, then Timely Inspiration, Trailsense and Web.
+**Settled in entries 54 to 57:** Summon Mount, Timely Inspiration, Trailsense and Web, the last groups.
 
 ## 34. Bards and Amplification; CLAUDE.md covers projects (18:37)
 
@@ -441,14 +441,138 @@ Times are UTC. This file records what was said in the chat: what the author aske
 
 **Open:** Warded Walls' Tiers 4 and 5 stay pending; their coverage and cost need new numbers.
 
-## 46. Recall (21:49 to 21:55), still in review
+## 46. Recall (21:49 to 21:55)
 
 **Said:**
 - "I'm not a big fan of this marked terminology? Do I have to cast it twice?" (No: one casting marks the place, and returning is part of it.) After a version without "mark": "Ok, we can keep the marked. The original descriptions were fine."
 - Returning costs more than a move action: a move action that stuns everyone teleported. Use the term "willing".
 - **Rejected:** a permanent Tier 3. "T3 spells typically aren't permanent. There are exceptions like the dimensional space spell but this shouldn't be an exception."
 
-**Open:** approval, with rank weeks suggested for Tier 3; whether Step Back distracts instead of stunning (suggested: yes); whether Travel clerics get it (suggested: yes).
+**Settled in entry 47:** approval, with rank weeks suggested for Tier 3; whether Step Back distracts instead of stunning (suggested: yes); whether Travel clerics get it (suggested: yes).
+
+## 47. Recall approved (22:00)
+
+**Said:** shorter reach than the draft, wider areas. Step Back: Close, rank turns, you only. Recall: Medium, rank minutes, you only. Waypoint: Long, rank hours, you and willing creatures within 10'. Word of Recall: rank miles, rank days, you and willing creatures within 20'. "It should stun you", at every Tier. Travel clerics get it.
+
+**Rejected:** return from anywhere on the plane, and Step Back only distracting.
+
+## 48. Recharge is an oil; Oil Spill's one save (22:03)
+
+**Said:**
+- "Recharging a wall needs oil not a potion. How does a wall drink a potion?"
+- Oil Spill needs one Dexterity save and no Charisma save. You shield an item from a wave of grease. It would be Charisma if the grease were created on the item, "but the grease is created from points outside of the aura". This corrects entry 43 for Oil Spill; Tier 1 Grease on a held item keeps its Charisma save.
+
+**Decided by Claude, for the author to change:** Recharge also stays a potion, because it restores a creature's mana and the campaign has some.
+
+## 49. Creation; Craft spells for Wizards and Sorcerers (22:07 to 22:15)
+
+**Said:**
+- "Creation sounds like craft not arcana." Wizards get Craft and Arcana spells, and it should be stated.
+- **Rejected:** a Tier for furniture, "which isn't very useful". Several items up to a combined weight instead, which still allows furniture and also plates, knives and cooking pots.
+- **Rejected:** "They are plain and crude unless you are trained in the craft that makes them", since the spell already needs Craft.
+- Conjure Structure: wrote its text, first with objects inside up to the remaining weight, then dropped that: "That's a lot of weight." Furnishing takes another casting of a lower Tier.
+- "Yes Sorcerers are cheaters." They cast without Craft, because they "just will stuff without actually understanding". "Sorcerers can learn whatever wizards can."
+- "Yes wizards get craft ritual casting."
+
+**Done:** Conjure Trinkets, Conjure Tools, Conjure Equipment and Conjure Structure are in the catalog.
+
+**Decided by Claude, not objected to:** metal starts at Tier 2, no precious metals or gems, Artifice clerics get it, and Wizards and Sorcerers can learn Warded Walls.
+
+## 50. Unseen Servant dropped (22:18)
+
+**Rejected:** the whole group. "It's the wrong school and spirits aren't willingly going to be your maid." Calling creates creatures; the spell describes manifesting force, which is a different school.
+
+## 51. Wall of Force (22:20 to 22:30)
+
+**Said:**
+- **Rejected:** "Nothing physical passes through it." "That's not how force works." It has a Strength score: it is a pushing effect. You can push through, and doing so doesn't break the spell.
+- Advanced. Protection domain. Tier 0 has concentration and lasts rank turns, since 1 turn is lackluster, and is 10', since 5' limits it too much. No concentration from Tier 1 is a good upgrade.
+- "You'll need to run numbers" on the Strength scores. They were changed from 8, 12, 16 and 24 to 12, 16, 20 and 24.
+- First asked to remove the penalty to ranged attacks, not knowing what it was, then: "I think a penalty to ranged attacks is right." It is double the Tier. Pushing through costs a Main Action.
+- Group description: "Conjures a wall of force blocking passage". "Approved."
+
+**Open, never answered here:** after the approval Claude corrected its odds: a very strong foe that spends its whole turn gets through 67% to 74% of the time, not 49% to 62%. Is the author still happy with the Strengths? (Suggested: keep them.)
+
+## 52. Shape Stone; difficult terrain (22:40 to 22:49)
+
+**Said:**
+- The sizes should be consistent, which also shortens the text.
+- **Rejected:** the first Tier 3, as underwhelming and a "really missed opportunity for a quicksand like effects".
+- Mud imposes a penalty to dodge, because moving through it is so slow. It is a focused circumstance penalty, "as it is very specific".
+- Soften Earth should not last hours, and 10' is a bit small. It is a 20' cube, and any stone in it turns to clay.
+- Quicksand has a Dexterity save to jump out. No one is lifted out when it ends: "This isnt a dimensional space like create pit."
+- "Difficult terrain is double movement." The rules had never said.
+- "This spell is awesome. You forgot clerics, I'm sure there is an appropriate domain. Approved." (Earth.)
+
+**Done:** Muddy Ground, Soften Earth, Stone Shape and Quicksand are in the catalog.
+
+## 53. Blink and ethereal (22:53 to 23:04)
+
+**Said:**
+- **Rejected:** "this once in the duration nonsense". Phase lasts a single round, and each move action in it can pass through the 6" wall.
+- It feels like a bard spell, "maybe only a specific instrument though". (Woodwind.)
+- **Rejected:** the draft's wording, as terrible. Flicker turns you ethereal as a reaction, for about a second.
+- Wrote the final texts of Flicker, Blink and Mass Blink. **Rejected:** Ethereal Jaunt.
+- "Do explain ethereal in spell descriptions", read as "Don't", since the author kept Flicker short and wrote one rules entry.
+- Wrote the entry **Ethereal**: an adjacent dimension where physics are slightly different. You see the material plane faintly, pass through solid non-magical matter, and are a spirit subject to their limitations. Non-magical attacks do nothing, magical weapons do half damage, force takes full effect. Returning inside something solid puts you in the nearest open space.
+
+**Decided by Claude, not objected to:** Travel clerics get it, and Flicker comes on no scroll.
+
+**Settled later:** the gaps in the entry, in entry 58. With this the 16 drafts are done.
+
+## 54. Summon Mount (23:05 to 23:16)
+
+**Said:**
+- **Rejected:** a mount that serves "willingly and well". "You know these mounts are inhabited by spirits and thus may not serve willingly."
+- Wrote all four Tiers: Summon Pack Animal, Summon Mount, Summon Warhorse, Summon Exotic Mount. The spirit controls the beast. A Handle Animal check wins it over; at Tier 0 a failure may make later attempts fail, at the DM's discretion. From Tier 1, one check per rank, and a failure means waiting for another spirit.
+- 23:59: the spirit is a wild animal spirit, not a nature spirit, since that table holds fire and tree spirits.
+
+**Decided by Claude, not objected to:** Travel and Nature clerics get it, and there is no limit on the number of mounts.
+
+## 55. Timely Inspiration (23:21 to 23:26)
+
+**Said:**
+- **Rejected:** "add your successes". "This what aid a check means."
+- Every Tier gives a bonus of the Tier on the check, and can be used after the roll. Tier 1 also aids the check. Tier 2 helps every ally affected by the same effect, and is a penalty to that effect's caster. Tier 3 is the same, and the bonus persists for rank turns.
+- **Rejected:** an area at Tier 2. It targets an enemy attack or other hostile effect, and helps any ally saving against or reacting to it.
+- The creature that caused the effect takes -2. Claude had left this out, thinking it would add up to -4: "How would the enemy take -4. Penalties don't stack."
+- **Rejected:** War clerics. "Don't give this to clerics. This is just bards."
+
+**Done:** Encouraging Word, Timely Inspiration, Rallying Cry and Heroic Inspiration are in the catalog, with Perform (Sing) added and no scrolls.
+
+## 56. Trailsense and Trackless Step (23:48 to 23:54)
+
+**Said:**
+- **Rejected:** a Tier 3 that "includes creatures of your own Tier". It implies the earlier Tiers can't see higher ones, which they don't say. Every Tier sees them.
+- What benefit is there in the spell lasting longer? (The area moves with you, so it lasts as long as you follow the trail.)
+- Final text: a trail shows the outline of vehicles, not "any large object". Tier 2 gives only vague emotions. Tier 3 watches what each creature did, as a rough outline and without sound. **Rejected:** seeing creatures clearly.
+- Druids need an ability that hides them from such effects, like D&D's leave no trail. **Trackless Step** (Druid, level 2), in the author's words: you leave no trail on natural ground and can't be directly tracked by spells or mundane methods. Spells can track you indirectly, such as by speaking with plants or spirits. You can suppress it as a free action. **Rejected:** Claude's draft, a penalty to trackers that stopped only magic of your Tier or lower.
+
+**Decided by Claude, not objected to:** Nature clerics get Trailsense.
+
+## 57. Web (23:59 to 00:12)
+
+**Said:**
+- Wrote Sticky Bolt (its webs come off with a full round action) and Lesser Web.
+- Great Web has poison: tiny spiders nip anyone starting a turn in the webs.
+- Conjuration is the right school.
+- Hampered and difficult terrain stack, for quarter movement.
+- "Nothing fits cleric domains? What are the domains again?" After the list: "Cunning is perfect, and trickery as well actually. Web is approved."
+
+**Decided by Claude, not objected to:** the poison is the Giant Spiders' spider venom. Either the target or someone beside it can pull off a Sticky Bolt.
+
+**Done:** every spell group has been reviewed.
+
+## 58. Suffocation; the gaps in ethereal (23:59 to 00:12)
+
+**Said:** "Yes" to the suffocation rule and to the five suggestions on ethereal. Then: ethereal creatures are unaffected by Web and Grease, "but mind effecting still affects it. That would be interesting having that tag actually be beneficial."
+
+**Settled with that approval:**
+- **Suffocation:** a creature that can't breathe makes an Endurance check each round, at -1 for each round already without air. Each failure adds a stage of fatigue, up to unconscious. An unconscious creature without air takes major damage equal to a quarter of its maximum hit points each round. It covers drowning and Quicksand.
+- **Ethereal:** damaging spells do half. You can do nothing to the material world except with force. Two ethereal creatures affect each other normally. As a spirit, you are limited by wards only. A ward's Tier decides whether it stops you, and an uncharged wall is ordinary stone.
+- Other spells do nothing to an ethereal creature unless they are force or tagged mind-affecting.
+
+**Open:** Claude is checking the whole catalog against the project's goal, and whether `claude/temp-main` is ready for the author to merge into `main`.
 
 ## Open across entries
 

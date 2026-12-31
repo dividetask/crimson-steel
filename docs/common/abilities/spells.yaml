@@ -113,7 +113,7 @@ Mockery:
   subschool: emotion
   range: Close
   target: "1"
-  properties: [language_dependent]
+  properties: [language_dependent, mind_affecting]
   damage_type: emotional
   skills: [perform_sing, perform_comedy]
   save:
@@ -148,6 +148,7 @@ Grudge:
   tier: [0, 1, 2, 3]
   name: [Petty Grudge, Grudge, Seething Feud, Blood Feud]
   school: enchantment
+  properties: [mind_affecting]
   subschool: emotion
   domains: [Vengeance]
   skills: [arcana, perform_]
@@ -170,6 +171,7 @@ Despair:
   tier: [0, 1, 2, 3]
   name: [Pang of Despair, Despair, Crushing Despair, Overwhelming Grief]
   school: enchantment
+  properties: [mind_affecting]
   subschool: emotion
   domains: [Despair]
   skills: [arcana, perform_]
@@ -386,6 +388,7 @@ Jingle:
   tier: [0, 1, 2, 3]
   prefix: [Faint, Lesser, Steady, Grand]
   school: enchantment
+  properties: [mind_affecting]
   subschool: delusion
   range: Close
   target: "1"
@@ -620,7 +623,7 @@ Command:
       success: "0"
   duration: "1 turn"
   skills: [arcana, perform_string, perform_oratory, invocation]
-  properties: [language_dependent]
+  properties: [language_dependent, mind_affecting]
   variant_overrides:
     - { description: "Target creature is unable to move upon a failed save." }
     - { description: "Target creature is compelled to obey one of the following commands upon a failed save: drop (held items), approach, flee, or stay." }
@@ -695,6 +698,7 @@ Paralysis:
   advanced: true
   skills: [arcana, invocation]
   school: enchantment
+  properties: [mind_affecting]
   subschool: compulsion
   range: Close
   target: "1"
@@ -856,7 +860,7 @@ Hideous Laughter:
   subschool: delusion
   range: Medium
   target: "1"
-  properties: [language_dependent]
+  properties: [language_dependent, mind_affecting]
   save:
     - attribute: wis
       fail: [stunned, prone]
@@ -1047,7 +1051,7 @@ Calm:
   subschool: delusion
   range: Close
   target: "1"
-  properties: [language_dependent]
+  properties: [language_dependent, mind_affecting]
   save:
     - attribute: wis
       fail: lulled
@@ -1075,6 +1079,7 @@ Daze:
   tier: [0, 1, 2, 3]
   name: [Daze, Stun, Mass Stun, Mass Paralyze]
   school: enchantment
+  properties: [mind_affecting]
   subschool: delusion
   range: Close
   target: "1"
@@ -1117,6 +1122,7 @@ Glamour:
   tier: [0, 1, 2, 3]
   name: [Targeted Glamour, Lesser Glamour, Glamour, Greater Glamour]
   school: enchantment
+  properties: [mind_affecting]
   subschool: delusion
   activation_time: reaction
   range: [Close, Self, Self, Self]
@@ -1231,6 +1237,7 @@ Timely Inspiration:
   tier: [0, 1, 2, 3]
   name: [Encouraging Word, Timely Inspiration, Rallying Cry, Heroic Inspiration]
   school: enchantment
+  properties: [mind_affecting]
   subschool: emotion
   activation_time: reaction
   range: Close
@@ -1251,30 +1258,29 @@ Timely Inspiration:
 
 Web:
   type: spell
-  tier: 2
-  school: transmutation
-  subschool: alteration
-  range: Long
-  area:
-    shape: circle
-    size: 4
-    texture: web.png
-    on_enter:
-      - attribute: dex
-        fail: held
-        success: "0"
-    on_end_of_turn:
-      - attribute: dex
-        fail: held
-        success: "0"
-  save:
-    - attribute: dex
-      fail: held
-      success: "0"
-  duration: "rank minutes"
+  tier: [0, 1, 2, 3]
+  name: [Sticky Bolt, Lesser Web, Web, Great Web]
+  school: convergence
+  subschool: conjuration
+  domains: [Cunning, Trickery]
+  skills: [arcana, druidic]
+  range: [Close, Medium, Long, Long]
+  duration: [rank turns, rank minutes, rank minutes, rank minutes]
+  save: [{ attribute: dex, fail: held, success: "0" }]
   variant_overrides:
-    - { description: "Web creates a many-layered mass of strong, sticky strands. These strands trap those caught in them. The strands are similar to spiderwebs but far larger and tougher. These masses must be anchored to two or more solid and diametrically opposed points or else the web collapses upon itself and disappears. Creatures caught within a web become grappled by the sticky fibers. Attacking a creature in a web doesn't cause you to become grappled." }
-  description: "Creates a many-layered mass of strong, sticky strands to trap and restrain targets."
+    - target: "1"
+      save: [{ attribute: dex, fail: hampered, success: "0" }]
+      description: "Target creature makes a save or is hampered. The webs can be removed by the target or by a creature next to it as a Full Turn action, ending the hampered effect."
+    - save: [{ attribute: dex, fail: hampered, fumble: held, success: "0" }]
+      area: { shape: square, size: 2, anchor: point, texture: web.png, on_enter: [{ attribute: dex, fail: hampered, fumble: held, success: "0" }], on_end_of_turn: [{ attribute: dex, fail: hampered, fumble: held, success: "0" }] }
+      description: "Sticky strands fill the area, making it difficult terrain. A creature makes a save when this is cast, when it enters, and when it ends its turn there. On a failure it is hampered, and on a fumble it is held. Fire burns away any part of the web it touches."
+    - area: { shape: circle, size: 4, anchor: point, texture: web.png, on_enter: [{ attribute: dex, fail: held, success: "0" }], on_end_of_turn: [{ attribute: dex, fail: held, success: "0" }] }
+      description: "As Lesser Web, but a creature is held on a failure."
+    - save: [{ attribute: dex, fail: held, fumble: pinned, success: "0" }]
+      affliction: spider_venom
+      area: { shape: circle, size: 6, anchor: point, texture: web.png, on_enter: [{ attribute: dex, fail: held, fumble: pinned, success: "0" }], on_end_of_turn: [{ attribute: dex, fail: held, fumble: pinned, success: "0" }] }
+      description: "As Web, but a creature is pinned on a fumble. Tiny spiders swarm the strands and nip at flesh: any creature that starts its turn in the web is afflicted with spider venom."
+  description: "Fling out thick, clinging strands, and leave your foes struggling like flies."
 
 Create Pit:
   type: spell
@@ -1565,6 +1571,7 @@ Blindspot:
   tier: [0, 1, 2, 3]
   name: [Fade, Unnoticed, Blindspot, Greater Blindspot]
   school: enchantment
+  properties: [mind_affecting]
   subschool: delusion
   range: Close
   target: "1"
@@ -1657,6 +1664,7 @@ Murderous Command:
   tier: [0, 1, 2, 3]
   name: [Spiteful Command, Murderous Command, Mutinous Command, Bloodbath]
   school: enchantment
+  properties: [mind_affecting]
   subschool: compulsion
   range: Close
   target: "1"
@@ -2000,6 +2008,7 @@ Phantasm:
   tier: [0, 1, 2, 3]
   name: [Fleeting Sound, Phantasmal Speech, Phantasm, Terrifying Phantasm]
   school: enchantment
+  properties: [mind_affecting]
   subschool: delusion
   range: Medium
   target: "rank"
@@ -2147,7 +2156,7 @@ Charm:
       success: "0"
   duration: rank minutes
   skills: [arcana, perform_string, perform_oratory]
-  properties: [language_dependent]
+  properties: [language_dependent, mind_affecting]
   # Cast in combat or on a hostile creature, the casting check takes this.
   hostile_penalty: { type: Circumstance, amount: -2 }
   # Advanced and Superior charms are curse effects (conditions_afflictions.yaml).
@@ -2187,6 +2196,7 @@ Confusion:
   tier: [0, 1, 2, 3]
   prefix: [Fleeting, Lingering, null, Deep]
   school: enchantment
+  properties: [mind_affecting]
   subschool: delusion
   items: [orb]
   domains: [Chaos]
@@ -2206,6 +2216,7 @@ Fear:
   tier: [0, 1, 2, 3]
   prefix: [Trivial, Lesser, Standard, Improved]
   school: enchantment
+  properties: [mind_affecting]
   subschool: emotion
   domains: [Death]
   skills: [arcana, perform_]
@@ -2246,6 +2257,7 @@ Distract:
   tier: [0, 1, 2, 3]
   name: [Distract, Quick Distraction, Persistent Distraction, Deadly Distraction]
   school: enchantment
+  properties: [mind_affecting]
   subschool: delusion
   range: Close
   target: "1"
