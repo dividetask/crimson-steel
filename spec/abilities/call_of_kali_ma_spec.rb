@@ -16,4 +16,10 @@ RSpec.describe 'Who learns Call of Kali Ma' do
     offered = Creatures::Deities.domains.keys.select { |d| Creatures::Deities.candidate_series(nil, [d]).include?('Call of Kali Ma') }
     expect(offered).to contain_exactly('Death', 'Ruin')
   end
+
+  it 'deals demonic damage, its amounts as they were' do
+    require 'spell_detail'
+    shown = (0..3).map { |t| SpellDetail.view(Abilities.lookup('Call of Kali Ma', axis_index: t))[:damage] }
+    expect(shown).to eq(['1 major demonic', '1 major demonic', '2 major demonic', 'tier + competency major demonic'])
+  end
 end
