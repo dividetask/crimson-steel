@@ -44,8 +44,8 @@ A Wand's card, equipped or carried, says its charges ("3 of 5 charges, 4 mana
 each"). For the DM it also has:
 
 - **Set charges** — the charges it has and its maximum, typed in.
-- **Roll crafting check** — by the crafter picked: rolls the check, makes its
-  result the maximum and fills the Wand. The roll is in the Roll Log.
+- **Roll crafting check** — by the crafter picked, of the Wand's Tier or higher:
+  rolls the check, makes its result the maximum and fills the Wand. The roll is in the Roll Log.
 
 ### Sell Pile
 

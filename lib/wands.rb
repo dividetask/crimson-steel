@@ -75,6 +75,12 @@ module Wands
     took
   end
 
+  # The maximum charges a crafter's net successes give a Wand of its Tier.
+  def crafted_charges(stack, net_successes, catalog = Equipment.catalog)
+    (net_successes.to_i - catalog.wand_check_overhead(stack.tier))
+      .clamp(catalog.minimum_wand_charges, catalog.maximum_wand_charges)
+  end
+
   # The DM's own numbers; +charges+ nil fills it.
   def set!(owner, ref, max:, charges: nil)
     change(owner, ref) do |s|

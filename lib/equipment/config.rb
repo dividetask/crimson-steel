@@ -85,6 +85,7 @@ module Equipment
 
     def scroll_price_fraction = Float(@data['Scroll Price Fraction'] || 0.5)
     def default_wand_charges  = Integer(@data['Default Wand Charges'] || 3)
+    def wand_check_overhead(tier) = int_keyed(@data['Wand Check Successes Before Charges'] || {})[tier.to_i].to_i
     def minimum_wand_charges  = Integer(@data['Minimum Wand Charges'] || 1)
     def maximum_wand_charges  = Integer(@data['Maximum Wand Charges'] || 10)
     def hardness_per_tier     = Integer(@data['Hardness Per Tier'] || 2)

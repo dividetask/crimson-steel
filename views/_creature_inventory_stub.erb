@@ -69,14 +69,14 @@
   wand_forms = lambda do |row|
     w = row[:wand]
     next '' unless w && dm?
-    opts = crafters.map { |c| %(<option value="#{esc.call(c[:id])}">#{esc.call(c[:name])}</option>) }.join
+    opts = crafters.select { |c| c[:tier] >= w[:tier] }.map { |c| %(<option value="#{esc.call(c[:id])}">#{esc.call(c[:name])}</option>) }.join
     %(<form method="post" action="/inventory/wand" class="inv-action inv-wand-form">#{refs.call(row)}) +
       %(<input type="number" name="charges" class="inv-qty" aria-label="Charges" value="#{w[:charges]}" min="0"> of ) +
       %(<input type="number" name="max" class="inv-qty" aria-label="Maximum charges" value="#{w[:max]}" min="1" max="#{Equipment.catalog.maximum_wand_charges}"> ) +
       %(<button type="submit" class="ce-btn">Set charges</button></form>) +
-      %(<form method="post" action="/inventory/wand_check" class="inv-action inv-wand-form">#{refs.call(row)}) +
+      (opts.empty? ? '' : %(<form method="post" action="/inventory/wand_check" class="inv-action inv-wand-form">#{refs.call(row)}) +
       %(<select name="crafter_id" aria-label="Crafter">#{opts}</select> ) +
-      %(<button type="submit" class="ce-btn">Roll crafting check</button></form>)
+      %(<button type="submit" class="ce-btn">Roll crafting check</button></form>))
   end
 %>
 <section class="inv">

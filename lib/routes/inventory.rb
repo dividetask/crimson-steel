@@ -198,14 +198,14 @@ helpers do
       equipped:   stack.equipped,
       equippable: item_equippable?(stack.item_type, catalog),
       rituals:    inscribed_ritual_names(stack, catalog),
-      wand:       (Wands.view(stack, catalog).merge(text: Wands.text(stack, catalog)) if Wands.wand?(stack, catalog))
+      wand:       (Wands.view(stack, catalog).merge(text: Wands.text(stack, catalog), tier: stack.tier.to_i) if Wands.wand?(stack, catalog))
     }
   end
 
   # Who may have made a Wand: the Player Characters and the Creature shown.
   def wand_crafters(creature_id)
     ids = Creatures.player_controlled.map { |c| c[:id].to_s } | [creature_id.to_s]
-    ids.filter_map { |id| (Creatures.lookup(id) rescue nil) }.map { |a| { id: a.id, name: a.name } }
+    ids.filter_map { |id| (Creatures.lookup(id) rescue nil) }.map { |a| { id: a.id, name: a.name, tier: a.tier.to_i } }
   end
 
   # The crafter's check (equipment_design.md → Wand charges): every die of the
@@ -361,8 +361,7 @@ post '/inventory/wand' do
   redirect inventory_redirect(cid, params[:detail])
 end
 
-# Roll the crafter's check: its net successes are the Wand's maximum, and the
-# Wand is made full.
+# Roll the crafter's check, which sets the Wand's maximum; the Wand is made full.
 post '/inventory/wand_check' do
   require_dm!
   cid   = params[:creature_id].to_s
@@ -370,10 +369,11 @@ post '/inventory/wand_check' do
   stack = Equipment.instance.get_inventory(owner)[params[:index].to_i]
   crafter = (Creatures.lookup(params[:crafter_id]) rescue nil) or halt 422, 'Choose who made it.'
   halt 404, 'No such wand.' unless stack && Wands.wand?(stack)
+  halt 422, "#{crafter.name} cannot make a wand above their own Tier." if crafter.tier.to_i < stack.tier.to_i
   roll = wand_check_roll(crafter, stack)
   dice = Array.new(roll[:dice_count]) { TestDice.rng('wand check').rand(1..ActionFlow.die_size) }
   dois = ActionFlow.dois(dice, roll[:tn], roll[:starting_value])
-  Wands.set!(owner, params[:index].to_i, max: dois)
+  Wands.set!(owner, params[:index].to_i, max: Wands.crafted_charges(stack, dois))
   RollLog.store.add('scene_id' => encounter_state.current_scene_id, 'creature_id' => crafter.id, 'creature_name' => crafter.name,
                     'roll_name' => "Craft #{CreatureSheet.item_display_name(stack, Equipment.catalog)} (#{roll[:skill].tr('_', ' ').capitalize})",
                     'tn' => roll[:tn], 'bonus_penalty_list' => roll[:bonus_penalty_list], 'dice_count' => roll[:dice_count],

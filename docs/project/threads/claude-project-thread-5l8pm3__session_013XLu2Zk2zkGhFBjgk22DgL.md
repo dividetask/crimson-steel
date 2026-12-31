@@ -100,3 +100,35 @@ wands come to 2,525 gold each.
 
 **Open:** whether the author agrees; the alternative is a full pearl a charge
 (4,025 each).
+
+## 6. Crafting by Tier, prices set from 3 charges (2026-12-31)
+
+**Asked:** "Pearl of power is any spell where this is restricted to a certain
+spell. Pearl of power doesn't take up a slot where this takes up a hand / A
+wand with only 1 charge is a crappy wand and should be heavily discounted due
+to shoddy craftsmanship. I think we should set the price for 3 charges and
+adjust from there. / I also think you should adjust the crafting rules so the
+charges have a different formula for each tier. T1 isn't making T3 wands, so
+having T3 crafters have 7 charges on average for a T3 wands where T1 crafters
+are getting 3 is not balanced".
+
+**Done:** a wand's Tier takes some net successes before it gains charges
+(Tier 1: 0, 2: 2, 3: 4, 4: 6, 5: 8). A crafter below the wand's Tier cannot
+make it. The crafters of 3, rolled 60,000 times, median and middle 80%:
+
+| Crafter | Tier 1 wand | Tier 2 wand | Tier 3 wand |
+|---|---|---|---|
+| Tier 1 | 3 (1–6) | cannot | cannot |
+| Tier 2 | 8 (5–10) | 3 (1–6) | cannot |
+| Tier 3 | 10 (10–10) | 8 (5–10) | 3 (1–6) |
+
+Lysander (Tier 2, level 4): Tier 1 wand 5 (2–7), Tier 2 wand 1 (1–4). Nobody
+in the campaign's data is a Tier 4 or 5 crafter, so those two are unrolled.
+
+**Recommended, not built:** a 3-charge wand is 5 × the Tier Surcharge
+(1,250 at Tier 1). 1 charge is 1 ×, 2 charges 3 ×, each charge past 3 adds
+1 ×. Half a Page of Spell Knowledge for the spell (it takes a hand), and a
+quarter Pearl of Power a charge (own mana, one fixed spell). Cottonballs'
+wands: 1,250 each.
+
+**Open:** whether the author agrees with these prices.

@@ -199,6 +199,27 @@ RSpec.describe 'Wand charges' do
       expect(charges).to eq([1, 1])
     end
 
+    context 'of a Tier 2 Wand' do
+      let(:wand) { '{ item: Wand of Recharge, tier: 2 }' }
+
+      it 'takes the Tier’s successes before it gives charges' do
+        allow(RollLog.store).to receive(:add)
+        allow(ActionFlow).to receive(:dois).and_return(7)
+        post '/inventory/wand_check', { creature_id: 'r1', index: 0, crafter_id: 'r2' }, 'REMOTE_ADDR' => '127.0.0.1', 'HTTP_HOST' => 'localhost'
+        expect(charges).to eq([5, 5])
+      end
+    end
+
+    context 'of a Wand above the crafter’s Tier' do
+      let(:wand) { '{ item: Wand of Recharge, tier: 3 }' }
+
+      it 'is refused' do
+        post '/inventory/wand_check', { creature_id: 'r1', index: 0, crafter_id: 'r2' }, 'REMOTE_ADDR' => '127.0.0.1', 'HTTP_HOST' => 'localhost'
+        expect(last_response.status).to eq(422)
+        expect(charges).to eq([3, 3])
+      end
+    end
+
     it 'gives no more than the most a Wand holds' do
       allow(RollLog.store).to receive(:add)
       allow(ActionFlow).to receive(:dois).and_return(13)

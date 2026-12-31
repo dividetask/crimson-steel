@@ -534,9 +534,13 @@ Tier, so its charges are `floor(stored Mana / Mana Cost)`.
 - **Maximum.** Its crafter makes a check when it is made: every die of their
   Dice Cap, in the skill they are best at for its Spell (*Casting skill*,
   above), with their own Inherent bonus and with the Wand's (*Tier Minimum
-  Inherent Bonus* of the Wand's Tier) as an Inherent penalty. The net successes
-  are the maximum number of charges, never below {{Minimum Wand Charges}} nor
-  above {{Maximum Wand Charges}}, which no Wand exceeds. The Wand is made full.
+  Inherent Bonus* of the Wand's Tier) as an Inherent penalty. Its
+  maximum number of charges is the net successes − *Wand Check Successes Before
+  Charges* for the Wand's Tier, never below {{Minimum Wand Charges}} nor above
+  {{Maximum Wand Charges}}, which no Wand exceeds. The Wand is made full.
+
+  {{table: Wand Check Successes Before Charges | label: Wand Tier | value: Net successes before charges}}
+- **Crafter's Tier.** A Wand can be made only by a crafter of its Tier or higher.
 - A Wand with no recorded check holds {{Default Wand Charges}}, and one with no
   recorded Mana is full.
 - A spell the wielder also has from a Class is cast as that Class casts it, for
