@@ -852,3 +852,14 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 - Answered: yes, for spells on the default formula. Successes count only where the damage comes from the casting roll, not in damage dealt each turn or by a splash. Off the formula: Harm, Call of Kali Ma, Surgery, Create Pit's fall. Mockery adds the whole skill bonus; Rending Chord adds +0/+2/+4/+6, which the app does not add yet.
 
 **Open:** Terrifying Phantasm says it inflicts emotional damage and names no amount.
+
+## 93. Damage for Terrifying Phantasm and Greater Illusion; one damage rule asked for (2026-12-31)
+
+**Said (in the project chat):** "+1 drums should affect the damage for all spells. What else is mockery adding? Morale? The rules for it should be the same for others" Then: "Yes to phantasm and illusion suggested changes"
+
+**Done:**
+- Terrifying Phantasm deals Quarter damage on a failed save. Each later turn the caster concentrates, whoever still believes it takes Lingering damage (a quarter + Tier + Competency). A fumble stuns and is believed too, so the damage goes on.
+- Greater Illusion's attack is now a channel the app rolls: a spell attack for Quarter force damage at one creature; the illusion stays where it is.
+- Answered on Mockery: it adds the instrument's bonus, not Morale. The book already counts every bonus on the casting roll for every spell; the app counts only Competency and Tier for the others. A spell's Tier and an instrument are both Guidance, so by the book they do not stack.
+
+**Open (with the author):** whether Tier and an instrument stack, whether Morale and Circumstance count, whether Petty Mockery keeps 2 per ace, and whether weapons follow the same rule in the app. The shared damage rule is unchanged until then.

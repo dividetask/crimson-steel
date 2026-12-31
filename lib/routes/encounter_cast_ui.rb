@@ -290,6 +290,12 @@ helpers do
     :upkeep
   end
 
+  # A channel that attacks where the cast itself does not (Greater Illusion).
+  def channel_attack?(variant)
+    ch = (variant && variant['channel']) || {}
+    ch['mode'].to_s == 'fire' && !!ch['attack_roll'] && !variant['attack_roll'] && Array(variant['save']).empty?
+  end
+
   # A fire channel that places its Area anew each turn (Grand Rending Chord).
   def moving_area?(variant, area)
     ch = (variant && variant['channel']) || {}
@@ -617,6 +623,10 @@ helpers do
                    channel_text: (v.dig('channel', 'description') || raw.dig('channel', 'description')).to_s)
       plain = { attack_roll: false, save: nil, area: nil, burst: false, multi_max: nil,
                 object_target: false, no_target: false }
+      if channel_attack?(v)
+        return ch.merge(plain).merge(attack_roll: true, requires_roll: true, self_only: false, hostile: true,
+                                     damage_type: v.dig('channel', 'damage_type'))
+      end
       case kind
       when :aim, :attack then return ch
       when :check

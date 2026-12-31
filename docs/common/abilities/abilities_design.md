@@ -428,14 +428,16 @@ Presence of a Channel Block makes a Catalog Ability a Channeled Ability. The Com
 | `apply_on_cast` | bool | `false` | Controls whether the channel effect fires on the initial cast. When `true` (**fire** mode): the cast fires the channel effect (using the cast's dice). When `false`: the cast applies only the spell's top-level effect (if any); the channel effect waits until the first subsequent channel. Examples: Heal's `apply_on_cast: true` (heal damage from top-level + reduce bleeding from channel — both fire on cast); Create Illusion's `apply_on_cast: false` (cast resolves the save against the illusion; subsequent channels handle DM-adjudicated alterations). |
 | `retarget` | bool | `false` | Whether the channel may pick a new target each turn (fire-mode spells with a single target). |
 | `description` | string | absent | Free-form description of what the channel does each turn. |
-| `attack_roll` | bool | `false` | When `true`, the channel resolves as an attack roll using the channeled dice. (fire-mode only.) |
+| `attack_roll` | bool | `false` | When `true`, the channel resolves as an attack roll using the channeled dice. (fire-mode only.) Where the cast itself attacks nobody (Greater Illusion), the channel deals the default Spell damage at the Ability's `damage_mod`. |
+| `damage_type` | Damage Type | absent | The type of that attack's damage, for a Spell that deals none when cast. |
+| `linger` | enum | absent | `quarter` or `half`. Each later turn it is kept up, the channel deals that mod of the casting attribute + Bonus Damage to every target of the cast still under the Condition its failed Save laid (Terrifying Phantasm), with no roll and no save. (maintain-mode only.) |
 | `save` | list of Save Spec | empty | Save Specs evaluated against the channel effect. (fire-mode only.) |
 | `effect_hash` | dict | empty | Channel-effect values. Namespaced separately from the top-level `effect_hash`. |
 
 **Channel Mode notes:**
 
 - **fire**: each turn's channel fuels the spell's effect directly. The channeled dice serve as the Roll (when `attack_roll` or a Save is involved) or drive the effect formula (e.g. Heal's bleed reduction scales with successes on the casting check). Channel dice are Main Action Minimum to Combat Pool Remaining; the Dice Cap does not apply, because the dice are poured straight into the effect rather than rolled as a skill Check.
-- **maintain**: channel is upkeep only, with no fueled effect. Channel always costs exactly Main Action Minimum dice. The spell's text and the DM resolve what the maintained effect looks like.
+- **maintain**: channel is upkeep only, with no fueled effect but its `linger`. Channel always costs exactly Main Action Minimum dice. The spell's text and the DM resolve what the maintained effect looks like.
 - **auto**: the cast conjures the effect and it self-sustains — no Main Action channel is required each turn to keep it. On any turn the caster may spend a Main Action to channel it (Spiritual Weapon: an attack spending {{Main Action Minimum}} Combat Pool dice up to the casting skill's Dice Cap). The spell ends when its declared `duration` expires or Concentration breaks.
 
 ### Area
