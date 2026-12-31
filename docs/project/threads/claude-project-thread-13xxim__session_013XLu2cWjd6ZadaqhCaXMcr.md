@@ -1050,3 +1050,11 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 New rule: a spell that deals bludgeoning, slashing or piercing damage causes bleeding, at the damage dealt after armor + double the Tier. Rending Chord is the only spell it adds bleeding to; the vines' strikes already bled.
 
 **Picked by the project chat's Claude, not by the author:** Rending Chord's damage threshold is 5, a slashing weapon's. The draft named none, and at 0 most of its damage would have been major. The vines' strikes keep their 0.
+
+## 108. Call of Kali Ma is no longer Invocation (2026-12-31)
+
+**Said (in the project chat):** "Kali Ma shouldn't be invocation but should have one or more domains". Before it, on its damage: "T0 doing major damage is already very strong. I don't normally want t0 to do any but the evil and restricted aspects is why I allow this exception. / Compare the spell to the other paralysis apell" (the comparison is with the thread "Rate damaging spells by power").
+
+**Done:** Call of Kali Ma lists Restricted Magic alone, at every Tier. No class learns it until it has a domain, and Clerics can't draw it as a ritual through Sacred Rites. No creature or character had picked it.
+
+**Open (with the author):** which domains. The list of domains and their spells went to him, with Death recommended and Ruin as a second.

@@ -1733,7 +1733,7 @@ Call of Kali Ma:
   name: [Pang of Kali Ma, Grip of Kali Ma, Call of Kali Ma, Wrath of Kali Ma]
   school: pneumancy
   subschool: smiting
-  skills: [invocation, restricted_magic]
+  skills: [restricted_magic]
   range: Medium
   target: "1"
   save:
