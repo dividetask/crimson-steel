@@ -897,3 +897,20 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 - Nothing is tagged as a boss: the fort's leaders and the named figures of the Witch-Doctor's dream were used. No Tier 2 boss casts, and there is no Tier 1 or Tier 3 player character, so those were built.
 
 **Open (with the author):** whether a casting item should stop raising the target's save number. Recommended only together with cloaks no longer raising the caster's number: a +2 item then takes average Tier 2 enemies from 44% to 31% instead of 15%, and equal gear stays near today's result.
+
+## 96. Potions above your tier, and weapon damage counts all bonuses (2026-12-31)
+
+**Said (in the project chat):** On how items affect saves: "Right now the only characters with casting items are bards. We will see if they become common. I think wizards and sorcerers might get a bonded item granting it. Maybe clerics too. They will have to give something up for it" Then, on whether a low-tier character may drink a higher-tier potion, whether weapon damage in the app counts all bonuses, and whether it is fine that the Tier 2 party almost never saves against Tier 3 casters: "1. Yes. The magic toxicity should be severe / 2. Yes / 3. Yeah, T3 should be crazy dangerous and hard"
+
+**Decided:**
+- A potion above its drinker's Tier works, with severe magic toxicity. Scrolls and everything else stay banned.
+- Weapon damage counts every bonus on the attack roll.
+- Saves against Tier 3 casters stay as they are. How items and cloaks affect the other side's roll stays too, until the bonded item is designed.
+
+**Done:**
+- Potions are exempt from the ban. The older rule for a drinker below the potion's Tier still stood and was kept: the potion's own toxicity is doubled. A Potion of Heal gives a Tier 1 drinker 22 at Tier 2 (16 to a Tier 2 drinker) and 31 at Tier 3.
+- That is lethal from nothing to a Tier 1 drinker with Charisma 11 or less (Tier 2 potion) or 15 or less (Tier 3), as death comes at twice the threshold.
+- Weapon damage now adds the Inherent bonus, Conditions, the target being flat-footed, unaware, helpless or held, and the Game Master's Circumstance to the Competency and the weapon's plus. The damage card names each. A throw at an object counts its roll's bonuses.
+- Every weapon hit deals 1, 2 or 3 more by the attacker's Tier, and 1 more against a target that does not defend. Bleeding and weapon poison rise with it.
+
+**Open (with the author):** whether the doubled toxicity should be able to kill a Tier 1 drinker outright.

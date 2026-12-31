@@ -385,7 +385,6 @@ The Player's Manual is the rule. Where the code differs, change the code. Remove
 | Ability damage kills at more than the death multiple. | Kills at the multiple itself. | `dead?`, `lib/conditions/instance.rb` |
 | A hit that deals no damage is a miss. | Stays a hit. | `resolve_attack_payload`, `lib/encounter/state.rb` |
 | Halving drops the lost point one severity. | The point is lost. | `halve_severity_map`, `lib/encounter/cast.rb` |
-| Default spell damage adds every bonus on the casting roll. | Adds competency and tier only. Lingering damage too. | `default_spell_damage`, `lib/encounter/cast.rb` |
 | Nothing crosses to or from an assisting roll. | The lead hindering roll's bonuses cross to it, and its own cross back. | `ServerBuilder#propagate`, `propagation.js` |
 | The inherent bonus counts on skill checks. | Skill rolls leave it out. | `skill_roll`, `lib/creature_sheet.rb` |
 | Each target's save against an area spell has its own TN on the casting roll. | One TN for all. | `ServerBuilder#propagate`, `check.js` |

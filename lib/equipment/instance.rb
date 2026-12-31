@@ -72,8 +72,7 @@ module Equipment
       inv = read_inventory(owner_id)
       return inv.map(&:mundane) if Equipment.magic_suppressed?(owner_id)
       return inv if inv.none? { |s| item_tier(s).positive? }
-      tier = Equipment.owner_tier(owner_id)
-      tier ? inv.map { |s| item_tier(s) > tier.to_i ? s.inert_copy : s } : inv
+      inv.map { |s| beyond_tier(owner_id, s) ? s.inert_copy : s }
     end
 
     # An item's Tier: its own, else what its Guidance Bonus takes.
@@ -85,9 +84,10 @@ module Equipment
     end
 
     # Why +owner_id+ cannot use +stack+ (equipment_design.md → Items above
-    # your tier), nil when it can.
+    # your tier), nil when it can. A Potion always works, at the price of its
+    # Item-Form Toxicity.
     def beyond_tier(owner_id, stack)
-      return nil unless item_tier(stack).positive?
+      return nil if !item_tier(stack).positive? || item_form(stack.item_type, @catalog.definition_of(stack.item_type) || {}) == :potion
       tier = Equipment.owner_tier(owner_id) or return nil
       item_tier(stack) > tier.to_i ? "Tier #{item_tier(stack)} item, Tier #{tier.to_i} user" : nil
     end

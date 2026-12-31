@@ -50,13 +50,30 @@ RSpec.describe 'Items above their user\'s Tier', type: :request do
     expect(last_response.body).to eq('It does not work for you: Tier 2 item, Tier 1 user.')
   end
 
-  it 'refuses a Potion or a Scroll above the Tier' do
-    carry(stack('Potion of Heal', tier: 2, stored_spell: 'Heal'))
+  def use(form, item)
+    carry(item)
+    helper.resolve_cast_request('spell_name' => 'Heal', 'spell' => { 'name' => 'Heal', 'tier' => 2 },
+                                'caster' => { 'id' => 1 }, 'targets' => [],
+                                'item' => { 'ref' => 0, 'owner_id' => owner, 'form' => form, 'tier' => 2 })
+  end
+
+  it 'refuses a Scroll above the Tier' do
+    scroll = stack('Scroll of Heal', tier: 2, stored_spell: 'Heal')
+    carry(scroll)
     expect(helper.consumable_spell_items('4').first[:beyond]).to eq('Tier 2 item, Tier 1 user')
-    status, out = helper.resolve_cast_request('spell_name' => 'Heal', 'spell' => { 'name' => 'Heal', 'tier' => 2 },
-                                              'caster' => { 'id' => 1 }, 'targets' => [],
-                                              'item' => { 'ref' => 0, 'owner_id' => owner, 'form' => 'potion', 'tier' => 2 })
+    status, out = use('scroll', scroll)
     expect([status, out[:error]]).to eq([422, 'Tier 2 item, Tier 1 user'])
+  end
+
+  it 'lets a Potion above the Tier be drunk, for twice its own toxicity' do
+    potion = stack('Potion of Heal', tier: 2, stored_spell: 'Heal')
+    carry(potion)
+    expect(helper.consumable_spell_items('4').first[:beyond]).to be_nil
+    _, out = use('potion', potion)
+    expect(out[:error].to_s).not_to include('Tier 1 user')
+    drinker = ->(t) { double(tier: t) }
+    allow(Feats).to receive(:toxicity_reduction).and_return(0)
+    expect([1, 2].map { |t| helper.item_toxicity_on('potion', 2, 'Heal', drinker.(t)) }).to eq([22, 16])
   end
 
   it 'leaves what a pile or a shop holds alone' do
