@@ -1023,3 +1023,16 @@ Also in this commit, asked by the author in the project chat: CLAUDE.md's *Threa
 **Decided:** Rending Chord deals slashing damage, causes bleeding and keeps its hearing effects.
 
 **Open (with the author):** the revised Rending Chord draft, not built. Spiritual Weapon deals force damage and causes bleeding today, the only Force effect that does; I recommend it stops.
+
+## 106. Armor lowers damage, never potency (2026-12-31)
+
+**Said (in the project chat), to the armor and affliction list:** "1. Perfect / 2. Yes / 3. Yes. Armor doesn't reduce potency, it reduces damage. If potency is based on damage then armor only indirectly reduces it not directly"
+
+**Decided:**
+- 1: an affliction that enters through the wound takes its potency from the damage dealt, after armor; one that gets in another way is not touched by armor. Poisonous Vines' sleep venom counts as a wound; Great Web's spider venom doesn't.
+- 2: Spiritual Weapon stops causing bleeding: no force effect does.
+- 3: the +10 per point of sneak damage (Sneak Attack, Precise Poisoner) counts in full if the hit deals any damage.
+
+**Done:** Strangling Vines' and Poisonous Vines' bleeding and venom start from the damage dealt + double the Tier. This replaces entry 102's "before the target's reductions". A force hit causes no bleeding. The rule is in conditions_design.md → Afflictions. Sneak damage's +10s are written there only: the app doesn't run them.
+
+**Open (with the author):** the revised Rending Chord draft (entry 105).

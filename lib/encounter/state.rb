@@ -1484,18 +1484,16 @@ end
         end
         # No physical damage, no wound: nothing bleeds (author, 2026-12-18).
         bleed_immune = bleed_immunity(p[:target_id])
-        # A Fire weapon inflicts no Bleeding (encounter_config.yaml → no_weapon_bleed).
-        no_bleed = enchantment && Severity.mechanic(enchantment[:damage_type], :no_weapon_bleed) &&
-                   enchantment[:damage_type].to_s
-        # A Spell's strike bleeds as its other Afflictions do: by the damage
-        # before the target's reductions (abilities_design.md → Strike Block).
-        bleed_damage = weapon[:spell] ? base + phys_net : damage
+        # A Fire weapon and a Force strike (Spiritual Weapon) inflict no Bleeding
+        # (encounter_config.yaml → no_weapon_bleed).
+        no_bleed = [enchantment && enchantment[:damage_type], dtype].compact.map(&:to_s)
+                                                                    .find { |t| Severity.mechanic(t, :no_weapon_bleed) }
         bleed  = if bleed_immune || no_bleed then 0
                  elsif over.key?(:bleed) then over[:bleed].to_i
-                 elsif damage.positive? then weapon[:bleed].to_i + bleed_damage
+                 elsif damage.positive? then weapon[:bleed].to_i + damage
                  else 0
                  end
-        math[:bleed] = { weapon: weapon[:bleed].to_i, damage: bleed_damage }
+        math[:bleed] = { weapon: weapon[:bleed].to_i, damage: damage }
         math[:bleed][:spell] = true if weapon[:spell]
         math[:bleed][:immune] = bleed_immune if bleed_immune
         math[:bleed][:no_bleed] = no_bleed if no_bleed
@@ -1503,10 +1501,6 @@ end
         # cannot bleed or fire closes it (encounter_design.md → damage).
         poison = if over.key?(:poison)
                    over[:poison].to_i
-                 elsif has_poison && weapon[:affliction_by].to_s == 'successes'
-                   # A Spell's: its bonuses + net Successes, if it did any damage
-                   # (abilities_design.md → Strike Block).
-                   damage.positive? ? [weapon[:affliction_potency].to_i + net, 1].max : 0
                  elsif has_poison && damage.positive?
                    weapon[:bleed].to_i + damage
                  else
