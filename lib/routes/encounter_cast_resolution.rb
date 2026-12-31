@@ -742,12 +742,12 @@ helpers do
 
   # What an Area that afflicts gives each creature that starts its turn in it
   # (encounter_design.md → Afflicting Areas): its potency, and for each
-  # creature the cast caught, the net Successes its first dose adds.
+  # creature the cast caught, the Successes its first dose adds.
   def zone_affliction(payload, caster_acc)
     spell = payload['spell']
     af = spell['affliction'] or return nil
-    cast = payload.dig('caster', 'successes').to_i
-    nets = Array(payload['targets']).to_h { |t| [t['id'].to_s, Encounter::Cast.affliction_net(cast, t['save'])] }
+    successes = Encounter::Cast.affliction_successes(payload.dig('caster', 'successes'))
+    nets = Array(payload['targets']).to_h { |t| [t['id'].to_s, successes] }
     { 'spell' => (spell_variant_name(spell['name'], spell['tier']) || spell['name']).to_s, 'name' => af['name'],
       'potency' => af['potency'], 'caster_tier' => (caster_acc&.tier rescue 0).to_i, 'nets' => nets }
   end

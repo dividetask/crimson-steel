@@ -324,7 +324,7 @@ export class ActionBuilder {
     // A Spell option carries whether casting it rolls a check. A no-roll Spell
     // (a buff, or a reservoir-channel like Shield of Faith) skips the Luck steps
     // — its dice are charged/poured, not rolled.
-    if (opt.cast) { cb.noRoll = !opt.cast.roll; cb.burst = !!opt.cast.burst; }
+    if (opt.cast) { cb.noRoll = !opt.cast.roll; cb.burst = !!opt.cast.burst; cb.unsaved = !!opt.cast.unsaved; }
     // The resolved Spell name behind the chosen option (equals the value for a
     // known Spell; the underlying Spell for an Item whose option is keyed by the
     // Stack). Used by the area-placement Save fetch so it resolves the Spell.
@@ -467,6 +467,7 @@ export class ActionBuilder {
     // of the footprint waiting on the map.
     const targetAt = ActionBuilder._index(root, 'target');
     if (targetAt >= ti && ActionBuilder._index(root, 'spell') >= 0) {
+      cb.caught = [];
       if (cb.spread) { cb.spread = false; ActionBuilder._dropSaveRolls(root); }
       root.dispatchEvent(new CustomEvent('cast:targets-cleared', { bubbles: true }));
     } else if (cb.steps[ti].pick_many) {
@@ -523,6 +524,8 @@ export class ActionBuilder {
     cb.spread = true;
 
     const hits = detail.hits || [];
+    // A cast that allows no Save rolls nothing for them: TurnCast.targetsFor names them.
+    cb.caught = cb.unsaved ? hits.map((h) => h.combatant_id) : [];
     const names = hits.length
       ? hits.map((h) => h.label || ('#' + h.combatant_id)).join(', ')
       : 'no creatures';

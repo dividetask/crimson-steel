@@ -67,9 +67,9 @@ A Creature that saved against a Spell takes none of its toxicity: the caller doe
 @player
 An **affliction** is an ongoing harm such as bleeding, a poison, a disease or a curse. Each has a **potency**, its strength. An affliction you already carry adds the new potency to its own.
 
-A spell that inflicts an affliction gives it a potency equal to the damage the spell deals, or would deal (Chapter 12), plus double the spell’s tier. Net successes are your casting roll’s less those of the target’s save or defense, and never less than 0. The save doesn’t stop the affliction; it only lowers the potency it starts at. The affliction’s own saves come after, to resist its harm.
+A spell that inflicts an affliction gives it a potency equal to the damage the spell deals, or would deal (Chapter 12), plus double the spell’s tier. The damage counts all your casting roll’s successes, less only those of a defense against an attack, and never less than 0. No save lowers the potency an affliction starts at. The affliction’s own saves come after, to resist its harm.
 
-A cloud of poison gives its potency again at the start of each turn a creature spends in it. Only the first adds net successes.
+A cloud of poison gives its potency again at the start of each turn a creature spends in it. Only the first adds your successes.
 
 An affliction resolves once every round or once every day, as its entry says. In combat, one that is due resolves at the start of your first turn of the round. If time is skipped, it resolves once for each interval that passed. When it resolves:
 

@@ -161,7 +161,7 @@ Sneak Attack:
     effect:
       kind: bonus_damage
       damage: "1 + (level - 1) / 2"
-  description: "Your weapon attacks deal a +1 Competency (Training) bonus to damage against flat-footed creatures within 30 feet. This bonus increases by 1 at 3rd level and every 2 levels thereafter. Before rolling, you may impose an additional effect by increasing the attack's success requirement from 2 to 3. This additional effect allows the target to make a Constitution save with a penalty equal to your sneak attack bonus to negate the additional effects. Effects: increase bleeding by 10 per point of sneak attack damage, decrease the target's movement speed by half until healed."
+  description: "Your weapon attacks deal a +1 Competency (Training) bonus to damage against flat-footed creatures within 30 feet. This bonus increases by 1 at 3rd level and every 2 levels thereafter. Before rolling, you may impose an additional effect by increasing the attack's success requirement from 2 to 3. Effects: increase bleeding by 10 per point of sneak attack damage, decrease the target's movement speed by half until healed. The target can make a Constitution save with a penalty equal to your sneak attack bonus to negate the decreased speed."
 
 Reckless Attacks:
   type: talent

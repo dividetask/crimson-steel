@@ -240,7 +240,7 @@ helpers do
 
   # What a save against this Spell is against, for the bonuses that count only then.
   def save_descriptors(variant)
-    [variant['school'], *variant['descriptors'], (Conditions::Catalog.shared.affliction(variant['affliction'])['category'] if variant['affliction'])].compact
+    [variant['school'], *variant['descriptors']].compact
   end
 
   # Whether a Spell that kills outright works on this Combatant (abilities_design.md → Slay Block).
@@ -553,7 +553,7 @@ helpers do
     rolls_tables = Array(v['roll_table']).any?
     requires_roll = !fills_reservoir &&
                     !!(v['attack_roll'] || Array(v['save']).first || Array(v['damage_type']).compact.first ||
-                       channel_check || rolls_tables)
+                       channel_check || rolls_tables || v['affliction'])
 
     candidate_skills = (skill_options || [skill]).compact
     candidate_skills = ['evocation'] if candidate_skills.empty?
@@ -605,6 +605,8 @@ helpers do
       # creature that also catches the creatures around it.
       burst: !fills_reservoir && !!v['attack_roll'] && anchor == 'target',
       multi_max: multi_max,
+      # Its Affliction allows no Save: the creatures it catches are named, and roll nothing.
+      unsaved: !!v['affliction'] && Array(v['save']).empty? && !v['attack_roll'],
       requires_roll: requires_roll,
       reservoir: fills_reservoir,
       action_min: action_min,
@@ -849,7 +851,7 @@ helpers do
                 # A channel goes by its own key wherever the page names it
                 # (the Saves of the creatures its cone catches).
                 spell_name: (sp[:channeling] ? sp[:key] : sp[:name]), spell_tier: sp[:tier],
-                cast: { roll: sp[:requires_roll], reservoir: sp[:reservoir], burst: sp[:burst] },
+                cast: { roll: sp[:requires_roll], reservoir: sp[:reservoir], burst: sp[:burst], unsaved: sp[:unsaved] },
                 patch: patch }
         opt[:title] = sp[:suppressed] || calm if barred
         spell_opts << opt

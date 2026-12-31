@@ -1,6 +1,7 @@
 require 'spec_helper'
 require 'rack/test'
 require 'json'
+require 'cgi'
 require 'tmpdir'
 require_relative '../../app'
 
@@ -52,12 +53,11 @@ RSpec.describe 'A Spell that inflicts an Affliction', type: :request do
     header 'Host', 'localhost'
   end
 
-  # Successes of each target's Constitution save, by Combatant.
-  def cast(spell, saves, at: nil, commit: true, successes: 5)
+  def cast(spell, caught, at: nil, commit: true, successes: 5)
     post '/encounter/resolve_cast', JSON.generate({
       commit: commit, spell_name: spell, spell: { name: spell, cast_competency: 2, cast_skill: 'arcana' },
       caster: { id: @caster[:id], dice: 6, speed: 0, successes: successes },
-      targets: saves.map { |c, n| { id: c[:id], save: { successes: n } } }, placement: at
+      targets: caught.map { |c| { id: c[:id] } }, placement: at
     }.compact), 'CONTENT_TYPE' => 'application/json'
     expect(last_response.status).to eq(200), last_response.body
     JSON.parse(last_response.body)
@@ -70,26 +70,21 @@ RSpec.describe 'A Spell that inflicts an Affliction', type: :request do
   describe 'Poisonous Vapors' do
     let(:base) { (2 * 1) + 2 + 3 + 4 }
 
-    it 'gives every bonus, Quarter Mod and the net Successes against the save' do
-      cast('Poisonous Vapors', { @inside => 2 })
-      expect(potency(@inside)).to eq(base + 3)
+    it 'gives every bonus, Quarter Mod and the Successes' do
+      out = cast('Poisonous Vapors', [@inside])
+      expect(out['targets'].first).to include('outcome' => 'afflicted')
+      expect(potency(@inside)).to eq(base + 5)
       expect(poison(@inside)[:inflicting_tier]).to eq(3)
     end
 
-    it 'inflicts it on a made save too, at no less than its bonuses' do
-      out = cast('Poisonous Vapors', { @inside => 9 })
-      expect(out['targets'].first).to include('outcome' => 'afflicted')
+    it 'gives no less than its bonuses on a cast below zero' do
+      cast('Poisonous Vapors', [@inside], successes: -2)
       expect(potency(@inside)).to eq(base)
     end
 
-    it 'adds what a save below zero lost' do
-      cast('Poisonous Vapors', { @inside => -2 })
-      expect(potency(@inside)).to eq(base + 7)
-    end
-
     it 'previews the potency and inflicts nothing' do
-      out = cast('Poisonous Vapors', { @inside => 2 }, commit: false)
-      expect(out['targets'].first['applied']).to eq([{ 'kind' => 'affliction', 'name' => 'choking_death', 'amount' => base + 3 }])
+      out = cast('Poisonous Vapors', [@inside], commit: false)
+      expect(out['targets'].first['applied']).to eq([{ 'kind' => 'affliction', 'name' => 'choking_death', 'amount' => base + 5 }])
       expect(poison(@inside)).to be_nil
     end
   end
@@ -100,19 +95,19 @@ RSpec.describe 'A Spell that inflicts an Affliction', type: :request do
 
     before do
       Atlas.state.place_token(map_id: @map_id, creature_id: 'l2', x: 9, y: 9)
-      cast('Poisonous Cloud', { @giant => 1 }, at: at)
+      cast('Poisonous Cloud', [@giant], at: at)
     end
 
     it 'gives nothing until the creature starts its turn in the cloud' do
       expect(poison(@giant)).to be_nil
       Encounter.state.begin_turn_for(@giant[:id])
-      expect(potency(@giant)).to eq(base + 4)
-      expect(Encounter.state.turn_start(@giant[:id])).to contain_exactly(include(spell: 'Poisonous Cloud', affliction: 'choking_death', amount: base + 4))
+      expect(potency(@giant)).to eq(base + 5)
+      expect(Encounter.state.turn_start(@giant[:id])).to contain_exactly(include(spell: 'Poisonous Cloud', affliction: 'choking_death', amount: base + 5))
     end
 
     it 'adds a dose without Successes on each later turn' do
       2.times { Encounter.state.begin_turn_for(@giant[:id]) }
-      expect(potency(@giant)).to eq((base + 4) + base)
+      expect(potency(@giant)).to eq((base + 5) + base)
     end
 
     it 'makes the first save of the poison on the turn after the first dose' do
@@ -141,7 +136,44 @@ RSpec.describe 'A Spell that inflicts an Affliction', type: :request do
       allow(CreatureSheet).to receive(:build).and_return(nil)
       Conditions.store.instance_for('l4').state.afflictions.clear
       get '/encounter'
-      expect(last_response.body).to include("Started the turn in Poisonous Cloud: choking death #{base + 4}")
+      expect(last_response.body).to include("Started the turn in Poisonous Cloud: choking death #{base + 5}")
+    end
+  end
+
+  # No Save is asked for, yet the cast is rolled and names whom it catches.
+  describe 'in the builder' do
+    before { allow_any_instance_of(Sinatra::Application).to receive(:roll_inputs_for).and_return(dice_cap: 6, competency_modifier: nil) }
+
+    let(:blob) do
+      get "/encounter/cast_builder?caster_id=#{@caster[:id]}"
+      JSON.parse(CGI.unescapeHTML(last_response.body.match(/data-builder="([^"]*)"/)[1]))
+    end
+    let(:builder) { ServerBuilder.new(blob) }
+
+    def cast_with(spell)
+      expect(builder.pick('spell', spell)).to be(true)
+      dice = builder.step('dice')['options_map'][spell].find { |o| o['kind'] != 'info' && !o['disabled'] }
+      expect(builder.pick('dice', dice['value'])).to be(true)
+      expect(builder.no_roll).to be(false)
+    end
+    def key_of(name) = blob['steps'].first['options'].map { |o| o['value'].to_s }.find { |v| v.include?(name) }
+
+    it 'rolls Poisonous Vapors against its target alone' do
+      cast_with(key_of('Poisonous Vapors'))
+      expect(builder.pick('target', @inside[:id])).to be(true)
+      expect(builder.active_step.to_h['key']).not_to eq('defense')
+    end
+
+    it 'catches creatures in the cloud without a Save' do
+      cast_with(key_of('Poisonous Cloud'))
+      builder.area_candidates = [@inside, @giant].map { |c| { 'value' => c[:id], 'label' => 'x' } }
+      expect(builder.pick('target', @giant[:id])).to be(true)
+      builder.pick('target', ServerBuilder::DONE)
+      get '/encounter/cast_area_rolls', { caster_id: @caster[:id], spell: builder.fetch['spell'], tier: builder.fetch['tier'], affected: [@giant[:id]] }
+      expect(last_response.body.strip).to eq('')
+      builder.fulfil!([])
+      expect(builder.detail({})).to include('caught' => [@giant[:id]])
+      expect(builder.in_play.map { |r| r['id'] }).to eq(['caster'])
     end
   end
 

@@ -377,11 +377,11 @@ A creature that fails the Save dies, whatever its hit points, Temporary HP or Da
 
 ### Affliction Spells
 
-A Spell with an `affliction` (`../conditions/conditions_afflictions.yaml`) inflicts it on every target, whatever the Spell's Save rolls: the outcome is `afflicted`. Its potency is the damage the Spell deals, or would deal by *Spell damage*, + twice the Spell's Tier (Tier 0 counts as {{Tier Zero Value}}). Its net Successes are the casting check's less the Save's (one below 0 adds to them), at least 0. The Save's `fail` and `success` are `"0"`.
+A Spell with an `affliction` (`../conditions/conditions_afflictions.yaml`) inflicts it on every target: the outcome is `afflicted`. No Save stops it or lowers its potency; a Spell that also has a Save (Great Web) rolls it for its other effects alone, and one that has none (Poisonous Cloud) asks for no Save. Its potency is the damage the Spell deals, or would deal by *Spell damage*, + twice the Spell's Tier (Tier 0 counts as {{Tier Zero Value}}), with the casting check's Successes, at least 0, in place of net Successes.
 
 With no Area it is inflicted at the cast (Poisonous Vapors). An Area placed on the Map gives it instead to each creature that starts its turn inside (Poisonous Cloud): `../encounter/encounter_design.md` → *Afflicting Areas*. With no active Map the cast inflicts one dose on the creatures it names, and the Game Master gives the later ones.
 
-A bonus on saves against poison counts on the Save of a Spell whose Affliction is a poison, and on the poison's own saves.
+A bonus on saves against poison counts on the poison's own saves.
 
 ### Poison Relief
 
