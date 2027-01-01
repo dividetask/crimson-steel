@@ -241,6 +241,19 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     end
   end
 
+  it 'lays Confusion with an end of turn save that ends it, at every Tier but 0' do
+    ['Lingering Confusion', 'Confusion', 'Deep Confusion'].each do |spell|
+      @cond.clear
+      cast(spell, save: 0)
+      expect(@cond['2'].free_saves(at: 'start of turn')).to eq([]), spell
+      @cond['2'].end_free_save(@cond['2'].free_saves(at: 'end of turn').first[:key])
+      expect(target_conditions).to eq([]), spell
+    end
+    cast('Fleeting Confusion', save: 0)
+    expect(target_conditions.map { |c| c[:name] }).to eq(['confused'])
+    expect(@cond['2'].free_saves).to eq([])
+  end
+
   it 'lays Fear with its end of turn save, one step down, at every Tier but 0' do
     { -2 => 'panicked', 0 => 'frightened', 5 => 'shaken' }.each do |save, condition|
       @cond.clear

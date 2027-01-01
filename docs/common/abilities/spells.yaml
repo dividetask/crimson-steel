@@ -2219,16 +2219,17 @@ Confusion:
   subschool: delusion
   skills: [arcana]
   items: [orb]
-  domains: [Chaos]
+  domains: [Chaos, Madness]
   range: Close
   target: "1"
   save: [{ attribute: wis, fail: confused, success: "0" }]
+  target_escape_save: { action: free, when: end of turn, attribute: wis }
   duration: rank turns
   variant_overrides:
-    - { duration: 1 turn, description: "Target creature makes a save or is confused." }
-    - { target_escape_save: { action: free, attribute: wis }, description: "Target creature makes a save or is confused. At the start of each of its turns it saves again, ending the condition on a success." }
-    - { target_escape_save: { action: free, attribute: wis }, range: Medium, target: null, area: { shape: square, size: 2, anchor: target }, description: "Creatures in the spell effect make a save or are confused. At the start of each of its turns a creature saves again, ending the condition on a success." }
-    - { range: Medium, target: null, area: { shape: circle, size: 8, anchor: target }, description: "Creatures in the spell effect make a save or are confused." }
+    - { duration: 1 turn, target_escape_save: null, description: "Target creature makes a save or is confused." }
+    - { description: "Target creature makes a save or is confused. At the end of each of its turns, a save ends the confusion." }
+    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: target }, description: "Creatures in the spell effect make a save or are confused. At the end of each of its turns, a save ends the confusion." }
+    - { range: Medium, target: null, area: { shape: circle, size: 8, anchor: target }, description: "Creatures in the spell effect make a save or are confused. At the end of each of its turns, a save ends the confusion." }
   description: "Confuse creatures."
 
 Fear:

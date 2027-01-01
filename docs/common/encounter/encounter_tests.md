@@ -442,7 +442,7 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Shock shortens the next turn.** A Creature with a Combat Pool of 8 and 3 Shock starts its turn: 5 dice remain and its Shock is 0. With 11 Shock: no dice remain and 3 Shock stays; at its next *Start Turn* 5 dice remain and its Shock is 0. A Creature with no Shock starts with all 8.
 
-**A Free Save is rolled with the Afflictions.** A Creature is confused by Lingering Confusion and bleeding. Its turn waits with two Saves due: Constitution against Bleeding, Wisdom against the Spell. At 2 Successes on the Wisdom Save, *Start Turn* ends the confusion; at 1 it stays, and the Save is due again at the start of its next turn.
+**A Free Save is rolled with the Afflictions.** A Creature is confused by a Spell with a Free Save at the start of the turn, and bleeding. Its turn waits with two Saves due: Constitution against Bleeding, Wisdom against the Spell. At 2 Successes on the Wisdom Save, *Start Turn* ends the confusion; at 1 it stays, and the Save is due again at the start of its next turn.
 
 **A made Save that ends with the turn.** A Creature is `paralyzed` by *Call of Kali Ma*. At 2 Successes *Start Turn* leaves it paralyzed with no Save left to make, and it is free once that turn ends; at 1 it is still paralyzed after the turn, and saves again at the start of its next.
 
