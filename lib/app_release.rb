@@ -53,8 +53,7 @@ module AppRelease
   def source_commit(path)
     key = [path, File.mtime(path).to_i]
     (@commits ||= {})[key] ||= begin
-      root = File.expand_path('..', __dir__)
-      msg = `git -C #{root.shellescape} log -1 --format=%s -- #{path.shellescape} 2>/dev/null`
+      msg = `git -C #{File.dirname(path).shellescape} log -1 --format=%s -- #{path.shellescape} 2>/dev/null`
       msg[/\(from ([0-9a-f]{4,})\)/, 1] || ''
     end
     @commits[key].empty? ? nil : @commits[key]
