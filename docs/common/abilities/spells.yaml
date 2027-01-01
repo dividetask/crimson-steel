@@ -1073,7 +1073,7 @@ Calm:
       fail: lulled
       success: "0"
   duration: "1 turn"
-  domains: [Harmony]
+  domains: [Harmony, Order]
   skills: [arcana, perform_]
   variant_overrides:
     - description: "Target creature makes a save or is lulled."
