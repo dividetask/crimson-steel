@@ -78,6 +78,8 @@ Defines the vocabulary used by `abilities_design.md` and `abilities_tests.md`. T
 
 **Darkness Descriptor**: Marks an effect that works through darkness.
 
+**Evil Descriptor**: Marks an effect that draws on evil.
+
 **Language-Dependent**: The spell has no effect on a creature that does not share a language with the caster.
 
 **Mind-Affecting**: The spell works on the mind, as every enchantment spell does. It has its full effect on an ethereal creature.

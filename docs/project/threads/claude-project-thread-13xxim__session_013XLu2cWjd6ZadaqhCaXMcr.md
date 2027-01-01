@@ -1495,3 +1495,24 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** Starburst reads "Every creature in the area makes a save or is blinded; on a success it has clouded vision. They can spend a full round action to make a new save to reduce the severity of this condition by one step." It is offered as *Save Again*, as Blinding Flash's is.
 
 **Prepared for review, not built:** Blind and Mass Blind, which are permanent (`spells/blind_review.md`).
+
+## 159. Blind: a milder Tier 0, a larger Mass Blind (2027-01-01)
+
+**Asked** (Brett, project chat, 21:07): "Blind needs a domain or needs to be invocation / T0 should never be more severe then T0. Make t0 clouded for rank turns / Never use an area of 2 squares." On nothing curing blindness: "That's a short term problem. We will make a spell for it". The second rule was read as Tier 0 never being more severe than Tier 1.
+
+**Done:**
+- Tier 0 clouds vision for rank turns. Its name, Fleeting Blindness, no longer fit: it is now Hazy Sight (my pick).
+- Mass Blind covers a 20-foot radius instead of a 10-foot square (the coordinator's pick; Brett named no size).
+- Blind and Mass Blind stay permanent with no repeat save.
+- The coordinator first picked the Darkness domain; entry 160 replaced that before it was pushed.
+- The catalog was checked against both rules; the spells that break them are in `spells/t0_and_area_check.md` in the project files. None was changed.
+
+**Open:** whether the area rule covers 10-foot-radius circles; what to do with the spells listed.
+
+## 160. Blind is restricted, and evil (2027-01-01)
+
+**Asked** (Brett, project chat, 21:09): "Blind isn't arcana. It's restricted. It also should have the evil tag / If Darkness is the only domain that matches well then I'd rather invocation / Let's look at restoration and consider adding curing blindness."
+
+**Done:** Blind is cast with Invocation or Restricted Magic, has no domain, and carries a new descriptor, evil ("Marks an effect that draws on evil."). No rule reads it yet. No creature in `data/` knew Blind. It left the illusionist wizard's and the enchanter sorcerer's spell loadouts, since neither can learn it now.
+
+**Prepared for review, not built:** Restoration curing blindness (`spells/restoration_review.md`). This sets aside the separate cure spell of entry 159.

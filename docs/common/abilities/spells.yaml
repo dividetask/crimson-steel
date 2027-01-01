@@ -1505,13 +1505,13 @@ Healing Word:
     - { description: "Prevent 4 damage per success after damage is rolled." }
   description: "Prevent damage dealt from an attack."
 Blind:
-  # Tier names drafted for review.
   type: spell
   tier: [0, 1, 2, 3]
-  name: [Fleeting Blindness, Clouded Sight, Blind, Mass Blind]
+  name: [Hazy Sight, Clouded Sight, Blind, Mass Blind]
   school: pneumancy
   subschool: soul
-  skills: [arcana]
+  descriptors: [evil]
+  skills: [invocation, restricted_magic]
   range: Medium
   target: "1"
   save:
@@ -1520,10 +1520,10 @@ Blind:
       success: "0"
   duration: permanent
   variant_overrides:
-    - { duration: 1 turn, description: "Target creature makes a save or is blinded." }
+    - { duration: rank turns, save: [{ attribute: wis, fail: clouded_vision, success: "0" }], description: "Target creature makes a save or has clouded vision." }
     - { duration: rank minutes, save: [{ attribute: wis, fail: clouded_vision, success: "0" }], description: "Target creature makes a save or has clouded vision." }
     - { description: "Target creature makes a save or is blinded." }
-    - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in the area makes a save or is blinded." }
+    - { target: null, area: { shape: circle, size: 4, anchor: target }, description: "Every creature in the area makes a save or is blinded." }
   description: "Take away a creature's sight."
 
 Protection from Poison:
