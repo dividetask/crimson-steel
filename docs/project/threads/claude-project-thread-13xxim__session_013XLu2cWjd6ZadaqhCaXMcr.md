@@ -1327,3 +1327,11 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** the repeat saves of Laughing Fit, Hideous Laughter and Contagious Laughter all come at the end of the turn, in place of his earlier answer to leave Tiers 2 and 3 at the start. Hideous Laughter still hits one creature. A made save ends the stun or distraction, and the creature stays prone.
 
 **Open:** Confusion's repeat saves.
+
+## 140. Confusion's save at the end of the turn, and Madness (2027-01-01)
+
+**Asked** (Brett, project chat, 06:04): "Is there another better domain for confusion? Madness also works. I approve your changes to confusion".
+
+**Done:** the repeat save of Lingering Confusion and Confusion comes at the end of the turn, and Deep Confusion has it too, where it had none. A made save ends the confusion. Madness joins Chaos as its domain. Fleeting Confusion, the ranges and the areas are unchanged.
+
+**Open:** the other spells that save at the start of the turn: Lesser Paralyze, Paralyze, the Call of Kali Ma group and Grand Jingle's damage.
