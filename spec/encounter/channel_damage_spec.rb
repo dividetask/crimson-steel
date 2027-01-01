@@ -74,9 +74,15 @@ RSpec.describe 'Damage a channel deals', type: :request do
     expect(damage(cast(channel, []))).to eq({})
   end
 
-  it 'Terrifying Phantasm: a fumble stuns and is believed too' do
+  it 'Terrifying Phantasm: stuns nobody, and a save at the end of the turn ends the belief and its damage' do
     cast('Terrifying Phantasm', [{ id: @orc[:id], save: { successes: -3 } }])
-    expect(Conditions.store.instance_for('c2').active_effect_names).to include('stunned', 'believes_illusion')
+    orc = Conditions.store.instance_for('c2')
+    expect(orc.active_effect_names).to eq(['believes_illusion'])
+    save = orc.free_saves(at: 'end of turn')
+    expect(save.map { |s| s[:attribute] }).to eq(['wis'])
+    orc.end_free_save(save.first[:key])
+    my_turn
+    expect(damage(cast(channel, []))).to eq({})
   end
 
   it 'Phantasm: its channel hurts nobody' do

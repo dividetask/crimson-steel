@@ -1452,3 +1452,11 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** the Tempting Gold Coin is Tier 2, leaves Lysander out, does not affect again a creature that saved, and its saves are against Lysander's Arcana roll when Lysander uses it on purpose. Beguiling Gift is offered to Madness beside Greed. Phantasm was prepared for the repeat-save review (`spells/phantasm_review.md` in the project files).
 
 **Open:** Brett's review of Phantasm.
+
+## 154. Terrifying Phantasm saves each turn and stuns nobody (2027-01-01)
+
+**Asked** (Brett, project chat, 20:20): "Phantasm shouldn't stun. Give it the new save each round".
+
+**Done:** Terrifying Phantasm no longer stuns on a fumble, and a creature that believes it saves at the end of each of its turns. Its text is now "As Phantasm, but it inflicts emotional damage. At the end of each of its turns, a save ends the illusion. Concentrating damages those who still believe it." Tiers 0 to 2 are unchanged. Gag was prepared next for the repeat-save review (`spells/gag_review.md` in the project files).
+
+**Open:** Brett's review of Gag.
