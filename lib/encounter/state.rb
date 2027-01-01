@@ -572,7 +572,8 @@ module Encounter
     # — or nil when the Creature carries none it can break free of.
     def break_free_condition(combatant_id)
       c = combatant_for(combatant_id) or return nil
-      conditions_for(c[:creature_id]).break_free_conditions.first
+      list = conditions_for(c[:creature_id]).break_free_conditions
+      (c[:saved_again] && list.find { |h| !h[:save] }) || list.first
     end
 
     # True while a Condition leaves the Creature no action but Break Free
@@ -638,15 +639,25 @@ module Encounter
         pool_spent: cost, pool_remaining: remaining }
     end
 
-# Save Again (encounter_design.md → Break Free → Save Again): a full turn
-# action, no Combat Pool. A made save ends the Condition or steps it down,
-# the step keeping the Spell's escape save for the next turn.
+# Why a Save Again is refused now, nil when it may be rolled: one a turn, and
+# the action it costs.
+def escape_save_refusal(combatant_id, held)
+  c = combatant_for(combatant_id) or return 'unknown combatant'
+  left = c[:main_actions_remaining].to_i
+  return 'a full turn action needs every Main Action' if !held[:main_action] && left < Config.main_actions_per_turn
+  return 'already saved again this turn' if c[:saved_again]
+  'needs a Main Action' if left < 1
+end
+
+# Save Again (encounter_design.md → Break Free → Save Again): a Main Action
+# or a full turn action, no Combat Pool. A made save ends the Condition or
+# steps it down, the step keeping the Spell's escape save for the next turn.
 def escape_save(c, held, successes:, luck: nil)
-  if c[:main_actions_remaining].to_i < Config.main_actions_per_turn
-    return { ok: false, error: 'a full turn action needs every Main Action' }
-  end
+  refusal = escape_save_refusal(c[:id], held)
+  return { ok: false, error: refusal } if refusal
   apply_luck_spends(luck)
-  c[:main_actions_remaining] = 0
+  c[:main_actions_remaining] = held[:main_action] ? c[:main_actions_remaining].to_i - 1 : 0
+  c[:saved_again] = true
   end_weapon_attacks_only(c[:id])
   freed = successes.to_i >= DiceResolution.config.default_success_threshold
   if freed
@@ -1095,6 +1106,7 @@ end
       c[:turn_started] = true
       c[:turn_ending]  = false
       c[:main_actions_remaining] = main_actions_for(c[:creature_id])
+      c[:saved_again] = false
       persist!
       id
     end
@@ -2360,6 +2372,7 @@ end
       upkeep = upkeep.merge(shock: consume_shock_into_pool(c))
       # Granted after the upkeep: an Effect that has just run out limits nothing.
       c[:main_actions_remaining] = main_actions_for(c[:creature_id])
+      c[:saved_again] = false
       # A Condition that limits the Main Actions leaves no full round attack.
       c[:weapon_attacks_only] = c[:main_actions_remaining] >= State.main_actions_per_turn
       persist!
@@ -4229,7 +4242,7 @@ end
     def blank_combatant(id, creature_id, name)
       { id: id, creature_id: creature_id, name: name,
         initiative_string: '', initiative_preroll: '', combat_pool_spent: 0, time_tick_schedule: [],
-        luck_points: 0, concentration: [], casting: [], drawn: [], main_actions_remaining: -1,
+        luck_points: 0, concentration: [], casting: [], drawn: [], main_actions_remaining: -1, saved_again: false,
         weapon_attacks_only: false, ready_draw: nil, thrown: [], rend_held: nil, rend_round: nil, moved: false, stepped: false }
     end
 
@@ -4617,6 +4630,7 @@ end
         # Main Actions left this turn. -1 = the Combatant has not begun a turn
         # yet (pre-combat / not their turn); a turn-start sets it to 2.
         main_actions_remaining: Integer(c['main_actions_remaining'] || -1),
+        saved_again: c['saved_again'] == true,
         weapon_attacks_only: c['weapon_attacks_only'] == true,
         rend_held:           (c['rend_held'].is_a?(Hash) ? deep_symbolize(c['rend_held']) : nil),
         rend_round:          c['rend_round'],

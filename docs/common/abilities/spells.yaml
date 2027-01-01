@@ -825,7 +825,8 @@ Silence:
       area: null
       alt_target: null
       duration: "rank turns"
-      description: "Target creature makes a save or is silenced."
+      target_escape_save: { action: main, attribute: wis }
+      description: "Target creature makes a save or is silenced. Once on each of its turns, it can spend a main action to make another save, ending the silence on a success."
     - description: "Complete silence fills the area, centered on a creature or point. A creature target carries the area with it and makes a save to negate the spell; creatures inside an area cast on a point get no save. No sound issues from, enters, or passes through the area, and no one inside can cast the spells they know without Silent Spell."
     - range: Long
       alt_target: [point, object]

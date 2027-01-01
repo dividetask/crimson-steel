@@ -234,6 +234,25 @@ RSpec.describe 'Break Free requests', type: :request do
       expect(names).to eq([])
     end
 
+    it 'costs one Main Action when the Spell says so (Gag), once a turn' do
+      gag = { 'action' => 'main', 'attribute' => 'wis' }
+      inst.apply_named_effect('silenced', source_id: 'encounter:cast:Gag:silenced', metadata: { 'escape' => gag })
+      opt = -> { options.find { |o| o['key'] == 'break_free' } }
+      expect(opt.call).to include('label' => 'Save Again (Silenced)', 'detail' => '1 Main Action · a made save ends it.', 'disabled' => false)
+      before = pool
+      expect(JSON.parse(break_free(1).body)).to include('ok' => true, 'freed' => false)
+      expect([es.main_actions_remaining(@mine[:id]), pool]).to eq([1, before])
+      expect(opt.call['disabled_reason']).to eq('already saved again this turn')
+      expect(JSON.parse(break_free(2).body)).to include('ok' => false, 'error' => 'already saved again this turn')
+      lay('held')
+      expect(es.break_free_condition(@mine[:id])).to include(name: 'held')
+      es.remove_condition(@mine[:id], 'held')
+      es.begin_turn_for(@mine[:id])
+      es.spend_main_action(@mine[:id])
+      expect(JSON.parse(break_free(2).body)).to include('ok' => true, 'freed' => true)
+      expect(names).to eq([])
+    end
+
     it 'is offered on the phone, closed once a Main Action is spent' do
       lay_escape('blind')
       opt = options.find { |o| o['key'] == 'break_free' }

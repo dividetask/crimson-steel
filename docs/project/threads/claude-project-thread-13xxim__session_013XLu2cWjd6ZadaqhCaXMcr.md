@@ -1468,3 +1468,11 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** the `silenced` condition reads "Cannot speak or cast spells with verbal components." The player's conditions table said "need words" for silenced and the three hearing conditions, and the book's *Components* line said "needs words and gestures"; all now say verbal (and somatic) components. No spell in the catalog is marked as lacking verbal components, so every spell has them unless cast with Silent Spell.
 
 **Open:** whether Gag gets a save at the end of each turn.
+
+## 156. Gag: a main action to save again (2027-01-01)
+
+**Asked** (Brett, project chat, 20:29): "Casters can take the silent spell feat, so silence doesn't fully prevent spells. They also can use wands / Still though save each round is good. Let's cost them an action though to save". "An action" was read as a main action, and Brett was told so.
+
+**Done:** Gag reads "Target creature makes a save or is silenced. Once on each of its turns, it can spend a main action to make another save, ending the silence on a success." The app and the website offer it as *Save Again (Silenced)*, as they do for Blinding Flash: one Main Action, no Combat Pool, once a turn. Trivial Gag, Silence and Improved Silence are unchanged.
+
+**Prepared for review, not built:** Falling Stars and Starfall (`spells/falling_stars_review.md`) and, in another series, Starburst (`spells/starburst_review.md`).
