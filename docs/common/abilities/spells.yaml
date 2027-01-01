@@ -393,7 +393,7 @@ Jingle:
   duration: rank turns
   activation_time: bonus
   condition_values: { jingled: 1 }
-  target_escape_save: { action: full turn, attribute: wis, unpenalized: true }
+  target_escape_save: { action: full turn, attribute: wis }
   skills: [perform_sing, perform_oratory]
   variant_overrides:
     - duration: 1 turn
@@ -2230,7 +2230,7 @@ Fear:
   school: enchantment
   properties: [mind_affecting]
   subschool: emotion
-  domains: [Death]
+  domains: [Death, Madness, Darkness]
   skills: [arcana, perform_]
   range: Close
   target: "1"

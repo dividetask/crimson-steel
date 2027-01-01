@@ -243,6 +243,11 @@ helpers do
     [variant['school'], *variant['descriptors']].compact
   end
 
+  # What a Spell's Save may lay, its Conditions among them: what the Save is against.
+  def save_conditions(save)
+    save.is_a?(Hash) ? save.values_at('fail', 'fumble', 'success').flatten.compact.map(&:to_s) : []
+  end
+
   # Whether a Spell that kills outright works on this Combatant (abilities_design.md → Slay Block).
   def slayable?(combatant_id, slay)
     return false if encounter_state.creature_dead?(combatant_id)
@@ -1045,7 +1050,7 @@ helpers do
         elsif sp[:save]
           attr = sp[:save]['attribute'].to_s
           tacc  = Creatures.lookup(t[:creature_id]) rescue nil
-          extra = tacc ? CreatureModifiers.save_modifiers(tacc, attr, descriptors: sp[:descriptors]) : []
+          extra = tacc ? CreatureModifiers.save_modifiers(tacc, attr, descriptors: sp[:descriptors], except: save_conditions(sp[:save])) : []
           opts.concat(cast_defense_branch("save:#{attr}", "#{attr_label(attr)} save",
                                           t[:saves][attr.to_sym] || t[:dodge], speed: 0, save: true,
                                           pool: t[:pool], extra_bpl: extra + def_inh, caster_bpl: caster_bpl))

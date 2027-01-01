@@ -112,8 +112,11 @@ RSpec.describe 'Break Free requests', type: :request do
       expect(html).not_to include('data-ta-action="attack"', 'data-ta-action="move"', 'data-ta-action="cast"', 'ta-special-opt')
     end
 
-    it 'rolls the better of Athletics and Acrobatics, each with the Creature’s own penalties' do
+    it 'rolls the better of Athletics and Acrobatics, each with the Creature’s own penalties but held’s' do
       lay('held')
+      expect(app.new!.break_free_roll(@mine)[:bonus_penalty_list]).not_to include(['Circumstance', -2])
+      lay('partially_frozen')
+      allow(Encounter.state).to receive(:break_free_condition).and_return({ name: 'held' })
       expect(app.new!.break_free_roll(@mine)[:skill]).to eq('acrobatics')
       blob = builder
       expect(last_response.body).to include('Acrobatics check', 'btn-roll-all')

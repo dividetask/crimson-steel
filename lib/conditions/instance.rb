@@ -435,7 +435,7 @@ module Conditions
     # +except+: an Effect Name whose own Modifiers are left out.
     def get_modifiers(target_key, current_round: nil, except: nil)
       relevant = @state.effects.select do |e|
-        next false if except && ((e[:metadata] || {}).then { |md| md['effect_name'] || md[:effect_name] }).to_s == except.to_s
+        next false if except && Array(except).map(&:to_s).include?((e[:metadata] || {}).then { |md| md['effect_name'] || md[:effect_name] }.to_s)
         next false unless effect_targets?(e[:target_key], target_key)
         next false if current_round && e[:ends_on_round] && e[:ends_on_round] <= current_round
         next false unless e[:amount].is_a?(Integer)
