@@ -168,7 +168,8 @@ helpers do
     return "#{name} at an object: miss" unless w && DiceResolution.success?(dois)
     bonus = DiceResolution.net_modifier(roll['bonus_penalty_list']) + (acc ? Feats.competency(acc, 'weapon_damage', weapon_groups: w[:groups]) : 0)
     dmg = [evaluate_weapon_damage(w[:damage_formula], acc) + bonus + dois, 0].max
-    "#{name} at an object: #{dmg} #{Array(w[:damage_types]).first || 'physical'} damage"
+    type = Array(w[:damage_types]).first || 'physical'
+    "#{name} at an object: #{dmg + Encounter::Severity.damage_bonus(type)} #{type} damage"
   end
 
   # A Healing Potion asks for a roll only to stop bleeding (T-08: the drinker

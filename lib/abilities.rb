@@ -182,6 +182,14 @@ module Abilities
     Effect.classify(str, context: context, damage_type: damage_type)
   end
 
+  # The damage a Spell writes in a failed Save's outcome ("2 major damage"), as
+  # Damage Objects. A Spell with any deals no default damage.
+  def written_damage(variant)
+    Array(variant['save']).flat_map { |s| Array(s['fail']) }
+                          .map { |str| classify_effect(str.to_s, damage_type: Array(variant['damage_type']).compact.first) }
+                          .select { |obj| obj[:kind] == :damage }
+  end
+
   def evaluate_damage(damage_object, success: 0, critical: 0, attribute: 0)
     Effect.evaluate_damage(damage_object, success: success, critical: critical, attribute: attribute)
   end

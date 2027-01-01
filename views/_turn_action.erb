@@ -52,6 +52,7 @@
   # Condition says so (frozen, pinned). No Move while it cannot move.
   break_free = (out_of_combat || incapacitated) ? nil : encounter_state.break_free_condition(acting[:combatant_id])
   break_free_only = break_free && encounter_state.break_free_only?(acting[:combatant_id])
+  move_only = !out_of_combat && !incapacitated && encounter_state.move_only?(acting[:combatant_id])
   break_free_btn = break_free && { key: 'break_free', label: break_free_label(break_free) }
   can_move = out_of_combat || incapacitated || encounter_state.can_move?(acting[:combatant_id])
   # No aggressive actions (encounter_design.md): Attack and a Spell's strike
@@ -71,6 +72,8 @@
                    []
                  elsif casting_now.any?
                    casts_ready.empty? ? [] : [{ key: 'cast', label: (casts_ready.size == 1 ? "Finish #{casts_ready.first[:spell]}" : 'Finish casting') }]
+                 elsif move_only
+                   can_move ? [{ key: 'move', label: 'Move' }] : []
                  elsif break_free_only
                    [break_free_btn]
                  else
@@ -85,16 +88,16 @@
   free_generic = out_of_combat ? [] : [{ key: 'end_turn', label: 'End Turn' }]
   # Draw (encounter_design.md → Draw): one button per piece not in hand.
   draw_cost = Encounter::Config.draw_cost
-  draw_from = (out_of_combat || incapacitated || break_free_only || casting_now.any?) ? nil : encounter_state.combatant(acting[:combatant_id])
+  draw_from = (out_of_combat || incapacitated || break_free_only || move_only || casting_now.any?) ? nil : encounter_state.combatant(acting[:combatant_id])
   draws = draw_from ? draw_pieces(draw_from).reject { |d| d[:drawn] } : []
   ready = draw_from && ready_draw_label(draw_from)
   # Draw a sheathed weapon / Sheathe weapons (encounter_design.md → Sheathed
   # and drawn weapons), in the category of the action each takes.
-  weapon_acts = (incapacitated || break_free_only || casting_now.any? || !(wc = encounter_state.combatant(acting[:combatant_id]))) ? [] : weapon_draw_options(wc)
+  weapon_acts = (incapacitated || break_free_only || move_only || casting_now.any? || !(wc = encounter_state.combatant(acting[:combatant_id]))) ? [] : weapon_draw_options(wc)
 
   # Special Abilities grouped by their action category (skipped when
   # incapacitated, since none can be used).
-  specials = (incapacitated || break_free_only || casting_now.any?) ? [] : special_options
+  specials = (incapacitated || break_free_only || move_only || casting_now.any?) ? [] : special_options
   special_by_cat = Hash.new { |h, k| h[k] = [] }
   specials.each { |o| special_by_cat[o[:activation].to_s] << o }
 
@@ -110,7 +113,8 @@
     ['reaction', 'Reaction',  react_generic, []]
   ]
 
-  awaiting_start = !out_of_combat && !encounter_state.turn_started?(acting[:combatant_id])
+  awaiting_start = !out_of_combat && !encounter_state.turn_under_way?(acting[:combatant_id])
+  ending = awaiting_start && encounter_state.turn_ending?(acting[:combatant_id])
   ma_label = (awaiting_start || main_actions.to_i.negative?) ? dash : main_actions.to_i.to_s
 %>
 <section class="turn-action" data-combatant-id="<%= acting[:combatant_id] %>">
@@ -136,7 +140,7 @@
       <button type="submit" formaction="/encounter/turn_saves/set" hidden></button>
       <% if save_rows.any? %>
         <div class="ta-sot-section ta-saves">
-          <h5 class="ta-sot-h">Afflictions due</h5>
+          <h5 class="ta-sot-h"><%= ending ? 'End of turn saves' : 'Afflictions due' %></h5>
           <% save_rows.each do |r| %>
             <div class="ta-save-row" data-affliction="<%= h r[:name] %>">
               <span class="ta-save-name"><%= h r[:label] %></span>
@@ -168,10 +172,12 @@
         <% if save_rows.any? { |r| !r[:rolled] } %>
           <button type="submit" formaction="/encounter/turn_saves/roll" class="ce-btn ce-btn-primary ta-confirm ta-roll-saves">Roll</button>
         <% else %>
-          <button type="submit" class="ce-btn ce-btn-primary ta-confirm">Start Turn</button>
+          <button type="submit" class="ce-btn ce-btn-primary ta-confirm"><%= ending ? 'End Turn' : 'Start Turn' %></button>
         <% end %>
+        <% unless ending %>
         <button type="submit" formaction="/encounter/automate_turn" class="ce-btn ta-automate-turn" title="Rolls its saves, applies its start of turn and ends the turn"<% if acting[:is_pc] %>
                 onclick="return confirm(<%= h("Automate #{acting[:name]}'s turn? Their saves are rolled and their turn ends.".to_json) %>)"<% end %>>Automate Turn</button>
+        <% end %>
       </div>
     </form>
   <% else %>

@@ -86,6 +86,27 @@ A **shield** lets you block (Chapter 10). The table below marks **metal armor**.
 
 {{table: Armor | columns: category=Category, material=Material, metal=Metal armor, base_price=Price in gold | label: Armor}}
 
+### Hardness and durability
+
+@player
+Armor and shields have **hardness** and **durability**, from their material and thickness. Hardness comes off damage aimed at the armor itself, not at its wearer. What is left comes off the armor’s durability.
+
+{{table: Materials | columns: hardness=Hardness, hit_points=Durability | label: Material}}
+
+{{table: Armor Category Defaults | columns: thickness=Thickness | label: Category}}
+
+Magical armor has {{Magic Hardness}} more hardness and {{Magic Durability}} more durability at +1. Both double with each further bonus.
+
+Armor that has lost a share of its durability takes a penalty:
+
+{{table: Durability States | columns: lost=Share lost, penalty=Penalty | label: State}}
+
+The worse penalty replaces the other. It comes off the armor’s damage reduction, and what that cannot cover comes off its damage resilience. A shield takes it on your blocks. Armor with no durability left is **destroyed** and does nothing.
+
+**Acid.** When a hit deals you acid damage, your armor takes that damage too, less its hardness. What your acid counter deals you each turn (Chapter 11) your armor also takes, ignoring hardness.
+
+*Example.* You wear plate mail, with hardness 10 and durability 90, and acid deals you 14 damage. The plate loses 4. On your next turns you take 7, 3 and 1, and so does the plate: it has 75 left.
+
 ## Proficiency
 
 @player
@@ -276,7 +297,7 @@ For a record of the haul, open a **Loot Archive** entry for the pile: a list of 
 | `properties` | list of Property Application | `[]` | Ordered. Each entry is `{name: string, subtype: string or null, cost: number or null}` — `cost` mirrors the catalog cost at attach time so a later catalog edit does not retroactively reprice stored Stacks. |
 | `inscribed_spells` | list of string | `[]` | Spell names written into the item. Empty for items without `inscribable: true`. |
 | `stored_spell` | string or null | null | Single-slot spell storage. |
-| `durability_damage` | integer | 0 | Stored only. |
+| `durability_damage` | integer | 0 | Durability an Armor or Shield has lost (*Hardness and durability*). |
 | `name_override` | string or null | null | Replaces the Generated Display Name when set. |
 | `equipped` | boolean | false | Equipped status. Identity field. |
 | `value_in_gold` | number or null | null | Per-Stack Gold value. Required for Gem and Currency Stacks; null for everything else. Identity field for Gems. |
@@ -470,7 +491,15 @@ A Weapon's `base_damage` is its **damage field** — the amount the weapon adds 
 
 Input: a Stack with `category == Armor`.
 
-Returns *Get Item Details* extended with: `damage_reduction`, `material`, `base_hardness`, `effective_hardness` (`base + Hardness Per Tier × tier`), `hit_points_formula`, `thickness`, `resilience_increment`, `resilience` (`tier × increment`; 0 for Shields and Armor with null increment), `is_metal_armor` (the catalog entry's `metal` flag; default false).
+Returns *Get Item Details* extended with: `damage_reduction`, `material`, `base_hardness`, `effective_hardness` (the Material's plus the magic bonus's), `durability` (`{hardness, max, left, state, penalty}`: `max` is the Material's formula plus the magic bonus's, `state` one of the Durability States, `destroyed`, or absent while the item is fine), `hit_points_formula`, `thickness`, `resilience_increment`, `resilience` (`tier × increment`; 0 for Shields and Armor with null increment), `is_metal_armor` (the catalog entry's `metal` flag; default false).
+
+### Damage Armor
+
+Inputs: Owner ID, an amount, `ignore_hardness` (default false).
+
+Behavior: takes the amount, less the hardness unless it is ignored, off the durability of the body armor the Owner wears, never its shield, down to nothing left. The loadout is posted again, so the penalty counts at once. *Inventory in effect* treats a destroyed item as inert: it stays in the Inventory and gives nothing. An item whose magic is suppressed keeps the hardness and durability it was made with.
+
+Returns: the item's name, what it lost and its state; nothing when it lost none.
 
 ### Is Item-Only?
 
@@ -1232,7 +1261,7 @@ campaign data, not Equipment rules.
 - **Validation that Property references on Loot Table rows exist in the Properties catalog.**
 - **Cross-config validation** (`tier_hidden_for` Categories real, Material names declared, etc.).
 - **Migration if a future Property is named `none`.** The reserved key in `properties_weighted` collides.
-- **Combat-driven Durability Damage.** The counter is stored; nothing currently writes it.
+- **Repair, and what else can break.** Craft checks to repair armor are to come: until then the DM sets the durability lost on the sheet's Inventory. Only body armor is damaged by the server (acid). A Sunder is applied by the DM. Weapons, rings and cloaks have no hardness or durability.
 - **Removing a Provenance Mark.** Not designed.
 - **Crafting.** Essence Shards are priced but the rules that spend them are not designed.
 - **Tattoo removal.** A spell is planned; it will have its own drawbacks.

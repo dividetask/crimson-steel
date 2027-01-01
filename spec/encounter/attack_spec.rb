@@ -277,7 +277,7 @@ RSpec.describe 'Encounter::State#resolve_attack_payload (weapon-aware)' do
     expect(out[:net_dos]).to eq(5)
     expect(out[:damage]).to eq(9)               # base 4 + net 5
     expect(out[:damage_type]).to eq('fire')
-    expect(out[:severity_map]).to eq(moderate: 10) # fire +1 per hit
+    expect(out[:severity_map]).to eq(moderate: 10) # fire +1
   end
 
   it 'reports weapon Bleed and Combat-Pool spends, and applies Bleed on a hit' do
@@ -533,7 +533,7 @@ RSpec.describe 'Encounter::State#resolve_attack_payload (weapon-aware)' do
       expect(out[:damage]).to eq(2 + (5 - 3))     # base + the non-flavored Successes
       expect(out[:enchantment][:damage]).to eq(3 + 1 + 2) # bonus + Success + Critical
       expect(out[:enchantment][:damage_type]).to eq('fire')
-      expect(out[:enchantment][:severity_map]).to eq(moderate: 7) # fire: moderate, +1 per hit
+      expect(out[:enchantment][:severity_map]).to eq(moderate: 7) # fire: moderate, +1
     end
 
     it 'a Force strike (Spiritual Weapon) inflicts no Bleeding' do
@@ -553,8 +553,8 @@ RSpec.describe 'Encounter::State#resolve_attack_payload (weapon-aware)' do
       out = hit(s, atk, tgt, { enchantment: flaming, bleed: 3 })
       expect(out[:bleed]).to eq(0)
       expect(out[:damage_math][:bleed][:no_bleed]).to eq('fire')
-      expect(out[:enchantment][:bleed_reduction]).to eq(5 + 6)
-      fire = out[:enchantment][:severity_map].values.sum # 6, +1 on a hit
+      expect(out[:enchantment][:bleed_reduction]).to eq(5 + 7)
+      fire = out[:enchantment][:severity_map].values.sum # 6, +1 as all fire damage
       expect(cond.state.afflictions.dig('bleeding', :potency).to_i).to eq([before - (5 + fire), 0].max)
     end
 
@@ -564,9 +564,9 @@ RSpec.describe 'Encounter::State#resolve_attack_payload (weapon-aware)' do
       before = cond.state.afflictions['bleeding'][:potency]
       s = state(cond)
       tgt = s.add_combatant('2')
-      out = s.apply_damage(tgt[:id], 3, 'fire', hit: false)
-      expect(out[:bleed_reduced]).to eq(5 + 3)
-      expect(cond.state.afflictions.dig('bleeding', :potency).to_i).to eq(before - 8)
+      out = s.apply_damage(tgt[:id], 3, 'fire')
+      expect(out[:bleed_reduced]).to eq(5 + 4)
+      expect(cond.state.afflictions.dig('bleeding', :potency).to_i).to eq(before - 9)
       expect(s.apply_damage(tgt[:id], 3, 'slashing')[:bleed_reduced]).to eq(0)
     end
 
@@ -579,6 +579,25 @@ RSpec.describe 'Encounter::State#resolve_attack_payload (weapon-aware)' do
       expect(out[:damage]).to eq(0)                           # 2 base + 2 Successes, all reduced
       expect(out[:enchantment][:damage]).to eq(3 + 1 + 2 - 2) # 2 of the 6 left over
       expect(out[:enchantment][:math][:reduced]).to eq(2)
+    end
+
+    it 'fire damage reduced to 0 still deals 1; a 0 the DM types deals none' do
+      cond = Conditions::Instance.new
+      s = state(cond)
+      atk = s.add_combatant('1'); tgt = s.add_combatant('2')
+      allow(s).to receive(:defender_reduction).and_return(50)
+      expect(hit(s, atk, tgt, { enchantment: flaming }, commit: false)[:enchantment][:severity_map]).to eq(moderate: 1)
+      hit(s, atk, tgt, { enchantment: flaming })
+      expect(cond.state.hp_damage.values.sum).to eq(1)
+      hit(s, atk, tgt, { enchantment: flaming.merge(damage_type: 'acid') })
+      expect(cond.state.hp_damage.values.sum).to eq(1)
+      s.resolve_attack_payload(
+        target_id: tgt[:id], attack_kind: 'melee', commit: true, override: { enchant_damage: 0 },
+        weapon: { damage_types: ['slashing'], threshold: 5, base_damage: 2, bonus_damage: 3, enchantment: flaming },
+        attacker: { id: atk[:id], dice: 2, speed: 2, successes: 2, faces: [7, 8] },
+        enchant: { dice: 2, successes: 3, tn: 6, faces: [7, 10] }, defense: { choice: 'none' }
+      )
+      expect(cond.state.hp_damage.values.sum).to eq(1)
     end
 
     it 'Merciful turns that damage into 2 Shock a point' do

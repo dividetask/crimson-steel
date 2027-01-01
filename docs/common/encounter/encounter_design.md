@@ -168,15 +168,13 @@ Any hit dealing zero or less damage is considered a miss. A hit that deals physi
 @player
 Physical damage (bludgeoning, slashing and piercing) is split by severity (Chapter 11). Every other damage type lands whole at one severity:
 
-| Damage type | Severity | Side effect |
-| --- | --- | --- |
-| fire | {{damage_types > fire > severity}} | +{{damage_types > fire > mechanics > 0 > amount}} damage on every hit. Fire damage lowers the potency of the target’s bleeding by {{damage_types > fire > mechanics > 1 > constant}} plus the damage dealt, and a weapon with the fire property causes no bleeding. |
-| cold | {{damage_types > cold > severity}} | The target gains shock equal to the damage dealt. |
-| acid | {{damage_types > acid > severity}} | The damage dealt is added to the target’s acid counter. |
-| electricity | {{damage_types > electricity > severity}} | Against metal armor, you gain {{damage_types > electricity > mechanics > 0 > amount}} successes. |
-| radiant | {{damage_types > radiant > severity}} | Against undead it is {{damage_types > radiant > mechanics > 0 > to}}. |
-| emotional | {{damage_types > emotional > severity}} | Each ace counts {{damage_types > emotional > mechanics > 0 > amount}}. |
-| force | {{damage_types > force > severity}} | A hit causes no bleeding. |
+{{table: damage_type_effects.yaml > Damage Type Effects | columns: severity=Severity, effect=Effect, lighter=Penalty (lighter), heavier=Penalty (heavier) | label: Damage type}}
+
+A spell that also inflicts one of the **penalties** says so. The damage does not do it by itself.
+
+Necrotic damage heals undead by what it would have dealt: major wounds first, then moderate, then minor.
+
+Chapter 9 says what acid does to armor (*Hardness and durability*).
 
 Fire, cold, acid and electricity are **elemental** damage.
 
@@ -235,6 +233,7 @@ Play is always in one of five **Phases**: Combat, Looting, Traveling, Social, or
 | `initiative_string` | string | Per *Initiative String* in the glossary. Empty until first Reroll Initiative. |
 | `combat_pool_spent` | integer | Combat Pool dice spent so far in this turn. At *Start Combat* it is set to the full pool size so every Combatant begins with an **empty** pool; the pool refills (reset to 0, then raised by the Shock consumed) when the Combatant's turn is started (*Start Turn*), **not** at end of turn and not when the turn comes round. Remaining is derived as `Get Combat Pool − combat_pool_spent`. |
 | `turn_started` | boolean | False while a turn that has passed to the Combatant waits on its Affliction Saves, until the Game Master starts it (*Start Turn*). A turn with no Save due is started as it passes. A Combatant stored without it counts as started. |
+| `turn_ending` | boolean | True while a turn that is over waits on its end of turn Saves (*Saves at the end of a turn*). |
 | `upkeep_done` | boolean | True when the turn upkeep has run already for a turn that waits to be started. *Start Turn* then does not run it again. |
 | `turn_saves` | map | The Affliction Saves rolled, and the players' Rolls the Game Master approved, for a turn that waits to be started (*Saves at the start of a turn*), by Affliction name: `approved`, `fudge`, `circumstance`, `dois`, `amount`, `potency`. Emptied when the turn starts and when it passes to someone else — not while a turn given back goes on (*Back A Turn*). |
 | `started_tick` / `upkeep_tick` / `ended_tick` | integer or null | The Time Tick (counted from the start of Combat, `elapsed_time_ticks`) in which the Combatant's turn was last started, its turn upkeep last ran, and its turn was last ended. What the start and the end of a turn do happens once a Time Tick (*Start Turn* → Once a turn). Cleared at *Start Combat*. |
@@ -460,7 +459,7 @@ Behavior, for the Acting Combatant whose turn has not been started (anyone else:
 8. Run *End Channels And Casts Of Those Who Cannot Act*: the upkeep can drop the Combatant whose turn it is.
 9. Persist.
 
-**Saves are rolled at the start of the turn.** The Affliction Saves the Combatant owes this Round (*Affliction scheduling*) — a Bleeding save — are rolled while the turn waits to be started, and land when it starts. None is left for the end of the turn. A Save that takes an action to make (*Break Free*) is the Combatant's own, on its turn.
+**Saves are rolled at the start of the turn.** The Affliction Saves the Combatant owes this Round (*Affliction scheduling*) — a Bleeding save — are rolled while the turn waits to be started, and land when it starts. Only a Free Save that says so is made at the end of the turn (*Saves at the end of a turn*). A Save that takes an action to make (*Break Free*) is the Combatant's own, on its turn.
 
 ### Saves at the start of a turn
 
@@ -480,11 +479,20 @@ A Condition laid by a Spell whose `target_escape_save` is a free action (Confusi
 
 - **Due** at the start of every turn the Creature takes while the Condition lasts, the first being its next turn after the cast. Each is made once a turn. Outside Combat none is rolled.
 - **One Save per Spell**, however many Conditions the Spell laid.
-- **The Roll** is the named Save at its Dice Cap, with the modifiers of an Affliction's Save: the Creature's own and its Inherent Bonus, less the caster's Inherent Bonus. The casting check does not oppose it, and there is no Potency.
+- **The Roll** is the named Save at its Dice Cap, with the modifiers of an Affliction's Save: the Creature's own and its Inherent Bonus, less the caster's Inherent Bonus. Those of the Conditions the Save ends are left out (`../conditions/conditions_design.md` → *Conditions*); a Turn Save is against its damage, so it keeps them. The casting check does not oppose it, and there is no Potency.
 - **A made Save** reaches the Default Success Threshold and ends every Condition the Spell laid, or those its `ends` names (`on_success: step_down`: moves each one step down its ladder; `end_of_turn`: each lasts until the end of this turn, and is not saved against again). Otherwise they stay. The Game Master may change which of the two it is until the turn starts.
 - It is kept in `turn_saves` under `free_save_<source>`: `amount` 1 when the Conditions stay, 0 when they end, and no `potency`.
 - **A Turn Save** (`../abilities/abilities_design.md` → *Turn Save*) is rolled the same way, beside them. It ends nothing: a failed one costs its Creature the damage, less its damage reduction and Tier Mismatch. `amount` is 1 when the damage is taken, 0 when not.
 - Any other damage a Spell repeats until the Save is made is dealt by the Game Master.
+
+#### Saves at the end of a turn
+
+A Free Save whose `target_escape_save` has `when: end of turn` (Fear, Mockery) is made at the end of each of its Creature's turns instead, the turn the Condition was laid in included when it is the Creature's own.
+
+- **The turn waits to end.** Ending the turn of a Combatant that owes one sets `turn_ending`: the turn is over and offers no action, but has not passed on. The Saves are rolled, approved and changed as those at the start of a turn are, and kept in `turn_saves`. They land when the Game Master ends the turn, before *Advance Turn* and so before its Per-Turn Cleanup counts a turn off.
+- A Condition stepped down keeps the turns it had left and is saved against again at the end of the next turn.
+- *Automate Turn* rolls them too, and waits for nothing.
+- A turn given back (*Back A Turn*) or stepped back to has had its end: it owes none a second time.
 
 ### Automate Turn
 
@@ -621,11 +629,11 @@ Returns: whether it was freed, the Condition, what was left in its place, the di
 A Condition laid by a Spell whose `target_escape_save` has a full turn action (Blinding Flash) is broken free of by a save instead (`../abilities/abilities_design.md` → *Target Escape Save*). The Condition carries the escape save in its metadata (`escape`), so the Creature can still save after the cast is over.
 
 - **The option** is *Save Again (<Condition>)*, in Break Free's place.
-- **The roll** is the named Saving Throw at its Dice Cap, with the Creature's own save Modifiers, less the Condition's own penalty when the escape save is `unpenalized`. It costs no Combat Pool, and Luck may be spent on it.
+- **The roll** is the named Saving Throw at its Dice Cap, with the Creature's own save Modifiers, less the Condition's own (`../conditions/conditions_design.md` → *Conditions*). It costs no Combat Pool, and Luck may be spent on it.
 - **A full turn action.** It is refused unless every Main Action of the turn is still unspent. It spends all of them and ends the full round attack, whether or not the save is made.
 - **A made save** reaches the Default Success Threshold. It ends the Condition, or, with `on_success: step_down`, lays the next less severe step of the Condition's ladder for the turns it had left (blind → clouded vision → dazzled → none). The step keeps the escape save, so the Creature can save against it on a later turn.
 
-A free action escape save (`action: free`) is not offered here: it is a Free Save, rolled before the turn starts (*Saves at the start of a turn*).
+A free action escape save (`action: free`) is not offered here: it is a Free Save, rolled before the turn starts or ends (*Free Saves*).
 
 ### Can Move?
 
@@ -635,9 +643,7 @@ Returns: boolean. False while a Condition sets the Creature's movement to nothin
 
 ### Apply Damage
 
-Inputs: defender Combat ID, raw damage integer, Damage Type name, optional `threshold` (used only for Damage Types that Runtime-Bucket), optional `hit` (boolean, default true).
-
-`hit = false` is damage that is not a hit — Burning, a lingering Area — and skips the Damage Type's `damage_per_hit` adjustment.
+Inputs: defender Combat ID, raw damage integer, Damage Type name, optional `threshold` (used only for Damage Types that Runtime-Bucket).
 
 Behavior: Run the *Severity Calculation* pipeline (see Operations) and call Conditions' `APPLY_HIT_POINT_DAMAGE` with the resulting `{minor, moderate, major}` map. Apply Damage Type Mechanic side effects (e.g. Acid → call Conditions' `APPLY_ACID_DAMAGE`; Cold → call Conditions' Shock apply). If the defender has any Concentration entries or Casting entries, trigger one Concentration Save per entry (see *Concentration Damage Save* in Operations); on a failed save, call *End Concentration* for the matching Concentration entry, or *Cancel Long Cast* with `reason: damage` for the matching Casting entry.
 
@@ -826,6 +832,13 @@ Input: Combat ID. Returns: boolean. Delegates to Conditions.
 Input: Damage Type name.
 
 Returns: the integer `critical_modifier` to put on the attacker's Roll for a Roll resolving an attack of that Damage Type. Reads the Type's `critical_value` Mechanic from `encounter_config.yaml`. When the Type has no `critical_value` Mechanic, returns the Roll struct default (`critical_modifier = 2`). Used at Roll-construction time, not in the damage pipeline.
+
+**Emotional effects.** An Ace counts the `emotional` Type's `critical_value` on these Rolls (`critical_modifier`), for success and damage alike:
+
+- the casting Roll of a Spell with the `emotional` descriptor;
+- the extra dice of an emotional weapon.
+
+Saving Throws, defenses (Dodge, Parry, Block) and the weapon's own attack dice count an Ace as usual. Every Spell that deals emotional damage carries the descriptor.
 
 ### Tier Mismatch modifiers
 
@@ -1088,10 +1101,13 @@ Combat takes raw damage + Damage Type and turns it into per-Severity Hit Point D
 
 1. Look up the Damage Type catalog entry. If the entry declares a `parent`, inherit `severity` and `mechanics` from the parent (and recursively up the chain). The entry's own fields override what it inherits. Read the resolved declared Severity (or `runtime_bucketed: true`) and the resolved Mechanic list.
 2. Apply pre-bucketing Mechanics:
-   - `damage_per_hit` adjustments (skipped for damage that is not a hit).
+   - `damage_bonus`: added to all damage of the Type (a hit, a splash, a made
+     save, Burning, a lingering Area), after every reduction. Damage reduced
+     to 0 still deals it.
    - `damage_multiplier` factors.
    - `upgrade_severity` and other conditional tags
-     (`target_has_metal_armor`, `target_has_subtype:undead`, etc.) —
+     (`target_has_subtype:undead`, etc.: a tag, or a Race the Creature's own
+     descends from) —
      interpreted here against equipment / Creature state read through
      `creature_lookup`.
 3. Determine Severity:
@@ -1106,9 +1122,20 @@ Combat takes raw damage + Damage Type and turns it into per-Severity Hit Point D
 4. Call Conditions' `APPLY_HIT_POINT_DAMAGE` with the resulting `{minor, moderate, major}` map.
 5. Apply post-damage side-effects:
    - Acid → call Conditions' `APPLY_ACID_DAMAGE`.
-   - Cold → call Conditions' Shock apply with the damage amount.
-   - Damage Types may declare additional `inflict` Mechanics that route
-     through Conditions' generic effect application.
+   - `inflict` → `shock`: Conditions' Shock counter rises by the damage divided
+     by `divisor`. Any other Effect Name: *Apply Named Effect* for `turns` of
+     the Creature's own turns. Nothing below `at_least` damage.
+   - `heal_instead` (when its condition holds: necrotic on undead) → no damage
+     and no other side effect. Conditions' *Apply Heal* with the damage as
+     major, so it heals major wounds first, then moderate, then minor.
+   - `corrode_armor` → Equipment's *Damage Armor* with the damage dealt. What
+     the Acid Counter deals at a turn's start does the same, ignoring hardness.
+
+`circumstance_against` is no part of this pipeline: the attack and cast builders
+give the Roll its Circumstance Bonus against a wearer of metal armor (the Armor
+table's `metal`, shields included), and it counts in the damage as every bonus
+does. One casting Roll that meets several saving creatures cannot carry it for
+some of them, so each wearer takes it as a penalty on its own Save instead.
 
 ### Affliction scheduling (combat)
 
@@ -1123,7 +1150,7 @@ Conditions stores a Creature's Conditions and says what each one carries (`condi
 **Turn upkeep.** When a Combatant's turn is started (*Start Turn*), in this order:
 
 1. *Clear Expired Effects* for the current Round.
-2. **Burning.** A Creature that is Burning N takes N fire damage through *Apply Damage* with `hit = false`: burning is not a hit, so the fire Damage Type's per-hit adjustment does not add to it. N is Conditions' *Burning Amount*: the highest N among its Burning Effects — several fires do not add up. Fire damage leaves an elemental wound, so a burning Creature does not regenerate.
+2. **Burning.** A Creature that is Burning N takes N fire damage through *Apply Damage*, which adds the fire Damage Type's `damage_bonus`: Burning 3 deals 4. N is Conditions' *Burning Amount*: the highest N among its Burning Effects — several fires do not add up. A Spell that lays Burning sets N: the damage it deals the target divided by `Burning Damage Divisor`, never below the Spell's Tier. Fire damage leaves an elemental wound, so a burning Creature does not regenerate.
 3. **Acid Counter.** A Creature with an Acid Counter takes what Conditions' *Resolve Acid Turn Start* returns: the counter is divided by {{Acid Counter Decay Divisor}} (rounded down) and the rest dealt as Minor damage, with no Severity Calculation, no reduction and no Damage Type side effect — the tick adds nothing to the counter. Like any acid damage it leaves an elemental wound, so the Creature does not regenerate.
 4. **Lingering Areas.** A Creature whose Token stands in an Area that lingers takes that Area's damage — *Lingering Areas*, below.
 5. **Regeneration.** A Creature with the `regeneration` Ability mends through Conditions' *Regenerate Turn*, asked for Tier + {{Regeneration Minor Per Turn Bonus}} Minor Damage (Tier 0 counts as {{Tier Zero Value}}, rounded down after the sum), and through *Regenerate Hourly Majors*.
@@ -1137,7 +1164,7 @@ The upkeep runs before the turn's Main Actions are granted, so an Effect that ha
 **Lingering Areas.** An Area whose `linger` is set (`../abilities/abilities_design.md` → *Area*; the Elemental Ladder's Tier 3) keeps hurting for as long as its Zone stands. When the cast is committed, what it deals is fixed and kept with its Zone Effect (`metadata.linger`): the default Spell damage on no Successes — the `linger` mod of the casting attribute + every bonus on the casting roll — with the Spell's Damage Type and its caster's Tier.
 
 - **Who.** Each Creature that starts its turn with its Token inside the Zone on the active Map: the Token's centre within the circle's radius, or within the square. That is how the Map catches Creatures for the cast itself. The caster is no exception, unless the Area `spares_caster`. A Creature with no Token takes nothing.
-- **What.** The kept damage, doubled for a Race the Area's `double` names, with no roll and no save, less the Tier Mismatch reduction (against the caster's Tier at the cast) and the Creature's own damage reduction, through *Apply Damage* with `hit = false`. Several Areas each deal their own.
+- **What.** The kept damage, doubled for a Race the Area's `double` names, with no roll and no save, less the Tier Mismatch reduction (against the caster's Tier at the cast) and the Creature's own damage reduction, through *Apply Damage*. Several Areas each deal their own.
 - **How long.** Through the Round the Zone ends in: the caster's turn in that Round takes it off the Map, after the upkeep of that turn (*Area Spells place a Zone*).
 - **Shown.** What the upkeep dealt is kept on the Combatant until its next turn begins (`turn_start`) and is named on its turn panel.
 
@@ -1154,13 +1181,15 @@ A second cast of the same Spell by the same caster places a Zone of its own; the
 | Flag | Main Actions granted | Carried by |
 |---|---|---|
 | `no_main_actions` | none | stunned |
-| `single_main_action` | one | distracted |
+| `single_main_action` | one | distracted, nauseated |
 
 `no_main_actions` wins when both apply. A turn that begins with fewer than `MAIN_ACTIONS_PER_TURN` Main Actions has no full round attack (`weapon_attacks_only` starts `false`).
 
 A stunned Creature keeps its place in the order: its turn comes up with no Main Actions and an empty Combat Pool (the Condition sets its Combat Pool to nothing, which *Get Combat Pool* reads through Conditions' *Adjust Value*). A Target Escape Save is offered whatever the Condition takes away: a stunned Creature still makes a full turn one (*Break Free → Save Again*), and a free one (Hideous Laughter) is rolled before the turn starts, so a Creature that makes it has its whole turn. A Creature whose Condition carries `cannot_act` (paralyzed, unconscious) is skipped (*A Creature that cannot act is skipped, not passed over*, above); the Dead are passed over.
 
-**No reactions.** *Creature Can React?* closes every Reaction to a Combatant that cannot act, whose Condition carries `cannot_react` (distracted, frozen, pinned, casting), or that is in the middle of a Long Cast (*Long Cast → While casting*) — see *Defensive Actions → No reactions*.
+**Move only.** While one of the Creature's Conditions carries `move_only` (nauseated), the only action it is offered is a Move, and End Turn: no other Main Action, no *Break Free*, and no Bonus or Free Action (a Draw, a Five-Foot Step, a conjured weapon's free attack). Ending a Spell or a Long Cast takes no action, so it stays.
+
+**No reactions.** *Creature Can React?* closes every Reaction to a Combatant that cannot act, whose Condition carries `cannot_react` (distracted, nauseated, frozen, pinned, casting), or that is in the middle of a Long Cast (*Long Cast → While casting*) — see *Defensive Actions → No reactions*.
 
 **Cast only.** While one of the Creature's Conditions carries `cast_only` (casting), its turn is given to a cast: *Cast Only?* is true and the turn offers what *Long Cast → While casting* leaves it, and nothing else.
 
@@ -1341,4 +1370,3 @@ Mutations write `encounter_data.json` atomically. Reads at startup are tolerant:
 - **Non-divisible Turns Per Round mixes.** When a Combatant's `Turns Per Round[tier]` does not divide cleanly into the active Time Ticks Per Round (e.g., 3 vs 5), the floor-midpoint formula produces unevenly-spaced time ticks. Needs explicit LCM-based handling.
 - **Initiative reroll edge cases.** Multiple iterations of Insight on the same dice list may repeatedly pick the same die unless values change.
 - **Reserved Defense Dice / ally-block flow** (e.g. Spiritual Shield). Combat's Granted Action registry can carry such an action, but the exact integration with the attack pipeline depends on the pipeline landing first.
-- **Metal Armor classification.** Listed as a configurable list in `encounter_config.yaml` for now; will likely move to Equipment when that domain is designed.

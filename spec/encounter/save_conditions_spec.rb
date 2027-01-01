@@ -58,28 +58,47 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
   describe 'the cold and lightning ladders' do
     def names = target_conditions.map { |c| c[:name] }
 
-    it 'hampers a creature that fails against Ice Ball' do
+    it 'hampers a creature that Ice Ball deals enough damage to' do
       expect(cast('Ice Ball', save: 0)['outcome']).to eq('failed_save')
       expect(names).to eq(['hampered'])
       expect(target_conditions.first[:turns_left]).to eq(1)
     end
 
-    it 'freezes a creature in place that fails against Ice Storm, and hampers one that saves' do
-      cast('Ice Storm', save: 0)
-      expect(names).to eq(['partially_frozen'])
-      @cond['2'].remove_condition('partially_frozen') rescue nil
-      @cond.delete('2')
-      cast('Ice Storm', save: 5)
-      expect(names).to eq(['hampered'])
+    it 'lays the spell\'s own effect on a fumble alone' do
+      { 'Ice Ball' => 'partially_frozen', 'Ice Storm' => 'partially_frozen', 'Ball Lightning' => 'stunned',
+        'Thunderstorm' => 'stunned', 'Sacred Orb' => 'dazzled' }.each do |spell, condition|
+        { -1 => false, -2 => true }.each do |save, laid|
+          @cond.clear
+          cast(spell, save: save)
+          expect(names.include?(condition)).to be(laid), "#{spell} #{save}"
+        end
+      end
     end
 
-    it 'shocks a creature that fails against Ball Lightning by the damage it took' do
+    it 'leaves what the damage type does out of the elemental spells' do
+      { 'Electricity' => 'shock', 'Cold' => 'hampered' }.each do |series, effect|
+        (0..3).each { |t| expect(Abilities.lookup(series, axis_index: t)['save'].to_s).not_to include(effect) }
+      end
+    end
+
+    it 'shocks a creature that fails against Ball Lightning by a quarter of the damage' do
       out = cast('Ball Lightning', save: 0)
       dealt = out['applied'].find { |e| e['kind'] == 'damage' }['severity_map'].values.sum
-      expect(dealt).to be > 0
-      expect(out['applied']).to include('kind' => 'shock', 'amount' => dealt)
-      expect(@cond['2'].state.shock).to eq(dealt)
+      expect(dealt).to be >= 4
+      expect(@cond['2'].state.shock).to eq(dealt / 4)
+      expect(names).to eq([])
     end
+
+    it 'adds the bonus against metal armor to the damage' do
+      dealt = -> { cast('Ball Lightning', save: 0, commit: false)['applied'].find { |e| e['kind'] == 'damage' }['severity_map'].values.sum }
+      allow(Equipment.instance).to receive(:metal_armor?).and_return(false, true)
+      plain = dealt.call
+      expect(dealt.call).to eq(plain + 1)
+    end
+  end
+
+  it 'adds no default damage to the damage Call of Kali Ma writes in its Save' do
+    [0, 5].each { |save| expect(cast('Call of Kali Ma', save: save)['applied'].to_a.map { |e| e['kind'] }).not_to include('damage') }
   end
 
   it 'lays the fail Condition for the Spell\'s turns on a target that fails' do
@@ -165,6 +184,46 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     held = @cond['2'].break_free_conditions.first
     expect(held).to include(save: 'dex')
     expect(held[:escape]).to include('action' => 'full turn', 'on_success' => 'step_down')
+  end
+
+  it 'ends the penalty of Mockery outright on an end of turn save, at every Tier but 0' do
+    { ['Biting Words', 0] => 'flustered', ['Ridicule', 0] => 'rattled', ['Scathing Satire', 0] => 'humiliated',
+      ['Scathing Satire', 5] => 'flustered' }.each do |(spell, save), condition|
+      @cond.clear
+      cast(spell, save: save)
+      due = @cond['2'].free_saves(at: 'end of turn')
+      expect(due.flat_map { |f| f[:conditions].map { |c| c.values_at(:name, :leaves) } }).to eq([[condition, nil]]), spell
+      @cond['2'].end_free_save(due.first[:key])
+      expect(target_conditions).to eq([])
+    end
+    cast('Petty Mockery', save: 0)
+    expect(target_conditions.map { |c| c[:name] }).to eq(['flustered'])
+    expect(@cond['2'].free_saves).to eq([])
+  end
+
+  it 'leaves the casting attribute out of the damage of Fear' do
+    require 'spell_detail'
+    (2..3).each do |t|
+      expect(SpellDetail.view(Abilities.lookup('Fear', axis_index: t))[:damage]).to eq('Successes + casting roll bonuses')
+    end
+    expect(SpellDetail.view(Abilities.lookup('Fire', axis_index: 2))[:damage]).to eq('Successes + Half Mod + casting roll bonuses')
+    dealt = ->(spell) { cast(spell, save: 0, commit: false)['applied'].find { |e| e['kind'] == 'damage' }['severity_map'].values.sum }
+    allow(Equipment.instance).to receive(:metal_armor?).and_return(false)
+    expect(dealt.call('Ball Lightning') - dealt.call('Standard Fear')).to eq(9) # half of 18
+  end
+
+  it 'lays Fear with its end of turn save, one step down, at every Tier but 0' do
+    { -2 => 'panicked', 0 => 'frightened', 5 => 'shaken' }.each do |save, condition|
+      @cond.clear
+      cast('Lesser Fear', save: save)
+      due = @cond['2'].free_saves(at: 'end of turn')
+      expect(due.flat_map { |f| f[:conditions].map { |c| c[:name] } }).to eq([condition])
+      expect(@cond['2'].free_saves(at: 'start of turn')).to eq([])
+    end
+    @cond.clear
+    cast('Trivial Fear', save: 0)
+    expect(target_conditions.map { |c| c[:name] }).to eq(['shaken'])
+    expect(@cond['2'].free_saves).to eq([])
   end
 
   it 'deals emotional damage with its Condition, half and the lesser one on a success (Standard Fear)' do

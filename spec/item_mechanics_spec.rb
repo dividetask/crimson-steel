@@ -18,7 +18,8 @@ RSpec.describe ItemMechanics do
     m = described_class.for(stack(item: 'Leather armor', tier: 1), cat)
     expect(m[:kind]).to be_nil
     expect(m[:lines]).to eq(["Damage Reduction 1: every hit's damage is reduced by 1 (Light armor).",
-                             "Damage Resilience 1: Tier 1 × 1 for Light armor — more damage is needed to raise a wound's Severity."])
+                             "Damage Resilience 1: Tier 1 × 1 for Light armor — more damage is needed to raise a wound's Severity.",
+                             'Hardness 7. Durability 25 of 25.'])
   end
 
   it 'says nothing of a mundane weapon' do

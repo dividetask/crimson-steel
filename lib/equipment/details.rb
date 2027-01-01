@@ -1,3 +1,5 @@
+require_relative '../abilities/formula'
+
 module Equipment
   # The three detail-fetchers. Each returns a plain Hash so callers
   # (Combat, UI) read everything about a Stack from one call. See
@@ -124,19 +126,47 @@ module Equipment
       mat = catalog.materials[material] || {}
       base_hardness = mat['hardness']
       increment = cat_defaults['resilience_increment']
+      wear = durability(stack, catalog)
+      # Wear comes off the Damage Reduction, what that cannot cover off the Resilience.
+      reduction = cat_defaults['damage_reduction']
+      resilience = increment.nil? ? 0 : stack.tier * increment
+      penalty = reduction.nil? || wear.nil? ? 0 : wear[:penalty]
+      over = [penalty - reduction.to_i, 0].max
 
       base.merge(
-        damage_reduction: cat_defaults['damage_reduction'],
+        damage_reduction: reduction && [reduction - penalty, 0].max,
         material: material,
         base_hardness: base_hardness,
-        effective_hardness: (base_hardness.nil? ? nil : base_hardness + catalog.hardness_per_tier * stack.tier),
+        effective_hardness: wear && wear[:hardness],
+        durability: wear,
         hit_points_formula: mat['hit_points'],
         thickness: cat_defaults['thickness'],
         resilience_increment: increment,
-        resilience: (increment.nil? ? 0 : stack.tier * increment),
+        resilience: [resilience - over, 0].max,
         is_metal_armor: !!defn['metal']
       )
     end
+
+    # Hardness and durability of an Armor or Shield Stack (equipment_design.md →
+    # Hardness and durability): { hardness:, max:, left:, state:, penalty: }.
+    # `state` is nil while it is fine. Nil for what has no Material or thickness.
+    def durability(stack, catalog)
+      it = catalog.item_type(stack.item_type)
+      return nil unless it && it[:category] == 'Armor'
+      defn = it[:definition]
+      mat  = catalog.materials[defn['material']] || {}
+      thickness = (catalog.armor_category_defaults[defn['category']] || {})['thickness']
+      return nil unless mat['hit_points'] && thickness
+      tier = stack.made_tier || stack.tier
+      max  = Abilities::Formula.evaluate(mat['hit_points'].to_s, 'thickness' => thickness).to_i + catalog.magic_durability(tier)
+      lost = [stack.durability_damage, max].min
+      state, rule = catalog.durability_states.select { |_, r| lost.positive? && lost >= max * r['lost'].to_f }.max_by { |_, r| r['lost'].to_f }
+      state, rule = 'destroyed', {} if lost >= max
+      { hardness: mat['hardness'].to_i + catalog.magic_hardness(tier), max: max, left: max - lost,
+        state: state, penalty: rule.to_h['penalty'].to_i }
+    end
+
+    def destroyed?(stack, catalog) = stack.durability_damage.positive? && durability(stack, catalog).to_h[:state] == 'destroyed'
 
     # Sum a Creature's defensive mitigation across its equipped Armor
     # and Shield Stacks (both live in the 'Armor' Item Category). Null

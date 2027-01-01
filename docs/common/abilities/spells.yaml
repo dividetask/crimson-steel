@@ -42,9 +42,9 @@ Electricity:
   # the lingering and repeating damage. Tier names drafted for review.
   variant_overrides:
     - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of lightning strikes target creature." }
-    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: full, success: halved, fumble: shock, duration: 1 turn }], description: "A burst of lightning strikes target creature and splashes the creatures around it." }
-    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: shock, success: halved, fumble: [shock, stunned], duration: 1 turn }], description: "A ball of lightning bursts over the area." }
-    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: [shock, stunned], success: [halved, shock], duration: 1 turn }], description: "Lightning rains down on the area." }
+    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, description: "A burst of lightning strikes target creature and splashes the creatures around it." }
+    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: full, success: halved, fumble: stunned, duration: 1 turn }], description: "A ball of lightning bursts over the area. A creature that fumbles its save is stunned for 1 turn." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: full, success: halved, fumble: stunned, duration: 1 turn }], description: "Lightning rains down on the area. A creature that fumbles its save is stunned for 1 turn." }
   description: "Lightning, from a single dart to a thunderstorm."
 
 Cold:
@@ -61,9 +61,9 @@ Cold:
   # the lingering and repeating damage. Tier names drafted for review.
   variant_overrides:
     - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of frost strikes target creature." }
-    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: full, success: halved, fumble: hampered, duration: 1 turn }], description: "A burst of frost strikes target creature and splashes the creatures around it." }
-    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: hampered, success: halved, fumble: partially_frozen, duration: 1 turn }], description: "A ball of frost bursts over the area." }
-    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: partially_frozen, success: [halved, hampered], duration: 1 turn }], description: "Ice rains down on the area." }
+    - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, description: "A burst of frost strikes target creature and splashes the creatures around it." }
+    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: full, success: halved, fumble: partially_frozen, duration: 1 turn }], description: "A ball of frost bursts over the area. A creature that fumbles its save is partially frozen for 1 turn." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, save: [{ attribute: dex, fail: full, success: halved, fumble: partially_frozen, duration: 1 turn }], description: "Ice rains down on the area. A creature that fumbles its save is partially frozen for 1 turn." }
   description: "Cold, from a single dart to an ice storm."
 
 Heal:
@@ -111,6 +111,7 @@ Mockery:
   name: [Petty Mockery, Biting Words, Ridicule, Scathing Satire]
   school: enchantment
   subschool: emotion
+  descriptors: [emotional]
   range: Close
   target: "1"
   properties: [language_dependent, mind_affecting]
@@ -120,25 +121,27 @@ Mockery:
     - attribute: wis
       fail: flustered
       success: "0"
+  target_escape_save: { action: free, when: end of turn, attribute: wis }
   duration: rank turns
   variant_overrides:
     - duration: 1 turn
+      target_escape_save: null
       description: "Hurl stinging insults at target creature. It makes a save or takes emotional damage and is flustered; on a success it takes half."
     - damage_mod: half
       prerequisite: Petty Mockery
-      description: "Target creature makes a save or takes emotional damage and is flustered; on a success it takes half."
+      description: "Target creature makes a save or takes emotional damage and is flustered; on a success it takes half. At the end of each of its turns, a save ends the penalty."
     - range: Medium
       target: null
       area: { shape: square, size: 2, anchor: point }
       damage_mod: half
       save: [{ attribute: wis, fail: rattled, success: "0" }]
-      description: "Every creature in the area makes a save or takes emotional damage and is rattled; on a success it takes half."
+      description: "Every creature in the area makes a save or takes emotional damage and is rattled; on a success it takes half. At the end of each of its turns, a save ends the penalty."
     - range: Medium
       target: null
       area: { shape: circle, size: 4, anchor: point, foes: true }
       damage_mod: half
       save: [{ attribute: wis, fail: humiliated, success: flustered }]
-      description: "Every enemy in the area makes a save or takes emotional damage and is humiliated; on a success it takes half and is flustered."
+      description: "Every enemy in the area makes a save or takes emotional damage and is humiliated; on a success it takes half and is flustered. At the end of each of its turns, a save ends the penalty."
   description: "Words that wound."
 
 Grudge:
@@ -148,6 +151,7 @@ Grudge:
   school: enchantment
   properties: [mind_affecting]
   subschool: emotion
+  descriptors: [emotional]
   domains: [Vengeance]
   skills: [arcana, perform_]
   range: Close
@@ -171,6 +175,7 @@ Despair:
   school: enchantment
   properties: [mind_affecting]
   subschool: emotion
+  descriptors: [emotional]
   domains: [Despair]
   skills: [arcana, perform_]
   range: Close
@@ -393,7 +398,7 @@ Jingle:
   duration: rank turns
   activation_time: bonus
   condition_values: { jingled: 1 }
-  target_escape_save: { action: full turn, attribute: wis, unpenalized: true }
+  target_escape_save: { action: full turn, attribute: wis }
   skills: [perform_sing, perform_oratory]
   variant_overrides:
     - duration: 1 turn
@@ -414,6 +419,7 @@ Jingle:
       area: { shape: circle, size: Long, anchor: caster, foes: true, zone: false }
       condition_values: { jingled: 3 }
       turn_save: { attribute: wis, damage_type: emotional }
+      descriptors: [emotional]
       description: "As Steady Jingle, but it affects every enemy in Long range and the penalty is -3. At the start of each of its turns, an affected creature makes a save or takes Bonus Damage, which is emotional."
   description: "A tune that sticks in a creature's head and dulls its reactions."
 
@@ -597,7 +603,7 @@ Sacred Flame:
   variant_overrides:
     - { range: Close, target: "1", save: null, attack_roll: true, damage_mod: quarter, duration: instant, description: "A dart of radiant energy strikes target creature." }
     - { range: Close, target: "1", area: { shape: square, size: 3, anchor: target, splash: bonus }, attack_roll: true, damage_mod: half, duration: instant, description: "A burst of radiant energy strikes target creature and splashes the creatures around it." }
-    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, description: "A ball of radiant energy bursts over the area." }
+    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: target }, damage_mod: half, duration: instant, save: [{ attribute: dex, fail: full, success: halved, fumble: dazzled, duration: 1 turn }], description: "A ball of radiant energy bursts over the area. A creature that fumbles its save is dazzled for 1 turn." }
     - { range: Long, target: null, area: { shape: circle, size: 4, anchor: target, linger: quarter }, damage_mod: half, duration: rank turns, description: "Holy light rains down on the area." }
   description: "Radiant energy, from a single dart to a rain of holy light."
 
@@ -1238,6 +1244,7 @@ Timely Inspiration:
   school: enchantment
   properties: [mind_affecting]
   subschool: emotion
+  descriptors: [emotional]
   activation_time: reaction
   range: Close
   target: "1"
@@ -1617,6 +1624,7 @@ Darkness:
     - description: "Lower the light level by 3 steps. It dispels any lower-Tier magic it touches with the light descriptor."
     - target: null
       area: { shape: circle, size: 12, anchor: point, linger: quarter, damage_type: emotional, spares_caster: true }
+      descriptors: [darkness, emotional]
       description: "Lower the light level by 3 steps, dispelling any lower-Tier magic it touches with the light descriptor. You ignore its light level. Every creature in it but you takes emotional damage at the start of each of its turns."
   description: "Suppress light in an area."
 
@@ -1735,6 +1743,7 @@ Call of Kali Ma:
   subschool: smiting
   domains: [Death, Ruin]
   skills: [restricted_magic]
+  damage_type: demonic
   range: Medium
   target: "1"
   save:
@@ -2035,7 +2044,7 @@ Phantasm:
     - { description: "Target creatures make a save or hear imagined sound such as their chieftain's voice. This can include intelligible speech in languages you do not know, and the details of this sound are based upon the target's knowledge, not yours. The sounds are still heard on a successful save, but the target knows the sounds to be illusionary. The details of the sound can be changed by concentrating on the spell." }
     - { description: "Target creatures make a save or see illusionary images along with sound, heat, and other sensations. These sensations feel real but do not do any damage. All aspects of this illusion are based upon the creature's knowledge, which may result in each target seeing very different illusions. The details of the illusion can be changed by concentrating on the spell." }
     # A held phantasm hurts whoever still believes it (channel `linger`).
-    - { damage_type: emotional, damage_mod: quarter, channel: { mode: maintain, linger: quarter, description: "Change the phantasm. Creatures that believe it take emotional damage." }, save: [{ attribute: wis, fail: believes_illusion, fumble: [stunned, believes_illusion], success: "0", damage_on_success: none }], description: "Target creatures make a save or see illusionary images along with sound, heat, and other sensations. These sensations feel real and inflict emotional damage. All aspects of this illusion are based upon the creature's knowledge, which may result in each target seeing very different illusions. The details of the illusion, and additional damage inflicted, can be changed by concentrating on the spell." }
+    - { damage_type: emotional, descriptors: [emotional], damage_mod: quarter, channel: { mode: maintain, linger: quarter, description: "Change the phantasm. Creatures that believe it take emotional damage." }, save: [{ attribute: wis, fail: believes_illusion, fumble: [stunned, believes_illusion], success: "0", damage_on_success: none }], description: "Target creatures make a save or see illusionary images along with sound, heat, and other sensations. These sensations feel real and inflict emotional damage. All aspects of this illusion are based upon the creature's knowledge, which may result in each target seeing very different illusions. The details of the illusion, and additional damage inflicted, can be changed by concentrating on the spell." }
   description: "Create imaginary experiences in the minds of other creatures."
 
 Dimensional Space:
@@ -2229,7 +2238,8 @@ Fear:
   school: enchantment
   properties: [mind_affecting]
   subschool: emotion
-  domains: [Death]
+  descriptors: [emotional]
+  domains: [Death, Madness, Darkness]
   skills: [arcana, perform_]
   range: Close
   target: "1"
@@ -2239,11 +2249,12 @@ Fear:
       fail: frightened
       fumble: panicked
       success: shaken
+  target_escape_save: { action: free, when: end of turn, attribute: wis, on_success: step_down }
   variant_overrides:
-    - { save: [{ attribute: wis, fail: shaken, success: "0" }], description: "Target creature makes a save or is shaken." }
-    - { description: "Target creature makes a save or is frightened; on a fumble it is panicked, on a success it is shaken." }
-    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: point }, damage_type: emotional, damage_mod: half, description: "Every creature in the area makes a save or takes emotional damage and is frightened; on a fumble it is panicked, on a success it takes half and is shaken." }
-    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point }, damage_type: emotional, damage_mod: half, description: "Every creature in the area makes a save or takes emotional damage and is frightened; on a fumble it is panicked, on a success it takes half and is shaken." }
+    - { save: [{ attribute: wis, fail: shaken, success: "0" }], target_escape_save: null, description: "Target creature makes a save or is shaken." }
+    - { description: "Target creature makes a save or is frightened; on a fumble it is panicked, on a success it is shaken. At the end of each of its turns it gains a save to reduce the severity by one step." }
+    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: point }, damage_type: emotional, damage_mod: none, description: "Every creature in the area makes a save or takes emotional damage and is frightened; on a fumble it is panicked, on a success it takes half and is shaken. At the end of each of its turns it gains a save to reduce the severity by one step." }
+    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point }, damage_type: emotional, damage_mod: none, description: "Every creature in the area makes a save or takes emotional damage and is frightened; on a fumble it is panicked, on a success it takes half and is shaken. At the end of each of its turns it gains a save to reduce the severity by one step." }
   description: "Fill creatures with fear."
 Latchwork:
   # Drafted for review (Arcane Trickster extra spell).

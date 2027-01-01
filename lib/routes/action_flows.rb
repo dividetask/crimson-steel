@@ -49,7 +49,8 @@ helpers do
              action_line: flow.title_line(viewer_ids), luck_remaining: t['luck_amount'] }
     if t['kind'] == 'roll'
       view[:roll] = t['roll'].slice('name', 'dice_count', 'tn', 'starting_value', 'positive_reroll', 'negative_reroll',
-                                    'condition_reroll', 'condition_reroll_label', 'failure_modifier', 'fumble_threshold')
+                                    'condition_reroll', 'condition_reroll_label', 'failure_modifier', 'critical_modifier',
+                                    'fumble_threshold')
       # The DM's fudge, if any: the phone lands its dice in that band (never shown).
       view[:roll]['fudge'] = t['fudge'] if t['fudge']
       # Not approved by the DM yet: the phone waits to roll.
@@ -103,13 +104,14 @@ helpers do
     name = dt.capitalize
     parts = Encounter::Severity.resolve_type(dt)[:mechanics].filter_map do |m|
       case m['kind']
-      when 'damage_per_hit' then "#{name} does #{m['amount']} more damage on a hit"
+      when 'damage_bonus' then "#{name} always does #{m['amount']} more damage"
       when 'reduce_bleeding' then "#{name} reduces Bleeding by #{m['constant']} + its damage"
       when 'no_weapon_bleed' then "#{name} inflicts no Bleeding"
-      when 'critical_value' then "#{name} dice deal #{m['amount']} damage on an Ace instead of 2"
-      when 'inflict' then "#{name} inflicts #{m['effect'].to_s.capitalize} equal to the damage dealt" if m['amount'].to_s == 'damage_dealt'
+      when 'critical_value' then "#{name}: each Ace counts as #{m['amount']} Successes"
+      when 'inflict' then "#{name} #{ItemMechanics.inflicts(m)}"
+      when 'corrode_armor' then "#{name} damages the target's armor"
       when 'apply_acid_counter' then "#{name} adds its damage to the target's Pain"
-      when 'bonus_successes_against' then "#{name} gains #{m['amount']} Successes against #{m['armor']} armor"
+      when 'circumstance_against' then "#{name} gains +#{m['amount']} Circumstance against #{m['armor']} armor"
       when 'upgrade_severity' then "#{name} damage is #{m['to'].to_s.capitalize} against #{m['when'].to_s.split(':').last}"
       end
     end
@@ -680,8 +682,8 @@ helpers do
       return [] if blocking_flow(mine)
       return api_turn_options(mine).reject { |o| OUT_OF_COMBAT_EXCLUDED.include?(o[:kind]) }
     end
-    # Nothing is offered on a turn the DM has not started.
-    return [] if my_turn && !encounter_state.turn_started?(mine[:id])
+    # Nothing is offered on a turn the DM has not started, nor on one that waits to end.
+    return [] if my_turn && !encounter_state.turn_under_way?(mine[:id])
     opts = api_turn_options(mine)
     return opts if my_turn
     reacts = (encounter_state.creature_can_react?(mine[:id]) rescue false)
@@ -845,6 +847,7 @@ helpers do
     # Started or not is part of the stamp: Start Turn pressed on the DM tablet
     # brings the builder's actions onto the DM's page.
     started = acting && es.turn_started?(acting) ? 'started' : 'waiting'
+    started = 'ending' if acting && es.turn_ending?(acting)
     { turn: [acting, es.round_label, es.time_tick, started, turn_save_stamp].join('|'), acting_name: c ? tracker_name(c) : nil }
   end
 

@@ -435,7 +435,7 @@ module Conditions
     # +except+: an Effect Name whose own Modifiers are left out.
     def get_modifiers(target_key, current_round: nil, except: nil)
       relevant = @state.effects.select do |e|
-        next false if except && ((e[:metadata] || {}).then { |md| md['effect_name'] || md[:effect_name] }).to_s == except.to_s
+        next false if except && Array(except).map(&:to_s).include?((e[:metadata] || {}).then { |md| md['effect_name'] || md[:effect_name] }.to_s)
         next false unless effect_targets?(e[:target_key], target_key)
         next false if current_round && e[:ends_on_round] && e[:ends_on_round] <= current_round
         next false unless e[:amount].is_a?(Integer)
@@ -935,7 +935,7 @@ module Conditions
     # ===== Flag =====
     # True while a `flag` Mechanic of this name is on the Creature. The flags
     # Encounter reads: `cannot_act`, `no_main_actions`, `single_main_action`,
-    # `cannot_react`, `break_free_only`, `no_aggressive_actions`,
+    # `cannot_react`, `break_free_only`, `move_only`, `no_aggressive_actions`,
     # `ends_when_attacked` (encounter_design.md → Conditions on a turn).
     def flag?(name)
       @state.named_effect_mechanics.any? do |m|
@@ -1042,23 +1042,26 @@ end
 
     # ===== Free Saves =====
     # The saves against lasting Spells the Creature makes at the start of each
-    # of its turns, at no cost: the `target_escape_save` with `action: free`
+    # of its turns, or at their end (`when: end of turn`), at no cost: the
+    # `target_escape_save` with `action: free`
     # (encounter_design.md → Free Saves). One per Spell, whatever number of
     # Conditions it laid that the save ends: [{ key:, source:, attribute:, spell:, descriptors:,
     # caster_tier:, conditions: [{ name:, leaves:, turns_left: }], escape: }].
     FREE_SAVE_PREFIX = 'free_save_'.freeze
 
-    def free_saves(current_round: nil)
+    # +at+: 'start of turn' or 'end of turn', for those alone.
+    def free_saves(current_round: nil, at: nil)
       found = {}
       (@state.named_effect_mechanics + @state.effects).each do |e|
         next if current_round && e[:ends_on_round] && e[:ends_on_round] <= current_round
         md   = (e[:metadata] || {}).transform_keys(&:to_s)
         name = (e[:effect_name] || md['effect_name']).to_s
-        add_turn_save(found, e, name, md['turn_save']) if md['turn_save'].is_a?(Hash)
+        add_turn_save(found, e, name, md['turn_save']) if md['turn_save'].is_a?(Hash) && at != 'end of turn'
         esc = md['escape']
         next unless esc.is_a?(Hash)
         esc = esc.transform_keys(&:to_s)
         next unless esc['action'].to_s == 'free'
+        next if at && at != (esc['when'] || 'start of turn').to_s
         next if esc['ends'] && !Array(esc['ends']).include?(name)
         source = e[:source_id].to_s.sub(/:#{Regexp.escape(name)}:\d+\z/, '')
         save = found[source] ||= {

@@ -91,7 +91,7 @@ handles `{{Tiers}}`.
   (`level_targets.rb:13`); first chosen-bonus Tier `(2..tier)` should come from
   `Tier Inherent Chosen Bonus Count` (`creatures/level_up.rb:86`, `creatures/config.rb:73`).
 - **proficiencies:** `Floor Ability Level Divisor` 2 (`proficiencies/compute.rb:104`, docs).
-- **equipment:** `Hardness Per Tier` 2 (`equipment/details.rb:135`, docs); `Scroll Price Fraction` 0.5
+- **equipment:** `Scroll Price Fraction` 0.5
   (`store_spell_items.rb:15`); `Max Held Weapons` 2 / finger `Slot Capacity` 2
   (`equipment/equip_rules.rb:12, 15`); `Shop Refresh Keep Chance` 0.5 (`equipment/shops.rb:71`).
 - **abilities / talents (put on the catalog entry, not config):** Improved Healing `tier * 2`

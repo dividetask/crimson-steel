@@ -360,7 +360,13 @@ A Tier 0 Potion is `floor(250 × 0.5 / 10 × 2.0) = 25`, a Tier 0 Scroll `floor(
 
 **Glorious doubles, only against higher Tiers.** A `{Long sword, tier: 1, properties: [Glory]}` Stack returns `enchantment: {damage_type: slashing, multiplier: 2, only_vs_higher_tier: true}`.
 
-**Get Armor Details computes Effective Hardness and Resilience.** For `{Chain mail, tier: 2, properties: []}`: `material: Metal`, `base_hardness: 10`, `effective_hardness: 14`, `damage_reduction: 3`, `resilience_increment: 2`, `resilience: 4`, `hit_points_formula: "30 * thickness"`, `thickness: 2`, `is_metal_armor: true` (Chain mail's catalog entry declares `metal: true`).
+**Get Armor Details computes Effective Hardness and Resilience.** For `{Chain mail, tier: 2, properties: []}`: `material: Metal`, `base_hardness: 10`, `effective_hardness: 20`, `damage_reduction: 3`, `resilience_increment: 2`, `resilience: 4`, `hit_points_formula: "30 * thickness"`, `thickness: 2`, `is_metal_armor: true` (Chain mail's catalog entry declares `metal: true`).
+
+**Hardness and durability.** Chain mail: 10 and 60; +1, 15 and 80; +2, 20 and 100; +3, 30 and 140; +4, 50 and 220. Leather armor: 2 and 5; +1, 7 and 25.
+
+**Damaged, broken, destroyed.** Chain mail (60) with 14 lost is fine: damage reduction 3. At 15 it is damaged: 2. At 30, broken: 1. At 60, destroyed: it gives nothing. +1 Leather armor (25, damage reduction 1, resilience 1) with 13 lost is broken: damage reduction 0, resilience 0.
+
+**Damage Armor.** Plate mail takes 14: it loses 4. It takes 8: nothing. Ignoring hardness it takes 8: it loses 8. A shield held beside it loses nothing.
 
 **Shields read the per-Item Metal flag.** For `{Tower shield, tier: 3}`: `damage_reduction: null`, `resilience_increment: null`, `resilience: 0` (the null guard), `is_metal_armor: true` (Tower shield declares `metal: true`). For `{Light wooden shield, tier: 0}`: `is_metal_armor: false` (no `metal` flag).
 

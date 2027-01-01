@@ -347,7 +347,6 @@ An Effect string is one of:
 - A damage Formula (per the rules in *Damage Object*).
 - The directive `halved` — the spell's full output is halved per the *Halved Effect* rule below. Useful when a successful save reduces but does not negate the spell's output.
 - The directive `slain` — the creature dies (*Slay Block*).
-- The directive `shock` — the creature gains shock equal to the damage the cast dealt it.
 
 An outcome may list several, e.g. `[halved, hampered]`.
 
@@ -406,10 +405,10 @@ On each of its caster's turns while the Spell lasts, the turn it is cast on incl
 | Field | Type | Description |
 |---|---|---|
 | `action` | string | Activation Time string for the action the target spends on its own turn. |
+| `when` | enum | Free saves only: `start of turn` (default) or `end of turn` (Fear, Mockery), the point of each of the target's turns the save is made at. |
 | `attribute` | enum | Save attribute the target re-rolls. One of `str`, `dex`, `con`, `int`, `wis`, `cha`. |
 | `ends` | list of Effect Name | Free saves only: the Conditions a made save ends, of those the Spell laid; the others stay (Hideous Laughter: `[stunned]`, its target stays prone). All of them when absent. |
-| `on_success` | enum | `end` (default): a made save ends the effect. `step_down`: it moves the Spell's Condition one step down its ladder (blind → clouded vision → dazzled → none). `end_of_turn` (free saves only): what the save ends lasts until the end of the turn it was made in (Call of Kali Ma). A full turn action save is offered as *Save Again* (`../encounter/encounter_design.md` → *Break Free → Save Again*); a free one is rolled with the Affliction Saves before the turn starts (→ *Free Saves*). |
-| `unpenalized` | bool | Default `false`. The save ignores the penalty of the Condition it ends (Lesser Jingle). Full turn saves only. |
+| `on_success` | enum | `end` (default): a made save ends the effect. `step_down`: it moves the Spell's Condition one step down its ladder (blind → clouded vision → dazzled → none). `end_of_turn` (free saves only): what the save ends lasts until the end of the turn it was made in (Call of Kali Ma). A full turn action save is offered as *Save Again* (`../encounter/encounter_design.md` → *Break Free → Save Again*); a free one is rolled with the Affliction Saves before the turn starts, or before it ends (→ *Free Saves*, *Saves at the end of a turn*). |
 
 Resolution is caller-side: Combat presents the option to the target on its turn, whatever the effect takes away from that turn, and it is then the only action the turn offers a target that cannot otherwise act (`../encounter/encounter_design.md` → *A Creature that cannot act is skipped, not passed over*). On success, the effect ends.
 
@@ -644,10 +643,11 @@ Every elemental attack Spell (one per damage type) shares this ladder. The ladde
 
 | Element | Tier 1 | Tier 2 | Tier 3 |
 |---|---|---|---|
-| Cold | `hampered` on a fumble | `hampered` on a fail, `partially_frozen` on a fumble | `partially_frozen` on a fail, `hampered` on a success |
-| Electricity | `shock` on a fumble | `shock` on a fail; `shock` and `stunned` on a fumble | `shock` and `stunned` on a fail, `shock` on a success |
+| Cold | nothing | `partially_frozen` on a fumble | `partially_frozen` on a fumble |
+| Electricity | nothing | `stunned` on a fumble | `stunned` on a fumble |
+| Sacred Flame | nothing | `dazzled` on a fumble | nothing |
 
-Their conditions last 1 round (the Save Spec's `duration`). Fire, Acid and Sacred Flame add nothing beyond their damage type.
+Their conditions last 1 round (the Save Spec's `duration`). Fire and Acid add nothing beyond their damage type. What each damage type does by itself, and the penalties it typically brings, is in `../encounter/damage_type_effects.yaml`: a guide for writing a Spell, which nothing applies.
 
 **In the catalog.** A burst is a Variant with `attack_roll: true` and an Area whose `anchor` is `target`; Tier 1's carries `splash: bonus`. A Variant with an Area and no `target` is placed by its caster (Tiers 2 to 4). A Variant with `target: all` reaches every creature in range (Tier 5). Combat resolves the damage and the saves from those fields (`../encounter/encounter_design.md` → *Attack / Cast / Use Item* → *A burst*). Tier 3's *After the cast* is the Area's `linger: quarter`, which Combat applies (`../encounter/encounter_design.md` → *Lingering Areas*); the Tier 4 and Tier 5 rows of that column are applied by the DM.
 

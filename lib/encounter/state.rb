@@ -585,6 +585,13 @@ module Encounter
       conditions_for(c[:creature_id]).flag?('break_free_only')
     end
 
+    # True while a Condition leaves the Creature no action but a Move
+    # (nauseated).
+    def move_only?(combatant_id)
+      c = combatant_for(combatant_id) or return false
+      conditions_for(c[:creature_id]).flag?('move_only')
+    end
+
     # ---------- No aggressive actions (encounter_design.md) ----------
 
     # The Condition that holds the Combatant to no aggressive action (lulled),
@@ -946,6 +953,7 @@ end
     def await_turn_start(combatant_id, upkeep_done: false)
       c = combatant_for(combatant_id) or return
       c[:turn_started] = false
+      c[:turn_ending]  = false
       c[:upkeep_done]  = upkeep_done
       c[:turn_saves]   = {}
     end
@@ -958,6 +966,7 @@ end
       c = combatant_for(combatant_id) or return
       if c[:started_tick] == @elapsed_time_ticks
         c[:turn_started] = true
+        c[:turn_ending]  = false
       else
         await_turn_start(combatant_id, upkeep_done: c[:upkeep_tick] == @elapsed_time_ticks)
       end
@@ -966,6 +975,35 @@ end
     def turn_started?(combatant_id)
       c = combatant_for(combatant_id)
       c ? c[:turn_started] != false : true
+    end
+
+    # True while a turn that is over waits on its end of turn saves
+    # (encounter_design.md → Saves at the end of a turn).
+    def turn_ending?(combatant_id)
+      c = combatant_for(combatant_id)
+      !!(c && c[:turn_ending] && combat_active? && combatant_id == @acting_combatant_id && turn_started?(combatant_id))
+    end
+
+    # The Combatant may act: its turn has started, and is not waiting to end.
+    def turn_under_way?(combatant_id) = turn_started?(combatant_id) && !turn_ending?(combatant_id)
+
+    # The Acting Combatant's turn is over but for the saves it owes at its
+    # end. False when it owes none, and the turn can simply end.
+    def hold_turn_end(combatant_id)
+      return false unless turn_under_way?(combatant_id) && end_of_turn_saves?(combatant_id)
+      c = combatant_for(combatant_id)
+      c[:turn_ending] = true
+      c[:turn_saves]  = {}
+      persist!
+      true
+    end
+
+    # A turn given back, or stepped back to, has had its end already.
+    def end_of_turn_saves?(combatant_id)
+      return false unless combat_active? && combatant_id == @acting_combatant_id && @turn_returns.empty?
+      c = combatant_for(combatant_id) or return false
+      return false if c[:ended_tick] == @elapsed_time_ticks || creature_dead?(combatant_id)
+      conditions_for(c[:creature_id]).free_saves(current_round: current_abs_round, at: 'end of turn').any?
     end
 
     # The DM starts the Acting Combatant's turn. Returns the upkeep, nil
@@ -1001,6 +1039,7 @@ end
         apply_per_turn_cleanup(out[:id])
         out[:ended_tick] = @elapsed_time_ticks
       end
+      out[:turn_ending] = false if out
       note_ended_turn(out[:id]) if out
       # What a Save did is shown until the turn it was rolled in ends.
       @area_saves.reject! { |s| s[:result] }
@@ -1059,6 +1098,7 @@ end
       @acting_combatant_id = id
       c = combatant_for(id)
       c[:turn_started] = true
+      c[:turn_ending]  = false
       c[:main_actions_remaining] = main_actions_for(c[:creature_id])
       persist!
       id
@@ -1208,26 +1248,25 @@ end
     # (no breakage) until a Check Resolution engine is wired in. On a
     # failed save the matching Concentration ends / Long Cast cancels
     # with reason: damage; those notifications are returned for dispatch.
-    #
-    # `hit: false` is damage that is not a hit (Burning): the Damage Type's
-    # per-hit adjustment does not add to it.
-    def apply_damage(combatant_id, raw, type, threshold: 0, save_resolver: ->(_) { true }, extra_resilience: 0,
-                     hit: true)
+    def apply_damage(combatant_id, raw, type, threshold: 0, save_resolver: ->(_) { true }, extra_resilience: 0)
       c = find!(combatant_id)
       creature = lookup!(c[:creature_id])
       # `extra_resilience` is a one-shot Damage Resilience for this hit only
       # (Danger Sense), on top of the defender's armor + active Conditions.
       resilience = defender_damage_resilience(creature) + condition_resilience(c[:creature_id]) + extra_resilience.to_i
-      tags = creature ? Array(creature.tags) : []
 
       result = Severity.compute(raw: raw, type: type, threshold: threshold,
-                                damage_resilience: resilience, target_tags: tags, hit: hit)
+                                damage_resilience: resilience, target_tags: damage_tags(creature))
       inst = conditions_for(c[:creature_id])
       inst.apply_hit_point_damage(result[:severity_map]) unless result[:severity_map].empty?
       result[:side_effects].each do |fx|
         case fx[:kind]
         when 'acid' then inst.apply_acid_damage(fx[:amount])
-        when 'inflict' then inst.state.shock += fx[:amount] if fx[:effect] == 'shock'
+        when 'inflict' then inflict_by_type(combatant_id, inst, fx, type)
+        when 'corrode_armor' then corrode_armor(combatant_id, fx[:amount])
+        when 'heal'
+          healed = inst.apply_heal(major: fx[:amount]).values.sum
+          DamageFeed.affliction(combatant_id, "Healed #{healed}") if healed.positive?
         end
       end
 
@@ -1265,6 +1304,29 @@ end
 
     def item_luck(c)
       combat_active? && c[:id] == @acting_combatant_id && c[:turn_started] ? c[:item_luck].to_i : 0
+    end
+
+    # What a Damage Type does besides its damage: shock, or a Condition for a
+    # count of the target's own turns.
+    def inflict_by_type(combatant_id, inst, fx, type)
+      if fx[:effect] == 'shock'
+        inst.state.shock += fx[:amount]
+        DamageFeed.affliction(combatant_id, "Shock +#{fx[:amount]}")
+      elsif inst.respond_to?(:apply_named_effect)
+        inst.apply_named_effect(fx[:effect], source_id: "damage:#{type}", turns: own_turns(combatant_id, fx[:turns]))
+        DamageFeed.affliction(combatant_id, fx[:effect].split('_').map(&:capitalize).join(' '))
+      end
+    end
+
+    # Acid on the armor its target wears (equipment_design.md → Hardness and
+    # durability): the hit less its hardness, the acid counter's rounds whole.
+    def corrode_armor(combatant_id, amount, ignore_hardness: false)
+      c = combatant_for(combatant_id) or return nil
+      out = Equipment.instance.damage_armor("creature:#{c[:creature_id]}", amount.to_i, ignore_hardness: ignore_hardness)
+      return nil unless out
+      note = out[:state] ? " (#{out[:state]})" : ''
+      DamageFeed.affliction(combatant_id, "#{out[:name]} \u2212#{out[:lost]} durability#{note}")
+      out
     end
 
     # Whether a Damage Type is one whose unhealed damage shuts down
@@ -1683,7 +1745,10 @@ end
                                                          bonus: spell[:cast_bonus], successes: caster[:successes],
                                                          damage_mod: spell[:damage_mod]) }
         targets = targets.map do |t|
-          Array(t[:effects]).any? { |e| e[:kind].to_s == 'damage' } ? t : t.merge(effects: [default_fx] + Array(t[:effects]))
+          next t if Array(t[:effects]).any? { |e| e[:kind].to_s == 'damage' }
+          # A bonus against this target alone (metal armor) counts in its damage.
+          own = t[:cast_bonus] ? t[:cast_bonus].to_i - spell[:cast_bonus].to_i : 0
+          t.merge(effects: [default_fx.merge(amount: [default_fx[:amount] + own, 0].max)] + Array(t[:effects]))
         end
       end
 
@@ -1762,11 +1827,13 @@ end
         t.merge(effects: fx)
       end
 
-      # Burning N from a Spell that deals no damage: N is its Bonus Damage
-      # (conditions_design.md → Burning).
+      # Burning N: a share of the damage that sets the target alight, never
+      # below the Spell's Tier (conditions_design.md → Burning).
       resolved = resolved.map do |t|
         next t if Array(t[:effects]).none? { |e| e[:name].to_s == 'burning' }
-        n = Cast.default_spell_damage(casting_stat: 0, damage_mod: 'none', bonus: spell[:cast_bonus])
+        hurt = Array(t[:effects]).select { |e| e[:kind].to_s == 'damage' }
+        n = hurt.sum { |e| e[:amount].to_i + Severity.damage_bonus(e[:damage_type]) } / Config.burning_damage_divisor
+        n = [n, spell[:tier].to_i].max
         t.merge(effects: t[:effects].map { |e| e[:name].to_s == 'burning' ? { amount: n }.merge(e) : e })
       end
 
@@ -1906,6 +1973,13 @@ end
       spends.map { |s| by_id.key?(s[:id]) ? s.merge(amount: by_id[s[:id]]) : s }
     end
 
+    # What a Damage Type may ask of its target (`target_has_subtype:`): the
+    # Creature's tags, and the Races its own descends from.
+    def damage_tags(creature)
+      return [] unless creature
+      Array(creature.tags) + (creature.respond_to?(:race) ? Creatures::Races.lineage(creature.race) : [])
+    end
+
     # Severity bucketing for a hypothetical hit, without applying it — mirrors
     # the front of apply_damage so the preview shows the same Minor/Moderate/
     # Major split the commit will produce.
@@ -1914,7 +1988,7 @@ end
       creature = lookup!(c[:creature_id])
       Severity.compute(raw: raw, type: type, threshold: threshold,
                        damage_resilience: defender_damage_resilience(creature) + condition_resilience(c[:creature_id]) + extra_resilience.to_i,
-                       target_tags: creature ? Array(creature.tags) : [])[:severity_map]
+                       target_tags: damage_tags(creature))[:severity_map]
     rescue StandardError
       {}
     end
@@ -1958,10 +2032,13 @@ end
         amount = over[:enchant_damage].to_i if over.key?(:enchant_damage)
         out[:damage] = amount
         out[:damage_type] = dtype
-        if amount.positive? && (rb = Severity.mechanic(dtype, :reduce_bleeding))
-          out[:bleed_reduction] = rb['constant'].to_i + amount
+        # A 0 the DM typed means none; one the reductions left still gets the Type's bonus.
+        none = amount.zero? && (over.key?(:enchant_damage) || Severity.damage_bonus(dtype).zero?)
+        out[:severity_map] = none ? {} : rider_target_severity(target_id, amount, ench, commit)
+        dealt = out[:severity_map].values.sum
+        if dealt.positive? && (rb = Severity.mechanic(dtype, :reduce_bleeding))
+          out[:bleed_reduction] = rb['constant'].to_i + dealt
         end
-        out[:severity_map] = rider_target_severity(target_id, amount, ench, commit)
       end
 
       if (sd = ench[:self_damage_per_one])
@@ -1985,8 +2062,8 @@ end
     # the rider's Damage Type drives a normal Severity Calculation —
     # separate from the weapon's base-damage calculation either way.
     def rider_target_severity(target_id, amount, rider, commit)
-      return {} unless amount.positive?
       if rider[:severity]
+        return {} unless amount.positive?
         map = { rider[:severity].to_s.to_sym => amount }
         apply_hp_severity(target_id, rider[:severity], amount) if commit
         map
@@ -2239,11 +2316,12 @@ end
     end
 
     # The Free Saves the Combatant owes (Conditions::Instance#free_saves): only
-    # while its own turn waits to be started, so each is made once a turn.
+    # while its own turn waits to be started, or to end, so each is made once a turn.
     def free_saves_due(combatant_id)
-      return [] unless combat_active? && combatant_id == @acting_combatant_id && !turn_started?(combatant_id)
+      return [] unless combat_active? && combatant_id == @acting_combatant_id && !turn_under_way?(combatant_id)
       c = combatant_for(combatant_id) or return []
-      conditions_for(c[:creature_id]).free_saves(current_round: current_abs_round)
+      conditions_for(c[:creature_id]).free_saves(current_round: current_abs_round,
+                                                 at: turn_ending?(combatant_id) ? 'end of turn' : 'start of turn')
     end
 
     def resolve_free_save(combatant_id, key, made)
@@ -2260,8 +2338,9 @@ end
       return if made
       amount = [save[:damage].to_i - TierMismatch.inherent_damage_reduction(combatant_tier(c[:id]), save[:caster_tier].to_i) -
                 defender_reduction(c[:id]), 0].max
-      return unless amount.positive?
-      DamageFeed.from(label: save[:spell].to_s) { apply_damage(c[:id], amount, save[:damage_type].to_s, hit: false) }
+      type = save[:damage_type].to_s
+      return unless amount.positive? || Severity.damage_bonus(type).positive?
+      DamageFeed.from(label: save[:spell].to_s) { apply_damage(c[:id], amount, type) }
     end
 
     # What a save of +dois+ would do to a Combatant's Affliction, nothing
@@ -2305,6 +2384,7 @@ end
     def begin_turn_for(combatant_id, upkeep: nil)
       c = combatant_for(combatant_id) or return nil
       c[:turn_started] = true
+      c[:turn_ending]  = false
       c[:upkeep_done]  = false
       c[:turn_saves]   = {}
       c[:started_tick] = c[:upkeep_tick] = @elapsed_time_ticks
@@ -2363,6 +2443,7 @@ end
         dealt = inst.resolve_acid_turn_start
         DamageFeed.damage(c[:id], dealt, 'acid')
         inst.apply_elemental_wound(dealt) if dealt.positive?
+        corrode_armor(c[:id], dealt, ignore_hardness: true)
         dealt
       end
     rescue StandardError
@@ -2385,12 +2466,12 @@ end
         dealt  = a[:amount].to_i * (doubled_by?(c, a[:double]) ? 2 : 1)
         amount = [dealt - reduce, 0].max
         type   = a[:damage_type].to_s
-        out    = if amount.positive?
-                   DamageFeed.from(label: a[:spell].to_s) { apply_damage(c[:id], amount, type, hit: false) }
+        out    = if amount.positive? || Severity.damage_bonus(type).positive?
+                   DamageFeed.from(label: a[:spell].to_s) { apply_damage(c[:id], amount, type) }
                  else
                    { severity_map: {} }
                  end
-        { spell: a[:spell].to_s, amount: amount, damage_type: type, severity_map: out[:severity_map] }
+        { spell: a[:spell].to_s, amount: out[:severity_map].values.sum, damage_type: type, severity_map: out[:severity_map] }
       end
     rescue StandardError
       nil
@@ -2427,14 +2508,13 @@ end
     end
 
     # Burning N deals N fire damage at the start of each of the Creature's
-    # turns (conditions_effect_names.yaml → burning). Returns N, nil when the
-    # Creature is not burning.
+    # turns (conditions_effect_names.yaml → burning), and what fire always
+    # adds. Returns the damage dealt, nil when the Creature is not burning.
     def apply_burning(c)
       inst = conditions_for(c[:creature_id])
       n = inst.respond_to?(:burning_amount) ? inst.burning_amount.to_i : 0
       return nil unless n.positive?
-      DamageFeed.from(label: 'Burning') { apply_damage(c[:id], n, 'fire', hit: false) }
-      n
+      DamageFeed.from(label: 'Burning') { apply_damage(c[:id], n, 'fire') }[:severity_map].values.sum
     rescue StandardError
       nil
     end
@@ -3806,7 +3886,6 @@ end
         raw  = eff[:amount].to_i
         out  = apply_damage(target_id, raw, type, threshold: eff[:threshold].to_i,
                             extra_resilience: eff[:extra_resilience].to_i)
-        (@cast_damage_dealt ||= {})[target_id] = out[:severity_map].values.sum
         { kind: 'damage', amount: raw, damage_type: type, severity_map: out[:severity_map] }
       when 'affliction'
         inflict_affliction_on(target_id, eff[:name], eff[:amount], eff[:tier].to_i) unless eff[:on_turn]
@@ -3816,10 +3895,6 @@ end
       when 'slay'
         slay!(target_id, inst)
         { kind: 'slay' }
-      when 'shock'
-        amount = (@cast_damage_dealt || {}).delete(target_id).to_i
-        inst.state.shock += amount
-        { kind: 'shock', amount: amount }
       when 'heal'
         healed = inst.apply_heal(eff[:severity_map] || {})
         { kind: 'heal', healed: healed }
@@ -4593,6 +4668,7 @@ end
         turn_start:          Array(c['turn_start']).map { |e| symbolize(e) },
         # Absent in data saved before Start Turn: that turn had begun.
         turn_started:        c['turn_started'] != false,
+        turn_ending:         c['turn_ending'] == true,
         upkeep_done:         c['upkeep_done'] == true,
         started_tick:        c['started_tick'], upkeep_tick: c['upkeep_tick'], ended_tick: c['ended_tick'],
         turn_saves:          (c['turn_saves'] || {}).to_h { |name, rec| [name.to_s, deep_symbolize(rec)] }
@@ -4616,7 +4692,7 @@ end
         'rend_held' => (c[:rend_held] ? stringify(c[:rend_held]) : nil), 'rend_round' => c[:rend_round],
         'ready_draw' => c[:ready_draw], 'thrown' => Array(c[:thrown]), 'moved' => !!c[:moved], 'stepped' => !!c[:stepped],
         'turn_start' => Array(c[:turn_start]).map { |e| stringify(e) },
-        'turn_started' => c[:turn_started] != false, 'upkeep_done' => c[:upkeep_done] == true,
+        'turn_started' => c[:turn_started] != false, 'turn_ending' => c[:turn_ending] == true, 'upkeep_done' => c[:upkeep_done] == true,
         'started_tick' => c[:started_tick], 'upkeep_tick' => c[:upkeep_tick], 'ended_tick' => c[:ended_tick],
         'turn_saves' => (c[:turn_saves] || {}).transform_values { |rec| stringify(rec) }
       }

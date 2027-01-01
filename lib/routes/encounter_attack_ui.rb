@@ -214,11 +214,13 @@ helpers do
 
   # A Block: Martial with Dexterity. A shield is treated as a weapon: one
   # held without proficiency takes the weapon penalty on its Blocks.
+  # A damaged shield gives its own on top (equipment_design.md → Hardness and durability).
   def block_inputs(acc, creature_id)
-    penalty = acc ? EquipmentTraining.shield_penalty(acc) : 0
     name, plus = Equipment::NamedItems.equipped(creature_id, 'enhancement')
+    why = acc ? { 'Shield without proficiency' => EquipmentTraining.shield_penalty(acc),
+                  'Damaged shield' => Equipment.instance.shield_wear_penalty("creature:#{creature_id}") }.reject { |_, n| n.zero? } : {}
     roll_inputs_for(acc, 'martial', attribute_override: :dex,
-                                    extra_penalty: penalty.zero? ? nil : [penalty, 'Shield without proficiency'])
+                                    extra_penalty: why.empty? ? nil : [why.values.sum, why.keys.join(', ')])
       .merge(shield_bonus: plus ? [['Guidance', plus.to_i, name]] : [])
   end
 
@@ -300,6 +302,7 @@ helpers do
       set_bpl: [{ id: 'enchant', bonus_penalty_list: attacker_bpl }],
       set_no_propagate: [{ id: 'enchant', types: ENCHANT_NO_CROSS }],
       set_name: [{ id: 'enchant', roll_name: enchant_roll_name(w) }],
+      set_critical: [{ id: 'enchant', value: Encounter::Severity.ace_value((w[:enchantment] || {})[:damage_type]) }],
       set_excluded: [{ id: 'enchant', excluded: n.zero? }] }
   end
 
@@ -547,7 +550,7 @@ helpers do
         )
         # What the target's Conditions do to an attack of this kind (prone,
         # held, frozen, pinned): encounter_design.md → Attacks against a Condition.
-        against = t[:against][w[:ranged] ? 'ranged' : 'melee']
+        against = t[:against][w[:ranged] ? 'ranged' : 'melee'] + metal_armor_bonuses(t[:id], weapon_damage_types(w))
         atk_none_bpl     = comp + atk_tier_none + against + Encounter::Attack.attacker_bonuses(
           flatfooted: !t[:flatfooted_immune], unaware: t[:unaware] && !t[:flatfooted_immune], helpless: t[:helpless])
         # A target that could act but may not react (distracted) is told why it has no defense.
@@ -873,8 +876,10 @@ helpers do
     [(weapon_check_inputs(acc, w)[:competency_modifier] if acc), ['Guidance', w[:enhancement].to_i],
      ['Inherent', inherent_bonus_of_creature(acc)]].compact +
       (acc ? CreatureModifiers.check_modifiers(acc, 'attack_checks') : []) +
-      attack_target_bonuses(target, payload['attack_kind'], payload['defense'], unaware: encounter_state.unaware?(target))
+      attack_target_bonuses(target, payload['attack_kind'], payload['defense'], unaware: encounter_state.unaware?(target), types: weapon_damage_types(w))
   end
+
+  def weapon_damage_types(w) = [*w[:damage_types], w.dig(:enchantment, :damage_type)].compact
 
   # What they add to its damage, by Bonus Type: { 'competency' => 2, … }. A
   # damage Feat's and Sneak Attack's raise is Competency too. A Circumstance

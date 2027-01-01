@@ -114,14 +114,22 @@ module ItemMechanics
     Array(d['mechanics']).each do |m|
       case m['kind']
       when 'critical_value' then crit = m['amount'].to_i
-      when 'damage_per_hit' then notes << "+#{m['amount']} damage per hit"
-      when 'inflict' then notes << "inflicting #{m['effect'].to_s.tr('_', ' ').capitalize} equal to the damage"
+      when 'damage_bonus' then notes << "+#{m['amount']} damage"
+      when 'inflict' then notes << inflicts(m).sub('inflicts', 'inflicting')
+      when 'corrode_armor' then notes << 'damaging the armor worn'
       when 'apply_acid_counter' then notes << 'leaving an Acid Counter'
-      when 'bonus_successes_against' then notes << "with #{m['amount']} extra Successes against #{m['armor']} armor"
+      when 'circumstance_against' then notes << "with +#{m['amount']} Circumstance against #{m['armor']} armor"
       when 'upgrade_severity' then notes << "#{m['to']} against #{m['when'].to_s.split(':').last}"
       end
     end
     { severity: d['severity'], critical: crit, notes: notes }
+  end
+
+  # A Damage Type's `inflict` mechanic in words (encounter_config.yaml → Damage Types).
+  def inflicts(m)
+    effect = m['effect'].to_s.tr('_', ' ').capitalize
+    share = m['divisor'] ? " equal to the damage divided by #{m['divisor']}" : ''
+    "inflicts #{effect}#{share}#{" when it deals #{m['at_least']} or more damage" if m['at_least']}"
   end
 
   def armor(a)
@@ -132,6 +140,10 @@ module ItemMechanics
     inc = a[:resilience_increment]
     if inc && a[:resilience].to_i.positive?
       lines << "Damage Resilience #{a[:resilience]}: Tier #{a[:tier]} × #{inc} for #{cat} armor — more damage is needed to raise a wound's Severity."
+    end
+    if (d = a[:durability])
+      state = d[:state] ? ", #{d[:state]}#{" (\u2212#{d[:penalty]})" if d[:penalty].positive?}" : ''
+      lines << "Hardness #{d[:hardness]}. Durability #{d[:left]} of #{d[:max]}#{state}."
     end
     lines
   end

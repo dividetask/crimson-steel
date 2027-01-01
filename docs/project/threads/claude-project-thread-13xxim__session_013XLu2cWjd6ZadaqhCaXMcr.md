@@ -1086,3 +1086,176 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** Call of Kali Ma has the domains Death and Ruin, and not Vengeance. Harm keeps Invocation beside Restricted Magic. This closes the domain questions of entries 108 to 110.
 
 **Open:** the later saves of entry 109.
+
+## 112. Fire damage is always +1 (2026-12-31)
+
+**Said (in the project chat):** "1. All fire damage is always +1 / 2. I think you should move the shock from cold spells and move them into the cold damage type, so all cold damage inflicts shock. Make it 1/4 the damage though. How does that change things"
+
+**Done (point 1):** Fire's +1 was only for hits, splashes and made saves. It now goes on all fire damage. New: Burning (Burning 3 deals 4), each later turn in Rain of Fire, and a throw of Alchemist's fire at an object. The Damage Type mechanic `damage_per_hit` is now `damage_bonus`, and Apply Damage no longer asks whether the damage was a hit.
+
+**Read this way, not said:** the 1 is added after reductions, so fire damage reduced to 0 still deals 1. Hits by fire spells already worked so; burning areas and the fire part of a Flaming weapon now do too. A 0 the DM types for a Flaming weapon's fire deals none.
+
+**Also:** a Flaming weapon's damage card showed the Bleeding it takes off 1 too low; it now matches what is taken off. A turn panel test passed on an error page; it now reads the panel.
+
+**Point 2 (cold's shock):** not touched here; another thread is working out what it changes.
+
+## 113. Damage types, armor durability, secondary effects (2026-12-31)
+
+**Asked** (Brett, project chat, 22:12 to 22:47):
+- Physical is left out. Beneficial effects, such as less bleeding, count too. Force deals full damage to ethereal. Name each severity.
+- Cold: hampers for 1 round when it deals 5 or more. Electricity: a quarter of the damage as shock, and +1 circumstance against metal armor in place of +2 successes.
+- Acid also damages armor: the hit's damage when it is over the armor's hardness; the round after, half the damage goes to the creature and its armor, even if the hit did not get through. "That makes it sound better but it's actually a drawback as it destroys loot".
+- "Essentially armor has hardness and durability based upon material and thickness. Hardness is damage reduction. Less then Quarter damage is fine, then it's damaged -1 penalty, half damage is broken -2. At 0 durability it's destroyed. We will eventually need craft checks to fix".
+- Magic: "+5/+10/+20/+40 hardness for tier, doubling each time. Then 20/40/80 also doubling for durability". Mundane leather destroyed by one acid hit is fine.
+- One more effect for each type, common in spells but never automatic; written in a YAML, "just a suggestion or guide but one that should be defined".
+- Burning: a tenth of the damage, with something like oil in the text.
+
+**Done:** the damage types in config, book and app; *Hardness and durability* in the Equipment chapter; acid on worn body armor; damaged, broken and destroyed armor and shields; the DM's *Durability lost* field on the website's Inventory; Burning a tenth of the damage, or the Tier of a spell that deals none (Grease Fire: 4 a turn); Sunder reworded. Lightning and cold spells no longer name shock or hampered in their saves; Thunderstorm stuns only on a fumble. `demonic` now says major, as Vicious already forced.
+
+**Sunder tested first:** with a weapon's own bonus ignoring that much magic hardness, equal bonuses destroy armor in 2 to 16 swings at every bonus; without it, a +3 weapon never destroys +3 chain or plate. Its old text: "Make an attack as normal but treat their armor as though it were four times as effective. Every four points of damage you do deals 1 point of durability damage to their armor, reducing it by 1. Durability damage to natural armor is healed by 1 for every point of moderate healing the creature receives."
+
+**Read this way, not said:** a tenth is at least Burning 1. 160 durability at +4. The penalty comes off damage reduction, then resilience; a shield's comes off blocks. With one casting roll against many, a metal wearer takes the +1 as a penalty on its own save.
+
+**Left to the DM:** Sunder's damage, repairs, natural armor, full force damage to ethereal creatures, burning from a spell's text. Weapons, rings and cloaks have no durability.
+
+## 114. No tiers in the secondary effects (2026-12-31)
+
+**Asked** (Brett, project chat, 22:48): "No no no. We aren't defining which tier grants secondary effects. Simply saying what a more severe penalty for this damage is typically".
+
+**Done:** drafted without tiers, saves or fumbles; then held, see 115.
+
+## 115. Severe penalties as ladders of two (2026-12-31)
+
+**Asked** (Brett, project chat, 22:55): nauseated only allows a move, as in Pathfinder; sickened, the lighter step, could limit to one main action; the two are a ladder. His list: fire burning a tenth; acid sickened, nauseated; cold partially frozen, encased; electric lesser stun, stunned; emotional shaken, despondent; radiant "Major vs demons", dazzled, blind; necrotic and demonic open.
+
+**Done:** held until the list was checked; see 116.
+
+## 116. Sickened and nauseated approved (2026-12-31)
+
+**Asked** (Brett, project chat, 22:58): "Approved sickened and nauseated". "My last message wasn't meant to change anything I was attempting to remember the rules". He is considering making distracted allow only reactions, and wants a name for the lesser stun.
+
+**Done:** both conditions, as one ladder that does not climb by itself; nauseated leaves only a move and no reactions, in the app too. `docs/common/encounter/damage_type_effects.yaml` holds each type's severity, effect, and lighter and heavier penalty; the book prints it, and nothing applies it. Radiant is now major against creatures whose race is undead; before, only an `undead` tag counted, and the bestiary's undead have none.
+
+**Open:** electricity's lighter penalty; distracted stays as it is; necrotic and demonic penalties are left out. That a creature does not breathe is for the DM: no creature says so.
+
+## 117. Distracted stays (2026-12-31)
+
+**Asked** (Brett, project chat, 23:11): "Ok let's keep distracted as it is". "I don't like the overlap with sickened though".
+
+**Done:** electricity's lighter penalty is now distracted, in the YAML and so in the book. That is a reading of his answer (the lesser stun is distracted), not his words.
+
+**Open:** a sickened that is less like distracted. Its text is unchanged until he settles it.
+
+## 118. Sickened no longer limits main actions (2026-12-31)
+
+**Asked** (Brett, project chat, 23:14): "Keep sickened so acid has a lesser type bringing it inline with the others".
+
+**Done:** sickened is now -1 circumstance on all checks, and no eating, drinking or potions; creatures that do not breathe are still not affected. This replaces the one main action approved in 116, because of the overlap with distracted (117). Nauseated is unchanged.
+
+**Not confirmed:** Brett has not approved this wording. The coordinator proposed it to him and told him it is going in.
+
+**Left to the DM:** the app applies the -1 but does not stop a sickened creature from using a potion.
+
+## 119. Demonic damage (2026-12-31)
+
+**Asked** (Brett, project chat, 23:36): "Demonic looks right, but shouldn't necrotic be major?" What looked right: always major, nothing else automatic; compelled and dominated as its typical penalties; Call of Kali Ma deals it, numbers unchanged.
+
+**Done:** all of that. The spell's card now shows its damage and type ("2 major demonic"); before, it showed none. Vicious weapons are unchanged.
+
+**As before:** the app does not deal the damage Call of Kali Ma writes in its save; the DM does.
+
+**Open:** necrotic, not added.
+
+## 120. Necrotic damage (2026-12-31)
+
+**Asked** (Brett, project chat, 23:39): "Necrotic could heal undead". "Harm can remain untyped as we can't have it major". "Necrotic looks good as is, but obviously is too powerful outside of restricted spells and some clerical domains".
+
+**Done:** necrotic is always major; winded and tired are its typical penalties; undead are healed by it instead of hurt. The penalties file says it is only for restricted spells and some clerical domains. Harm is unchanged, and no spell deals necrotic yet.
+
+**Read this way, not said:** undead heal what it would have dealt, major wounds first, then moderate, then minor.
+
+## 121. No design notes in descriptions (2026-12-31)
+
+**Asked** (Brett, project chat, 23:40): "Don't write "Only for restricted spells and some clerical domains" in the description. That can be noted somewhere for our use but the description isn't for gaje design notes".
+
+**Done:** the damage type table in the book has no Note column any more. The notes (necrotic's, fire's fuel, force's distance, shaken's next step) stay in `damage_type_effects.yaml` as `design_note`, which nothing prints. The line under the table no longer speaks to spell writers. The condition, armor and Sunder texts of today had none.
+
+## 122. Elemental spells keep only their own effects (2026-12-31)
+
+**Asked** (Brett, project chat): 23:42 "Ball lightning should have shock as additional effect. The damage adds that effect not the spell". "It sounds like T3 is just area effect plus higher damage?". 23:45 "1. Yes 2. Yes" to: Ice Storm freezes only on a fumble; Sacred Orb dazzles.
+
+**Done:** Ice Storm partially freezes on a fumble only. Sacred Orb dazzles for 1 turn on a fumble. Ice Ball, Ice Storm, Ball Lightning, Thunderstorm and Sacred Orb now name their effect in their text. No elemental spell of Tiers 0 to 3 names shock or hampered: those come from the damage.
+
+**Read this way, not said:** the question about Sacred Orb said a failed save and the recommendation a fumble; fumble was taken.
+
+## 123. Fear deals less damage (2026-12-31)
+
+**Asked** (Brett, project chat): 23:47 "Spells focused on debilitation, rather then damage, should do significantly less damage compared to damage spells of the same tier". 23:51 "Agree" to leaving the casting attribute out, "so it's only your bonuses and successes".
+
+**Done:** Standard Fear and Improved Fear deal successes + casting roll bonuses, half on a made save. Their cards say so.
+
+**Open:** a new save each turn for the fleeing; he asked to see the wording. Fear's text and duration are unchanged.
+
+## 124. Fear's text and its save at the end of each turn (2026-12-31)
+
+**Asked** (Brett, project chat, 23:58): "Is death the best domain? Surely there is a second or third option". "I don't like the description. Change it as follows: Target creature makes a save or is frightened; on a fumble it is panicked, on a success it is shaken. At the end of each of its turns it gains a save to reduce the severity by one step." "I guess I'll just have to accept spells having end of turn saves". "Is this too weak?"
+
+**Done:** Lesser Fear has his text word for word. Standard and Improved Fear keep their area and damage wording and end with the same sentence. Trivial Fear is unchanged: shaken, no later save. The app now has saves at the end of a turn (`when: end of turn` in `target_escape_save`): End Turn holds the turn until the save is rolled, by the player on their tablet or by the DM, and a made save steps panicked to frightened to shaken to nothing. Only Fear uses it.
+
+**Read this way, not said:** the last sentence on Standard and Improved, and Trivial's lack of a save, follow the project chat's reading of his message. The step-down keeps the turns the spell had left.
+
+**Open:** Fear's other domains, which he has not picked. The other spells with later saves still save at the start of a turn.
+
+## 125. Fear's domains; a condition never counts against its own save (2027-01-01)
+
+**Asked** (Brett, project chat, 00:08): "1. Yes to both" (Fear's domains also Madness and Darkness). "2. Let's make a rule that q conditions effects never apply to saves against it". Also: "Emotional deals 3 damage on an Ace. So the dice have two different results, one for whether it is successful and one for damage. I don't like that. I think we should consider saying all spells/effects involving the emotional descriptor treats aces as 3 successes. Then we make sure to put the emotional descriptor on any spell that deals emotional damage, and this would apply to emotional weapons".
+
+**Done:** Fear's domains are Death, Madness and Darkness. The rule is in the book under Conditions. Only jingled changes saves by a number, so only it changed: its penalty is now also left out when a new Jingle is cast on a creature that is jingled already. The fear conditions, sickened and the rest give no penalty on saves in the app. The `unpenalized` field is gone, the rule having taken its place. Breaking free of held now leaves out held's own penalty, as the book already said and the app did not.
+
+**Read this way, not said:** Grand Jingle's save each turn is against its damage, not against being jingled, so the penalty still counts there.
+
+**Open:** emotional aces counting as 3 successes is being weighed first, not built. Poisons and diseases that damage Constitution still lower the Constitution saves against them: they are afflictions, not conditions.
+
+## 126. Emotional: each ace counts as 3 successes (2027-01-01)
+
+**Asked** (Brett, project chat): 00:11 "Jesus fuck dude. What's with the wordy descriptions? Keep them concise. I think your training data had too many people who liked to hear themselves talk. Emotional. Each ace counts as 3 successes". 00:12 "Hmm... No I think saves gain the benefit too. It goes both ways". 00:14 "Oh wait ....hmm... No I don't want people dodging an emotional weapon count their aces as 3". 00:14 "That's too confusing. Saves don't get the 3 per ace".
+
+**Done:** the damage table's emotional line is "Each ace counts as 3 successes." The app counts it so on the casting roll of every spell with the new `emotional` descriptor and on a Wrathful weapon's extra dice, for success and damage alike. Saves and defenses count aces as usual. The descriptor is on every emotion spell (Mockery, Grudge, Despair, Timely Inspiration, Fear), on Terrifying Phantasm, Grand Jingle and Pitch Darkness.
+
+**Read this way, not said:** a Wrathful weapon's ordinary attack dice count aces as usual.
+
+**Open:** shorter versions of today's long rule texts, sent to him before anything is changed.
+
+## 127. Mockery's save at the end of each turn (2027-01-01)
+
+**Asked** (Brett, project chat, 00:18): "Yes. Please also review spells to see if any need their saves moved to the end of turn". His yes was to one added sentence on Mockery's Tiers 1 to 3.
+
+**Done:** Biting Words, Ridicule and Scathing Satire end with "At the end of each of its turns, a save ends the penalty." A made save ends it outright. Petty Mockery and all damage are unchanged.
+
+**Open:** the review of the other spells' saves is done in another thread of the project; no other spell was changed.
+
+## 128. Nauseated: a single move action each turn (2027-01-01)
+
+**Asked** (Brett, project chat, 01:11): "Nauseated. Your may only take a single move action each turn. No reactions."
+
+**Done:** the book and the app say "You may only take a single move action each turn. No reactions. Affects only creatures that breathe." The app used to leave a nauseated creature its bonus and free actions; now it offers only the move and End Turn. Gone are drawing and sheathing, the Five-Foot Step, special abilities such as Rage, and a conjured weapon's free attack.
+
+**Read this way, not said:** "Your" is a typo for "You". Ending a spell or stopping a long cast takes no action, so both stay. A nauseated creature that is held cannot try to break free.
+
+**Open:** whether the line about breathing stays; the other shorter rule texts sent with this one.
+
+## 129. Burning in Brett's words, never below the effect's tier (2027-01-01)
+
+**Asked** (Brett, project chat, 01:13): "Burning N. N + 1 fire damage at the start of each of your turns. N is a tenth of the damage that set you alight (minimum effect tier). A Dexterity save as a main action, or water, ends it."
+
+**Done:** the book and the app carry his text. The app's N is now never below the tier of the spell that set the creature alight, also when that spell deals damage; before, the minimum was then 1.
+
+**Read this way, not said:** a Tier 0 spell keeps a minimum of 1. Grease Fire (Tier 3, no damage) is the only spell that lays burning by itself today, so nothing at the table changes yet; the DM still types N for a fire laid by hand.
+
+**Open:** whether several fires add up. His text leaves the old line out; the app still burns as the highest N only.
+
+## 130. Burning's minimum is the effect's tier, nothing else (2027-01-01)
+
+**Asked** (Brett, project chat, 02:30): "No, minimum tier is fine. It's not like T0 is going to inflict burning anyway".
+
+**Done:** the separate minimum of 1 for Tier 0 is gone from the app and the design doc. The book's text never had it.

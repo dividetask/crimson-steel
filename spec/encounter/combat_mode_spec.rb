@@ -72,9 +72,11 @@ RSpec.describe 'Encounter combat-mode operations' do
   end
 
   describe Encounter::Severity do
-    it 'uses the catalog severity for non-physical damage (+damage_per_hit)' do
+    it 'uses the catalog severity for non-physical damage (+damage_bonus)' do
       out = described_class.compute(raw: 5, type: 'fire')
       expect(out[:severity_map]).to eq(moderate: 6)
+      expect(described_class.compute(raw: 0, type: 'fire')[:severity_map]).to eq(moderate: 1)
+      expect(described_class.compute(raw: 0, type: 'acid')[:severity_map]).to eq({})
     end
 
     it 'inherits runtime bucketing from the physical parent' do
@@ -88,10 +90,16 @@ RSpec.describe 'Encounter combat-mode operations' do
       expect(out[:side_effects]).to include(hash_including(kind: 'acid', amount: 6))
     end
 
-    it 'inflicts Shock for cold' do
-      out = described_class.compute(raw: 4, type: 'cold')
-      expect(out[:severity_map]).to eq(minor: 4)
-      expect(out[:side_effects]).to include(hash_including(kind: 'inflict', effect: 'shock', amount: 4))
+    it 'hampers for a turn with 5 or more cold damage' do
+      expect(described_class.compute(raw: 4, type: 'cold')).to include(severity_map: { minor: 4 }, side_effects: [])
+      expect(described_class.compute(raw: 5, type: 'cold')[:side_effects])
+        .to eq([{ kind: 'inflict', effect: 'hampered', amount: 5, turns: 1 }])
+    end
+
+    it 'inflicts a quarter of electricity damage as Shock' do
+      expect(described_class.compute(raw: 11, type: 'electricity')[:side_effects])
+        .to eq([{ kind: 'inflict', effect: 'shock', amount: 2 }])
+      expect(described_class.compute(raw: 3, type: 'electricity')[:side_effects]).to eq([])
     end
 
     it 'upgrades radiant severity against undead' do

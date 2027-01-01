@@ -109,15 +109,15 @@ RSpec.describe 'Conditions on a turn' do
   end
 
   describe 'Burning' do
-    it 'deals exactly N fire damage at the start of the turn' do
+    it 'deals N fire damage, +1 as all fire damage, at the start of the turn' do
       s, _a, b, = three
       s.add_condition(b, 'burning', amount: 3)
       next_turn(s)
-      expect(conditions['2'].state.hp_damage).to eq(moderate: 3) # no +1 per hit
+      expect(conditions['2'].state.hp_damage).to eq(moderate: 4)
       next_turn(s)
       next_turn(s)
       next_turn(s) # b again
-      expect(conditions['2'].state.hp_damage).to eq(moderate: 6)
+      expect(conditions['2'].state.hp_damage).to eq(moderate: 8)
     end
 
     it 'keeps a regenerating Creature from mending' do
@@ -126,7 +126,7 @@ RSpec.describe 'Conditions on a turn' do
       conditions['2'].state.hp_damage = { minor: 5 }
       s.add_condition(b, 'burning', amount: 3)
       next_turn(s)
-      expect(conditions['2'].state.hp_damage).to eq(minor: 5, moderate: 3)
+      expect(conditions['2'].state.hp_damage).to eq(minor: 5, moderate: 4)
     end
   end
 
@@ -270,6 +270,15 @@ RSpec.describe 'Conditions on a turn' do
       s.add_condition(b, 'distracted')
       expect(s.creature_can_react?(b)).to be(false)
       expect(s.creature_can_act?(b)).to be(true)
+    end
+
+    it 'is open to the sickened, who keep both Main Actions, and closed to the nauseated, who may only Move' do
+      s, _a, b, = three
+      s.add_condition(b, 'sickened')
+      expect([s.creature_can_react?(b), s.main_actions_for('2'), s.move_only?(b)]).to eq([true, 2, false])
+      expect(conditions['2'].state.effects.map { |e| [e[:bonus_type].to_s, e[:amount]] }).to eq([['Circumstance', -1]])
+      s.add_condition(b, 'nauseated')
+      expect([s.creature_can_react?(b), s.main_actions_for('2'), s.move_only?(b)]).to eq([false, 1, true])
     end
 
     it 'is closed to a Combatant that cannot act' do

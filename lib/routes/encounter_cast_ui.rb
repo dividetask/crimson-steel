@@ -243,6 +243,11 @@ helpers do
     [variant['school'], *variant['descriptors']].compact
   end
 
+  # What a Spell's Save may lay, its Conditions among them: what the Save is against.
+  def save_conditions(save)
+    save.is_a?(Hash) ? save.values_at('fail', 'fumble', 'success').flatten.compact.map(&:to_s) : []
+  end
+
   # Whether a Spell that kills outright works on this Combatant (abilities_design.md → Slay Block).
   def slayable?(combatant_id, slay)
     return false if encounter_state.creature_dead?(combatant_id)
@@ -830,6 +835,7 @@ helpers do
         # (check_resolution_design.md → Primary rollers).
         patch = { set_speed: [{ id: 'caster', speed: 0 }],
                   set_name:  [{ id: 'caster', roll_name: "#{cast_verb} #{sp[:display]}" }],
+                  set_critical: [{ id: 'caster', value: Encounter::Severity.ace_value(sp[:descriptors]) }],
                   set_primary: [{ id: 'caster', primary: !(sp[:save] && !sp[:attack_roll]) }] }
         unless has_skill_step
           patch[:set_bpl] = [{ id: 'caster', bonus_penalty_list: cast_bonuses.call(sp[:skill], sp[:competency], sp) }]
@@ -1018,7 +1024,7 @@ helpers do
       spells.each do |sp|
         opts = []
         def_inh = Encounter::Attack.defender_tier_bonuses(defender_tier: t[:tier], inherent_table: inh_table)
-        caster_bpl = cast_bonuses.call(sp[:skill], sp[:competency], sp)
+        caster_bpl = cast_bonuses.call(sp[:skill], sp[:competency], sp) + metal_armor_bonuses(t[:id], [sp[:damage_type]])
         if sp[:attack_roll]
           # The target's own state on an attack roll made against it:
           # encounter_design.md → Helpless, Attacks against a Condition.
@@ -1045,7 +1051,7 @@ helpers do
         elsif sp[:save]
           attr = sp[:save]['attribute'].to_s
           tacc  = Creatures.lookup(t[:creature_id]) rescue nil
-          extra = tacc ? CreatureModifiers.save_modifiers(tacc, attr, descriptors: sp[:descriptors]) : []
+          extra = tacc ? CreatureModifiers.save_modifiers(tacc, attr, descriptors: sp[:descriptors], except: save_conditions(sp[:save])) : []
           opts.concat(cast_defense_branch("save:#{attr}", "#{attr_label(attr)} save",
                                           t[:saves][attr.to_sym] || t[:dodge], speed: 0, save: true,
                                           pool: t[:pool], extra_bpl: extra + def_inh, caster_bpl: caster_bpl))

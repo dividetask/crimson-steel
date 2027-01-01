@@ -455,6 +455,11 @@ helpers do
       end
     end
 
+    if es.move_only?(combatant[:id])
+      # Ending a Spell takes no action (encounter_design.md → Move only).
+      out.each { |o| o[:disabled_reason] ||= 'only a move' unless o[:key] == 'move' || o[:kind] == 'active_spell' }
+    end
+
     # No aggressive actions (encounter_design.md): no attack, no Spell's
     # strike, no aggressive Spell.
     if (calm = aggression_barred_reason(combatant[:id]))
@@ -954,8 +959,8 @@ get '/api/initiative' do
     acting_combatant_id: acting, my_turn: my_turn, me: me, map: map,
     scene: api_scene_view(dm: false),
     clock: api_clock_view,
-    awaiting_start: my_turn && !es.turn_started?(mine[:id]),
-    # Their own saves due before the turn starts: rolled on the phone
+    awaiting_start: my_turn && !es.turn_under_way?(mine[:id]),
+    # Their own saves due before the turn starts or ends: rolled on the phone
     # (prompts), or without dice (POST /api/turn/saves/automate).
     turn_saves: (my_turn ? turn_saves_view(turn_save_combatant, dm: false) : []),
     character_name: acc.name.to_s,
@@ -1016,6 +1021,7 @@ post '/api/turn/requests' do
     api_error(409, "roll your dice first (#{busy.summary})")
   end
   api_error(409, 'the DM has not started this turn') if my_turn && !es.turn_started?(mine[:id])
+  api_error(409, 'your turn is ending') if my_turn && es.turn_ending?(mine[:id])
   opt = api_turn_options(mine).find { |o| o[:key] == body['key'].to_s }
   api_error(422, 'unknown option') unless opt
   # Off their turn, only a Free action (Rage…).
@@ -1068,8 +1074,7 @@ post '/api/turn/requests' do
     if (open = action_flows.active.find { |f| f.actor_id == mine[:id] })
       api_error(409, "your action is still in progress (#{open.summary}): the DM finishes or cancels it first")
     end
-    end_turn!
-    action_flows.clear_table!
+    request_end_turn!
     api_json(ok: true, ended: true, requests: [])
   end
   # So is maintaining a Long Cast: it spends the caster's own Main Actions and
