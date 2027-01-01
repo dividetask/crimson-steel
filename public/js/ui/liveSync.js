@@ -121,6 +121,7 @@ function rollsState(root) {
       bonus_penalty_list: c.bonus_penalty_list || [],
       circumstance: c.circumstance || 0,
       failure_modifier: c.failure_modifier != null ? c.failure_modifier : null,
+      critical_modifier: c.critical_modifier != null ? c.critical_modifier : null,
     };
   });
 }

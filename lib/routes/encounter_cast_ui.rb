@@ -835,6 +835,7 @@ helpers do
         # (check_resolution_design.md → Primary rollers).
         patch = { set_speed: [{ id: 'caster', speed: 0 }],
                   set_name:  [{ id: 'caster', roll_name: "#{cast_verb} #{sp[:display]}" }],
+                  set_critical: [{ id: 'caster', value: Encounter::Severity.ace_value(sp[:descriptors]) }],
                   set_primary: [{ id: 'caster', primary: !(sp[:save] && !sp[:attack_roll]) }] }
         unless has_skill_step
           patch[:set_bpl] = [{ id: 'caster', bonus_penalty_list: cast_bonuses.call(sp[:skill], sp[:competency], sp) }]

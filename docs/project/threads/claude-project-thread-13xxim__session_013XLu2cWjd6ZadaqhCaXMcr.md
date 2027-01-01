@@ -1215,3 +1215,13 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Read this way, not said:** Grand Jingle's save each turn is against its damage, not against being jingled, so the penalty still counts there.
 
 **Open:** emotional aces counting as 3 successes is being weighed first, not built. Poisons and diseases that damage Constitution still lower the Constitution saves against them: they are afflictions, not conditions.
+
+## 126. Emotional: each ace counts as 3 successes (2027-01-01)
+
+**Asked** (Brett, project chat): 00:11 "Jesus fuck dude. What's with the wordy descriptions? Keep them concise. I think your training data had too many people who liked to hear themselves talk. Emotional. Each ace counts as 3 successes". 00:12 "Hmm... No I think saves gain the benefit too. It goes both ways". 00:14 "Oh wait ....hmm... No I don't want people dodging an emotional weapon count their aces as 3". 00:14 "That's too confusing. Saves don't get the 3 per ace".
+
+**Done:** the damage table's emotional line is "Each ace counts as 3 successes." The app counts it so on the casting roll of every spell with the new `emotional` descriptor and on a Wrathful weapon's extra dice, for success and damage alike. Saves and defenses count aces as usual. The descriptor is on every emotion spell (Mockery, Grudge, Despair, Timely Inspiration, Fear), on Terrifying Phantasm, Grand Jingle and Pitch Darkness.
+
+**Read this way, not said:** a Wrathful weapon's ordinary attack dice count aces as usual.
+
+**Open:** shorter versions of today's long rule texts, sent to him before anything is changed.

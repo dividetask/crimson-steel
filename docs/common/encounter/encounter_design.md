@@ -833,6 +833,13 @@ Input: Damage Type name.
 
 Returns: the integer `critical_modifier` to put on the attacker's Roll for a Roll resolving an attack of that Damage Type. Reads the Type's `critical_value` Mechanic from `encounter_config.yaml`. When the Type has no `critical_value` Mechanic, returns the Roll struct default (`critical_modifier = 2`). Used at Roll-construction time, not in the damage pipeline.
 
+**Emotional effects.** An Ace counts the `emotional` Type's `critical_value` on these Rolls (`critical_modifier`), for success and damage alike:
+
+- the casting Roll of a Spell with the `emotional` descriptor;
+- the extra dice of an emotional weapon.
+
+Saving Throws, defenses (Dodge, Parry, Block) and the weapon's own attack dice count an Ace as usual. Every Spell that deals emotional damage carries the descriptor.
+
 ### Tier Mismatch modifiers
 
 When two Creatures of different Tiers oppose each other, the higher-Tier Creature gains advantages scaled by the Tier difference `Δ = higher.tier − lower.tier` (Tier 0 counts as {{Tier Zero Value}}). The two Bonus Types involved — **Inherent** and **Ascendancy** — are defined in `../abilities/abilities_config.yaml`'s `Bonus Types List`.

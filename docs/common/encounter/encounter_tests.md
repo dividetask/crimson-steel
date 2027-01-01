@@ -468,6 +468,8 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Radiant against non-undead.** Non-undead defender takes 5 radiant damage. Base severity = moderate; the `upgrade_severity` mechanic does not fire. Conditions receives `{moderate: 5}`.
 
+**Emotional effects count an Ace as 3.** Lesser Fear is cast with one Ace: 3 Successes. Its target saves with one Ace: 2 Successes. Ice Ball counts 2. On a Wrathful weapon the extra dice count 3; the attack's own dice and the target's Dodge count 2.
+
 **Emotional damage uses critical_value: 3.** *Critical Modifier For* `emotional` returns 3. The attacker's Roll is built with `critical_modifier = 3`; each Ace on the attack Roll contributes 3 to DoIS (versus the default 2). Emotional damage that lands deals minor severity.
 
 **Apply Damage triggers a Concentration Save per active entry.** Defender has two Concentration Entries when 5 damage lands. Combat issues two save Rolls — each keyed by its entry's `cast_skill` and carrying a Circumstance Penalty of `spell_tier + 5`. On failure for an entry, *End Concentration* runs for that entry's spell name.

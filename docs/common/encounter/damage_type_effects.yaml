@@ -39,10 +39,10 @@ Damage Type Effects:
     heavier: blind
   emotional:
     severity: "{{damage_types > emotional > severity}}"
-    effect: "Each ace counts {{damage_types > emotional > mechanics > 0 > amount}}."
+    effect: "Each ace counts as {{damage_types > emotional > mechanics > 0 > amount}} successes."
     lighter: shaken
     heavier: despondent
-    design_note: "Shaken again, a creature becomes frightened and flees."
+    design_note: "Shaken again, a creature becomes frightened and flees. The aces count so on the casting roll of a Spell with the `emotional` descriptor and on an emotional weapon's extra dice. Saves and defenses count them as usual. A Spell that deals emotional damage has the descriptor."
   force:
     severity: "{{damage_types > force > severity}}"
     effect: "Deals full damage to ethereal creatures. Causes no bleeding."

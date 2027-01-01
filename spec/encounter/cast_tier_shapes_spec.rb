@@ -86,6 +86,14 @@ RSpec.describe 'A cast uses its own Tier\'s Variant', type: :request do
     end
   end
 
+  # encounter_design.md → Critical Modifier For → Emotional effects.
+  it 'counts an Ace as 3 on an emotional Spell, and as usual on the save against it' do
+    picked = ->(name) { step('spell')['options'].find { |o| o['value'] == name }['patch']['set_critical'] }
+    expect(picked.call('Fear')).to eq([{ 'id' => 'caster', 'value' => 3 }])
+    expect(picked.call('Fire Dart')).to eq([{ 'id' => 'caster', 'value' => 2 }])
+    expect(defenses('Fear').last['patch']).not_to have_key('set_critical')
+  end
+
   describe 'GET /encounter/cast_area_rolls' do
     it 'takes the bonus against metal armor off that wearer\'s Save alone' do
       allow(Equipment.instance).to receive(:metal_armor?) { |o| o == "creature:#{Encounter.state.combatant(@one[:id])[:creature_id]}" }

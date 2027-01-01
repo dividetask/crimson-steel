@@ -120,6 +120,12 @@ module Encounter
       cv ? Integer(cv['amount']) : DiceResolution.config.critical_modifier
     end
 
+    # What an Ace counts on a Roll that makes an effect with these
+    # Spell Descriptors (encounter_design.md → Emotional effects).
+    def ace_value(descriptors)
+      Array(descriptors).map { |d| d.to_s.downcase }.include?('emotional') ? critical_modifier_for('emotional') : DiceResolution.config.critical_modifier
+    end
+
     def condition_met?(condition, target_tags)
       return false if condition.nil?
       tags = Array(target_tags).map(&:to_s)

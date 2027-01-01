@@ -111,6 +111,7 @@ Mockery:
   name: [Petty Mockery, Biting Words, Ridicule, Scathing Satire]
   school: enchantment
   subschool: emotion
+  descriptors: [emotional]
   range: Close
   target: "1"
   properties: [language_dependent, mind_affecting]
@@ -148,6 +149,7 @@ Grudge:
   school: enchantment
   properties: [mind_affecting]
   subschool: emotion
+  descriptors: [emotional]
   domains: [Vengeance]
   skills: [arcana, perform_]
   range: Close
@@ -171,6 +173,7 @@ Despair:
   school: enchantment
   properties: [mind_affecting]
   subschool: emotion
+  descriptors: [emotional]
   domains: [Despair]
   skills: [arcana, perform_]
   range: Close
@@ -414,6 +417,7 @@ Jingle:
       area: { shape: circle, size: Long, anchor: caster, foes: true, zone: false }
       condition_values: { jingled: 3 }
       turn_save: { attribute: wis, damage_type: emotional }
+      descriptors: [emotional]
       description: "As Steady Jingle, but it affects every enemy in Long range and the penalty is -3. At the start of each of its turns, an affected creature makes a save or takes Bonus Damage, which is emotional."
   description: "A tune that sticks in a creature's head and dulls its reactions."
 
@@ -1238,6 +1242,7 @@ Timely Inspiration:
   school: enchantment
   properties: [mind_affecting]
   subschool: emotion
+  descriptors: [emotional]
   activation_time: reaction
   range: Close
   target: "1"
@@ -1617,6 +1622,7 @@ Darkness:
     - description: "Lower the light level by 3 steps. It dispels any lower-Tier magic it touches with the light descriptor."
     - target: null
       area: { shape: circle, size: 12, anchor: point, linger: quarter, damage_type: emotional, spares_caster: true }
+      descriptors: [darkness, emotional]
       description: "Lower the light level by 3 steps, dispelling any lower-Tier magic it touches with the light descriptor. You ignore its light level. Every creature in it but you takes emotional damage at the start of each of its turns."
   description: "Suppress light in an area."
 
@@ -2036,7 +2042,7 @@ Phantasm:
     - { description: "Target creatures make a save or hear imagined sound such as their chieftain's voice. This can include intelligible speech in languages you do not know, and the details of this sound are based upon the target's knowledge, not yours. The sounds are still heard on a successful save, but the target knows the sounds to be illusionary. The details of the sound can be changed by concentrating on the spell." }
     - { description: "Target creatures make a save or see illusionary images along with sound, heat, and other sensations. These sensations feel real but do not do any damage. All aspects of this illusion are based upon the creature's knowledge, which may result in each target seeing very different illusions. The details of the illusion can be changed by concentrating on the spell." }
     # A held phantasm hurts whoever still believes it (channel `linger`).
-    - { damage_type: emotional, damage_mod: quarter, channel: { mode: maintain, linger: quarter, description: "Change the phantasm. Creatures that believe it take emotional damage." }, save: [{ attribute: wis, fail: believes_illusion, fumble: [stunned, believes_illusion], success: "0", damage_on_success: none }], description: "Target creatures make a save or see illusionary images along with sound, heat, and other sensations. These sensations feel real and inflict emotional damage. All aspects of this illusion are based upon the creature's knowledge, which may result in each target seeing very different illusions. The details of the illusion, and additional damage inflicted, can be changed by concentrating on the spell." }
+    - { damage_type: emotional, descriptors: [emotional], damage_mod: quarter, channel: { mode: maintain, linger: quarter, description: "Change the phantasm. Creatures that believe it take emotional damage." }, save: [{ attribute: wis, fail: believes_illusion, fumble: [stunned, believes_illusion], success: "0", damage_on_success: none }], description: "Target creatures make a save or see illusionary images along with sound, heat, and other sensations. These sensations feel real and inflict emotional damage. All aspects of this illusion are based upon the creature's knowledge, which may result in each target seeing very different illusions. The details of the illusion, and additional damage inflicted, can be changed by concentrating on the spell." }
   description: "Create imaginary experiences in the minds of other creatures."
 
 Dimensional Space:
@@ -2230,6 +2236,7 @@ Fear:
   school: enchantment
   properties: [mind_affecting]
   subschool: emotion
+  descriptors: [emotional]
   domains: [Death, Madness, Darkness]
   skills: [arcana, perform_]
   range: Close

@@ -2505,7 +2505,8 @@ card: LinearLayout, d: Initiative, opt: TurnOption) {
     }
 
     private fun resultText(line: com.dividetask.crimsonsteel.data.RollLine, final: List<Int>): String {
-        val n = line.successes ?: com.dividetask.crimsonsteel.dice.DiceRules.dois(final, line.tn, line.startingValue, line.failureModifier)
+        val n = line.successes ?: com.dividetask.crimsonsteel.dice.DiceRules.dois(final, line.tn, line.startingValue, line.failureModifier,
+            line.criticalModifier ?: com.dividetask.crimsonsteel.dice.DiceConfig.CRITICAL_MODIFIER)
         val crits = final.count { it == com.dividetask.crimsonsteel.dice.DiceConfig.DIE_SIZE }
         val waiting = if (line.status == "submitted") " (waiting for the DM)" else ""
         return Ui.successes(n) +
@@ -2522,7 +2523,8 @@ card: LinearLayout, d: Initiative, opt: TurnOption) {
         val die = { rng.nextInt(1, com.dividetask.crimsonsteel.dice.DiceConfig.DIE_SIZE + 1) }
         // Rolled as usual, then — before Luck — landed where the DM wants it, if anywhere.
         val initial = com.dividetask.crimsonsteel.dice.DiceRules.fudge(
-            List(line.diceCount) { die() }, line.tn, line.startingValue, p.roll?.fudge)
+            List(line.diceCount) { die() }, line.tn, line.startingValue, p.roll?.fudge,
+            ace = line.criticalModifier ?: com.dividetask.crimsonsteel.dice.DiceConfig.CRITICAL_MODIFIER)
         val (final, rerolled) = com.dividetask.crimsonsteel.dice.DiceRules.applyRerolls(
             initial, line.tn, line.positiveReroll, line.negativeReroll, line.conditionReroll, die)
         shownRolling += line.taskId
