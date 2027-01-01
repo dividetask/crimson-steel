@@ -424,3 +424,17 @@ Points 1 and 2 are built in another thread.
 **Decided:** only the caster's roll counts an emotional ace as 3. This takes back the decision in entry 34.
 
 **Done (nothing changed here):** ran Mockery and Fear again that way and corrected `spells/mockery.md`. The suggestion for Mockery stands. Fear still holds: 7.0 and 7.7 damage, and about 1.6, 1.5 and 1.0 turns fleeing.
+
+## 36. Which saves should move to the end of the turn (2027-01-01)
+
+**Said (in the project chat):** "Yes. Please also review spells to see if any need their saves moved to the end of turn"
+
+**Decided:** yes to the suggested Mockery. It is built in another thread.
+
+**Done (nothing changed here):** `spells/end_of_turn_saves.md`. It replaces the earlier advice to put every later save at the beginning of the turn.
+- Move: Despair, Crushing Despair, Overwhelming Grief, Laughing Fit, Hideous and Contagious Laughter, Lingering Confusion and Confusion, Lesser Paralyze and Paralyze. Each goes from about 0.1–0.6 turns lost to 0.9–1.5.
+- Overwhelming Grief would then be too strong unless its damage leaves the casting attribute out.
+- Call of Kali Ma's rule can be said as an end-of-turn save with the same result.
+- Without a later save, and should have one: Deep Confusion, Terrifying Phantasm, Falling Stars, Starfall, Starburst and Gag.
+
+**Open (with the author):** all of these, and whether Blind and Mass Blind stay permanent on one failed save.
