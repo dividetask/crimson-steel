@@ -1253,3 +1253,9 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Read this way, not said:** a Tier 0 spell keeps a minimum of 1. Grease Fire (Tier 3, no damage) is the only spell that lays burning by itself today, so nothing at the table changes yet; the DM still types N for a fire laid by hand.
 
 **Open:** whether several fires add up. His text leaves the old line out; the app still burns as the highest N only.
+
+## 130. Burning's minimum is the effect's tier, nothing else (2027-01-01)
+
+**Asked** (Brett, project chat, 02:30): "No, minimum tier is fine. It's not like T0 is going to inflict burning anyway".
+
+**Done:** the separate minimum of 1 for Tier 0 is gone from the app and the design doc. The book's text never had it.
