@@ -193,6 +193,27 @@ Despair:
     - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point, foes: true }, damage_type: emotional, damage_mod: none, save: [{ attribute: wis, fail: stunned, success: despondent, damage_on_success: none }], description: "Every enemy in the area makes a save or takes emotional damage and is stunned by grief; on a success it takes no damage and is despondent. At the end of each of its turns, a save ends the grief." }
   description: "Immobilize creatures with grief."
 
+Dispassion:
+  type: spell
+  tier: [0, 1, 2, 3]
+  name: [Detachment, Dispassion, Cold Order, Perfect Order]
+  school: enchantment
+  properties: [mind_affecting]
+  subschool: emotion
+  descriptors: [emotional]
+  domains: [Order]
+  skills: [arcana, perform_]
+  range: Close
+  target: "1"
+  save: [{ attribute: wis, fail: dispassionate, success: "0" }]
+  duration: rank turns
+  variant_overrides:
+    - { duration: 1 turn, description: "Target creature makes a save or is dispassionate." }
+    - { description: "Target creature makes a save or is dispassionate." }
+    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point }, description: "Every creature in the area makes a save or is dispassionate." }
+    - { range: Long, target: null, area: { shape: circle, size: 6, anchor: point }, duration: rank minutes, save: [{ attribute: wis, fail: dispassionate, success: "0", ends_suppressed: true }], description: "Every creature in the area makes a save or is dispassionate, and fear and other emotion effects on it end." }
+  description: "Strip creatures of emotion."
+
 Fetch:
   type: spell
   tier: [0, 1, 2, 3]
@@ -1072,7 +1093,7 @@ Calm:
       fail: lulled
       success: "0"
   duration: "1 turn"
-  domains: [Harmony, Order]
+  domains: [Harmony, Hearth, Order]
   skills: [arcana, perform_]
   variant_overrides:
     - description: "Target creature makes a save or is lulled."

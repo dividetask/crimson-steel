@@ -223,7 +223,7 @@ RSpec.describe 'CreatureSheet.defense_math (popup breakdown)' do
 
   it 'labels each active-effect Modifier by its granting ability, not the Bonus Type' do
     c = cond.new({ 'damage_reduction' =>
-      [{ source: 'rage', bonus_type: 'Circumstance', amount: 2, applied: true }] })
+      [{ source: 'rage', bonus_type: 'Morale', amount: 2, applied: true }] })
     comps = CreatureSheet.defense_math(pieces, 0, c, 'damage_reduction', :damage_reduction)
     expect(comps).to eq([
       { amount: 1, label: 'Leather armor', applied: true },
@@ -243,7 +243,7 @@ RSpec.describe 'CreatureSheet.defense_math (popup breakdown)' do
 
   it 'keeps a non-stacking loser in the list, flagged applied: false' do
     c = cond.new({ 'damage_reduction' => [
-      { source: 'rage',        bonus_type: 'Circumstance', amount: 2, applied: true },
+      { source: 'rage',        bonus_type: 'Morale', amount: 2, applied: true },
       { source: 'some_talent', bonus_type: 'Circumstance', amount: 1, applied: false }
     ] })
     comps = CreatureSheet.defense_math([], 0, c, 'damage_reduction', :damage_reduction)

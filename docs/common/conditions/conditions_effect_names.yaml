@@ -73,6 +73,12 @@
 # when breaking free simply ends it, `{ leaves: <name> }` when it leaves
 # another Effect in its place (encounter_design.md, "Break Free").
 #
+# An Effect that holds others off carries `suppresses:` — the
+# `modifier_types` that no longer count, the Effect Names in `effects`, and
+# with `emotion_spells: true` whatever a Spell of the emotion subschool laid.
+# They keep running and count again once it is gone. `ends_rage: true` ends a
+# rage outright (conditions_design.md, "Suppressed Effects").
+#
 # Any Effect may carry `ladder: { less_severe: <name>, more_severe: <name> }`
 # naming the neighbouring rungs of a related series (shaken, frightened,
 # panicked). Absent keys mean that end of the ladder. `escalates: true`
@@ -500,6 +506,17 @@ Effect Names:
       - kind: flag
         flag: ends_when_attacked
 
+  dispassionate:
+    description: "You have no morale bonuses or penalties. Fear and other emotion effects on you are suppressed. Raging creatures immediately end their rage."
+    ends_rage: true
+    suppresses:
+      modifier_types: [Morale]
+      effects: [shaken, frightened, panicked, flustered, rattled, humiliated, despondent]
+      emotion_spells: true
+    mechanics:
+      - kind: display
+        text: "No morale bonuses or penalties, no rage. Fear and other emotion effects are suppressed."
+
   despondent:
     description: "Cannot move, and cannot take reactions."
     mechanics:
@@ -666,11 +683,11 @@ Trackers:
   rage:
     mechanics:
       - kind: modifier
-        modifier_type: Circumstance
+        modifier_type: Morale
         amount: "1 + level / 3"
         applies_to: [damage_reduction]
       - kind: modifier
-        modifier_type: Circumstance
+        modifier_type: Morale
         amount: "1 + level / 2"
         applies_to: [damage_resilience]
       - kind: flag

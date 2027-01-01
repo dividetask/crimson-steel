@@ -1395,3 +1395,26 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 - **Vigor** is the Constitution spell of the attribute series, already in the Life domain.
 
 **Open:** Brett's review of Challenge. Beguiling Gift's draft (entry 146) already names Greed. Not added, since he said "might": Hearsay for Truth (its spirits may lie, and Tier 0 spreads rumors true or false, so Secrets or Knowledge fits better) and the druid version, read as Speak with Plants, which Nature already has, for Life.
+
+## 148. Dispassion goes in and ends rage; rage is morale; a save can be failed by choice (2027-01-01)
+
+**Asked** (Brett, project chat, 19:13): "Calm should go to hearth. Hearth has a strong peace component. Rage should not be giving circumstance bonuses. It's morale." On Tier 3 of the draft not ending a rage: "That's the point. This spell is the bane of barbarians. They get a save." To the draft's two questions: "1. Yes, creatures can choose to fail. Willingly drinking a potion means any save is intentional failed. 2. No. It's a morale bonus. Stop trying to gimp the spell." At 19:14: "Dude. It's ends rage. Every version does. The barbarian becomes exhausted when rage ends. There is a tier 0 Pathfinder spell that does the same thing".
+
+**Rejected:** the draft's suppressed rage, and changing Fast Movement's type.
+
+**Done:**
+
+- **Dispassion** is in the spell list for Order, Wizards, Sorcerers and Bards, as drafted in entry 145, with every Tier ending a rage. New condition, dispassionate: "You have no morale bonuses or penalties. Your rage ends. Fear and other emotion effects on you are suppressed." The app does all of it: the rage ends and leaves its creature exhausted, none can begin while the condition lasts, morale counts for nothing (Fast Movement included), and the held-off effects come back if they have time left. Tier 3 ends them.
+- **Rage's** damage reduction and resilience are morale bonuses. Primal Tenacity and Reckless Attacks keep their circumstance bonuses.
+- **Choosing to fail a save** is a rule in Saving throws. The app asks a Potion's drinker no save; before, a drinker of a Potion of Recharge could save against its mana.
+- **Calm** is offered to Hearth, beside Harmony and Order.
+
+**Open:** the app still rolls the save of a creature that wants to fail for any reason but a Potion; the DM sets the result.
+
+## 149. Brett's wording for dispassionate, and for Beguiling Gift (2027-01-01)
+
+**Asked** (Brett, project chat, 19:19): "Dispassionate. You have no morale bonuses or penalties. Fear and other emotion effects on you are suppressed. Raging creatures immediately end their rage". For Beguiling Gift's Tier 1: "Offer an object to target creature. It makes a save or is compelled to use the object if it is able to. Objects not made for combat are covered and defended." For Tier 2, the same, then: "Every creature in the area makes a save or covets the object. At the end of each of its turns, a save ends the desire." And: "This is what I'm thinking. It could be worded better".
+
+**Done:** the condition carries his wording, in place of the one in entry 148.
+
+**Open:** Beguiling Gift waits until he settles its wording. Nothing of it is in the catalog.

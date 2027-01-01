@@ -1039,6 +1039,8 @@ A Saving Throw is the defender's response to an effect that targets a Save Attri
 
 **A Saving Throw is a Free Action**. It spends no Reaction: a Combatant that rolled one still has its Reaction in that Main Action. It is its roller's own action, so its roller has no Reaction to it, nor to a Reaction another Combatant makes to it (*A Reaction Spell → Never in the caster's own action*). A Combatant rolling a save against bleeding spends no Luck on that save, and answers nobody who reacts to it.
 
+**A Saving Throw its roller chooses to fail** is not rolled: it is a failure, never a fumble. Drinking a Potion is that choice, so its drinker is asked no Save.
+
 **No Strength or Dexterity save without Reactions**. A Combatant for whom *Creature Can React?* is false rolls no Strength or Dexterity Saving Throw: it fails it. Its other Saving Throws are rolled as always — a pinned or paralyzed Combatant does not save against a burst of fire, and does save against bleeding.
 
 **TODO — a Saving Throw in the middle of a Long Cast**. Rolling one may make the cast fail, or ask a Concentration Save of its caster. Undecided: until then the caster follows the two rules above, and the cast is untouched.

@@ -192,7 +192,7 @@ A furious frontline warrior who channels rage into raw damage and staying power.
 
 {{chart: class table | class: barbarian | levels: 1-5}}
 
-- **Rage.** Spend mana to rage for a number of turns. While raging you gain damage reduction, damage resilience and rage powers, all growing with your level. You are exhausted when it ends. You cannot rage while surprised or fatigued.
+- **Rage.** Spend mana to rage for a number of turns. While raging you gain morale bonuses to damage reduction and damage resilience, and rage powers, all growing with your level. You are exhausted when it ends. You cannot rage while surprised or fatigued.
 - **Fast Movement.** A +{{modifier_abilities.yaml > fast_movement > modifiers > 0 > add}} morale bonus to your speed.
 - **Uncanny Dodge.** You can rage even when surprised, and you can always dodge, even when unaware or out of dice.
 - **Primal Tenacity.** As a reaction, spend mana to raise your damage reduction against one attack.

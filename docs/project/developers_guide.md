@@ -438,6 +438,7 @@ The Player's Manual is the rule. Where the code differs, change the code. Remove
 | Confused | Text; data not read | `lib/encounter/state.rb` |
 | Grudge: the penalty and bonus on attacks, and the Wisdom save before each attack on anyone but its caster | The save when cast; the rest is the DM's | `encounter_attack_ui.rb`, `encounter_cast_ui.rb` |
 | Foresight: its roll, kept for the announced action, with its Guidance bonus | Text; no roll is asked for | `encounter_cast_ui.rb`, `encounter_attack_ui.rb` |
+| Choosing to fail a save (check_resolution_design.md → *Saving throws*) | Only a Potion's drinker is asked none; every other save is rolled, and the Game Master sets its result | `encounter_cast_ui.rb` |
 | Resist Energy: less damage of the chosen energy, and the bonus on saves against it | Text; the energy is not chosen when cast, so the one a Fire, Tempest or Water Cleric is held to is not checked. The Acid, Cold, Electricity and Fire spells carry the descriptor | `encounter_cast_ui.rb`, `lib/encounter/state.rb` |
 | Cleanse: its bonus on saves against the afflictions chosen (`affliction_saves`), and each success lowering their potency | Text; no affliction is chosen when cast | `lib/conditions/instance.rb`, `encounter_afflictions.rb` |
 | Fetch: the object moving to its new place, its weight limit, and what is attached | The owner's Charisma save; the Game Master moves the object | `encounter_cast_ui.rb`, Equipment |

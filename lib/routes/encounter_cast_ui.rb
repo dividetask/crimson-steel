@@ -1048,6 +1048,10 @@ helpers do
         elsif sp[:save] && sp[:slay] && t[:dying]
           opts << { value: 'none', group: 'none', label: 'No save (dying)', summary: 'No save (dying)', auto: true,
                     patch: { set_excluded: [{ id: 'target', excluded: true }] } }
+        elsif sp[:save] && sp.dig(:item, :form).to_s == 'potion'
+          # Its drinker has chosen to fail (encounter_design.md → Saving Throws).
+          opts << { value: 'none', group: 'none', label: 'No save (potion)', summary: 'No save (potion)', auto: true,
+                    patch: { set_excluded: [{ id: 'target', excluded: true }] } }
         elsif sp[:save]
           attr = sp[:save]['attribute'].to_s
           tacc  = Creatures.lookup(t[:creature_id]) rescue nil

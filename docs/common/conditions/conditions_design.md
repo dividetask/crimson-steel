@@ -154,6 +154,7 @@ Dazzled, clouded vision and blind are one ladder, from least to most severe; so 
 | dominated | You obey the commands of the creature that dominates you. |
 | lulled | You take no aggressive action. It ends when a hostile action is aimed at you or an ally. |
 | despondent | You cannot move, and you have no reactions. |
+| dispassionate | You have no morale bonuses or penalties. Fear and other emotion effects on you are suppressed. Raging creatures immediately end their rage. |
 | challenged | You may attack only your challenger, who deals you extra damage. It ends if the challenger is out of range. |
 | hyped | +{{conditions_effect_names.yaml > Effect Names > hyped > mechanics > 0 > amount}} competency (focus) on damage; {{conditions_effect_names.yaml > Effect Names > hyped > mechanics > 1 > amount}} on attacks. |
 | frenzied | +{{conditions_effect_names.yaml > Effect Names > frenzied > mechanics > 0 > amount}} competency (focus) on damage; {{conditions_effect_names.yaml > Effect Names > frenzied > mechanics > 1 > amount}} on attacks. |
@@ -511,6 +512,15 @@ Behavior: Scan `effects` for entries whose `target_key` matches. Group surviving
 Returns: a list of `(bonus_type, signed_amount)` pairs — at most two entries per Bonus Type (one positive, one negative). The shape matches what Dice Resolution's per-type stacking expects when passed in as the Roll's `bonus_penalty_list`.
 
 Removing a stronger Effect does not quietly promote a weaker one — the next *Get Modifiers* call just picks up whichever entry is now largest in magnitude on its sign.
+
+### Suppressed Effects
+
+An Effect Name with `suppresses:` (dispassionate) holds off, while it is on the Creature: every Modifier of its `modifier_types`, every Effect in its `effects`, and with `emotion_spells` every Effect laid by a Spell of the emotion subschool (`metadata.emotion`, set by the cast). It never holds off another Effect that itself suppresses.
+
+- **Held off** means the Modifiers and Mechanics count for nothing. The entries stay, run out and are saved against as before, are still named on the Creature, and count again when the suppressing Effect is gone.
+- The Creature's own Ability Modifiers of those types are held off too: a Barbarian's Fast Movement, Morale, adds no Speed.
+- *End Suppressed Effects* removes the held-off Effects, and leaves the Modifiers of the named types that belong to none (`ends_suppressed`, `../abilities/abilities_design.md` → *Save Spec*).
+- `ends_rage: true`: Encounter ends the Creature's rage as the Effect lands, and it is exhausted as after any rage. It cannot enter one while the Effect lasts.
 
 ### Create Zone Effect (`CREATE_ZONE_EFFECT`)
 
