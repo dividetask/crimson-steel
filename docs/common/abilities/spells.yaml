@@ -870,7 +870,7 @@ Hideous Laughter:
       fail: [stunned, prone]
       success: "0"
   # A made save ends the fit; the creature is still on the ground.
-  target_escape_save: { action: free, attribute: wis, ends: [stunned] }
+  target_escape_save: { action: free, when: end of turn, attribute: wis, ends: [stunned] }
   duration: rank turns
   skills: [arcana, perform_]
   variant_overrides:
@@ -889,8 +889,8 @@ Hideous Laughter:
           success: "0"
       target_escape_save: { action: free, when: end of turn, attribute: wis }
       description: "Target creature makes a save or is distracted by a laughing fit. At the end of each of its turns, a save ends the fit."
-    - description: "Target creature makes a save or falls prone and is effectively stunned by a laughing fit. At the start of each of its turns, it makes another save to end the fit."
-    - description: "As Hideous Laughter, but the laughter spreads. Each creature adjacent to an affected creature, when the spell is cast or at the end of its own turn, must make a save or be affected too. A creature makes only one save a turn."
+    - description: "Target creature makes a save or falls prone, stunned by a laughing fit. At the end of each of its turns, a save ends the fit."
+    - description: "As Hideous Laughter, but the laughter spreads. Each creature next to an affected one when the spell is cast, or at the end of its own turn, makes a save or is affected too. A creature makes only one save a turn."
   description: "Laughter that creatures cannot hold back."
 
 Illusion of Calm:

@@ -659,7 +659,7 @@ The caster knows *Whisper to Spirits* (`roll_table: [Town Spirits, Spirit Intere
 
 **The turn of a Creature that cannot act still counts.** Order A, B, C; B carries `paralyzed` for 1 turn, laid while A is acting. *Advance Turn* from A skips B, which cannot act: B's turn is started and ended in that step, C is acting and B's `paralyzed` is gone. On the next Round, *Advance Turn* from A lands on B.
 
-**A skipped Creature with something to do is not skipped.** B is `paralyzed` and Bleeding: *Advance Turn* from A stops on B, whose turn waits on its Bleeding save and offers no action. B is `stunned` and `prone` from Hideous Laughter: the turn stops on B and waits on its Free Save. Made, B is `prone` alone and has its Main Actions.
+**A skipped Creature with something to do is not skipped.** B is `paralyzed` and Bleeding: *Advance Turn* from A stops on B, whose turn waits on its Bleeding save and offers no action. B is `stunned` by a Spell with a Free Save at the start of the turn: the turn stops on B and waits on it. Made, B has its Main Actions. B is `stunned` and `prone` from Hideous Laughter: its turn has no Main Actions and, ended, waits on its Free Save. Made, B is `prone` alone.
 
 **A turn whose upkeep frees the Creature is its own.** B is Dying and has `regeneration`. *Advance Turn* from A lands on B; *Start Turn* runs B's upkeep once, and when the mending leaves B no longer Dying, B has its Main Actions.
 

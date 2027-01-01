@@ -483,7 +483,7 @@ A Condition laid by a Spell whose `target_escape_save` is a free action (Confusi
 
 #### Saves at the end of a turn
 
-A Free Save whose `target_escape_save` has `when: end of turn` (Fear, Mockery, Despair, Laughing Fit) is made at the end of each of its Creature's turns instead, the turn the Condition was laid in included when it is the Creature's own.
+A Free Save whose `target_escape_save` has `when: end of turn` (Fear, Mockery, Despair, Hideous Laughter) is made at the end of each of its Creature's turns instead, the turn the Condition was laid in included when it is the Creature's own.
 
 - **The turn waits to end.** Ending the turn of a Combatant that owes one sets `turn_ending`: the turn is over and offers no action, but has not passed on. The Saves are rolled, approved and changed as those at the start of a turn are, and kept in `turn_saves`. They land when the Game Master ends the turn, before *Advance Turn* and so before its Per-Turn Cleanup counts a turn off.
 - A Condition stepped down keeps the turns it had left and is saved against again at the end of the next turn.
@@ -1181,7 +1181,7 @@ A second cast of the same Spell by the same caster places a Zone of its own; the
 
 `no_main_actions` wins when both apply. A turn that begins with fewer than `MAIN_ACTIONS_PER_TURN` Main Actions has no full round attack (`weapon_attacks_only` starts `false`).
 
-A stunned Creature keeps its place in the order: its turn comes up with no Main Actions and an empty Combat Pool (the Condition sets its Combat Pool to nothing, which *Get Combat Pool* reads through Conditions' *Adjust Value*). A Target Escape Save is offered whatever the Condition takes away: a stunned Creature still makes a full turn one (*Break Free → Save Again*), and a free one (Hideous Laughter) is rolled before the turn starts, so a Creature that makes it has its whole turn. A Creature whose Condition carries `cannot_act` (paralyzed, unconscious) is skipped (*A Creature that cannot act is skipped, not passed over*, above); the Dead are passed over.
+A stunned Creature keeps its place in the order: its turn comes up with no Main Actions and an empty Combat Pool (the Condition sets its Combat Pool to nothing, which *Get Combat Pool* reads through Conditions' *Adjust Value*). A Target Escape Save is offered whatever the Condition takes away: a stunned Creature still makes a full turn one (*Break Free → Save Again*), and a free one is rolled before the turn starts, so a Creature that makes it has its whole turn, or as the turn ends (Hideous Laughter), so the turn is lost whatever it rolls. A Creature whose Condition carries `cannot_act` (paralyzed, unconscious) is skipped (*A Creature that cannot act is skipped, not passed over*, above); the Dead are passed over.
 
 **Move only.** While one of the Creature's Conditions carries `move_only` (nauseated), the only action it is offered is a Move, and End Turn: no other Main Action, no *Break Free*, and no Bonus or Free Action (a Draw, a Five-Foot Step, a conjured weapon's free attack). Ending a Spell or a Long Cast takes no action, so it stays.
 

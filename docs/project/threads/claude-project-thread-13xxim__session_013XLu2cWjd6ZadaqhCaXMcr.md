@@ -1319,3 +1319,11 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Asked** (Brett, project chat, 06:01): "Ok move that one to the end", about Laughing Fit, which does not knock its target prone.
 
 **Done:** its repeat save comes at the end of the target's turn, and its text says "At the end of each of its turns, a save ends the fit." Hideous Laughter and Contagious Laughter keep theirs at the start.
+
+## 139. All of Hideous Laughter saves at the end of the turn (2027-01-01)
+
+**Asked** (Brett, project chat, 06:02): "Actually. No it's T2. Most spells are doing area effect at 2. Move all to the end of turn".
+
+**Done:** the repeat saves of Laughing Fit, Hideous Laughter and Contagious Laughter all come at the end of the turn, in place of his earlier answer to leave Tiers 2 and 3 at the start. Hideous Laughter still hits one creature. A made save ends the stun or distraction, and the creature stays prone.
+
+**Open:** Confusion's repeat saves.
