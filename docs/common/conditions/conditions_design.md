@@ -124,10 +124,10 @@ A condition's effects never apply to saves against that condition.
 | dazzled | {{conditions_effect_names.yaml > Effect Names > dazzled > mechanics > 0 > amount}} circumstance on attack rolls and Wisdom-based skill checks. |
 | clouded vision | Every creature has partial concealment against you. |
 | blind | You cannot see: every creature has full concealment against you, and sight-based perception fails. |
-| ringing ears | Initiative dice multiplied by {{conditions_effect_names.yaml > Effect Names > ringing_ears > mechanics > 0 > factor}}; {{conditions_effect_names.yaml > Effect Names > ringing_ears > mechanics > 1 > amount}} circumstance on casting checks for spells that need words. |
-| muffled hearing | Initiative dice multiplied by {{conditions_effect_names.yaml > Effect Names > muffled_hearing > mechanics > 0 > factor}}; {{conditions_effect_names.yaml > Effect Names > muffled_hearing > mechanics > 1 > amount}} circumstance on casting checks for spells that need words. |
-| deafened | You cannot hear. Initiative dice multiplied by {{conditions_effect_names.yaml > Effect Names > deafened > mechanics > 0 > factor}}; {{conditions_effect_names.yaml > Effect Names > deafened > mechanics > 1 > amount}} circumstance on casting checks for spells that need words. |
-| silenced | You cannot speak, or cast spells that need words. |
+| ringing ears | Initiative dice multiplied by {{conditions_effect_names.yaml > Effect Names > ringing_ears > mechanics > 0 > factor}}; {{conditions_effect_names.yaml > Effect Names > ringing_ears > mechanics > 1 > amount}} circumstance on casting checks for spells with verbal components. |
+| muffled hearing | Initiative dice multiplied by {{conditions_effect_names.yaml > Effect Names > muffled_hearing > mechanics > 0 > factor}}; {{conditions_effect_names.yaml > Effect Names > muffled_hearing > mechanics > 1 > amount}} circumstance on casting checks for spells with verbal components. |
+| deafened | You cannot hear. Initiative dice multiplied by {{conditions_effect_names.yaml > Effect Names > deafened > mechanics > 0 > factor}}; {{conditions_effect_names.yaml > Effect Names > deafened > mechanics > 1 > amount}} circumstance on casting checks for spells with verbal components. |
+| silenced | You cannot speak or cast spells with verbal components. |
 | partial concealment | Every ace on an attack or sight-based check against you, or made through the concealment, is rerolled. |
 | full concealment | Every success on an attack or sight-based check against you, or made through the concealment, is rerolled. |
 | unseen | Observers who cannot see you give you full concealment and are flatfooted against you. |

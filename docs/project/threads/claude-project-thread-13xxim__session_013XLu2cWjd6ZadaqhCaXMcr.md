@@ -1460,3 +1460,11 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** Terrifying Phantasm no longer stuns on a fumble, and a creature that believes it saves at the end of each of its turns. Its text is now "As Phantasm, but it inflicts emotional damage. At the end of each of its turns, a save ends the illusion. Concentrating damages those who still believe it." Tiers 0 to 2 are unchanged. Gag was prepared next for the repeat-save review (`spells/gag_review.md` in the project files).
 
 **Open:** Brett's review of Gag.
+
+## 155. Silenced names verbal components (2027-01-01)
+
+**Asked** (Brett, project chat, 20:26): "Silenced: can't speak or cast spells with verbal components."
+
+**Done:** the `silenced` condition reads "Cannot speak or cast spells with verbal components." The player's conditions table said "need words" for silenced and the three hearing conditions, and the book's *Components* line said "needs words and gestures"; all now say verbal (and somatic) components. No spell in the catalog is marked as lacking verbal components, so every spell has them unless cast with Silent Spell.
+
+**Open:** whether Gag gets a save at the end of each turn.

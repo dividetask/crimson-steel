@@ -535,7 +535,7 @@ Effect Names:
         flag: cannot_react
 
   silenced:
-    description: "Cannot speak or cast spells that need words."
+    description: "Cannot speak or cast spells with verbal components."
     mechanics:
       - kind: flag
         flag: cannot_speak
