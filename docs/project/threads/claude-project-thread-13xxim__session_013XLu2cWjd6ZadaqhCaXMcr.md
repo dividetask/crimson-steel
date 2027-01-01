@@ -1444,3 +1444,11 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** both spell lists offer Beguiling Gift as before it was deleted. The Tempting Gold Coin in `data/equipment_data.yaml` read "Anyone who sees the coin feels compelled to possess it. Mind effecting, range 30 feet, and effect lasts 1 minute." It now reads "The coin is under the effects of Bone of Contention. Anyone within 30 feet who sees it makes a Wisdom save or covets it for 1 minute. At the end of each of its turns, a save ends the effect. Mind-affecting."
 
 **Open:** the coin has no Tier, so nothing says what its saves roll against; whether its owner saves too; and whether a creature that saved must save again while the coin is in sight.
+
+## 153. The coin's saves, and Beguiling Gift for Madness (2027-01-01)
+
+**Asked** (Brett, project chat, 20:08): "1. Tier 2. Use lysanders arcane roll if he intentionally uses it. 2. No. 3. No. Madness gets beguiling gift", to three questions: what the coin's saves roll against, whether Lysander saves too, and whether a creature that saved must save again.
+
+**Done:** the Tempting Gold Coin is Tier 2, leaves Lysander out, does not affect again a creature that saved, and its saves are against Lysander's Arcana roll when Lysander uses it on purpose. Beguiling Gift is offered to Madness beside Greed. Phantasm was prepared for the repeat-save review (`spells/phantasm_review.md` in the project files).
+
+**Open:** Brett's review of Phantasm.

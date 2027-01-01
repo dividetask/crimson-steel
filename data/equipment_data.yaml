@@ -175,10 +175,13 @@ characters:
       name: Ring of Bound Whimsy
       description: Allows you to animate an inanimate object once per day for 5 minutes.
     - item: Trinket
+      tier: 2
       name: Tempting Gold Coin
-      description: The coin is under the effects of Bone of Contention. Anyone within
-        30 feet who sees it makes a Wisdom save or covets it for 1 minute. At the
-        end of each of its turns, a save ends the effect. Mind-affecting.
+      description: The coin is under the effects of Bone of Contention. Anyone but
+        Lysander within 30 feet who sees it makes a Wisdom save or covets it for 1
+        minute. At the end of each of its turns, a save ends the effect. A creature
+        that saves is not affected again. When Lysander uses the coin on purpose,
+        the saves are against Lysander's Arcana roll. Mind-affecting.
     - item: Scroll of Obscuring Mist
       tier: 1
     - item: Potion of Heal
