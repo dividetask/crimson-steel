@@ -1259,3 +1259,11 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Asked** (Brett, project chat, 02:30): "No, minimum tier is fine. It's not like T0 is going to inflict burning anyway".
 
 **Done:** the separate minimum of 1 for Tier 0 is gone from the app and the design doc. The book's text never had it.
+
+## 131. Fires don't stack; nauseated affects every creature (2027-01-01)
+
+**Asked** (Brett, project chat, 02:34): "1. No. 2. Yes", answering "Should several fires stack, or does only the highest N count, as now?" and "Should nauseated affect creatures that don't breathe?"
+
+**Done:** nauseated's text no longer ends with "Affects only creatures that breathe." The app never checked for breathing, so only the text changed. Several fires keep burning as the highest N.
+
+**Open:** whether sickened keeps its line about breathing; the other shorter rule texts.
