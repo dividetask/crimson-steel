@@ -1136,6 +1136,8 @@ data class Initiative(
     val myTurn: Boolean,
     /** The turn has not begun: the DM starts it (a player's own turn; on the DM tablet, anyone's). */
     val awaitingStart: Boolean = false,
+    /** With [awaitingStart]: the turn is over but for its end of turn saves. */
+    val turnEnding: Boolean = false,
     /** The saves due before that turn starts: the player's own, or — on the DM tablet — the acting creature's. */
     val turnSaves: List<TurnSave> = emptyList(),
     val pool: Meter?,
@@ -1238,6 +1240,7 @@ data class Initiative(
                 roundLabel = j.optString("round_label"),
                 myTurn = j.optBoolean("my_turn"),
                 awaitingStart = j.optBoolean("awaiting_start"),
+                turnEnding = j.optBoolean("turn_ending"),
                 turnSaves = TurnSave.list(j.optJSONArray("turn_saves")),
                 pool = pool,
                 mainActionsRemaining = me?.optIntOrNull("main_actions_remaining"),

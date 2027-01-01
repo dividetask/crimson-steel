@@ -231,6 +231,7 @@ Play is always in one of five **Phases**: Combat, Looting, Traveling, Social, or
 | `initiative_string` | string | Per *Initiative String* in the glossary. Empty until first Reroll Initiative. |
 | `combat_pool_spent` | integer | Combat Pool dice spent so far in this turn. At *Start Combat* it is set to the full pool size so every Combatant begins with an **empty** pool; the pool refills (reset to 0, then raised by the Shock consumed) when the Combatant's turn is started (*Start Turn*), **not** at end of turn and not when the turn comes round. Remaining is derived as `Get Combat Pool − combat_pool_spent`. |
 | `turn_started` | boolean | False while a turn that has passed to the Combatant waits on its Affliction Saves, until the Game Master starts it (*Start Turn*). A turn with no Save due is started as it passes. A Combatant stored without it counts as started. |
+| `turn_ending` | boolean | True while a turn that is over waits on its end of turn Saves (*Saves at the end of a turn*). |
 | `upkeep_done` | boolean | True when the turn upkeep has run already for a turn that waits to be started. *Start Turn* then does not run it again. |
 | `turn_saves` | map | The Affliction Saves rolled, and the players' Rolls the Game Master approved, for a turn that waits to be started (*Saves at the start of a turn*), by Affliction name: `approved`, `fudge`, `circumstance`, `dois`, `amount`, `potency`. Emptied when the turn starts and when it passes to someone else — not while a turn given back goes on (*Back A Turn*). |
 | `started_tick` / `upkeep_tick` / `ended_tick` | integer or null | The Time Tick (counted from the start of Combat, `elapsed_time_ticks`) in which the Combatant's turn was last started, its turn upkeep last ran, and its turn was last ended. What the start and the end of a turn do happens once a Time Tick (*Start Turn* → Once a turn). Cleared at *Start Combat*. |
@@ -455,7 +456,7 @@ Behavior, for the Acting Combatant whose turn has not been started (anyone else:
 8. Run *End Channels And Casts Of Those Who Cannot Act*: the upkeep can drop the Combatant whose turn it is.
 9. Persist.
 
-**Saves are rolled at the start of the turn.** The Affliction Saves the Combatant owes this Round (*Affliction scheduling*) — a Bleeding save — are rolled while the turn waits to be started, and land when it starts. None is left for the end of the turn. A Save that takes an action to make (*Break Free*) is the Combatant's own, on its turn.
+**Saves are rolled at the start of the turn.** The Affliction Saves the Combatant owes this Round (*Affliction scheduling*) — a Bleeding save — are rolled while the turn waits to be started, and land when it starts. Only a Free Save that says so is made at the end of the turn (*Saves at the end of a turn*). A Save that takes an action to make (*Break Free*) is the Combatant's own, on its turn.
 
 ### Saves at the start of a turn
 
@@ -480,6 +481,15 @@ A Condition laid by a Spell whose `target_escape_save` is a free action (Confusi
 - It is kept in `turn_saves` under `free_save_<source>`: `amount` 1 when the Conditions stay, 0 when they end, and no `potency`.
 - **A Turn Save** (`../abilities/abilities_design.md` → *Turn Save*) is rolled the same way, beside them. It ends nothing: a failed one costs its Creature the damage, less its damage reduction and Tier Mismatch. `amount` is 1 when the damage is taken, 0 when not.
 - Any other damage a Spell repeats until the Save is made is dealt by the Game Master.
+
+#### Saves at the end of a turn
+
+A Free Save whose `target_escape_save` has `when: end of turn` (Fear) is made at the end of each of its Creature's turns instead, the turn the Condition was laid in included when it is the Creature's own.
+
+- **The turn waits to end.** Ending the turn of a Combatant that owes one sets `turn_ending`: the turn is over and offers no action, but has not passed on. The Saves are rolled, approved and changed as those at the start of a turn are, and kept in `turn_saves`. They land when the Game Master ends the turn, before *Advance Turn* and so before its Per-Turn Cleanup counts a turn off.
+- A Condition stepped down keeps the turns it had left and is saved against again at the end of the next turn.
+- *Automate Turn* rolls them too, and waits for nothing.
+- A turn given back (*Back A Turn*) or stepped back to has had its end: it owes none a second time.
 
 ### Automate Turn
 
@@ -620,7 +630,7 @@ A Condition laid by a Spell whose `target_escape_save` has a full turn action (B
 - **A full turn action.** It is refused unless every Main Action of the turn is still unspent. It spends all of them and ends the full round attack, whether or not the save is made.
 - **A made save** reaches the Default Success Threshold. It ends the Condition, or, with `on_success: step_down`, lays the next less severe step of the Condition's ladder for the turns it had left (blind → clouded vision → dazzled → none). The step keeps the escape save, so the Creature can save against it on a later turn.
 
-A free action escape save (`action: free`) is not offered here: it is a Free Save, rolled before the turn starts (*Saves at the start of a turn*).
+A free action escape save (`action: free`) is not offered here: it is a Free Save, rolled before the turn starts or ends (*Free Saves*).
 
 ### Can Move?
 

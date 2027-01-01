@@ -71,6 +71,8 @@ A row for a Player Character with a tablet carries, until the DM approves the pl
 
 A Free Save (`encounter_design.md` → *Free Saves*) has a row of its own among them, `<Conditions> (<Spell>)`, with no Potency. Once rolled it shows one dropdown: *Confused stays* or *Confused ends*.
 
+A turn that waits on its end of turn saves (`encounter_design.md` → *Saves at the end of a turn*) shows the same rows under **End of turn saves**, with **Roll** and then **End Turn**, and no Automate Turn.
+
 A rolled row shows what the save will do, in two number boxes the DM may change: the effect (`3 minor damage`, `2 minor Dexterity damage`, `1 Paralyzed (0: none)`) and `Potency P → Q`. Nothing has been applied yet.
 
 Under the rows:

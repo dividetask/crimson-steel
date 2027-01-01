@@ -442,6 +442,8 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **A Free Save is rolled with the Afflictions.** A Creature is confused by Lingering Confusion and bleeding. Its turn waits with two Saves due: Constitution against Bleeding, Wisdom against the Spell. At 2 Successes on the Wisdom Save, *Start Turn* ends the confusion; at 1 it stays, and the Save is due again at the start of its next turn.
 
+**Fear is saved against at the end of a turn.** A Creature panicked by Lesser Fear starts its turn with no Save due. When its turn is ended, the turn waits on a Wisdom Save and offers no action. Made, the Creature is frightened when the turn passes on; at the end of its next turn a second made Save leaves it shaken, and a third leaves it with nothing. Failed, the Condition stays as it is.
+
 **The Acid Counter bites at the start of a turn.** A Creature with an Acid Counter of 7 starts its turn: the counter is 3, it has taken 3 Minor damage, and it has an elemental wound of 3. At its next *Start Turn* the counter is 1 and it has taken 1 more. A counter of 1 becomes 0 and deals nothing. The tick is not acid damage through *Apply Damage*: the counter is not raised by it.
 
 **Cold hampers from 5 damage.** Defender takes 4 cold damage: `{minor: 4}` and nothing else. At 5: `{minor: 5}` and `hampered` for 1 of its own turns.

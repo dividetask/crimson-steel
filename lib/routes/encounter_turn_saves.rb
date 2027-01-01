@@ -2,6 +2,7 @@
 # turn): the Afflictions and Free Saves due for the Acting Combatant are rolled before its
 # turn starts and land when it does. The DM's own are rolled without dice; a
 # player with a phone rolls theirs on it, once the DM approves the Roll.
+# The saves at the end of a turn are rolled the same way, before it ends.
 
 # The players' own save Rolls, for every phone's dice table: kept while the
 # turn they were rolled in lasts (in memory, like the actions in progress).
@@ -41,12 +42,12 @@ end
 helpers do
   def turn_save_feed = TurnSaveFeed.instance
 
-  # The Acting Combatant while its turn waits for Start Turn, or nil.
+  # The Acting Combatant while its turn waits for Start Turn, or on its end of turn saves; or nil.
   def turn_save_combatant
     es = encounter_state
     return nil unless es.combat_active?
     c = es.combatant(es.acting_combatant_id) or return nil
-    es.turn_started?(c[:id]) ? nil : c
+    es.turn_under_way?(c[:id]) ? nil : c
   end
 
   # One row per save due before +combatant+'s turn starts: what is rolled,
@@ -55,7 +56,8 @@ helpers do
     return [] unless combatant
     recs  = encounter_state.turn_saves(combatant[:id])
     phone = claimed_combatant?(combatant[:id])
-    round = encounter_state.current_abs_round
+    # Apart from the ones its start owed in the same Round.
+    round = "#{encounter_state.current_abs_round}#{'~end' if encounter_state.turn_ending?(combatant[:id])}"
     turn_saves_due(combatant).map do |save|
       name = save[:affliction][:name].to_s
       rec  = recs[name] || {}

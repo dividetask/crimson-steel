@@ -820,9 +820,11 @@ helpers do
     Conditions.store.persist!
   end
 
-  # The DM starts the Acting Combatant's turn. False when there is none to start.
+  # The DM starts the Acting Combatant's turn, or ends the one that waits on
+  # its end of turn saves. False when there is none to start.
   def start_turn!
     id = encounter_state.acting_combatant_id
+    return finish_turn! if id && encounter_state.turn_ending?(id)
     return false unless id && !encounter_state.turn_started?(id)
     roll_due_saves_of!(id)
     encounter_state.start_turn(id)
@@ -834,19 +836,32 @@ helpers do
   # started starts by itself and ends at once. False when there is none.
   def automate_turn!
     id = encounter_state.acting_combatant_id
-    return false unless id && !encounter_state.turn_started?(id)
+    return false unless id && !encounter_state.turn_under_way?(id)
+    finish_turn!
+  end
+
+  def finish_turn!
     end_turn!
     action_flows.clear_table!
     true
   end
 
+  # End Turn: a turn that owes end of turn saves waits for them to be rolled
+  # (encounter_design.md → Saves at the end of a turn); any other ends at once.
+  def request_end_turn!
+    id = encounter_state.acting_combatant_id
+    end_turn! unless id && encounter_state.hold_turn_end(id)
+    action_flows.clear_table!
+  end
+
   # A turn ended before it was started is started first (Encounter::State#advance_turn).
+  # Its end of turn saves land first, the ones nobody rolled being rolled here.
   def end_turn!
     id = encounter_state.acting_combatant_id
-    unstarted = id && !encounter_state.turn_started?(id)
-    roll_due_saves_of!(id) if unstarted
+    start_turn! if id && !encounter_state.turn_started?(id)
+    encounter_state.hold_turn_end(id) if id
+    roll_due_saves_of!(id) if id && encounter_state.turn_ending?(id)
     new_id = encounter_state.advance_turn
-    begin_turn_side_effects!(id) if unstarted
     auto_start_turn!
     Conditions.store.persist!
     new_id

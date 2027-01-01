@@ -118,7 +118,8 @@
     ['reaction', 'Reaction',  react_generic, []]
   ]
 
-  awaiting_start = !out_of_combat && !encounter_state.turn_started?(acting[:combatant_id])
+  awaiting_start = !out_of_combat && !encounter_state.turn_under_way?(acting[:combatant_id])
+  ending = awaiting_start && encounter_state.turn_ending?(acting[:combatant_id])
   ma_label = (awaiting_start || main_actions.to_i.negative?) ? dash : main_actions.to_i.to_s
 %>
 <section class="turn-action" data-combatant-id="<%= acting[:combatant_id] %>">
@@ -144,7 +145,7 @@
       <button type="submit" formaction="/encounter/turn_saves/set" hidden></button>
       <% if save_rows.any? %>
         <div class="ta-sot-section ta-saves">
-          <h5 class="ta-sot-h">Afflictions due</h5>
+          <h5 class="ta-sot-h"><%= ending ? 'End of turn saves' : 'Afflictions due' %></h5>
           <% save_rows.each do |r| %>
             <div class="ta-save-row" data-affliction="<%= h r[:name] %>">
               <span class="ta-save-name"><%= h r[:label] %></span>
@@ -176,10 +177,12 @@
         <% if save_rows.any? { |r| !r[:rolled] } %>
           <button type="submit" formaction="/encounter/turn_saves/roll" class="ce-btn ce-btn-primary ta-confirm ta-roll-saves">Roll</button>
         <% else %>
-          <button type="submit" class="ce-btn ce-btn-primary ta-confirm">Start Turn</button>
+          <button type="submit" class="ce-btn ce-btn-primary ta-confirm"><%= ending ? 'End Turn' : 'Start Turn' %></button>
         <% end %>
+        <% unless ending %>
         <button type="submit" formaction="/encounter/automate_turn" class="ce-btn ta-automate-turn" title="Rolls its saves, applies its start of turn and ends the turn"<% if acting[:is_pc] %>
                 onclick="return confirm(<%= h("Automate #{acting[:name]}'s turn? Their saves are rolled and their turn ends.".to_json) %>)"<% end %>>Automate Turn</button>
+        <% end %>
       </div>
     </form>
   <% else %>
