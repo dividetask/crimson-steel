@@ -17,11 +17,32 @@ module ItemMechanics
             else []
             end
     lines += guidance(stack, catalog)
+    lines += named(stack)
     kind = kind_name(stack, catalog)
     return nil if lines.empty? && kind.nil?
     { kind: kind, lines: lines }
   rescue StandardError
     nil
+  end
+
+  # What an Item listed under Named Items does (equipment_config.yaml).
+  def named(stack)
+    fx = Equipment::NamedItems.effects_of(stack)
+    lines = []
+    if (n = fx['luck_on_damage'])
+      lines << "When you take damage in combat: #{n} Luck on each of your attacks in your next turn."
+    end
+    lines << "+#{fx['enhancement']} Guidance on your Blocks." if fx['enhancement']
+    if fx['reflects_spells']
+      lines << 'A critical Block against a spell, or a critical Dexterity save against one aimed beside you, reflects it at its caster.'
+    end
+    lines << "Ignores a higher-Tier target's advantages." if fx['ignores_tier']
+    lines << "Each Critical on the attack deals #{fx['critical_modifier']} damage." if fx['critical_modifier']
+    if fx['affliction']
+      e = Conditions::Catalog.shared.affliction(fx['affliction'])['effect']
+      lines << "Poison: #{e['severity']} #{e['attribute'].to_s.capitalize} damage, as strong as the wound's Bleeding."
+    end
+    lines
   end
 
   # Whether the sheet marks the Item as magic (its tile glows): an enhanced or

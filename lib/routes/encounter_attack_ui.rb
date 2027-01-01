@@ -216,16 +216,18 @@ helpers do
   # held without proficiency takes the weapon penalty on its Blocks.
   # A damaged shield gives its own on top (equipment_design.md → Hardness and durability).
   def block_inputs(acc, creature_id)
+    name, plus = Equipment::NamedItems.equipped(creature_id, 'enhancement')
     why = acc ? { 'Shield without proficiency' => EquipmentTraining.shield_penalty(acc),
                   'Damaged shield' => Equipment.instance.shield_wear_penalty("creature:#{creature_id}") }.reject { |_, n| n.zero? } : {}
     roll_inputs_for(acc, 'martial', attribute_override: :dex,
                                     extra_penalty: why.empty? ? nil : [why.values.sum, why.keys.join(', ')])
+      .merge(shield_bonus: plus ? [['Guidance', plus.to_i, name]] : [])
   end
 
   # Martial with this weapon: Dexterity, as for every Martial Roll (author,
   # 2026-12-18); one wielded without proficiency takes its penalty.
   def weapon_roll_inputs(acc, w)
-    penalty = acc ? EquipmentTraining.weapon_penalty(acc, w[:item_type]) : 0
+    penalty = acc ? EquipmentTraining.weapon_penalty(acc, w[:base_type] || w[:item_type]) : 0
     roll_inputs_for(acc, 'martial', attribute_override: :dex,
                                     extra_penalty: penalty.zero? ? nil : [penalty, 'Weapon without proficiency'])
   end
@@ -535,13 +537,15 @@ helpers do
     targets.each do |t|
       weapons.each do |w|
         comp = weapon_bpl.call(w)
+        # Heart Seeker Arrows: a higher-Tier target gains nothing from its Tier.
+        shot_tier = w[:ignores_tier] ? [atk_tier.to_i, t[:tier].to_i].max : atk_tier
         atk_tier_none = Encounter::Attack.attacker_tier_bonuses(
-          attacker_tier: atk_tier, defender_tier: t[:tier], tier_advantage: 0,
+          attacker_tier: shot_tier, defender_tier: t[:tier], tier_advantage: 0,
           inherent_table: inh_table, no_defense: true
         )
         def_tier = Encounter::Attack.defender_tier_bonuses(defender_tier: t[:tier], inherent_table: inh_table)
         atk_tier_def = Encounter::Attack.attacker_tier_bonuses(
-          attacker_tier: atk_tier, defender_tier: t[:tier], tier_advantage: 0,
+          attacker_tier: shot_tier, defender_tier: t[:tier], tier_advantage: 0,
           inherent_table: inh_table, no_defense: false
         )
         # What the target's Conditions do to an attack of this kind (prone,
@@ -581,7 +585,7 @@ helpers do
 
         branches.each do |b|
           di    = b[:inputs]
-          dcmp  = (di[:competency_modifier] ? [di[:competency_modifier]] : []) + def_tier
+          dcmp  = (di[:competency_modifier] ? [di[:competency_modifier]] : []) + Array(di[:shield_bonus]) + def_tier
           cap   = di[:dice_cap].to_i
           dspd  = b[:speed]
           # Declaring any Defensive Action (Dodge / Block / Parry / Ring of
@@ -593,7 +597,9 @@ helpers do
           def_no_prop = b[:key] == 'dodge' ? %w[Competency Prowess Training Focus] : []
           mk = lambda do |dice, label, disabled|
             { value: "#{b[:key]}|#{dice}", group: b[:group], label: label,
-              summary: "#{b[:name]} — #{dice} dice", disabled: disabled,
+              summary: "#{b[:name]} — #{dice} dice#{', free' if b[:free]}", disabled: disabled,
+              # Its dice are not a choice: one button (action_flow.md → Ring of Parry).
+              fixed: b[:free],
               # A parrying weapon's Speed, spent on top of the dice: the phone shows it on its dice picker.
               speed: dspd,
               patch: merge_patch({ set_bpl: [{ id: 'attacker', bonus_penalty_list: atk_branch_bpl },
@@ -719,6 +725,8 @@ helpers do
                             targets: [{ roll_id: 'attacker', label: tracker_name(attacker) },
                                       { roll_id: 'defender', label: 'Defender' },
                                       { roll_id: 'shield', label: 'Ally shield' }]))
+    # Last: only the largest good Luck on a Roll counts, and an ally's comes first.
+    steps.concat(item_luck_steps(attacker))
 
     { title: "#{tracker_name(attacker)} attacks", stub_id: "attack-#{attacker[:id]}",
       rolls: rolls, steps: steps }
@@ -750,6 +758,17 @@ helpers do
       steps << luck_step('dm', nil, 'DM', encounter_state.dm_luck_points.to_i, true, targets)
     end
     steps
+  end
+
+  # Luck an Item gives its wearer (Martha) on each of the wearer's own attacks —
+  # unlike any other Luck, which is a Reaction (equipment_design.md → Named Items).
+  def item_luck_steps(attacker)
+    left = encounter_state.item_luck(attacker)
+    return [] unless left.positive?
+    name = Equipment::NamedItems.equipped(attacker[:creature_id], 'luck_on_damage')&.first or return []
+    step = luck_step("item:#{attacker[:id]}", attacker[:id], name, left, false,
+                     [{ roll_id: 'attacker', label: tracker_name(attacker) }])
+    [step]
   end
 
   def luck_reservoir?(entry)
@@ -846,6 +865,7 @@ helpers do
                           'bonus_damage' => parts.values.sum,
                           # Named on the DM's damage card.
                           'bonus_parts' => parts,
+                          'ignores_tier' => w[:ignores_tier], 'critical_modifier' => w[:critical_modifier],
                           'enchantment' => w[:enchantment] }
   end
 

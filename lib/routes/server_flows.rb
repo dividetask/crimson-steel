@@ -243,7 +243,7 @@ helpers do
       next unless k.start_with?('luck:')
       sid, sign, n, roll_id = v.to_s.split('|')
       next if sign == 'none' || roll_id.nil?
-      { 'source_id' => (sid == 'dm' ? nil : sid.to_i), 'sign' => sign, 'amount' => n.to_i, 'roll_id' => roll_id }
+      { 'source_id' => (if sid == 'dm' then nil else sid.start_with?('item:') ? sid : sid.to_i end), 'sign' => sign, 'amount' => n.to_i, 'roll_id' => roll_id }
     end
   end
 
@@ -467,7 +467,8 @@ helpers do
     if kind.start_with?('save')
       target['save'] = { 'successes' => own['successes'].to_i, 'aces' => own['crits'].to_i }
     elsif %w[dodge block].include?(kind)
-      target['defense'] = { 'choice' => kind, 'successes' => own['successes'].to_i, 'dice' => own['dice_count'].to_i, 'speed' => own['speed'].to_i }
+      target['defense'] = { 'choice' => kind, 'successes' => own['successes'].to_i, 'aces' => own['crits'].to_i,
+                            'dice' => own['dice_count'].to_i, 'speed' => own['speed'].to_i }
     elsif kind == 'none'
       target['defense'] = { 'choice' => 'none' }
     end

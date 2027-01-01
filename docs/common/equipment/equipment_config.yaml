@@ -1035,6 +1035,39 @@ Tattoos:
     description: "Three interlocking plates inked over the heart. Each time one is spent the skin hardens like iron for a short time (+1 Guidance to Damage Resilience) and that plate fades."
 
 # =====================================================================
+# NAMED ITEMS
+# =====================================================================
+# What an Item does beyond its Type, by the Stack's own name
+# (equipment_design.md → Named Items). An Item here works only under
+# exactly this name.
+#   luck_on_damage     Luck on each of the wearer's own attack Rolls in its
+#                      next turn after it is damaged
+#   enhancement        a shield's +X: Guidance on the wearer's Block, which
+#                      crosses to the attack as a penalty
+#   reflects_spells    a Spell the wearer Blocks, or whose Dexterity save it
+#                      makes with the Spell aimed beside it, strikes its
+#                      caster when that Roll is a Critical
+#   ignores_tier       a higher-Tier target gains nothing from its Tier
+#   critical_modifier  damage of each Critical on the attack Roll
+#   affliction         poison the hit carries
+#   boast              the wearer's Tier times `per_tier`, added to a check
+#                      of these `skills` when the DM says it is a boast;
+#                      never shown to a player
+Named Items:
+  Martha (Footwraps):
+    luck_on_damage: 1
+  Mirror Shield:
+    enhancement: 1
+    reflects_spells: true
+  "+3 Heart Seeker Arrows":
+    ignores_tier: true
+    critical_modifier: 4
+  Poison Arrows:
+    affliction: arrow_poison
+  Narn (Armband):
+    boast: { skills: [intimidate, deception], per_tier: 2 }
+
+# =====================================================================
 # POISON VIALS
 # =====================================================================
 # Poison Vials are NOT enumerated here. Like the Spell-Form Items

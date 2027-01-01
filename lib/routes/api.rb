@@ -264,7 +264,7 @@ helpers do
       out << { key: "attack:#{w[:item_type]}", label: "Attack: #{w[:display_name]}", name: w[:display_name].to_s,
                kind: 'attack', category: 'main', tier: nil, ranged: !!w[:ranged],
                # The weapon's own icon, for its tile in the app's Mundane section.
-               icon: (item_icon_web_path(w[:item_type]) rescue nil),
+               icon: (item_icon_web_path(w[:base_type] || w[:item_type]) rescue nil),
                skill: api_skill_view('Martial', cap, w[:competency]), speed: speed,
                detail: "Speed #{base}#{" + #{draw} to draw" if draw.positive?} + 1 per die#{held}",
                dice: api_dice_choices(Encounter::Config.main_action_minimum..cap, pool, speed: speed), pool_cost: nil, mana_cost: 0 }

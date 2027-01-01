@@ -62,6 +62,17 @@ helpers do
   def group_check_players = group_check_creatures.select { |c| c[:pc] }.map { |c| c.slice(:creature_id, :name) }
   def group_check_npcs = group_check_creatures.reject { |c| c[:pc] }
 
+  # GROUP_CHECK_PAIRS, then those a creature in the Encounter may boast in
+  # (equipment_design.md → Named Items), with the Skill boasted as a fifth entry.
+  def group_check_pairs
+    accs = group_check_creatures.filter_map { |c| Creatures.lookup(c[:creature_id]) rescue nil }
+    GROUP_CHECK_PAIRS + GROUP_CHECK_PAIRS.filter_map do |label, a, b, initiator|
+      skill = [a, b].compact.find { |k| accs.any? { |acc| Equipment::NamedItems.boast(acc, k) } } or next
+      name = Proficiencies.pretty_name(skill)
+      [label.sub(name, "#{name} (boasting)"), a, b, initiator, skill]
+    end
+  end
+
   def group_check_dm_name(c) = c[:hidden] ? "#{c[:name]} (hidden)" : c[:name]
 
   # What the DM tablet's panel offers.
@@ -71,7 +82,7 @@ helpers do
       players: group_check_players,
       npcs: group_check_npcs.map { |n| { combatant_id: n[:combatant_id], creature_id: n[:creature_id], name: group_check_dm_name(n) } },
       skills: GROUP_CHECK_SKILLS.map { |k| { key: k, name: k == 'lore' ? 'Lore' : Proficiencies.pretty_name(k) } },
-      pairs: GROUP_CHECK_PAIRS.each_with_index.map { |(label, *), i| { key: i.to_s, name: label } },
+      pairs: group_check_pairs.each_with_index.map { |(label, *), i| { key: i.to_s, name: label } },
       lore_types: Proficiencies.defined('lore_').map { |k, v| { key: k, name: v['label'] || k.split('_').map(&:capitalize).join(' ') } },
       all_skills: Proficiencies.concrete_keys.reject { |k| k.start_with?('lore_') }
                                .map { |k| { key: k, name: Proficiencies.pretty_name(k) } }.sort_by { |s| s[:name] } }
@@ -101,20 +112,21 @@ helpers do
 
   # One Roll for creature +c+ (group_check_creatures) at Skill +key+ (a Lore
   # the creature lacks falls back to Lore (Untrained)).
-  def group_check_roll(c, key, circumstance, row:)
+  def group_check_roll(c, key, circumstance, row:, boast: false)
     acc = (Creatures.lookup(c[:creature_id]) rescue nil) or return nil
     if key.start_with?('lore_') && !Array((acc.trained_skills rescue [])).map(&:to_s).include?(key)
       key = CreatureSheet::UNTRAINED_LORE
     end
     spec = CreatureSheet.skill_roll(acc, key) or return nil
     bpl = DiceResolution.with_circumstance(spec[:bonus_penalty_list], circumstance)
-    tn = DiceResolution.compute_target_number(bpl)
+    secret = boast ? Equipment::NamedItems.boast(acc, key) : nil
+    tn = DiceResolution.compute_target_number(bpl + [secret].compact)
     # `hidden` as it stood when the check was made: showing the creature later changes no earlier roll.
     { 'creature_id' => c[:creature_id], 'combatant_id' => c[:combatant_id], 'name' => c[:name], 'row' => row,
       'pc' => c[:pc], 'hidden' => c[:hidden],
       'skill' => Proficiencies.pretty_name(key), 'dice_count' => spec[:dice_count].to_i,
       'tn' => tn[:tn], 'starting_value' => tn[:starting_value].to_i,
-      'bonus' => DiceResolution.net_modifier(bpl), 'dice' => nil,
+      'bonus' => DiceResolution.net_modifier(bpl), 'secret_bonus' => secret&.last.to_i, 'dice' => nil,
       'fumble_threshold' => spec[:fumble_threshold] }
   end
 
@@ -174,7 +186,7 @@ helpers do
       rolls: gc['rolls'].map do |r|
         { name: r['hidden'] ? "#{r['name']} (hidden)" : r['name'], side: r['pc'] ? 'players' : 'npcs', row: r['row'],
           skill: r['skill'], dice_count: r['dice_count'], tn: r['tn'],
-          starting_value: r['starting_value'], bonus: r['bonus'], dice: r['dice'], dois: r['dois'],
+          starting_value: r['starting_value'], bonus: r['bonus'].to_i + r['secret_bonus'].to_i, dice: r['dice'], dois: r['dois'],
           # Opposed: the matches say who won; a roll alone neither succeeds nor fails.
           outcome: (gc['opposed'] ? nil : group_check_outcome(r['dois'], r['fumble_threshold'])) }
       end,
@@ -261,11 +273,12 @@ post '/api/dm/group_check' do
 
   lore = false
   if second.any?
-    pair = GROUP_CHECK_PAIRS[b['pair'].to_i] or api_error(422, 'unknown pair')
+    pair = group_check_pairs[b['pair'].to_i] or api_error(422, 'unknown pair')
     a_skill = pair[1] || (b['first_skill'] || b['player_skill']).to_s
     b_skill = pair[2] || (b['second_skill'] || b['npc_skill']).to_s
     initiator = pair[3]
-    label = "#{Proficiencies.pretty_name(a_skill)} vs #{Proficiencies.pretty_name(b_skill)}"
+    boast = pair[4]
+    label = "#{Proficiencies.pretty_name(a_skill)} vs #{Proficiencies.pretty_name(b_skill)}#{' (boasting)' if boast}"
   else
     a_skill = b['skill'].to_s
     if a_skill == 'lore'
@@ -279,8 +292,8 @@ post '/api/dm/group_check' do
   end
   label += " #{circ.positive? ? '+' : "−"}#{circ.abs}" unless circ.zero?
 
-  rolls = first.filter_map { |c| group_check_roll(c, a_skill, circ, row: 'first') } +
-          second.filter_map { |c| group_check_roll(c, b_skill, -circ, row: 'second') }
+  rolls = first.filter_map { |c| group_check_roll(c, a_skill, circ, row: 'first', boast: boast == a_skill) } +
+          second.filter_map { |c| group_check_roll(c, b_skill, -circ, row: 'second', boast: boast == b_skill) }
   gc = { 'id' => SecureRandom.hex(4), 'label' => label, 'public' => pub, 'lore' => lore,
          'opposed' => second.any?, 'initiator' => initiator, 'rolls' => rolls }
   if pub
