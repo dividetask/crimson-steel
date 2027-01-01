@@ -32,7 +32,8 @@ RSpec.describe 'Foresight, Resist Energy and Fear' do
   end
 
   it 'gives Resist Energy to the Protection domain and Fear to Bards' do
-    expect(Abilities.catalog.ability('Resist Energy')['domains']).to eq(['Protection'])
+    expect(Abilities.catalog.ability('Resist Energy')['domains']).to eq(%w[Protection Fire Tempest Water])
+    (0..3).each { |t| expect(text('Resist Energy', t)).to include('through the Fire domain, it covers only fire; through Tempest, only electricity; through Water, only cold.') }
     expect(Creatures::SpellPoints.allowed_series(Creatures::Advancement.classes['bard']['spell_selection'])).to include('Fear')
     expect(Abilities.catalog.ability('Fear')['domains']).to eq(%w[Death Madness Darkness])
   end
