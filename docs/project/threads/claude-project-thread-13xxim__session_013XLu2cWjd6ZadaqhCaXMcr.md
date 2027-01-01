@@ -1291,3 +1291,9 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Asked** (Brett, project chat, 04:48): "Wait. Remove this last line. Penalties. Each penalty lowers both damage reduction and damage resilience. At 0 durability the armor is destroyed. The item is destroyed based upon durability not penalities. I don't know why you put that in".
 
 **Done:** the rule reads only "Each penalty lowers both damage reduction and damage resilience." Items are still destroyed at 0 durability in the app.
+
+## 135. Sunder stays out; destroyed items, damaged shields and the vapors (2027-01-01)
+
+**Asked** (Brett, project chat, 04:58): "1. Yes leave it. 2. Yes. 3. Yes. 4. Yes", to four questions: leave the Sunder feat out; say by hardness that an item at 0 durability is destroyed; say that a damaged shield takes its penalty on blocks; have the four vapor spells spare creatures that do not breathe.
+
+**Done:** the durability rule says "At 0 durability the item is destroyed." The penalties say "A damaged shield takes its penalty on blocks." Nauseating Vapors, Poisonous Vapors, Poisonous Cloud and Deadly Cloud say "Affects only creatures that breathe." The DM leaves those creatures out by hand, as with Smoke Cloud.
