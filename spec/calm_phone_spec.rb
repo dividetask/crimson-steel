@@ -70,16 +70,16 @@ RSpec.describe 'A lulled Character on the phone', type: :request do
     expect(held.find { |o| o['key'] == 'move' }['disabled']).to be(false)
   end
 
-  it 'has nothing but a Move of its Main Actions while nauseated, on the phone and the DM page' do
+  it 'has nothing but a Move while nauseated, on the phone and the DM page' do
     es.add_condition(@mine[:id], 'nauseated')
     open_keys = options.reject { |o| o['disabled'] }.map { |o| o['key'] }
-    expect(open_keys).to include('move', 'end_turn')
-    expect(open_keys.grep(/\A(cast|attack|item)/)).to eq([])
+    expect(open_keys.grep_v(/\Aactive:/)).to contain_exactly('move', 'end_turn')
     get '/encounter', {}, { 'REMOTE_ADDR' => '127.0.0.1' }
     expect(last_response.status).to eq(200)
     panel = last_response.body[/<section class="turn-action".*?<\/section>/m]
     expect(panel).to include('>Move<')
-    expect(panel).not_to match(/>\s*(Attack|Cast|Item)\s*</)
+    expect(panel).not_to match(/>\s*(Attack|Cast|Item|Draw [^<]*|Sheathe[^<]*)\s*</)
+    expect(panel).not_to include('ta-special-opt')
   end
 
   it 'is refused when it asks for one anyway' do

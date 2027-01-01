@@ -72,10 +72,10 @@
                    []
                  elsif casting_now.any?
                    casts_ready.empty? ? [] : [{ key: 'cast', label: (casts_ready.size == 1 ? "Finish #{casts_ready.first[:spell]}" : 'Finish casting') }]
-                 elsif break_free_only
-                   [break_free_btn]
                  elsif move_only
                    can_move ? [{ key: 'move', label: 'Move' }] : []
+                 elsif break_free_only
+                   [break_free_btn]
                  else
                    [break_free_btn].compact +
                      (out_of_combat ? [] : [{ key: 'attack', label: 'Attack', disabled: !!calm, title: calm }] +
@@ -88,23 +88,18 @@
   free_generic = out_of_combat ? [] : [{ key: 'end_turn', label: 'End Turn' }]
   # Draw (encounter_design.md → Draw): one button per piece not in hand.
   draw_cost = Encounter::Config.draw_cost
-  draw_from = (out_of_combat || incapacitated || break_free_only || casting_now.any?) ? nil : encounter_state.combatant(acting[:combatant_id])
+  draw_from = (out_of_combat || incapacitated || break_free_only || move_only || casting_now.any?) ? nil : encounter_state.combatant(acting[:combatant_id])
   draws = draw_from ? draw_pieces(draw_from).reject { |d| d[:drawn] } : []
   ready = draw_from && ready_draw_label(draw_from)
   # Draw a sheathed weapon / Sheathe weapons (encounter_design.md → Sheathed
   # and drawn weapons), in the category of the action each takes.
-  weapon_acts = (incapacitated || break_free_only || casting_now.any? || !(wc = encounter_state.combatant(acting[:combatant_id]))) ? [] : weapon_draw_options(wc)
+  weapon_acts = (incapacitated || break_free_only || move_only || casting_now.any? || !(wc = encounter_state.combatant(acting[:combatant_id]))) ? [] : weapon_draw_options(wc)
 
   # Special Abilities grouped by their action category (skipped when
   # incapacitated, since none can be used).
-  specials = (incapacitated || break_free_only || casting_now.any?) ? [] : special_options
+  specials = (incapacitated || break_free_only || move_only || casting_now.any?) ? [] : special_options
   special_by_cat = Hash.new { |h, k| h[k] = [] }
   specials.each { |o| special_by_cat[o[:activation].to_s] << o }
-
-  if move_only
-    special_by_cat.delete('main')
-    weapon_acts = weapon_acts.reject { |w| w[:category].to_s == 'main' }
-  end
 
   # Reaction (turn_action_stub.md → Reaction): the other Combatants who can
   # cast a Spell as a Reaction to this turn, one button each.

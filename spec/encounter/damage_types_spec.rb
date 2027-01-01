@@ -71,13 +71,13 @@ RSpec.describe 'What the damage types do' do
       expect(lefts).to eq([79, 76, 75, 75])
     end
 
-    it 'burns for a tenth of the damage that set the target alight, at least 1' do
+    it 'burns for a tenth of the damage that set the target alight, never below the Tier of the Spell' do
       caster = @state.add_combatant('1')
       gear['creature:2'].clear
-      [[24, 2], [6, 1]].each do |damage, n|
+      [[44, 3, 4], [24, 3, 3], [6, 3, 3], [24, 1, 2], [6, 0, 1]].each do |damage, tier, n|
         @cond.clear
         @state.resolve_cast_payload(
-          caster: { id: caster[:id], dice: 0, speed: 0, successes: 2 }, spell: { name: 'Test', tier: 3 },
+          caster: { id: caster[:id], dice: 0, speed: 0, successes: 2 }, spell: { name: 'Test', tier: tier },
           targets: [{ id: @target[:id], effects: [{ kind: 'damage', damage_type: 'fire', amount: damage }, { kind: 'effect', name: 'burning' }] }], commit: true
         )
         expect(@cond['2'].burning_amount).to eq(n)
