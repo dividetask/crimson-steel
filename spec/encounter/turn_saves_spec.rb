@@ -324,7 +324,7 @@ RSpec.describe 'Saves at the start of a turn', type: :request do
       expect(conditions(wolf).free_saves).to eq([])
     end
 
-    it 'ends only what its Spell names (`ends`): Hideous Laughter leaves its target prone' do
+    it 'ends only what its Spell names (`ends`), and leaves the rest' do
       lay(wolf, %w[stunned prone], escape: { 'ends' => %w[stunned] })
       expect(conditions(wolf).free_saves.first[:conditions].map { |c| c[:name] }).to eq(%w[stunned])
       set_result(wolf, false)
