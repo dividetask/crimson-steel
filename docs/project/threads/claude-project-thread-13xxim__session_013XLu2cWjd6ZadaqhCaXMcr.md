@@ -1487,3 +1487,11 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 - Starfall's last sentence is Brett's. "One step" is read as the same ladder upward: dazzled to clouded vision, clouded vision to blind.
 
 **Open:** the app doesn't roll Starfall's motes' save or raise the step; the Game Master calls for it and lays the Condition, as before. The raised step is a Condition of its own, so the save against the blindness doesn't end it. Starburst waits for Brett's review.
+
+## 158. Starburst: a full round action to save again (2027-01-01)
+
+**Asked** (Brett, project chat, 20:43): "I approve changes to starburst".
+
+**Done:** Starburst reads "Every creature in the area makes a save or is blinded; on a success it has clouded vision. They can spend a full round action to make a new save to reduce the severity of this condition by one step." It is offered as *Save Again*, as Blinding Flash's is.
+
+**Prepared for review, not built:** Blind and Mass Blind, which are permanent (`spells/blind_review.md`).

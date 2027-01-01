@@ -168,6 +168,14 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     expect(target_conditions).to eq([{ name: 'clouded_vision', turns_left: 4 }])
   end
 
+  it 'Starburst: either Condition is saved against again, a step at a time, with a full turn action' do
+    { 0 => %w[blind clouded_vision], 5 => %w[clouded_vision dazzled] }.each do |successes, (name, leaves)|
+      @cond.delete('2')
+      cast('Starburst', save: successes)
+      expect(@cond['2'].break_free_conditions).to match([include(name: name, leaves: leaves, save: 'dex', main_action: false)])
+    end
+  end
+
   it 'lays the fail Condition, not the success one, on a target that fails' do
     cast('Starburst', save: 0)
     expect(target_conditions).to eq([{ name: 'blind', turns_left: 4 }])
