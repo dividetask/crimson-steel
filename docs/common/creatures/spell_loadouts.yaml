@@ -201,6 +201,7 @@ cultist_cleric_spell_loadout:
   always: [Harm]
   from:
     - { series: Fear, weight: 2 }
+    - { series: Beguiling Gift }
     - { series: Command }
     - { series: Sacred Flame }
 
@@ -230,6 +231,7 @@ dread_priest_spell_loadout:
   domains: [Death, Greed]
   always: [Harm, Fear]
   from:
+    - { series: Beguiling Gift, weight: 2 }
     - { series: Command, weight: 2 }
     - { series: Spiritual Shield }
     - { series: Sacred Flame }

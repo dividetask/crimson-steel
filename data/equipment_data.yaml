@@ -176,8 +176,9 @@ characters:
       description: Allows you to animate an inanimate object once per day for 5 minutes.
     - item: Trinket
       name: Tempting Gold Coin
-      description: Anyone who sees the coin feels compelled to possess it. Mind effecting,
-        range 30 feet, and effect lasts 1 minute.
+      description: The coin is under the effects of Bone of Contention. Anyone within
+        30 feet who sees it makes a Wisdom save or covets it for 1 minute. At the
+        end of each of its turns, a save ends the effect. Mind-affecting.
     - item: Scroll of Obscuring Mist
       tier: 1
     - item: Potion of Heal
