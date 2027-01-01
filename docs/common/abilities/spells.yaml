@@ -200,7 +200,7 @@ Beguiling Gift:
   school: enchantment
   properties: [mind_affecting]
   subschool: compulsion
-  domains: [Greed]
+  domains: [Greed, Madness]
   skills: [arcana, perform_]
   range: Close
   target: "1"
