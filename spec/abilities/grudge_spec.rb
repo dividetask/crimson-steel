@@ -23,12 +23,12 @@ RSpec.describe 'Grudge' do
     expect(version(3)['area']).to include('size' => 6, 'foes' => true)
   end
 
-  it 'is learned by Bards, Arcana casters and Clerics of Vengeance' do
+  it 'is learned by Bards, Arcana casters and Clerics of Vengeance and Glory' do
     classes = Creatures::Advancement.classes
     %w[bard wizard sorcerer].each do |c|
       expect(Creatures::SpellPoints.allowed_series(classes[c]['spell_selection'])).to include('Grudge')
     end
     expect(Creatures::Deities.candidate_series?('Grudge')).to be(true)
-    expect(Array(Abilities.catalog.ability('Grudge')['domains'])).to eq(['Vengeance'])
+    expect(Array(Abilities.catalog.ability('Grudge')['domains'])).to eq(%w[Vengeance Glory])
   end
 end
