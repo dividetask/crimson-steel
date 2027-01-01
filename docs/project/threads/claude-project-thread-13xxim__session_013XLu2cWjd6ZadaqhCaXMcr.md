@@ -1436,3 +1436,11 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** Grudge, the spell in the list that turns attacks on its caster, is offered to Glory beside Vengeance. It was picked for him from the comparison in entry 147. The draft file is deleted.
 
 **Open:** whether Beguiling Gift also goes to Madness. That was recommended to him; it stays with Greed until he answers.
+
+## 152. Beguiling Gift for two enemy clerics, and Lysander's coin (2027-01-01)
+
+**Asked** (Brett, project chat, 20:01): "1. Yes. 2. Kinda. The coin is under the effects", to two questions: whether the cultist cleric and the dread priest get Beguiling Gift back, and whether Lysander's coin should cast Bone of Contention.
+
+**Done:** both spell lists offer Beguiling Gift as before it was deleted. The Tempting Gold Coin in `data/equipment_data.yaml` read "Anyone who sees the coin feels compelled to possess it. Mind effecting, range 30 feet, and effect lasts 1 minute." It now reads "The coin is under the effects of Bone of Contention. Anyone within 30 feet who sees it makes a Wisdom save or covets it for 1 minute. At the end of each of its turns, a save ends the effect. Mind-affecting."
+
+**Open:** the coin has no Tier, so nothing says what its saves roll against; whether its owner saves too; and whether a creature that saved must save again while the coin is in sight.
