@@ -1367,3 +1367,19 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** Grip, Call and Wrath of Kali Ma save at the end of each of the target's turns. A failure deals the damage again, and a success ends the spell. Pang of Kali Ma is unchanged. On `claude/temp-main` a made save no longer leaves the paralysis until the turn ends, since it is now made as the turn ends.
 
 **Open:** the app deals none of this spell's damage, first or repeated, and has no save to roll for Grip of Kali Ma, which lays no condition. The DM does both by hand, as before.
+
+## 145. A draft spell for the Order domain (2027-01-01)
+
+**Asked** (Brett, project chat, 19:00): "I am trying to think of what would be appropriate for order and a spell suppressing morale bonuses and penalties sounds appropriate. This would stop raging barbarians and likely end fear effects. Calm prevents people from fighting, this wouldn't do that but rather turn all creatures (allies and enemies) into emotionless creatures. Thoughts? Want to try to draft something like that?" and "Look at Pathfinder and DND for ideas here". At 19:01: "Order will keep calm by the way".
+
+**Done:** drafted Dispassion (Detachment, Dispassion, Cold Order, Perfect Order), an enchantment of the emotion subschool, with a new condition: "You have no morale bonuses or penalties. Rage, fear and other emotion effects on you are suppressed." Rage and fear are named because a rage's bonuses are circumstance bonuses and a fear's fleeing is no penalty. Tier 3 ends fear and other emotion effects, but not a rage, since a rage that ends leaves the creature exhausted. Drawn from Calm Emotions (Pathfinder, D&D 5e) and Unbreakable Heart (Pathfinder). The draft is `spells/order_spell_draft.md` in the project files. Calm keeps its Order domain.
+
+**Open:** Brett's review. Two questions went with it: whether a creature may choose to fail a save, and whether Fast Movement should stop being a morale bonus. Nothing is in the catalog.
+
+## 146. A draft to bring Beguiling Gift back (2027-01-01)
+
+**Asked** (Brett, project chat, 19:01): "Additionally I'm thinking of adding beguiling gift back. I'm thinking of lysanders coin and how he has used it to start fights".
+
+**Done:** the old spell was deleted on 2026-12-29 because it did not work at higher Tiers, which needed an object for every target. Lysander's Tempting Gold Coin is in his gear; the campaign notes do not record a fight started with it. Drafted Curious Trinket and Beguiling Gift (the old Tiers 0 and 1), then Bone of Contention and Apple of Discord, where every creature in an area covets one object. The draft is `spells/beguiling_gift_draft.md` in the project files.
+
+**Open:** Brett's review, with two questions: whether damage to the holder should end its desire for the object, and what Lysander's coin should do. Nothing is in the catalog.
