@@ -1531,7 +1531,7 @@ Deadly Cloud:
       description: "Poisonous vapor fills the area. Creatures that start their turn in the cloud are afflicted with choking death. Affects only creatures that breathe."
     - affliction: choking_death
       area: { shape: circle, size: 4, anchor: point, texture: obscuringmist.png }
-      description: "Poisonous vapor fills the area. Creatures that start their turn in the cloud are afflicted with choking death. On each of your turns you can move the cloud 10 feet. Creatures in it have partial concealment. Affects only creatures that breathe."
+      description: "Poisonous vapor fills the area. Creatures that start their turn in the cloud are afflicted with choking death. Affects only creatures that breathe. On each of your turns you can move the cloud 10 feet. Creatures in it have partial concealment."
   description: "Fill an area with poisonous vapor."
 
 Expeditious Retreat:
