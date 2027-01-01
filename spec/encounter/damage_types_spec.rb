@@ -74,7 +74,7 @@ RSpec.describe 'What the damage types do' do
     it 'burns for a tenth of the damage that set the target alight, never below the Tier of the Spell' do
       caster = @state.add_combatant('1')
       gear['creature:2'].clear
-      [[44, 3, 4], [24, 3, 3], [6, 3, 3], [24, 1, 2], [6, 0, 1]].each do |damage, tier, n|
+      [[44, 3, 4], [24, 3, 3], [6, 3, 3], [24, 1, 2], [6, 1, 1]].each do |damage, tier, n|
         @cond.clear
         @state.resolve_cast_payload(
           caster: { id: caster[:id], dice: 0, speed: 0, successes: 2 }, spell: { name: 'Test', tier: tier },

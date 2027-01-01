@@ -1786,7 +1786,7 @@ end
         next t if Array(t[:effects]).none? { |e| e[:name].to_s == 'burning' }
         hurt = Array(t[:effects]).select { |e| e[:kind].to_s == 'damage' }
         n = hurt.sum { |e| e[:amount].to_i + Severity.damage_bonus(e[:damage_type]) } / Config.burning_damage_divisor
-        n = [n, spell[:tier].to_i, 1].max
+        n = [n, spell[:tier].to_i].max
         t.merge(effects: t[:effects].map { |e| e[:name].to_s == 'burning' ? { amount: n }.merge(e) : e })
       end
 
