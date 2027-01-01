@@ -1313,3 +1313,9 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** the repeat saves stay at the start of the turn. Contagious Laughter's text ends with "A creature makes only one save a turn." The app has no rolls for the spreading laughter, so the DM keeps to this by hand.
 
 **Open:** Laughing Fit, which does not knock its target prone.
+
+## 138. Laughing Fit's save at the end of the turn (2027-01-01)
+
+**Asked** (Brett, project chat, 06:01): "Ok move that one to the end", about Laughing Fit, which does not knock its target prone.
+
+**Done:** its repeat save comes at the end of the target's turn, and its text says "At the end of each of its turns, a save ends the fit." Hideous Laughter and Contagious Laughter keep theirs at the start.

@@ -231,6 +231,15 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     expect(@cond['2'].free_saves).to eq([])
   end
 
+  it 'asks for the save against Laughing Fit at the end of the turn, against the fits that fell it at the start' do
+    { 'Laughing Fit' => 'end of turn', 'Hideous Laughter' => 'start of turn', 'Contagious Laughter' => 'start of turn' }.each do |spell, at|
+      @cond.clear
+      cast(spell, save: 0)
+      owed = ['start of turn', 'end of turn'].select { |w| @cond['2'].free_saves(at: w).any? }
+      expect(owed).to eq([at]), spell
+    end
+  end
+
   it 'lays Fear with its end of turn save, one step down, at every Tier but 0' do
     { -2 => 'panicked', 0 => 'frightened', 5 => 'shaken' }.each do |save, condition|
       @cond.clear
