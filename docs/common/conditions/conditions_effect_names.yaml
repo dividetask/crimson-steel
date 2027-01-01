@@ -168,7 +168,7 @@ Effect Names:
 
   # ---- Sick to the stomach: sickened → nauseated ----
   sickened:
-    description: "The target suffers a -1 Circumstance penalty on all checks, and cannot eat, drink or use a potion."
+    description: "-1 circumstance on every check. You cannot eat, drink or use potions."
     ladder: { more_severe: nauseated }
     mechanics:
       - kind: modifier

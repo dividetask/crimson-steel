@@ -19,9 +19,11 @@ RSpec.describe 'Hardness and durability' do
     expect(wear('Long sword')).to be_nil
   end
 
-  it 'costs damage reduction when damaged and broken, then resilience' do
+  it 'costs damage reduction and resilience alike when damaged and broken' do
     dr = ->(lost) { armor('Chain mail', durability_damage: lost)[:damage_reduction] }
     expect([14, 15, 29, 30].map(&dr)).to eq([3, 2, 2, 1])
+    both = ->(lost) { armor('Chain mail', tier: 2, durability_damage: lost).values_at(:damage_reduction, :resilience) }
+    expect([24, 25, 50].map(&both)).to eq([[3, 4], [2, 3], [1, 2]])
     expect(armor('Leather armor', tier: 1, durability_damage: 13)).to include(damage_reduction: 0, resilience: 0)
   end
 

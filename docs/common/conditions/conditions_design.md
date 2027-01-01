@@ -71,11 +71,9 @@ A Creature that saved against a Spell takes none of its toxicity: the caller doe
 @player
 An **affliction** is an ongoing harm such as bleeding, a poison, a disease or a curse. Each has a **potency**, its strength. An affliction you already carry adds the new potency to its own.
 
-A spell that inflicts an affliction gives it a potency equal to the damage the spell deals, or would deal (Chapter 12), plus double the spell’s tier. The damage counts all your casting roll’s successes, less only those of a defense against an attack, and never less than 0. No save lowers the potency an affliction starts at. The affliction’s own saves come after, to resist its harm.
+A spell’s affliction has potency equal to the spell’s damage + double its tier. Saves do not lower it.
 
-Armor reduces damage, never potency. An affliction that enters through a wound (bleeding, a venomous bite, the thorns of Poisonous Vines) takes its potency from the damage dealt, so less damage means a lower potency, and no damage means no affliction. One that gets in another way (a cloud you breathe, the tiny spiders of Great Web) takes it from the damage the spell would deal, whatever you wear. Potency added on top, as a sneak attack adds it, counts in full if the hit deals any damage.
-
-A cloud of poison gives its potency again at the start of each turn a creature spends in it. Only the first adds your successes.
+An affliction that enters through a wound uses the damage after armor; no damage, no affliction. Any other ignores armor.
 
 An affliction resolves once every round or once every day, as its entry says. In combat, one that is due resolves at the start of your first turn of the round. If time is skipped, it resolves once for each interval that passed. When it resolves:
 
@@ -101,7 +99,7 @@ An affliction resolves once every round or once every day, as its entry says. In
 @player
 **Shock.** At the start of your turn, after your combat pool refills, each point of shock you carry takes one die out of it and is gone. Shock the pool cannot cover waits for your next turn.
 
-**Acid.** Acid damage is also added to your **acid counter**. At the start of each of your turns, divide the counter by {{Acid Counter Decay Divisor}}, rounding down, and take the result as minor damage. Your armor takes the same damage (Chapter 9). The counter ends at 0, or when the acid is washed off.
+**Acid.** Acid damage adds to your **acid counter**. At the start of each of your turns, halve the counter; you and your armor take that much minor damage. Washing ends it.
 
 *Example.* An acid hit deals you 7 damage, so your acid counter is 7. On your next turn it falls to 3 and you take 3 minor damage. The turn after, it falls to 1 and you take 1. Then it ends.
 
@@ -169,7 +167,7 @@ Ladders, from least to most severe: shaken, frightened, panicked; flustered, rat
 | Condition | Effect |
 | --- | --- |
 | distracted | One main action a turn instead of {{Main Actions Per Turn}}, and no reactions. |
-| sickened | {{conditions_effect_names.yaml > Effect Names > sickened > mechanics > 0 > amount}} circumstance on every check. You cannot eat, drink or use a potion. |
+| sickened | {{conditions_effect_names.yaml > Effect Names > sickened > mechanics > 0 > amount}} circumstance on every check. You cannot eat, drink or use potions. |
 | nauseated | You may only take a single move action each turn. No reactions. |
 | stunned | No main actions, no reactions, and an empty combat pool. |
 | paralyzed | You cannot move or act. |
