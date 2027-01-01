@@ -111,6 +111,7 @@ Spell Descriptors:
   fire: "The Spell works through fire or heat."
   darkness: "The Spell works through darkness."
   emotional: "The Spell works through emotion."
+  evil: "The Spell draws on evil."
 
 # Spell Schools (Spells only; Talents have no school).
 Spell Schools:
