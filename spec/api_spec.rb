@@ -19,6 +19,8 @@ RSpec.describe 'Android app JSON API', type: :request do
     header 'Host', '192.168.1.10:4567'
     DeviceRegistry.instance_variable_set(:@instance, DeviceRegistry.new(File.join(tmp, 'devices.json')))
     PlayerRequests.instance = PlayerRequests.new
+    # Another spec file's waiting checks would count in the DM's notices here.
+    CheckRequests.instance = CheckRequests.new
     DiceColors.instance_variable_set(:@instance, DiceColors.new(File.join(tmp, 'dice_colors.json')))
     ActionFlows.instance = ActionFlows.new
     cond = Hash.new { |h, id| h[id] = Conditions::Instance.new }
