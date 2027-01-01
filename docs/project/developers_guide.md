@@ -430,7 +430,6 @@ The Player's Manual is the rule. Where the code differs, change the code. Remove
 | Steal an item within easy reach | Held items only; equipment does not record what is in reach | Same |
 | Limits on movement and charges | The cost, with no distance | `lib/encounter/state.rb` |
 | Casting check when hurt | The hook; it always passes | `apply_damage`, `lib/encounter/state.rb` |
-| Shaking a spell off | `target_escape_save`, not read | The turn options in `lib/routes/api.rb` |
 | Putting out burning | The DM removes it | Same |
 | Zones that act when entered or at the end of a turn | Stored, never run | `lib/atlas.rb`, `lib/encounter/state.rb` |
 | Damage written in a save's outcome (Call of Kali Ma) | Only named effects apply | `encounter_cast_resolution.rb` |

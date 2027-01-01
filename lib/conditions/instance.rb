@@ -1014,13 +1014,13 @@ module Conditions
     end
 
 # The `target_escape_save` of the Spell that laid this Condition, when its
-# target saves again with a full turn action (abilities_design.md →
+# target saves again with a Main Action or a full turn action (abilities_design.md →
 # Target Escape Save); a free one is not broken free of.
 def escape_save_of(name)
   esc = entries_named(name).map { |e| (e[:metadata] || {})['escape'] || (e[:metadata] || {})[:escape] }.compact.first
   return nil unless esc.is_a?(Hash)
   esc = esc.transform_keys(&:to_s)
-  %w[full_turn full_round].include?(esc['action'].to_s.tr(' ', '_')) ? esc : nil
+  %w[main full_turn full_round].include?(esc['action'].to_s.tr(' ', '_')) ? esc : nil
 end
 
 # A Condition saved against again: a made save ends it, or with
@@ -1029,7 +1029,7 @@ def escape_condition(c, esc)
   rule = (@catalog.effect_name(c[:name]) rescue nil) || {}
   leaves = esc['on_success'].to_s == 'step_down' ? (rule['ladder'] || {})['less_severe'] : nil
   { name: c[:name].to_s, leaves: leaves, turns_left: c[:turns_left], save: (esc['attribute'] || 'wis').to_s,
-    escape: esc, only: false }
+    escape: esc, main_action: esc['action'].to_s == 'main', only: false }
 end
 
     # ===== Free Saves =====
