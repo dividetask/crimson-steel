@@ -1343,3 +1343,11 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** both. A success ends the effect, the hampered of Lesser Paralyze's made save included. Stiffen and Seize Up are unchanged.
 
 **Open:** the Call of Kali Ma group and Grand Jingle's damage still save at the start of the turn. His question about domains is answered in the project chat.
+
+## 142. More spells for the cleric domains (2027-01-01)
+
+**Asked** (Brett, project chat), on a list of a spell for each domain: 08:16 "Knowledge needs detect magic. Order maybe paralyze. Message for Harmony is a bit of a stretch. Recharge should go to artifice. No more for healing. Otherwise these are good suggestions". 08:16, told that Paralysis is cast with Invocation: "No, I forgot it was invocation".
+
+**Done:** the spells offered, each keeping its skills: Artifice Recharge, Chaos Hideous Laughter, Cunning Distract, Darkness Darkness, Death Death Knell, Earth Expeditious Excavation, Fire Fire, Glory and Hope Timely Inspiration, Greed Fetch, Harmony Calm, Hearth Warded Walls, Humility Blindspot, Knowledge Languages and Detect Magic, Life Vigor, Light Light, Madness Phantasm, Nature Entangle, Ruin Acid, Secrets Scry, Strength Grasp, Tempest Electricity, Travel Expeditious Retreat, Trickery Disguise, Truth Surface Thoughts, Water Cold, Wisdom Insight. Paralysis keeps Invocation and gets no domain.
+
+**Open:** Order has no spell of its own. Timely Inspiration was for Bards alone until now; Clerics of Glory and Hope can now pick it.
