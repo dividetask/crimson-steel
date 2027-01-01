@@ -214,10 +214,12 @@ helpers do
 
   # A Block: Martial with Dexterity. A shield is treated as a weapon: one
   # held without proficiency takes the weapon penalty on its Blocks.
-  def block_inputs(acc)
-    penalty = acc ? EquipmentTraining.shield_penalty(acc) : 0
+  # A damaged shield gives its own on top (equipment_design.md → Hardness and durability).
+  def block_inputs(acc, creature_id)
+    why = acc ? { 'Shield without proficiency' => EquipmentTraining.shield_penalty(acc),
+                  'Damaged shield' => Equipment.instance.shield_wear_penalty("creature:#{creature_id}") }.reject { |_, n| n.zero? } : {}
     roll_inputs_for(acc, 'martial', attribute_override: :dex,
-                                    extra_penalty: penalty.zero? ? nil : [penalty, 'Shield without proficiency'])
+                                    extra_penalty: why.empty? ? nil : [why.values.sum, why.keys.join(', ')])
   end
 
   # Martial with this weapon: Dexterity, as for every Martial Roll (author,
@@ -298,6 +300,7 @@ helpers do
       set_bpl: [{ id: 'enchant', bonus_penalty_list: attacker_bpl }],
       set_no_propagate: [{ id: 'enchant', types: ENCHANT_NO_CROSS }],
       set_name: [{ id: 'enchant', roll_name: enchant_roll_name(w) }],
+      set_critical: [{ id: 'enchant', value: Encounter::Severity.ace_value((w[:enchantment] || {})[:damage_type]) }],
       set_excluded: [{ id: 'enchant', excluded: n.zero? }] }
   end
 
@@ -395,7 +398,7 @@ helpers do
         tier: (tacc&.tier rescue 0) || 0,
         pool: (encounter_state.combat_pool_remaining(c[:id]) rescue 0) || 0,
         martial: (tmartial = roll_inputs_for(tacc, 'martial', attribute_override: :dex)),
-        block:   feat_competency_inputs(block_inputs(tacc), Feats.competency(tacc, 'block')),
+        block:   feat_competency_inputs(block_inputs(tacc, c[:creature_id]), Feats.competency(tacc, 'block')),
         dodge:   roll_inputs_for(tacc, Feats.dodge_proficiency(tacc), attribute_override: :dex),
         parry_weapons: equipped_melee_weapons(c[:creature_id]).map { |w| w.merge(inputs: weapon_check_inputs(tacc, w)) },
         has_shield:    equipped_shield?(c[:creature_id]),
@@ -543,7 +546,7 @@ helpers do
         )
         # What the target's Conditions do to an attack of this kind (prone,
         # held, frozen, pinned): encounter_design.md → Attacks against a Condition.
-        against = t[:against][w[:ranged] ? 'ranged' : 'melee']
+        against = t[:against][w[:ranged] ? 'ranged' : 'melee'] + metal_armor_bonuses(t[:id], weapon_damage_types(w))
         atk_none_bpl     = comp + atk_tier_none + against + Encounter::Attack.attacker_bonuses(
           flatfooted: !t[:flatfooted_immune], unaware: t[:unaware] && !t[:flatfooted_immune], helpless: t[:helpless])
         # A target that could act but may not react (distracted) is told why it has no defense.
@@ -811,11 +814,11 @@ helpers do
         payload['free_attack'] = { 'dice' => [free_use_dice(spell, :attack, cap), atk['dice'].to_i].min }
       end
       payload['attacker'] = atk
-      payload['weapon'] = { 'damage_types' => [spell_strike_spec(spell)&.fetch('damage_type') || 'force'], 'threshold' => 0, 'bleed' => 0,
+      payload['weapon'] = { 'damage_types' => [spell_strike_spec(spell)&.fetch('damage_type') || 'force'], 'threshold' => 0,
+                            'spell' => true, 'bleed' => spell_affliction_base(0, strike_cast(atk['id'].to_i, spell)&.fetch(:tier)),
                             'base_damage' => spell_strike_damage(payload, atk['id'].to_i, spell) }
       if (affliction = spell_strike_spec(spell)&.dig('affliction'))
-        payload['weapon'].merge!('affliction' => affliction, 'affliction_by' => 'successes',
-                                 'affliction_potency' => spell_strike_potency(payload, atk['id'].to_i, spell))
+        payload['weapon']['affliction'] = affliction
       end
       return
     end
@@ -853,8 +856,10 @@ helpers do
     [(weapon_check_inputs(acc, w)[:competency_modifier] if acc), ['Guidance', w[:enhancement].to_i],
      ['Inherent', inherent_bonus_of_creature(acc)]].compact +
       (acc ? CreatureModifiers.check_modifiers(acc, 'attack_checks') : []) +
-      attack_target_bonuses(target, payload['attack_kind'], payload['defense'], unaware: encounter_state.unaware?(target))
+      attack_target_bonuses(target, payload['attack_kind'], payload['defense'], unaware: encounter_state.unaware?(target), types: weapon_damage_types(w))
   end
+
+  def weapon_damage_types(w) = [*w[:damage_types], w.dig(:enchantment, :damage_type)].compact
 
   # What they add to its damage, by Bonus Type: { 'competency' => 2, … }. A
   # damage Feat's and Sneak Attack's raise is Competency too. A Circumstance
@@ -954,13 +959,6 @@ helpers do
     comp  = inputs[:competency_modifier]
     { tier: entry[:spell_tier], stat: cstat, competency: comp ? comp[1].to_i : 0, caster: acc, skill: skill,
       skill_modifiers: inputs[:skill_modifiers] }
-  end
-
-  # What an Affliction a Spell's strike inflicts starts from, before the net
-  # Successes.
-  def spell_strike_potency(payload, combatant_id, spell_name)
-    cast = strike_cast(combatant_id, spell_name) or return 0
-    spell_affliction_base(spell_strike_damage(payload, combatant_id, spell_name), cast[:tier])
   end
 
   # An Affliction's potency before the net Successes (conditions_design.md →

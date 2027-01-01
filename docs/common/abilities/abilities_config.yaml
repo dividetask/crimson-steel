@@ -110,6 +110,7 @@ Spell Descriptors:
   electricity: "The Spell works through electricity."
   fire: "The Spell works through fire or heat."
   darkness: "The Spell works through darkness."
+  emotional: "The Spell works through emotion."
 
 # Spell Schools (Spells only; Talents have no school).
 Spell Schools:
@@ -127,7 +128,7 @@ Spell Subschools:
   amplification: { school: resonance, description: "Raw light and sound, turned up until they overwhelm." }
   dampening: { school: resonance, description: "Removing light and sound." }
   warding: { school: resonance, description: "Shielding creatures and things from harm." }
-  elemental: { school: resonance, description: "Creating fire, acid, cold, electricity and vapor." }
+  elemental: { school: resonance, description: "Creating fire, cold and electricity, and drawing mist from the air. It can move air and water, but not make them." }
   calling: { school: convergence, description: "Conjuring empty living vessels for spirits to inhabit. A vessel dissolves into residue when its spell ends." }
   compulsion: { school: enchantment, description: "Forcing a creature to act against its will." }
   delusion: { school: enchantment, description: "Altering perception, awareness, or mental acuity." }

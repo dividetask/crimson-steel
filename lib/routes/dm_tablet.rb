@@ -126,7 +126,7 @@ helpers do
             else
               []
             end
-    flows + plain + CheckRequests.instance.waiting.map { |e| check_request_view(e) } +
+    flows + plain + CheckRequests.instance.waiting.map { |e| check_request_view(e) } + area_save_views +
       GIVE_REQUESTS.map { |g| give_request_view(g) }
   end
 
@@ -280,7 +280,9 @@ helpers do
       combat_active: api_in_combat?, round_label: es.round_label,
       acting_combatant_id: acting, my_turn: !actor.nil?, me: me, map: (api_target_map if api_in_combat?),
       # Any Combatant's turn, a player's too: the DM starts it.
-      awaiting_start: !!(api_in_combat? && acting && !es.turn_started?(acting)),
+      awaiting_start: !!(api_in_combat? && acting && !es.turn_under_way?(acting)),
+      # It waits to end, not to start.
+      turn_ending: !!(api_in_combat? && acting && es.turn_ending?(acting)),
       # The saves due before that turn starts (encounter_turn_saves.rb).
       turn_saves: turn_saves_view(turn_save_combatant, dm: true),
       order: rows.map do |r|

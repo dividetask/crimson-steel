@@ -86,7 +86,23 @@ RSpec.describe 'A cast uses its own Tier\'s Variant', type: :request do
     end
   end
 
+  # encounter_design.md → Critical Modifier For → Emotional effects.
+  it 'counts an Ace as 3 on an emotional Spell, and as usual on the save against it' do
+    picked = ->(name) { step('spell')['options'].find { |o| o['value'] == name }['patch']['set_critical'] }
+    expect(picked.call('Fear')).to eq([{ 'id' => 'caster', 'value' => 3 }])
+    expect(picked.call('Fire Dart')).to eq([{ 'id' => 'caster', 'value' => 2 }])
+    expect(defenses('Fear').last['patch']).not_to have_key('set_critical')
+  end
+
   describe 'GET /encounter/cast_area_rolls' do
+    it 'takes the bonus against metal armor off that wearer\'s Save alone' do
+      allow(Equipment.instance).to receive(:metal_armor?) { |o| o == "creature:#{Encounter.state.combatant(@one[:id])[:creature_id]}" }
+      get '/encounter/cast_area_rolls', caster_id: @caster[:id], spell: 'Ball Lightning', affected: [@one[:id], @two[:id]]
+      rolls = last_response.body.split(/(?=data-roll-id=)/).drop(1)
+      expect(rolls.map { |r| r.include?('metal armor') }).to eq([true, false])
+      expect(CGI.unescapeHTML(rolls.first)).to match(/-1[^"]*metal armor|metal armor[^>]*-1|"Circumstance",-1/)
+    end
+
     it 'rolls the cast Tier\'s Save for each creature caught' do
       get '/encounter/cast_area_rolls', caster_id: @caster[:id], spell: 'Rain of Fire', affected: [@one[:id], @two[:id]]
       expect(last_response.body.scan(/data-roll-id="([^"]+)"/).flatten)

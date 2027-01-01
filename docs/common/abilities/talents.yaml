@@ -161,7 +161,7 @@ Sneak Attack:
     effect:
       kind: bonus_damage
       damage: "1 + (level - 1) / 2"
-  description: "Your weapon attacks deal a +1 Competency (Training) bonus to damage against flat-footed creatures within 30 feet. This bonus increases by 1 at 3rd level and every 2 levels thereafter. Before rolling, you may impose an additional effect by increasing the attack's success requirement from 2 to 3. This additional effect allows the target to make a Constitution save with a penalty equal to your sneak attack bonus to negate the additional effects. Effects: increase bleeding by 10 per point of sneak attack damage, decrease the target's movement speed by half until healed."
+  description: "Your weapon attacks deal a +1 Competency (Training) bonus to damage against flat-footed creatures within 30 feet. This bonus increases by 1 at 3rd level and every 2 levels thereafter. Before rolling, you may impose an additional effect by increasing the attack's success requirement from 2 to 3. Effects: increase bleeding by 10 per point of sneak attack damage, decrease the target's movement speed by half until healed. The target can make a Constitution save with a penalty equal to your sneak attack bonus to negate the decreased speed."
 
 Reckless Attacks:
   type: talent
@@ -204,9 +204,7 @@ Lycanthropic Resistance:
   required_condition: rage
   description: "All damage reduction and damage reduction from rage is increased by 2. All damage from silver weapons bypasses damage reduction and damage resistance gained from rage. All damage from silver weapons is increased one step in severity."
 
-# Bloodrager. The per-Tier arcana spell counts (Tier 0 = level capped at 6,
-# Tier 1 = floor(level/3) capped at 4) and casting-while-raging are described
-# here; wiring them into spell selection / casting is pending engine support.
+# The counts are the Bloodrager's `by_level` table (creatures_advancement.yaml).
 Bloodrager Spellcasting:
   type: talent
   description: "Gain a number of arcana spells known that can be cast while raging. You know a number of Tier 0 spells equal to your class level (max 6) and a number of Tier 1 spells equal to 1/3 your level (max 4). These spells can only be cast using Evocation."
@@ -431,11 +429,7 @@ Poison Bite:
     effect:
       kind: invoke_named_effect
       name: poison
-  save:
-    - attribute: con
-      fail: poison
-      success: "0"
-  description: "Bite injects poison; target must save or take poison damage."
+  description: "The bite inflicts the creature's poison."
 
 Ghoul Fever:
   type: talent
@@ -445,11 +439,7 @@ Ghoul Fever:
     effect:
       kind: invoke_named_effect
       name: ghoul_fever
-  save:
-    - attribute: con
-      fail: ghoul_fever
-      success: "0"
-  description: "Disease inflicted on bite. Targets must make a Constitution save against contracting ghoul fever."
+  description: "The bite inflicts ghoul fever."
 
 Ghoul Paralysis:
   type: talent

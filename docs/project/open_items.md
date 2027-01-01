@@ -25,7 +25,7 @@ The author's rulings on how Spells are written and resolved: [spell_rework_conte
 
 ## Rules to define elsewhere
 
-- **Durability Damage** — what it does to an Item (Equipment stores the counter; nothing reads it). Rending Chord deals it.
+- **Repairing armor** — Craft checks to restore lost durability. Until then the DM sets it.
 - **Spirit Agenda tables** — the Human, Wild and Druid Agenda tables are still to be written; the spirit tables (`roll_tables.yaml`) already send rolls to them. Spirits are DM-run NPCs; the tables only help the DM generate one quickly.
 - **Mirrored** armor property — not yet defined.
 - **`mage_hand_legerdemain`** — modifies Mage Hand; Mage Hand still needs converting to a Tier 0–5 series.
@@ -106,7 +106,7 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
 - **Hampered**'s half speed shows on the sheet only: a Move has no distance, so nothing stops a hampered Creature moving its full speed. (Held, frozen and pinned are built: [encounter_design.md](../common/encounter/encounter_design.md) → *Break Free*.)
 
 - **Attacks against a Condition**: prone and held change the attack rolls made against their creature; paralyzed, frozen, pinned and unconscious give no bonus of their own and are Helpless, the most an attacker gains ([encounter_design.md](../common/encounter/encounter_design.md) → *Attacks against a Condition*). An attack-roll Spell reads them too, and gains the Helpless bonus; it still gains nothing from Flatfooted or Unaware. A Spell answered by a Saving Throw is not an attack and takes none of it.
-- **Burning from a spell** is laid by the DM: no spell field says how much a hit sets burning.
+- **Burning from a spell's text** is laid by the DM. A Save that names `burning` lays it by itself ([conditions_design.md](../common/conditions/conditions_design.md) → *Shock, acid and burning*).
 - **Rerolls from Conditions** (concealment, blind) are applied to an attack roll at one target. The DM still applies them to an attack-roll spell aimed at several creatures, and to sight-based checks such as Perception.
 - **Elemental Ladder, after the cast**: the Tier 3 lingering damage is dealt at the start of a creature's turn ([encounter_design.md](../common/encounter/encounter_design.md) → *Lingering Areas*). It reads the Tokens on the Map, so with no Map, or for a creature with no Token, the DM applies it. The phones do not show it, and it is not in their History. The Tier 4 re-roll and the Tier 5 re-attack are applied by the DM.
 - **Inferno** (Fire, Tier 5) is a 16-square circle in the catalog; the ladder says Tier 5 reaches every enemy in range, as Judgment (`target: all`) does.
@@ -139,7 +139,7 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
   - A Scroll of a spell with a longer casting time begins the cast and is used up as it begins; a Potion is always drunk in one Main Action.
   - A caster who drops (dying, unconscious) keeps the cast on the tracker: the DM stops it.
 
-- **No Strength or Dexterity save without Reactions** ([encounter_design.md](../common/encounter/encounter_design.md) → *Saving Throws*) is not enforced yet: the Cast builder, an area Spell's saves and the start-of-turn saves still roll them for a Combatant that cannot react. Until it is, the DM counts such a save as failed.
+- **No Strength or Dexterity save without Reactions** ([encounter_design.md](../common/encounter/encounter_design.md) → *Saving Throws*) is not enforced yet: the Cast builder, an area Spell's saves and the start-of-turn saves still roll them for a Combatant that cannot react. Until it is, the DM counts such a save as failed. The saves a spell's area asks after the cast do fail (*Area Saves*).
 - **A Saving Throw in the middle of a Long Cast** — undecided (TODO in the same section).
 - A Dodge's Competency stays on the dodger's Roll and never crosses to the attacker; a Block's or a Parry's does (checked 2026-12-16: weapon attacks did this already; spell attacks let a Dodge's Competency cross, fixed in v0.274 a).
 
@@ -178,7 +178,6 @@ Ruled 2026-12-20: the Map needs significant work before it is built further. Pla
 - **The Druid knows no Spell** (`mode: attuned` grants nothing yet). **Repair**'s Tiers 1–5 read "TBD".
 - **Signature Spell** halves a Spell's Mana cost, rounded down, so a Tier 0 Spell is free (ruled: intended; the Feat is taken once). The mana code does not halve it.
 - **Skill Specialization** can be picked and does nothing. Its choices are now the Skill Uses (`skill_uses.yaml`); the rulings they still need are in [skill_uses.md](skill_uses.md), with the held-back YAML the new Endurance Skill needs.
-- **`bloodrager_spellcasting`** is not one of the Abilities that grant a Class's Spell picks (`Creatures::Accessor::SPELLCASTING_ABILITIES`), so a Bloodrager's picks give it no Spell.
 
 ## Creatures
 
@@ -191,7 +190,6 @@ Asked 2026-12-04 to 2026-12-08:
 
 - **Calm's sides.** The app knows two sides, Player Characters and everyone else, so an NPC fighting beside the party counts with the monsters. Should the Combat Tracker's NPC group count as the party's side, or should each Combatant have a side switch?
 - **Critical.** The docs say 3 Aces and the author remembered 2. `Critical Ace Threshold` is 3.
-- **Magic toxicity.** The threshold is Charisma × Tier, at least 1. Was Charisma alone meant?
 - **A new Class's Skills.** Its first level trains the full budget, `floor(int / 4)` plus the Class's bonus Skills. Right, or fewer?
 - **A rise in the Skill budget.** Every Class the character has trains a new Skill, so a Bard/Fighter gets 2. Or one for the character?
 - **An Intelligence item worn a week.** Nothing records when an item was put on. A DM **Train a Skill** button, or should the app track the week?

@@ -367,6 +367,33 @@ RSpec.describe 'Saves at the start of a turn', type: :request do
       expect(conditions(wolf).free_saves.size).to eq(1)
     end
 
+    it 'ends the Condition with the turn, on_success: end_of_turn' do
+      lay(wolf, %w[paralyzed], escape: { 'on_success' => 'end_of_turn' })
+      set_result(wolf, false)
+      expect(get_json('/api/initiative', tab)[1]['turn_saves'].last['text']).to eq('Paralyzed ends after this turn')
+      dm_post('/encounter/start_turn')
+      expect(names(wolf)).to include('paralyzed')
+      expect(conditions(wolf).free_saves).to eq([])
+      expect(es.acting_combatant_id).to eq(wolf[:id])
+      dm_post('/encounter/advance_turn')
+      expect(names(wolf)).not_to include('paralyzed')
+    end
+
+    it 'keeps an on_success: end_of_turn Condition past the turn when failed' do
+      lay(wolf, %w[paralyzed], escape: { 'on_success' => 'end_of_turn' })
+      set_result(wolf, true)
+      dm_post('/encounter/start_turn')
+      dm_post('/encounter/advance_turn')
+      expect(names(wolf)).to include('paralyzed')
+      expect(conditions(wolf).free_saves.size).to eq(1)
+    end
+
+    it 'gives both paralyzing Tiers of Call of Kali Ma that save' do
+      [2, 3].each do |tier|
+        expect(Abilities.lookup('Call of Kali Ma', axis_index: tier)['target_escape_save']).to include('action' => 'free', 'on_success' => 'end_of_turn')
+      end
+    end
+
     it "is changed by the DM, on the page's dropdown and the tablet's number" do
       lay(wolf)
       dm_post('/encounter/turn_saves/roll')
@@ -394,6 +421,100 @@ RSpec.describe 'Saves at the start of a turn', type: :request do
       expect(get_json('/api/initiative', phone)[1]['turn_saves'].first['text']).to eq('Confused ends')
       dm_post('/encounter/start_turn')
       expect(names(lira)).to eq([])
+    end
+  end
+
+  # encounter_design.md → Saves at the end of a turn.
+  describe 'a Save at the end of a turn (Fear)' do
+    let(:key) { 'free_save_encounter_cast_fear' }
+
+    def scare(c, name = 'panicked')
+      es.set_acting_combatant(c[:id])
+      dm_post('/encounter/start_turn') unless es.turn_started?(c[:id])
+      esc = { 'action' => 'free', 'when' => 'end of turn', 'attribute' => 'wis', 'on_success' => 'step_down', 'spell' => 'Fear', 'caster_tier' => 1 }
+      conditions(c).apply_named_effect(name, source_id: "encounter:cast:Fear:#{name}", turns: 4, metadata: { 'escape' => esc })
+    end
+
+    def fear(c) = conditions(c).active_conditions.map { |x| x[:name].to_s } & %w[shaken frightened panicked]
+
+    it 'holds the turn until it is rolled, then steps the Condition down as the turn ends' do
+      scare(wolf)
+      expect(panel).not_to include('End of turn saves')
+      dm_post('/encounter/advance_turn')
+      expect(es.acting_combatant_id).to eq(wolf[:id])
+      expect(panel).to include('End of turn saves', 'Panicked (Fear)', 'ta-roll-saves')
+      expect(panel).not_to include('Automate Turn')
+      dm_post('/encounter/advance_turn') # a second press does not skip the save
+      expect(es.acting_combatant_id).to eq(wolf[:id])
+      dm_post('/encounter/turn_saves/roll')
+      expect(panel).to include('Panicked becomes Frightened', '>End Turn<')
+      dm_post('/encounter/start_turn', amount: { key => '0' })
+      expect(es.acting_combatant_id).not_to eq(wolf[:id])
+      expect(fear(wolf)).to eq(['frightened'])
+      expect(conditions(wolf).free_saves.first[:conditions].first[:turns_left]).to eq(3)
+      expect(conditions(wolf).free_saves(at: 'start of turn')).to eq([])
+    end
+
+    it 'goes panicked, frightened, shaken, nothing' do
+      scare(wolf)
+      seen = 3.times.map do
+        conditions(wolf).end_free_save(key)
+        fear(wolf)
+      end
+      expect(seen).to eq([['frightened'], ['shaken'], []])
+    end
+
+    it 'leaves the Condition when failed' do
+      scare(wolf)
+      dm_post('/encounter/advance_turn')
+      es.note_turn_save(wolf[:id], key, dois: 0, amount: 1)
+      dm_post('/encounter/start_turn')
+      expect(fear(wolf)).to eq(['panicked'])
+      expect(es.acting_combatant_id).not_to eq(wolf[:id])
+    end
+
+    it 'holds nothing for a turn that owes none, and is not owed twice by a turn given back' do
+      scare(wolf)
+      dm_post('/encounter/advance_turn')
+      es.note_turn_save(wolf[:id], key, dois: 0, amount: 1)
+      dm_post('/encounter/start_turn')
+      dm_post('/encounter/back_turn')
+      expect(es.acting_combatant_id).to eq(wolf[:id])
+      dm_post('/encounter/advance_turn')
+      expect(es.turn_ending?(wolf[:id])).to be false
+      expect(es.acting_combatant_id).not_to eq(wolf[:id])
+    end
+
+    it 'is rolled once by Automate Turn, which waits for nothing' do
+      scare(wolf)
+      es.await_turn_start(wolf[:id])
+      rolls = 0
+      allow(es).to receive(:resolve_free_save).and_wrap_original { |m, *a| rolls += 1; m.call(*a) }
+      dm_post('/encounter/automate_turn')
+      expect(rolls).to eq(1)
+      expect(es.turn_ending?(wolf[:id])).to be false
+    end
+
+    it "is rolled on the player's tablet after their End Turn, and ended from the DM tablet" do
+      scare(lira)
+      expect(post_json('/api/turn/requests', { key: 'end_turn' }, phone)[0]).to eq(200)
+      mine = get_json('/api/initiative', phone)[1]
+      expect(mine).to include('my_turn' => true, 'awaiting_start' => true, 'options' => [])
+      expect(get_json('/api/initiative', tab)[1]).to include('turn_ending' => true)
+      post_json('/api/dm/turn_saves/approve', { affliction: key }, tab)
+      p = get_json('/api/initiative', phone)[1]['prompts'].find { |x| x['step'] == 'roll:save' }
+      dice = [10] * p['roll']['dice_count']
+      expect(post_json("/api/prompts/#{p['flow_id']}/#{p['task_id']}", { roll: { dice: dice, final: dice } }, phone)[0]).to eq(200)
+      expect(post_json('/api/dm/start_turn', {}, tab)[0]).to eq(200)
+      expect(fear(lira)).to eq(['frightened'])
+      expect(es.acting_combatant_id).not_to eq(lira[:id])
+    end
+
+    it 'is kept over a restart' do
+      scare(wolf)
+      dm_post('/encounter/advance_turn')
+      data = JSON.parse(File.read(File.join(tmp, 'encounter.json')))
+      expect(data['combatants'].find { |c| c['id'] == wolf[:id] }['turn_ending']).to be true
     end
   end
 end

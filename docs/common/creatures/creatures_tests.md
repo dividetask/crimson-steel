@@ -324,6 +324,8 @@ Returned list (in encounter order, deduplicated): `low_light_vision`, `dwarven_r
 
 **Bloodragers learn arcana and craft spells.** `Warded Walls` is in their pool and is cast with evocation.
 
+**A Bloodrager casts the spells it picked.** A Bloodrager 3 with `Trivial Charm` among its picks has it in *Get Granted Abilities*, with `source = "class:bloodrager"`.
+
 **No AP before `starts_at_level`.** An Arcane Trickster 2 has 0 AP whatever its Intelligence.
 
 **Each named aspect of a spell is its own version.** Given a Tier 0 spell whose aspects are named `Acid Dart` and `Cold Dart`, each is a version and neither needs the other: a Wizard holding only `Cold Dart` has spent 1 AP with nothing missing.

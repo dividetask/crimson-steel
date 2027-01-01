@@ -31,4 +31,9 @@ RSpec.describe ServerBuilder, 'primary rollers' do
     expect(b.roll('caster')['starting_value']).to eq(0)
     expect(b.roll('target')['starting_value']).to be < 0
   end
+
+  it 'sends what an Ace counts for to the phone that rolls (set_critical)' do
+    b = built([roll('caster', 'supporting', []), roll('target', 'opposing', [])], set_critical: [{ id: 'caster', value: 3 }])
+    expect(b.send(:rolls_state).to_h { |r| [r['id'], r['critical_modifier']] }).to eq('caster' => 3, 'target' => nil)
+  end
 end

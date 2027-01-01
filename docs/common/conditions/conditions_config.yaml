@@ -28,13 +28,14 @@ Potency Divisor: 10
 #
 # Threshold = max(Minimum, floor(attribute_value × tier_multiplier)), where
 #   attribute_value = the named Creature attribute
-#   tier_multiplier = max(0.5, creature_tier) when Tier Scaled is
+#   tier_multiplier = Added To Tier + creature_tier when Tier Scaled is
 #                     true; 1 when Tier Scaled is false.
-# The Tier 0 → 0.5 substitution matches the project-wide convention.
-# Minimum keeps a Threshold off zero: Charisma 1 at Tier 0 is floor(0.5).
+# Tier 0 counts as 0 here, not 0.5 (author, 2026-12-31).
+# Minimum keeps the Threshold of a Creature without Charisma off zero.
 Toxicity Threshold:
   Attribute: cha
   Tier Scaled: true
+  Added To Tier: 1
   Minimum: 1
 
 # Severity of the Charisma Ability Damage an Oversaturated Creature
@@ -53,6 +54,10 @@ Toxicity Damage Severity: major
 # Fractional values are permitted (e.g. 1.5 tunes lethality between
 # the canonical 1× and 2× thresholds).
 Death Multiplier: 2
+
+# Each point of Major Hit Point Damage a Creature carries takes this many
+# dice off its maximum Combat Pool until it is healed.
+Combat Pool Loss Per Major Damage: 2
 
 # An Affliction's magnitude: Base + floor(Potency / Potency Divisor).
 Base Affliction Magnitude: 1

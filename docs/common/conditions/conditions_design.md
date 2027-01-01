@@ -21,6 +21,10 @@ Physical damage is split by severity. One share is the weapon’s threshold plus
 
 *Example.* A hit deals you 6 physical damage. The weapon’s threshold is 3 and your damage resilience is 1, so a share is 4: you take 4 minor and 2 moderate damage.
 
+Each point of major damage you carry lowers your maximum combat pool (Chapter 10) by {{Combat Pool Loss Per Major Damage}} dice, to no less than 0, until it is healed. The dice are gone at once, from what you have left this turn too.
+
+*Example.* Your combat pool is 14 dice and you have 9 left when you take 3 major damage. Your combat pool is now 8, with 3 left. It refills to 8 each turn until the major damage heals.
+
 **Temporary hit points** take damage before you do, the most severe damage first. You hold one grant at a time, and a new grant replaces it only if it is larger. They end with the effect that granted them.
 
 ## Healing
@@ -47,13 +51,13 @@ An attribute reaching zero from damage or spell effects leaves you prone and par
 @player
 **Magic toxicity** is the residue magic leaves in a body. Healing spells, recharge spells and the Harm spell inflict toxicity, as do potions and oils.
 
-Your **toxicity threshold** is your Charisma × your tier, rounded down, and never less than {{Toxicity Threshold > Minimum}}.
+Your **toxicity threshold** is your Charisma × ({{Toxicity Threshold > Added To Tier}} + your tier), and never less than {{Toxicity Threshold > Minimum}}.
 
 - At or over your threshold you are **oversaturated**: magic that heals you or restores your mana has no beneficial effect, but still adds its toxicity.
 - While you are oversaturated, magic toxicity inflicts 1 {{Toxicity Damage Severity}} Charisma damage for each point you gain, whatever its source, which lowers your threshold.
 - Effects bringing you past your threshold work as normal and inflict no damage, provided you were not oversaturated when they were cast.
 
-*Example.* With Charisma 12 at tier 2, your threshold is 24. At 22 magic toxicity you drink a healing potion that adds 4. It heals you in full, and your magic toxicity rises to 26: you are now oversaturated. A second potion heals nothing, raises your magic toxicity to 30 and inflicts 4 Charisma damage: your Charisma is now 8 and your threshold 16.
+*Example.* With Charisma 12 at tier 2, your threshold is 36. At 34 magic toxicity you drink a healing potion that adds 4. It heals you in full, and your magic toxicity rises to 38: you are now oversaturated. A second potion heals nothing, raises your magic toxicity to 42 and inflicts 4 Charisma damage: your Charisma is now 8 and your threshold 24.
 
 @implementation
 **Oversaturated.** `magic_toxicity ≥ threshold`, read before a cast's own toxicity lands. *Apply Magic Toxicity* never refuses: the caller asks *Oversaturated?* first and withholds the healing and the restored mana. Magic that does neither lands as usual.
@@ -67,9 +71,11 @@ A Creature that saved against a Spell takes none of its toxicity: the caller doe
 @player
 An **affliction** is an ongoing harm such as bleeding, a poison, a disease or a curse. Each has a **potency**, its strength. An affliction you already carry adds the new potency to its own.
 
-A spell that inflicts an affliction gives it a potency equal to the damage the spell deals, or would deal (Chapter 12), plus double the spell’s tier. Net successes are your casting roll’s less those of the target’s save or defense, and never less than 0. The save doesn’t stop the affliction; it only lowers the potency it starts at. The affliction’s own saves come after, to resist its harm.
+A spell that inflicts an affliction gives it a potency equal to the damage the spell deals, or would deal (Chapter 12), plus double the spell’s tier. The damage counts all your casting roll’s successes, less only those of a defense against an attack, and never less than 0. No save lowers the potency an affliction starts at. The affliction’s own saves come after, to resist its harm.
 
-A cloud of poison gives its potency again at the start of each turn a creature spends in it. Only the first adds net successes.
+Armor reduces damage, never potency. An affliction that enters through a wound (bleeding, a venomous bite, the thorns of Poisonous Vines) takes its potency from the damage dealt, so less damage means a lower potency, and no damage means no affliction. One that gets in another way (a cloud you breathe, the tiny spiders of Great Web) takes it from the damage the spell would deal, whatever you wear. Potency added on top, as a sneak attack adds it, counts in full if the hit deals any damage.
+
+A cloud of poison gives its potency again at the start of each turn a creature spends in it. Only the first adds your successes.
 
 An affliction resolves once every round or once every day, as its entry says. In combat, one that is due resolves at the start of your first turn of the round. If time is skipped, it resolves once for each interval that passed. When it resolves:
 
@@ -95,16 +101,22 @@ An affliction resolves once every round or once every day, as its entry says. In
 @player
 **Shock.** At the start of your turn, after your combat pool refills, each point of shock you carry takes one die out of it and is gone. Shock the pool cannot cover waits for your next turn.
 
-**Acid.** Acid damage is also added to your **acid counter**. At the start of each of your turns, divide the counter by {{Acid Counter Decay Divisor}}, rounding down, and take the result as minor damage. The counter ends at 0, or when the acid is washed off.
+**Acid.** Acid damage is also added to your **acid counter**. At the start of each of your turns, divide the counter by {{Acid Counter Decay Divisor}}, rounding down, and take the result as minor damage. Your armor takes the same damage (Chapter 9). The counter ends at 0, or when the acid is washed off.
 
 *Example.* An acid hit deals you 7 damage, so your acid counter is 7. On your next turn it falls to 3 and you take 3 minor damage. The turn after, it falls to 1 and you take 1. Then it ends.
 
-**Burning.** Burning N deals N fire damage at the start of each of your turns. When a spell that deals no damage sets you alight, N is its Bonus Damage: its tier plus the caster’s competency bonus. Of several fires, only the fiercest burns. Burning ends when you spend a main action and make a Dexterity save, or submerge yourself in water.
+**Burning N.** N + 1 fire damage at the start of each of your turns. N is a tenth of the damage that set you alight (minimum effect tier). A Dexterity save as a main action, or water, ends it.
 
 ## Conditions
 
 @player
 A **condition** is a named state. It lasts as long as its cause says.
+
+A condition's effects never apply to saves against that condition.
+
+@implementation
+**A Save against a Condition** is one that ends it or steps it down, or the Save of a cast that may lay it on a Creature that has it already. The Modifiers that Condition gives the save are left out (*Get Modifiers*, `except`); those of every other Condition count.
+
 
 ### Senses
 
@@ -157,6 +169,8 @@ Ladders, from least to most severe: shaken, frightened, panicked; flustered, rat
 | Condition | Effect |
 | --- | --- |
 | distracted | One main action a turn instead of {{Main Actions Per Turn}}, and no reactions. |
+| sickened | {{conditions_effect_names.yaml > Effect Names > sickened > mechanics > 0 > amount}} circumstance on every check. You cannot eat, drink or use a potion. A creature that does not breathe is not affected. |
+| nauseated | You may only take a single move action each turn. No reactions. Affects only creatures that breathe. |
 | stunned | No main actions, no reactions, and an empty combat pool. |
 | paralyzed | You cannot move or act. |
 | unconscious | You cannot act and are unaware. Your Strength, Dexterity, Intelligence, Wisdom and combat pool are {{conditions_effect_names.yaml > Effect Names > unconscious > mechanics > 3 > value}}. |
@@ -169,7 +183,7 @@ Ladders, from least to most severe: shaken, frightened, panicked; flustered, rat
 | partially frozen | Partly encased in ice: held by extreme cold. |
 | frozen | Encased in ice: helpless and held. You can do nothing but break free. |
 
-Chilled, partially frozen and frozen are one ladder, from least to most severe.
+Chilled, partially frozen and frozen are one ladder, from least to most severe. So are sickened and nauseated.
 
 **Breaking free.** A held, pinned or frozen creature may spend a main action on an athletics or acrobatics check, whichever is better for it, without held’s own penalty. It needs {{Break Free Successes}} net successes. Breaking free of held ends it. Breaking free of frozen ends it. Breaking free of pinned leaves you {{conditions_effect_names.yaml > Effect Names > pinned > break_free > leaves}}, for as long as the condition had left to run. A condition whose `break_free` names a `check` attribute is broken by that attribute's check instead, with no skill: partially frozen by a Strength check.
 
@@ -705,6 +719,8 @@ Inputs: a derived value's name, and its unadjusted value.
 
 Returns: the value after the Creature's `set_value` and `scale_value` Mechanics for that name. A `set_value` wins over any `scale_value` (the lowest, when several apply); otherwise the smallest `factor` applies once, its reduction rounded down. Two names have a second spelling in the catalog and are read as one: `movement` is `speed`, and `combat_dice` is `combat_pool`.
 
+A `combat_pool` then loses `Combat Pool Loss Per Major Damage` ({{Combat Pool Loss Per Major Damage}}) for each point on the Major Hit Point Damage counter, never below 0. The loss comes after the Mechanics, so fatigue does not shrink it. Major Ability Damage takes no dice.
+
 ### Burning Amount
 
 Returns: the N of Burning N — the highest `metadata.burning` among the Creature's Burning Effects, 0 when it is not burning. Several fires do not add up.
@@ -800,9 +816,9 @@ Expiry is handled by *Clear Expired Effects*; when a Temporary HP grant expires 
 
 ### Toxicity Threshold
 
-`Threshold(charisma, tier)` is configurable in shape so a consuming project can model "Charisma alone," "Charisma × Tier," or any other simple function of those two values without code changes. The default formula is `floor(charisma × tier_value)`, where `tier_value = max(0.5, tier)` per the project-wide Tier 0 → 0.5 convention. The config keys `Toxicity Threshold.Attribute` and `Toxicity Threshold.Tier Scaled` toggle this between the two common modes — see `conditions_config.yaml`.
+`Threshold(charisma, tier)` is configurable in shape so a consuming project can model "Charisma alone," "Charisma × (1 + Tier)," or any other simple function of those two values without code changes. The default formula is `floor(charisma × (Added To Tier + tier))`. Tier 0 counts as 0 here, not as the 0.5 of other formulas. The config keys `Toxicity Threshold.Attribute` and `Toxicity Threshold.Tier Scaled` toggle this between the two common modes — see `conditions_config.yaml`.
 
-The result is never less than `Toxicity Threshold.Minimum`: the floor of the Tier 0 half would otherwise leave a Creature with the least Charisma no Threshold at all.
+The result is never less than `Toxicity Threshold.Minimum`, which a Creature whose Charisma is at zero falls back on.
 
 ### Affliction Resolution
 

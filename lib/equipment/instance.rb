@@ -68,11 +68,57 @@ module Equipment
     # The owner's Stacks as they work right now: mundane while its magic is
     # suppressed (Equipment.magic_suppressed?), and one above its bearer's Tier
     # is inert and not equipped. Read-only: never written back.
+    # Destroyed armor does nothing either.
     def inventory_in_effect(owner_id)
-      inv = read_inventory(owner_id)
+      inv = read_inventory(owner_id).map { |s| Details.destroyed?(s, @catalog) ? s.inert_copy : s }
       return inv.map(&:mundane) if Equipment.magic_suppressed?(owner_id)
       return inv if inv.none? { |s| item_tier(s).positive? }
       inv.map { |s| beyond_tier(owner_id, s) ? s.inert_copy : s }
+    end
+
+    # Damage aimed at the armor a creature wears, never its shield
+    # (equipment_design.md → Hardness and durability): less its hardness, off
+    # its durability. Returns { name:, lost:, state: }, nil when nothing is lost.
+    def damage_armor(owner_id, amount, ignore_hardness: false)
+      inv = read_inventory(owner_id)
+      stack = inv.find { |s| s.equipped && body_armor?(s) && !Details.destroyed?(s, @catalog) } or return nil
+      wear = Details.durability(stack, @catalog) or return nil
+      lost = [amount.to_i - (ignore_hardness ? 0 : wear[:hardness]), wear[:left]].min
+      return nil unless lost.positive?
+      worn = split_one(inv, stack, true) { |s| s.durability_damage += lost }
+      write_inventory(owner_id, inv)
+      reconcile_loadout(owner_id)
+      { name: Details.item_details(worn, @catalog)[:display_name], lost: lost, state: Details.durability(worn, @catalog)[:state] }
+    end
+
+    # Durability lost, set by hand (the DM: a Sunder, a repair).
+    def set_durability_damage(owner_id, ref, lost)
+      inv = read_inventory(owner_id)
+      idx = resolve_index(inv, ref)
+      wear = idx && Details.durability(inv[idx], @catalog)
+      return ERROR unless wear
+      split_one(inv, inv[idx], true) { |s| s.durability_damage = lost.to_i.clamp(0, wear[:max]) }
+      write_inventory(owner_id, remerge(inv))
+      reconcile_loadout(owner_id)
+    end
+
+    def body_armor?(stack)
+      it = @catalog.item_type(stack.item_type)
+      !!it && it[:category] == 'Armor' && it[:definition]['category'] != 'Shield'
+    end
+
+    # Whether the creature wears armor the Armor table marks as metal.
+    def metal_armor?(owner_id)
+      inventory_in_effect(owner_id).any? do |s|
+        it = @catalog.item_type(s.item_type)
+        s.equipped && it && it[:category] == 'Armor' && it[:definition]['metal']
+      end
+    end
+
+    # 0, or what a damaged shield takes off a Block.
+    def shield_wear_penalty(owner_id)
+      -read_inventory(owner_id).select { |s| s.equipped && @catalog.category_of(s.item_type) == 'Armor' && !body_armor?(s) }
+                               .map { |s| Details.durability(s, @catalog).to_h[:penalty].to_i }.max.to_i
     end
 
     # An item's Tier: its own, else what its Guidance Bonus takes.

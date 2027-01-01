@@ -30,7 +30,7 @@ import { RollRows } from './rollRows.js';
 //   opt = { value, label, key?, group?, summary?, disabled?, title?, patch }
 //   patch = { set_dice:[{id,count}], set_tn:[{id,tn,starting_value}],
 //             set_name:[{id,creature_name?,roll_name?}],
-//             set_excluded:[{id,excluded}],
+//             set_excluded:[{id,excluded}], set_critical:[{id,value}],
 //             set_reroll:[{id,sign,count}|{id,clear:true}],
 //             set_condition_reroll:[{id,scope,label}|{id,clear:true}],
 //             set_nudge:[{id,sign,count}|{id,clear:true}] }
@@ -324,7 +324,7 @@ export class ActionBuilder {
     // A Spell option carries whether casting it rolls a check. A no-roll Spell
     // (a buff, or a reservoir-channel like Shield of Faith) skips the Luck steps
     // — its dice are charged/poured, not rolled.
-    if (opt.cast) { cb.noRoll = !opt.cast.roll; cb.burst = !!opt.cast.burst; }
+    if (opt.cast) { cb.noRoll = !opt.cast.roll; cb.burst = !!opt.cast.burst; cb.unsaved = !!opt.cast.unsaved; }
     // The resolved Spell name behind the chosen option (equals the value for a
     // known Spell; the underlying Spell for an Item whose option is keyed by the
     // Stack). Used by the area-placement Save fetch so it resolves the Spell.
@@ -467,6 +467,7 @@ export class ActionBuilder {
     // of the footprint waiting on the map.
     const targetAt = ActionBuilder._index(root, 'target');
     if (targetAt >= ti && ActionBuilder._index(root, 'spell') >= 0) {
+      cb.caught = [];
       if (cb.spread) { cb.spread = false; ActionBuilder._dropSaveRolls(root); }
       root.dispatchEvent(new CustomEvent('cast:targets-cleared', { bubbles: true }));
     } else if (cb.steps[ti].pick_many) {
@@ -523,6 +524,8 @@ export class ActionBuilder {
     cb.spread = true;
 
     const hits = detail.hits || [];
+    // A cast that allows no Save rolls nothing for them: TurnCast.targetsFor names them.
+    cb.caught = cb.unsaved ? hits.map((h) => h.combatant_id) : [];
     const names = hits.length
       ? hits.map((h) => h.label || ('#' + h.combatant_id)).join(', ')
       : 'no creatures';
@@ -640,6 +643,8 @@ export class ActionBuilder {
     // Bonus Types on this Roll that Check Resolution must NOT propagate to the
     // other side (e.g. a Dodge's Competency). Empty by default.
     (patch.set_no_propagate || []).forEach((p) => ActionBuilder._mutate(root, p.id, (c) => { c.no_propagate = p.types || []; }));
+    // What an Ace counts for (encounter_design.md → Emotional effects).
+    (patch.set_critical || []).forEach((p) => ActionBuilder._mutate(root, p.id, (c) => { c.critical_modifier = p.value; }));
     // Who keeps a Starting Value (check_resolution_design.md → Primary rollers).
     (patch.set_primary || []).forEach((p) => ActionBuilder._mutate(root, p.id, (c) => { c.primary = !!p.primary; }));
     (patch.set_reroll || []).forEach((p) => ActionBuilder._mutate(root, p.id, (c) => { c.reroll = p.clear ? null : { sign: p.sign, count: p.count, max: !!p.max }; }));

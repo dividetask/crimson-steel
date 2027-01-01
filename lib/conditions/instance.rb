@@ -177,7 +177,7 @@ module Conditions
 
     def toxicity_threshold(charisma, tier)
       threshold = if @catalog.toxicity_threshold_tier_scaled?
-                    (charisma * [Creatures::Config.tier_zero_value, tier].max).floor
+                    (charisma * (tier + @catalog.toxicity_threshold_added_to_tier)).floor
                   else
                     charisma.floor
                   end
@@ -364,8 +364,21 @@ module Conditions
     # Names the catalog also uses for a derived value adjusted_value reads.
     VALUE_SYNONYMS = { 'movement' => 'speed', 'combat_dice' => 'combat_pool' }.freeze
 
-    # +value+ after this Creature's set_value / scale_value mechanics for +target+.
+    # Dice its Major damage takes off the maximum Combat Pool
+    # (conditions_design.md → Damage).
+    def combat_pool_loss
+      @state.hp_damage[:major].to_i * @catalog.combat_pool_loss_per_major_damage
+    end
+
+    # +value+ after this Creature's set_value / scale_value mechanics for
+    # +target+; a Combat Pool then loses the dice its Major damage takes.
     def adjusted_value(target, value)
+      adjusted = value_after_mechanics(target, value)
+      return adjusted unless target.to_s == 'combat_pool' && combat_pool_loss.positive?
+      [adjusted - combat_pool_loss, 0].max
+    end
+
+    def value_after_mechanics(target, value)
       t = target.to_s
       mechs = @state.named_effect_mechanics.select do |m|
         d = m[:data] || {}
@@ -422,7 +435,7 @@ module Conditions
     # +except+: an Effect Name whose own Modifiers are left out.
     def get_modifiers(target_key, current_round: nil, except: nil)
       relevant = @state.effects.select do |e|
-        next false if except && ((e[:metadata] || {}).then { |md| md['effect_name'] || md[:effect_name] }).to_s == except.to_s
+        next false if except && Array(except).map(&:to_s).include?((e[:metadata] || {}).then { |md| md['effect_name'] || md[:effect_name] }.to_s)
         next false unless effect_targets?(e[:target_key], target_key)
         next false if current_round && e[:ends_on_round] && e[:ends_on_round] <= current_round
         next false unless e[:amount].is_a?(Integer)
@@ -893,6 +906,13 @@ module Conditions
       @stepping_fatigue = false
     end
 
+    # The Effect Names laid under a Source ID that starts with +prefix+.
+    def effect_names_from(prefix)
+      (@state.named_effect_mechanics + @state.effects).select { |e| e[:source_id].to_s.start_with?(prefix) }
+                                                      .filter_map { |e| e[:effect_name] || (e[:metadata] || {}).transform_keys(&:to_s)['effect_name'] }
+                                                      .map(&:to_s).uniq
+    end
+
     # Remove every mechanic of the named Effects.
     def remove_effects_named(names)
       names = Array(names).map(&:to_s)
@@ -915,7 +935,7 @@ module Conditions
     # ===== Flag =====
     # True while a `flag` Mechanic of this name is on the Creature. The flags
     # Encounter reads: `cannot_act`, `no_main_actions`, `single_main_action`,
-    # `cannot_react`, `break_free_only`, `no_aggressive_actions`,
+    # `cannot_react`, `break_free_only`, `move_only`, `no_aggressive_actions`,
     # `ends_when_attacked` (encounter_design.md → Conditions on a turn).
     def flag?(name)
       @state.named_effect_mechanics.any? do |m|
@@ -1022,23 +1042,26 @@ end
 
     # ===== Free Saves =====
     # The saves against lasting Spells the Creature makes at the start of each
-    # of its turns, at no cost: the `target_escape_save` with `action: free`
+    # of its turns, or at their end (`when: end of turn`), at no cost: the
+    # `target_escape_save` with `action: free`
     # (encounter_design.md → Free Saves). One per Spell, whatever number of
     # Conditions it laid that the save ends: [{ key:, source:, attribute:, spell:, descriptors:,
     # caster_tier:, conditions: [{ name:, leaves:, turns_left: }], escape: }].
     FREE_SAVE_PREFIX = 'free_save_'.freeze
 
-    def free_saves(current_round: nil)
+    # +at+: 'start of turn' or 'end of turn', for those alone.
+    def free_saves(current_round: nil, at: nil)
       found = {}
       (@state.named_effect_mechanics + @state.effects).each do |e|
         next if current_round && e[:ends_on_round] && e[:ends_on_round] <= current_round
         md   = (e[:metadata] || {}).transform_keys(&:to_s)
         name = (e[:effect_name] || md['effect_name']).to_s
-        add_turn_save(found, e, name, md['turn_save']) if md['turn_save'].is_a?(Hash)
+        add_turn_save(found, e, name, md['turn_save']) if md['turn_save'].is_a?(Hash) && at != 'end of turn'
         esc = md['escape']
         next unless esc.is_a?(Hash)
         esc = esc.transform_keys(&:to_s)
         next unless esc['action'].to_s == 'free'
+        next if at && at != (esc['when'] || 'start of turn').to_s
         next if esc['ends'] && !Array(esc['ends']).include?(name)
         source = e[:source_id].to_s.sub(/:#{Regexp.escape(name)}:\d+\z/, '')
         save = found[source] ||= {
@@ -1067,21 +1090,33 @@ end
     end
 
     # A made Free Save ends everything its Spell laid (or what the save's
-    # `ends` names: Hideous Laughter's stun, not its fall), or steps it down;
-    # another Spell's Condition of the same name stays.
+    # `ends` names: Hideous Laughter's stun, not its fall), at once or with the
+    # turn (`on_success: end_of_turn`), or steps it down; another Spell's
+    # Condition of the same name stays.
     def end_free_save(key)
       save = free_saves.find { |s| s[:key] == key.to_s } or return nil
-      if save[:escape]['ends']
-        save[:conditions].each { |c| remove_effects_by_prefix("#{save[:source]}:#{c[:name]}:") }
-      else
-        remove_effects_by_prefix("#{save[:source]}:")
+      ends = save[:escape]['ends'] ? save[:conditions].map { |c| "#{save[:source]}:#{c[:name]}:" } : ["#{save[:source]}:"]
+      if save[:escape]['on_success'].to_s == 'end_of_turn'
+        ends.each { |prefix| end_with_turn(prefix) }
+        return save
       end
+      ends.each { |prefix| remove_effects_by_prefix(prefix) }
       save[:conditions].each do |c|
         next unless c[:leaves]
         apply_named_effect(c[:leaves], source_id: "#{save[:source]}:#{c[:leaves]}", turns: c[:turns_left],
                                        metadata: { 'escape' => save[:escape] })
       end
       save
+    end
+
+    # What +prefix+ laid lasts to the end of the Creature's turn (#end_turn),
+    # with nothing left to save against.
+    def end_with_turn(prefix)
+      (@state.named_effect_mechanics + @state.effects).each do |e|
+        next unless e[:source_id].to_s.start_with?(prefix)
+        e[:turns_left] = 1
+        e[:metadata] = e[:metadata].reject { |k, _| k.to_s == 'escape' } if e[:metadata]
+      end
     end
 
     # ===== Burning =====

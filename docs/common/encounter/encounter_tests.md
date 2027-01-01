@@ -195,7 +195,7 @@ The attack carries an `enchant` Roll (the weapon's X extra dice) and the weapon 
 
 **Untyped: everything is physical.** Net 5; damage `2 + 3 + 5 = 10`; no `enchantment` outcome.
 
-**Typed: bonus converts, flavored Successes deal typed damage only.** Flaming: physical `2 + (5 − 3) = 4`; fire `3 + 1 + 2 = 6` as its own Severity Calculation.
+**Typed: bonus converts, flavored Successes deal typed damage only.** Flaming: physical `2 + (5 − 3) = 4`; fire `3 + 1 + 2 = 6` as its own Severity Calculation, which adds fire's `damage_bonus`: 7.
 
 **Merciful:** `2 × (3 + 3) = 12` Shock instead of typed damage.
 
@@ -339,7 +339,7 @@ The caster has 4 ranks in the Skill it casts with, and a minute is 10 Rounds.
 
 **An Area for foes only.** Mass Paralyze, placed over an ally and a foe of its caster, asks the foe alone for a Save and paralyzes it; the ally is untouched. A foe that makes its Save is distracted.
 
-**An Area its channel moves.** Grand Rending Chord is placed on the Map, halves its damage on a Dexterity save and leaves no Zone; its channel is placed again and deals its damage again.
+**A Spell's physical damage bleeds.** Grand Rending Chord (Tier 3) deals a Creature 20 slashing damage after its reductions: bleeding 26. A save halves the damage first: 10, bleeding 16. No damage left, or an undead target: no bleeding.
 
 **A bonus written out is laid as written.** Minor Grace lays a +1 Guidance bonus on its target's Dexterity, Lesser Grace +2, Proper Grace +4 on its caster's, and that Dexterity reads that much higher each time: bonuses of one Type do not add up. Might, Vigor, Wit, Insight and Presence do the same for Strength, Constitution, Intelligence, Wisdom and Charisma.
 
@@ -385,6 +385,8 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Spend Combat Pool refuses to overdraft.** Combat Pool = 8, `combat_pool_spent` = 6 (derived remaining = 2). Spend of 3 returns an error sentinel; `combat_pool_spent` stays at 6.
 
+**Major damage shrinks the pool at once.** Combat Pool = 19, `combat_pool_spent` = 5. The Creature takes 3 Major damage: *Get Combat Pool* is 13 and 8 dice remain. At 8 Major damage the pool is 3 and none remain; a spend of 1 is refused, a spend of 0 is not. *Start Turn* leaves 3. Healing the Major damage brings the pool back to 19.
+
 **Reset Combat Pool zeros combat_pool_spent.** A Combatant whose `combat_pool_spent` was 7 after spending; Reset Combat Pool sets `combat_pool_spent` to 0. Subsequent *Get Combat Pool* − `combat_pool_spent` queries return the full Combat Pool value (e.g. 8).
 
 **Start Combat empties every Combatant's Combat Pool.** After *Start Combat*, each Combatant's `combat_pool_spent` equals its full *Get Combat Pool* size, so derived remaining is 0. The pool refills at the start of the Combatant's turn.
@@ -427,7 +429,7 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 ## Apply Damage / Severity Calculation
 
-**Non-physical damage uses the catalog Severity.** Defender takes 5 fire damage. Catalog: fire severity = moderate, +1 per hit. Conditions receives `{moderate: 6}` (5 + 1 hit, all moderate).
+**Non-physical damage uses the catalog Severity.** Defender takes 5 fire damage. Catalog: fire severity = moderate, `damage_bonus` 1. Conditions receives `{moderate: 6}`. 0 fire damage after reductions: `{moderate: 1}`.
 
 **Sub-type inherits from parent.** Damage Type `slashing` declares `parent: physical`. Catalog lookup resolves to physical's `severity: { runtime_bucketed: true }`. Slashing-damage Apply Damage calls go through Runtime Bucketing.
 
@@ -442,13 +444,31 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **A Free Save is rolled with the Afflictions.** A Creature is confused by Lingering Confusion and bleeding. Its turn waits with two Saves due: Constitution against Bleeding, Wisdom against the Spell. At 2 Successes on the Wisdom Save, *Start Turn* ends the confusion; at 1 it stays, and the Save is due again at the start of its next turn.
 
+**A made Save that ends with the turn.** A Creature is `paralyzed` by *Call of Kali Ma*. At 2 Successes *Start Turn* leaves it paralyzed with no Save left to make, and it is free once that turn ends; at 1 it is still paralyzed after the turn, and saves again at the start of its next.
+
+**Fear is saved against at the end of a turn.** A Creature panicked by Lesser Fear starts its turn with no Save due. When its turn is ended, the turn waits on a Wisdom Save and offers no action. Made, the Creature is frightened when the turn passes on; at the end of its next turn a second made Save leaves it shaken, and a third leaves it with nothing. Failed, the Condition stays as it is.
+
 **The Acid Counter bites at the start of a turn.** A Creature with an Acid Counter of 7 starts its turn: the counter is 3, it has taken 3 Minor damage, and it has an elemental wound of 3. At its next *Start Turn* the counter is 1 and it has taken 1 more. A counter of 1 becomes 0 and deals nothing. The tick is not acid damage through *Apply Damage*: the counter is not raised by it.
 
-**Cold inflicts Shock.** Defender takes 4 cold damage. Conditions receives `APPLY_HIT_POINT_DAMAGE {minor: 4}` and a Shock apply of 4.
+**Cold hampers from 5 damage.** Defender takes 4 cold damage: `{minor: 4}` and nothing else. At 5: `{minor: 5}` and `hampered` for 1 of its own turns.
+
+**Electricity inflicts a quarter as Shock.** Defender takes 11 electricity damage: `{moderate: 11}` and 2 Shock. At 3 damage: no Shock.
+
+**Electricity against metal armor.** The attack or cast Roll gains +1 Circumstance against a wearer of Chain mail, none against Leather armor. With an Area Save, the wearer's own Save takes −1 Circumstance and nobody else's changes.
+
+**Acid and armor.** A wearer of Plate mail (hardness 10, durability 90) takes 14 acid damage: the plate loses 4. At the starts of its next turns the counter deals 7, 3 and 1, and the plate loses as much each time: 75 left. Leather armor (2 and 5) is destroyed by the hit.
+
+**Burning from damage.** A Tier 3 Spell whose Save lays `burning` and which deals 44 fire damage lays Burning 4; one that deals 24, 6 or none (Grease Fire) lays its Tier: Burning 3.
 
 **Radiant upgrades undead targets.** Undead defender (subtype set via `creature_lookup`) takes 5 radiant damage. Base severity = moderate; the `upgrade_severity` mechanic upgrades to major. Conditions receives `{major: 5}`.
 
+**Undead by Race.** A creature whose Race is undead, or descends from it (banshee), takes radiant damage as major, with no tag.
+
+**Necrotic heals undead.** 6 necrotic damage on a living creature: `{major: 6}`. On an undead with 2 major, 3 moderate and 4 minor damage: no damage, and 3 minor are left.
+
 **Radiant against non-undead.** Non-undead defender takes 5 radiant damage. Base severity = moderate; the `upgrade_severity` mechanic does not fire. Conditions receives `{moderate: 5}`.
+
+**Emotional effects count an Ace as 3.** Lesser Fear is cast with one Ace: 3 Successes. Its target saves with one Ace: 2 Successes. Ice Ball counts 2. On a Wrathful weapon the extra dice count 3; the attack's own dice and the target's Dodge count 2.
 
 **Emotional damage uses critical_value: 3.** *Critical Modifier For* `emotional` returns 3. The attacker's Roll is built with `critical_modifier = 3`; each Ace on the attack Roll contributes 3 to DoIS (versus the default 2). Emotional damage that lands deals minor severity.
 
@@ -633,7 +653,7 @@ The caster knows *Whisper to Spirits* (`roll_table: [Town Spirits, Spirit Intere
 
 **A one-turn stun costs exactly one turn.** A is acting and lays `stunned` on B for 1 turn. B's next turn begins with 0 Main Actions; when that turn ends the Condition is gone, and the turn after it begins with 2. Had B been the Acting Combatant when the Condition landed, it would carry `turns_left = 2`: the turn it is in the middle of is not counted.
 
-**Burning.** A Combatant that is Burning 3 begins its turn: exactly 3 fire damage lands (`{moderate: 3}` — the fire Type's +1 per hit is not added, because burning is not a hit). A Creature with `regeneration` that is burning mends nothing that turn — the fire damage is an unhealed elemental wound.
+**Burning.** A Combatant that is Burning 3 begins its turn: 4 fire damage lands (`{moderate: 4}`: 3, and the fire Type's `damage_bonus` of 1). A Creature with `regeneration` that is burning mends nothing that turn — the fire damage is an unhealed elemental wound.
 
 **Regeneration by Tier.** A Tier 0 Creature with `regeneration` and 5 Minor Damage begins its turn: 4 Minor remain (`floor(0.5 + 1) = 1`). A Tier 2 one: 2 remain (`2 + 1 = 3`).
 
@@ -645,16 +665,16 @@ The caster knows *Whisper to Spirits* (`roll_table: [Town Spirits, Spirit Intere
 
 **The Dead get no upkeep.** A Dead Combatant that is Burning 3 is passed over without taking the fire damage.
 
-**Afflicting Areas.** Poisonous Cloud (Tier 2), Competency 2, casting attribute 18, caster of Tier 3: 2 + 2 + 3 + 4 = 11 before Successes. Cast with 5 Successes at a Creature that rolls 1 on its Save: nothing yet; it starts its turn inside: choking death 15, first resolved on its next turn. A second turn inside: 11 more. A Creature that walks in after the cast: 11.
+**Afflicting Areas.** Poisonous Cloud (Tier 2), Competency 2, casting attribute 18, caster of Tier 3: 2 + 2 + 3 + 4 = 11 before Successes. Cast with 5 Successes on a Creature, which rolls no Save: nothing yet; it starts its turn inside: choking death 16, first resolved on its next turn. A second turn inside: 11 more. A Creature that walks in after the cast: 11.
 
 **Lingering Areas.** Fireball (Tier 3, `linger: quarter`), casting attribute 18, no Competency, caster of Tier 4 and rank 3, cast in Round 10 on (10, 10): its Zone Effect keeps `floor(18 / 4) + 3 = 7` fire damage, and ends in Round 13.
 
-- A Tier 4 Creature whose Token is at (10, 10) begins its turn: 7 fire damage, and its `turn_start` names Fireball with 7. Beginning a second turn there: 14 in all.
+- A Tier 4 Creature whose Token is at (10, 10) begins its turn: 7 + 1 (`damage_bonus`) = 8 fire damage, and its `turn_start` names Fireball with 8. Beginning a second turn there: 16 in all.
 - A Token at (13, 13) is inside the radius's bounding square and outside the circle (its centre is 4.9 squares away): nothing.
-- A Tier 5 Creature inside: `7 - 5 = 2` (Tier Mismatch).
-- A `paralyzed` Creature inside: nothing when *Advance Turn* lands on it, 7 once its turn is started.
+- A Tier 5 Creature inside: `7 - 5 + 1 = 3` (Tier Mismatch).
+- A `paralyzed` Creature inside: nothing when *Advance Turn* lands on it, 8 once its turn is started.
 - A Creature that has moved its Token out: nothing.
-- In Round 13 a Creature inside still takes 7; in Round 14 it takes nothing, and the next turn to begin takes the Zone off the Map.
+- In Round 13 a Creature inside still takes 8; in Round 14 it takes nothing, and the next turn to begin takes the Zone off the Map.
 - Sacred Pyre keeps radiant damage the same way. Firestorm (Tier 4, no `linger`) keeps none.
 - Fireball cast twice by the same caster: two Zone Effects and two Zones.
 - A Token of size 1 at (13, 10) is inside a radius-4 circle on (10, 10) and one at (14, 10) is not; at (11, 11) it is inside a square of side 4 there and at (12, 10) it is not.
@@ -669,6 +689,13 @@ The caster knows *Whisper to Spirits* (`roll_table: [Town Spirits, Spirit Intere
 - The target rolls −2: `fumbled_save`, it carries `stunned` and not `distracted`.
 - The same Save with no `fumble`, rolled at −3: `failed_save`, `distracted`.
 - A Spell whose Save and whose Area's `on_enter` both read `fail: [hampered, held]`, `fumble: [hampered, pinned]`, `success: hampered` (Strangling Vines): the target that rolls −2 carries `hampered` and `pinned`, not `held`; the one that rolls 0 `hampered` and `held`; the one that saves `hampered` alone.
+
+**Area Saves.** Lesser Web (`fail: hampered`, `fumble: held`) and Quicksand (`deepens: [held, pinned, buried]`):
+- A Token moved from outside a Zone to inside it: one Save is asked. Moved again inside, or out: none.
+- A creature hampered by Lesser Web ends its turn there: it is asked, since a fumble would hold it. Once held by it, it is not asked again.
+- Create Pit has no `on_end_of_turn`: ending a turn in it asks nothing.
+- Quicksand cast on a creature that fails its Dexterity Save: nothing is laid, and the Strength Save is asked. One that makes it is asked nothing.
+- Its Strength Saves failed one after another: held, then pinned, then *buried* named and nothing laid. Pinned, it cannot react, so the third fails without a roll.
 
 **Add / Remove Condition.** *Add Condition* `burning` with `amount = 3`: the Creature is Burning 3. Again with `amount = 5`: Burning 5, one Effect (same Source ID `dm:burning`). *Add Condition* with a name the catalog does not hold returns false and lays nothing. *Remove Condition* `burning` removes it, and removes a `stunned` laid by a Cast just the same.
 

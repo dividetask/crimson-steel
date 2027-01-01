@@ -66,16 +66,14 @@ module SheetMath
   end
 
   # The Toxicity Threshold (conditions_design.md): the Attribute, times the
-  # Tier when the config scales it. Tier 0 counts as 0.5.
+  # Tier + 1 when the config scales it.
   def toxicity(accessor, vitals)
     guard do
       cond = CreatureSheet.conditions_for(accessor.id) or next nil
       attr = cond.catalog.toxicity_threshold_attribute
       score = "#{accessor.attribute_value(attr)} #{attr.to_s.upcase}"
-      tier = accessor.tier
       rule = if !cond.catalog.toxicity_threshold_tier_scaled? then score
-             elsif tier.zero? then "#{score} × #{Creatures::Config.tier_zero_value} (Tier 0)"
-             else "#{score} × Tier #{tier}"
+             else "#{score} × (#{cond.catalog.toxicity_threshold_added_to_tier} + Tier #{accessor.tier})"
              end
       explanation('Magic Toxicity', ["Threshold: #{rule} = #{vitals.dig(:toxicity, :threshold)}"])
     end
@@ -114,8 +112,10 @@ module SheetMath
       end
       feats = Array(breakdown[:feats])
       note  = "Next die costs #{breakdown[:next_die_cost]}"
-      unless feats.empty?
-        note = "#{breakdown[:size]} " + feats.map { |p| "+ #{p[:amount]} #{p[:name]}" }.join(' ') + " = #{breakdown[:total]} dice. #{note}"
+      changes = feats.map { |p| "+ #{p[:amount]} #{p[:name]}" }
+      changes << "#{MINUS} #{breakdown[:major_loss]} major damage" if breakdown[:major_loss].to_i.positive?
+      unless changes.empty?
+        note = "#{breakdown[:size]} #{changes.join(' ')} = #{breakdown[:total]} dice. #{note}"
       end
       explanation('Combat Pool', lines,
                   table: { head: %w[Dice Each Cost Left], rows: rows,

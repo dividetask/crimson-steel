@@ -210,8 +210,8 @@ module CreatureSheet
       temp_hp: (st&.temporary_hit_points ? st.temporary_hit_points[:amount] : 0),
       moderate_damage: (st ? st.hp_damage[:moderate] || 0 : 0),
       major_damage:    (st ? st.hp_damage[:major] || 0 : 0),
-      combat_pool: (Encounter::CombatPool.size_for(accessor) rescue 0) + Feats.total(accessor, 'combat_pool'),
-      combat_pool_breakdown: combat_pool_breakdown(accessor, tier),
+      combat_pool: [(Encounter::CombatPool.size_for(accessor) rescue 0) + Feats.total(accessor, 'combat_pool') - (cond&.combat_pool_loss || 0), 0].max,
+      combat_pool_breakdown: combat_pool_breakdown(accessor, tier, loss: cond&.combat_pool_loss || 0),
       damage_reduction: dr_break[:total], damage_resilience: res_break[:total],
       defense_breakdown: { damage_reduction: dr_break, damage_resilience: res_break }
     }
@@ -223,7 +223,8 @@ module CreatureSheet
   # divided by the Tier's Turns Per Round; Stage 2 spends that Budget on
   # points under the tiered Buy. Nothing here is recomputed locally —
   # Encounter::CombatPool owns every formula.
-  def combat_pool_breakdown(accessor, tier)
+  # +loss+: the dice its Major damage takes off the total.
+  def combat_pool_breakdown(accessor, tier, loss: 0)
     martial   = accessor.ranks_for('martial')
     attr_key  = Encounter::Config.combat_pool_attribute
     attribute = accessor.attribute_value(attr_key)
@@ -233,7 +234,7 @@ module CreatureSheet
     size      = Encounter::CombatPool.buy(budget, step: step)
     cost      = Encounter::CombatPool.cost_to_buy(size, step)
     feats = Feats.total_parts(accessor, 'combat_pool')
-    { size: size, feats: feats, total: size + feats.sum { |p| p[:amount] }, budget: budget, martial_ranks: martial,
+    { size: size, feats: feats, major_loss: loss, total: [size + feats.sum { |p| p[:amount] } - loss, 0].max, budget: budget, martial_ranks: martial,
       attribute_key: attr_key, attribute: attribute, turns: turns, step: step,
       # The sum before the Turns Per Round division, so the popup can split
       # the Budget across two short lines instead of one that wraps.

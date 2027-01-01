@@ -7,6 +7,8 @@ module Equipment
     # Above its bearer's Tier, so it does nothing. Set on the copies
     # Instance#inventory_in_effect hands out, never saved.
     attr_accessor :inert
+    # The Tier it is made at, on a copy whose magic is suppressed.
+    attr_accessor :made_tier
     attr_reader :daily_charges
 
     def initialize(item_type:, quantity: 1, tier: 0, properties: [],
@@ -174,6 +176,7 @@ module Equipment
     # The Stack with its magic gone: no Tier, Properties, Guidance or spells.
     def mundane
       s = dup_identity
+      s.made_tier = @tier
       s.tier = 0
       s.properties = []
       s.guidance_bonus = nil

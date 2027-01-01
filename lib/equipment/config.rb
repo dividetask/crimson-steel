@@ -104,7 +104,11 @@ module Equipment
     def wand_check_overhead(tier) = int_keyed(@data['Wand Check Successes Before Charges'] || {})[tier.to_i].to_i
     def minimum_wand_charges  = Integer(@data['Minimum Wand Charges'] || 1)
     def maximum_wand_charges  = Integer(@data['Maximum Wand Charges'] || 10)
-    def hardness_per_tier     = Integer(@data['Hardness Per Tier'] || 2)
+    # What a magic bonus adds to armor: `first` at +1, doubling with each further one.
+    def magic_hardness(tier)   = magic_step(@data['Magic Hardness'] || 5, tier)
+    def magic_durability(tier) = magic_step(@data['Magic Durability'] || 20, tier)
+    def magic_step(first, tier) = tier.to_i.positive? ? Integer(first) * (2**(tier.to_i - 1)) : 0
+    def durability_states      = @data['Durability States'] || {}
     def max_held_weapons      = Integer(@data['Max Held Weapons'] || 2)
     # Items a slot holds at once; a slot not listed holds one.
     def slot_capacity(slot)   = Integer((@data['Slot Capacity'] || {})[slot.to_s] || 1)

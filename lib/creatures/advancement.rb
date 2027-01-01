@@ -39,8 +39,7 @@ module Creatures
       filters = Array(filter).map(&:to_s)
       Abilities.catalog.catalog.flat_map do |name, entry|
         next [] unless entry['type'] == 'spell' && !entry['advanced']
-        skills = Array(entry['skills'])
-        skills = ['arcana'] if skills.empty? # catalog default per spells.yaml
+        skills = Array(entry['skills']) # none: a domain's spell, a Cleric's alone
         next [] unless filters.empty? || filters.include?('any') ||
                        skills.any? { |s| filters.any? { |f| s.to_s.start_with?(f) } }
 

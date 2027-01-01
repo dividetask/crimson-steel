@@ -67,17 +67,18 @@ object DiceRules {
         else -> DieState.NEUTRAL
     }
 
-    fun contribution(value: Int, tn: Int): Int = when (dieState(value, tn)) {
-        DieState.CRITICAL -> DiceConfig.CRITICAL_MODIFIER
+    fun contribution(value: Int, tn: Int, ace: Int = DiceConfig.CRITICAL_MODIFIER): Int = when (dieState(value, tn)) {
+        DieState.CRITICAL -> ace
         DieState.FAILURE -> DiceConfig.FAILURE_MODIFIER
         DieState.SUCCESS -> 1
         DieState.NEUTRAL -> 0
     }
 
     /** Degree of Individual Success. */
-    /** [failureModifier]: what a 1 counts for (0 for a Damage Rider, whose 1s take nothing away). */
-    fun dois(dice: List<Int>, tn: Int, startingValue: Int, failureModifier: Int = DiceConfig.FAILURE_MODIFIER): Int =
-        startingValue + dice.sumOf { if (it == 1 && it != DiceConfig.DIE_SIZE) failureModifier else contribution(it, tn) }
+    /** [failureModifier]: what a 1 counts for (0 for a Damage Rider, whose 1s take nothing away). [ace]: what an Ace counts for. */
+    fun dois(dice: List<Int>, tn: Int, startingValue: Int, failureModifier: Int = DiceConfig.FAILURE_MODIFIER,
+             ace: Int = DiceConfig.CRITICAL_MODIFIER): Int =
+        startingValue + dice.sumOf { if (it == 1 && it != DiceConfig.DIE_SIZE) failureModifier else contribution(it, tn, ace) }
 
     fun outcome(dois: Int, canFumble: Boolean = DiceConfig.FAILURE_MODIFIER != 0,
                 fumbleThreshold: Int = DiceConfig.FUMBLE_THRESHOLD): Outcome = when {
@@ -166,14 +167,14 @@ object DiceRules {
      * when no change could make them fit. Applied before any Luck reroll.
      */
     fun fudge(dice: List<Int>, tn: Int, startingValue: Int, fudge: String?,
-              rnd: kotlin.random.Random = kotlin.random.Random.Default): List<Int> {
+              rnd: kotlin.random.Random = kotlin.random.Random.Default, ace: Int = DiceConfig.CRITICAL_MODIFIER): List<Int> {
         if (fudge !in setOf("success", "failure", "crit", "fumble")) return dice
         val size = DiceConfig.DIE_SIZE
-        val contrib = dice.map { contribution(it, tn) }
+        val contrib = dice.map { contribution(it, tn, ace) }
         if (fudgeFits(fudge, startingValue + contrib.sum(), dice.count { it == size })) return dice
         // What each kind of die counts for, and the faces that give it.
         val faces = mapOf(
-            DiceConfig.CRITICAL_MODIFIER to listOf(size),
+            ace to listOf(size),
             1 to (tn until size).toList(),
             0 to (2 until tn).toList(),
             DiceConfig.FAILURE_MODIFIER to listOf(1),
@@ -197,7 +198,7 @@ object DiceRules {
                         val s = sum + c
                         if (base + s + rest * maxK < lo || base + s + rest * minK > hi) continue
                         pick[i] = c
-                        if (go(i + 1, s, crits + if (c == DiceConfig.CRITICAL_MODIFIER) 1 else 0)) return true
+                        if (go(i + 1, s, crits + if (c == ace) 1 else 0)) return true
                     }
                     return false
                 }

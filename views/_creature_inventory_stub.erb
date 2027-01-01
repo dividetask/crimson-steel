@@ -40,6 +40,15 @@
     %( data-block="#{esc.call(JSON.generate(message: b[:message], choose: b[:choose], unequip: b[:unequip], names: names))}" onsubmit="return equipAsk(this);")
   end
 
+  durability_form = lambda do |row|
+    d = row[:durability]
+    next '' unless d && dm?
+    state = d[:state] ? " (#{esc.call(d[:state])})" : ''
+    %(<form method="post" action="/inventory/durability" class="inv-action">#{refs.call(row)}) +
+      %(<label>Durability lost <input type="number" name="lost" class="inv-qty" value="#{d[:max] - d[:left]}" min="0" max="#{d[:max]}"> of #{d[:max]}#{state}</label> ) +
+      %(<button type="submit" class="ce-btn">Set</button></form>)
+  end
+
   # The card's name line. For an inscribable book (row[:rituals] is a
   # list), append a clickable "(N rituals)" that opens a scrollable modal
   # of the inscribed list (mirrors the notes text-modal pattern). The
@@ -101,6 +110,7 @@
               <button type="submit" class="ce-btn">Unequip</button>
             </form>
             <%= wand_forms.call(row) %>
+            <%= durability_form.call(row) %>
           </div>
         </div>
       </div>
@@ -121,6 +131,7 @@
         <div class="provision-card-body">
           <%= name_block.call(row) %>
           <div class="provision-card-actions">
+            <%= durability_form.call(row) %>
             <% if row[:equippable] %>
               <form method="post" action="/inventory/equip" class="inv-action"<%= equip_attrs.call(row) %>>
                 <%= refs.call(row) %>

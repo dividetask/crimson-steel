@@ -13,7 +13,7 @@ module Creatures
   class Accessor
     SPELLCASTING_ABILITIES = %w[
       bardic_spellcasting arcane_spellcasting druidic_spellcasting
-      arcane_study combat_trickery domain
+      arcane_study combat_trickery bloodrager_spellcasting domain
     ].freeze
 
     GRANTED_CACHE_LIMIT = 2_000

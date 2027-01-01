@@ -4,7 +4,7 @@ require 'json'
 require 'tmpdir'
 require_relative '../../app'
 
-# abilities_design.md → Turn Save, Target Escape Save (`unpenalized`), Save Spec (`success_duration`).
+# abilities_design.md → Turn Save, Target Escape Save, Save Spec (`success_duration`).
 RSpec.describe 'Jingle', type: :request do
   include Rack::Test::Methods
   def app = Sinatra::Application
@@ -75,6 +75,29 @@ RSpec.describe 'Jingle', type: :request do
     end
   end
 
+  # conditions_design.md → Conditions.
+  it 'never counts against a save that could lay it again, and counts against every other' do
+    cast('Steady Jingle')
+    roll = lambda do |spell, tier|
+      helper.send(:cast_area_roll_specs, caster_id: @bard[:id], spell_key: spell, tier_param: tier,
+                                         affected_ids: [@wolf[:id]]).first[:bonus_penalty_list]
+    end
+    expect(roll.call('Jingle', 2)).not_to include(['Circumstance', -2])
+    expect(roll.call('Fear', 2)).to include(['Circumstance', -2])
+  end
+
+  it 'never counts against a free save that ends it' do
+    esc = { 'action' => 'free', 'attribute' => 'wis', 'spell' => 'Jingle' }
+    wolf.apply_named_effect('jingled', source_id: 'encounter:cast:Jingle:jingled', turns: 3, metadata: { 'penalty' => 2, 'escape' => esc })
+    es.set_acting_combatant(@wolf[:id])
+    mods = -> { helper.send(:turn_saves_due, es.combatant(@wolf[:id])).first[:save_modifiers] }
+    expect(mods.call).not_to include(['Circumstance', -2])
+    wolf.apply_named_effect('confused', source_id: 'encounter:cast:Confusion:confused', turns: 3, metadata: { 'escape' => esc })
+    wolf.remove_effects_named('jingled')
+    wolf.apply_named_effect('jingled', source_id: 'other', turns: 3, metadata: { 'penalty' => 2 })
+    expect(mods.call).to include(['Circumstance', -2])
+  end
+
   it 'Tier 2 is -2, on enemies only' do
     cast('Steady Jingle')
     expect(save_penalty).to eq(-2)
@@ -97,7 +120,7 @@ RSpec.describe 'Jingle', type: :request do
       due = es.free_saves_due(@wolf[:id])
       expect(due.size).to eq(1)
       expect(due.first).to include(damage: 4, damage_type: 'emotional', attribute: 'wis')
-      expect(es).to receive(:apply_damage).with(@wolf[:id], 4, 'emotional', hit: false).once.and_call_original
+      expect(es).to receive(:apply_damage).with(@wolf[:id], 4, 'emotional').once.and_call_original
       es.resolve_free_save(@wolf[:id], key, true)
       es.resolve_free_save(@wolf[:id], key, false)
       expect(jingled).to include(penalty: 3)

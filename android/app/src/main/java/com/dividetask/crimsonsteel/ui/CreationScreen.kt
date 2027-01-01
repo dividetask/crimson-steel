@@ -488,30 +488,53 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         val part = (if (st.step == CreationStep.CLASS_GUIDE) classObj()?.optString("label") else null) ?: TUTORIAL_PARTS.getValue(st.step)
         col.addView(Ui.sectionHeader(ctx, "$part — ${st.tutorialPage + 1} of ${pages.size}"), Ui.matchWidth())
         col.addView(Ui.text(ctx, page.optString("title"), 22f, Ui.TEXT, bold = true), Ui.matchWidth(Ui.dp(ctx, 6)))
-        col.addView(DocViews.blocks(ctx, DocBlock.list(page.optJSONArray("blocks"))) {}, Ui.matchWidth(Ui.dp(ctx, 12)))
-        if (page.optBoolean("items")) notableItems(col)
         // A line of text across a whole tablet is too long to read.
         val width = minOf(ctx.resources.displayMetrics.widthPixels - Ui.dp(ctx, 24), Ui.dp(ctx, TUTORIAL_WIDTH_DP))
+        val figure = page.optJSONObject("figure")
+        val above = figure?.optString("place") == "top"
+        if (figure != null && above) addFigure(col, figure, width)
+        col.addView(DocViews.blocks(ctx, DocBlock.list(page.optJSONArray("blocks"))) {}, Ui.matchWidth(Ui.dp(ctx, 12)))
+        if (figure != null && !above) addFigure(col, figure, width)
+        rowGroups(col, page.optJSONArray("groups"))
+        if (page.optBoolean("items")) gearRows(col)
         val frame = FrameLayout(ctx).apply { addView(col, FrameLayout.LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT)) }
         return fitted(frame, null)
     }
 
-    /** The character's magical Items, from the server's preview. */
-    private fun notableItems(col: LinearLayout) {
-        val items = preview?.optJSONArray("notable_items")
-        if (items == null) {
-            col.addView(Ui.text(ctx, "Loading…", 14f, Ui.TEXT_FAINT), Ui.matchWidth(Ui.dp(ctx, 12)))
-            return
+    /** A page's picture, as wide as the column; a tall one is held to [FIGURE_MAX_DP] high and narrowed to keep its shape. */
+    private fun addFigure(col: LinearLayout, figure: JSONObject, width: Int) {
+        val ratio = figure.optDouble("h", 1.0) / figure.optDouble("w", 1.0).coerceAtLeast(1.0)
+        if (ratio <= 0.0) return
+        val height = minOf((width * ratio).toInt(), Ui.dp(ctx, FIGURE_MAX_DP))
+        val params = LinearLayout.LayoutParams(minOf((height / ratio).toInt(), width), height).apply { topMargin = Ui.dp(ctx, 12) }
+        col.addView(remoteImage(ctx, figure.optString("src")), params)
+    }
+
+    /** Rows of a picture, a name and what it is: the Perform skills, the spells to consider, the Archetypes, the character's Items. */
+    private fun rowGroups(col: LinearLayout, groups: JSONArray?) {
+        val size = Ui.dp(ctx, ROW_ICON_DP)
+        for (group in groups.objs()) {
+            val heading = group.optString("heading")
+            if (heading.isNotEmpty()) col.addView(Ui.text(ctx, heading, 16f, Ui.GOLD, bold = true), Ui.matchWidth(Ui.dp(ctx, 18)))
+            for (r in group.optJSONArray("rows").objs()) {
+                val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+                val icon = r.optString("icon")
+                row.addView(if (icon.isNotEmpty()) remoteImage(ctx, icon) else View(ctx), LinearLayout.LayoutParams(size, size))
+                val body = Ui.vertical(ctx)
+                body.addView(Ui.text(ctx, r.optString("title"), 16f, Ui.TEXT, bold = true), Ui.matchWidth())
+                para(body, r.optString("sub"), 13f, Ui.GOLD, top = 0)
+                para(body, r.optString("text"), top = 2)
+                row.addView(body, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = Ui.dp(ctx, 12) })
+                col.addView(row, Ui.matchWidth(Ui.dp(ctx, 12)))
+            }
         }
-        if (items.length() == 0) {
-            col.addView(Ui.text(ctx, "You hold nothing magical yet.", 15f, Ui.TEXT_DIM), Ui.matchWidth(Ui.dp(ctx, 12)))
-            return
-        }
-        for (item in items.objs()) {
-            val card = detailCard(col)
-            card.addView(Ui.text(ctx, item.optString("name"), 16f, Ui.TEXT, bold = true), Ui.matchWidth())
-            para(card, item.optString("description"))
-        }
+    }
+
+    /** The character's Items and what each does, from the server's preview. */
+    private fun gearRows(col: LinearLayout) {
+        val gear = preview?.optJSONArray("gear")
+        if (gear == null) col.addView(Ui.text(ctx, "Loading…", 14f, Ui.TEXT_FAINT), Ui.matchWidth(Ui.dp(ctx, 12)))
+        else rowGroups(col, gear)
     }
 
     /**
@@ -1310,6 +1333,8 @@ class CreationScreen(private val ctx: Context, private val onCreated: () -> Unit
         )
         val TUTORIAL = TUTORIAL_PARTS.keys
         const val TUTORIAL_WIDTH_DP = 760
+        const val FIGURE_MAX_DP = 260
+        const val ROW_ICON_DP = 48
         /** Steps drawn on the character sheet. */
         val SHEET_STEPS = setOf(CreationStep.RACE, CreationStep.CLASS, CreationStep.SKILLS)
         /** Steps with a description box under their picks. */

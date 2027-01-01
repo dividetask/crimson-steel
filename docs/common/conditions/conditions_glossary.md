@@ -8,7 +8,7 @@ Defines the Conditions-specific vocabulary used by `conditions_design.md` and `c
 
 **Moderate Damage**: Lacerations and bone fractures. Damage that takes longer to heal but not the most severe.
 
-**Major Damage**: Internal injuries and broken bones. The highest level of damage and the slowest to heal.
+**Major Damage**: Internal injuries and broken bones. The highest level of damage and the slowest to heal. Each point lowers the Combat Pool until it is healed. *(configurable: Combat Pool Loss Per Major Damage)*
 
 **Temporary Hit Points**: Magical store of hit points that disappear when the effect ends. These hit points absorb damage preventing real damage from occurring.
 

@@ -90,8 +90,7 @@ module SheetCards
       attr = cat.toxicity_threshold_attribute
       score = "#{accessor.attribute_value(attr)} #{attr.to_s.capitalize}"
       rule = if !cat.toxicity_threshold_tier_scaled? then score
-             elsif accessor.tier.zero? then "#{score} × #{Creatures::Config.tier_zero_value} Tier"
-             else "#{score} × #{accessor.tier} Tier"
+             else "#{score} × (#{cat.toxicity_threshold_added_to_tier} + #{accessor.tier} Tier)"
              end
       threshold = tox[:threshold].to_i
       mult = cat.death_multiplier
@@ -134,6 +133,7 @@ module SheetCards
       dice = "#{b[:size]} dice = #{blocks.join(' + ')}"
       lines << line(dice, 'small') unless blocks.empty?
       Array(b[:feats]).each { |f| lines << line("+#{f[:amount]} #{f[:name]}", 'small') }
+      lines << line("#{SheetMath::MINUS}#{b[:major_loss]} major damage", 'small') if b[:major_loss].to_i.positive?
       lines << line("#{b[:remaining]} Remaining with the next die costing #{b[:next_die_cost]}", 'small')
       { sections: [section('Combat Pool', 'The number of dice available each turn for actions.', lines)] }
     end

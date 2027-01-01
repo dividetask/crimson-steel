@@ -186,7 +186,7 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
     )
     applied = out[:targets].first[:applied].first
     expect(applied[:kind]).to eq('damage')
-    expect(applied[:severity_map]).to eq(moderate: 5) # 4 fire, +1 per hit
+    expect(applied[:severity_map]).to eq(moderate: 5) # 4 fire, +1
     expect(cond.state.hp_damage.values.sum).to eq(5)
   end
 
@@ -276,7 +276,7 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
 
   it 'lands Magic Toxicity on the target, and heals nothing of an Oversaturated one' do
     cond = build_instance
-    s = state(cond, creature(cha: 10, tier: 0)) # threshold = floor(10 × 0.5) = 5
+    s = state(cond, creature(cha: 5, tier: 0)) # threshold 5
     caster = s.add_combatant('1')
     accepted = s.resolve_cast_payload(
       caster: { id: caster[:id], dice: 1, speed: 0, successes: 0 },
@@ -313,7 +313,7 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
     ward = { kind: 'temp_hp', amount: 5 }
     [[harm, 'forced'], [ward, 'positive']].each do |effect, polarity|
       cond = build_instance(state: build_state(magic_toxicity: 5))
-      s = state(cond, creature(cha: 10, tier: 0)) # threshold 5
+      s = state(cond, creature(cha: 5, tier: 0)) # threshold 5
       id = s.add_combatant('1')[:id]
       out = s.resolve_cast_payload(caster: { id: id, dice: 1, speed: 0, successes: 0 },
                                    spell: { name: 'X', tier: 1, mana_cost: 0, toxicity: 3, polarity: polarity },
@@ -326,7 +326,7 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
 
   it 'channels a healing Spell by what its target was when it was cast' do
       cond = build_instance
-      s = state(cond, creature(cha: 10, tier: 0)) # threshold 5
+      s = state(cond, creature(cha: 5, tier: 0)) # threshold 5
       id = s.add_combatant('1')[:id]
       cast = lambda do |**more|
         s.resolve_cast_payload(caster: { id: id, dice: 1, speed: 0, successes: 0 },
@@ -393,7 +393,7 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
                   effects: [{ kind: 'damage', amount: 6, damage_type: 'fire', threshold: 0 }] }]
     )
     expect(out[:targets].first[:outcome]).to eq('saved_halved')
-    # 3 fire +1 per hit = 4 moderate.
+    # 3 fire +1 = 4 moderate.
     expect(out[:targets].first[:applied].first[:severity_map]).to eq(moderate: 4)
   end
 
@@ -408,7 +408,7 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
       targets: [{ id: tgt[:id], effects: [] }]
     )
     applied = out[:targets].first[:applied].first
-    # cha 16/4 = 4, + bonuses 2 + 4 successes = 10 fire; +1 per fire hit -> 11.
+    # cha 16/4 = 4, + bonuses 2 + 4 successes = 10 fire; +1 for fire -> 11.
     expect(applied[:amount]).to eq(10)
     expect(applied[:damage_type]).to eq('fire')
     expect(applied[:severity_map]).to eq(moderate: 11)
@@ -424,7 +424,7 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
                 damage_type: 'fire', casting_attribute: 'cha' },
       targets: [{ id: tgt[:id], save: { successes: 6, on_success: 'halved' }, effects: [] }]
     )
-    # Saved: default 10 -> halved 5 fire; +1 per hit -> 6.
+    # Saved: default 10 -> halved 5 fire; +1 -> 6.
     expect(out[:targets].first[:outcome]).to eq('saved_halved')
     expect(out[:targets].first[:applied].first[:amount]).to eq(5)
   end
@@ -567,7 +567,7 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
     applied = out[:targets].first[:applied].first
     expect(applied[:kind]).to eq('damage')
     expect(applied[:amount]).to eq(9)                     # the DM-entered amount, not 4
-    expect(cond.state.hp_damage.values.sum).to eq(10)    # 9 override + the standard +1 per hit
+    expect(cond.state.hp_damage.values.sum).to eq(10)    # 9 override + fire's +1
   end
 
   it 'rejects a payload with no caster id without mutating' do

@@ -5,12 +5,13 @@ Tests for the public entry points of the Conditions domain.
 Unless a test specifies otherwise, all tests use the values in `conditions_config.yaml`:
 - Potency Divisor: 10
 - Death Multiplier: 2.0
-- Toxicity Threshold: Attribute `cha`, Tier Scaled `true`, Minimum 1
+- Toxicity Threshold: Attribute `cha`, Tier Scaled `true`, Added To Tier 1, Minimum 1
 - Toxicity Damage Severity: `major`
 - Default Potency Per Success: 1
 - Default Potency Per Failure: 1
 - Default Potency Decay: `"tier"`
 - Base Affliction Magnitude: 1
+- Combat Pool Loss Per Major Damage: 2
 - Acid Counter Decay Divisor: 2
 - Regeneration Minor Per Turn Bonus: 1, Regeneration Moderate Interval Turns: 5
 - Attributes At Zero: `str`, `dex` → `prone`, `paralyzed`; `con` → `dead`; `int`, `wis`, `cha` → `unconscious`
@@ -99,7 +100,7 @@ Tests that depend on save Rolls state the resolved Roll's `dois` (Degree of Indi
 
 ## Apply Magic Toxicity
 
-With `charisma = 5`, `tier = 2` the Toxicity Threshold is `floor(5 × 2) = 10`.
+With `charisma = 5`, `tier = 1` the Toxicity Threshold is `floor(5 × (1 + 1)) = 10`.
 
 **Below the threshold nothing is dealt.** `magic_toxicity = 4`, `amount = 3`: returns 0 and `magic_toxicity` becomes 7.
 
@@ -111,11 +112,11 @@ With `charisma = 5`, `tier = 2` the Toxicity Threshold is `floor(5 × 2) = 10`.
 
 **A channel goes by the cast.** A healing Spell takes its target to its threshold: its channel still heals on later turns. Cast on a target already there, it heals neither then nor when channeled.
 
-**Toxicity Threshold with Tier Scaled false uses the attribute alone.** Config override `Toxicity Threshold.Tier Scaled: false`. Given `charisma = 9, tier = 3`: threshold = `floor(9 × 1) = 9`, not `27`.
+**Toxicity Threshold with Tier Scaled false uses the attribute alone.** Config override `Toxicity Threshold.Tier Scaled: false`. Given `charisma = 9, tier = 3`: threshold = `floor(9 × 1) = 9`, not `36`.
 
-**Tier 0 uses the 0.5 substitution.** Given `charisma = 8, tier = 0`, Tier Scaled true: threshold = `floor(8 × 0.5) = 4`.
+**Each Tier adds the Charisma once more.** Given `charisma = 8`, Tier Scaled true: threshold = 8 at Tier 0, 16 at Tier 1, 24 at Tier 2, 32 at Tier 3.
 
-**The Threshold is never less than its Minimum.** Given `charisma = 1, tier = 0`: `floor(1 × 0.5) = 0`, so the threshold is the Minimum, 1. Config override `Toxicity Threshold.Minimum: 0`: the threshold is 0.
+**The Threshold is never less than its Minimum.** Given `charisma = 0, tier = 0`: `floor(0 × 1) = 0`, so the threshold is the Minimum, 1. Config override `Toxicity Threshold.Minimum: 0`: the threshold is 0.
 
 **Magic Toxicity counter never goes negative.** Given `magic_toxicity = 2`, *Apply Magic Toxicity* with `amount = 0`: returns 0 and the counter stays at 2 (the call is structurally a no-op).
 
@@ -329,9 +330,11 @@ With `charisma = 5`, `tier = 2` the Toxicity Threshold is `floor(5 × 2) = 10`.
 
 ## Has Flag? / Adjust Value / Burning Amount
 
-**Flags.** `distracted` carries `single_main_action` and `cannot_react`; `stunned` carries `no_main_actions`; `paralyzed` carries `cannot_act` and `helpless`; `frozen` and `pinned` carry `helpless`, `break_free_only` and `cannot_react` with no `cannot_act`; `casting` carries `cast_only` and `cannot_react`. A baseline Creature carries none.
+**Flags.** `distracted` carries `single_main_action` and `cannot_react`; `nauseated` carries `single_main_action`, `move_only` and `cannot_react`; `stunned` carries `no_main_actions`; `paralyzed` carries `cannot_act` and `helpless`; `frozen` and `pinned` carry `helpless`, `break_free_only` and `cannot_react` with no `cannot_act`; `casting` carries `cast_only` and `cannot_react`. A baseline Creature carries none.
 
 **The catalog's second spellings are read.** With `stunned` applied, *Adjust Value* `combat_pool, 6` returns 0 (the entry sets `combat_dice` to 0). With `hampered` applied, *Adjust Value* `speed, 30` returns 15 (the entry halves `movement`).
+
+**Major damage takes Combat Pool dice.** With 3 Major damage, *Adjust Value* `combat_pool, 16` returns 10; with 9 it returns 0. Minor, Moderate and Major Ability Damage change nothing. With 3 Major damage and `winded`, 16 returns 6: fatigue first takes 4, then the damage 6. *Adjust Value* `speed, 30` returns 30.
 
 **Several fires burn as the highest.** With Burning 2 and Burning 3 applied under different Source IDs, *Burning Amount* is 3. With no Burning Effect it is 0.
 
@@ -414,7 +417,7 @@ All with 600 Rounds in an hour.
 
 **Helpless?** A baseline Creature: false. Carrying `asleep`, `paralyzed` or `unconscious`: true. Carrying `prone`, `held` or `stunned`: false. Dying: true. Strength or Dexterity at zero: true.
 
-**Toxicity past the Threshold costs Charisma until the Creature drops.** Given `charisma = 2, tier = 2` (threshold 4) and `magic_toxicity = 4`. *Apply Magic Toxicity* with `amount = 2, kind = forced`: 2 Charisma damage, so Charisma is at zero and the Creature cannot act; `magic_toxicity = 6` is short of the Toxicity cap `floor(2 × 4) = 8`, so it is not Dead. With `amount = 1`: 1 Charisma damage, and it can still act.
+**Toxicity past the Threshold costs Charisma until the Creature drops.** Given `charisma = 2, tier = 1` (threshold 4) and `magic_toxicity = 4`. *Apply Magic Toxicity* with `amount = 2, kind = forced`: 2 Charisma damage, so Charisma is at zero and the Creature cannot act; `magic_toxicity = 6` is short of the Toxicity cap `floor(2 × 4) = 8`, so it is not Dead. With `amount = 1`: 1 Charisma damage, and it can still act.
 
 ---
 

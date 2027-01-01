@@ -112,8 +112,10 @@
     # this only has to name the price the remainder could not meet.
     stop = %(Next die costs #{brk[:next_die_cost]})
     feats = Array(brk[:feats])
-    unless feats.empty?
-      stop = %(#{brk[:size]} ) + feats.map { |p| %(+ #{p[:amount]} #{Rack::Utils.escape_html(p[:name])}) }.join(' ') +
+    changes = feats.map { |p| %(+ #{p[:amount]} #{Rack::Utils.escape_html(p[:name])}) }
+    changes << %(&minus; #{brk[:major_loss]} major damage) if brk[:major_loss].to_i.positive?
+    unless changes.empty?
+      stop = %(#{brk[:size]} ) + changes.join(' ') +
              %( = <strong>#{brk[:total]}</strong> dice. ) + stop
     end
 

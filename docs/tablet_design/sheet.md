@@ -213,7 +213,7 @@ The sections, worded by `lib/sheet_cards.rb`:
 |---|---|
 | HP | **Hit Points** — *34 maximum hp (17 Con × 2 [Tier 2])*; **Death Threshold** — *68 (34 maximum hp × 2)*; **Wounds** — *18 Remaining Hit Points*, then the damage at each Severity (Minor pink, Moderate orange, Major red). |
 | Mana | **Mana** — *15 maximum mana (11 Int [Tier 2] + 4 Berserker)*; **Remaining** — *15 Remaining Mana*, and what is spent. |
-| Toxicity | **Magic Toxicity** — *0 Magic Toxicity*; level 2: **Magic Toxicity Threshold** — *36 Threshold (18 Cha × 2 Tier)* in orange; **Death Threshold** — *72 Threshold (18 Cha × 2 Tier × 2)* in red. |
+| Toxicity | **Magic Toxicity** — *0 Magic Toxicity*; level 2: **Magic Toxicity Threshold** — *54 Threshold (18 Cha × (1 + 2 Tier))* in orange; **Death Threshold** — *108 Threshold (18 Cha × (1 + 2 Tier) × 2)* in red. |
 | Damage Reduction / Resilience | *2 Points of Damage Reduction (+ 1 Armor + 1 Rage)*: each source; equipped Armor named *Armor*. |
 | Combat Pool | *18 Dice*; *Budget 25 (3 martial ranks × 4 + 13 Wisdom)*; *18 dice = 5 (free) + 5 (costs 5) + 5 (costs 10) + 3 (costs 9)*; *1 Remaining with the next die costing 3*. |
 

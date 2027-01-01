@@ -31,9 +31,18 @@ module Encounter
     end
 
     # Whether a Damage Type has a mechanic of this kind (its parents' included).
+    # Bludgeoning, slashing, piercing, or untyped physical damage.
+    def physical?(type)
+      key = type.to_s.downcase
+      key == 'physical' || (Config.damage_types[key] || {})['parent'].to_s == 'physical'
+    end
+
     def mechanic(type, kind)
       resolve_type(type)[:mechanics].find { |m| m['kind'] == kind.to_s }
     end
+
+    # What a Damage Type adds to all its damage, even damage reduced to 0.
+    def damage_bonus(type) = (mechanic(type, :damage_bonus) || {})['amount'].to_i
 
     # Compute the Severity Map + side effects.
     #   raw               — raw damage integer
@@ -41,36 +50,42 @@ module Encounter
     #   threshold         — Runtime Bucketing threshold (weapon/ability)
     #   damage_resilience — defender's Damage Resilience
     #   target_tags       — defender Creature tags (for upgrade_severity)
-    # +hit+ false is damage that is not a hit (Burning): the Damage Type's
-    # per-hit adjustment does not add to it.
-    def compute(raw:, type:, threshold: 0, damage_resilience: 0, target_tags: [], hit: true)
+    def compute(raw:, type:, threshold: 0, damage_resilience: 0, target_tags: [])
       resolved  = resolve_type(type)
       mechanics = resolved[:severity].is_a?(Hash) ? resolved[:mechanics] : resolved[:mechanics]
       mechanics = Array(resolved[:mechanics])
 
       amount = raw
       sev_override = nil
+      heals = false
       side_effects = []
 
       mechanics.each do |m|
         case m['kind']
-        when 'damage_per_hit'
-          amount += Integer(m['amount'] || 0) if hit
+        when 'damage_bonus'
+          amount += Integer(m['amount'] || 0)
         when 'damage_multiplier'
           amount = (amount * (m['factor'] || m['amount'] || 1)).floor
         when 'upgrade_severity'
           sev_override = m['to'].to_sym if condition_met?(m['when'], target_tags)
+        when 'heal_instead'
+          heals = true if condition_met?(m['when'], target_tags)
         when 'apply_acid_counter'
           side_effects << { kind: 'acid', amount: amount }
         when 'inflict'
-          amt = m['amount'].to_s == 'damage_dealt' ? amount : Integer(m['amount'] || 0)
-          side_effects << { kind: 'inflict', effect: m['effect'].to_s, amount: amt }
+          dealt = [amount, 0].max
+          next if dealt < m['at_least'].to_i
+          amt = dealt / (m['divisor'] || 1).to_i
+          side_effects << { kind: 'inflict', effect: m['effect'].to_s, amount: amt, turns: m['turns'] }.compact if amt.positive?
+        when 'corrode_armor'
+          side_effects << { kind: 'corrode_armor', amount: amount }
         when 'reduce_bleeding'
           side_effects << { kind: 'reduce_bleeding', constant: Integer(m['constant'] || 0) }
         end
       end
 
       amount = 0 if amount.negative?
+      return { severity_map: {}, side_effects: [{ kind: 'heal', amount: amount }] } if heals
 
       severity_map =
         if resolved[:severity].is_a?(Hash) && resolved[:severity]['runtime_bucketed']
@@ -105,12 +120,17 @@ module Encounter
       cv ? Integer(cv['amount']) : DiceResolution.config.critical_modifier
     end
 
+    # What an Ace counts on a Roll that makes an effect with these
+    # Spell Descriptors (encounter_design.md → Emotional effects).
+    def ace_value(descriptors)
+      Array(descriptors).map { |d| d.to_s.downcase }.include?('emotional') ? critical_modifier_for('emotional') : DiceResolution.config.critical_modifier
+    end
+
     def condition_met?(condition, target_tags)
       return false if condition.nil?
       tags = Array(target_tags).map(&:to_s)
       case condition.to_s
       when /\Atarget_has_subtype:(.+)\z/ then tags.include?(Regexp.last_match(1))
-      when 'target_has_metal_armor'      then false # Equipment domain pending
       else false
       end
     end

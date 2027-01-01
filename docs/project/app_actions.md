@@ -95,7 +95,7 @@ How they look: [action_panel.md](../tablet_design/action_panel.md) → Consumabl
 **A throw** is a thrown weapon's attack: Martial, **How many dice?** from the Main Action minimum to the Dice Cap, paid from the Combat Pool with the Draw Cost as any thrown weapon's (`throw_dice` on the item).
 
 - **At a creature** it runs as an Attack, which the target may Dodge; the commit uses one item up.
-- **At an object** the roll window opens waiting for the DM's Approve (fudge and Circumstance, as for any public roll), then the player rolls. The dice and one item are spent, and the Recent Action reads the damage as against a flat-footed creature — *Alchemist's fire at an object: 7 fire damage* (base damage + Martial Competency + Successes), or *miss*. Nothing is applied.
+- **At an object** the roll window opens waiting for the DM's Approve (fudge and Circumstance, as for any public roll), then the player rolls. The dice and one item are spent, and the Recent Action reads the damage as against a flat-footed creature — *Alchemist's fire at an object: 7 fire damage* (base damage + Martial Competency + Successes, +1 for fire), or *miss*. Nothing is applied.
 - The DM tablet acting for a creature rolls it at once.
 
 ## Items

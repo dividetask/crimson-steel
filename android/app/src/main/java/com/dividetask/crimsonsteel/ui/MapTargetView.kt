@@ -69,17 +69,25 @@ object MapImages {
     }
 
     private const val SVG_PX = 192
+    private const val SVG_WIDE_PX = 1520
 
-    /** An SVG drawn into a square bitmap, kept to its aspect ratio. */
+    /**
+     * An SVG drawn into a bitmap, kept to its aspect ratio: an icon into a
+     * small square, a wide picture (a tutorial diagram) large enough to read.
+     */
     private fun svgBitmap(file: File): Bitmap {
         val svg = file.inputStream().use { com.caverock.androidsvg.SVG.getFromInputStream(it) }
         if (svg.documentViewBox == null && svg.documentWidth > 0 && svg.documentHeight > 0) {
             svg.setDocumentViewBox(0f, 0f, svg.documentWidth, svg.documentHeight)
         }
+        val box = svg.documentViewBox
+        val wide = box != null && box.height() > 0f && box.width() > box.height() * 1.5f
+        val w = if (wide) SVG_WIDE_PX else SVG_PX
+        val h = if (box != null && wide) (w * box.height() / box.width()).toInt().coerceAtLeast(1) else SVG_PX
         svg.setDocumentWidth("100%")
         svg.setDocumentHeight("100%")
-        val bmp = Bitmap.createBitmap(SVG_PX, SVG_PX, Bitmap.Config.ARGB_8888)
-        svg.renderToCanvas(android.graphics.Canvas(bmp), android.graphics.RectF(0f, 0f, SVG_PX.toFloat(), SVG_PX.toFloat()))
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        svg.renderToCanvas(android.graphics.Canvas(bmp), android.graphics.RectF(0f, 0f, w.toFloat(), h.toFloat()))
         return bmp
     }
 }

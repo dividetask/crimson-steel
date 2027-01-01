@@ -58,6 +58,10 @@ module Conditions
       v.nil? ? true : v
     end
 
+    def toxicity_threshold_added_to_tier
+      (@config.dig('Toxicity Threshold', 'Added To Tier') || 1).to_i
+    end
+
     # The least a Toxicity Threshold can be, whatever its formula gives.
     def toxicity_threshold_minimum
       (@config.dig('Toxicity Threshold', 'Minimum') || 1).to_i
@@ -83,6 +87,7 @@ module Conditions
       @config.fetch('Death Multiplier', 2.0)
     end
 
+    def combat_pool_loss_per_major_damage = Integer(@config.fetch('Combat Pool Loss Per Major Damage', 2))
     def base_affliction_magnitude = Integer(@config.fetch('Base Affliction Magnitude', 1))
     def acid_counter_decay_divisor = Integer(@config.fetch('Acid Counter Decay Divisor', 2))
     def regeneration_minor_per_turn_bonus = Integer(@config.fetch('Regeneration Minor Per Turn Bonus', 1))

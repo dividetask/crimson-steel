@@ -241,7 +241,12 @@ helpers do
 
   # What a save against this Spell is against, for the bonuses that count only then.
   def save_descriptors(variant)
-    [variant['school'], *variant['descriptors'], (Conditions::Catalog.shared.affliction(variant['affliction'])['category'] if variant['affliction'])].compact
+    [variant['school'], *variant['descriptors']].compact
+  end
+
+  # What a Spell's Save may lay, its Conditions among them: what the Save is against.
+  def save_conditions(save)
+    save.is_a?(Hash) ? save.values_at('fail', 'fumble', 'success').flatten.compact.map(&:to_s) : []
   end
 
   # Whether a Spell that kills outright works on this Combatant (abilities_design.md → Slay Block).
@@ -280,14 +285,14 @@ helpers do
   end
 
   # What channeling a held Spell does: :aim (a cone aimed again), :attack (a
-  # fire channel that attacks again: Rending Chord), :check (a fire channel
+  # fire channel that attacks again), :check (a fire channel
   # whose effect scales with a casting check: Heal's bleeding), or :upkeep
   # (nothing rolled; the Spell goes on).
   def channel_kind(variant, raw, area)
     return :aim if aimed_cone?(variant, area)
     ch = variant['channel'] || raw['channel'] || {}
     return :upkeep unless ch['mode'].to_s == 'fire'
-    return :attack if ch['attack_roll'] || moving_area?(variant, area)
+    return :attack if ch['attack_roll']
     return :check if (ch['effect_hash'] || {})['bleed_reduction']
     :upkeep
   end
@@ -296,13 +301,6 @@ helpers do
   def channel_attack?(variant)
     ch = (variant && variant['channel']) || {}
     ch['mode'].to_s == 'fire' && !!ch['attack_roll'] && !variant['attack_roll'] && Array(variant['save']).empty?
-  end
-
-  # A fire channel that places its Area anew each turn (Grand Rending Chord).
-  def moving_area?(variant, area)
-    ch = (variant && variant['channel']) || {}
-    area.is_a?(Hash) && area['anchor'].to_s != 'caster' && ch['mode'].to_s == 'fire' && !!ch['retarget'] &&
-      Array(variant['save']).any?
   end
 
   # Who has rolled a Save against an aimed Spell, as the panels read it:
@@ -603,7 +601,7 @@ helpers do
     rolls_tables = Array(v['roll_table']).any?
     requires_roll = !fills_reservoir &&
                     !!(v['attack_roll'] || Array(v['save']).first || Array(v['damage_type']).compact.first ||
-                       channel_check || rolls_tables)
+                       channel_check || rolls_tables || v['affliction'])
 
     candidate_skills = (skill_options || [skill]).compact
     candidate_skills = ['evocation'] if candidate_skills.empty?
@@ -655,6 +653,8 @@ helpers do
       # creature that also catches the creatures around it.
       burst: !fills_reservoir && !!v['attack_roll'] && anchor == 'target',
       multi_max: multi_max,
+      # Its Affliction allows no Save: the creatures it catches are named, and roll nothing.
+      unsaved: !!v['affliction'] && Array(v['save']).empty? && !v['attack_roll'],
       requires_roll: requires_roll,
       reservoir: fills_reservoir,
       action_min: action_min,
@@ -833,7 +833,7 @@ helpers do
         tier: (tacc&.tier rescue nil),
         dodge:   roll_inputs_for(tacc, Feats.dodge_proficiency(tacc), attribute_override: :dex),
         martial: (tmartial = roll_inputs_for(tacc, 'martial', attribute_override: :dex)),
-        block:   feat_competency_inputs(block_inputs(tacc), Feats.competency(tacc, 'block')),
+        block:   feat_competency_inputs(block_inputs(tacc, c[:creature_id]), Feats.competency(tacc, 'block')),
         has_shield: equipped_shield?(c[:creature_id]),
         # No Reaction — so no Dodge or Block — while helpless or distracted. A Save is not one.
         no_reactions: !(encounter_state.creature_can_react?(c[:id]) rescue true),
@@ -875,6 +875,7 @@ helpers do
         # (check_resolution_design.md → Primary rollers).
         patch = { set_speed: [{ id: 'caster', speed: 0 }],
                   set_name:  [{ id: 'caster', roll_name: "#{cast_verb} #{sp[:display]}" }],
+                  set_critical: [{ id: 'caster', value: Encounter::Severity.ace_value(sp[:descriptors]) }],
                   set_primary: [{ id: 'caster', primary: !(sp[:save] && !sp[:attack_roll]) }] }
         unless has_skill_step
           patch[:set_bpl] = [{ id: 'caster', bonus_penalty_list: cast_bonuses.call(sp[:skill], sp[:competency], sp) }]
@@ -889,7 +890,7 @@ helpers do
                 # A channel goes by its own key wherever the page names it
                 # (the Saves of the creatures its cone catches).
                 spell_name: (sp[:channeling] ? sp[:key] : sp[:name]), spell_tier: sp[:tier],
-                cast: { roll: sp[:requires_roll], reservoir: sp[:reservoir], burst: sp[:burst] },
+                cast: { roll: sp[:requires_roll], reservoir: sp[:reservoir], burst: sp[:burst], unsaved: sp[:unsaved] },
                 patch: patch }
         opt[:title] = sp[:suppressed] || calm if barred
         spell_opts << opt
@@ -1063,7 +1064,7 @@ helpers do
       spells.each do |sp|
         opts = []
         def_inh = Encounter::Attack.defender_tier_bonuses(defender_tier: t[:tier], inherent_table: inh_table)
-        caster_bpl = cast_bonuses.call(sp[:skill], sp[:competency], sp)
+        caster_bpl = cast_bonuses.call(sp[:skill], sp[:competency], sp) + metal_armor_bonuses(t[:id], [sp[:damage_type]])
         if sp[:attack_roll]
           # The target's own state on an attack roll made against it:
           # encounter_design.md → Helpless, Attacks against a Condition.
@@ -1090,7 +1091,7 @@ helpers do
         elsif sp[:save]
           attr = sp[:save]['attribute'].to_s
           tacc  = Creatures.lookup(t[:creature_id]) rescue nil
-          extra = tacc ? CreatureModifiers.save_modifiers(tacc, attr, descriptors: sp[:descriptors]) : []
+          extra = tacc ? CreatureModifiers.save_modifiers(tacc, attr, descriptors: sp[:descriptors], except: save_conditions(sp[:save])) : []
           opts.concat(cast_defense_branch("save:#{attr}", "#{attr_label(attr)} save",
                                           t[:saves][attr.to_sym] || t[:dodge], speed: 0, save: true,
                                           pool: t[:pool], extra_bpl: extra + def_inh, caster_bpl: caster_bpl))

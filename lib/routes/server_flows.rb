@@ -352,7 +352,7 @@ helpers do
     bm = res.dig('damage_math', 'bleed') || {}
     fields << { key: 'bleed', label: 'Bleed', value: res['bleed'].to_i,
                 after: if bm['immune'] then "(immune: #{bm['immune'].to_s.split('_').map(&:capitalize).join(' ')})"
-                       elsif res['bleed'].to_i.positive? then "(#{bm['weapon'].to_i} weapon Bleed + #{bm['damage'].to_i} damage)"
+                       elsif res['bleed'].to_i.positive? then "(#{bm['weapon'].to_i} #{bm['spell'] ? 'spell Tier' : 'weapon Bleed'} + #{bm['damage'].to_i} damage)"
                        end }
     fields << { key: 'poison', label: 'Poison', value: res['poison'].to_i, suffix: res['poison_name'] } if res['poison_name']
     r[:fields] = fields + server_pool_fields(f, res)
@@ -443,7 +443,7 @@ helpers do
             'caster' => { 'id' => f.actor_id, 'dice' => caster['dice_count'], 'speed' => caster['speed'].to_i,
                           'successes' => caster['successes'], 'aces' => caster['crits'].to_i,
                           'circumstance' => (r[:circumstances] || {})['caster'] }.compact,
-            'targets' => server_cast_targets(choices, rolls) }
+            'targets' => server_cast_targets(choices, rolls, r[:detail]['caught']) }
     if f.kind == 'item'
       out['spell']['tier'] = item && item['tier']
       out['item'] = item&.slice('ref', 'owner_id', 'form', 'tier', 'item_type', 'display')
@@ -453,10 +453,12 @@ helpers do
 
   # Each caught creature's Save; a single target's Save or Defensive Action
   # — and, for a burst, the Saves of the creatures around it after it.
-  def server_cast_targets(choices, rolls)
+  # +caught+: the creatures of a cast that allows no Save.
+  def server_cast_targets(choices, rolls, caught = nil)
     saves = rolls.select { |x| x['id'].start_with?('save-') }.map do |x|
       { 'id' => x['id'].delete_prefix('save-').to_i, 'save' => { 'successes' => x['successes'], 'aces' => x['crits'].to_i } }
     end
+    saves += Array(caught).map { |id| { 'id' => id.to_i } }
     picked = choices['target'].to_s
     return saves if ['', 'none', 'multi', 'place', 'around'].include?(picked)
     own = rolls.find { |x| x['id'] == 'target' } || {}

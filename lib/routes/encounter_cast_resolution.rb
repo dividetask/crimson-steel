@@ -342,11 +342,18 @@ helpers do
     list   = casting_bonuses(acc, spell['cast_skill'], competency: (['Competency', comp] unless comp.zero?),
                                                        attack_roll: spell['attack_roll'])
     spell['cast_bonus'] = roll_bonus_total(list, caster['circumstance'])
-    return unless spell['attack_roll']
+    type = spell['damage_type']
+    unless spell['attack_roll']
+      Array(payload['targets']).each do |t|
+        metal = metal_armor_bonuses(t['id'], [type])
+        t['cast_bonus'] = roll_bonus_total(list + metal, caster['circumstance']) if metal.any?
+      end
+      return
+    end
     kind = Array(spell_variant_definition(spell['name'], spell['tier'])['range']).first.to_s.casecmp?('touch') ? 'melee' : 'ranged'
     Array(payload['targets']).each do |t|
       next if t['save']
-      t['cast_bonus'] = roll_bonus_total(list + attack_target_bonuses(t['id'], kind, t['defense']), caster['circumstance'])
+      t['cast_bonus'] = roll_bonus_total(list + attack_target_bonuses(t['id'], kind, t['defense'], types: [type]), caster['circumstance'])
     end
   end
 
@@ -359,13 +366,23 @@ helpers do
 
   # What a target's own state adds to an attack roll made against it, as the
   # builders put it on the roll.
-  def attack_target_bonuses(combatant_id, kind, defense, unaware: false)
+  def attack_target_bonuses(combatant_id, kind, defense, unaware: false, types: [])
     target = encounter_state.combatant(combatant_id.to_i) or return []
     immune = flatfooted_immune?((Creatures.lookup(target[:creature_id]) rescue nil))
     open   = ['', 'none'].include?((defense || {})['choice'].to_s) && !immune
-    attacks_against_modifiers(target[:id], kind) +
+    attacks_against_modifiers(target[:id], kind) + metal_armor_bonuses(target[:id], types) +
       Encounter::Attack.attacker_bonuses(flatfooted: open, unaware: open && unaware,
                                          helpless: (encounter_state.creature_helpless?(target[:id]) rescue false))
+  end
+
+  # The Circumstance bonus of a Damage Type on a Roll against a creature that
+  # wears metal armor (encounter_config.yaml → circumstance_against).
+  def metal_armor_bonuses(combatant_id, types)
+    n = Array(types).map { |t| Encounter::Severity.mechanic(t, :circumstance_against).to_h['amount'].to_i }.max.to_i
+    return [] unless n.positive?
+    target = encounter_state.combatant(combatant_id.to_i) or return []
+    return [] unless Equipment.instance.metal_armor?("creature:#{target[:creature_id]}")
+    [[DiceResolution::CIRCUMSTANCE, n, 'metal armor']]
   end
 
   def apply_resolved_spell!(payload, resolved)
@@ -407,6 +424,9 @@ helpers do
       payload['targets'] = Array(payload['targets']).select { |t| foes.include?(t['id']) }
     end
     oe = area_hash.is_a?(Hash) ? Array(area_hash['on_enter']).first : nil
+    # A failed Save that counts as entering lays nothing itself: the Zone asks
+    # its own (ask_saves_of_the_caught!). With no Map there is no Zone to ask.
+    oe = nil if save_enters?(variant) && Atlas.state.active_map_id
     effects += condition_effects(oe['fail'], oe['duration']) if oe
     Array(payload['targets']).each { |t| t['effects'] = effects }
 
@@ -419,6 +439,7 @@ helpers do
                         (variant && variant.dig('reservoir', 'fill', 'source')).to_s == 'channel_dice'
 
     spell['damage_mod'] ||= variant['damage_mod'] if variant && variant['damage_mod']
+    spell['threshold'] ||= variant['threshold'] if variant && variant['threshold']
     if variant && variant['attack_roll'] && !reservoir_channel
       spell['attack_roll'] = true
       # abilities_design.md → Elemental Ladder: an attack roll with an Area
@@ -427,7 +448,8 @@ helpers do
       spell['splash'] = area_hash['splash'].to_s if spell['burst'] && area_hash['splash']
       spell['damage_type'] ||= Array(variant['damage_type']).compact.first
       spell['casting_attribute'] ||= (Proficiencies.attribute_for(spell['cast_skill']) || :cha).to_s
-    elsif variant && !reservoir_channel && Array(variant['damage_type']).compact.any? && effects.none? { |e| e['kind'] == 'damage' }
+    elsif variant && !reservoir_channel && Array(variant['damage_type']).compact.any? && effects.none? { |e| e['kind'] == 'damage' } &&
+          Abilities.written_damage(variant).empty?
       spell['default_damage'] = true
       spell['damage_type'] ||= Array(variant['damage_type']).compact.first
       spell['casting_attribute'] ||= (Proficiencies.attribute_for(spell['cast_skill']) || :cha).to_s
@@ -610,6 +632,9 @@ helpers do
     payload['spell']['slay'] = { 'heal' => heal, 'modifiers' => Array(slay['modifiers']), 'duration' => variant['duration'] }
   end
 
+  # abilities_design.md → Save Spec, `fail_enters` (Quicksand).
+  def save_enters?(variant) = !!(variant && Array(variant['save']).first&.dig('fail_enters'))
+
   # The Combatants whose Token's centre is in an Area placed on the active Map.
   def combatants_in(zone)
     map_id = Atlas.state.active_map_id or return []
@@ -705,8 +730,6 @@ helpers do
     # A cone is aimed anew each turn: it leaves no Zone.
     return nil if spell['aimed']
     return nil if spell['slay'] || area['zone'] == false
-    # So is an Area its channel moves (Grand Rending Chord).
-    return nil if moving_area?(spell_variant_definition(spell['name'], spell['tier']), area)
     map_id = Atlas.state.active_map_id
     return nil unless map_id
     caster = payload['caster'] || {}
@@ -747,10 +770,20 @@ helpers do
                   on_start_of_turn: area['on_start_of_turn'], on_end_of_turn: area['on_end_of_turn'] },
       metadata: { 'caster_id' => caster['id'], 'linger' => lingering_damage(spell, cacc),
                   'afflict' => zone_affliction(payload, cacc),
+                  'save' => zone_save(spell, caster['id'], cacc, rank),
                   'suppress' => area['suppress'] }.compact
     )
     { source_id: source_id, atlas_zone_id: zone_id, map_id: map_id,
       shape: area['shape'], size: size, ends_on_round: ends }
+  end
+
+  # What the Saves this Zone asks later need of its cast (encounter_design.md → Area Saves).
+  def zone_save(spell, caster_id, caster_acc, rank)
+    return nil unless Encounter::AreaSaves::TRIGGERS.any? { |t| spell['area'][t] }
+    variant = spell_variant_definition(spell['name'], spell['tier']) || {}
+    { 'spell' => (variant['name'] || spell['name']).to_s, 'rank' => rank, 'duration' => spell['duration'],
+      'source' => (spell['source'] || "encounter:cast:#{spell['name']}@#{caster_id}").to_s,
+      'caster_tier' => (caster_acc&.tier rescue 0).to_i, 'descriptors' => save_descriptors(variant) }
   end
 
   # What an Area that lingers deals each creature that starts its turn in it
@@ -770,12 +803,12 @@ helpers do
 
   # What an Area that afflicts gives each creature that starts its turn in it
   # (encounter_design.md → Afflicting Areas): its potency, and for each
-  # creature the cast caught, the net Successes its first dose adds.
+  # creature the cast caught, the Successes its first dose adds.
   def zone_affliction(payload, caster_acc)
     spell = payload['spell']
     af = spell['affliction'] or return nil
-    cast = payload.dig('caster', 'successes').to_i
-    nets = Array(payload['targets']).to_h { |t| [t['id'].to_s, Encounter::Cast.affliction_net(cast, t['save'])] }
+    successes = Encounter::Cast.affliction_successes(payload.dig('caster', 'successes'))
+    nets = Array(payload['targets']).to_h { |t| [t['id'].to_s, successes] }
     { 'spell' => (spell_variant_name(spell['name'], spell['tier']) || spell['name']).to_s, 'name' => af['name'],
       'potency' => af['potency'], 'caster_tier' => (caster_acc&.tier rescue 0).to_i, 'nets' => nets }
   end
@@ -847,9 +880,11 @@ helpers do
     Conditions.store.persist!
   end
 
-  # The DM starts the Acting Combatant's turn. False when there is none to start.
+  # The DM starts the Acting Combatant's turn, or ends the one that waits on
+  # its end of turn saves. False when there is none to start.
   def start_turn!
     id = encounter_state.acting_combatant_id
+    return finish_turn! if id && encounter_state.turn_ending?(id)
     return false unless id && !encounter_state.turn_started?(id)
     roll_due_saves_of!(id)
     encounter_state.start_turn(id)
@@ -861,19 +896,32 @@ helpers do
   # started starts by itself and ends at once. False when there is none.
   def automate_turn!
     id = encounter_state.acting_combatant_id
-    return false unless id && !encounter_state.turn_started?(id)
+    return false unless id && !encounter_state.turn_under_way?(id)
+    finish_turn!
+  end
+
+  def finish_turn!
     end_turn!
     action_flows.clear_table!
     true
   end
 
+  # End Turn: a turn that owes end of turn saves waits for them to be rolled
+  # (encounter_design.md → Saves at the end of a turn); any other ends at once.
+  def request_end_turn!
+    id = encounter_state.acting_combatant_id
+    end_turn! unless id && encounter_state.hold_turn_end(id)
+    action_flows.clear_table!
+  end
+
   # A turn ended before it was started is started first (Encounter::State#advance_turn).
+  # Its end of turn saves land first, the ones nobody rolled being rolled here.
   def end_turn!
     id = encounter_state.acting_combatant_id
-    unstarted = id && !encounter_state.turn_started?(id)
-    roll_due_saves_of!(id) if unstarted
+    start_turn! if id && !encounter_state.turn_started?(id)
+    encounter_state.hold_turn_end(id) if id
+    roll_due_saves_of!(id) if id && encounter_state.turn_ending?(id)
     new_id = encounter_state.advance_turn
-    begin_turn_side_effects!(id) if unstarted
     auto_start_turn!
     Conditions.store.persist!
     new_id
@@ -985,17 +1033,14 @@ helpers do
   # Effect Name it lists (a single name or a list — abilities_design.md →
   # Flavored conditions). `"0"`, `halved`, `full` and damage Formulas name no
   # Condition and give none.
-  # `shock` (abilities_design.md → Save Spec) is no Condition but the shock
-  # counter: as much as the cast's damage dealt to that creature.
   # `own` holds the durations of Conditions that have one of their own (Save Spec → `condition_durations`).
   def condition_effects(outcome, duration, own = nil)
     known = Conditions.store.catalog
     names = Array(outcome).map(&:to_s)
-    shock = names.include?('shock') ? [{ 'kind' => 'shock' }] : []
     names.select { |n| known.effect_name?(n) }.map do |n|
       # A fire burns until it is put out, not for the Spell's duration.
       { 'kind' => 'effect', 'name' => n, 'duration' => ((own || {})[n] || duration unless n == 'burning') }.compact
-    end + shock
+    end
   rescue StandardError
     []
   end

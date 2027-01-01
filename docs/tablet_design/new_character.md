@@ -83,10 +83,12 @@ The rules introduction ([player_creation.md](../project/player_creation.md) → 
 │ Every roll is a handful of ten-sided dice: 6 to 10 of        │
 │ them. A die that reaches the target number (TN) is a   ③     │
 │ success. …                                                   │
-│                                                              │
-│  ┌ Sword of the North +1 ───────────────────────────┐  ④     │
-│  │ Its description.                                  │        │
-│  └───────────────────────────────────────────────────┘       │
+│ ┌──────────────────────────────────────────────────┐         │
+│ │ Target number 8   [10][9][8][8][6][4][3][1] = 4  │   ④     │
+│ └──────────────────────────────────────────────────┘         │
+│ WORN                                                   ⑤     │
+│ [icon] +1 Drums                                        ⑥     │
+│        +1 Guidance to Perform Percussion.                    │
 └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -95,7 +97,11 @@ The rules introduction ([player_creation.md](../project/player_creation.md) → 
 | ① | Part and place | *THE BASICS*, the class's name on its guide, *IN A FIGHT*, *YOUR GEAR*; then *— \<n\> of \<pages\>* | Section header |
 | ② | Title | The page's title | 22 sp bold |
 | ③ | Text | Paragraphs, lists and tables | As a Compendium page ([compendium.md](compendium.md)); links do nothing |
-| ④ | Items of note | On the first Gear page: a card for each magical Item, its name and description. With none: *You hold nothing magical yet.* While the server has not answered: *Loading…* | Name 16 sp bold; description 14 sp Dim; the lines 15 sp Dim and 14 sp Faint |
+| ④ | Picture | A page's one picture: under the title when it is placed at the top, else under the text. A picture not made yet takes no room. | The column's width, its own shape kept; at most 260 dp high, narrowed to fit |
+| ⑤ | Group heading | *Like a D&D spell*, *Worn*, … (a group may have none) | 16 sp bold Gold |
+| ⑥ | Row | A 48 dp picture (an empty square without one), then the name, a second line (*Instrument*, *like Charm Person*, the number held) and what it is, a line a point | Name 16 sp bold; second line 13 sp Gold; the rest 14 sp Dim |
+
+Rows follow the text and the picture: the Perform skills, the spells to consider, the Archetypes, and on the first Gear page the character's Items (*Loading…*, 14 sp Faint, until the server has answered).
 
 The column is at most 760 dp wide, at the left, in one box that scrolls on its own. Turning a page starts it at the top.
 

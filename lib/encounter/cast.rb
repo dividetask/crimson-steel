@@ -114,12 +114,9 @@ module Encounter
       end
     end
 
-    # The net Successes an Affliction Spell adds to its potency: the casting
-    # check's less the Save's, never below 0 (conditions_design.md → Afflictions).
-    def affliction_net(caster_successes, save)
-      save = save.to_h.transform_keys(&:to_sym)
-      [caster_successes.to_i - save[:successes].to_i, 0].max
-    end
+    # The Successes an Affliction Spell adds to its potency: the casting
+    # check's, never below 0. No Save lowers them (conditions_design.md → Afflictions).
+    def affliction_successes(caster_successes) = [caster_successes.to_i, 0].max
 
     # The saver's net: its Save Successes less the casting check's.
     def save_margin(caster_successes, save)

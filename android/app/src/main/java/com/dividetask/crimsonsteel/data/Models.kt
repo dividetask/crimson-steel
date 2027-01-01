@@ -743,6 +743,8 @@ data class RollLine(
     val color: Int? = null,
     /** What a 1 counts for: −1, or 0 for a Damage Rider. */
     val failureModifier: Int = -1,
+    /** What an Ace counts for; null is the usual (an emotional effect's count more). */
+    val criticalModifier: Int? = null,
     /** A weapon's Damage Rider (e.g. Vicious), rolled after the attack lands. */
     val rider: Boolean = false,
     /** A weapon's extra dice ("Flaming dice", "+1 dice"): thrown with the attack, by the same Roll button. */
@@ -778,6 +780,7 @@ fun rollLine(it: JSONObject) = RollLine(it.optString("task_id"), it.optString("o
     final = it.optJSONArray("final").ints(), successes = it.optIntOrNull("successes"),
     color = com.dividetask.crimsonsteel.ui.Ui.parseHex(it.optStringOrNull("color")),
     failureModifier = if (it.has("failure_modifier") && !it.isNull("failure_modifier")) it.optInt("failure_modifier") else -1,
+    criticalModifier = it.optIntOrNull("critical_modifier"),
     rider = it.optBoolean("rider"), extra = it.optBoolean("extra"),
     conditionReroll = it.optStringOrNull("condition_reroll"), conditionRerollLabel = it.optStringOrNull("condition_reroll_label"),
     circumstance = it.optInt("circumstance"), locked = it.optBoolean("locked"),
@@ -1136,6 +1139,8 @@ data class Initiative(
     val myTurn: Boolean,
     /** The turn has not begun: the DM starts it (a player's own turn; on the DM tablet, anyone's). */
     val awaitingStart: Boolean = false,
+    /** With [awaitingStart]: the turn is over but for its end of turn saves. */
+    val turnEnding: Boolean = false,
     /** The saves due before that turn starts: the player's own, or — on the DM tablet — the acting creature's. */
     val turnSaves: List<TurnSave> = emptyList(),
     val pool: Meter?,
@@ -1238,6 +1243,7 @@ data class Initiative(
                 roundLabel = j.optString("round_label"),
                 myTurn = j.optBoolean("my_turn"),
                 awaitingStart = j.optBoolean("awaiting_start"),
+                turnEnding = j.optBoolean("turn_ending"),
                 turnSaves = TurnSave.list(j.optJSONArray("turn_saves")),
                 pool = pool,
                 mainActionsRemaining = me?.optIntOrNull("main_actions_remaining"),

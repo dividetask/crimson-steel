@@ -2,6 +2,7 @@
 # turn): the Afflictions and Free Saves due for the Acting Combatant are rolled before its
 # turn starts and land when it does. The DM's own are rolled without dice; a
 # player with a phone rolls theirs on it, once the DM approves the Roll.
+# The saves at the end of a turn are rolled the same way, before it ends.
 
 # The players' own save Rolls, for every phone's dice table: kept while the
 # turn they were rolled in lasts (in memory, like the actions in progress).
@@ -41,12 +42,12 @@ end
 helpers do
   def turn_save_feed = TurnSaveFeed.instance
 
-  # The Acting Combatant while its turn waits for Start Turn, or nil.
+  # The Acting Combatant while its turn waits for Start Turn, or on its end of turn saves; or nil.
   def turn_save_combatant
     es = encounter_state
     return nil unless es.combat_active?
     c = es.combatant(es.acting_combatant_id) or return nil
-    es.turn_started?(c[:id]) ? nil : c
+    es.turn_under_way?(c[:id]) ? nil : c
   end
 
   # One row per save due before +combatant+'s turn starts: what is rolled,
@@ -55,7 +56,8 @@ helpers do
     return [] unless combatant
     recs  = encounter_state.turn_saves(combatant[:id])
     phone = claimed_combatant?(combatant[:id])
-    round = encounter_state.current_abs_round
+    # Apart from the ones its start owed in the same Round.
+    round = "#{encounter_state.current_abs_round}#{'~end' if encounter_state.turn_ending?(combatant[:id])}"
     turn_saves_due(combatant).map do |save|
       name = save[:affliction][:name].to_s
       rec  = recs[name] || {}
@@ -91,8 +93,10 @@ helpers do
 
   def free_save_amount_label(free)
     return "#{free[:damage]} #{free[:damage_type]} damage (1: taken, 0: not)" if free[:damage]
-    "#{free_save_conditions(free)} (1: stays, 0: ends)"
+    "#{free_save_conditions(free)} (1: stays, 0: #{free_save_ends(free)})"
   end
+
+  def free_save_ends(free) = free.dig(:escape, 'on_success').to_s == 'end_of_turn' ? 'ends after this turn' : 'ends'
 
   # "Confused (Lingering Confusion)"
   def free_save_label(free)
@@ -104,7 +108,7 @@ helpers do
     return stays ? "#{free[:damage]} #{free[:damage_type]} damage" : 'no damage' if free[:damage]
     return "#{free_save_conditions(free)} stays" if stays
     free[:conditions].map do |c|
-      c[:leaves] ? "#{condition_label(c[:name])} becomes #{condition_label(c[:leaves])}" : "#{condition_label(c[:name])} ends"
+      c[:leaves] ? "#{condition_label(c[:name])} becomes #{condition_label(c[:leaves])}" : "#{condition_label(c[:name])} #{free_save_ends(free)}"
     end.join(', ')
   end
 
@@ -198,18 +202,35 @@ helpers do
     lines = rows.map { |r| turn_save_line(c, r) }
     heading = "#{tracker_name(c)}'s saves"
     rows.map do |r|
-      roll = { 'name' => r[:roll_name], 'dice_count' => r[:dice], 'tn' => r[:tn], 'starting_value' => r[:starting_value],
-               'positive_reroll' => 0, 'negative_reroll' => 0, 'failure_modifier' => DiceResolution.config.failure_modifier }
-      roll['fudge'] = r[:fudge] if r[:approved] && r[:fudge] != 'none'
-      roll['locked'] = true unless r[:approved]
       { flow_id: r[:flow_id], task_id: r[:task_id], kind: 'roll', step: 'roll:save', title: "Roll #{r[:roll_name]}",
         body: '', status: r[:rolled] ? 'approved' : 'waiting', summary: nil, action_line: heading,
-        headline: 'Your saves', roll: roll, result: r[:dice_rolled], all_rolls: lines,
+        headline: 'Your saves', roll: save_prompt_roll(r), result: r[:dice_rolled], all_rolls: lines,
         waiting_for: ('Waiting on the DM' unless r[:approved]) }
     end
   rescue StandardError => e
     warn "turn_save_prompts: #{e.class}: #{e.message}"
     []
+  end
+
+  # What a phone rolls for a save's row.
+  def save_prompt_roll(r)
+    roll = { 'name' => r[:roll_name], 'dice_count' => r[:dice], 'tn' => r[:tn], 'starting_value' => r[:starting_value],
+             'positive_reroll' => 0, 'negative_reroll' => 0, 'failure_modifier' => DiceResolution.config.failure_modifier }
+    roll['fudge'] = r[:fudge] if r[:approved] && r[:fudge] != 'none'
+    roll['locked'] = true unless r[:approved]
+    roll
+  end
+
+  # The dice a phone threw for a save's row, checked and scored.
+  def phone_save_roll!(row, body)
+    v = body['roll'].is_a?(Hash) ? body['roll'] : {}
+    dice = Array(v['dice']).map(&:to_i)
+    final = Array(v['final'] || dice).map(&:to_i)
+    rerolled = Array(v['rerolled'] || Array.new(dice.length)).map { |x| x.nil? ? nil : x.to_i }
+    api_error(422, "expected #{row[:dice]} dice") unless dice.length == row[:dice] && final.length == dice.length
+    api_error(422, 'dice out of range') unless (dice + final).all? { |d| d.between?(1, ActionFlow.die_size) }
+    dois = ActionFlow.dois(final, row[:tn], row[:starting_value], DiceResolution.config.failure_modifier)
+    { dice: dice, rerolled: rerolled, final: final, successes: dois, crits: final.count(ActionFlow.die_size) }
   end
 
   # The save Rolls players threw, for every phone (`shared` and `actions` of
@@ -320,15 +341,8 @@ post '/api/prompts/:flow_id/:task_id' do
   api_error(404, 'that save is not due') unless row
   api_error(409, 'already rolled') if row[:rolled]
   api_error(422, 'wait for the DM to approve your roll') unless row[:approved]
-  v = body['roll'].is_a?(Hash) ? body['roll'] : {}
-  dice = Array(v['dice']).map(&:to_i)
-  final = Array(v['final'] || dice).map(&:to_i)
-  rerolled = Array(v['rerolled'] || Array.new(dice.length)).map { |x| x.nil? ? nil : x.to_i }
-  api_error(422, "expected #{row[:dice]} dice") unless dice.length == row[:dice] && final.length == dice.length
-  api_error(422, 'dice out of range') unless (dice + final).all? { |d| d.between?(1, ActionFlow.die_size) }
-  dois = ActionFlow.dois(final, row[:tn], row[:starting_value], DiceResolution.config.failure_modifier)
-  rolled = { dice: dice, rerolled: rerolled, final: final, successes: dois, crits: final.count(ActionFlow.die_size) }
-  record_turn_save!(c, row[:name], dois, by: 'player', dice: rolled)
+  rolled = phone_save_roll!(row, body)
+  record_turn_save!(c, row[:name], rolled[:successes], by: 'player', dice: rolled)
   turn_save_feed.add(flow_id: row[:flow_id], action_line: "#{tracker_name(c)}'s saves", clears: action_flows.clears,
                      line: turn_save_line(c, row.merge(dice_rolled: rolled)))
   api_json(ok: true, prompts: my_prompts(acc))

@@ -24,6 +24,7 @@ module Abilities
     # Conditions; see conditions_design.md "Toxicity Source Kind").
     POLARITIES = %w[positive forced].freeze
     # Which mod of the casting attribute a Spell adds to its default damage.
+    PHYSICAL_TYPES = %w[physical bludgeoning slashing piercing].freeze
     DAMAGE_MODS = %w[none quarter half].freeze
 
     attr_reader :config, :catalog, :stateful, :modifier_abilities, :roll_tables
@@ -316,7 +317,7 @@ module Abilities
 
     # Damage Type / Severity / Threshold rules. A damage Effect must have
     # a determinable Severity (explicit in the string, or via the
-    # Ability's damage_type). physical damage_type requires a threshold;
+    # Ability's damage_type). A physical damage_type requires a threshold;
     # threshold is rejected on non-physical Abilities.
     def validate_damage!(name, a)
       dts = a['damage_type'].is_a?(Array) ? a['damage_type'] : [a['damage_type']].compact
@@ -324,13 +325,13 @@ module Abilities
         err(name, "unknown damage_type #{dt.inspect}") unless @config.damage_type?(dt)
       end
 
-      physical = dts.include?('physical')
+      physical = dts.any? { |dt| PHYSICAL_TYPES.include?(dt) }
       if a.key?('threshold')
-        err(name, 'threshold is only allowed when damage_type is physical') unless physical
+        err(name, 'threshold is only allowed on a physical damage_type') unless physical
         th = a['threshold']
         err(name, 'threshold must be a non-negative integer') unless th.is_a?(Integer) && th >= 0
       elsif physical
-        err(name, 'damage_type physical requires a threshold')
+        err(name, 'a physical damage_type requires a threshold')
       end
 
       ([a] + Array(a['variant_overrides']).grep(Hash)).each do |fields|

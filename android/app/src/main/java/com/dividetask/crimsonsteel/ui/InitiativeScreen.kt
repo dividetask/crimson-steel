@@ -169,14 +169,14 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
         }
         if (d.awaitingStart) {
             if (d.dm != null) {
-                dmTurnSaves(col, d.turnSaves)
+                dmTurnSaves(col, d.turnSaves, d.turnEnding)
                 // Roll takes Start Turn's place until every save is rolled.
                 val toRoll = d.turnSaves.any { !it.rolled }
-                col.addView(Ui.bigButton(ctx, if (toRoll) "Roll" else "Start Turn", filled = true, sizeSp = 18f, padDp = 14) {
+                col.addView(Ui.bigButton(ctx, if (toRoll) "Roll" else if (d.turnEnding) "End Turn" else "Start Turn", filled = true, sizeSp = 18f, padDp = 14) {
                     send { if (toRoll) Session.dmRollSaves(null, it) else Session.dmStartTurn(it) }
                 }, Ui.matchWidth(Ui.dp(ctx, 14)))
                 // Saves, start of turn and End Turn in one tap, for a creature that does nothing.
-                col.addView(Ui.bigButton(ctx, "Automate Turn", sizeSp = 16f) {
+                if (!d.turnEnding) col.addView(Ui.bigButton(ctx, "Automate Turn", sizeSp = 16f) {
                     val go = { send { Session.dmAutomateTurn(it) } }
                     // A player's turn is theirs: never automated by a stray tap.
                     if (acting.isPc) AlertDialog.Builder(ctx).setMessage("Automate ${acting.name}'s turn? Their saves are rolled and their turn ends.")
@@ -963,9 +963,9 @@ class InitiativeScreen(ctx: Context, onError: (Throwable) -> Unit) : LiveScreen<
      * each with its own Roll — a player's with its fudge, its Circumstance and Approve — and,
      * once rolled, what it will do, which Change edits.
      */
-    private fun dmTurnSaves(col: LinearLayout, saves: List<com.dividetask.crimsonsteel.data.TurnSave>) {
+    private fun dmTurnSaves(col: LinearLayout, saves: List<com.dividetask.crimsonsteel.data.TurnSave>, ending: Boolean) {
         if (saves.isEmpty()) return
-        col.addView(Ui.sectionHeader(ctx, "Afflictions due"))
+        col.addView(Ui.sectionHeader(ctx, if (ending) "End of turn saves" else "Afflictions due"))
         for (s in saves) {
             val card = Ui.card(ctx)
             card.addView(Ui.text(ctx, s.label, 16f, Ui.TEXT, bold = true))
@@ -2505,7 +2505,8 @@ card: LinearLayout, d: Initiative, opt: TurnOption) {
     }
 
     private fun resultText(line: com.dividetask.crimsonsteel.data.RollLine, final: List<Int>): String {
-        val n = line.successes ?: com.dividetask.crimsonsteel.dice.DiceRules.dois(final, line.tn, line.startingValue, line.failureModifier)
+        val n = line.successes ?: com.dividetask.crimsonsteel.dice.DiceRules.dois(final, line.tn, line.startingValue, line.failureModifier,
+            line.criticalModifier ?: com.dividetask.crimsonsteel.dice.DiceConfig.CRITICAL_MODIFIER)
         val crits = final.count { it == com.dividetask.crimsonsteel.dice.DiceConfig.DIE_SIZE }
         val waiting = if (line.status == "submitted") " (waiting for the DM)" else ""
         return Ui.successes(n) +
@@ -2522,7 +2523,8 @@ card: LinearLayout, d: Initiative, opt: TurnOption) {
         val die = { rng.nextInt(1, com.dividetask.crimsonsteel.dice.DiceConfig.DIE_SIZE + 1) }
         // Rolled as usual, then — before Luck — landed where the DM wants it, if anywhere.
         val initial = com.dividetask.crimsonsteel.dice.DiceRules.fudge(
-            List(line.diceCount) { die() }, line.tn, line.startingValue, p.roll?.fudge)
+            List(line.diceCount) { die() }, line.tn, line.startingValue, p.roll?.fudge,
+            ace = line.criticalModifier ?: com.dividetask.crimsonsteel.dice.DiceConfig.CRITICAL_MODIFIER)
         val (final, rerolled) = com.dividetask.crimsonsteel.dice.DiceRules.applyRerolls(
             initial, line.tn, line.positiveReroll, line.negativeReroll, line.conditionReroll, die)
         shownRolling += line.taskId

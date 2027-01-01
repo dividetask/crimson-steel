@@ -77,6 +77,9 @@ Rage Exhaustion Minutes: 10
 
 Set Value Spend Ratio: 1   #DELETE ME
 
+# Burning N is the damage that sets its target alight divided by this.
+Burning Damage Divisor: 10
+
 Falling Damage Per 10 Feet: 2
 Falling Damage Distance Step: 10
 Falling Damage Threshold: 5
@@ -112,7 +115,7 @@ damage_types:
     parent: elemental
     severity: moderate
     mechanics:
-      - { kind: damage_per_hit, amount: 1 }
+      - { kind: damage_bonus, amount: 1 }
       # Fire damage dealt reduces the target's Bleeding by constant + that damage.
       - { kind: reduce_bleeding, constant: 5 }
       # A weapon whose extra dice are this type inflicts no Bleeding.
@@ -122,19 +125,25 @@ damage_types:
     parent: elemental
     severity: minor
     mechanics:
-      - { kind: inflict, effect: shock, amount: damage_dealt }
+      # A hit that deals `at_least` lays the Effect Name for `turns` of the target's own turns.
+      - { kind: inflict, effect: hampered, at_least: 5, turns: 1 }
 
   acid:
     parent: elemental
     severity: moderate
     mechanics:
       - { kind: apply_acid_counter }
+      # Also deals its damage to the armor worn (equipment_design.md → Hardness and durability).
+      - { kind: corrode_armor }
 
   electricity:
     parent: elemental
     severity: moderate
     mechanics:
-      - { kind: bonus_successes_against, armor: metal, amount: 2 }
+      # Shock of the damage dealt divided by `divisor`, rounded down.
+      - { kind: inflict, effect: shock, divisor: 4 }
+      # On the attack or casting Roll against a wearer of metal armor.
+      - { kind: circumstance_against, armor: metal, amount: 1 }
 
   emotional:
     severity: minor
@@ -143,10 +152,18 @@ damage_types:
 
   force:
     severity: moderate
+    mechanics:
+      # Spiritual Weapon inflicts no Bleeding.
+      - { kind: no_weapon_bleed }
 
-  # Vicious weapons' typed damage.
+  # No Spell deals it yet.
+  necrotic:
+    severity: major
+    mechanics:
+      # Heals what it would have dealt, the worst wounds first.
+      - { kind: heal_instead, when: target_has_subtype:undead }
+
+  # Vicious weapons and Call of Kali Ma.
   demonic:
+    severity: major
 
-Metal Armor Categories:
-  - medium
-  - heavy

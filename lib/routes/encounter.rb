@@ -489,14 +489,13 @@ helpers do
 
   # The check of a Break Free (encounter_design.md → Break Free): the better
   # of Athletics and Acrobatics, at its Dice Cap, with the Creature's own
-  # Condition Modifiers on that check (held's penalty to Strength checks
-  # among them). Better: the higher bonus, then Prowess, then Athletics.
+  # Condition Modifiers on that check, held's left out. Better: the higher bonus, then Prowess, then Athletics.
   def break_free_roll(combatant)
     acc = (Creatures.lookup(combatant[:creature_id]) rescue nil) or return nil
     held = encounter_state.break_free_condition(combatant[:id]) || {}
     if held[:save]
       return escape_save_roll(combatant, acc, held[:save].to_s, held.dig(:escape, 'descriptors'),
-                              except: (held[:name] if held.dig(:escape, 'unpenalized')))
+                              except: held[:name])
     end
     check = held[:check]
     return break_free_attribute_roll(combatant, acc, check.to_s) if check
@@ -504,7 +503,7 @@ helpers do
       roll = CreatureSheet.skill_roll(acc, skill) or next
       attr = Proficiencies.attribute_for(skill).to_s
       mods = %W[ability_checks #{attr}_checks #{attr}_skill_checks].flat_map do |key|
-        CreatureModifiers.check_modifiers(acc, key)
+        CreatureModifiers.check_modifiers(acc, key, except: 'held')
       end
       bpl = roll[:bonus_penalty_list] + mods
       tn  = DiceResolution.compute_target_number(bpl)
@@ -688,7 +687,9 @@ end
     saves.map do |f|
       ri   = roll_inputs_for(acc, "#{f[:attribute]}_save", attribute_override: f[:attribute].to_sym)
       mods = [ri[:competency_modifier]].compact
-      mods += CreatureModifiers.save_modifiers(acc, f[:attribute], descriptors: f[:descriptors]) if acc
+      # A Turn Save is against its damage, not against the Condition.
+      against = f[:damage] ? nil : f[:conditions].map { |c| c[:name] }
+      mods += CreatureModifiers.save_modifiers(acc, f[:attribute], descriptors: f[:descriptors], except: against) if acc
       { creature: { id: combatant[:creature_id], name: tracker_name(combatant), tier: tier },
         # A Condition laid before casts noted their caster's Tier saves as against an equal.
         affliction: { name: f[:key], potency: 0, inflicter_tier: (f[:caster_tier] || tier).to_i },
@@ -697,9 +698,10 @@ end
     end
   end
 
-  # Every save rolled before the Combatant's turn starts.
+  # Every save rolled before the Combatant's turn starts, or before it ends.
   def turn_saves_due(combatant)
-    combatant ? start_of_turn_saves(combatant) + free_turn_saves(combatant) : []
+    return [] unless combatant
+    (encounter_state.turn_ending?(combatant[:id]) ? [] : start_of_turn_saves(combatant)) + free_turn_saves(combatant)
   end
 
   def downtime_cards
@@ -1293,10 +1295,9 @@ post '/encounter/advance_turn' do
   require_dm!
   # End Turn is not offered before Start Turn: a page from before then asks for nothing.
   acting = encounter_state.acting_combatant_id
-  redirect(back || '/encounter') if acting && !encounter_state.turn_started?(acting)
-  end_turn!
+  redirect(back || '/encounter') if acting && !encounter_state.turn_under_way?(acting)
   # The turn is over: its dice leave every phone.
-  action_flows.clear_table!
+  request_end_turn!
   redirect back || '/encounter'
 end
 
@@ -1784,6 +1785,7 @@ helpers do
     save = Array(v['save']).first || (area.is_a?(Hash) ? Array(area['on_enter']).first : nil)
     save = placed_save(area) if placed
     return [] if placed && !save
+    return [] if save.nil? && v['affliction']
     attr = save && save['attribute'].to_s
     die     = DiceResolution.config.die_size
     base_tn = DiceResolution.config.base_target_number
@@ -1807,11 +1809,16 @@ helpers do
       acc = Creatures.lookup(c[:creature_id]) rescue nil
       ri  = attr ? roll_inputs_for(acc, "#{attr}_save", attribute_override: attr.to_sym) : {}
       bpl = ri[:competency_modifier] ? [ri[:competency_modifier]] : []
-      bpl += CreatureModifiers.save_modifiers(acc, attr, descriptors: save_descriptors(v)) if acc && attr
+      bpl += CreatureModifiers.save_modifiers(acc, attr, descriptors: save_descriptors(v), except: save_conditions(save)) if acc && attr
       # Each caught creature's Inherent Tier Bonus rides its Save Roll — the
       # Inherent crossing is what Check Resolution derives Ascendancy from.
       bpl += Encounter::Attack.defender_tier_bonuses(defender_tier: ((acc&.tier rescue nil) || 0), inherent_table: inh_table)
-      { id: "save-#{c[:id]}", side: 'opposing', creature_name: tracker_name(c),
+      # One casting Roll meets every creature, so what it gains against metal
+      # armor is taken off that wearer's Save alone, and crosses to nobody.
+      metal = metal_armor_bonuses(c[:id], Array(v['damage_type']))
+      no_cross = metal.any? && bpl.none? { |type, _| type == DiceResolution::CIRCUMSTANCE } ? [DiceResolution::CIRCUMSTANCE] : []
+      bpl += metal.map { |type, n, why| [type, -n, why] }
+      { id: "save-#{c[:id]}", no_propagate: no_cross, side: 'opposing', creature_name: tracker_name(c),
         roll_name: (attr ? "#{attr_label(attr)} save" : 'Save'),
         die_size: die, tn: base_tn, starting_value: 0, base_tn: base_tn,
         bonus_penalty_list: bpl, dice_count: ri[:dice_cap].to_i, speed: 0, excluded: false }
@@ -1893,6 +1900,9 @@ helpers do
       unless payload['begin'] || payload['channel_id']
         zone = (place_spell_area_zone!(payload) rescue nil) unless creature_saved_area?(payload, result)
         result = result.merge(zone: zone) if zone
+        if zone && save_enters?(spell_variant_definition(payload.dig('spell', 'name'), payload.dig('spell', 'tier')))
+          ask_saves_of_the_caught!(result, zone[:source_id])
+        end
         # Kept on the cast that placed it, so its end removes that Zone alone.
         if zone && (entry_id = result.dig(:sustain, :id))
           encounter_state.note_cast_zone(caster_id, entry_id, zone[:source_id])

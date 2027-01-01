@@ -106,7 +106,7 @@ Skill picks read `unmodified_attribute_value(:int)`, so ability damage does not 
 
 | Flow | Route | Code |
 | --- | --- | --- |
-| New character | `/api/creation*` | `PlayerCreation`, `CreationTutorial`, `CreationScreen.kt`. Choices stay in the app until Confirm. |
+| New character | `/api/creation*` | `PlayerCreation`, `CreationTutorial`, `TutorialDiagrams`, `CreationScreen.kt`; `bin/tutorial_walkthrough.rb` prints what a character is shown. Choices stay in the app until Confirm. |
 | Level up | `/api/level_up` | `LevelUpWizard`, `LevelUpScreen.kt`. The levels owed are in `data/level_targets.json`. |
 
 ## Skills and feats
@@ -364,6 +364,7 @@ Inflicting it again adds potency, keeps the higher tier and does not move the sc
 - Players receive only the active map (`atlas_map_snapshot`). The server leaves out hidden tokens, tokens under fog and `dm_only` drawings.
 - Fog and terrain are both sent, and the app paints the fog on top. Never treat what is under fog as secret from the device.
 - A spell's zone is two records with one `source_id`: its shape in Atlas and its effect in Conditions. Create and remove both.
+- A zone's saves on entering and at the end of a turn wait in the state's `area_saves` until the DM approves them (`lib/encounter/area_saves.rb`, `lib/routes/encounter_area_saves.rb`). Move a combatant's token with `move_token_through_areas!`, never with `move_token` alone, or nothing is asked.
 - No zone is made for an instant spell, an aimed cone, or when no map is active.
 
 ### Chronicle, scenes and checks
@@ -432,7 +433,7 @@ The Player's Manual is the rule. Where the code differs, change the code. Remove
 | Casting check when hurt | The hook; it always passes | `apply_damage`, `lib/encounter/state.rb` |
 | Shaking a spell off | `target_escape_save`, not read | The turn options in `lib/routes/api.rb` |
 | Putting out burning | The DM removes it | Same |
-| Zones that act when entered or at the end of a turn | Stored, never run | `lib/atlas.rb`, `lib/encounter/state.rb` |
+| Saves at the start of a turn in a Zone (Smoke Cloud, Shooting Stars), of a Token dragged through a Zone and out, or of one a Zone moves over | Text; the Game Master calls for them | `lib/encounter/area_saves.rb` |
 | Damage written in a save's outcome (Call of Kali Ma) | Only named effects apply | `encounter_cast_resolution.rb` |
 | Confused | Text; data not read | `lib/encounter/state.rb` |
 | Grudge: the penalty and bonus on attacks, and the Wisdom save before each attack on anyone but its caster | The save when cast; the rest is the DM's | `encounter_attack_ui.rb`, `encounter_cast_ui.rb` |
@@ -448,7 +449,7 @@ The Player's Manual is the rule. Where the code differs, change the code. Remove
 | Wall of Force: where the wall stands, pushing through it, and the penalty on ranged attacks through it | Text; the Game Master draws the wall and rolls its Strength. The app marks only the cage's area | Atlas, `lib/encounter/` |
 | Difficult terrain's double movement, on every spell and Map | Text; the Game Master counts it | Atlas |
 | Suffocation | Text: the Game Master calls for each Endurance check and adds the fatigue and the damage | Conditions |
-| Shape Stone: the penalty to dodge, Quicksand's Strength save after a failed Dexterity save, sinking past held, and the ground hardening | The app asks the Dexterity save at the cast and the Strength saves on entering and at the end of a turn, and lays held; the rest is text | `encounter_cast_ui.rb` (it reads a Spell's first Save), Conditions |
+| Shape Stone: the penalty to dodge, Quicksand's Strength save after a failed Dexterity save, sinking past held, and the ground hardening | The app asks the Dexterity save at the cast and lays held. The Strength saves on entering and at the end of a turn are stored and never run; the rest is text | `encounter_cast_ui.rb` (it reads a Spell's first Save), Conditions |
 | Blink: passing through things, being ethereal, and the attack Flicker answers | Text; Flicker is cast as a reaction, and the Game Master cancels or halves the hit | `encounter_cast_ui.rb`, Conditions |
 | Fear escalating: shaken or frightened again moves one step up (`ladder.escalates`) | Fatigue only (`FATIGUE_TRACK`) | `lib/conditions/instance.rb` |
 | The hearing ladder's penalty on spells with verbal components (`verbal_spell_checks`) | Data; initiative dice are cut, the penalty is not read | The casting check |

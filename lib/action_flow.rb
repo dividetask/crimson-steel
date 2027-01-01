@@ -279,7 +279,7 @@ class ActionFlow
         title: r['title'], bonuses: Array(r['bonuses']),
         starting_value: r['starting_value'], positive_reroll: r['positive_reroll'], negative_reroll: r['negative_reroll'],
         condition_reroll: r['condition_reroll'], condition_reroll_label: r['condition_reroll_label'],
-        failure_modifier: r.fetch('failure_modifier', -1),
+        failure_modifier: r.fetch('failure_modifier', -1), critical_modifier: r['critical_modifier'],
         rider: r['roll_id'].to_s.start_with?('rider-'), # a weapon's Damage Rider (e.g. Vicious)
         extra: COMPANION.key?(r['roll_id']), # a weapon's extra dice ("Flaming dice"), rolled with the attack
         status: t['status'], summary: t['summary'], claimed: !!t['claimed'], by: t['by'], locked: locked?(t),
@@ -878,11 +878,13 @@ class ActionFlow
   end
 
   # +failure_modifier+: what a 1 counts for (Failure Modifier; 0 for a Damage
-  # Rider, whose 1s never take damage away).
-  def self.dois(final, tn, starting_value, failure_modifier = DiceResolution.config.failure_modifier)
+  # Rider, whose 1s never take damage away). +critical_modifier+: what an Ace
+  # counts for (nil: the usual).
+  def self.dois(final, tn, starting_value, failure_modifier = DiceResolution.config.failure_modifier, critical_modifier = nil)
+    critical_modifier ||= DiceResolution.config.critical_modifier
     size = die_size
     starting_value.to_i + final.sum do |v|
-      if v == size then DiceResolution.config.critical_modifier
+      if v == size then critical_modifier.to_i
       elsif v == 1 then failure_modifier.to_i
       elsif v >= tn then 1
       else 0
@@ -965,12 +967,13 @@ class ActionFlow
              # the Circumstance is shown from its own field.
              'title' => roll_title(r), 'bonuses' => roll_bonuses(r['bonus_penalty_list']),
              'circumstance' => r['circumstance'].to_i,
-             'failure_modifier' => r.key?('failure_modifier') && !r['failure_modifier'].nil? ? r['failure_modifier'].to_i : -1 }
+             'failure_modifier' => r.key?('failure_modifier') && !r['failure_modifier'].nil? ? r['failure_modifier'].to_i : -1,
+             'critical_modifier' => r['critical_modifier']&.to_i }
     apply_traits!(spec, r, owner)
     t = roll_tasks.find { |x| x['roll']['roll_id'] == rid } ||
         new_task('builder', "roll:#{rid}", owner, 'kind' => 'roll', 'roll' => spec)
     # The dice or TN changed under it (the DM changed a step): roll again.
-    same = %w[dice_count tn starting_value positive_reroll negative_reroll condition_reroll fumble_threshold].all? { |k| t['roll'][k] == spec[k] }
+    same = %w[dice_count tn starting_value positive_reroll negative_reroll condition_reroll fumble_threshold critical_modifier].all? { |k| t['roll'][k] == spec[k] }
     t.merge!('status' => 'waiting', 'value' => nil, 'summary' => nil, 'by' => nil) unless same && t['owner_id'] == owner
     t.merge!('roll' => spec, 'owner_id' => owner, 'owner_name' => owner ? name_of(owner) : r['creature_name'].to_s,
              'claimed' => !owner.nil? && claimed.call(owner))
@@ -1170,7 +1173,7 @@ class ActionFlow
       next unless rerolled[i].nil? && ActionFlow.condition_reroll?(dice[i], r['tn'], r['condition_reroll'])
       final[i] = rerolled[i] = rng.rand(1..die_size)
     end
-    successes = ActionFlow.dois(final, r['tn'], r['starting_value'], r.fetch('failure_modifier', -1))
+    successes = ActionFlow.dois(final, r['tn'], r['starting_value'], r.fetch('failure_modifier', -1), r['critical_modifier'])
     crits = final.count(die_size)
     @rolls[r['roll_id']] = { 'successes' => successes, 'crits' => crits, 'final' => final,
                              'tn' => r['tn'], 'starting_value' => r['starting_value'] }
