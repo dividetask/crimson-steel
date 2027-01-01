@@ -89,7 +89,7 @@ A **shield** lets you block (Chapter 10). The table below marks **metal armor**.
 ### Hardness and durability
 
 @player
-Damage to items is reduced by its **hardness**. The rest comes off its **durability**.
+Damage to items is reduced by its **hardness**. The rest comes off its **durability**. At 0 durability the item is destroyed.
 
 {{table: Materials | columns: hardness=Hardness, hit_points=Durability | label: Material}}
 
@@ -101,7 +101,7 @@ Armor that has lost a share of its durability takes a penalty:
 
 {{table: Durability States | columns: lost=Share lost, penalty=Penalty | label: State}}
 
-Each penalty lowers both damage reduction and damage resilience.
+Each penalty lowers both damage reduction and damage resilience. A damaged shield takes its penalty on blocks.
 
 **Acid.** Your armor also takes the acid damage you take. Hardness does not stop the acid counter.
 
