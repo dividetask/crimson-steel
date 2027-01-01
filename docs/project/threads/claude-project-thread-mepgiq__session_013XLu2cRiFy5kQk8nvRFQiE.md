@@ -387,3 +387,16 @@ Before that he agreed to Fear's damage without the casting attribute.
 **Done (nothing changed here):** ran his version for the project chat, which answers him. It is not too weak: about 1.5 turns fleeing at Tiers 1 and 2 and 1.0 at Tier 3, then about 1 shaken. Numbers in `spells/debilitation_damage.md`. Madness and Darkness suggested as further domains; neither has a spell yet.
 
 **Open (with the author):** the domains; whether the fear penalty counts on the later save.
+
+## 33. Emotional aces count 3 for everything (2027-01-01)
+
+**Said (in the project chat):** "1. Yes to both / 2. Let's make a rule that q conditions effects never apply to saves against it / Here is an issue I see / Emotional deals 3 damage on an Ace / So the dice have two different results, one for whether it is successful and one for damage / I don't like that / I think we should consider saying all spells/effects involving the emotional descriptor treats aces as 3 successes. Then we make sure to put the emotional descriptor on any spell that deals emotional damage, and this would apply to emotional weapons"
+
+Points 1 and 2 are built in another thread.
+
+**Done (nothing changed here):** worked the idea out for the project chat, which answers him. Numbers in `spells/emotional_aces.md`.
+- It adds about 1 success to a casting roll and 1 to 4 points to the chance of a failed save. Damage stays what the book says. Nothing becomes too strong.
+- Suggested: only the caster's or attacker's roll counts aces as 3, and on a Wrathful weapon only the extra dice.
+- Terrifying Phantasm, Grand Jingle, Pitch Darkness and Wrathful weapons would need the descriptor.
+
+**Open (with the author):** whether to adopt it, and those two suggestions.
