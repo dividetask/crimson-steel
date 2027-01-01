@@ -17,6 +17,7 @@ Acid:
   subschool: conjuration
   descriptors: [acid]
   damage_type: acid
+  domains: [Ruin]
   skills: [arcana, druidic]
   save: [{ attribute: dex, fail: full, success: halved }]
   # Elemental Ladder (abilities design) sets shape, range, damage_mod and
@@ -36,6 +37,7 @@ Electricity:
   subschool: elemental
   descriptors: [electricity]
   damage_type: electricity
+  domains: [Tempest]
   skills: [arcana, druidic]
   save: [{ attribute: dex, fail: full, success: halved }]
   # Elemental Ladder (abilities design) sets shape, range, damage_mod and
@@ -55,6 +57,7 @@ Cold:
   subschool: elemental
   descriptors: [cold]
   damage_type: cold
+  domains: [Water]
   skills: [arcana, druidic]
   save: [{ attribute: dex, fail: full, success: halved }]
   # Elemental Ladder (abilities design) sets shape, range, damage_mod and
@@ -196,6 +199,7 @@ Fetch:
   name: [Fetch, Snatch, Sleight of Space, Plunder]
   school: convergence
   subschool: translocation
+  domains: [Greed]
   skills: [arcana]
   activation_time: bonus
   range: Medium
@@ -243,6 +247,7 @@ Warded Walls:
   target: object
   duration: permanent
   # Learned mostly by NPCs.
+  domains: [Hearth]
   skills: [craft_masonry, craft_carpentry, craft_glasswork]
   variant_overrides:
     - description: "Enchant up to rank*100 square feet of walls, floors, ceilings, doors or windows built with the craft. Free spirits of Tier 0 cannot pass through them; spirits already inside stay inside. An opening is a gap unless it is filled by a closed warded door or window. A full charge costs 1 mana per 100 square feet and lasts 1 day. Without a charge the magic lies dormant and blocks nothing until it is recharged. If it stays dormant for 1 week, it unravels."
@@ -479,6 +484,7 @@ Detect Magic:
   range: 60
   target: self
   duration: rank minutes
+  domains: [Knowledge]
   skills: [perform_, arcana]
   variant_overrides:
     - { range: Touch, target: object, description: "Detects every stationary magical aura that is not hidden on a creature or object you touch." }
@@ -498,6 +504,7 @@ Light:
   range: Close
   target: "1"
   duration: rank hours
+  domains: [Light]
   skills: [arcana, perform_]
   effect_hash:
     radius: [20, 30, 60, 60]   # feet
@@ -575,6 +582,7 @@ Recharge:
       fail: "0"
       success: "0"
   duration: instant
+  domains: [Artifice]
   skills: [arcana, perform_]
   items: [potion, oil]
   effect_hash:
@@ -807,6 +815,7 @@ Languages:
   name: [Childish Speech, Emergency Languages, Comprehend Languages, Fluent Languages]
   school: augury
   subschool: telepathy
+  domains: [Knowledge]
   skills: [arcana]
   range: Close
   target: "1"
@@ -872,6 +881,7 @@ Hideous Laughter:
   # A made save ends the fit; the creature is still on the ground.
   target_escape_save: { action: free, when: end of turn, attribute: wis, ends: [stunned] }
   duration: rank turns
+  domains: [Chaos]
   skills: [arcana, perform_]
   variant_overrides:
     - range: Close
@@ -944,6 +954,7 @@ Entangle:
   range: [Close, Long, Long, Long]
   save: [{ attribute: str, fail: [hampered, held], success: hampered }]
   duration: ["1 turn", "rank minutes", "rank minutes", "rank minutes"]
+  domains: [Nature]
   skills: [druidic]
   variant_overrides:
     - area: { shape: square, size: 2, texture: entangle.png, on_enter: [{ attribute: str, fail: [hampered, held], success: hampered, duration: 1 turn }], on_end_of_turn: [{ attribute: str, fail: [hampered, held], success: hampered, duration: 1 turn }] }
@@ -1061,6 +1072,7 @@ Calm:
       fail: lulled
       success: "0"
   duration: "1 turn"
+  domains: [Harmony]
   skills: [arcana, perform_]
   variant_overrides:
     - description: "Target creature makes a save or is lulled."
@@ -1159,6 +1171,7 @@ Grasp:
   range: Close
   target: ["1", "1", "1", null]
   duration: [rank turns, rank turns, rank minutes, rank minutes]
+  domains: [Strength]
   skills: [perform_]
   # One use of one Skill: twice the Tier (abilities_design.md → How big a bonus is).
   effect_hash:
@@ -1187,6 +1200,7 @@ Surface Thoughts:
       fail: "0"
       success: "0"
   duration: [rank turns, rank turns, rank minutes, rank minutes]
+  domains: [Truth]
   skills: [arcana]
   channel:
     mode: fire
@@ -1249,6 +1263,7 @@ Timely Inspiration:
   range: Close
   target: "1"
   duration: instant
+  domains: [Glory, Hope]
   skills: [perform_brass, perform_dance, perform_sing]
   # A Scroll takes a main action on its reader's own turn: too late for a check already rolled.
   no_scroll: true
@@ -1539,6 +1554,7 @@ Expeditious Retreat:
   name: [Quick Step, Personal Retreat, Rapid Escape, Wind Runners]
   school: transmutation
   subschool: enhancement
+  domains: [Travel]
   skills: [arcana]
   range: Self
   target: self
@@ -1568,6 +1584,7 @@ Expeditious Excavation:
       fail: prone
       success: "0"
   duration: permanent
+  domains: [Earth]
   skills: [druidic, arcana]
   variant_overrides:
     - { save: null, description: "Excavate and move earth, dust or sand in the area. Creatures in the area can land on their feet in the pit or move to an adjacent square as a free action. Adjacent squares gain partial concealment for 1 turn." }
@@ -1583,6 +1600,7 @@ Blindspot:
   school: enchantment
   properties: [mind_affecting]
   subschool: delusion
+  domains: [Humility]
   skills: [arcana]
   range: Close
   target: "1"
@@ -1612,6 +1630,7 @@ Darkness:
   range: Close
   target: "1"
   duration: rank hours
+  domains: [Darkness]
   skills: [arcana, perform_]
   resolution: dm
   effect_hash:
@@ -1702,6 +1721,7 @@ Death Knell:
   polarity: forced
   range: Touch
   target: "1"
+  domains: [Death]
   skills: [restricted_magic]
   save:
     - attribute: cha
@@ -1790,6 +1810,7 @@ Scry:
   prefix: [Petty, Lesser, Basic, Improved]
   school: augury
   subschool: clairvoyance
+  domains: [Secrets]
   skills: [arcana]
   target: [self, self, "1", "1"]
   duration: rank minutes
@@ -1987,6 +2008,7 @@ Fire:
   subschool: elemental
   descriptors: [fire]
   damage_type: fire
+  domains: [Fire]
   skills: [arcana, druidic]
   save: [{ attribute: dex, fail: full, success: halved }]
   # Elemental Ladder (abilities design) sets shape, range, damage_mod and
@@ -2034,6 +2056,7 @@ Phantasm:
       fail: believes_illusion
       success: "0"
   duration: "rank turns"
+  domains: [Madness]
   skills: [arcana, perform_percussion, perform_ventriloquism]
   # Lives only in the targets' minds, built from their own knowledge.
   channel:
@@ -2100,6 +2123,7 @@ Vigor:
   range: Touch
   target: "1"
   duration: rank minutes
+  domains: [Life]
   skills: [arcana, druidic]
   variant_overrides:
     - { modifiers: [{ target: con, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus to Constitution." }
@@ -2134,6 +2158,7 @@ Insight:
   range: Touch
   target: "1"
   duration: rank minutes
+  domains: [Wisdom]
   skills: [arcana, druidic]
   variant_overrides:
     - { modifiers: [{ target: wis, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus to Wisdom." }
@@ -2196,6 +2221,7 @@ Disguise:
   target: self
   save: [{ attribute: int, save_target: observers, fail: "0", success: "0" }]
   duration: rank hours
+  domains: [Trickery]
   skills: [arcana, perform_woodwind, perform_act]
   variant_overrides:
     - duration: rank*10 minutes
@@ -2283,6 +2309,7 @@ Distract:
   school: enchantment
   properties: [mind_affecting]
   subschool: delusion
+  domains: [Cunning]
   skills: [arcana]
   range: Close
   target: "1"
