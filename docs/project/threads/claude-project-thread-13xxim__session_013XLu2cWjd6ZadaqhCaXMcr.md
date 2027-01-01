@@ -1275,3 +1275,19 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** the line is gone from the book and the app. The app never checked for breathing, so only the text changed.
 
 **Open:** the other shorter rule texts; he asked to be reminded of them.
+
+## 133. The shorter rules, and armor penalties (2027-01-01)
+
+**Asked** (Brett, project chat, 04:47), on the shorter versions sent to him: "All types. Penalties apply only when a spell says so. Why do we need to say that?" "Remove this: 'A poison cloud adds its potency each turn. Only the first adds your successes.' There is no reason to specify this. Every round adds successes, just most spells only roll on the first round." "Hardness. Damage to items is reduced by its hardness. The rest comes off its durability." "Mechanically shields and weapons are the same thing. Each penalty lowers both damage reduction and damage resilance." "Remove this: Sunder. Attack a creature's armor instead of the creature. […]" "Otherwise good".
+
+**Done:** the other shorter texts are in the book and the app as sent: sickened, acid, fire, cold, electricity, necrotic, afflictions from spells, acid on armor. The lines he rejected are out, with the longer ones they were to replace. Hardness and penalties read as he wrote them. In the app a penalty on armor now comes off both its damage reduction and its resilience; before, it came off the resilience only once the reduction was gone. Neither goes below 0.
+
+**Sunder:** its only text was the Sunder feat, so the feat is out of the list; nobody in the campaign data holds it. The DM can still set the durability an item has lost.
+
+**Open:** whether attacking armor goes from the game altogether. Weapons have no hardness or durability numbers, so only armor and shields can be damaged.
+
+## 134. Penalties: no line about being destroyed (2027-01-01)
+
+**Asked** (Brett, project chat, 04:48): "Wait. Remove this last line. Penalties. Each penalty lowers both damage reduction and damage resilience. At 0 durability the armor is destroyed. The item is destroyed based upon durability not penalities. I don't know why you put that in".
+
+**Done:** the rule reads only "Each penalty lowers both damage reduction and damage resilience." Items are still destroyed at 0 durability in the app.

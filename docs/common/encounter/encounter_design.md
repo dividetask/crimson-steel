@@ -168,10 +168,6 @@ Physical damage (bludgeoning, slashing and piercing) is split by severity (Chapt
 
 {{table: damage_type_effects.yaml > Damage Type Effects | columns: severity=Severity, effect=Effect, lighter=Penalty (lighter), heavier=Penalty (heavier) | label: Damage type}}
 
-A spell that also inflicts one of the **penalties** says so. The damage does not do it by itself.
-
-Necrotic damage heals undead by what it would have dealt: major wounds first, then moderate, then minor.
-
 Chapter 9 says what acid does to armor (*Hardness and durability*).
 
 Fire, cold, acid and electricity are **elemental** damage.

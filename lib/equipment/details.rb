@@ -127,11 +127,10 @@ module Equipment
       base_hardness = mat['hardness']
       increment = cat_defaults['resilience_increment']
       wear = durability(stack, catalog)
-      # Wear comes off the Damage Reduction, what that cannot cover off the Resilience.
+      # Wear comes off the Damage Reduction and the Resilience alike.
       reduction = cat_defaults['damage_reduction']
       resilience = increment.nil? ? 0 : stack.tier * increment
-      penalty = reduction.nil? || wear.nil? ? 0 : wear[:penalty]
-      over = [penalty - reduction.to_i, 0].max
+      penalty = wear ? wear[:penalty] : 0
 
       base.merge(
         damage_reduction: reduction && [reduction - penalty, 0].max,
@@ -142,7 +141,7 @@ module Equipment
         hit_points_formula: mat['hit_points'],
         thickness: cat_defaults['thickness'],
         resilience_increment: increment,
-        resilience: [resilience - over, 0].max,
+        resilience: [resilience - penalty, 0].max,
         is_metal_armor: !!defn['metal']
       )
     end

@@ -167,12 +167,6 @@ Ranged Mobility:
   category: Active Attack
   description: "After each ranged attack you can take an additional 5 foot step even if you have already. This movement provokes attacks of opportunity. Each 5 foot step costs 1 die plus an additional die for each square of movement you have made this turn."
 
-Sunder:
-  skill: combat
-  category: Active Attack
-  prerequisites: [{attribute: str}]
-  description: "You can attempt to sunder a creature's armor even if that armor is natural, such as a shell or tough hide. Make an attack as normal, but it strikes the armor instead of the creature. Its damage, less the armor's hardness, comes off the armor's durability. A magical weapon ignores as much of the armor's magical hardness as its own bonus would give. Natural armor has no hardness or durability: treat it as though it were four times as effective, and every four points of damage you do reduces it by 1. That is healed by 1 for every point of moderate healing the creature receives."
-
 Trip:
   skill: athletics
   category: Active Attack

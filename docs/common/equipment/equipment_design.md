@@ -89,7 +89,7 @@ A **shield** lets you block (Chapter 10). The table below marks **metal armor**.
 ### Hardness and durability
 
 @player
-Armor and shields have **hardness** and **durability**, from their material and thickness. Hardness comes off damage aimed at the armor itself, not at its wearer. What is left comes off the armor’s durability.
+Damage to items is reduced by its **hardness**. The rest comes off its **durability**.
 
 {{table: Materials | columns: hardness=Hardness, hit_points=Durability | label: Material}}
 
@@ -101,9 +101,9 @@ Armor that has lost a share of its durability takes a penalty:
 
 {{table: Durability States | columns: lost=Share lost, penalty=Penalty | label: State}}
 
-The worse penalty replaces the other. It comes off the armor’s damage reduction, and what that cannot cover comes off its damage resilience. A shield takes it on your blocks. Armor with no durability left is **destroyed** and does nothing.
+Each penalty lowers both damage reduction and damage resilience.
 
-**Acid.** When a hit deals you acid damage, your armor takes that damage too, less its hardness. What your acid counter deals you each turn (Chapter 11) your armor also takes, ignoring hardness.
+**Acid.** Your armor also takes the acid damage you take. Hardness does not stop the acid counter.
 
 *Example.* You wear plate mail, with hardness 10 and durability 90, and acid deals you 14 damage. The plate loses 4. On your next turns you take 7, 3 and 1, and so does the plate: it has 75 left.
 
@@ -492,6 +492,8 @@ A Weapon's `base_damage` is its **damage field** — the amount the weapon adds 
 Input: a Stack with `category == Armor`.
 
 Returns *Get Item Details* extended with: `damage_reduction`, `material`, `base_hardness`, `effective_hardness` (the Material's plus the magic bonus's), `durability` (`{hardness, max, left, state, penalty}`: `max` is the Material's formula plus the magic bonus's, `state` one of the Durability States, `destroyed`, or absent while the item is fine), `hit_points_formula`, `thickness`, `resilience_increment`, `resilience` (`tier × increment`; 0 for Shields and Armor with null increment), `is_metal_armor` (the catalog entry's `metal` flag; default false).
+
+The durability `penalty` comes off both `damage_reduction` and `resilience`, neither going below 0; a Shield, which has neither, takes it on its Blocks. Of the Durability States reached only the worst counts, and a destroyed item gives nothing.
 
 ### Damage Armor
 
@@ -1244,7 +1246,7 @@ campaign data, not Equipment rules.
 - **Validation that Property references on Loot Table rows exist in the Properties catalog.**
 - **Cross-config validation** (`tier_hidden_for` Categories real, Material names declared, etc.).
 - **Migration if a future Property is named `none`.** The reserved key in `properties_weighted` collides.
-- **Repair, and what else can break.** Craft checks to repair armor are to come: until then the DM sets the durability lost on the sheet's Inventory. Only body armor is damaged by the server (acid). A Sunder is applied by the DM. Weapons, rings and cloaks have no hardness or durability.
+- **Repair, and what else can break.** Craft checks to repair armor are to come: until then the DM sets the durability lost on the sheet's Inventory. Only body armor is damaged by the server (acid). Weapons, rings and cloaks have no hardness or durability.
 - **Removing a Provenance Mark.** Not designed.
 - **Crafting.** Essence Shards are priced but the rules that spend them are not designed.
 - **Tattoo removal.** A spell is planned; it will have its own drawbacks.

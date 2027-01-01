@@ -88,7 +88,7 @@ and "one exotic weapon" are not defined yet.
 **Its text only**, with what each waits on:
 
 - **An option on the attack** — Focused Shot, Charged Strike,
-  Feint, Knock Back, Trip, Sunder, Grab, Cleave, Greater Cleave, Riposte, Trap Weapon,
+  Feint, Knock Back, Trip, Grab, Cleave, Greater Cleave, Riposte, Trap Weapon,
   Defensive Fighting, Parry Allies, Shield Ally, Duel Wielding,
   Multiattack: each needs its own step in the attack, on the page and in the
   app.

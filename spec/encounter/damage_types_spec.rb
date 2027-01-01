@@ -19,7 +19,7 @@ RSpec.describe 'What the damage types do' do
 
     it 'prints in the book with the config values filled in' do
       html = CommonDocs.render_design(CommonDocs.concepts.find { |c| c.key == 'encounter' }, audience: :player)
-      expect(html).to match(/deals 5 or more damage leaves the target hampered.*partially.frozen/im)
+      expect(html).to match(/5 or more damage leaves the target hampered for 1 turn.*partially.frozen/im)
       types.values.filter_map { |t| t['design_note'] }.each { |note| expect(html).not_to include(CGI.escapeHTML(note)) }
     end
   end

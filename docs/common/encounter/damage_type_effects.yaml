@@ -14,22 +14,22 @@
 Damage Type Effects:
   fire:
     severity: "{{damage_types > fire > severity}}"
-    effect: "+{{damage_types > fire > mechanics > 0 > amount}} damage, always, even when reductions leave none. Lowers the potency of the target's bleeding by {{damage_types > fire > mechanics > 1 > constant}} plus the damage dealt. A weapon with the fire property causes no bleeding."
+    effect: "+{{damage_types > fire > mechanics > 0 > amount}} damage, even when reduced to 0. Lowers bleeding by {{damage_types > fire > mechanics > 1 > constant}} + the damage dealt. Fire weapons cause no bleeding."
     lighter: burning
     design_note: "The Spell's text names something that keeps burning, such as oil."
   cold:
     severity: "{{damage_types > cold > severity}}"
-    effect: "A hit that deals {{damage_types > cold > mechanics > 0 > at_least}} or more damage leaves the target hampered until the end of its next turn."
+    effect: "{{damage_types > cold > mechanics > 0 > at_least}} or more damage leaves the target hampered for {{damage_types > cold > mechanics > 0 > turns}} turn."
     lighter: partially frozen
     heavier: frozen
   acid:
     severity: "{{damage_types > acid > severity}}"
-    effect: "The damage dealt is added to the target's acid counter. It also damages the target's armor."
+    effect: "Adds to the target's acid counter and damages its armor."
     lighter: sickened
     heavier: nauseated
   electricity:
     severity: "{{damage_types > electricity > severity}}"
-    effect: "The target gains shock equal to the damage dealt divided by {{damage_types > electricity > mechanics > 0 > divisor}}. +{{damage_types > electricity > mechanics > 1 > amount}} circumstance on the roll against metal armor."
+    effect: "1 shock per {{damage_types > electricity > mechanics > 0 > divisor}} damage. +{{damage_types > electricity > mechanics > 1 > amount}} circumstance against metal armor."
     lighter: distracted
     heavier: stunned
   radiant:
@@ -50,7 +50,7 @@ Damage Type Effects:
     design_note: "The Spell says how far."
   necrotic:
     severity: "{{damage_types > necrotic > severity}}"
-    effect: "Undead are healed by it instead of hurt."
+    effect: "Heals undead instead."
     lighter: winded
     heavier: tired
     design_note: "Only for restricted Spells and some clerical domains."
