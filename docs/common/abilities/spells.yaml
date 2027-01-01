@@ -2389,7 +2389,7 @@ Dazzle:
     - { description: "A spark of light before target creature's eyes: it makes a save or is dazzled." }
     - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in the area makes a save or is dazzled." }
     - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point }, save: [{ attribute: dex, fail: clouded_vision, fumble: blind, success: dazzled }], target_escape_save: { action: full turn, attribute: dex, on_success: step_down }, description: "Every creature in the area makes a save or has clouded vision; on a fumble it is blinded, and on a success it is dazzled. They can spend a full round action to make a new save to reduce the severity of this condition by one step." }
-    - { range: Long, target: null, area: { shape: circle, size: 6, anchor: point }, save: [{ attribute: dex, fail: blind, success: clouded_vision }], description: "Every creature in the area makes a save or is blinded; on a success it has clouded vision." }
+    - { range: Long, target: null, area: { shape: circle, size: 6, anchor: point }, save: [{ attribute: dex, fail: blind, success: clouded_vision }], target_escape_save: { action: full turn, attribute: dex, on_success: step_down }, description: "Every creature in the area makes a save or is blinded; on a success it has clouded vision. They can spend a full round action to make a new save to reduce the severity of this condition by one step." }
   description: "A flash of light that spoils a creature's sight."
 
 Diagnose:
