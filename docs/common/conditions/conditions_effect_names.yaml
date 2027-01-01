@@ -388,6 +388,12 @@ Effect Names:
     mechanics:
       - kind: display
 
+  covetous:
+    description: "You must have the object. You spend your turns taking it, by force if someone else holds it. While you hold it, you attack only those who try to take it."
+    mechanics:
+      - kind: display
+        text: "Must have the object, and takes it by force. Holding it, attacks only those who try to take it. Resolved by the DM."
+
   dominated:
     description: "The target obeys the commands of the creature that dominates it."
     ladder: { less_severe: compelled }

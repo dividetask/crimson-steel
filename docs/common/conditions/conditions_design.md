@@ -147,6 +147,7 @@ Dazzled, clouded vision and blind are one ladder, from least to most severe; so 
 | charmed | You treat the creature that charmed you as a trusted ally. |
 | enthralled | You want to do whatever the creature that enthralled you requests. |
 | compelled | You are forced to obey a command. |
+| covetous | You must have the object. You spend your turns taking it, by force if someone else holds it. While you hold it, you attack only those who try to take it. |
 | dominated | You obey the commands of the creature that dominates you. |
 | lulled | You take no aggressive action. It ends when a hostile action is aimed at you or an ally. |
 | despondent | You cannot move, and you have no reactions. |
