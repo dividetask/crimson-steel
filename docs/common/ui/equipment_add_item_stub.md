@@ -27,7 +27,7 @@ Below: Submit button.
 Required:
 - The Creature roster — Creatures' *List Creatures*.
 - The Equipment catalog — Item Categories, Item Types per Category, Properties (with Subtypes where applicable), per-Item Tier surcharge tables. The parent page supplies these from the loaded `equipment_config.yaml`.
-- Viewer role — `dm` or `player`. Players may add items only to Creatures they control (the parent page enforces this; the form itself does not gate selection).
+- The form surfaces every Creature in the Owner dropdown.
 
 ## Behavior
 
@@ -37,7 +37,7 @@ Required:
 
 ## Ownership
 
-Player viewers may submit only when the chosen Owner is a Creature they control. The parent page is responsible for validating ownership before resolving the *Add Item* call — the form itself surfaces every Creature in the dropdown.
+The parent page resolves the *Add Item* call for whichever Owner is chosen.
 
 ## Composition
 

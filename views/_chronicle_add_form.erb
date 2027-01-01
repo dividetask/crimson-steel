@@ -3,18 +3,14 @@
   chronicle_scene_staging_stub.md.
 
   Locals:
-    kind             — :note or :creature
+    kind             — :note, :creature or :scene
     chapters         — list of chapters
     current_chapter  — default chapter
     player_creatures — list for the hidden_from checklist
     default_active   — boolean (true on the scene staging panel)
-    owner_id         — optional fixed owner_id (for player-owned notes)
 %>
 <form method="post" action="/chronicle/entries" enctype="multipart/form-data" class="ce-add-form">
   <input type="hidden" name="entry_type" value="<%= kind %>">
-  <% if defined?(owner_id) && owner_id %>
-    <input type="hidden" name="owner_id" value="<%= owner_id %>">
-  <% end %>
 
   <div class="ce-add-row">
     <% if kind == :creature %>
@@ -25,7 +21,7 @@
     <% end %>
     <label class="ce-field">
       <span><%= kind == :creature ? 'Title suffix' : 'Title' %></span>
-      <input type="text" name="title" <%= kind == :note ? 'required' : '' %>>
+      <input type="text" name="title" <%= kind == :creature ? '' : 'required' %>>
     </label>
     <label class="ce-field">
       <span>Chapter</span>
@@ -58,6 +54,9 @@
     <span>Image</span>
     <input type="file" name="image" accept="image/png,image/jpeg,image/gif,image/webp">
   </label>
+  <% if kind == :scene %>
+    <%= erb :_scene_fields, locals: { entry: nil } %>
+  <% end %>
   <% if kind == :creature %>
     <label class="ce-field">
       <span>Token</span>
@@ -66,17 +65,20 @@
   <% end %>
 
   <div class="ce-add-row ce-add-flags">
-    <label class="ce-checkbox">
-      <input type="checkbox" name="shared" value="true" checked>
-      <span>Shared with players</span>
-    </label>
+    <%# A Scene stays private until the DM brings the party to it. %>
+    <% unless kind == :scene %>
+      <label class="ce-checkbox">
+        <input type="checkbox" name="shared" value="true" checked>
+        <span>Shared with players</span>
+      </label>
+    <% end %>
     <label class="ce-checkbox">
       <input type="checkbox" name="active" value="true" <%= (defined?(default_active) && default_active) ? 'checked' : '' %>>
       <span>Active (in current scene)</span>
     </label>
   </div>
 
-  <% if player_creatures && !player_creatures.empty? %>
+  <% if kind != :scene && player_creatures && !player_creatures.empty? %>
     <fieldset class="ce-add-hidden">
       <legend>Hidden from</legend>
       <% player_creatures.each do |pc| %>
@@ -89,6 +91,6 @@
   <% end %>
 
   <button type="submit" class="ce-btn ce-btn-primary">
-    Add <%= kind == :creature ? 'Creature Reference' : 'Note' %>
+    Add <%= { creature: 'Creature Reference', scene: 'Scene' }[kind] || 'Note' %>
   </button>
 </form>

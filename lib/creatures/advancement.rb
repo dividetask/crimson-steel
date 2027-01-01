@@ -26,11 +26,26 @@ module Creatures
     end
 
     # True when the Class is flagged `npc_class: true` — an enemy/NPC-only
-    # Class (e.g. `warrior`, `commoner`) that should not be offered in the
+    # Class (e.g. `warrior`, `serf`) that should not be offered in the
     # player-character class picker.
     def npc_class?(key)
       entry = classes[key.to_s]
       !!(entry && entry['npc_class'])
+    end
+
+    # Spell versions a Class picking by `filter` (a casting Skill prefix, or
+    # `any`) chooses from, by Tier then name: [{ key:, label:, tier:, series: }].
+    def spell_pool(filter)
+      filters = Array(filter).map(&:to_s)
+      Abilities.catalog.catalog.flat_map do |name, entry|
+        next [] unless entry['type'] == 'spell' && !entry['advanced']
+        skills = Array(entry['skills']) # none: a domain's spell, a Cleric's alone
+        next [] unless filters.empty? || filters.include?('any') ||
+                       skills.any? { |s| filters.any? { |f| s.to_s.start_with?(f) } }
+
+        SpellPoints.versions(name).reject { |v| v[:advanced] }
+                   .map { |v| { key: v[:name], label: v[:name], tier: v[:tier], series: name } }
+      end.sort_by { |s| [s[:tier], s[:label]] }
     end
 
     # Class keys selectable by player characters: every Class except those
@@ -38,6 +53,41 @@ module Creatures
     def pc_class_keys
       classes.reject { |_k, entry| entry['npc_class'] }.keys
     end
+
+    # The Skill a Class casts its Spells with (creatures_design.md → Casting
+    # Skill): a Skill key, or a family of them (`perform_`). nil for a Class
+    # that names none.
+    def casting_skill(key)
+      class_key, sel, = spell_list(key)
+      skill = (sel && key.to_s.include?(LIST_MARK) ? sel['casting_skill'] : (look_up_class(class_key) || {})['casting_skill']).to_s
+      skill.empty? ? nil : skill
+    end
+
+    # Between a Class key and the name of a second spell list it keeps
+    # (`mystic_theurge@arcane`): a Mystic Theurge's arcane spells.
+    LIST_MARK = '@'.freeze
+    # A second list's selection block, and where its picks are kept.
+    EXTRA_LISTS = { 'arcane' => %w[arcane_selection arcane_spellcasting] }.freeze
+
+    # Every spell list a Class Entry keeps, [list key, selection, choices key]:
+    # its own (`spellcasting`), then any second one.
+    def spell_lists(class_key)
+      cls = look_up_class(class_key.to_s) || {}
+      own = [[class_key.to_s, cls['spell_selection'], 'spellcasting']]
+      own + EXTRA_LISTS.filter_map do |name, (field, choice)|
+        [class_key.to_s + LIST_MARK + name, cls[field], choice] if cls[field]
+      end
+    end
+
+    # [class key, selection, choices key] of a list key (`cleric`, `mystic_theurge@arcane`).
+    def spell_list(list_key)
+      class_key, name = list_key.to_s.split(LIST_MARK, 2)
+      spell_lists(class_key).find { |k, _, _| k == list_key.to_s }&.then { |_, sel, choice| [class_key, sel, choice] } ||
+        [class_key, name ? nil : (look_up_class(class_key) || {})['spell_selection'], 'spellcasting']
+    end
+
+    # The Class key of a list key or a `class:` source's key.
+    def class_of(key) = key.to_s.split(LIST_MARK, 2).first
 
     # Look up a Class key. Returns the resolved Class Catalog Entry,
     # applying Archetype merge when the entry declares `parent_class`.
@@ -61,7 +111,8 @@ module Creatures
       merged = parent.dup
       merged['parent_class'] = archetype['parent_class']
 
-      %w[martial_advancement saves bonus_skills mana_per_level granted_spells spell_selection].each do |f|
+      %w[martial_advancement saves bonus_skills mana_per_level granted_spells spell_selection arcane_selection
+         casting_skill].each do |f|
         merged[f] = archetype[f] if archetype.key?(f)
       end
 
@@ -69,23 +120,17 @@ module Creatures
       added_unaligned = archetype['unaligned_proficiencies'] || []
       added_opposed   = archetype['opposed_proficiencies']   || []
 
-      base_aligned   = parent['aligned_proficiencies']
-      base_unaligned = parent['unaligned_proficiencies']
-      base_opposed   = parent['opposed_proficiencies'] || []
-
-      # Additive merge with cross-removal on aligned/unaligned per the
-      # design's "removed from Aligned if present there" rule.
-      if base_aligned || added_aligned.any?
-        eff_aligned = (base_aligned || []) + added_aligned
-        eff_aligned -= added_unaligned
-        merged['aligned_proficiencies'] = eff_aligned
+      # The parent's form (inclusion or inverse) is kept; the Archetype's
+      # lists only move Skills between rates (creatures_design.md → Archetype).
+      merged['opposed_proficiencies'] =
+        (parent['opposed_proficiencies'] || []) + added_opposed - added_aligned - added_unaligned
+      if parent['unaligned_proficiencies']
+        merged['unaligned_proficiencies'] = parent['unaligned_proficiencies'] + added_unaligned - added_aligned
+        merged.delete('aligned_proficiencies')
+      elsif parent['aligned_proficiencies'] || added_aligned.any?
+        merged['aligned_proficiencies'] =
+          (parent['aligned_proficiencies'] || []) + added_aligned - added_unaligned - added_opposed
       end
-      if base_unaligned || added_unaligned.any?
-        eff_unaligned = (base_unaligned || []) + added_unaligned
-        eff_unaligned -= added_aligned
-        merged['unaligned_proficiencies'] = eff_unaligned
-      end
-      merged['opposed_proficiencies'] = base_opposed + added_opposed
 
       ap = (parent['ability_progression'] || {}).each_with_object({}) do |(k, v), h|
         h[k] = v.dup

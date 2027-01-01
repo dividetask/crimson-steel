@@ -7,13 +7,13 @@ RSpec.describe 'Encounter combat-mode operations' do
   describe Encounter::CombatPool do
     it 'computes the Budget' do
       # martial 4, attribute 12, tier 0 (Turns Per Round[0] = 1):
-      # floor(((4 * 2) + 12) / 1) = 20
-      expect(described_class.budget(martial_ranks: 4, attribute: 12, tier: 0)).to eq(20)
+      # floor(((4 * Combat Pool Martial Multiplier) + 12) / 1)
+      expect(described_class.budget(martial_ranks: 4, attribute: 12, tier: 0)).to eq((4 * Encounter::Config.combat_pool_martial_multiplier) + 12)
     end
 
     it 'buys the largest pool whose tiered cost fits the Budget' do
-      # Per the design's closed form, cost(11)=10 <= 10 < cost(12)=12.
-      expect(described_class.buy(10)).to eq(11)
+      # Per the design's closed form, cost(12)=9 <= 10 < cost(13)=11.
+      expect(described_class.buy(10)).to eq(12)
     end
 
     it 'guarantees at least Combat Pool Step points' do
@@ -72,9 +72,11 @@ RSpec.describe 'Encounter combat-mode operations' do
   end
 
   describe Encounter::Severity do
-    it 'uses the catalog severity for non-physical damage (+damage_per_hit)' do
+    it 'uses the catalog severity for non-physical damage (+damage_bonus)' do
       out = described_class.compute(raw: 5, type: 'fire')
       expect(out[:severity_map]).to eq(moderate: 6)
+      expect(described_class.compute(raw: 0, type: 'fire')[:severity_map]).to eq(moderate: 1)
+      expect(described_class.compute(raw: 0, type: 'acid')[:severity_map]).to eq({})
     end
 
     it 'inherits runtime bucketing from the physical parent' do
@@ -88,10 +90,16 @@ RSpec.describe 'Encounter combat-mode operations' do
       expect(out[:side_effects]).to include(hash_including(kind: 'acid', amount: 6))
     end
 
-    it 'inflicts Shock for cold' do
-      out = described_class.compute(raw: 4, type: 'cold')
-      expect(out[:severity_map]).to eq(minor: 4)
-      expect(out[:side_effects]).to include(hash_including(kind: 'inflict', effect: 'shock', amount: 4))
+    it 'hampers for a turn with 5 or more cold damage' do
+      expect(described_class.compute(raw: 4, type: 'cold')).to include(severity_map: { minor: 4 }, side_effects: [])
+      expect(described_class.compute(raw: 5, type: 'cold')[:side_effects])
+        .to eq([{ kind: 'inflict', effect: 'hampered', amount: 5, turns: 1 }])
+    end
+
+    it 'inflicts a quarter of electricity damage as Shock' do
+      expect(described_class.compute(raw: 11, type: 'electricity')[:side_effects])
+        .to eq([{ kind: 'inflict', effect: 'shock', amount: 2 }])
+      expect(described_class.compute(raw: 3, type: 'electricity')[:side_effects]).to eq([])
     end
 
     it 'upgrades radiant severity against undead' do
@@ -149,6 +157,7 @@ RSpec.describe 'Encounter combat-mode operations' do
       s.start_combat
       s.set_initiative(a[:id], '9'); s.set_initiative(b[:id], '7')
       s.set_acting_combatant(a[:id])
+      s.advance_turn # on to b, still Round 1
       s.advance_turn # tpr 1 → wraps the tick and bumps the Round
       expect(s.round_number).to be >= 2
       expect(s.unaware?(a[:id])).to be false

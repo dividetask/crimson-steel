@@ -14,11 +14,18 @@ module Abilities
     DEFAULT_DIR = File.expand_path('../../docs/common/abilities', __dir__)
 
     # Fields that may be parallel lists indexed by the Variant Axis.
-    PARALLEL_FIELDS = %w[name prefix suffix damage_type target area].freeze
+    PARALLEL_FIELDS = %w[name prefix suffix damage_type target area range duration].freeze
+    # An Area's `linger`: the casting attribute's mod its lingering damage adds.
+    LINGER_MODS = %w[quarter half].freeze
+    # What an Area's `double` may name. No Race is a demon yet.
+    DOUBLED_RACES = %w[undead demon].freeze
     STRUCTURAL_OVERRIDE_FIELDS = %w[tier aspects prefix suffix name variant_overrides].freeze
     # Toxicity Source Kinds a Spell's polarity may name (owned by
     # Conditions; see conditions_design.md "Toxicity Source Kind").
     POLARITIES = %w[positive forced].freeze
+    # Which mod of the casting attribute a Spell adds to its default damage.
+    PHYSICAL_TYPES = %w[physical bludgeoning slashing piercing].freeze
+    DAMAGE_MODS = %w[none quarter half].freeze
 
     attr_reader :config, :catalog, :stateful, :modifier_abilities, :roll_tables
 
@@ -74,6 +81,13 @@ module Abilities
       @catalog.key?(name.to_s)
     end
 
+    # Variants on an Ability's axis (its Tier list, else its aspects, else 1);
+    # 0 for an unknown Ability.
+    def variant_count(name)
+      a = ability(name)
+      a ? axis_length(a) : 0
+    end
+
     def stateful_ability(name)
       @stateful[name.to_s]
     end
@@ -83,10 +97,29 @@ module Abilities
     end
 
     # A named Roll Table (roll_tables.yaml) verbatim, or nil for an
-    # unknown name. Shape: { 'die' => Integer, 'entries' => { face =>
-    # { 'name' =>, 'effect' => } } }.
+    # unknown name. Shape: { 'die' => Integer, 'entries' => { key =>
+    # { 'name' =>, 'effect' =>, 'roll' => [table names] } } }, a key being
+    # a face or an inclusive range of faces ("2-3"). Read a face's row with
+    # Catalog.roll_table_row.
     def roll_table(name)
       @roll_tables[name.to_s]
+    end
+
+    # The faces a Roll Table key covers: 7 → [7], "2-3" → [2, 3]; nil for a
+    # key that is neither.
+    def self.roll_table_faces(key)
+      return [key] if key.is_a?(Integer)
+      m = key.to_s.match(/\A(\d+)\s*-\s*(\d+)\z/) or return (key.to_s =~ /\A\d+\z/ ? [key.to_s.to_i] : nil)
+      lo, hi = m[1].to_i, m[2].to_i
+      lo <= hi ? (lo..hi).to_a : nil
+    end
+
+    # The row of +table+ that +face+ lands on, or nil.
+    def self.roll_table_row(table, face)
+      entries = table.is_a?(Hash) ? table['entries'] : nil
+      return nil unless entries.is_a?(Hash)
+      entries.each { |key, row| return row if (roll_table_faces(key) || []).include?(face.to_i) }
+      nil
     end
 
     # ---- Validation -----------------------------------------------------
@@ -117,11 +150,15 @@ module Abilities
       validate_skills!(name, a)
       validate_items!(name, a, talent)
       validate_properties!(name, a)
+      validate_descriptors!(name, a)
       validate_activation!(name, a)
       validate_range!(name, a)
       validate_saves!(name, a)
       validate_damage!(name, a)
       validate_area!(name, a)
+      validate_strike!(name, a)
+      validate_affliction!(name, a)
+      validate_poison_relief!(name, a)
       validate_trigger!(name, a)
       validate_modifiers!(name, a['modifiers'])
       validate_variant_overrides!(name, a)
@@ -154,6 +191,15 @@ module Abilities
       end
       return unless school
       err(name, "unknown school #{school.inspect}") unless @config.spell_schools.key?(school)
+      # One School and Subschool for every version of a spell (abilities_design.md → Schools).
+      if Array(a['variant_overrides']).any? { |o| o.is_a?(Hash) && (o.key?('school') || o.key?('subschool')) }
+        err(name, 'a version may not change school or subschool')
+      end
+      sub = a['subschool']
+      return unless sub
+      defn = @config.spell_subschools[sub]
+      err(name, "unknown subschool #{sub.inspect}") unless defn
+      err(name, "subschool #{sub} belongs to #{defn['school']}, not #{school}") unless defn['school'] == school
     end
 
     def validate_polarity!(name, a, talent)
@@ -169,6 +215,9 @@ module Abilities
       err(name, 'skills must be a list') unless skills.is_a?(Array)
       skills.each do |s|
         err(name, "unknown casting skill #{s.inspect}") unless @config.casting_skill?(s)
+        if s == 'invocation' && Array(a['domains']).any?
+          err(name, 'must not list invocation beside a domain (abilities_design.md → domains)')
+        end
         if @config.universal_casting_skills.include?(s)
           err(name, "must not list the universal casting skill #{s.inspect}")
         end
@@ -200,6 +249,12 @@ module Abilities
       end
     end
 
+    def validate_descriptors!(name, a)
+      Array(a['descriptors']).each do |d|
+        err(name, "unknown descriptor #{d.inspect}") unless @config.spell_descriptors.key?(d)
+      end
+    end
+
     def validate_activation!(name, a)
       at = a['activation_time']
       return if at.nil?
@@ -207,6 +262,7 @@ module Abilities
       return if @config.real_time_aliases.key?(at)
       return if at =~ /\A\d+\s+turns?\z/
       return if at =~ /\A\d+\s+minutes?\z/
+      return if at =~ /\A\d+d\d+\s+(turns?|minutes?)\z/
       err(name, "unknown activation_time #{at.inspect}")
     end
 
@@ -235,7 +291,7 @@ module Abilities
       areas = area.is_a?(Array) ? area : [area]
       areas.each do |ar|
         next unless ar.is_a?(Hash)
-        %w[on_enter on_end_of_turn].each do |key|
+        %w[on_create on_enter on_start_of_turn on_end_of_turn].each do |key|
           Array(ar[key]).each { |spec| yield spec }
         end
       end
@@ -255,12 +311,13 @@ module Abilities
           err(name, "unknown save_target #{st.inspect}")
         end
         err(name, 'save spec must define a fail outcome') unless spec.key?('fail')
+        validate_above!(name, spec['above']) if spec.key?('above')
       end
     end
 
     # Damage Type / Severity / Threshold rules. A damage Effect must have
     # a determinable Severity (explicit in the string, or via the
-    # Ability's damage_type). physical damage_type requires a threshold;
+    # Ability's damage_type). A physical damage_type requires a threshold;
     # threshold is rejected on non-physical Abilities.
     def validate_damage!(name, a)
       dts = a['damage_type'].is_a?(Array) ? a['damage_type'] : [a['damage_type']].compact
@@ -268,13 +325,18 @@ module Abilities
         err(name, "unknown damage_type #{dt.inspect}") unless @config.damage_type?(dt)
       end
 
-      physical = dts.include?('physical')
+      physical = dts.any? { |dt| PHYSICAL_TYPES.include?(dt) }
       if a.key?('threshold')
-        err(name, 'threshold is only allowed when damage_type is physical') unless physical
+        err(name, 'threshold is only allowed on a physical damage_type') unless physical
         th = a['threshold']
         err(name, 'threshold must be a non-negative integer') unless th.is_a?(Integer) && th >= 0
       elsif physical
-        err(name, 'damage_type physical requires a threshold')
+        err(name, 'a physical damage_type requires a threshold')
+      end
+
+      ([a] + Array(a['variant_overrides']).grep(Hash)).each do |fields|
+        mod = fields['damage_mod']
+        err(name, "unknown damage_mod #{mod.inspect}") unless mod.nil? || DAMAGE_MODS.include?(mod.to_s)
       end
 
       has_damage_type = !dts.empty?
@@ -299,7 +361,16 @@ module Abilities
       strings
     end
 
+    def validate_above!(name, above)
+      return err(name, 'above must be a mapping') unless above.is_a?(Hash)
+      attr = above['attribute']
+      err(name, "unknown above attribute #{attr.inspect}") if attr == 'none' || !@config.save_attributes.include?(attr)
+      err(name, 'above score must be an integer') unless above['score'].is_a?(Integer)
+      err(name, 'above must define a fail outcome') unless above.key?('fail')
+    end
+
     def validate_area!(name, a)
+      validate_linger!(name, a)
       area = a['area']
       return if area.nil?
       areas = area.is_a?(Array) ? area : [area]
@@ -312,6 +383,44 @@ module Abilities
         ok = (size.is_a?(Integer) && size >= 0) ||
              (size.is_a?(String) && !size.strip.empty?)
         err(name, 'area size must be a non-negative integer or a per-rank formula') unless ok
+      end
+    end
+
+    # `linger` (abilities_design.md → Area), on the Ability's own Area or a Variant's.
+    def validate_linger!(name, a)
+      own = a['area'].is_a?(Array) ? a['area'] : [a['area']]
+      overrides = Array(a['variant_overrides']).map { |o| o.is_a?(Hash) ? o['area'] : nil }
+      (own + overrides).each do |ar|
+        next unless ar.is_a?(Hash) && ar.key?('linger')
+        err(name, "unknown area linger #{ar['linger'].inspect}") unless LINGER_MODS.include?(ar['linger'].to_s)
+        err(name, 'only a circle or a square Area lingers') unless %w[circle square].include?(ar['shape'].to_s)
+        Array(ar['double']).each { |r| err(name, "unknown area double #{r.inspect}") unless DOUBLED_RACES.include?(r) }
+      end
+    end
+
+    # `affliction` (abilities_design.md → Affliction Spells), the Ability's own or a Variant's.
+    def validate_affliction!(name, a)
+      ([a] + Array(a['variant_overrides']).grep(Hash)).filter_map { |f| f['affliction'] }.each do |af|
+        err(name, "unknown affliction #{af.inspect}") unless Conditions::Catalog.shared.affliction?(af.to_s)
+      end
+    end
+
+    # `poison_relief` (abilities_design.md → Poison Relief).
+    def validate_poison_relief!(name, a)
+      ([a] + Array(a['variant_overrides']).grep(Hash)).filter_map { |f| f['poison_relief'] }.each do |n|
+        err(name, 'poison_relief must be a positive integer') unless n.is_a?(Integer) && n.positive?
+      end
+    end
+
+    # `strike` (abilities_design.md → Strike Block), the Ability's own or a Variant's.
+    def validate_strike!(name, a)
+      ([a] + Array(a['variant_overrides']).grep(Hash)).filter_map { |f| f['strike'] }.each do |st|
+        next err(name, 'strike must be a mapping') unless st.is_a?(Hash)
+        err(name, 'strike requires a list of Conditions in `against`') if Array(st['against']).empty?
+        if st['affliction'] && !Conditions::Catalog.shared.affliction?(st['affliction'].to_s)
+          err(name, "unknown strike affliction #{st['affliction'].inspect}")
+        end
+        err(name, "unknown strike damage_type #{st['damage_type'].inspect}") unless @config.damage_type?(st['damage_type'])
       end
     end
 
@@ -372,32 +481,49 @@ module Abilities
       validate_modifiers!(name, entry['modifiers'])
     end
 
-    # A Roll Table declares a `die` and one `entries` row per face,
-    # keyed 1..die, each carrying a `name` and `effect`.
+    # A Roll Table declares a `die` and `entries` whose keys — a face, or an
+    # inclusive range of faces ("2-3") — cover 1..die exactly once. Each row
+    # carries a `name`, and may carry an `effect` or a `roll` list of tables
+    # to roll next. A table named in `roll` need not exist yet: the spirit
+    # tables name Agenda tables that are still to be written.
     def validate_roll_table!(name, entry)
       err(name, 'roll table must be a mapping') unless entry.is_a?(Hash)
       die = entry['die']
       err(name, 'roll table die must be a positive integer') unless die.is_a?(Integer) && die.positive?
       entries = entry['entries']
       err(name, 'roll table must define entries') unless entries.is_a?(Hash)
-      (1..die).each do |face|
-        row = entries[face]
-        err(name, "roll table is missing the entry for face #{face}") unless row.is_a?(Hash)
-        %w[name effect].each do |k|
-          err(name, "roll table face #{face} is missing #{k}") if row[k].to_s.strip.empty?
+      covered = Hash.new(0)
+      entries.each do |key, row|
+        faces = self.class.roll_table_faces(key)
+        err(name, "roll table key #{key.inspect} is not a face or a range of faces") unless faces
+        outside = faces.reject { |f| f.between?(1, die) }
+        err(name, "roll table has entries outside 1..#{die}: #{outside.inspect}") unless outside.empty?
+        faces.each { |f| covered[f] += 1 }
+        err(name, "roll table entry #{key.inspect} must be a mapping") unless row.is_a?(Hash)
+        err(name, "roll table face #{faces.first} is missing name") if row['name'].to_s.strip.empty?
+        next unless row.key?('roll')
+        chain = row['roll']
+        unless chain.is_a?(Array) && chain.any? && chain.all? { |t| t.is_a?(String) && !t.strip.empty? }
+          err(name, "roll table face #{faces.first} roll must be a list of table names")
         end
       end
-      extra = entries.keys - (1..die).to_a
-      err(name, "roll table has entries outside 1..#{die}: #{extra.inspect}") unless extra.empty?
+      (1..die).each do |face|
+        err(name, "roll table is missing the entry for face #{face}") if covered[face].zero?
+        err(name, "roll table has more than one entry for face #{face}") if covered[face] > 1
+      end
     end
 
-    # Every Catalog Ability that points at a `roll_table` must name a
-    # table that exists.
+    # Every Catalog Ability that points at a `roll_table` — one name, or a
+    # list of them — must name tables that exist.
     def validate_roll_table_refs!
       @catalog.each do |name, entry|
         ref = entry.is_a?(Hash) && entry['roll_table']
         next unless ref
-        err(name, "references unknown roll_table #{ref.inspect}") unless @roll_tables.key?(ref.to_s)
+        refs = ref.is_a?(Array) ? ref : [ref]
+        err(name, 'roll_table must be a table name or a list of them') if refs.empty? || !refs.all? { |r| r.is_a?(String) }
+        refs.each do |r|
+          err(name, "references unknown roll_table #{r.inspect}") unless @roll_tables.key?(r.to_s)
+        end
       end
     end
   end

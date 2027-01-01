@@ -1,3 +1,5 @@
+require_relative '../file_memo'
+
 module Conditions
   # Read-only view onto the three YAML files Conditions consults:
   #   conditions_config.yaml        — tunables
@@ -9,12 +11,16 @@ module Conditions
   class Catalog
     DEFAULT_DIR = File.expand_path('../../docs/common/conditions', __dir__)
 
-    attr_reader :config, :afflictions, :effect_names
+    attr_reader :config, :afflictions, :effect_names, :trackers
 
-    def initialize(config: {}, afflictions: {}, effect_names: {})
+    # +effect_names+ holds every name that can be applied, Trackers included;
+    # +trackers+ names those that are not Conditions
+    # (conditions_effect_names.yaml → Trackers).
+    def initialize(config: {}, afflictions: {}, effect_names: {}, trackers: {})
       @config = config
       @afflictions = afflictions
-      @effect_names = effect_names
+      @trackers = trackers
+      @effect_names = effect_names.merge(trackers)
     end
 
     def self.load(dir = DEFAULT_DIR)
@@ -24,8 +30,17 @@ module Conditions
       new(
         config: config,
         afflictions: afflictions_doc['Afflictions'] || {},
-        effect_names: effect_names_doc['Effect Names'] || {}
+        effect_names: effect_names_doc['Effect Names'] || {},
+        trackers: effect_names_doc['Trackers'] || {}
       )
+    end
+
+    FILES = %w[conditions_config.yaml conditions_afflictions.yaml conditions_effect_names.yaml].freeze
+
+    # The default catalog, read again only when one of its files changes.
+    # Shared between requests: for reading only (`load` builds a private one).
+    def self.shared
+      FileMemo.fetch(:conditions_catalog, files: FILES.map { |f| File.join(DEFAULT_DIR, f) }) { load }
     end
 
     # ---- Magnitude / save penalty ----
@@ -43,14 +58,40 @@ module Conditions
       v.nil? ? true : v
     end
 
+    def toxicity_threshold_added_to_tier
+      (@config.dig('Toxicity Threshold', 'Added To Tier') || 1).to_i
+    end
+
+    # The least a Toxicity Threshold can be, whatever its formula gives.
+    def toxicity_threshold_minimum
+      (@config.dig('Toxicity Threshold', 'Minimum') || 1).to_i
+    end
+
     def toxicity_damage_severity
       (@config.fetch('Toxicity Damage Severity', 'major')).to_sym
+    end
+
+    # attribute => the Named Effects a Creature has while that attribute is at zero.
+    def attributes_at_zero_effects
+      (@config['Attributes At Zero'] || {}).to_h { |attr, names| [attr.to_sym, Array(names).map(&:to_s)] }
+    end
+
+    def effect_flags(name)
+      Array((@effect_names[name.to_s] || {})['mechanics']).filter_map do |m|
+        m['flag'].to_s if m['kind'].to_s == 'flag'
+      end
     end
 
     # ---- Death ----
     def death_multiplier
       @config.fetch('Death Multiplier', 2.0)
     end
+
+    def combat_pool_loss_per_major_damage = Integer(@config.fetch('Combat Pool Loss Per Major Damage', 2))
+    def base_affliction_magnitude = Integer(@config.fetch('Base Affliction Magnitude', 1))
+    def acid_counter_decay_divisor = Integer(@config.fetch('Acid Counter Decay Divisor', 2))
+    def regeneration_minor_per_turn_bonus = Integer(@config.fetch('Regeneration Minor Per Turn Bonus', 1))
+    def regeneration_moderate_interval_turns = Integer(@config.fetch('Regeneration Moderate Interval Turns', 5))
 
     # ---- Potency evolution defaults ----
     def default_potency_per_success
@@ -107,6 +148,15 @@ module Conditions
 
     def effect_name?(name)
       @effect_names.key?(name.to_s)
+    end
+
+    def tracker?(name)
+      @trackers.key?(name.to_s)
+    end
+
+    # The Effect Names that are Conditions: name => entry.
+    def condition_names
+      @effect_names.reject { |n, _| tracker?(n) }
     end
 
     private

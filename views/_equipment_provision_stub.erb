@@ -8,7 +8,6 @@
   pressed. PCs are charged (own wealth, then the Party); non-PCs are free.
 
   Locals:
-    viewer     — :dm or :player (enemies are already hidden for players).
     creatures  — [{id:, name:, pc:}] for the Recipient dropdowns.
     players    — [{id:, name:}] Player Characters (per-recipient boxes).
     weapons    — [{name:, price:, icon:}] mundane Weapons.
@@ -29,15 +28,13 @@
   # name we interpolate into text or attributes.
   esc = ->(s) { Rack::Utils.escape_html(s.to_s) }
 
-  # The Buy button (and, for the DM only, a Give button beside it — Give hands
-  # the item over for free, without spending gold). `extra` adds a shared class
-  # to both buttons (e.g. the Alchemy/Magical batch buttons). The JS wires
-  # `.provision-add` to Buy and `.provision-give` to a free add.
-  give_on  = (defined?(viewer) ? viewer : nil) == :dm
+  # The Buy button and a Give button beside it — Give hands the item over for
+  # free, without spending gold. `extra` adds a shared class to both buttons
+  # (e.g. the Alchemy/Magical batch buttons). The JS wires `.provision-add` to
+  # Buy and `.provision-give` to a free add.
   buy_give = lambda do |extra = ''|
-    out = %(<button type="button" class="ce-btn ce-btn-primary provision-add#{extra}">Buy</button>)
-    out += %(<button type="button" class="ce-btn provision-give#{extra}">Give</button>) if give_on
-    out
+    %(<button type="button" class="ce-btn ce-btn-primary provision-add#{extra}">Buy</button>) +
+      %(<button type="button" class="ce-btn provision-give#{extra}">Give</button>)
   end
 %>
 <section class="provision" data-checkout-url="/store/checkout">
@@ -210,7 +207,7 @@
             <% items.each do |it| %>
               <div class="provision-card" data-item="<%= esc.call(it[:name]) %>" data-price="<%= it[:price] %>">
                 <div class="provision-pic<%= ' provision-pic-empty' unless it[:icon] %>" title="<%= esc.call(it[:name]) %>">
-                  <% if it[:icon] %><img src="<%= it[:icon] %>" alt="" loading="lazy"><% end %>
+                  <% if it[:icon] %><img src="<%= asset_path(it[:icon]) %>" alt="" loading="lazy"><% end %>
                 </div>
                 <div class="provision-card-body">
                   <div class="provision-card-name"><%= esc.call(it[:name]) %></div>
@@ -242,7 +239,7 @@
           <% alchemy.each do |it| %>
             <div class="provision-card provision-card-batch" data-item="<%= esc.call(it[:name]) %>" data-price="<%= it[:price] %>">
               <div class="provision-pic<%= ' provision-pic-empty' unless it[:icon] %>" title="<%= esc.call(it[:name]) %>">
-                <% if it[:icon] %><img src="<%= it[:icon] %>" alt="" loading="lazy"><% end %>
+                <% if it[:icon] %><img src="<%= asset_path(it[:icon]) %>" alt="" loading="lazy"><% end %>
               </div>
               <div class="provision-card-body">
                 <div class="provision-card-name"><%= esc.call(it[:name]) %></div>
@@ -285,7 +282,7 @@
             <div class="provision-card provision-card-batch provision-card-guidance"
                  data-item="<%= esc.call(it[:name]) %>" data-price="<%= first[:price] %>">
               <div class="provision-pic<%= ' provision-pic-empty' unless it[:icon] %>" title="<%= esc.call(it[:name]) %>">
-                <% if it[:icon] %><img src="<%= it[:icon] %>" alt="" loading="lazy"><% end %>
+                <% if it[:icon] %><img src="<%= asset_path(it[:icon]) %>" alt="" loading="lazy"><% end %>
               </div>
               <div class="provision-card-body">
                 <div class="provision-card-name"><%= esc.call(it[:name]) %></div>
@@ -340,5 +337,5 @@
     </aside>
   </div>
 
-  <script type="module" src="/js/store_cart.js"></script>
+  <script type="module" src="<%= asset_path('/js/store_cart.js') %>"></script>
 </section>

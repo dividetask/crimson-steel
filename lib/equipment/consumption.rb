@@ -1,3 +1,5 @@
+require_relative '../abilities/formula'
+
 module Equipment
   # Consume Item: invoke the spell a Potion / Oil / Scroll / Wand /
   # spell-storing item carries, route its Effects, impose Item-form
@@ -24,12 +26,13 @@ module Equipment
 
       resolved = @abilities.resolve_spell(spell, tier: stack.tier)
       effects = resolved[:effects] || resolved['effects'] || []
-      polarity = (resolved[:polarity] || resolved['polarity'] || :positive).to_sym
 
       gated = saturation_gated?(toxicity_threshold)
       outcomes = effects.flat_map { |e| route_effect(e.transform_keys(&:to_s), spell, target_creature_id, gated) }.compact
 
-      toxicity_cost = impose_toxicity(stack, defn, polarity, target_tier, saturation_reducer)
+      spell_tox = [(resolved[:saturation] || resolved['saturation']).to_i,
+                   (resolved[:minimum_saturation] || resolved['minimum_saturation']).to_i]
+      toxicity_cost = impose_toxicity(stack, defn, target_tier, saturation_reducer, spell_tox)
 
       remove_item(owner_id, idx, quantity: 1) if category == 'Consumable'
       cleanup(owner_id)
@@ -46,6 +49,14 @@ module Equipment
         minimum *= @catalog.lower_tier_multiplier
       end
       [base - saturation_reducer, minimum].max
+    end
+
+    # The least `rank` a Potion of this Tier casts its Spell with
+    # (equipment_design.md → Item Forms → Rank). Tier 0 counts as 0.5.
+    def potion_minimum_rank(item_tier)
+      expr = @catalog.potion_minimum_rank or return 0
+      tier = Creatures::Config.tier_multiplier(item_tier)
+      [Abilities::Formula.evaluate(expr.to_s, 'tier' => tier).floor, 0].max
     end
 
     private
@@ -98,13 +109,19 @@ module Equipment
       @conditions.magic_toxicity >= threshold
     end
 
-    def impose_toxicity(stack, defn, polarity, target_tier, reducer)
+    # A Potion's or Oil's own toxicity plus its Spell's (a healing Potion
+    # carries both); the drinker's reducer comes off the sum, never below the
+    # two minimums. A Scroll or Wand imposes none here: it is cast, and the
+    # cast lands its Spell's toxicity (Encounter::State).
+    def impose_toxicity(stack, defn, target_tier, reducer, spell_tox = [0, 0])
       form = item_form(stack.item_type, defn)
       return 0 unless TOXIC_FORMS.include?(form)
 
-      cost = item_form_toxicity(item_tier: stack.tier, target_tier: target_tier, saturation_reducer: reducer)
-      kind = polarity == :forced ? :forced : :positive
-      @conditions&.apply_magic_toxicity(amount: cost, kind: kind)
+      args = { item_tier: stack.tier, target_tier: target_tier }
+      full = item_form_toxicity(**args) + spell_tox[0]
+      floor = item_form_toxicity(**args, saturation_reducer: 10**6) + [spell_tox[1], spell_tox[0]].min
+      cost = [full - reducer.to_i, floor].max
+      @conditions&.apply_magic_toxicity(amount: cost)
       cost
     end
 

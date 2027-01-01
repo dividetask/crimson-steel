@@ -244,7 +244,7 @@ RSpec.describe 'Encounter — encounter_tests.md transcription' do
     s = build(specs: { '4' => { id: 4 } })
     c = s.add_combatant('4')
     s.begin_concentration(c[:id], spell_name: 'Sacred Flame', source: 'spells:sacred_flame',
-                          spell_tier: 0, cast_skill: 'religion', mode: 'fire', reservoir_reset: 'per_turn')
+                          spell_tier: 0, cast_skill: 'lore_religion', mode: 'fire', reservoir_reset: 'per_turn')
     e = s.combatant(c[:id])[:concentration].first
     expect(e[:channeled_this_turn]).to be true
     expect(e[:reservoir]).to eq(0)
@@ -254,11 +254,11 @@ RSpec.describe 'Encounter — encounter_tests.md transcription' do
     s = build(specs: { '5' => { id: 5 } })
     c = s.add_combatant('5')
     s.begin_concentration(c[:id], spell_name: 'Shield of Faith', source: 'x', spell_tier: 1,
-                          cast_skill: 'religion', mode: 'reservoir', reservoir_reset: 'per_turn', initial_reservoir: 5)
+                          cast_skill: 'lore_religion', mode: 'reservoir', reservoir_reset: 'per_turn', initial_reservoir: 5)
     expect(s.discharge_reservoir(c[:id], 'Shield of Faith', 3)[:reservoir]).to eq(2)
     expect(s.discharge_reservoir(c[:id], 'Shield of Faith', 6)).to be_nil
     s.begin_concentration(c[:id], spell_name: 'Spiritual Weapon', source: 'y', spell_tier: 2,
-                          cast_skill: 'religion', mode: 'auto', reservoir_reset: 'persistent', initial_reservoir: 4)
+                          cast_skill: 'lore_religion', mode: 'auto', reservoir_reset: 'persistent', initial_reservoir: 4)
     expect(s.discharge_reservoir(c[:id], 'Spiritual Weapon', 1)).to be_nil
   end
 
@@ -266,9 +266,9 @@ RSpec.describe 'Encounter — encounter_tests.md transcription' do
     s = build(specs: { '5' => { id: 5 } })
     c = s.add_combatant('5')
     s.begin_concentration(c[:id], spell_name: 'Shield of Faith', source: 'x', spell_tier: 1,
-                          cast_skill: 'religion', mode: 'reservoir', reservoir_reset: 'per_turn', initial_reservoir: 4)
+                          cast_skill: 'lore_religion', mode: 'reservoir', reservoir_reset: 'per_turn', initial_reservoir: 4)
     s.begin_concentration(c[:id], spell_name: 'Spiritual Weapon', source: 'y', spell_tier: 2,
-                          cast_skill: 'religion', mode: 'auto', reservoir_reset: 'persistent', initial_reservoir: 4)
+                          cast_skill: 'lore_religion', mode: 'auto', reservoir_reset: 'persistent', initial_reservoir: 4)
     s.apply_per_turn_setup(c[:id])
     by_name = s.combatant(c[:id])[:concentration].each_with_object({}) { |e, h| h[e[:spell_name]] = e[:reservoir] }
     expect(by_name['Shield of Faith']).to eq(0)
@@ -279,19 +279,19 @@ RSpec.describe 'Encounter — encounter_tests.md transcription' do
     s = build(specs: { '4' => { id: 4 } })
     c = s.add_combatant('4')
     s.begin_concentration(c[:id], spell_name: 'Sacred Flame', source: 'sf', spell_tier: 0,
-                          cast_skill: 'religion', mode: 'fire', reservoir_reset: 'per_turn')
-    s.begin_concentration(c[:id], spell_name: 'Vicious Mockery', source: 'vm', spell_tier: 0,
+                          cast_skill: 'lore_religion', mode: 'fire', reservoir_reset: 'per_turn')
+    s.begin_concentration(c[:id], spell_name: 'Petty Mockery', source: 'vm', spell_tier: 0,
                           cast_skill: 'arcana', mode: 'fire', reservoir_reset: 'per_turn')
     s.begin_concentration(c[:id], spell_name: 'Spiritual Weapon', source: 'sw', spell_tier: 2,
-                          cast_skill: 'religion', mode: 'auto', reservoir_reset: 'persistent', initial_reservoir: 4)
-    # Sacred Flame stays channeled; Vicious Mockery is not re-channeled.
+                          cast_skill: 'lore_religion', mode: 'auto', reservoir_reset: 'persistent', initial_reservoir: 4)
+    # Sacred Flame stays channeled; Petty Mockery is not re-channeled.
     s.combatant(c[:id]) # touch
     state_c = s.send(:combatant_for, c[:id])
-    state_c[:concentration].find { |e| e[:spell_name] == 'Vicious Mockery' }[:channeled_this_turn] = false
+    state_c[:concentration].find { |e| e[:spell_name] == 'Petty Mockery' }[:channeled_this_turn] = false
     notes = s.apply_per_turn_cleanup(c[:id])
     held = s.combatant(c[:id])[:concentration].map { |e| e[:spell_name] }
     expect(held).to contain_exactly('Sacred Flame', 'Spiritual Weapon')
-    expect(notes).to include(hash_including(kind: :concentration_ended, spell_name: 'Vicious Mockery'))
+    expect(notes).to include(hash_including(kind: :concentration_ended, spell_name: 'Petty Mockery'))
     expect(s.combatant(c[:id])[:concentration]).to all(satisfy { |e| e[:channeled_this_turn] == false })
   end
 
@@ -307,7 +307,7 @@ RSpec.describe 'Encounter — encounter_tests.md transcription' do
     expect(e[:committed_this_turn]).to be true
   end
 
-  it 'End-of-turn cast check: decrement, cancel-if-uncommitted, complete-at-zero' do
+  it 'End-of-turn cast check: decrement, cancel-if-not-maintained, ready-at-zero' do
     s = build(specs: { '7' => { id: 7 } })
     c = s.add_combatant('7')
     # committed, turns_remaining 2 -> 1
@@ -321,10 +321,26 @@ RSpec.describe 'Encounter — encounter_tests.md transcription' do
     notes = s.apply_per_turn_cleanup(c[:id])
     expect(notes).to include(hash_including(kind: :cast_cancelled, spell_name: 'B', reason: 'incomplete_commit'))
 
-    # completes at zero
-    s.begin_long_cast(c[:id], spell_name: 'C', source: 'c', spell_tier: 1, cast_skill: 'arcana', turns_required: 1)
+    # ready at zero: it stays while its turns are given to it, for its caster to finish
+    s.begin_long_cast(c[:id], spell_name: 'C', source: 'c', spell_tier: 1, cast_skill: 'arcana', turns_required: 2)
     notes2 = s.apply_per_turn_cleanup(c[:id])
-    expect(notes2).to include(hash_including(kind: :cast_completed, spell_name: 'C'))
+    expect(notes2).to include(hash_including(kind: :cast_ready, spell_name: 'C'))
+    expect(s.long_cast_ready?(c[:id], 'C')).to be true
+    s.send(:combatant_for, c[:id])[:casting].find { |e| e[:spell_name] == 'C' }[:committed_this_turn] = true
+    expect(s.apply_per_turn_cleanup(c[:id])).not_to include(hash_including(spell_name: 'C'))
+    expect(s.finish_long_cast(c[:id], 'C')).to include(spell_name: 'C')
+    expect(s.casting(c[:id]).map { |e| e[:spell_name] }).not_to include('C')
+
+    # ready, or on the clock: a turn not given to it ends it all the same
+    s.begin_long_cast(c[:id], spell_name: 'D', source: 'd', spell_tier: 1, cast_skill: 'arcana', turns_required: 2)
+    s.begin_long_cast(c[:id], spell_name: 'E', source: 'e', spell_tier: 1, cast_skill: 'arcana', ends_on_round: 9_999_999)
+    s.apply_per_turn_cleanup(c[:id])
+    expect(s.long_cast_ready?(c[:id], 'D')).to be true
+    expect(s.apply_per_turn_cleanup(c[:id])).to include(
+      hash_including(kind: :cast_cancelled, spell_name: 'D', reason: 'incomplete_commit'),
+      hash_including(kind: :cast_cancelled, spell_name: 'E', reason: 'incomplete_commit')
+    )
+    expect(s.casting(c[:id])).to eq([])
   end
 
   it 'Remove Combatant cancels their Long Casts' do
@@ -337,11 +353,13 @@ RSpec.describe 'Encounter — encounter_tests.md transcription' do
 
   # ---- Luck Points ----
 
-  it 'Per-Combatant Luck clears in Per-Turn Cleanup; DM Luck clears only at End Combat' do
+  it "Per-Combatant Luck clears at the start of that Combatant's turn; DM Luck clears only at End Combat" do
     s = build(specs: { '1' => { id: 1 } }, raw: { 'dm_luck_points' => 4 })
     c = s.add_combatant('1')
     s.send(:combatant_for, c[:id])[:luck_points] = 5
     s.apply_per_turn_cleanup(c[:id])
+    expect(s.combatant(c[:id])[:luck_points]).to eq(5)
+    s.begin_turn_for(c[:id])
     expect(s.combatant(c[:id])[:luck_points]).to eq(0)
     expect(s.dm_luck_points).to eq(4)
     s.start_combat

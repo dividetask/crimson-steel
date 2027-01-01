@@ -1,0 +1,12 @@
+# Template Categories — Catalog
+#
+# Display name and order for the `category:<key>` tags carried by enemy
+# templates and the `category` field of Random Encounter Tables. Categories
+# are listed in the order written here; a key not listed sorts after these,
+# by key, with a Title Case name.
+
+general_red_tier:    "General Tier 0 (Red)"
+general_orange_tier: "General Tier 1 (Orange)"
+general_yellow_tier: "General Tier 2 (Yellow)"
+general_green_tier:  "General Tier 3 (Green)"
+humanoids:           "Humanoids"

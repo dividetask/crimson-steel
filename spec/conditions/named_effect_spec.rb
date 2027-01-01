@@ -7,15 +7,15 @@ RSpec.describe 'Apply Named Effect' do
     expect(effect[:bonus_type]).to eq('Circumstance')
     expect(effect[:amount]).to eq(-1)
     expect(effect[:source_id]).to eq('spell:glitterdust:7:0')
-    expect(effect[:target_key]).to include('dex_checks')
+    expect(effect[:target_key]).to include('attack_checks')
   end
 
   it 'evaluates a Modifier amount Formula against supplied bindings' do
     inst = build_instance
     inst.apply_named_effect('rage', source_id: 'special:rage', bindings: { 'level' => 5 })
     # rage: damage_reduction = 1 + floor(5/3) = 2; damage_resilience = 1 + floor(5/2) = 3.
-    expect(inst.get_modifiers('damage_reduction')).to eq([['Circumstance', 2]])
-    expect(inst.get_modifiers('damage_resilience')).to eq([['Circumstance', 3]])
+    expect(inst.get_modifiers('damage_reduction')).to eq([['Morale', 2]])
+    expect(inst.get_modifiers('damage_resilience')).to eq([['Morale', 3]])
   end
 
   it 'lists the names of active Conditions across Modifier and sidecar mechanics' do
@@ -34,19 +34,19 @@ RSpec.describe 'Apply Named Effect' do
     inst = build_instance
     inst.apply_named_effect('rage', source_id: 'special:rage', bindings: { 'level' => 5 })
     dr = inst.modifier_breakdown('damage_reduction')
-    expect(dr).to eq([{ source: 'rage', bonus_type: 'Circumstance', amount: 2, applied: true }])
+    expect(dr).to eq([{ source: 'rage', bonus_type: 'Morale', amount: 2, applied: true }])
   end
 
   it 'flags a same-Bonus-Type loser as applied: false (non-stacking)' do
     inst = build_instance
-    # Rage's +2 Circumstance wins; a weaker +1 Circumstance from elsewhere loses.
+    # Rage's +2 Morale wins; a weaker +1 Morale from elsewhere loses.
     inst.apply_named_effect('rage', source_id: 'special:rage', bindings: { 'level' => 5 })
-    inst.apply_effect(source_id: 'special:lesser:0', bonus_type: 'Circumstance',
+    inst.apply_effect(source_id: 'special:lesser:0', bonus_type: 'Morale',
                       amount: 1, target_key: 'damage_reduction')
     dr = inst.modifier_breakdown('damage_reduction')
     expect(dr).to contain_exactly(
-      { source: 'rage',   bonus_type: 'Circumstance', amount: 2, applied: true },
-      { source: 'lesser', bonus_type: 'Circumstance', amount: 1, applied: false }
+      { source: 'rage',   bonus_type: 'Morale', amount: 2, applied: true },
+      { source: 'lesser', bonus_type: 'Morale', amount: 1, applied: false }
     )
   end
 

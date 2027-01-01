@@ -7,7 +7,7 @@ See `ui_conventions.md` for shared rules and `dice_resolution_roll_tooltip.md` f
 ## Layout
 
 For each Roll in the Check:
-- A bolded role label (`Self:` for Supporting Rolls, `Opponent:` for Opposing Rolls) prefixed to the Roll's identity line.
+- A bolded role label (`Self:` for Supporting Rolls, `Opponent:` for Hindering Rolls) prefixed to the Roll's identity line.
 - The Roll's three-line Dice Resolution Roll Tooltip block.
 
 After all Rolls, a single Result line:
@@ -16,13 +16,13 @@ After all Rolls, a single Result line:
 Result: <signed DoIS> <signed DoIS> ... = <signed Degree of Success>
 ```
 
-Each term is a per-Roll DoIS, signed positively for Supporting Rolls and signed negatively for Opposing Rolls. The sum on the right is the Check's Degree of Success.
+Each term is a per-Roll DoIS, signed positively for Supporting Rolls and signed negatively for Hindering Rolls. The sum on the right is the Check's Degree of Success.
 
 ## Parameters
 
 Required:
 - For each Roll in the Check, the parameters required by the Dice Resolution Roll Tooltip (Creature Name, Roll Name, dice count, Base TN, Final TN, final dice, DoIS, optional modifier list).
-- The role of each Roll (Supporting or Opposing) — determines the prefix label and the sign in the Result line.
+- The role of each Roll (Supporting or Hindering) — determines the prefix label and the sign in the Result line.
 
 ## Role labels
 
@@ -30,15 +30,15 @@ The role labels (`Self:`, `Opponent:`) are added by this tooltip; the dice resol
 
 ## Result line
 
-Each per-Roll DoIS appears as a signed term. Supporting DoIS keeps its sign as-is. Opposing DoIS is negated — a Defender with DoIS = +3 contributes `-3` to the Result line. The right-hand side of the equation is the Check's Degree of Success.
+Each per-Roll DoIS appears as a signed term. Supporting DoIS keeps its sign as-is. Hindering DoIS is negated — a hindering Roll with DoIS = +3 contributes `-3` to the Result line. The right-hand side of the equation is the Check's Degree of Success.
 
-For a Check with three Supporting Rolls (DoIS +2, +1, -1) and one Opposing Roll (DoIS +3):
+For a Check with three Supporting Rolls (DoIS +2, +1, -1) and one Hindering Roll (DoIS +3):
 
 ```
 Result: +2 +1 -1 -3 = -1
 ```
 
-For a solo Supporting Roll (DoIS +3) with no Opposing Rolls, the Result line is omitted — the per-Roll DoIS already shown in the roll tooltip is the Degree of Success.
+For a solo Supporting Roll (DoIS +3) with no Hindering Rolls, the Result line is omitted — the per-Roll DoIS already shown in the roll tooltip is the Degree of Success.
 
 ## Composition
 

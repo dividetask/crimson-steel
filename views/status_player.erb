@@ -1,0 +1,18 @@
+<%#
+  The Status page as a player's browser sees it (docs/project/menu_layout.md):
+  the Android app's download — the newest build on this server
+  (docs/project/app_updates.md). Everything else is in the app.
+%>
+<section class="status-player">
+  <h1>Crimson Steel</h1>
+
+  <% if @app_release %>
+    <p><a class="status-player-download" href="/api/app/apk" download>Download the app (<%= h @app_release[:version] %>, <%= (@app_release[:size] / 1_048_576.0).round(1) %> MB)</a></p>
+    <ol class="status-player-steps">
+      <li>Open the downloaded file. Android asks to allow installing apps from your browser: allow it, then tap <strong>Install</strong>.</li>
+      <li>Open Crimson Steel and pick your Character.</li>
+    </ol>
+  <% else %>
+    <p><em>No app build is on this server yet.</em></p>
+  <% end %>
+</section>

@@ -10,8 +10,10 @@
 #   Sell Pile — the shared Party Inventory (unclaimed items); Claim to the
 #               shown Creature, or Equip (claim one + equip).
 #
-# Every viewer may use it (answer 3). Each action is a form POST that
-# mutates through the Equipment domain and redirects back to the sheet.
+# Each action is a form POST that mutates through the Equipment domain and
+# redirects back to the sheet. The Android app posts to the same endpoints
+# for a player (lib/routes/devices.rb → PLAYER_PATHS); a player's device
+# changes only the gear of a Character it plays.
 # Endpoints (DM + Player):
 #   POST /inventory/equip        — equip an unequipped Stack
 #   POST /inventory/unequip      — unequip an equipped Stack
@@ -36,6 +38,13 @@ helpers do
     !!(a && !creature_template?(a.record))
   end
 
+  # A player's device plays its assigned Character; a Shared tablet, every
+  # Player Character no device is assigned to.
+  def plays_creature?(id)
+    mine = shared_device? ? shared_character_ids : [assigned_character_id]
+    mine.compact.map(&:to_s).include?(id.to_s)
+  end
+
   # The spawn-time Roll Tables declared on a template, for the roll-tables
   # stub shown above the sheet. Returns nil for anything that is not a
   # template — a Player, an NPC, or a spawned instance — even if it retains
@@ -47,6 +56,9 @@ helpers do
     return nil unless creature_template?(rec)
     data = {}
     data[:equipment]        = equipment_loadout_summary(rec[:equipment_table]) if rec[:equipment_table]
+    if rec[:spell_loadout]
+      data[:spells] = Creatures::SpellLoadouts.summary(rec[:spell_loadout]).merge(id: rec[:spell_loadout])
+    end
     data[:race]             = rec[:race_table]   unless Array(rec[:race_table]).empty?
     data[:classes]          = rec[:class_table]  unless Array(rec[:class_table]).empty?
     data[:skills]           = Array(rec[:skill_table])
@@ -60,7 +72,7 @@ helpers do
   # and whether the result is equipped. Option lists referenced by name
   # are resolved. Returns { id:, rows: [...] }, or nil for an unknown id.
   def equipment_loadout_summary(table_id)
-    lt    = (Equipment::LootTables.load rescue nil) or return { id: table_id, rows: [] }
+    lt    = (Equipment::LootTables.shared rescue nil) or return { id: table_id, rows: [] }
     table = lt.table(table_id) or return { id: table_id, rows: [] }
     rows = Array(table['rolls']).map do |row|
       opts = row['options']
@@ -123,11 +135,18 @@ helpers do
     inst  = Equipment.instance
     owner = "creature:#{creature_id}"
 
-    creature_rows = inst.get_inventory(owner).each_with_index.map do |s, i|
-      inventory_row(s, i, cat)
+    mine = inst.get_inventory(owner)
+    # What an Equip would have to unequip first (EquipRules, T-07).
+    block = lambda do |row, s, skip|
+      next row unless row[:equippable] && !row[:equipped]
+      b = EquipRules.blockers(mine, s, cat, skip: skip)
+      b ? row.merge(equip_block: b) : row
+    end
+    creature_rows = mine.each_with_index.map do |s, i|
+      block.call(inventory_row(s, i, cat), s, i)
     end
     party_rows = inst.get_inventory('party').each_with_index.map do |s, i|
-      inventory_row(s, i, cat)
+      block.call(inventory_row(s, i, cat), s, nil)
     end
 
     # Only equippable items belong in the Equipped section. A stored
@@ -143,16 +162,46 @@ helpers do
     }
   end
 
+  # The indexes an Equip may unequip first (form field `unequip`, "1,3"),
+  # kept to the blockers EquipRules names.
+  def equip_choice(blk, raw)
+    chosen = raw.to_s.split(',').map { |x| Integer(x, exception: false) }.compact & blk[:unequip]
+    blk[:choose] ? chosen.first(1) : chosen
+  end
+
+  def equip_choice_ok?(blk, raw)
+    chosen = equip_choice(blk, raw)
+    blk[:choose] ? chosen.any? : (blk[:unequip] - chosen).empty?
+  end
+
+  # Equip +stack+ (at +idx+ of +inv+, or nil for one just moved in), after
+  # unequipping the blockers the player agreed to. Returns nil when equipped,
+  # or the EquipRules blockers when refused (troubleshooting T-07).
+  def equip_with_rules(owner, inv, stack, idx, raw_unequip)
+    inst = Equipment.instance
+    if (why = inst.beyond_tier(owner, stack))
+      return { message: "It does not work for you: #{why}.", unequip: [], choose: false }
+    end
+    blk = EquipRules.blockers(inv, stack, Equipment.catalog, skip: idx)
+    if blk
+      return blk unless equip_choice_ok?(blk, raw_unequip)
+      equip_choice(blk, raw_unequip).map { |i| inv[i] }.each { |s| inst.unequip_stack(owner, s) }
+    end
+    inst.equip_stack(owner, stack)
+    nil
+  end
+
   def inventory_row(stack, index, catalog = Equipment.catalog)
     {
       index:      index,
       name:       (CreatureSheet.item_display_name(stack, catalog) rescue Equipment::DisplayName.call(stack, catalog)),
-      icon:       item_icon_web_path(stack.item_type),
+      icon:       stack_icon_web_path(stack),
       category:   catalog.category_of(stack.item_type),
       quantity:   stack.quantity,
       equipped:   stack.equipped,
       equippable: item_equippable?(stack.item_type, catalog),
-      rituals:    inscribed_ritual_names(stack, catalog)
+      rituals:    inscribed_ritual_names(stack, catalog),
+      durability: Equipment::Details.durability(stack, catalog)
     }
   end
 
@@ -180,6 +229,10 @@ helpers do
   end
 end
 
+before %r{/inventory/(?:equip|unequip|discard|claim|claim_equip)} do
+  halt 403, 'Not your Character.' unless dm? || plays_creature?(params[:creature_id])
+end
+
 post '/inventory/equip' do
   cid = params[:creature_id].to_s
   if manageable_creature?(cid)
@@ -189,7 +242,10 @@ post '/inventory/equip' do
     # The Equipment domain treats any Item as equippable; this stub
     # additionally requires an Item to declare a Slot (Rations / Bedroll /
     # Whetstone have none and stay carried).
-    inst.equip_stack(owner, params[:index].to_i) if stack && item_equippable?(stack.item_type)
+    if stack && item_equippable?(stack.item_type)
+      refused = equip_with_rules(owner, inst.get_inventory(owner), stack, params[:index].to_i, params[:unequip])
+      halt 409, refused[:message] if refused && params[:reply] == 'json'
+    end
   end
   redirect inventory_redirect(cid, params[:detail])
 end
@@ -209,7 +265,8 @@ post '/inventory/discard' do
     owner = "creature:#{cid}"
     idx   = params[:index].to_i
     stack = inst.get_inventory(owner)[idx]
-    if stack
+    # A Tattoo is part of its bearer: never discarded.
+    if stack && Equipment.catalog.category_of(stack.item_type) != 'Tattoo'
       qty = inventory_quantity(params[:quantity], stack.quantity)
       inst.transfer_stack(owner, 'party', idx, quantity: qty)
       inst.cleanup(owner)
@@ -233,12 +290,22 @@ post '/inventory/claim' do
   redirect inventory_redirect(cid, params[:detail])
 end
 
+# Durability an Armor or Shield has lost, by hand: a Sunder, a repair. DM-only.
+post '/inventory/durability' do
+  halt 403 unless dm?
+  cid = params[:creature_id].to_s
+  if manageable_creature?(cid) && (lost = Integer(params[:lost].to_s, exception: false))
+    Equipment.instance.set_durability_damage("creature:#{cid}", params[:index].to_i, lost)
+  end
+  redirect inventory_redirect(cid, params[:detail])
+end
+
 # Permanently remove qty from the Sell Pile (the shared Party Inventory) —
 # the destructive counterpart to Claim. A Discard drops an item here; Delete
 # throws it away for good. DM-only, so a player can't destroy shared party
 # gear.
 post '/inventory/sell_delete' do
-  if dm_view?
+  if dm?
     inst  = Equipment.instance
     idx   = params[:index].to_i
     stack = inst.get_inventory('party')[idx]
@@ -260,9 +327,19 @@ post '/inventory/claim_equip' do
     idx   = params[:index].to_i
     stack = inst.get_inventory('party')[idx]
     if stack && item_equippable?(stack.item_type)
-      dest = inst.transfer_stack('party', owner, idx, quantity: 1)
-      inst.cleanup('party')
-      inst.equip_stack(owner, dest) unless Equipment.error?(dest)
+      blk = EquipRules.blockers(inst.get_inventory(owner), stack, Equipment.catalog)
+      if (why = inst.beyond_tier(owner, stack))
+        halt 409, "It does not work for you: #{why}." if params[:reply] == 'json'
+      elsif blk && !equip_choice_ok?(blk, params[:unequip])
+        halt 409, blk[:message] if params[:reply] == 'json'
+      else
+        dest = inst.transfer_stack('party', owner, idx, quantity: 1)
+        inst.cleanup('party')
+        unless Equipment.error?(dest)
+          refused = equip_with_rules(owner, inst.get_inventory(owner), dest, nil, params[:unequip])
+          halt 409, refused[:message] if refused && params[:reply] == 'json'
+        end
+      end
     end
   end
   redirect inventory_redirect(cid, params[:detail])

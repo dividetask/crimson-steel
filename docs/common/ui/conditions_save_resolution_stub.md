@@ -58,4 +58,4 @@ Everything between Roll All and Confirm is client-side: the DM can change reroll
 - It does not pick which Affliction to resolve. The caller decides which Affliction is due and constructs the parameters.
 - It does not advance time. Rescheduling of `next_resolution_round` is the *Resolve Affliction* side-effect, not this stub's; the stub just calls it.
 - It does not enumerate all of a Creature's pending Afflictions. One stub instance handles one save.
-- It does not understand combat reactions. Target / Defense / Supporting / Opposing inputs are out of scope for an Affliction save; the Builder pattern handles those for other check kinds.
+- It does not understand combat reactions. Target / Defense / Supporting / Hindering inputs are out of scope for an Affliction save; the Builder pattern handles those for other check kinds.

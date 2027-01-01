@@ -1,9 +1,14 @@
 module Equipment
   class Stack
     attr_accessor :item_type, :quantity, :tier, :properties, :inscribed_spells,
-                  :stored_spell, :durability_damage, :name_override, :equipped,
+                  :stored_spell, :durability_damage, :name_override, :equipped, :drawn,
                   :value_in_gold, :gem_name, :guidance_bonus, :guidance_attribute,
                   :restock_target, :description
+    # Above its bearer's Tier, so it does nothing. Set on the copies
+    # Instance#inventory_in_effect hands out, never saved.
+    attr_accessor :inert
+    # The Tier it is made at, on a copy whose magic is suppressed.
+    attr_accessor :made_tier
     attr_reader :daily_charges
 
     def initialize(item_type:, quantity: 1, tier: 0, properties: [],
@@ -11,7 +16,7 @@ module Equipment
                    name_override: nil, equipped: false, value_in_gold: nil,
                    gem_name: nil, guidance_bonus: nil, guidance_attribute: nil,
                    restock_target: nil, description: nil, daily_charges: nil,
-                   parry_used_day: nil)
+                   parry_used_day: nil, drawn: false)
       @item_type         = item_type.to_s
       @quantity          = quantity
       @tier              = Integer(tier)
@@ -21,6 +26,8 @@ module Equipment
       @durability_damage = Integer(durability_damage || 0)
       @name_override     = name_override
       @equipped          = !!equipped
+      # In hand rather than sheathed (encounter_design.md → Sheathed and drawn weapons).
+      @drawn             = !!drawn
       @value_in_gold     = value_in_gold
       @gem_name          = gem_name
       @guidance_bonus    = guidance_bonus.nil? ? nil : Integer(guidance_bonus)
@@ -53,6 +60,7 @@ module Equipment
         # On a Gem, `name:` is the gem name, not a display override.
         name_override:     h['name_override'] || (is_gem ? nil : h['name']),
         equipped:          h.fetch('equipped', false),
+        drawn:             h.fetch('drawn', false),
         value_in_gold:     h['value_in_gold'],
         gem_name:          h['gem_name'] || (is_gem ? h['name'] : nil),
         guidance_bonus:    h['guidance_bonus'],
@@ -119,7 +127,7 @@ module Equipment
         @item_type, @tier,
         @properties.map { |p| [p[:name], p[:subtype], p[:cost]] },
         @inscribed_spells.dup,
-        @stored_spell, @durability_damage, @name_override, @equipped,
+        @stored_spell, @durability_damage, @name_override, @equipped, @drawn,
         @value_in_gold, @gem_name, @guidance_bonus, @guidance_attribute
       ]
     end
@@ -150,12 +158,32 @@ module Equipment
         item_type: @item_type, quantity: @quantity, tier: @tier,
         properties: @properties.map(&:dup), inscribed_spells: @inscribed_spells.dup,
         stored_spell: @stored_spell, durability_damage: @durability_damage,
-        name_override: @name_override, equipped: @equipped,
+        name_override: @name_override, equipped: @equipped, drawn: @drawn,
         value_in_gold: @value_in_gold, gem_name: @gem_name,
         guidance_bonus: @guidance_bonus, guidance_attribute: @guidance_attribute,
         restock_target: @restock_target,
         description: @description, daily_charges: serialize_daily_charges
       )
+    end
+
+    # The Stack with its magic gone: no Tier, Properties, Guidance or spells.
+    def mundane
+      s = dup_identity
+      s.made_tier = @tier
+      s.tier = 0
+      s.properties = []
+      s.guidance_bonus = nil
+      s.inscribed_spells = []
+      s.stored_spell = nil
+      s
+    end
+
+    # A copy that does nothing for its bearer.
+    def inert_copy
+      s = dup_identity
+      s.equipped = false
+      s.inert = true
+      s
     end
 
     def gem?      ; @item_type == 'Gem' ; end
@@ -178,6 +206,7 @@ module Equipment
         h['name'] = @name_override
       end
       h['equipped']          = true               if @equipped
+      h['drawn']             = true               if @drawn
       h['value_in_gold']     = @value_in_gold     unless @value_in_gold.nil?
       h['guidance_bonus']    = @guidance_bonus    unless @guidance_bonus.nil?
       h['guidance_attribute'] = @guidance_attribute if @guidance_attribute

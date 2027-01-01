@@ -2,7 +2,9 @@
 #
 # Each entry is an Affliction Rule. Fields:
 #   category:        free-form string. Conventional values:
-#                    "poison", "disease", "curse", "bleed", "other".
+#                    "sickness", "poison", "disease", "curse",
+#                    "bleed", "other". Cleanse targets sickness, poison,
+#                    disease and curse, one per Tier (spells.yaml).
 #                    Default "other".
 #   save:            attribute key (str/dex/con/int/wis/cha). The
 #                    save Roll uses this attribute. Default "con".
@@ -31,12 +33,12 @@
 # The `severity` key inside an `effect` block refers to the Damage
 # Severity Category owned by Combat, not to Potency.
 #
-# A Competency Penalty equal to floor(potency / Potency Divisor) is
+# A Focus Penalty equal to floor(potency / Potency Divisor) is
 # auto-merged into the save. Inflicter Tier and Creature Tier are NOT
 # auto-injected — callers fold those into their own modifier dict.
 #
-# Toxicity Damage (the Charisma Ability Damage inflicted when Magic
-# Toxicity rises further past the Toxicity Threshold) is NOT an
+# Toxicity Damage (the Charisma Ability Damage an Oversaturated
+# Creature takes as its Magic Toxicity rises) is NOT an
 # Affliction. It is applied directly by APPLY_MAGIC_TOXICITY.
 
 Afflictions:
@@ -79,11 +81,19 @@ Afflictions:
       kind: "hit_point_damage"
       severity: "minor"
 
+  # Poisonous Vapors and the clouds after it (spells.yaml → Deadly Cloud).
+  choking_death:
+    category: "poison"
+    effect:
+      kind: "ability_damage"
+      attribute: "con"
+      severity: "minor"
+
   sleep_venom:
     category: "poison"
     effect:
       kind: "ability_damage"
-      attribute: "cha"
+      attribute: "wis"
       severity: "minor"
 
   sleeping_sickness:

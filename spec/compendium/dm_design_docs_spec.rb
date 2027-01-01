@@ -3,8 +3,9 @@ require 'rack/test'
 require_relative '../../app'
 
 # The Compendium surfaces the DM-only "website design" reference pages
-# (DesignDocs) as extra left-nav entries. Players never see them, and a
-# player who requests one of their ?view= keys is bounced to the Glossary.
+# (DesignDocs) as extra left-nav entries. Players (in the app) never see
+# them, and a player who requests one of their ?view= keys is bounced to
+# chapter 1.
 RSpec.describe 'Compendium DM-only design docs', type: :request do
   include Rack::Test::Methods
   def app = Sinatra::Application
@@ -13,6 +14,8 @@ RSpec.describe 'Compendium DM-only design docs', type: :request do
     allow_any_instance_of(Sinatra::Application).to receive(:dm_host?).and_return(true)
   end
 
+  # A player reads the Compendium in the app (/api/compendium); their browser
+  # gets the Status page only.
   def as_player
     allow_any_instance_of(Sinatra::Application).to receive(:dm_host?).and_return(false)
   end
@@ -22,6 +25,8 @@ RSpec.describe 'Compendium DM-only design docs', type: :request do
     get path, {}, 'REMOTE_ADDR' => '127.0.0.1'
     last_response
   end
+
+  def app_view(view = nil) = JSON.parse(visit("/api/compendium#{"?view=#{view}" if view}").body)
 
   describe 'as the DM' do
     before { as_dm }
@@ -73,30 +78,17 @@ RSpec.describe 'Compendium DM-only design docs', type: :request do
     end
   end
 
-  describe 'as a player' do
+  describe 'as a player, in the app' do
     before { as_player }
 
     it 'never shows the DM-only nav group' do
-      expect(visit('/compendium').body).not_to include('Website Design (DM)')
+      expect(app_view['nav'].map { |g| g['title'] }).not_to include('Website Design (DM)')
     end
 
-    it 'bounces a DM-only ?view= key to the default Glossary' do
-      body = visit('/compendium?view=combat').body
-      expect(body).to include('<h1>Glossary</h1>')
-      expect(body).not_to include('Combat Encounter Stub')
-    end
-  end
-
-  describe 'as the DM viewing as a player' do
-    it 'hides the DM-only entries for the duration of the override' do
-      as_dm
-      allow_any_instance_of(Sinatra::Application)
-        .to receive(:viewing_as_player?).and_return(true)
-      allow_any_instance_of(Sinatra::Application)
-        .to receive(:dm_view?).and_return(false)
-
-      expect(visit('/compendium').body).not_to include('Website Design (DM)')
-      expect(visit('/compendium?view=combat').body).to include('<h1>Glossary</h1>')
+    it 'bounces a DM-only ?view= key to chapter 1' do
+      page = app_view('combat')
+      expect(page['view']).to eq(CommonDocs.chapters.first.key)
+      expect(page['page'].to_json).not_to include('Combat Encounter Stub')
     end
   end
 end

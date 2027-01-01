@@ -94,10 +94,23 @@ module Abilities
   end
 
   # The Roll Table name a Catalog Ability fires on (its `roll_table`
-  # field), or nil when it declares none / isn't a Catalog Ability.
+  # field), or nil when it declares none / isn't a Catalog Ability. A Spell
+  # does not fire its tables: its caller rolls them (roll_tables_for).
   def roll_table_for(name)
     entry = catalog.ability(name)
-    entry && entry['roll_table']
+    ref = entry && entry['roll_table']
+    ref.is_a?(String) && entry['type'].to_s != 'spell' ? ref : nil
+  end
+
+  # Every Roll Table a Catalog Ability names, in the order it is rolled.
+  def roll_tables_for(name)
+    entry = catalog.ability(name)
+    Array(entry && entry['roll_table']).map(&:to_s)
+  end
+
+  # The row of a Roll Table (as roll_table returns it) that a face lands on.
+  def roll_table_row(table, face)
+    Catalog.roll_table_row(table, face)
   end
 
   # Modifier Entries verbatim across every Ability flavor that carries
@@ -110,6 +123,19 @@ module Abilities
     return mod['modifiers'] || [] if mod
 
     []
+  end
+
+  # The Granted Ability that makes the Creature immune to +descriptor+ (an
+  # `immunity` Modifier Entry naming it, e.g. undead_traits → bleeding), or nil.
+  def immunity_source(accessor, descriptor)
+    accessor.granted_abilities.map { |g| g[:name] }.find do |n|
+      entry = catalog.ability(n) || catalog.modifier_ability(n) || catalog.stateful_ability(n) || {}
+      Array(entry['modifiers']).any? do |m|
+        m['target'].to_s == 'immunity' && Array(m['descriptors']).map(&:to_s).include?(descriptor.to_s)
+      end
+    end
+  rescue StandardError
+    nil
   end
 
   # Equipment item names a Natural Attack Talent grants (its
@@ -156,6 +182,14 @@ module Abilities
     Effect.classify(str, context: context, damage_type: damage_type)
   end
 
+  # The damage a Spell writes in a failed Save's outcome ("2 major damage"), as
+  # Damage Objects. A Spell with any deals no default damage.
+  def written_damage(variant)
+    Array(variant['save']).flat_map { |s| Array(s['fail']) }
+                          .map { |str| classify_effect(str.to_s, damage_type: Array(variant['damage_type']).compact.first) }
+                          .select { |obj| obj[:kind] == :damage }
+  end
+
   def evaluate_damage(damage_object, success: 0, critical: 0, attribute: 0)
     Effect.evaluate_damage(damage_object, success: success, critical: critical, attribute: attribute)
   end
@@ -175,5 +209,6 @@ end
 require_relative 'abilities/formula'
 require_relative 'abilities/config'
 require_relative 'abilities/effect'
+require_relative 'conditions/catalog'
 require_relative 'abilities/catalog'
 require_relative 'abilities/resolver'

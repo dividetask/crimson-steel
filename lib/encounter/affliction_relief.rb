@@ -1,3 +1,4 @@
+require_relative '../test_dice'
 require 'dice_resolution'
 
 module Encounter
@@ -8,11 +9,9 @@ module Encounter
 
     CHANNELS_PER_ROUND = 2
     DEFAULT_MAX_ROUNDS = 60
-    CRIT_MODIFIER = 2
-    FAIL_MODIFIER = -1
 
     def run(instance:, affliction_name:, creature_tier:, save:, aiders: [],
-            creature_name: 'Creature', death_threshold: nil, rng: Random.new,
+            creature_name: 'Creature', death_threshold: nil, rng: TestDice.rng,
             max_rounds: DEFAULT_MAX_ROUNDS)
       name   = affliction_name.to_s
       before = hp_damage_snapshot(instance)
@@ -49,8 +48,9 @@ module Encounter
             hv     = roll_check(dice: a[:heal_dice], die_size: a[:die_size] || save[:die_size],
                                 rng: rng, modifiers: Array(a[:heal_modifiers]))
             succ   = [hv[:dois], 0].max
-            tier_value = a[:spell_tier].to_i.zero? ? 0.5 : a[:spell_tier].to_i
-            amount = (succ * tier_value * 2).floor
+            tier_value = Creatures::Config.tier_multiplier(a[:spell_tier])
+            per    = (Abilities.catalog.ability('Heal')&.dig('channel', 'effect_hash', 'affliction_potency_per_tier') rescue nil).to_i
+            amount = (succ * tier_value * per).floor
             instance.reduce_affliction_potency(name, amount) if amount.positive?
             ha = instance.state.afflictions.key?(name) ? instance.state.afflictions[name][:potency] : 0
             entry[:rolls] << { actor: a[:name], kind: 'heal', successes: succ,
@@ -78,8 +78,8 @@ module Encounter
       tn   = calc[:tn]
       values = Array.new([dice.to_i, 0].max) { rng.rand(1..die) }
       dois = calc[:starting_value] + values.sum do |v|
-        if    v == die then CRIT_MODIFIER
-        elsif v == 1   then FAIL_MODIFIER
+        if    v == die then DiceResolution.config.critical_modifier
+        elsif v == 1   then DiceResolution.config.failure_modifier
         elsif v >= tn  then 1
         else 0
         end
@@ -100,7 +100,7 @@ module Encounter
       penalty = divisor.positive? ? potency.to_i / divisor : 0
       list = normalize_modifiers(save[:save_modifiers])
       list << ['Inherent', save[:creature_tier].to_i] if save[:creature_tier].to_i.positive?
-      list << ['Competency', -penalty] if penalty.positive?
+      list << ['Focus', -penalty] if penalty.positive?
       list << ['Inherent', -save[:inflicter_tier].to_i]
       list
     end

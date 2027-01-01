@@ -1,10 +1,10 @@
 // Cross-side propagation. Bonuses and Penalties on one side are inverted
 // (Bonus <-> Penalty) and appended to specific Rolls on the other side:
 //
-//   Initiating Roll      <- every Opposing Roll
-//   Defending Roll       <- every Supporting Roll
-//   Other Supporting     <- the Defending Roll only
-//   Other Opposing       <- the Initiating Roll only
+//   Primary Roll         <- every Opposing Roll
+//   Lead Opposing Roll   <- every Supporting Roll
+//   Other Supporting     <- the Lead Opposing Roll only
+//   Other Opposing       <- the Primary Roll only
 //
 // Only bonus_penalty_list propagates; Starting Value and Roll Modifiers do
 // not. Returns a propagated copy of the Check — each Roll cloned with its
@@ -56,6 +56,11 @@ export class Propagation {
         base.push(src === undefined ? [type, -value] : [type, -value, src]);
       }
     }
-    return { ...roll, bonusPenaltyList: base };
+    // The DM set this Roll's Circumstance: it replaces every Circumstance
+    // entry the Roll has, its own and those that crossed to it.
+    if (roll.setCircumstance == null) return { ...roll, bonusPenaltyList: base };
+    const rest = base.filter(([type]) => type !== 'Circumstance');
+    if (roll.setCircumstance) rest.push(['Circumstance', roll.setCircumstance, 'DM']);
+    return { ...roll, bonusPenaltyList: rest };
   }
 }

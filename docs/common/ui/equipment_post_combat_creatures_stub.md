@@ -2,7 +2,7 @@
 
 A DM-only side menu that runs after a fight to clear non-PC Combatants from the active Combat — looting their gear into a pile and deleting their Creature records. Composes Equipment's *Collect Combat Loot* + *Distribute Loot Pile*, Combat's *Remove Combatant*, and Creatures' *Delete Creature* into a single confirm-driven flow.
 
-This stub is **never shown to players.** Player Characters do not appear in the list at all.
+Player Characters do not appear in the list at all.
 
 See `ui_conventions.md` for shared rules.
 
@@ -54,4 +54,4 @@ Optional:
 
 ## Viewer role
 
-DM-only. The host page must enforce — a player viewer requesting this URL gets a 403.
+DM only, as its page is: any other request for this URL gets a 403.

@@ -1,6 +1,8 @@
+require_relative '../test_dice'
 require 'yaml'
 require_relative 'dataset'
 require_relative 'dice_expression'
+require_relative 'spell_loadouts'
 
 module Creatures
   # Spawn Creature From Template + Delete Creature + Random
@@ -38,14 +40,14 @@ module Creatures
 
     # ---- Spawn / Delete -------------------------------------------------
 
-    def spawn_from_template(template_id, name_override: nil, loot_table: nil, rng: Random.new)
+    def spawn_from_template(template_id, name_override: nil, loot_table: nil, rng: TestDice.rng)
       template = Dataset.get(Integer(template_id))
       raise ArgumentError, "no template Creature with id #{template_id}" unless template
 
       new_id = Dataset.next_id
       copy = deep_dup(template)
       copy[:id] = new_id
-      copy[:name] = name_override if name_override
+      copy[:name] = unique_spawn_name(name_override || copy[:name])
       copy[:loot_table] = loot_table if loot_table
       # Resolve a weighted race_table (if any) to a concrete race on the
       # spawn, then clear the table so the instance is a fixed-race Creature.
@@ -82,6 +84,9 @@ module Creatures
         assign_random_skills(copy, rng)
         copy[:skill_table] = []
       end
+      # Roll the Spell Loadout (if any) last: the Class, its level and the
+      # Tier picks above set what the spawn can learn.
+      roll_spell_loadout(copy, rng) if copy[:spell_loadout]
       # Record the template this instance was cloned from so the Roster
       # Sidebar / Character Sheets can group spawned Creatures under their
       # source. A spawned instance is NOT itself a template — drop the
@@ -91,6 +96,35 @@ module Creatures
 
       Dataset.insert!(copy)
       new_id
+    end
+
+    # creatures_design.md → Roll Spell Loadout. A spawn with no Class the
+    # loadout can fill keeps its choices.
+    def roll_spell_loadout(copy, rng)
+      key, entry, sel = SpellLoadouts.caster_class(copy[:classes])
+      if key
+        acc = Accessor.new(copy)
+        entry[:choices] = SpellLoadouts.roll(copy[:spell_loadout], choices: deep_dup(entry[:choices] || {}), sel: sel,
+                                             level: entry[:level], tier: acc.tier, int: acc.attribute_value(:int), rng: rng)
+      end
+      copy[:spell_loadout] = nil
+    end
+
+    # A name no other Creature has (docs/project/encounter_naming.md): the
+    # first spawn keeps the plain name ("Common Orc"); the second renames
+    # that one "Common Orc 1" and is "Common Orc 2"; after that each takes
+    # the lowest free number. Templates do not count; only spawned
+    # Creatures are ever renamed.
+    def unique_spawn_name(base)
+      base = base.to_s
+      numbered = /\A#{Regexp.escape(base)} (\d+)\z/
+      others = Dataset.all.values.reject { |r| Array(r[:tags]).include?('enemy_template') }
+      plain = others.select { |r| r[:name].to_s == base }
+      used = others.filter_map { |r| r[:name].to_s[numbered, 1]&.to_i }
+      return base if plain.empty? && used.empty?
+      free = -> { n = 1; n += 1 while used.include?(n); used << n; n }
+      plain.select { |r| r[:spawned_from] }.each { |r| Dataset.rename!(r[:id], "#{base} #{free.call}") }
+      "#{base} #{free.call}"
     end
 
     # Roll Cleric domains from a domain_picks spec (list of { count, from }).
@@ -123,7 +157,7 @@ module Creatures
       cls = Creatures::Advancement.look_up_class(key) || {}
       bonus = cls['bonus_skills'] || 0
       eff_int = Creatures::Accessor.new(copy).attribute_value(:int)
-      budget = (eff_int / 4) + bonus
+      budget = Creatures::Formula.eval(Creatures::Config.skill_pick_formula, int: eff_int, bonus_skills: Integer(bonus))
       budget = 0 if budget.negative?
 
       pool = Array(copy[:skill_table]).shuffle(random: rng)
@@ -203,7 +237,7 @@ module Creatures
       missing = missing_template_ids(table)
       raise MissingTemplates.new(table_id, missing) unless missing.empty?
 
-      rng = seed.nil? ? Random.new : Random.new(seed)
+      rng = seed.nil? ? TestDice.rng : Random.new(seed)
       vars = {}
       new_ids = []
 

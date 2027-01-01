@@ -1,0 +1,149 @@
+# Spell Icon Map
+#
+# Maps a Spell, or an Ability used as a special action, to its icon file
+# under public/spell_images/. An entry whose file is not there yet has no icon.
+# An action that ends an Ability ("End Rage") needs no entry: it shows the
+# Ability's icon greyed. Keys are the
+# catalog names from spells.yaml; a Variant's own name (e.g. "Acid Dart")
+# may be listed too and is looked up first, so the aspects of one catalog
+# Spell can each have their own icon. Several Spells may share one file.
+# A Spell or action with no icon shows default.png.
+#
+# Icons are AI-generated; see public/spell_images/CREDITS.md.
+
+icons:
+  Acid Dart: acid_splash.png
+  Acid: acid_splash.png
+  Electricity Dart: lightning_bolt.png
+  Electricity: lightning_bolt.png
+  Cold Dart: ice_crystal.png
+  Acid Burst: acid_burst.png
+  Acid Ball: acid_glob.png
+  Acid Rain: acid_rain.png
+  Lightning Burst: lightning_burst.png
+  Ball Lightning: light_streak.png
+  Thunderstorm: thunderstorm.png
+  Frost Burst: frost_burst.png
+  Ice Ball: ice_shard.png
+  Ice Storm: ice_storm.png
+  Fire Burst: fire_swirl.png
+  Fireball: fireball_comet.png
+  Cold: ice_crystal.png
+  Fire: flame.png
+  Spark Shower: meteor_shower.png
+  Sacred Flame: pillar_of_light.png
+  Rending Chord: lute.png
+  Jingle: bell.png
+  Mockery: laughing_mouth.png
+  Grudge: crossed_blades.png
+  Hideous Laughter: theater_masks.png
+  Heal: heart.png
+  Healing Word: phoenix.png
+  Harm: blood_drop.png
+  Surgery: poisoned_dagger.png
+  Restoration: potion.png
+  Cleanse: broken_chains.png
+  Protection from Poison: poison_bottle.png
+  Prayer: dove.png
+  Ward: rune_stone.png
+  Spiritual Shield: shield.png
+  Resistance: stone_wall.png
+  Resist Energy: dome_shield.png
+  Fetter: chained_padlock.png
+  Warded Walls: rune_shield.png
+  Foresight: winged_eye.png
+  Divine Favor: sun.png
+  Spiritual Weapon: spectral_hammer.png
+  Magic Weapon: glowing_sword.png
+  Recharge: crystal_shard.png
+  Detect Magic: open_book.png
+  Scry: crystal_ball.png
+  Omen: rune_eye.png
+  Locate: compass.png
+  Sift: net.png
+  Trailsense: spectral_wolf.png
+  Message: linked_minds.png
+  Languages: whisper.png
+  Surface Thoughts: brain.png
+  Speak with Plants: golden_tree.png
+  Entangle: vine.png
+  Web: cobweb.png
+  Light: lantern.png
+  Darkness: crescent_moon.png
+  Low Light Vision: cat_eye.png
+  Dazzle: sparkle.png
+  Blindspot: shadow.png
+  Obscuring Mist: smoke_cloud.png
+  Deadly Cloud: smoke_skull.png
+  Muffle: feather.png
+  Command: crossed_chains.png
+  Paralysis: padlock.png
+  Presence: crown.png
+  Insight: scales.png
+  Calm: sleeping_moon.png
+  Daze: spiral.png
+  Confusion: tornado.png
+  Fear: snarling_wolf.png
+  Despair: cracked_mirror.png
+  Dispassion: gear_vortex.png
+  Beguiling Gift: ribboned_heart.png
+  Glamour: hand_mirror.png
+  Disguise: split_mask.png
+  Phantasm: ghost.png
+  Timely Inspiration: horn.png
+  Murderous Command: flaming_skull.png
+  Death Knell: dripping_skull.png
+  Call of Kali Ma: skeletal_hand.png
+  Mage Hand: spectral_hand.png
+  Fetch: open_hand.png
+  Recall: portal.png
+  Creation: anvil.png
+  Wall of Force: light_dome.png
+  Shape Stone: stone_hand.png
+  Blink: white_vortex.png
+  Grasp: webbed_hand.png
+  Latchwork: rune_key.png
+  Create Pit: pit.png
+  Create Spiked Pit: pit.png
+  Slick: puddle.png
+  Grease: pouring_flask.png
+  Expeditious Retreat: winged_boot.png
+  Expeditious Excavation: lifting_rocks.png
+  Benign Transposition: vortex.png
+  Dimensional Space: spectral_chest.png
+  Summon Mount: flying_carpet.png
+  Magic Vestments: robe.png
+  Silence: silenced_bell.png
+  Illusion of Calm: serene_face.png
+  Hearsay: spirit_ear.png
+  Blind: slashed_eye.png
+  Blur: blurred_figure.png
+  Might: fist.png
+  Illusion: drifting_masks.png
+  Grace: ribboned_feather.png
+  Vigor: flaming_heart.png
+  Wit: glowing_brain.png
+  Charm: swirling_heart.png
+  Distract: spark_burst.png
+  Diagnose: magnifier.png
+  # Special actions (Abilities and the actions every Creature has).
+  Rage: flaming_skull_axe.png
+  Turn Undead: sun_and_wraith.png
+  Martial Devotion: crossed_swords_shield.png
+  Strength Devotion: gauntlet_hammer.png
+  Glorious Charge: charging_knight.png
+  Karthak's Resolve: pierced_breastplate.png
+  Winning Smile: smiling_mask.png
+  Magical Performance: golden_lute.png
+  Break Free: shattered_chain.png
+  Coalesce: coalesce.png
+  Inspire Allies: inspire_allies.png
+  # Actions that are no Spell or Ability (author's icons, 2026-12-26).
+  Bull Rush: bull_rush.png
+  Steal: steal.png
+  Disarm: disarm.png
+  Draw weapon: draw_weapon.png
+  Sheathe weapons: sheathe_weapons.png
+  Move: move.png
+  Five-Foot Step: five_foot_step.png
+  Draw ammunition: quiver_draw.png

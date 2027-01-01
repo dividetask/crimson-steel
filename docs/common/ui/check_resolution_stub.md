@@ -6,9 +6,9 @@ See `ui_conventions.md` for shared rules and `dice_resolution_roll_stub.md` for 
 
 ## Layout
 
-A "Rolls" wrapper (a bordered container with a header bar) holds a single table with shared column headers, then one Roll Resolution Stub row group per Roll in the Check. The header bar shows the title "Rolls" on the left and the two batched action buttons (Roll All, Confirm All) on the right. Rolls render in the order they appear in the Check, with Supporting Rolls first followed by Opposing Rolls.
+A "Rolls" wrapper (a bordered container with a header bar) holds a single table with shared column headers, then one Roll Resolution Stub row group per Roll in the Check. The header bar shows the title "Rolls" on the left and the two batched action buttons (Roll All, Confirm All) on the right. Rolls render in the order they appear in the Check, with Supporting Rolls first followed by Hindering Rolls.
 
-No labelled side-divider row is drawn between Supporting and Opposing Rolls — the ordering itself is the convention, and additional rows would only add visual noise to a single composite table. Callers that want a visual separation are free to add their own framing outside the stub.
+No labelled side-divider row is drawn between Supporting and Hindering Rolls — the ordering itself is the convention, and additional rows would only add visual noise to a single composite table. Callers that want a visual separation are free to add their own framing outside the stub.
 
 The Roll All and Confirm All buttons sit in the wrapper header — no per-Roll Roll or Confirm button is rendered, since the Roll Resolution Stub has no action column.
 

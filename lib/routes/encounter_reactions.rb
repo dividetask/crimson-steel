@@ -3,8 +3,9 @@
 # one. Extracted from routes/encounter.rb; a separate `helpers do` block.
 helpers do
   def equipped_granted_abilities(creature_id)
+    return [] if Equipment.magic_suppressed?(equipment_owner(creature_id))
     cat = Equipment.catalog
-    inv = (Equipment.instance.get_inventory(equipment_owner(creature_id)) rescue [])
+    inv = (Equipment.instance.inventory_in_effect(equipment_owner(creature_id)) rescue [])
     inv.select(&:equipped).flat_map do |s|
       it = cat.item_type(s.item_type)
       Array(it && it[:definition] && it[:definition]['grants']).map do |g|
@@ -32,6 +33,7 @@ helpers do
     rmin = Encounter::Config.reaction_action_minimum
     encounter_state.combatants.filter_map do |c|
       next if c[:id] == attacker_id
+      next unless (encounter_state.creature_can_react?(c[:id]) rescue true)
       acc = Creatures.lookup(c[:creature_id]) rescue nil
       next unless acc
       found = roll_table_reaction_for(acc, c[:creature_id]) or next

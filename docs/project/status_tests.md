@@ -86,7 +86,7 @@ The renderer extracts each test's effective TN from its body + bullets so dice c
 1. **`Clamped to N`** wins — when a test discusses TN clamping, the post-clamp value is the effective TN regardless of what the pre-clamp `TN = …` text says.
 2. **`TN = … = N`** — the rightmost number on the right-hand side of a `TN =` equation.
 3. **`TN N`** / **`at TN N`** / **`TN of N`** — bare mentions.
-4. Fallback: the config's Base Target Number (6 by default).
+4. Fallback: the config's `Base Target Number`.
 
 The prefix-`(?<![A-Za-z])` on the `TN =` pattern means **`TN Net Modifier = …` does not trigger the TN extractor** — the Modifier sits between `TN` and `=`, so the regex doesn't match. Authors don't need to dance around the phrase.
 

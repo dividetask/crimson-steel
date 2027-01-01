@@ -11,7 +11,8 @@ Initiative Attribute: wis
 Initiative Divisor: 2
 
 Combat Pool Attribute: wis
-Combat Pool Step: 4
+Combat Pool Step: 5
+Combat Pool Martial Multiplier: 4
 
 # Turns per round indexed by Tier (Tier 0 → index 0)
 # Tier Reference  0  1  2  3  4  5
@@ -21,6 +22,32 @@ Free Action Minimum: 0
 Reaction Action Minimum: 2
 Bonus Action Minimum: 2
 Main Action Minimum: 4
+Main Actions Per Turn: 2
+
+# Combat Pool dice to draw a ranged weapon's ammunition, or a thrown weapon
+# that is not in hand. Added to the weapon's Speed when drawn as part of the
+# attack.
+Draw Cost: 1
+
+# The action that draws a sheathed weapon, and the one that sheathes them all:
+# main or free. A Feat or Ability may change it for its Creature.
+Draw Weapon Action: main
+Sheathe Weapons Action: main
+
+# Successes the Athletics check of a Break Free needs (held, frozen, pinned).
+# Like any Check, never below Default Success Threshold.
+Break Free Successes: 2
+
+# Combat Pool dice a Move costs. A Move is a Main Action.
+Move Cost: 4
+
+# Combat Pool dice it costs to point a sustained Spell at a new target.
+# Retargeting is a Main Action.
+Retarget Cost: 4
+
+# @dm
+# Ended turns the Game Master can go back to, one after the other (Back A Turn).
+Turns Kept: 10
 
 Flatfooted Bonus:
   type: Circumstance
@@ -37,9 +64,24 @@ Helpless Bonus:
 Flatfooted Suppressors:
   - uncanny_dodge
 
+# Damage a Creature ignores for each Tier it stands above the source of
+# the damage (Tier 0 counts as 0.5; the product is rounded down).
+Inherent Damage Reduction Per Tier: 5
+
+# Reach of a burst centred on its caster, and the range of a Sneak Attack, in feet.
+Burst Radius Feet: 5
+Sneak Attack Range Feet: 30
+
+# How long a Rage leaves its Creature Exhausted.
+Rage Exhaustion Minutes: 10
+
 Set Value Spend Ratio: 1   #DELETE ME
 
+# Burning N is the damage that sets its target alight divided by this.
+Burning Damage Divisor: 10
+
 Falling Damage Per 10 Feet: 2
+Falling Damage Distance Step: 10
 Falling Damage Threshold: 5
 Falling Damage Bleed Constant: 0
 
@@ -73,25 +115,35 @@ damage_types:
     parent: elemental
     severity: moderate
     mechanics:
-      - { kind: damage_per_hit, amount: 1 }
+      - { kind: damage_bonus, amount: 1 }
+      # Fire damage dealt reduces the target's Bleeding by constant + that damage.
+      - { kind: reduce_bleeding, constant: 5 }
+      # A weapon whose extra dice are this type inflicts no Bleeding.
+      - { kind: no_weapon_bleed }
 
   cold:
     parent: elemental
     severity: minor
     mechanics:
-      - { kind: inflict, effect: shock, amount: damage_dealt }
+      # A hit that deals `at_least` lays the Effect Name for `turns` of the target's own turns.
+      - { kind: inflict, effect: hampered, at_least: 5, turns: 1 }
 
   acid:
     parent: elemental
     severity: moderate
     mechanics:
       - { kind: apply_acid_counter }
+      # Also deals its damage to the armor worn (equipment_design.md → Hardness and durability).
+      - { kind: corrode_armor }
 
   electricity:
     parent: elemental
     severity: moderate
     mechanics:
-      - { kind: bonus_successes_from, source: metal_armor_damage_reduction }
+      # Shock of the damage dealt divided by `divisor`, rounded down.
+      - { kind: inflict, effect: shock, divisor: 4 }
+      # On the attack or casting Roll against a wearer of metal armor.
+      - { kind: circumstance_against, armor: metal, amount: 1 }
 
   emotional:
     severity: minor
@@ -100,7 +152,18 @@ damage_types:
 
   force:
     severity: moderate
+    mechanics:
+      # Spiritual Weapon inflicts no Bleeding.
+      - { kind: no_weapon_bleed }
 
-Metal Armor Categories:
-  - medium
-  - heavy
+  # No Spell deals it yet.
+  necrotic:
+    severity: major
+    mechanics:
+      # Heals what it would have dealt, the worst wounds first.
+      - { kind: heal_instead, when: target_has_subtype:undead }
+
+  # Vicious weapons and Call of Kali Ma.
+  demonic:
+    severity: major
+

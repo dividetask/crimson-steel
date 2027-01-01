@@ -36,7 +36,9 @@ module Abilities
           parent = resolve(raw['inherits_from'], axis_index: 0, bindings: bindings, _stack: _stack + [key])
           child = deep_dup(raw)
           child.delete('inherits_from')
-          parent.merge(child)
+          # The parent's resolved name is its own: a child that declares none
+          # is named by its key.
+          parent.merge(child).tap { |merged| merged.delete('name') unless child.key?('name') }
         else
           deep_dup(raw)
         end
@@ -70,6 +72,12 @@ module Abilities
         { kind: :turns, turns: m[1].to_i }
       elsif (m = at.match(/\A(\d+)\s+minutes?\z/))
         { kind: :real_time, minutes: m[1].to_i }
+      elsif (m = at.match(/\A(\d+)d(\d+)\s+(turns?|minutes?)\z/))
+        # Random casting time (spirits arrive on their own schedule): the DM
+        # rolls it; the maximum stands in wherever a fixed length is needed.
+        most = m[1].to_i * m[2].to_i
+        dice = "#{m[1]}d#{m[2]}"
+        m[3].start_with?('turn') ? { kind: :turns, turns: most, dice: dice } : { kind: :real_time, minutes: most, dice: dice }
       else
         raise ArgumentError, "unknown activation_time #{at.inspect}"
       end
@@ -104,6 +112,11 @@ module Abilities
       return [size, 0].max if size.is_a?(Integer)
       s = size.to_s
       return [s.to_i, 0].max if s.match?(/\A-?\d+\z/)
+      # A named Range (Close, Medium, Long) as a size: that distance in squares.
+      if (expr = @config.range_formulas[s])
+        feet = Formula.evaluate(expr, { "rank" => rank, "reach" => @config.default_reach_feet })
+        return [(feet.to_f / 5).floor, 0].max
+      end
       ctx = { 'rank' => rank }
       bindings.each { |k, v| ctx[k.to_s] = v }
       value = Formula.evaluate(s, ctx)
@@ -133,7 +146,10 @@ module Abilities
       raw = @catalog.ability(name)
       return nil unless raw
       resolved = resolve(name, axis_index: tier_axis_index(raw, tier))
-      { effects: consumption_effects(resolved), polarity: spell_polarity(resolved) }
+      hash = resolved['effect_hash'] || {}
+      # The Magic Toxicity the Spell leaves on its target (conditions_design.md → Magic Toxicity).
+      { effects: consumption_effects(resolved), polarity: spell_polarity(resolved),
+        saturation: hash['saturation'].to_f.floor, minimum_saturation: hash['minimum_saturation'].to_f.floor }
     end
 
     # The Spell's polarity: an explicit `polarity:` field when present,
@@ -214,7 +230,7 @@ module Abilities
 
     def formula_tier(resolved)
       t = resolved['tier']
-      t == 0 ? 0.5 : t
+      t == 0 ? Creatures::Config.tier_zero_value : t
     end
 
     def resolve_variant(key, raw, axis_index, bindings)
@@ -258,6 +274,13 @@ module Abilities
 
       a['name'] = construct_name(name_part, prefix, suffix, key)
 
+      # Text shared by every Variant, written once: before and after its own.
+      shared = a.delete('description_prefix').to_s.strip
+      ending = a.delete('description_end').to_s.strip
+      unless shared.empty? && ending.empty?
+        a['description'] = [shared, a['description'].to_s.strip, ending].reject(&:empty?).join(' ')
+      end
+
       sub = substitution_context(a['effect_hash'], a['name'], aspect_label)
       a['description'] = substitute(a['description'], sub) if a['description']
       resolve_channel!(a, axis_index, len, bindings, a['name'], aspect_label)
@@ -270,7 +293,7 @@ module Abilities
       bindings.each { |k, v| ctx[k.to_s] = v }
       ctx['rank'] ||= 0
       tv = tier_value.nil? ? ctx['tier'] : tier_value
-      tv = 0.5 if tv == 0
+      tv = Creatures::Config.tier_zero_value if tv == 0
       ctx['tier'] = tv unless tv.nil?
       ctx
     end
@@ -300,7 +323,7 @@ module Abilities
 
     def apply_defaults!(a)
       spell = (a['type'] == 'spell')
-      a['skills'] ||= ['arcana'] if spell
+      a['skills'] ||= [] if spell
       a['save'] ||= []
       a['items'] ||= [] if spell
       if a['requires_willing'].nil?
@@ -317,7 +340,7 @@ module Abilities
       end
       unless a['item_only']
         items = a['items'] || []
-        extra = @config.universal_item_forms.reject { |i| items.include?(i) }
+        extra = @config.universal_item_forms.reject { |i| items.include?(i) || (i == 'scroll' && a['no_scroll']) }
         a['items'] = items + extra
       end
     end

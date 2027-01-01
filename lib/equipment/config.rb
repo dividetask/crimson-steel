@@ -83,6 +83,16 @@ module Equipment
       @data['Innately Usable Price Multiplier'] || 2.0
     end
 
+    def scroll_price_fraction = Float(@data['Scroll Price Fraction'] || 0.5)
+    # What a magic bonus adds to armor: `first` at +1, doubling with each further one.
+    def magic_hardness(tier)   = magic_step(@data['Magic Hardness'] || 5, tier)
+    def magic_durability(tier) = magic_step(@data['Magic Durability'] || 20, tier)
+    def magic_step(first, tier) = tier.to_i.positive? ? Integer(first) * (2**(tier.to_i - 1)) : 0
+    def durability_states      = @data['Durability States'] || {}
+    def max_held_weapons      = Integer(@data['Max Held Weapons'] || 2)
+    # Items a slot holds at once; a slot not listed holds one.
+    def slot_capacity(slot)   = Integer((@data['Slot Capacity'] || {})[slot.to_s] || 1)
+
     # ---- display tunables ----------------------------------------------
 
     def tier_prefix_format
@@ -111,6 +121,11 @@ module Equipment
       (@data.dig('Consumable Saturation', 'Lower Tier Multiplier')) || 1
     end
 
+    # Formula of the Potion's Tier; nil when no minimum is set.
+    def potion_minimum_rank
+      @data['Potion Minimum Rank']
+    end
+
     # ---- structural catalogs -------------------------------------------
 
     def slots         ; @data['Slots'] || []                 ; end
@@ -120,6 +135,12 @@ module Equipment
     def ammunition_block ; @data['Ammunition'] || {}          ; end
     def weapon_categories ; @data['Weapon Categories'] || {}  ; end
     def weapon_tags   ; @data['Weapon Tags'] || {}            ; end
+    def weapon_groups ; @data['Weapon Groups'] || {}          ; end
+    # The Circumstance penalty for wearing Armor of +category+ without proficiency.
+    def non_proficient_armor_penalty(category)
+      Integer((@data['Non-Proficient Armor Penalty'] || {})[category.to_s] || 0)
+    end
+    def non_proficient_weapon_penalty = Integer(@data['Non-Proficient Weapon Penalty'] || -2)
     def damage_type_defaults ; @data['Damage Type Defaults'] || {} ; end
     def armor_category_defaults ; @data['Armor Category Defaults'] || {} ; end
     def materials     ; @data['Materials'] || {}              ; end
@@ -127,20 +148,32 @@ module Equipment
 
     # ---- Item Type lookup ----------------------------------------------
 
+    # Resolved once per Catalog and shared between callers, so it is frozen.
     def item_type(name, _seen = [])
+      return resolve_item_type(name, _seen) unless _seen.empty?
+
+      key = name.to_s
+      cache = (@item_types ||= {})
+      cache[key] ||= begin
+        found = resolve_item_type(key, _seen) or return nil
+        found.freeze
+      end
+    end
+
+    def resolve_item_type(name, _seen)
       found = raw_item_type(name.to_s) or return nil
       base_name = found[:definition]['inherits_from']
       return found if base_name.nil? || base_name.to_s.empty? || _seen.include?(base_name.to_s)
       base = item_type(base_name.to_s, _seen + [name.to_s]) or return found
       # Borrow the base's traits (slot, category, and — via the icon resolver
       inherited = base[:definition].reject { |k, _| k == 'base_price' }
-      merged = inherited.merge(found[:definition])
+      merged = inherited.merge(found[:definition]).freeze
       { definition: merged, category: (found[:definition]['category'] || found[:category] || base[:category]).to_s }
     end
 
     def raw_item_type(name)
       name = name.to_s
-      return { definition: {}, category: 'Gem' } if name == 'Gem'
+      return { definition: {}.freeze, category: 'Gem' } if name == 'Gem'
 
       CLOSED_BLOCKS.each do |block, category|
         entries = @data[block]
@@ -210,12 +243,25 @@ module Equipment
         next if spell.nil? || spell.to_s.empty?
         tier  = sp['tier']
         items = Array(sp['items']).map(&:to_s)
-        forms["Scroll of #{spell}"] = consumable_form(spell, tier)
+        scrolls = scroll_tiers(sp)
+        forms["Scroll of #{spell}"] = consumable_form(spell, scrolls) unless scrolls == []
         forms["Wand of #{spell}"]   = wand_form(spell, tier)
         forms["Potion of #{spell}"] = consumable_form(spell, tier) if items.include?('potion')
         forms["Oil of #{spell}"]    = consumable_form(spell, tier) if items.include?('oil')
+        Array(sp['former_names']).each do |old|
+          forms.select { |k, _| k.end_with?(" of #{spell}") }.each { |k, d| forms[k.delete_suffix(spell) + old] ||= d.merge('former_name' => old) }
+        end
       end
       forms
+    end
+
+    # The Tiers a Spell comes as a Scroll at: all but its `no_scroll` versions.
+    def scroll_tiers(spell_entry)
+      return [] if spell_entry['no_scroll']
+      tier = spell_entry['tier']
+      return tier unless tier.is_a?(Array)
+      overrides = Array(spell_entry['variant_overrides'])
+      tier.reject.with_index { |_, i| overrides[i].is_a?(Hash) && overrides[i]['no_scroll'] }
     end
 
     def consumable_form(spell, tier)

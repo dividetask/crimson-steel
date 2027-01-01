@@ -364,4 +364,58 @@ RSpec.describe Chronicle::Store do
       expect(refs.first['active']).to be(true)
     end
   end
+
+  describe 'sessions' do
+    it 'titles the Session Summary with a readable date, without the year' do
+      expect(Chronicle::Session.summary_title('2023-11-03')).to eq('Session Summary Friday November 3rd')
+      expect(%w[2026-12-01 2026-12-02 2026-12-11 2026-12-12 2026-12-13 2026-12-21 2026-12-22 2026-12-23 2026-12-30]
+        .map { |d| Chronicle::Session.readable_date(d).split.last })
+        .to eq(%w[1st 2nd 11th 12th 13th 21st 22nd 23rd 30th])
+    end
+
+    it 'applies the edits, files the chosen Entries as inactive and adds a public, inactive Session Summary' do
+      store = baseline
+      kept  = store.add_entry(note_payload(title: 'Kept', shared: false))
+      filed = store.add_entry(note_payload(title: 'Filed'))
+      session = store.record_session(
+        date: '2026-12-18', entry_ids: [filed, 999],
+        entry_updates: { kept => { 'shared' => true, 'dm_description' => 'secret' }, 999 => { 'shared' => true } },
+        summary_public: 'We won.', summary_dm: 'They missed the door.'
+      )
+
+      expect(store.get_entry(kept)).to include('shared' => true, 'dm_description' => 'secret', 'active' => true)
+      expect(store.get_entry(filed)['active']).to be(false)
+      expect(session).to include('id' => 1, 'date' => '2026-12-18', 'entry_ids' => [filed])
+      expect(store.get_entry(session['summary_entry_id'])).to include(
+        'entry_type' => 'note', 'title' => 'Session Summary Friday December 18th', 'shared' => true,
+        'active' => false, 'chapter' => 1, 'public_description' => 'We won.',
+        'dm_description' => 'They missed the door.', 'owner_id' => nil
+      )
+      expect(store.sessions_for_entry(filed).map { |x| x['id'] }).to eq([1])
+      expect(store.sessions_for_entry(session['summary_entry_id']).map { |x| x['id'] }).to eq([1])
+      expect(store.sessions_for_entry(kept)).to eq([])
+    end
+
+    it 'survives a reload and forgets a deleted Entry' do
+      store = baseline
+      filed = store.add_entry(note_payload)
+      session = store.record_session(date: '2026-12-18', entry_ids: [filed])
+      store.delete_entry(filed)
+      store.delete_entry(session['summary_entry_id'])
+
+      reloaded = Chronicle::Store.load(data_path: store.data_path)
+      expect(reloaded.list_sessions).to eq(
+        [{ 'id' => 1, 'date' => '2026-12-18', 'entry_ids' => [], 'summary_entry_id' => nil }]
+      )
+      expect(reloaded.record_session(date: '2026-12-25')['id']).to eq(2)
+    end
+
+    it 'refuses a date it cannot read, changing nothing' do
+      store = baseline
+      id = store.add_entry(note_payload)
+      expect { store.record_session(date: 'soon', entry_ids: [id]) }.to raise_error(ArgumentError)
+      expect(store.get_entry(id)['active']).to be(true)
+      expect(store.list_sessions).to eq([])
+    end
+  end
 end

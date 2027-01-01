@@ -77,9 +77,59 @@ helpers do
     false
   end
 
-  ROLL_CRITICAL_MODIFIER = 2
-  ROLL_FAILURE_MODIFIER  = -1
-  def roll_affliction_save_dois(save)
+  def roll_affliction_save_dois(save, circumstance: nil)
+    calc = affliction_save_roll(save, circumstance: circumstance)
+    die  = save[:die_size].to_i
+    dice = Array.new(save[:save_dice].to_i) { TestDice.rng("affliction save").rand(1..die) }
+    calc[:starting_value] + dice.sum do |v|
+      if    v == die then DiceResolution.config.critical_modifier
+      elsif v == 1   then DiceResolution.config.failure_modifier
+      elsif v >= calc[:tn] then 1
+      else 0
+      end
+    end
+  end
+
+  # The peaceful Phases' End Turn: every due Affliction save nobody rolled by
+  # hand is rolled here. A turn waiting to start is left to #end_turn!, which
+  # rolls its saves: a Free Save rolled here too would be made twice.
+  def roll_due_saves!
+    waiting = turn_save_combatant
+    encounter_state.combatants.each { |c| roll_due_saves_of!(c[:id]) unless waiting && waiting[:id] == c[:id] }
+    Conditions.store.persist!
+  end
+
+  # A Combatant's due saves land as its turn starts
+  # (encounter_design.md → Saves at the start of a turn): the ones rolled
+  # beforehand with the numbers the DM left them at, the rest rolled here.
+  def roll_due_saves_of!(combatant_id)
+    c = encounter_state.combatant(combatant_id) or return
+    recs = encounter_state.turn_saves(c[:id])
+    turn_saves_due(c).each do |save|
+      name = save[:affliction][:name].to_s
+      rec  = recs[name] || {}
+      dois = rec[:dois] || roll_affliction_save_dois(save, circumstance: rec[:circumstance])
+      if save[:free]
+        encounter_state.resolve_free_save(c[:id], name, rec[:amount] ? rec[:amount].zero? : free_save_made?(dois))
+        next
+      end
+      encounter_state.resolve_affliction_save(c[:id], name, dois, amount: rec[:amount], potency: rec[:potency])
+    end
+    encounter_state.clear_turn_saves(c[:id])
+  end
+
+  def free_save_made?(dois) = dois.to_i >= DiceResolution.config.default_success_threshold
+
+  # A save's TN and Starting Value (+save+ as from #turn_saves_due).
+  # +circumstance+: the DM's, in place of the Roll's own.
+  def affliction_save_roll(save, circumstance: nil)
+    list = affliction_save_modifiers(save)
+    list = DiceResolution.with_circumstance(list, circumstance) unless circumstance.nil?
+    DiceResolution.compute_target_number(list)
+  end
+
+  # A save's Bonus/Penalty list.
+  def affliction_save_modifiers(save)
     potency        = save[:affliction][:potency].to_i
     divisor        = save[:potency_divisor].to_i
     creature_tier  = save[:creature][:tier].to_i
@@ -90,19 +140,8 @@ helpers do
       m.is_a?(Array) ? m : [m[:type] || m['type'], m[:amount] || m['amount']]
     end
     list << ['Inherent', creature_tier] if creature_tier.positive?
-    list << ['Competency', -potency_penalty] if potency_penalty.positive?
+    list << ['Focus', -potency_penalty] if potency_penalty.positive?
     list << ['Inherent', -inflicter_tier]
-
-    calc = DiceResolution.compute_target_number(list)
-    tn   = calc[:tn]
-    die  = save[:die_size].to_i
-    dice = Array.new(save[:save_dice].to_i) { rand(1..die) }
-    calc[:starting_value] + dice.sum do |v|
-      if    v == die then ROLL_CRITICAL_MODIFIER
-      elsif v == 1   then ROLL_FAILURE_MODIFIER
-      elsif v >= tn  then 1
-      else 0
-      end
-    end
+    list
   end
 end

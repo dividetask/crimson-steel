@@ -1,4 +1,5 @@
 require 'json'
+require_relative '../creatures/config'
 
 module DiceResolution
   # Generates public/js/configData.js from the dice resolution YAML so the
@@ -10,8 +11,6 @@ module DiceResolution
     OUTPUT = File.expand_path('../../public/js/configData.js', __dir__)
 
     # Maps YAML keys to the camelCase keys the JS DiceConfig expects.
-    # failure_modifier / critical_modifier are per-Roll defaults from the
-    # design (not config values), so they stay in config.js.
     KEY_MAP = {
       'Die Size'                    => 'dieSize',
       'Dice Result String Encoding' => 'diceResultStringEncoding',
@@ -21,7 +20,13 @@ module DiceResolution
       'Minimum Dice Count'          => 'minimumDiceCount',
       'Dice Count Range'            => 'diceCountRange',
       'Default Success Threshold'   => 'defaultSuccessThreshold',
-      'Default Fumble Threshold'    => 'defaultFumbleThreshold'
+      'Default Fumble Threshold'    => 'defaultFumbleThreshold',
+      'Critical Ace Threshold'      => 'criticalAceThreshold',
+      'Critical Success Threshold'  => 'criticalSuccessThreshold',
+      'Critical Modifier'           => 'defaultCriticalModifier',
+      'Failure Modifier'            => 'defaultFailureModifier',
+      'Ascendancy Per Point'        => 'ascendancyPerPoint',
+      'No TN Reroll Divisor'        => 'noTnRerollDivisor'
     }.freeze
 
     module_function
@@ -29,6 +34,8 @@ module DiceResolution
     def generate(config = Config.load, output = OUTPUT)
       data = {}
       KEY_MAP.each { |yaml_key, js_key| data[js_key] = config.data[yaml_key] }
+      # Tier Zero Value is a Creatures key, but Ascendancy reads it in the browser.
+      data['tierZeroValue'] = Creatures::Config.tier_zero_value
       File.write(output, render(data))
       output
     end
@@ -37,6 +44,7 @@ module DiceResolution
       <<~JS
         // GENERATED FILE — do not edit by hand.
         // Produced from docs/common/dice_resolution/dice_resolution_config.yaml
+        // (and Tier Zero Value from creatures_config.yaml)
         // by lib/dice_resolution/config_js_generator.rb (runs at server startup).
         export const CONFIG_DATA = #{JSON.pretty_generate(data)};
       JS

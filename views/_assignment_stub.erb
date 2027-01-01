@@ -1,27 +1,36 @@
 <%#
-  Device assignment stub. Lists every device the server has seen and
-  lets the DM pick the player Character each one defaults to on the
-  Character Sheets page.
+  Device assignment stub (docs/project/device_assignment.md). Lists every
+  tablet the server has seen and lets the DM change what each one plays.
 
   Locals:
     devices    — array of DeviceRegistry records
-                 ({ 'device_id', 'character_id', 'last_seen' })
+                 ({ 'device_id', 'character_id', 'last_seen', 'dm' })
     characters — assignable player Characters ([{ id:, name: }])
-    current_id — the viewing device's id (badged as "this device")
+    current_id — the viewing device's id (badged as "this device"); nil in
+                 a browser that is no device
 %>
 <div class="assignment-stub">
   <h2 class="assignment-heading">Devices</h2>
+  <% if devices.any? { |d| device_assignment_value(d).empty? } %>
+    <form method="post" action="/devices/remove_unassigned" class="assignment-cleanup"
+          onsubmit="return confirm('Remove every unassigned device? A device that connects again simply appears again.');">
+      <button type="submit">Remove unassigned devices</button>
+    </form>
+  <% end %>
   <% if devices.empty? %>
-    <p class="assignment-empty">No devices have connected yet.</p>
+    <p class="assignment-empty">No tablets have connected yet.</p>
   <% else %>
+    <form method="post" action="/devices/save" class="assignment-bulk"
+          onsubmit="var n = this.querySelectorAll('input[name^=&quot;remove[&quot;]:checked').length; return n === 0 || confirm('Remove ' + n + ' device' + (n === 1 ? '' : 's') + '? A device that connects again appears again.');">
     <table class="assignment-table">
       <thead>
         <tr>
           <th>Device</th>
-          <th>Browser</th>
+          <th>App</th>
           <th>Last Seen</th>
           <th>Assigned Character</th>
           <th>Change</th>
+          <th>Remove</th>
         </tr>
       </thead>
       <tbody>
@@ -30,6 +39,7 @@
              assigned_id = d['character_id']
              assigned    = characters.find { |c| c[:id] == assigned_id }
              is_current  = current_id && device_id == current_id
+             is_dm       = d['dm'] == true
         %>
           <tr class="<%= 'assignment-self' if is_current %>">
             <td class="assignment-id" title="<%= h device_id %>">
@@ -39,29 +49,41 @@
             <td class="assignment-ua"><code><%= h assignment_user_agent(d['user_agent']) %></code></td>
             <td class="assignment-seen"><%= assignment_format_seen(d['last_seen']) %></td>
             <td class="assignment-assigned">
-              <% if assigned %>
+              <% if is_dm %>
+                <strong>DM</strong>
+              <% elsif d['new_character'] == true %>
+                <em>new character</em>
+              <% elsif d['shared'] == true %>
+                <em>shared</em>
+              <% elsif assigned %>
                 <%= h assigned[:name] %>
               <% else %>
                 <em>unassigned</em>
               <% end %>
             </td>
             <td class="assignment-change">
-              <form method="post" action="/devices/assign" class="assignment-form">
-                <input type="hidden" name="device_id" value="<%= h device_id %>">
-                <select name="character_id">
-                  <option value="">(unassign)</option>
-                  <% characters.each do |c| %>
-                    <option value="<%= c[:id] %>" <%= 'selected' if assigned_id == c[:id] %>>
-                      <%= h c[:name] %>
-                    </option>
-                  <% end %>
-                </select>
-                <button type="submit">Save</button>
-              </form>
+              <select name="assign[<%= h device_id %>]">
+                <option value="">(unassign)</option>
+                <option value="dm"<%= ' selected' if is_dm %>>DM</option>
+                <option value="new"<%= ' selected' if d['new_character'] == true %>>New character</option>
+                <option value="shared"<%= ' selected' if d['shared'] == true %>>Shared</option>
+                <% characters.each do |c| %>
+                  <option value="<%= c[:id] %>" <%= 'selected' if assigned_id == c[:id] %>>
+                    <%= h c[:name] %>
+                  </option>
+                <% end %>
+              </select>
+            </td>
+            <td class="assignment-remove">
+              <% unless is_current %>
+                <input type="checkbox" name="remove[<%= h device_id %>]" value="1" aria-label="Remove <%= h assignment_short_id(device_id) %>">
+              <% end %>
             </td>
           </tr>
         <% end %>
       </tbody>
     </table>
+    <button type="submit" class="assignment-save">Save</button>
+    </form>
   <% end %>
 </div>

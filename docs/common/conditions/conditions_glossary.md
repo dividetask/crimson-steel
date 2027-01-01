@@ -8,9 +8,9 @@ Defines the Conditions-specific vocabulary used by `conditions_design.md` and `c
 
 **Moderate Damage**: Lacerations and bone fractures. Damage that takes longer to heal but not the most severe.
 
-**Major Damage**: Internal injuries and broken bones. The highest level of damage and the slowest to heal.
+**Major Damage**: Internal injuries and broken bones. The highest level of damage and the slowest to heal. Each point lowers the Combat Pool until it is healed. *(configurable: Combat Pool Loss Per Major Damage)*
 
-**Temporary Hit Points**: Magical reservoir of hit points that disappear when the effect ends. These hit points absorb damage preventing real damage from occurring.
+**Temporary Hit Points**: Magical store of hit points that disappear when the effect ends. These hit points absorb damage preventing real damage from occurring.
 
 **Heal Cascade**: A worst-first heal. A heal supplies one pool per Severity; each pool tries to heal its Severity, with any leftover draining into the next-worse pool. Excess past Minor is wasted.
 
@@ -40,11 +40,13 @@ Defines the Conditions-specific vocabulary used by `conditions_design.md` and `c
 
 ## Magic Toxicity
 
-**Toxicity Source**: How a Magic-Toxicity-imposing effect is classified — positive (magical healing, voluntary attunement, buffs) or otherwise (harmful magic, environmental exposure). Toxicity Block applies only to positive sources; Toxicity Damage applies to any source.
+**Toxicity Damage**: The Charisma damage an Oversaturated Creature takes, 1 for each point of Magic Toxicity added to it.
 
 ## Death
 
 **Death Threshold**: A Creature is Dead when any one of the three Death Tracks (HP, Attribute, Toxicity) has crossed its threshold. Each threshold is derived from a corresponding Creature maximum scaled by the Death Multiplier. *(configurable)*
+
+**Attribute at Zero**: An attribute whose Ability Damage has reached its score. A mental attribute at zero leaves a Creature unconscious; a physical one leaves it prone and paralyzed. Either way it cannot act. *(configurable: the Effects each attribute brings)*
 
 **Death Multiplier**: The multiplier applied to each Death Track's maximum to produce the death threshold. *(configurable)*
 

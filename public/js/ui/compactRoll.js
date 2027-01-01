@@ -15,7 +15,10 @@ export class CompactRoll {
 
     const cfg = JSON.parse(el.dataset.config);
     const meta = JSON.parse(el.dataset.meta || '{}');
-    const config = new DiceConfig({ dieSize: cfg.die_size });
+    // Methodical (feats.yaml) raises the Roll's own Fumble Threshold.
+    const config = new DiceConfig(cfg.fumble_threshold
+      ? { dieSize: cfg.die_size, defaultFumbleThreshold: cfg.fumble_threshold }
+      : { dieSize: cfg.die_size });
     const dieSize = config.dieSize;
     const tn = cfg.tn;
     const startingValue = parseInt(cfg.starting_value, 10) || 0;
@@ -55,6 +58,7 @@ export class CompactRoll {
         dice,
         dois,
         critical_count: criticalCount,
+        fumble_threshold: cfg.fumble_threshold,
       }),
     }).catch(function () { /* log delivery is best-effort */ });
   }

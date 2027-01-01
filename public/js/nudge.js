@@ -12,11 +12,13 @@ import { DiceConfig } from './config.js';
 // same length as `dice`.
 export class Nudge {
   // With a TN: standard targeting picks the die whose DoIS contribution
-  // changes most. Tie → the die with the larger change in Critical Count
+  // changes most. Tie → the die with the larger change in Ace Count
   // (a positive nudge prefers creating a Crit, a negative one prefers
   // removing a Crit); then the die that started lowest (positive) /
   // highest (negative); still tied → lowest index.
-  static applyWithTn(dice, valueAdjustment, { tn, failureModifier = -1, criticalModifier = 2 } = {}, config = DiceConfig.default()) {
+  static applyWithTn(dice, valueAdjustment, { tn, failureModifier, criticalModifier } = {}, config = DiceConfig.default()) {
+    if (failureModifier === undefined) failureModifier = config.defaultFailureModifier;
+    if (criticalModifier === undefined) criticalModifier = config.defaultCriticalModifier;
     if (!valueAdjustment) return new Array(dice.length).fill(null);
     const { value, max } = valueAdjustment;
     if (max) return Nudge._applyMax(dice, value, config);
