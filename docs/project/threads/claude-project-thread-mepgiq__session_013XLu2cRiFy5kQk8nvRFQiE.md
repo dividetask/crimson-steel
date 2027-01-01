@@ -416,3 +416,11 @@ Points 1 and 2 are built in another thread.
 - Fear still holds with the new saves: about 1.3, 1.3 and 0.9 turns fleeing, and 6.8 and 7.3 damage.
 
 **Open (with the author):** the suggested Mockery.
+
+## 35. Saves don't count emotional aces as 3 (2027-01-01)
+
+**Said (in the project chat):** "That's too confusing. Saves don't get the 3 per ace"
+
+**Decided:** only the caster's roll counts an emotional ace as 3. This takes back the decision in entry 34.
+
+**Done (nothing changed here):** ran Mockery and Fear again that way and corrected `spells/mockery.md`. The suggestion for Mockery stands. Fear still holds: 7.0 and 7.7 damage, and about 1.6, 1.5 and 1.0 turns fleeing.
