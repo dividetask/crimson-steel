@@ -108,6 +108,12 @@ An affliction resolves once every round or once every day, as its entry says. In
 @player
 A **condition** is a named state. It lasts as long as its cause says.
 
+A condition's effects never apply to saves against that condition.
+
+@implementation
+**A Save against a Condition** is one that ends it or steps it down, or the Save of a cast that may lay it on a Creature that has it already. The Modifiers that Condition gives the save are left out (*Get Modifiers*, `except`); those of every other Condition count.
+
+
 ### Senses
 
 @player

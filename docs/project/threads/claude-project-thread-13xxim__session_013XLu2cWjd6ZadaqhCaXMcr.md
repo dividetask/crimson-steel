@@ -1205,3 +1205,13 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Read this way, not said:** the last sentence on Standard and Improved, and Trivial's lack of a save, follow the project chat's reading of his message. The step-down keeps the turns the spell had left.
 
 **Open:** Fear's other domains, which he has not picked. The other spells with later saves still save at the start of a turn.
+
+## 125. Fear's domains; a condition never counts against its own save (2027-01-01)
+
+**Asked** (Brett, project chat, 00:08): "1. Yes to both" (Fear's domains also Madness and Darkness). "2. Let's make a rule that q conditions effects never apply to saves against it". Also: "Emotional deals 3 damage on an Ace. So the dice have two different results, one for whether it is successful and one for damage. I don't like that. I think we should consider saying all spells/effects involving the emotional descriptor treats aces as 3 successes. Then we make sure to put the emotional descriptor on any spell that deals emotional damage, and this would apply to emotional weapons".
+
+**Done:** Fear's domains are Death, Madness and Darkness. The rule is in the book under Conditions. Only jingled changes saves by a number, so only it changed: its penalty is now also left out when a new Jingle is cast on a creature that is jingled already. The fear conditions, sickened and the rest give no penalty on saves in the app. The `unpenalized` field is gone, the rule having taken its place. Breaking free of held now leaves out held's own penalty, as the book already said and the app did not.
+
+**Read this way, not said:** Grand Jingle's save each turn is against its damage, not against being jingled, so the penalty still counts there.
+
+**Open:** emotional aces counting as 3 successes is being weighed first, not built. Poisons and diseases that damage Constitution still lower the Constitution saves against them: they are afflictions, not conditions.

@@ -47,7 +47,8 @@ module CreatureModifiers
     end
   end
 
-  # +except+: a Condition whose own penalty the Save ignores.
+  # +except+: the Conditions the Save is against, whose own effects never
+  # apply to it (conditions_design.md → Conditions).
   def save_modifiers(accessor, attr, descriptors: [], except: nil)
     ctx = Array(descriptors).map(&:to_s)
     applicable = raw_save_entries(accessor, attr, except: except).select do |en|
@@ -143,8 +144,8 @@ module CreatureModifiers
   # (the fear ladder's Morale penalties) or `<attr>_checks`. Returns
   # stacked [[type, amount], …] ready to drop into a Roll's bonus/penalty
   # list. Empty when Conditions is unavailable or the Creature carries none.
-  def check_modifiers(accessor, key)
-    condition_attribute_pairs(accessor, key.to_s)
+  def check_modifiers(accessor, key, except: nil)
+    condition_attribute_pairs(accessor, key.to_s, except: except)
   end
 
   # The Guidance a Spell gives the weapons a Creature holds (`weapon_guidance`:
