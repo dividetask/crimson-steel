@@ -155,7 +155,7 @@ Grudge:
   properties: [mind_affecting]
   subschool: emotion
   descriptors: [emotional]
-  domains: [Vengeance]
+  domains: [Vengeance, Glory]
   skills: [arcana, perform_]
   range: Close
   target: "1"

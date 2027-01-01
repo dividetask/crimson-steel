@@ -1426,3 +1426,13 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** Curious Trinket, Beguiling Gift, Bone of Contention and Apple of Discord, for Greed, Wizards, Sorcerers and Bards, with the covetous condition of entry 146's draft. Tier 2 acts on the one the object is offered to and on the area. The app rolls the saves, lays compelled (Tiers 0 and 1) or covetous, and asks for the save at the end of each turn.
 
 **Open:** the DM runs the object: who takes it, its use, when a Tier 1 creature covets it, and the save of an enemy that enters Apple of Discord's area. What Lysander's Tempting Gold Coin should do has not been asked.
+
+## 151. Grudge for Glory, and no new spell (2027-01-01)
+
+**Asked** (Brett, project chat, 19:48): "This (beguiling gift) might be a madness canidate? What do you recommend domain wise? I didn't want you to draft a spell for glory but find what we have already".
+
+**Rejected:** Challenge, the spell drafted for Glory in entry 147.
+
+**Done:** Grudge, the spell in the list that turns attacks on its caster, is offered to Glory beside Vengeance. It was picked for him from the comparison in entry 147. The draft file is deleted.
+
+**Open:** whether Beguiling Gift also goes to Madness. That was recommended to him; it stays with Greed until he answers.
