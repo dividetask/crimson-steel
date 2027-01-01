@@ -891,7 +891,7 @@ Hideous Laughter:
       target_escape_save: { action: free, attribute: wis }
       description: "Target creature makes a save or is distracted by a laughing fit. At the start of each of its turns, it makes another save to end the fit."
     - description: "Target creature makes a save or falls prone and is effectively stunned by a laughing fit. At the start of each of its turns, it makes another save to end the fit."
-    - description: "As Hideous Laughter, but the laughter spreads. Each creature adjacent to an affected creature, when the spell is cast or at the end of its own turn, must make a save or be affected too."
+    - description: "As Hideous Laughter, but the laughter spreads. Each creature adjacent to an affected creature, when the spell is cast or at the end of its own turn, must make a save or be affected too. A creature makes only one save a turn."
   description: "Laughter that creatures cannot hold back."
 
 Illusion of Calm:

@@ -1305,3 +1305,11 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** both. A made save ends the grief outright. Overwhelming Grief deals bonuses plus successes, where a quarter of the attribute was added before. Pang of Despair is unchanged.
 
 **Open:** the other spells with repeat saves, which he is taking one at a time in the project chat.
+
+## 137. Hideous Laughter keeps its saves at the start of the turn (2027-01-01)
+
+**Asked** (Brett, project chat, 06:00): "Why did you write needs a shared language? The term is language dependent. We are using those terms correct? No this one is actually fine. Remember they fall prone. So even if they save they must stand back up. One save per turn is fine".
+
+**Done:** the repeat saves stay at the start of the turn. Contagious Laughter's text ends with "A creature makes only one save a turn." The app has no rolls for the spreading laughter, so the DM keeps to this by hand.
+
+**Open:** Laughing Fit, which does not knock its target prone.
