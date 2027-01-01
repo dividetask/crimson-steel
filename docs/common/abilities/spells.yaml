@@ -826,8 +826,8 @@ Silence:
       area: null
       alt_target: null
       duration: "rank turns"
-      target_escape_save: { action: main, attribute: wis }
-      description: "Target creature makes a save or is silenced. Once on each of its turns, it can spend a main action to make another save, ending the silence on a success."
+      target_escape_save: { action: full turn, attribute: wis }
+      description: "Target creature makes a save or is silenced. Once on each of its turns, it can spend a full round action to make another save, ending the silence on a success."
     - description: "Complete silence fills the area, centered on a creature or point. A creature target carries the area with it and makes a save to negate the spell; creatures inside an area cast on a point get no save. No sound issues from, enters, or passes through the area, and no one inside can cast the spells they know without Silent Spell."
     - range: Long
       alt_target: [point, object]
@@ -1842,9 +1842,10 @@ Spark Shower:
   variant_overrides:
     - { range: Close, target: "1", save: [{ attribute: dex, fail: dazzled, success: halved }], duration: 1 turn, description: "Searing motes deal radiant damage to target creature. On a failed save it is dazzled." }
     - { range: Medium, area: { shape: circle, size: 2, anchor: point, zone: false }, duration: 1 turn, description: "Streaking motes deal radiant damage to creatures in the area. On a failed save they are blinded." }
-    - { range: Long, area: { shape: circle, size: 4, anchor: point, zone: false }, duration: rank turns, description: "Streaking motes rain down on the area, dealing radiant damage to creatures in the area. On a failed save they are blinded." }
-    # The smaller motes: `linger` deals the damage, the Game Master calls for the save.
-    - { range: Long, area: { shape: circle, size: 8, anchor: point, linger: quarter, on_start_of_turn: [{ attribute: dex, fail: dazzled, success: "0", duration: 1 round }] }, duration: rank turns, description: "Streaking motes rain down on the area, dealing radiant damage to creatures in the area. On a failed save they are blinded. Additional smaller motes continue to rain down, dealing damage and dazzling creatures for 1 round on a failed save." }
+    - { range: Long, area: { shape: circle, size: 4, anchor: point, zone: false }, duration: rank turns, target_escape_save: { action: free, when: end of turn, attribute: dex, on_success: step_down }, description: "Streaking motes rain down on the area, dealing radiant damage to creatures in the area. On a failed save they are blinded. At the end of each of its turns, a save reduces a creature's blindness by one step." }
+    # The smaller motes: `linger` deals the damage, the Game Master calls for the save and lays
+    # the step: dazzled, or one above what the creature has (clouded_vision, blind).
+    - { range: Long, area: { shape: circle, size: 8, anchor: point, linger: quarter, on_start_of_turn: [{ attribute: dex, fail: dazzled, success: "0", duration: 1 round }] }, duration: rank turns, target_escape_save: { action: free, when: end of turn, attribute: dex, on_success: step_down }, description: "Streaking motes rain down on the area, dealing radiant damage to creatures in the area. On a failed save they are blinded. At the end of each of its turns, a save reduces a creature's blindness by one step. Additional smaller motes continue to rain down, dealing damage and dazzling creatures, or increasing dazzled by one step for already dazzled creatures, for 1 round on a failed save." }
   description: "Searing motes that burn and blind."
 
 Scry:
