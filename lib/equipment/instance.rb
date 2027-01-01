@@ -250,6 +250,16 @@ module Equipment
       inv[idx]
     end
 
+    # Change one of the Stack `ref` names, splitting it off a larger Stack.
+    def change_one(owner_id, ref, &change)
+      inv = read_inventory(owner_id)
+      idx = resolve_index(inv, ref)
+      return ERROR unless idx
+      one = split_one(inv, inv[idx], true, &change)
+      write_inventory(owner_id, inv)
+      one
+    end
+
     def reconcile_loadout(owner_id)
       prefix = "equipment:#{owner_id}:"
       @conditions&.remove_effects_by_prefix(prefix)

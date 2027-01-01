@@ -69,7 +69,23 @@
               %(<ul class="inv-ritual-list">#{items}</ul>) +
               %(</div>)
     end
+    html += %(<div class="inv-wand">#{esc.call(row[:wand][:text])}#{" · #{row[:wand][:price].to_s.gsub(/(?<=\d)(?=(\d{3})+$)/, ',')} gp" if dm?}</div>) if row[:wand]
     html
+  end
+
+  # The DM's controls of a Wand: its numbers, and its crafter's check.
+  crafters = dm? && (equipped + inventory).any? { |r| r[:wand] } ? wand_crafters(creature_id) : []
+  wand_forms = lambda do |row|
+    w = row[:wand]
+    next '' unless w && dm?
+    opts = crafters.select { |c| c[:tier] >= w[:tier] }.map { |c| %(<option value="#{esc.call(c[:id])}">#{esc.call(c[:name])}</option>) }.join
+    %(<form method="post" action="/inventory/wand" class="inv-action inv-wand-form">#{refs.call(row)}) +
+      %(<input type="number" name="charges" class="inv-qty" aria-label="Charges" value="#{w[:charges]}" min="0"> of ) +
+      %(<input type="number" name="max" class="inv-qty" aria-label="Maximum charges" value="#{w[:max]}" min="1" max="#{Equipment.catalog.maximum_wand_charges}"> ) +
+      %(<button type="submit" class="ce-btn">Set charges</button></form>) +
+      (opts.empty? ? '' : %(<form method="post" action="/inventory/wand_check" class="inv-action inv-wand-form">#{refs.call(row)}) +
+      %(<select name="crafter_id" aria-label="Crafter">#{opts}</select> ) +
+      %(<button type="submit" class="ce-btn">Roll crafting check</button></form>))
   end
 %>
 <section class="inv">
@@ -93,6 +109,7 @@
               <%= refs.call(row) %>
               <button type="submit" class="ce-btn">Unequip</button>
             </form>
+            <%= wand_forms.call(row) %>
             <%= durability_form.call(row) %>
           </div>
         </div>
@@ -121,6 +138,7 @@
                 <button type="submit" class="ce-btn ce-btn-primary">Equip</button>
               </form>
             <% end %>
+            <%= wand_forms.call(row) %>
             <% unless row[:category] == 'Tattoo' %>
               <form method="post" action="/inventory/discard" class="inv-action" data-name="<%= esc.call(row[:name]) %>"
                     onsubmit="return confirm('Discard ' + this.dataset.name + '?');">

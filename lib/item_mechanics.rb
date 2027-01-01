@@ -1,5 +1,6 @@
 require 'equipment'
 require 'encounter/config'
+require_relative 'wands'
 
 # What an equipped-type Item does, worded for its card on the sheet
 # (docs/project/android_app.md → Items): a magic weapon's +X and enchantment
@@ -18,6 +19,7 @@ module ItemMechanics
             end
     lines += guidance(stack, catalog)
     lines += named(stack)
+    lines << "#{Wands.text(stack, catalog)}." if Wands.wand?(stack, catalog)
     kind = kind_name(stack, catalog)
     return nil if lines.empty? && kind.nil?
     { kind: kind, lines: lines }

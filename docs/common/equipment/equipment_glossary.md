@@ -214,6 +214,8 @@ The Equipment domain exposes three detail-fetcher entry points so other domains 
 
 **Charge Tattoo**: A Tattoo whose magic has a limited number of charges, each used as a Free Action. It fades when the last charge is spent.
 
+**Wand Charge**: One cast's worth of Mana stored in a Wand: the Mana Cost of its Spell. The crafter's check sets how many a Wand holds. *(configurable)*
+
 **Essence Shard**: A Tiered crafting component made of condensed magic. Made by Sunder Enchantment, Condense Essence, or the restricted Reap Essence.
 
 **Lingering Essence Window**: How long after a death or a magic item's destruction its essence can still be drawn out: Reap Essence on a corpse, Sunder Enchantment on a remnant. *(configurable)*

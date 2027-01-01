@@ -310,6 +310,7 @@ helpers do
       # (ui_conventions.md → Tier Colors), so it is sent as `tier`.
       parts = []
       parts << "#{sp[:mana_cost]} mana" if sp[:mana_cost].to_i.positive?
+      parts << "wand: #{sp[:wand][:charges]} of #{sp[:wand][:max]} charges" if sp[:wand]
       # A Long Cast is only begun: its dice are paid as its check is rolled.
       parts << (rolled ? '1 Combat Pool die per die rolled' : "costs #{min} Combat Pool dice") unless sp[:begins]
       if sp[:cast_time]

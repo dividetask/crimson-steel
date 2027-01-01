@@ -1,3 +1,5 @@
+require_relative '../creatures/config'
+
 module Equipment
   # Unit Price math. See equipment_design.md "Unit Price formula by
   # Category". A Property Application's `cost` is used when present,
@@ -18,6 +20,8 @@ module Equipment
         else
           if guidance_item?(defn)
             guidance_price(stack, catalog)
+          elsif catalog.wand?(stack.item_type)
+            wand_price(stack, catalog)
           else
             category_price(stack, catalog, category, defn)
           end
@@ -40,6 +44,15 @@ module Equipment
       ts = catalog.default_tier_surcharge[stack.tier] || 0
       bs = catalog.default_bonus_surcharge[stack.guidance_bonus] || 0
       ts + bs
+    end
+
+    # By the charges it can hold, full or empty (equipment_design.md → Item Forms).
+    def wand_price(stack, catalog)
+      table     = catalog.default_tier_surcharge
+      surcharge = stack.tier.to_i.positive? ? table[stack.tier].to_i : table[1].to_i * Creatures::Config.tier_zero_value
+      share     = catalog.wand_price_share[catalog.wand_max_charges(stack)].to_i
+      step      = catalog.wand_price_rounding
+      (surcharge * catalog.wand_price_multiplier * share / 100.0 / step).round * step
     end
 
     def category_price(stack, catalog, category, defn)

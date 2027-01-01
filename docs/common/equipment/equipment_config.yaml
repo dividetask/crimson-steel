@@ -151,6 +151,42 @@ Tier Hidden For:
 Default Property Position: prefix
 
 # =====================================================================
+# WAND CHARGES
+# =====================================================================
+# The maximum of a Wand nobody has recorded a crafting check for.
+Default Wand Charges: 3
+# Net successes of the crafting check that a Wand of each Tier takes before it
+# gains charges. A typical crafter of the Wand's own Tier gets 3 at every Tier.
+Wand Check Successes Before Charges:
+  0: 0
+  1: 0
+  2: 2
+  3: 4
+  4: 6
+  5: 8
+# The least a crafting check gives.
+Minimum Wand Charges: 1
+# The most any Wand holds, whoever made it.
+Maximum Wand Charges: 10
+# A Wand's price: the Tier Surcharge of its Spell's Tier (Tier 0: the Tier 1
+# surcharge × Tier Zero Value) × this, × the share for its maximum charges.
+Wand Price Multiplier: 5
+# Percent of the standard price, by maximum charges. The standard is 3 charges.
+Wand Price Share:
+  1: 20
+  2: 60
+  3: 100
+  4: 120
+  5: 150
+  6: 190
+  7: 240
+  8: 300
+  9: 370
+  10: 450
+# A Wand's price is rounded to the nearest multiple of this, in Gold.
+Wand Price Rounding: 5
+
+# =====================================================================
 # ITEM CONSUMPTION
 # =====================================================================
 # Saturation imposed by *Consume Item* on Potions and Oils. Scrolls

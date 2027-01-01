@@ -3752,6 +3752,11 @@ tbody.roll-group[data-roll-id="enchant"] .roll-one-btn { display: none; } /* ext
 }
 .inv-action { display: flex; align-items: center; gap: 6px; margin: 0; }
 .inv-qty { width: 52px; padding: 3px 5px; }
+.inv-wand { font-size: 13px; color: #475569; }
+.provision-card-buy:has(.inv-wand-form) { flex-wrap: wrap; }
+.inv-wand-form { flex: 1 1 100%; min-width: 0; flex-wrap: wrap; font-size: 13px; }
+.inv-wand-form .inv-qty { width: 40px; }
+.inv-wand-form select { max-width: 100%; padding: 3px 5px; }
 
 /* Spell Study stub (views/_spell_study_stub.erb) */
 .spell-study-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 6px; }

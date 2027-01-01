@@ -201,8 +201,30 @@ helpers do
       equipped:   stack.equipped,
       equippable: item_equippable?(stack.item_type, catalog),
       rituals:    inscribed_ritual_names(stack, catalog),
+      wand:       (Wands.view(stack, catalog).merge(text: Wands.text(stack, catalog), tier: stack.tier.to_i,
+                                                     price: Equipment::Pricing.unit_price(stack, catalog)) if Wands.wand?(stack, catalog)),
       durability: Equipment::Details.durability(stack, catalog)
     }
+  end
+
+  # Who may have made a Wand: the Player Characters and the Creature shown.
+  def wand_crafters(creature_id)
+    ids = Creatures.player_controlled.map { |c| c[:id].to_s } | [creature_id.to_s]
+    ids.filter_map { |id| (Creatures.lookup(id) rescue nil) }.map { |a| { id: a.id, name: a.name, tier: a.tier.to_i } }
+  end
+
+  # The crafter's check (equipment_design.md → Wand charges): every die of the
+  # Skill they are best at for the Wand's Spell, the Wand's own inherent bonus
+  # against them.
+  def wand_check_roll(crafter, stack)
+    sp    = Wands.spell(stack)
+    skill = best_item_skill(crafter, spell_variant_definition(sp[:name], sp[:tier]))
+    ri    = roll_inputs_for(crafter, skill)
+    table = Creatures::Config.tier_minimum_inherent_bonus
+    bpl   = [ri[:competency_modifier], *Array(ri[:skill_modifiers])].compact.map { |t, v| [t.to_s, v.to_i] }
+    bpl  += [['Inherent', table[crafter.tier.to_i].to_i], ['Inherent', -table[stack.tier.to_i].to_i]]
+    tn    = DiceResolution.compute_target_number(bpl)
+    { skill: skill, dice_count: ri[:dice_cap].to_i, tn: tn[:tn], starting_value: tn[:starting_value], bonus_penalty_list: bpl }
   end
 
   # Redirect target after an inventory mutation: back to the acting
@@ -342,5 +364,36 @@ post '/inventory/claim_equip' do
       end
     end
   end
+  redirect inventory_redirect(cid, params[:detail])
+end
+
+# The DM sets a Wand's charges and maximum by hand.
+post '/inventory/wand' do
+  require_dm!
+  cid = params[:creature_id].to_s
+  max = Integer(params[:max].to_s, 10, exception: false)
+  now = Integer(params[:charges].to_s, 10, exception: false)
+  halt 422, 'Charges are whole numbers of 0 or more.' unless max && now && max.positive? && !now.negative?
+  Wands.set!("creature:#{cid}", params[:index].to_i, max: max, charges: now) if manageable_creature?(cid)
+  redirect inventory_redirect(cid, params[:detail])
+end
+
+# Roll the crafter's check, which sets the Wand's maximum; the Wand is made full.
+post '/inventory/wand_check' do
+  require_dm!
+  cid   = params[:creature_id].to_s
+  owner = "creature:#{cid}"
+  stack = Equipment.instance.get_inventory(owner)[params[:index].to_i]
+  crafter = (Creatures.lookup(params[:crafter_id]) rescue nil) or halt 422, 'Choose who made it.'
+  halt 404, 'No such wand.' unless stack && Wands.wand?(stack)
+  halt 422, "#{crafter.name} cannot make a wand above their own Tier." if crafter.tier.to_i < stack.tier.to_i
+  roll = wand_check_roll(crafter, stack)
+  dice = Array.new(roll[:dice_count]) { TestDice.rng('wand check').rand(1..ActionFlow.die_size) }
+  dois = ActionFlow.dois(dice, roll[:tn], roll[:starting_value])
+  Wands.set!(owner, params[:index].to_i, max: Wands.crafted_charges(stack, dois))
+  RollLog.store.add('scene_id' => encounter_state.current_scene_id, 'creature_id' => crafter.id, 'creature_name' => crafter.name,
+                    'roll_name' => "Craft #{CreatureSheet.item_display_name(stack, Equipment.catalog)} (#{roll[:skill].tr('_', ' ').capitalize})",
+                    'tn' => roll[:tn], 'bonus_penalty_list' => roll[:bonus_penalty_list], 'dice_count' => roll[:dice_count],
+                    'starting_value' => roll[:starting_value], 'dice' => dice, 'dois' => dois, 'at' => Time.now.to_i)
   redirect inventory_redirect(cid, params[:detail])
 end
