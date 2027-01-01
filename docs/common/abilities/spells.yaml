@@ -377,12 +377,12 @@ Resist Energy:
   school: resonance
   subschool: warding
   polarity: positive
-  domains: [Protection]
+  domains: [Protection, Fire, Tempest, Water] # the last three for one energy each: description_prefix
   skills: [arcana, druidic]
   range: Touch
   target: "1"
   duration: rank minutes
-  description_prefix: "Choose acid, cold, electricity or fire. Choosing fire also covers heat."
+  description_prefix: "Choose acid, cold, electricity or fire. Choosing fire also covers heat. Learned through the Fire domain, it covers only fire; through Tempest, only electricity; through Water, only cold."
   variant_overrides:
     - { duration: rank hours, description: "Target creature takes 2 less damage from the chosen energy each time it is dealt, and gains a +1 Guidance bonus on saves against effects with its descriptor." }
     - { description: "Target creature takes 5 less damage from the chosen energy each time it is dealt, and gains a +2 Guidance bonus on saves against effects with its descriptor." }

@@ -1383,3 +1383,15 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** the old spell was deleted on 2026-12-29 because it did not work at higher Tiers, which needed an object for every target. Lysander's Tempting Gold Coin is in his gear; the campaign notes do not record a fight started with it. Drafted Curious Trinket and Beguiling Gift (the old Tiers 0 and 1), then Bone of Contention and Apple of Discord, where every creature in an area covets one object. The draft is `spells/beguiling_gift_draft.md` in the project files.
 
 **Open:** Brett's review, with two questions: whether damage to the holder should end its desire for the object, and what Lysander's coin should do. Nothing is in the catalog.
+
+## 147. Resist Energy for Fire, Tempest and Water, and a draft for Glory (2027-01-01)
+
+**Asked** (Brett, project chat, 19:08): "Fire domain should get protection from energy (fire only). Tempest too for electricity. Cold for cold. Glory would benefit from a spell causing creatures to attack you. Greed obviously wants beguiling gift. Truth might want hearsay. Nature or life might want the druid version of that spell. What is vigor?"
+
+**Done:**
+
+- **Resist Energy** is offered to Fire, Tempest and Water, each for its own energy. There is no Cold domain; Water is read as the one meant, since it holds the Cold spell. A domain can only offer a whole spell, so the limit is a sentence in the spell's text. The app does not ask which energy is chosen for any caster, so it does not check the limit.
+- **Glory:** drafted Challenge (Taunt, Challenge, Call to Glory, Legendary Challenge), which gives the `challenged` condition no spell used. Grudge, of Vengeance, comes closest. The draft is `spells/glory_spell_draft.md` in the project files.
+- **Vigor** is the Constitution spell of the attribute series, already in the Life domain.
+
+**Open:** Brett's review of Challenge. Beguiling Gift's draft (entry 146) already names Greed. Not added, since he said "might": Hearsay for Truth (its spirits may lie, and Tier 0 spreads rumors true or false, so Secrets or Knowledge fits better) and the druid version, read as Speak with Plants, which Nature already has, for Life.
