@@ -1524,3 +1524,11 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** Mass Blind is back to its 10-foot square. The book, the app and the website were checked: every spell's area is already shown in feet ("10' square", "20' radius") or by a named range ("Long radius"), and no text gives an area in squares. The stored data keeps its own units. My reviews in the project files now give areas in feet.
 
 **Open:** Giggles knocks prone on a fumble when Laughing Fit doesn't (entry 159's other rule). Restoration waits for Brett.
+
+## 162. Restoration stays; is there a regeneration spell for druids? (2027-01-01)
+
+**Asked** (Brett, project chat, 21:24): "I don't think I want blindness cured so easily. Keep restoration as is. Is there a regeneration druid spell? Relying on druids to cure this would be interesting as they are less common then clerics"
+
+**Answered:** no spell is called that, in use, set aside or deleted. Regeneration exists only as a racial ability (trolls). The nearest text is Surgery's Tier 5, set aside: "lost limbs regrow"; it is cast with Healing. Only Entangle and Speak with Plants are druid-only, and neither heals. Every healing spell druids have is shared with Healing and Perform. Nothing was changed or drafted.
+
+**Open:** what cures blindness.
