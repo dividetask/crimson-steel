@@ -179,7 +179,7 @@ Effect Names:
         text: "Cannot eat, drink or use a potion."
 
   nauseated:
-    description: "You may only take a single move action each turn. No reactions. Affects only creatures that breathe."
+    description: "You may only take a single move action each turn. No reactions."
     ladder: { less_severe: sickened }
     mechanics:
       - kind: flag
