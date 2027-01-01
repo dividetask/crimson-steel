@@ -181,13 +181,13 @@ Despair:
   range: Close
   target: "1"
   save: [{ attribute: wis, fail: despondent, success: "0" }]
-  target_escape_save: { action: free, attribute: wis }
+  target_escape_save: { action: free, when: end of turn, attribute: wis }
   duration: rank turns
   variant_overrides:
     - { duration: 1 turn, target_escape_save: null, description: "Target creature makes a save or is despondent." }
-    - { description: "Target creature makes a save or is despondent. At the start of each of its turns, it makes another save to end the grief." }
-    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: point }, description: "Every creature in the area makes a save or is despondent. At the start of each of its turns, it makes another save to end the grief." }
-    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point, foes: true }, damage_type: emotional, damage_mod: quarter, save: [{ attribute: wis, fail: stunned, success: despondent, damage_on_success: none }], description: "Every enemy in the area makes a save or takes emotional damage and is stunned by grief; on a success it takes no damage and is despondent. At the start of each of its turns, it makes another save to end the grief." }
+    - { description: "Target creature makes a save or is despondent. At the end of each of its turns, a save ends the grief." }
+    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: point }, description: "Every creature in the area makes a save or is despondent. At the end of each of its turns, a save ends the grief." }
+    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point, foes: true }, damage_type: emotional, damage_mod: none, save: [{ attribute: wis, fail: stunned, success: despondent, damage_on_success: none }], description: "Every enemy in the area makes a save or takes emotional damage and is stunned by grief; on a success it takes no damage and is despondent. At the end of each of its turns, a save ends the grief." }
   description: "Immobilize creatures with grief."
 
 Fetch:

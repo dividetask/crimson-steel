@@ -464,6 +464,21 @@ RSpec.describe 'Saves at the start of a turn', type: :request do
       expect(seen).to eq([['frightened'], ['shaken'], []])
     end
 
+    it 'is owed by a stunned creature too, whose turn is lost (Overwhelming Grief)' do
+      esc = { 'action' => 'free', 'when' => 'end of turn', 'attribute' => 'wis', 'spell' => 'Despair', 'caster_tier' => 3 }
+      conditions(wolf).apply_named_effect('stunned', source_id: 'encounter:cast:Despair:stunned', turns: 4, metadata: { 'escape' => esc })
+      es.set_acting_combatant(wolf[:id])
+      dm_post('/encounter/start_turn') unless es.turn_started?(wolf[:id])
+      expect(es.main_actions_remaining(wolf[:id])).to eq(0)
+      dm_post('/encounter/advance_turn')
+      expect(es.acting_combatant_id).to eq(wolf[:id])
+      expect(panel).to include('Stunned (Despair)')
+      es.note_turn_save(wolf[:id], 'free_save_encounter_cast_despair', dois: 3, amount: 0)
+      dm_post('/encounter/start_turn')
+      expect(conditions(wolf).active_conditions.map { |x| x[:name].to_s }).not_to include('stunned')
+      expect(es.acting_combatant_id).not_to eq(wolf[:id])
+    end
+
     it 'leaves the Condition when failed' do
       scare(wolf)
       dm_post('/encounter/advance_turn')
