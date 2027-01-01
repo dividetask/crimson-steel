@@ -400,3 +400,19 @@ Points 1 and 2 are built in another thread.
 - Terrifying Phantasm, Grand Jingle, Pitch Darkness and Wrathful weapons would need the descriptor.
 
 **Open (with the author):** whether to adopt it, and those two suggestions.
+
+## 34. Mockery (2027-01-01)
+
+**Said (in the project chat):**
+- "Remember emotional is the weakest damage type. It is minor and thus easy to heal and a larger number of creatures are immune like the undead and probably demons will be too"
+- "Hmm... No I think saves gain the benefit too. It goes both ways"
+- "Ok. Let's do mockery"
+
+**Decided:** emotional aces count 3 on the saves as well. This replaces the suggestion in entry 33 to keep them at 2.
+
+**Done (nothing changed here):** `spells/mockery.md`, for the project chat, which walks him through it.
+- Mockery does about Fire's damage. What makes it too strong from Tier 1 up is the penalty, which has no later save: 3 to 6 turns.
+- Suggested: leave the damage, and add a save at the end of each turn that ends the penalty.
+- Fear still holds with the new saves: about 1.3, 1.3 and 0.9 turns fleeing, and 6.8 and 7.3 damage.
+
+**Open (with the author):** the suggested Mockery.
