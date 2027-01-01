@@ -1351,3 +1351,11 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** the spells offered, each keeping its skills: Artifice Recharge, Chaos Hideous Laughter, Cunning Distract, Darkness Darkness, Death Death Knell, Earth Expeditious Excavation, Fire Fire, Glory and Hope Timely Inspiration, Greed Fetch, Harmony Calm, Hearth Warded Walls, Humility Blindspot, Knowledge Languages and Detect Magic, Life Vigor, Light Light, Madness Phantasm, Nature Entangle, Ruin Acid, Secrets Scry, Strength Grasp, Tempest Electricity, Travel Expeditious Retreat, Trickery Disguise, Truth Surface Thoughts, Water Cold, Wisdom Insight. Paralysis keeps Invocation and gets no domain.
 
 **Open:** Order has no spell of its own. Timely Inspiration was for Bards alone until now; Clerics of Glory and Hope can now pick it.
+
+## 143. Calm for Order (2027-01-01)
+
+**Asked** (Brett, project chat, 08:41): "Calm would be order right?"
+
+**Done:** Calm has the domains Harmony and Order. Every domain now has at least one spell.
+
+**Read this way, not said:** Calm keeps Harmony.
