@@ -54,7 +54,6 @@ illusionist_wizard_spell_loadout:
     - { series: Blindspot }
     - { series: Dazzle }
     - { series: Darkness }
-    - { series: Blind }
     - { series: Obscuring Mist }
     - { series: Hideous Laughter }
     - { series: Illusion of Calm }
@@ -137,7 +136,6 @@ enchanter_sorcerer_spell_loadout:
     - { series: Phantasm }
     - { series: Disguise }
     - { series: Murderous Command }
-    - { series: Blind }
     - { series: Electricity Dart }
 
 pyromancer_sorcerer_spell_loadout:
