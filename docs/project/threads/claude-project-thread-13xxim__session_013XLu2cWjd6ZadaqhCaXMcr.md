@@ -1516,3 +1516,11 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** Blind is cast with Invocation or Restricted Magic, has no domain, and carries a new descriptor, evil ("Marks an effect that draws on evil."). No rule reads it yet. No creature in `data/` knew Blind. It left the illusionist wizard's and the enchanter sorcerer's spell loadouts, since neither can learn it now.
 
 **Prepared for review, not built:** Restoration curing blindness (`spells/restoration_review.md`). This sets aside the separate cure spell of entry 159.
+
+## 161. Areas are said in feet (2027-01-01)
+
+**Asked** (Brett, project chat, 21:20): "10' square is fine. Saying 2 squares is not". This corrects how entry 159 read the rule: it is about wording, not size.
+
+**Done:** Mass Blind is back to its 10-foot square. The book, the app and the website were checked: every spell's area is already shown in feet ("10' square", "20' radius") or by a named range ("Long radius"), and no text gives an area in squares. The stored data keeps its own units. My reviews in the project files now give areas in feet.
+
+**Open:** Giggles knocks prone on a fumble when Laughing Fit doesn't (entry 159's other rule). Restoration waits for Brett.
