@@ -201,15 +201,34 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     expect(@cond['2'].free_saves).to eq([])
   end
 
-  it 'leaves the casting attribute out of the damage of Fear' do
+  it 'leaves the casting attribute out of the damage of Fear and Overwhelming Grief' do
     require 'spell_detail'
     (2..3).each do |t|
       expect(SpellDetail.view(Abilities.lookup('Fear', axis_index: t))[:damage]).to eq('Successes + casting roll bonuses')
     end
+    expect(SpellDetail.view(Abilities.lookup('Despair', axis_index: 3))[:damage]).to eq('Successes + casting roll bonuses')
     expect(SpellDetail.view(Abilities.lookup('Fire', axis_index: 2))[:damage]).to eq('Successes + Half Mod + casting roll bonuses')
     dealt = ->(spell) { cast(spell, save: 0, commit: false)['applied'].find { |e| e['kind'] == 'damage' }['severity_map'].values.sum }
     allow(Equipment.instance).to receive(:metal_armor?).and_return(false)
     expect(dealt.call('Ball Lightning') - dealt.call('Standard Fear')).to eq(9) # half of 18
+    expect(dealt.call('Overwhelming Grief')).to eq(dealt.call('Improved Fear'))
+  end
+
+  it 'lays Despair with an end of turn save that ends it, at every Tier but 0' do
+    [['Despair', 0, 'despondent'], ['Crushing Despair', 0, 'despondent'],
+     ['Overwhelming Grief', 0, 'stunned'], ['Overwhelming Grief', 5, 'despondent']].each do |spell, save, condition|
+      @cond.clear
+      cast(spell, save: save)
+      expect(@cond['2'].free_saves(at: 'start of turn')).to eq([]), spell
+      due = @cond['2'].free_saves(at: 'end of turn')
+      expect(due.flat_map { |f| f[:conditions].map { |c| c.values_at(:name, :leaves) } }).to eq([[condition, nil]]), spell
+      @cond['2'].end_free_save(due.first[:key])
+      expect(target_conditions).to eq([])
+    end
+    @cond.clear
+    cast('Pang of Despair', save: 0)
+    expect(target_conditions.map { |c| c[:name] }).to eq(['despondent'])
+    expect(@cond['2'].free_saves).to eq([])
   end
 
   it 'lays Fear with its end of turn save, one step down, at every Tier but 0' do

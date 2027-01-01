@@ -403,7 +403,7 @@ On each of its caster's turns while the Spell lasts, the turn it is cast on incl
 | Field | Type | Description |
 |---|---|---|
 | `action` | string | Activation Time string for the action the target spends on its own turn. |
-| `when` | enum | Free saves only: `start of turn` (default) or `end of turn` (Fear, Mockery), the point of each of the target's turns the save is made at. |
+| `when` | enum | Free saves only: `start of turn` (default) or `end of turn` (Fear, Mockery, Despair), the point of each of the target's turns the save is made at. |
 | `attribute` | enum | Save attribute the target re-rolls. One of `str`, `dex`, `con`, `int`, `wis`, `cha`. |
 | `ends` | list of Effect Name | Free saves only: the Conditions a made save ends, of those the Spell laid; the others stay (Hideous Laughter: `[stunned]`, its target stays prone). All of them when absent. |
 | `on_success` | enum | `end` (default): a made save ends the effect. `step_down`: it moves the Spell's Condition one step down its ladder (blind → clouded vision → dazzled → none). A full turn action save is offered as *Save Again* (`../encounter/encounter_design.md` → *Break Free → Save Again*); a free one is rolled with the Affliction Saves before the turn starts, or before it ends (→ *Free Saves*, *Saves at the end of a turn*). |

@@ -1297,3 +1297,11 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Asked** (Brett, project chat, 04:58): "1. Yes leave it. 2. Yes. 3. Yes. 4. Yes", to four questions: leave the Sunder feat out; say by hardness that an item at 0 durability is destroyed; say that a damaged shield takes its penalty on blocks; have the four vapor spells spare creatures that do not breathe.
 
 **Done:** the durability rule says "At 0 durability the item is destroyed." The penalties say "A damaged shield takes its penalty on blocks." Nauseating Vapors, Poisonous Vapors, Poisonous Cloud and Deadly Cloud say "Affects only creatures that breathe." The DM leaves those creatures out by hand, as with Smoke Cloud.
+
+## 136. Despair's save at the end of the turn (2027-01-01)
+
+**Asked** (Brett, project chat, 05:40): "Yes", to this version of Despair: at Tiers 1 to 3 the repeat save moves from the start to the end of the turn, worded "At the end of each of its turns, a save ends the grief."; Overwhelming Grief's damage leaves out the casting attribute, as Fear's does.
+
+**Done:** both. A made save ends the grief outright. Overwhelming Grief deals bonuses plus successes, where a quarter of the attribute was added before. Pang of Despair is unchanged.
+
+**Open:** the other spells with repeat saves, which he is taking one at a time in the project chat.

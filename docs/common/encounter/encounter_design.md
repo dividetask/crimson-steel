@@ -480,7 +480,7 @@ A Condition laid by a Spell whose `target_escape_save` is a free action (Confusi
 
 #### Saves at the end of a turn
 
-A Free Save whose `target_escape_save` has `when: end of turn` (Fear, Mockery) is made at the end of each of its Creature's turns instead, the turn the Condition was laid in included when it is the Creature's own.
+A Free Save whose `target_escape_save` has `when: end of turn` (Fear, Mockery, Despair) is made at the end of each of its Creature's turns instead, the turn the Condition was laid in included when it is the Creature's own.
 
 - **The turn waits to end.** Ending the turn of a Combatant that owes one sets `turn_ending`: the turn is over and offers no action, but has not passed on. The Saves are rolled, approved and changed as those at the start of a turn are, and kept in `turn_saves`. They land when the Game Master ends the turn, before *Advance Turn* and so before its Per-Turn Cleanup counts a turn off.
 - A Condition stepped down keeps the turns it had left and is saved against again at the end of the next turn.
