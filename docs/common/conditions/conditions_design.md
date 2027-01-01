@@ -165,7 +165,7 @@ Ladders, from least to most severe: shaken, frightened, panicked; flustered, rat
 | Condition | Effect |
 | --- | --- |
 | distracted | One main action a turn instead of {{Main Actions Per Turn}}, and no reactions. |
-| sickened | {{conditions_effect_names.yaml > Effect Names > sickened > mechanics > 0 > amount}} circumstance on every check. You cannot eat, drink or use a potion. A creature that does not breathe is not affected. |
+| sickened | {{conditions_effect_names.yaml > Effect Names > sickened > mechanics > 0 > amount}} circumstance on every check. You cannot eat, drink or use a potion. |
 | nauseated | You may only take a single move action each turn. No reactions. |
 | stunned | No main actions, no reactions, and an empty combat pool. |
 | paralyzed | You cannot move or act. |
