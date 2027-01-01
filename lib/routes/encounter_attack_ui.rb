@@ -300,6 +300,7 @@ helpers do
       set_bpl: [{ id: 'enchant', bonus_penalty_list: attacker_bpl }],
       set_no_propagate: [{ id: 'enchant', types: ENCHANT_NO_CROSS }],
       set_name: [{ id: 'enchant', roll_name: enchant_roll_name(w) }],
+      set_critical: [{ id: 'enchant', value: Encounter::Severity.ace_value((w[:enchantment] || {})[:damage_type]) }],
       set_excluded: [{ id: 'enchant', excluded: n.zero? }] }
   end
 

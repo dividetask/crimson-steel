@@ -364,6 +364,7 @@ class ServerBuilder
     each.call('set_speed') { |r, p| r['speed'] = p['speed'] }
     each.call('set_bpl') { |r, p| r['bonus_penalty_list'] = p['bonus_penalty_list'] || [] }
     each.call('set_no_propagate') { |r, p| r['no_propagate'] = p['types'] || [] }
+    each.call('set_critical') { |r, p| r['critical_modifier'] = p['value'] }
     each.call('set_primary') { |r, p| r['primary'] = !!p['primary'] }
     each.call('set_condition_reroll') do |r, p|
       p['clear'] ? r.delete('condition_reroll') : r['condition_reroll'] = { 'scope' => p['scope'], 'label' => p['label'] }
@@ -480,7 +481,7 @@ class ServerBuilder
         'positive_reroll' => r['positive_reroll'].to_i, 'negative_reroll' => r['negative_reroll'].to_i,
         'condition_reroll' => cond['scope'], 'condition_reroll_label' => cond['label'],
         'bonus_penalty_list' => r['bonus_penalty_list'] || [], 'circumstance' => r['circumstance'].to_i,
-        'failure_modifier' => nil }
+        'failure_modifier' => nil, 'critical_modifier' => r['critical_modifier'] }
     end
   end
 end

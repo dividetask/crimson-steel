@@ -49,7 +49,8 @@ helpers do
              action_line: flow.title_line(viewer_ids), luck_remaining: t['luck_amount'] }
     if t['kind'] == 'roll'
       view[:roll] = t['roll'].slice('name', 'dice_count', 'tn', 'starting_value', 'positive_reroll', 'negative_reroll',
-                                    'condition_reroll', 'condition_reroll_label', 'failure_modifier', 'fumble_threshold')
+                                    'condition_reroll', 'condition_reroll_label', 'failure_modifier', 'critical_modifier',
+                                    'fumble_threshold')
       # The DM's fudge, if any: the phone lands its dice in that band (never shown).
       view[:roll]['fudge'] = t['fudge'] if t['fudge']
       # Not approved by the DM yet: the phone waits to roll.
@@ -106,7 +107,7 @@ helpers do
       when 'damage_bonus' then "#{name} always does #{m['amount']} more damage"
       when 'reduce_bleeding' then "#{name} reduces Bleeding by #{m['constant']} + its damage"
       when 'no_weapon_bleed' then "#{name} inflicts no Bleeding"
-      when 'critical_value' then "#{name} dice deal #{m['amount']} damage on an Ace instead of 2"
+      when 'critical_value' then "#{name}: each Ace counts as #{m['amount']} Successes"
       when 'inflict' then "#{name} #{ItemMechanics.inflicts(m)}"
       when 'corrode_armor' then "#{name} damages the target's armor"
       when 'apply_acid_counter' then "#{name} adds its damage to the target's Pain"
