@@ -33,7 +33,9 @@ The categories are defined by the dice resolution domain. The colors are a UI co
 
 ### Modifier presentation
 
-Bonuses display with a `+` prefix; Penalties display with a `-` prefix. The numeric magnitude follows. The label (the domain-supplied name of the source — e.g., "Defensive Stance") follows the magnitude, separated by a space.
+Bonuses display with a `+` prefix; Penalties display with a `-` prefix. The numeric magnitude follows. The label (the domain-supplied name of the source — e.g., "Flatfooted") follows the magnitude, separated by a space.
+
+The one exception is a line that works out a Target Number (`dice_resolution_roll_tooltip.md` → *Computation line*). It is a sum, and a Bonus lowers the Target Number, so there a Bonus displays with `-` and a Penalty with `+`.
 
 ### Per-step traces
 

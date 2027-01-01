@@ -648,3 +648,67 @@ questions were asked again, each with its context.
 - 1, 3: already so; recorded in `docs_review.md`.
 
 **Open:** whether Intuitive Caster keeps a Tier cap; the tooltip's signs.
+
+## 25. Intuitive Caster's cap; the tooltip's signs (2026-12-21)
+
+**Decided:** (A) Intuitive Caster keeps a Tier cap. (B) The Target Number
+line uses a negative for a Bonus and a positive for a Penalty. The author did
+not know what "Defensive Stance" was.
+
+**Done:** `feats.yaml` → Intuitive Caster has `max_tier: half_competency`
+again, beside the ladder; `feats_design.md`, `feats_tests.md` and
+`docs/project/feats.md` follow. `ui_conventions.md` → *Modifier
+presentation* and `dice_resolution_roll_tooltip.md` state the sign rule.
+"Defensive Stance" was a label made up from the Feat Defensive Fighting's
+text; the example is now Flatfooted. That Feat's "full round action" is
+"full turn action". The header of `feats.yaml` said a Skill-bonus
+Prerequisite counts the total Competency bonus; it now says Prowess alone, as
+ruled on 2026-12-20.
+
+**Open:** whether the cap counts the total Competency bonus (as it was
+written) or Prowess alone; `views/_roll_stub.erb` signs a Bonus `+`
+(`open_items.md` → *Engine*).
+
+## 26. Intuitive Caster's cap removed (2026-12-21)
+
+**Said:** Defensive Fighting is probably not a Feat that can be taken today,
+and may be removed. Feat prerequisites are always based on Competency
+(Prowess), never the other Competencies. The cap of half the Competency bonus
+"is quite old and may need revision", would keep the party from most of its
+Spells, and should be removed.
+
+**Done:** `max_tier: half_competency` is gone from Intuitive Caster and from
+the `choice_filter` rules (`feats.yaml`, `feats_design.md`, `feats_tests.md`,
+`docs/project/feats.md`); no Feat used it but this one. `open_items.md` →
+*Engine* notes that Defensive Fighting may be removed. The prerequisite rule
+was already written as Prowess alone.
+
+## 27. Pull temp-main's docs (2026-12-21, done 2026-12-22)
+
+**Said:** "Please pull temp-main docs in one hour." Before it ran the author
+removed *Tell me what to update* from `CLAUDE.md` on this branch
+(`a6b2cfbc`), so commits carry no `Update:` line any more.
+
+**Done:** the docs of `claude/temp-main` at `4dff6d12`, by file, not by a
+merge: a merge commit would record that branch's code as dropped.
+
+- New: `docs/tablet_design/` (16 files, what every screen of the app looks
+  like) and `docs/project/effect_log.md`. `app_layout.md` and `app_sheet.md`
+  are deleted; the tablet design files replace them.
+- Changed: Five-Foot Step for Small Step; Steal (below); sheathed and drawn
+  weapons; Fire reduces Bleeding; a deity's weapon proficiency; an
+  Archetype's casting Skill is never Aligned by the Archetype; hidden
+  creatures and group checks (`scenes.md`); recommended Skills per Archetype
+  (`character_creation.yaml`); the app docs, which now point at the tablet
+  design files; the other threads' logs.
+- Five "(author, date)" stamps in the incoming text are removed.
+- Not taken: the 16 held-back files, the notes removed on 2026-12-19, the
+  four bestiary Tier files, and the deletion of the four `*_explainer.md`
+  files (`main`'s `lib/explainer_docs.rb` reads them). Listed in
+  `docs_review.md` → *Pulled again on 2026-12-22*.
+- `bundle exec rspec`: 1235 examples, the same 3 failures as `main`.
+
+**Differs from a ruling given here:** Steal. Ruled here on 2026-12-20: a −2
+penalty to take the item. Ruled on `claude/temp-main` on 2026-12-21: no
+penalty, the item falls, and on a Critical a free hand may catch it. The
+newer ruling is the one in the docs now.
