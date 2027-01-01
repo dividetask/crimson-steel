@@ -193,6 +193,27 @@ Despair:
     - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point, foes: true }, damage_type: emotional, damage_mod: none, save: [{ attribute: wis, fail: stunned, success: despondent, damage_on_success: none }], description: "Every enemy in the area makes a save or takes emotional damage and is stunned by grief; on a success it takes no damage and is despondent. At the end of each of its turns, a save ends the grief." }
   description: "Immobilize creatures with grief."
 
+Beguiling Gift:
+  type: spell
+  tier: [0, 1, 2, 3]
+  name: [Curious Trinket, Beguiling Gift, Bone of Contention, Apple of Discord]
+  school: enchantment
+  properties: [mind_affecting]
+  subschool: compulsion
+  domains: [Greed]
+  skills: [arcana, perform_]
+  range: Close
+  target: "1"
+  save: [{ attribute: wis, fail: compelled, success: "0" }]
+  duration: 1 turn
+  variant_overrides:
+    - { description: "Offer an object to target creature, or choose an unattended object within reach of target creature. It makes a save or takes the object and examines it." }
+    - { description: "As Curious Trinket, but the unattended object can be anywhere the creature can get to this turn, and it must use the object if able. If the object isn't made for combat, the creature covets it and defends it." }
+    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point, zone: false }, save: [{ attribute: wis, fail: covetous, success: "0" }], target_escape_save: { action: free, when: end of turn, attribute: wis }, duration: rank turns, description: "As Beguiling Gift, but you can choose any object within range, even one another creature is holding or wearing. The target takes it by force if it must. Every other creature in the area makes a save or covets the object. At the end of each of its turns, an affected creature makes a save to end the effect on itself." }
+    # Its Zone shows the area to the DM, who asks the save of an enemy that enters.
+    - { range: Medium, target: null, area: { shape: circle, size: 6, anchor: point, foes: true }, save: [{ attribute: wis, fail: covetous, success: "0" }], target_escape_save: { action: free, when: end of turn, attribute: wis }, duration: rank turns, description: "As Bone of Contention, but it affects only enemies, including any that enter the area." }
+  description: "Make creatures covet an object."
+
 Dispassion:
   type: spell
   tier: [0, 1, 2, 3]

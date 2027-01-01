@@ -1418,3 +1418,11 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** the condition carries his wording, in place of the one in entry 148.
 
 **Open:** Beguiling Gift waits until he settles its wording. Nothing of it is in the catalog.
+
+## 150. Beguiling Gift goes in (2027-01-01)
+
+**Asked** (Brett, project chat): at 19:21, for Tier 0, "Offer an object to target creature, or choose an unattended object within reach of target creature. It makes a save or takes the object and examines it." At 19:43: "Higher tiers can do attended objects and objects further away". At 19:44, correcting the version he was shown: "If the object isn't made for combat, the creature covets it and defends it. not covers. I think you write this condition already". The rest of that version was read as accepted, since he corrected only that line.
+
+**Done:** Curious Trinket, Beguiling Gift, Bone of Contention and Apple of Discord, for Greed, Wizards, Sorcerers and Bards, with the covetous condition of entry 146's draft. Tier 2 acts on the one the object is offered to and on the area. The app rolls the saves, lays compelled (Tiers 0 and 1) or covetous, and asks for the save at the end of each turn.
+
+**Open:** the DM runs the object: who takes it, its use, when a Tier 1 creature covets it, and the save of an enemy that enters Apple of Discord's area. What Lysander's Tempting Gold Coin should do has not been asked.

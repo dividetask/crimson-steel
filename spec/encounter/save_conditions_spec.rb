@@ -303,6 +303,17 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     expect(target_conditions.map { |c| c[:name] }).to eq(['despondent'])
   end
 
+  it 'compels one creature with Beguiling Gift, and has the area covet the object from Tier 2, with a save each turn' do
+    { 'Curious Trinket' => ['compelled', 1, nil], 'Beguiling Gift' => ['compelled', 1, nil],
+      'Bone of Contention' => ['covetous', nil, 'wis'], 'Apple of Discord' => ['covetous', nil, 'wis'] }.each do |spell, (condition, turns, attr)|
+      @cond.clear
+      cast(spell, save: 0)
+      expect(target_conditions.map { |c| c[:name] }).to eq([condition]), spell
+      expect(target_conditions.first[:turns_left]).to eq(turns) if turns
+      expect(@cond['2'].free_saves(at: 'end of turn').map { |s| s[:attribute] }).to eq([attr].compact), spell
+    end
+  end
+
   it 'leaves a despondent creature no movement and no reactions (Despair)' do
     cast('Despair', save: 0)
     expect(target_conditions.map { |c| c[:name] }).to eq(['despondent'])
