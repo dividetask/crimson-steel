@@ -121,25 +121,27 @@ Mockery:
     - attribute: wis
       fail: flustered
       success: "0"
+  target_escape_save: { action: free, when: end of turn, attribute: wis }
   duration: rank turns
   variant_overrides:
     - duration: 1 turn
+      target_escape_save: null
       description: "Hurl stinging insults at target creature. It makes a save or takes emotional damage and is flustered; on a success it takes half."
     - damage_mod: half
       prerequisite: Petty Mockery
-      description: "Target creature makes a save or takes emotional damage and is flustered; on a success it takes half."
+      description: "Target creature makes a save or takes emotional damage and is flustered; on a success it takes half. At the end of each of its turns, a save ends the penalty."
     - range: Medium
       target: null
       area: { shape: square, size: 2, anchor: point }
       damage_mod: half
       save: [{ attribute: wis, fail: rattled, success: "0" }]
-      description: "Every creature in the area makes a save or takes emotional damage and is rattled; on a success it takes half."
+      description: "Every creature in the area makes a save or takes emotional damage and is rattled; on a success it takes half. At the end of each of its turns, a save ends the penalty."
     - range: Medium
       target: null
       area: { shape: circle, size: 4, anchor: point, foes: true }
       damage_mod: half
       save: [{ attribute: wis, fail: humiliated, success: flustered }]
-      description: "Every enemy in the area makes a save or takes emotional damage and is humiliated; on a success it takes half and is flustered."
+      description: "Every enemy in the area makes a save or takes emotional damage and is humiliated; on a success it takes half and is flustered. At the end of each of its turns, a save ends the penalty."
   description: "Words that wound."
 
 Grudge:

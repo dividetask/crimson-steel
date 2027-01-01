@@ -186,6 +186,21 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     expect(held[:escape]).to include('action' => 'full turn', 'on_success' => 'step_down')
   end
 
+  it 'ends the penalty of Mockery outright on an end of turn save, at every Tier but 0' do
+    { ['Biting Words', 0] => 'flustered', ['Ridicule', 0] => 'rattled', ['Scathing Satire', 0] => 'humiliated',
+      ['Scathing Satire', 5] => 'flustered' }.each do |(spell, save), condition|
+      @cond.clear
+      cast(spell, save: save)
+      due = @cond['2'].free_saves(at: 'end of turn')
+      expect(due.flat_map { |f| f[:conditions].map { |c| c.values_at(:name, :leaves) } }).to eq([[condition, nil]]), spell
+      @cond['2'].end_free_save(due.first[:key])
+      expect(target_conditions).to eq([])
+    end
+    cast('Petty Mockery', save: 0)
+    expect(target_conditions.map { |c| c[:name] }).to eq(['flustered'])
+    expect(@cond['2'].free_saves).to eq([])
+  end
+
   it 'leaves the casting attribute out of the damage of Fear' do
     require 'spell_detail'
     (2..3).each do |t|

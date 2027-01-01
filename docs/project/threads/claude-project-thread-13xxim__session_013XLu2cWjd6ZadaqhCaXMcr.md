@@ -1225,3 +1225,11 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Read this way, not said:** a Wrathful weapon's ordinary attack dice count aces as usual.
 
 **Open:** shorter versions of today's long rule texts, sent to him before anything is changed.
+
+## 127. Mockery's save at the end of each turn (2027-01-01)
+
+**Asked** (Brett, project chat, 00:18): "Yes. Please also review spells to see if any need their saves moved to the end of turn". His yes was to one added sentence on Mockery's Tiers 1 to 3.
+
+**Done:** Biting Words, Ridicule and Scathing Satire end with "At the end of each of its turns, a save ends the penalty." A made save ends it outright. Petty Mockery and all damage are unchanged.
+
+**Open:** the review of the other spells' saves is done in another thread of the project; no other spell was changed.
