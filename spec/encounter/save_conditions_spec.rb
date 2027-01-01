@@ -259,6 +259,16 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     expect(@cond['2'].free_saves).to eq([])
   end
 
+  it 'asks for the save against Call and Wrath of Kali Ma at the end of the turn, and a made one ends the paralysis' do
+    ['Call of Kali Ma', 'Wrath of Kali Ma'].each do |spell|
+      @cond.clear
+      cast(spell, save: 0)
+      expect(@cond['2'].free_saves(at: 'start of turn')).to eq([]), spell
+      @cond['2'].end_free_save(@cond['2'].free_saves(at: 'end of turn').first[:key])
+      expect(target_conditions).to eq([]), spell
+    end
+  end
+
   it 'lays Fear with its end of turn save, one step down, at every Tier but 0' do
     { -2 => 'panicked', 0 => 'frightened', 5 => 'shaken' }.each do |save, condition|
       @cond.clear

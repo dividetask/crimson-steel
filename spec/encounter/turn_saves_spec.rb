@@ -388,9 +388,9 @@ RSpec.describe 'Saves at the start of a turn', type: :request do
       expect(conditions(wolf).free_saves.size).to eq(1)
     end
 
-    it 'gives both paralyzing Tiers of Call of Kali Ma that save' do
+    it 'gives both paralyzing Tiers of Call of Kali Ma a save at the end of the turn' do
       [2, 3].each do |tier|
-        expect(Abilities.lookup('Call of Kali Ma', axis_index: tier)['target_escape_save']).to include('action' => 'free', 'on_success' => 'end_of_turn')
+        expect(Abilities.lookup('Call of Kali Ma', axis_index: tier)['target_escape_save']).to eq('action' => 'free', 'when' => 'end of turn', 'attribute' => 'con')
       end
     end
 

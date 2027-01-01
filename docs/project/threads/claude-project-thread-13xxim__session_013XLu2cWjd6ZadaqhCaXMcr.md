@@ -1359,3 +1359,11 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** Calm has the domains Harmony and Order. Every domain now has at least one spell.
 
 **Read this way, not said:** Calm keeps Harmony.
+
+## 144. Call of Kali Ma's save at the end of the turn (2027-01-01)
+
+**Asked** (Brett, project chat, 19:00): "1. Yes. 2. Yes", to two questions: that Clerics of Glory and Hope may have Timely Inspiration, and that the version of Call of Kali Ma he was shown goes in.
+
+**Done:** Grip, Call and Wrath of Kali Ma save at the end of each of the target's turns. A failure deals the damage again, and a success ends the spell. Pang of Kali Ma is unchanged. On `claude/temp-main` a made save no longer leaves the paralysis until the turn ends, since it is now made as the turn ends.
+
+**Open:** the app deals none of this spell's damage, first or repeated, and has no save to roll for Grip of Kali Ma, which lays no condition. The DM does both by hand, as before.

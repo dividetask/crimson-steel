@@ -444,7 +444,7 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **A Free Save is rolled with the Afflictions.** A Creature is confused by a Spell with a Free Save at the start of the turn, and bleeding. Its turn waits with two Saves due: Constitution against Bleeding, Wisdom against the Spell. At 2 Successes on the Wisdom Save, *Start Turn* ends the confusion; at 1 it stays, and the Save is due again at the start of its next turn.
 
-**A made Save that ends with the turn.** A Creature is `paralyzed` by *Call of Kali Ma*. At 2 Successes *Start Turn* leaves it paralyzed with no Save left to make, and it is free once that turn ends; at 1 it is still paralyzed after the turn, and saves again at the start of its next.
+**A made Save that ends with the turn.** A Creature is `paralyzed` with a free Save marked `on_success: end_of_turn`. At 2 Successes *Start Turn* leaves it paralyzed with no Save left to make, and it is free once that turn ends; at 1 it is still paralyzed after the turn, and saves again at the start of its next.
 
 **Fear is saved against at the end of a turn.** A Creature panicked by Lesser Fear starts its turn with no Save due. When its turn is ended, the turn waits on a Wisdom Save and offers no action. Made, the Creature is frightened when the turn passes on; at the end of its next turn a second made Save leaves it shaken, and a third leaves it with nothing. Failed, the Condition stays as it is.
 
