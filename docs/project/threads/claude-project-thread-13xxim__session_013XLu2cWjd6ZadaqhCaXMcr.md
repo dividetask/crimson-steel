@@ -1267,3 +1267,11 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** nauseated's text no longer ends with "Affects only creatures that breathe." The app never checked for breathing, so only the text changed. Several fires keep burning as the highest N.
 
 **Open:** whether sickened keeps its line about breathing; the other shorter rule texts.
+
+## 132. Sickened affects every creature (2027-01-01)
+
+**Asked** (Brett, project chat, 04:40): "1. Yes remove it", about sickened's line on creatures that do not breathe.
+
+**Done:** the line is gone from the book and the app. The app never checked for breathing, so only the text changed.
+
+**Open:** the other shorter rule texts; he asked to be reminded of them.
