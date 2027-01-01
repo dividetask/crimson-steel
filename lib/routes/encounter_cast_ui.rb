@@ -910,11 +910,10 @@ helpers do
     # The "which skill" button shows the Skill name plus what the Skill itself
     # brings to the Roll, Competency and Items (e.g. "Arcana +3"), so the DM can
     # compare skills at a glance. The other bonuses are the same for every Skill.
-    skill_lead_label = lambda do |so|
-      amt  = so[:bonus].to_i
-      sign = amt >= 0 ? "+#{amt}" : amt.to_s
-      %(#{so[:label]} <span class="cb-skill-bonus">#{sign}</span>)
-    end
+    skill_bonus = ->(so) { so[:bonus].to_i >= 0 ? "+#{so[:bonus].to_i}" : so[:bonus].to_i.to_s }
+    skill_lead_label = ->(so) { %(#{so[:label]} <span class="cb-skill-bonus">#{skill_bonus.call(so)}</span>) }
+    # A header button's label is set as text, so it carries no markup.
+    skill_header_label = ->(so) { "#{so[:label]} #{skill_bonus.call(so)}" }
     spells.each do |sp|
       variants = has_skill_step ? Array(sp[:skill_options]) :
                  [{ skill: sp[:skill], label: Encounter::Special.pretty_skill(sp[:skill]),
@@ -947,7 +946,7 @@ helpers do
                                aff: ->(n) { n <= pool }, patch: set,
                                summary: ->(n) { "#{so[:label]} — #{n} dice" },
                                lead_label: skill_lead_label.call(so),
-                               header_label: skill_lead_label.call(so),
+                               header_label: skill_header_label.call(so),
                                names: (sp[:attack_roll] ? light_heavy_names(min, cap) : nil))
           body.concat(g[:body])
           # Only the primary (highest-prowess) skill goes on the top bar.

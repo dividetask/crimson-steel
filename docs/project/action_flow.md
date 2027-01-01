@@ -127,10 +127,10 @@ The tablet rolls the dice as usual; then, **before any Luck reroll**, if the res
 | No fudge | unchanged |
 | Success | 2 or more |
 | Failure | −1 to 1 |
-| Critical | 4 or more, with at least one 10 |
+| Critical | 4 or more, with at least three 10s |
 | Fumble | −2 or less |
 
-Luck rerolls then apply as usual. If the band cannot be reached at all (e.g. a large Starting Value), the dice are left as rolled. The DM's own rolls (Roll for …, Roll All) are never fudged.
+Luck rerolls then apply as usual. If the band cannot be reached at all (a large Starting Value, a Critical on fewer than three dice), the dice are left as rolled. The DM's own rolls (Roll for …, Roll All) are never fudged.
 
 ## On the tablet
 

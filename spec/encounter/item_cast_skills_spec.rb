@@ -90,6 +90,15 @@ RSpec.describe 'Item-cast skills and pane listing', type: :request do
         .to include('Spark Shower', 'Shooting Stars')
     end
 
+    # The page sets a header button's label as text (ActionBuilder), so markup
+    # in it would be shown as typed.
+    it 'labels the Cast pane\'s header buttons with the Skill and its bonus, as plain text' do
+      dice = helpers.send(:cast_builder_blob, @cid)[:steps].find { |st| st[:key] == 'dice' }
+      labels = dice[:header_options_map].values.flatten.map { |o| o[:label].to_s }
+      expect(labels).to include(a_string_matching(/\A\w[\w ]* [+-]\d+\z/))
+      expect(labels.grep(/[<>]/)).to eq([])
+    end
+
     def spark
       helpers.send(:granted_item_castables, @cid, acc, 10, 12).find { |g| g[:name] == 'Spark Shower' }
     end
