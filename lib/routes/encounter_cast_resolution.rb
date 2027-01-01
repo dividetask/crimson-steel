@@ -417,6 +417,8 @@ helpers do
     end
     save_meta = placed_save(area_hash) if payload['aimed_at']
     spell['attacked_alone'] = true if save_meta && save_meta['attacked_alone']
+    spell['ends_suppressed'] = true if save_meta && save_meta['ends_suppressed']
+    spell['emotion'] = true if variant && variant['subschool'].to_s == 'emotion'
     if save_meta
       on_success = spell['default_damage'] ? 'halved' : (%w[half halved].include?(save_meta['success'].to_s) ? 'halved' : 'none')
       on_success = 'none' if save_meta['damage_on_success'].to_s == 'none'

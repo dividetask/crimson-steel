@@ -201,9 +201,9 @@ RSpec.describe 'Feat effects' do
       c = s.add_combatant('9105')
       expect(s.send(:failed_block_resilience, c[:id])).to eq(1)
       Conditions.store.instance_for('9105').apply_named_effect('rage', source_id: 'spec:rage')
-      rage = Conditions.store.instance_for('9105').get_modifiers('damage_resilience')
-                       .select { |type, amount| type == 'Circumstance' && amount.positive? }.map(&:last).max.to_i
-      expect(s.send(:failed_block_resilience, c[:id])).to eq([1 - rage, 0].max)
+      expect(s.send(:failed_block_resilience, c[:id])).to eq(1) # a rage's is a Morale bonus
+      Conditions.store.instance_for('9105').apply_effect(source_id: 'spec:cover', bonus_type: 'Circumstance', amount: 1, target_key: ['damage_resilience'])
+      expect(s.send(:failed_block_resilience, c[:id])).to eq(0)
     end
 
     it 'buckets a weapon hit by the Resilience it reports when Shield Focus meets a failed Block' do

@@ -32,7 +32,7 @@ Rage:
     - "rage"
   effect_hash:
     level: level
-  description: "You can spend 4 mana to enter a rage for up to half your Constitution plus your class level in turns. At the end of your rage you are exhausted for 10 minutes. You can enter a rage as a free action but not if you are surprised. While raging you gain the following circumstantial bonuses: one point of damage reduction plus an additional point every 3 levels, and one point of damage resilience, plus an additional point every 2 levels. You also gain a number of rage powers based upon your level. You cannot enter a rage while fatigued or extend your rage unless a power specifically states otherwise."
+  description: "You can spend 4 mana to enter a rage for up to half your Constitution plus your class level in turns. At the end of your rage you are exhausted for 10 minutes. You can enter a rage as a free action but not if you are surprised. While raging you gain the following morale bonuses: one point of damage reduction plus an additional point every 3 levels, and one point of damage resilience, plus an additional point every 2 levels. You also gain a number of rage powers based upon your level. You cannot enter a rage while fatigued or extend your rage unless a power specifically states otherwise."
 
 Channel Divinity:
   type: talent

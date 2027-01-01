@@ -2054,7 +2054,7 @@ end
       0
     end
 
-    # Active-effect Damage Reduction Modifiers (e.g. Rage's Circumstance DR)
+    # Active-effect Damage Reduction Modifiers (e.g. Rage's Morale DR)
     # for a Creature, added to equipped-Armor Reduction when reducing an
     # incoming hit. Excludes the one-shot Primal Tenacity Reaction, which
     # rides the attack payload separately (`extra_reduce`).
@@ -2605,13 +2605,26 @@ end
       cid = c[:creature_id]
       return { ok: false, error: 'not raging' } unless raging?(cid)
       end_weapon_attacks_only(combatant_id) # takes a minute: not a weapon attack
-      inst = conditions_for(cid)
-      inst.remove_effects_by_prefix("special:#{cid}:Rage:")
-      base = current_abs_round
-      inst.apply_named_effect('exhausted', source_id: "special:#{cid}:End Rage:exhausted",
-                              ends_on_round: base && base + exhausted_rounds)
+      finish_rage(cid)
       { ok: true }
     end
+
+    def finish_rage(creature_id)
+      inst = conditions_for(creature_id)
+      inst.remove_effects_by_prefix("special:#{creature_id}:Rage:")
+      base = current_abs_round
+      inst.apply_named_effect('exhausted', source_id: "special:#{creature_id}:End Rage:exhausted",
+                              ends_on_round: base && base + exhausted_rounds)
+    end
+
+    # An Effect that ends a rage (`ends_rage`: dispassionate) was laid.
+    def rage_ended_by(combatant_id, effect_name)
+      return unless ends_rage?(effect_name)
+      cid = (combatant_for(combatant_id) || {})[:creature_id] or return
+      finish_rage(cid) if raging?(cid)
+    end
+
+    def ends_rage?(effect_name) = !!Conditions::Catalog.shared.effect_names.dig(effect_name.to_s, 'ends_rage')
 
     def special_options(combatant_id)
       c = combatant_for(combatant_id) or return []
@@ -2628,7 +2641,8 @@ end
         afford_mana     = mana_rem.nil? || mana_rem >= desc[:mana_cost]
         afford_pool     = pool_rem >= desc[:action_cost]
         tired           = desc[:name].to_s == 'Rage' &&
-                          (active_condition_names(c[:creature_id]) & Conditions::Instance::FATIGUE_TRACK).first
+                          active_condition_names(c[:creature_id])
+                          .find { |n| Conditions::Instance::FATIGUE_TRACK.include?(n) || ends_rage?(n) }
         nulled          = desc[:mana_cost].to_i.positive? && MagicSuppression.mana_barred(c[:creature_id])
         desc[:disabled] = !(afford_mana && afford_pool) || !!tired || !!nulled
         desc[:disabled_reason] =
@@ -2870,6 +2884,7 @@ end
       conditions_for(c[:creature_id]).apply_named_effect(
         name, source_id: "dm:#{name}", turns: own_turns(c[:id], turns), metadata: metadata
       )
+      rage_ended_by(c[:id], name)
       true
     rescue ArgumentError
       # A name the Effect Names catalog does not hold.
@@ -3792,8 +3807,11 @@ end
                                       turns: own_turns(target_id, eff[:turns]),
                                       metadata: { 'escape' => escape&.transform_keys(&:to_s), 'attacked_alone' => alone,
                                                   'turn_save' => turn_save&.transform_keys(&:to_s),
+                                                  'emotion' => (true if spell[:emotion] || spell['emotion']),
                                                   'penalty' => (eff[:amount] if name == 'jingled'),
                                                   'burning' => (eff[:amount] if name == 'burning') }.compact)
+        rage_ended_by(target_id, name)
+        inst.end_suppressed_effects if spell[:ends_suppressed] || spell['ends_suppressed']
         { kind: 'effect', name: name, turns: eff[:turns], amount: eff[:amount] }.compact
       when 'modifiers'
         Array(eff[:modifiers]).each do |m|

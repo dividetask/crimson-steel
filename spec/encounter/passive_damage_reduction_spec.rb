@@ -68,9 +68,9 @@ RSpec.describe 'Encounter — passive Damage Reduction in combat' do
   it 'adds active-effect (Rage) Damage Reduction Modifiers to the passive total' do
     s = build('1' => creature_for(1), '2' => creature_for(1)) # no direct attribute DR
     atk = s.add_combatant('1'); dfn = s.add_combatant('2')
-    # An active-effect Damage Reduction Modifier (as Rage grants: +2 Circumstance).
+    # An active-effect Damage Reduction Modifier (as Rage grants: +2 Morale).
     inst = (@cond[dfn[:creature_id]] ||= Conditions::Instance.new)
-    inst.apply_effect(source_id: 'special:rage:0', bonus_type: 'Circumstance',
+    inst.apply_effect(source_id: 'special:rage:0', bonus_type: 'Morale',
                       amount: 2, target_key: 'damage_reduction')
     out = s.resolve_attack_payload(
       target_id: dfn[:id], weapon: weapon,

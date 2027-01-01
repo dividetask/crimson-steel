@@ -186,7 +186,7 @@ module CreatureSheet
     hp_dmg   = st ? st.hp_damage.values.sum : 0
     defense  = defensive_totals(accessor)
     # Damage Reduction / Resilience = equipped Armor (the base) + active-
-    # effect Modifiers (e.g. Rage's Circumstance bonus), each broken out so
+    # effect Modifiers (e.g. Rage's Morale bonus), each broken out so
     # a raging Creature reads "3+2" rather than a baked-in "5". Inherent
     # Modifiers stay folded into the base.
     pieces = equipment_defense_pieces(accessor) + ability_defense_pieces(accessor) +
@@ -284,7 +284,7 @@ module CreatureSheet
   # Ordered per-source contributions summing to a Damage Reduction /
   # Resilience total, for the sheet's click-to-open math popup: each equipped
   # Armor piece, then a direct Creature stat, then each active-effect Modifier
-  # labelled by the ability / spell that granted it (Rage, not "Circumstance").
+  # labelled by the ability / spell that granted it (Rage, not "Morale").
   # Same-Bonus-Type Modifiers do not stack, so a loser is still listed but
   # flagged `applied: false` for a struck-out display. `which` is
   # :damage_reduction or :damage_resilience; `key` is the Modifier target key.

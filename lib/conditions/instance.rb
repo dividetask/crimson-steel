@@ -367,7 +367,7 @@ module Conditions
     # +value+ after this Creature's set_value / scale_value mechanics for +target+.
     def adjusted_value(target, value)
       t = target.to_s
-      mechs = @state.named_effect_mechanics.select do |m|
+      mechs = live_mechanics.select do |m|
         d = m[:data] || {}
         named = (d['target'] || d[:target]).to_s
         %w[set_value scale_value].include?(m[:kind].to_s) && (VALUE_SYNONYMS[named] || named) == t
@@ -421,7 +421,7 @@ module Conditions
     # ===== Get Modifiers =====
     # +except+: an Effect Name whose own Modifiers are left out.
     def get_modifiers(target_key, current_round: nil, except: nil)
-      relevant = @state.effects.select do |e|
+      relevant = live_effects.select do |e|
         next false if except && Array(except).map(&:to_s).include?((e[:metadata] || {}).then { |md| md['effect_name'] || md[:effect_name] }.to_s)
         next false unless effect_targets?(e[:target_key], target_key)
         next false if current_round && e[:ends_on_round] && e[:ends_on_round] <= current_round
@@ -451,7 +451,7 @@ module Conditions
     # are still returned, flagged `applied: false`, for a struck-out display.
     # Zero amounts are dropped.
     def modifier_breakdown(target_key, current_round: nil)
-      relevant = @state.effects.select do |e|
+      relevant = live_effects.select do |e|
         next false unless effect_targets?(e[:target_key], target_key)
         next false if current_round && e[:ends_on_round] && e[:ends_on_round] <= current_round
         next false unless e[:amount].is_a?(Integer)
@@ -903,6 +903,18 @@ module Conditions
       end
     end
 
+    # ===== Suppressed Effects ===== (conditions_design.md → Suppressed Effects)
+    # Whether an Effect on the Creature holds off Modifiers of this Bonus Type.
+    def suppresses_type?(bonus_type)
+      suppressors.any? { |s| Array(s['modifier_types']).include?(bonus_type.to_s) }
+    end
+
+    def end_suppressed_effects
+      rules = suppressors
+      @state.named_effect_mechanics = @state.named_effect_mechanics.reject { |m| held_off?(m, rules) }
+      @state.effects = @state.effects.reject { |e| held_off?(e, rules) }
+    end
+
     # ===== Has a "cannot act" Active Effect? =====
     #
     # Named Effects (e.g. paralyzed, stunned, unconscious) record a
@@ -918,7 +930,7 @@ module Conditions
     # `cannot_react`, `break_free_only`, `move_only`, `no_aggressive_actions`,
     # `ends_when_attacked` (encounter_design.md → Conditions on a turn).
     def flag?(name)
-      @state.named_effect_mechanics.any? do |m|
+      live_mechanics.any? do |m|
         m[:kind].to_s == 'flag' && (m[:data] && (m[:data]['flag'] || m[:data][:flag])).to_s == name.to_s
       end
     end
@@ -927,7 +939,7 @@ module Conditions
     # +ally+: for a hostile action aimed at an ally, leaving out what ends only
     # for the Creature attacked (abilities_design.md → Save Spec, `attacked_alone`).
     def effects_flagged(name, ally: false)
-      @state.named_effect_mechanics.filter_map do |m|
+      live_mechanics.filter_map do |m|
         next if ally && (m[:metadata] || {}).transform_keys(&:to_s)['attacked_alone']
         next unless m[:kind].to_s == 'flag' && (m[:data] && (m[:data]['flag'] || m[:data][:flag])).to_s == name.to_s
         m[:effect_name].to_s
@@ -940,7 +952,7 @@ module Conditions
     # aimed at it): [{ name:, scope: }], scope 'successes' (every Success is
     # rerolled) or 'criticals' (every Ace).
     def rerolls(target)
-      @state.named_effect_mechanics.filter_map do |m|
+      live_mechanics.filter_map do |m|
         next unless m[:kind].to_s == 'reroll'
         d = m[:data] || {}
         next unless Array(d['applies_to'] || d[:applies_to]).map(&:to_s).include?(target.to_s)
@@ -957,7 +969,7 @@ module Conditions
     # own per-Type stacking picks the ones that count.
     def modifiers_against(kind, attribute_scores: {}, current_round: nil)
       tags = ['attacks_against', "#{kind}_attacks_against"]
-      out = @state.effects.filter_map do |e|
+      out = live_effects.filter_map do |e|
         next unless tags.any? { |t| effect_targets?(e[:target_key], t) }
         next if current_round && e[:ends_on_round] && e[:ends_on_round] <= current_round
         next unless e[:amount].is_a?(Integer) && !e[:amount].zero?
@@ -1190,6 +1202,29 @@ end
     end
 
     private
+
+    def suppressors
+      active_effect_names.filter_map { |n| @catalog.effect_names.dig(n.to_s, 'suppresses') }
+    end
+
+    def held_off?(entry, rules)
+      md   = (entry[:metadata] || {}).transform_keys(&:to_s)
+      name = (entry[:effect_name] || md['effect_name']).to_s
+      return false if name.empty? || @catalog.effect_names.dig(name, 'suppresses')
+      rules.any? { |r| Array(r['effects']).include?(name) || (r['emotion_spells'] && md['emotion']) }
+    end
+
+    def live_mechanics
+      rules = suppressors
+      return @state.named_effect_mechanics if rules.empty?
+      @state.named_effect_mechanics.reject { |m| held_off?(m, rules) }
+    end
+
+    def live_effects
+      rules = suppressors
+      return @state.effects if rules.empty?
+      @state.effects.reject { |e| held_off?(e, rules) || rules.any? { |r| Array(r['modifier_types']).include?(e[:bonus_type].to_s) } }
+    end
 
     # Every stored entry (Modifier Active Effect or sidecar Mechanic) of the
     # named Effect.
