@@ -471,7 +471,7 @@ While a turn waits to be started, the Game Master is shown each Affliction Save 
 
 #### Free Saves
 
-A Condition laid by a Spell whose `target_escape_save` is a free action (Paralyze) is saved against at the start of each of its Creature's turns, along with the Afflictions and under the same rules: who rolls it, the Game Master's approval, and landing when the turn starts.
+A Condition laid by a Spell whose `target_escape_save` is a free action (Call of Kali Ma) is saved against at the start of each of its Creature's turns, along with the Afflictions and under the same rules: who rolls it, the Game Master's approval, and landing when the turn starts.
 
 - **Due** at the start of every turn the Creature takes while the Condition lasts, the first being its next turn after the cast. Each is made once a turn. Outside Combat none is rolled.
 - **One Save per Spell**, however many Conditions the Spell laid.
@@ -483,7 +483,7 @@ A Condition laid by a Spell whose `target_escape_save` is a free action (Paralyz
 
 #### Saves at the end of a turn
 
-A Free Save whose `target_escape_save` has `when: end of turn` (Fear, Mockery, Despair, Hideous Laughter, Confusion) is made at the end of each of its Creature's turns instead, the turn the Condition was laid in included when it is the Creature's own.
+A Free Save whose `target_escape_save` has `when: end of turn` (Fear, Mockery, Despair, Hideous Laughter, Confusion, Paralysis) is made at the end of each of its Creature's turns instead, the turn the Condition was laid in included when it is the Creature's own.
 
 - **The turn waits to end.** Ending the turn of a Combatant that owes one sets `turn_ending`: the turn is over and offers no action, but has not passed on. The Saves are rolled, approved and changed as those at the start of a turn are, and kept in `turn_saves`. They land when the Game Master ends the turn, before *Advance Turn* and so before its Per-Turn Cleanup counts a turn off.
 - A Condition stepped down keeps the turns it had left and is saved against again at the end of the next turn.

@@ -1335,3 +1335,11 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** the repeat save of Lingering Confusion and Confusion comes at the end of the turn, and Deep Confusion has it too, where it had none. A made save ends the confusion. Madness joins Chaos as its domain. Fleeting Confusion, the ranges and the areas are unchanged.
 
 **Open:** the other spells that save at the start of the turn: Lesser Paralyze, Paralyze, the Call of Kali Ma group and Grand Jingle's damage.
+
+## 141. Paralysis's save at the end of the turn (2027-01-01)
+
+**Asked** (Brett, project chat, 07:47): "Yes", to this version of Paralysis: Lesser Paralyze and Paralyze make their repeat save at the end of the turn, worded "At the end of each of its turns, a save ends the effect."
+
+**Done:** both. A success ends the effect, the hampered of Lesser Paralyze's made save included. Stiffen and Seize Up are unchanged.
+
+**Open:** the Call of Kali Ma group and Grand Jingle's damage still save at the start of the turn. His question about domains is answered in the project chat.
