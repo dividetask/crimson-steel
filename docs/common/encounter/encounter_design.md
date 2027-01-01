@@ -1142,7 +1142,7 @@ Conditions stores a Creature's Conditions and says what each one carries (`condi
 **Turn upkeep.** When a Combatant's turn is started (*Start Turn*), in this order:
 
 1. *Clear Expired Effects* for the current Round.
-2. **Burning.** A Creature that is Burning N takes N fire damage through *Apply Damage*, which adds the fire Damage Type's `damage_bonus`: Burning 3 deals 4. N is Conditions' *Burning Amount*: the highest N among its Burning Effects — several fires do not add up. Fire damage leaves an elemental wound, so a burning Creature does not regenerate.
+2. **Burning.** A Creature that is Burning N takes N fire damage through *Apply Damage*, which adds the fire Damage Type's `damage_bonus`: Burning 3 deals 4. N is Conditions' *Burning Amount*: the highest N among its Burning Effects — several fires do not add up. A Spell that lays Burning sets N: the damage it deals the target divided by `Burning Damage Divisor`, never below the Spell's Tier, nor below 1. Fire damage leaves an elemental wound, so a burning Creature does not regenerate.
 3. **Acid Counter.** A Creature with an Acid Counter takes what Conditions' *Resolve Acid Turn Start* returns: the counter is divided by {{Acid Counter Decay Divisor}} (rounded down) and the rest dealt as Minor damage, with no Severity Calculation, no reduction and no Damage Type side effect — the tick adds nothing to the counter. Like any acid damage it leaves an elemental wound, so the Creature does not regenerate.
 4. **Lingering Areas.** A Creature whose Token stands in an Area that lingers takes that Area's damage — *Lingering Areas*, below.
 5. **Regeneration.** A Creature with the `regeneration` Ability mends through Conditions' *Regenerate Turn*, asked for Tier + {{Regeneration Minor Per Turn Bonus}} Minor Damage (Tier 0 counts as {{Tier Zero Value}}, rounded down after the sum), and through *Regenerate Hourly Majors*.
@@ -1179,7 +1179,7 @@ A second cast of the same Spell by the same caster places a Zone of its own; the
 
 A stunned Creature keeps its place in the order: its turn comes up with no Main Actions and an empty Combat Pool (the Condition sets its Combat Pool to nothing, which *Get Combat Pool* reads through Conditions' *Adjust Value*). A Target Escape Save is offered whatever the Condition takes away: a stunned Creature still makes a full turn one (*Break Free → Save Again*), and a free one (Hideous Laughter) is rolled before the turn starts, so a Creature that makes it has its whole turn. A Creature whose Condition carries `cannot_act` (paralyzed, unconscious) is skipped (*A Creature that cannot act is skipped, not passed over*, above); the Dead are passed over.
 
-**Move only.** While one of the Creature's Conditions carries `move_only` (nauseated), the only Main Action its turn offers is a Move. Bonus and Free Actions are offered as usual.
+**Move only.** While one of the Creature's Conditions carries `move_only` (nauseated), the only action it is offered is a Move, and End Turn: no other Main Action, no *Break Free*, and no Bonus or Free Action (a Draw, a Five-Foot Step, a conjured weapon's free attack). Ending a Spell or a Long Cast takes no action, so it stays.
 
 **No reactions.** *Creature Can React?* closes every Reaction to a Combatant that cannot act, whose Condition carries `cannot_react` (distracted, nauseated, frozen, pinned, casting), or that is in the middle of a Long Cast (*Long Cast → While casting*) — see *Defensive Actions → No reactions*.
 

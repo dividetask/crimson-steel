@@ -575,7 +575,7 @@ module Encounter
       conditions_for(c[:creature_id]).flag?('break_free_only')
     end
 
-    # True while a Condition leaves the Creature no Main Action but a Move
+    # True while a Condition leaves the Creature no action but a Move
     # (nauseated).
     def move_only?(combatant_id)
       c = combatant_for(combatant_id) or return false
@@ -1780,14 +1780,13 @@ end
         t.merge(effects: fx)
       end
 
-      # Burning N: a share of the damage that sets the target alight, or the
-      # Tier of a Spell that deals none (conditions_design.md → Burning).
+      # Burning N: a share of the damage that sets the target alight, never
+      # below the Spell's Tier (conditions_design.md → Burning).
       resolved = resolved.map do |t|
         next t if Array(t[:effects]).none? { |e| e[:name].to_s == 'burning' }
         hurt = Array(t[:effects]).select { |e| e[:kind].to_s == 'damage' }
-        n = if hurt.empty? then spell[:tier].to_i
-            else hurt.sum { |e| e[:amount].to_i + Severity.damage_bonus(e[:damage_type]) } / Config.burning_damage_divisor end
-        n = [n, 1].max
+        n = hurt.sum { |e| e[:amount].to_i + Severity.damage_bonus(e[:damage_type]) } / Config.burning_damage_divisor
+        n = [n, spell[:tier].to_i, 1].max
         t.merge(effects: t[:effects].map { |e| e[:name].to_s == 'burning' ? { amount: n }.merge(e) : e })
       end
 

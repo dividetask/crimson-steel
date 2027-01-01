@@ -1233,3 +1233,23 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** Biting Words, Ridicule and Scathing Satire end with "At the end of each of its turns, a save ends the penalty." A made save ends it outright. Petty Mockery and all damage are unchanged.
 
 **Open:** the review of the other spells' saves is done in another thread of the project; no other spell was changed.
+
+## 128. Nauseated: a single move action each turn (2027-01-01)
+
+**Asked** (Brett, project chat, 01:11): "Nauseated. Your may only take a single move action each turn. No reactions."
+
+**Done:** the book and the app say "You may only take a single move action each turn. No reactions. Affects only creatures that breathe." The app used to leave a nauseated creature its bonus and free actions; now it offers only the move and End Turn. Gone are drawing and sheathing, the Five-Foot Step, special abilities such as Rage, and a conjured weapon's free attack.
+
+**Read this way, not said:** "Your" is a typo for "You". Ending a spell or stopping a long cast takes no action, so both stay. A nauseated creature that is held cannot try to break free.
+
+**Open:** whether the line about breathing stays; the other shorter rule texts sent with this one.
+
+## 129. Burning in Brett's words, never below the effect's tier (2027-01-01)
+
+**Asked** (Brett, project chat, 01:13): "Burning N. N + 1 fire damage at the start of each of your turns. N is a tenth of the damage that set you alight (minimum effect tier). A Dexterity save as a main action, or water, ends it."
+
+**Done:** the book and the app carry his text. The app's N is now never below the tier of the spell that set the creature alight, also when that spell deals damage; before, the minimum was then 1.
+
+**Read this way, not said:** a Tier 0 spell keeps a minimum of 1. Grease Fire (Tier 3, no damage) is the only spell that lays burning by itself today, so nothing at the table changes yet; the DM still types N for a fire laid by hand.
+
+**Open:** whether several fires add up. His text leaves the old line out; the app still burns as the highest N only.

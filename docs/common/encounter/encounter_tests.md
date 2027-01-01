@@ -454,7 +454,7 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Acid and armor.** A wearer of Plate mail (hardness 10, durability 90) takes 14 acid damage: the plate loses 4. At the starts of its next turns the counter deals 7, 3 and 1, and the plate loses as much each time: 75 left. Leather armor (2 and 5) is destroyed by the hit.
 
-**Burning from damage.** A Spell whose Save lays `burning` and which deals 24 fire damage lays Burning 2; one that deals 6, Burning 1. One that deals none (Grease Fire) lays its Tier: Burning 3.
+**Burning from damage.** A Tier 3 Spell whose Save lays `burning` and which deals 44 fire damage lays Burning 4; one that deals 24, 6 or none (Grease Fire) lays its Tier: Burning 3. A Tier 0 one that deals 6 lays Burning 1.
 
 **Radiant upgrades undead targets.** Undead defender (subtype set via `creature_lookup`) takes 5 radiant damage. Base severity = moderate; the `upgrade_severity` mechanic upgrades to major. Conditions receives `{major: 5}`.
 
