@@ -681,8 +681,8 @@ helpers do
       return [] if blocking_flow(mine)
       return api_turn_options(mine).reject { |o| OUT_OF_COMBAT_EXCLUDED.include?(o[:kind]) }
     end
-    # Nothing is offered on a turn the DM has not started.
-    return [] if my_turn && !encounter_state.turn_started?(mine[:id])
+    # Nothing is offered on a turn the DM has not started, nor on one that waits to end.
+    return [] if my_turn && !encounter_state.turn_under_way?(mine[:id])
     opts = api_turn_options(mine)
     return opts if my_turn
     reacts = (encounter_state.creature_can_react?(mine[:id]) rescue false)
@@ -846,6 +846,7 @@ helpers do
     # Started or not is part of the stamp: Start Turn pressed on the DM tablet
     # brings the builder's actions onto the DM's page.
     started = acting && es.turn_started?(acting) ? 'started' : 'waiting'
+    started = 'ending' if acting && es.turn_ending?(acting)
     { turn: [acting, es.round_label, es.time_tick, started, turn_save_stamp].join('|'), acting_name: c ? tracker_name(c) : nil }
   end
 

@@ -31,7 +31,7 @@ helpers do
 
   def adjust_main_actions?(c)
     es = encounter_state
-    es.combat_active? && es.acting_combatant_id == c[:id] && es.turn_started?(c[:id])
+    es.combat_active? && es.acting_combatant_id == c[:id] && es.turn_under_way?(c[:id])
   end
 
   # Set one of them to +value+, a whole number of 0 or more. Returns why not, or nil.

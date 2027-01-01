@@ -2240,11 +2240,12 @@ Fear:
       fail: frightened
       fumble: panicked
       success: shaken
+  target_escape_save: { action: free, when: end of turn, attribute: wis, on_success: step_down }
   variant_overrides:
-    - { save: [{ attribute: wis, fail: shaken, success: "0" }], description: "Target creature makes a save or is shaken." }
-    - { description: "Target creature makes a save or is frightened; on a fumble it is panicked, on a success it is shaken." }
-    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: point }, damage_type: emotional, damage_mod: none, description: "Every creature in the area makes a save or takes emotional damage and is frightened; on a fumble it is panicked, on a success it takes half and is shaken." }
-    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point }, damage_type: emotional, damage_mod: none, description: "Every creature in the area makes a save or takes emotional damage and is frightened; on a fumble it is panicked, on a success it takes half and is shaken." }
+    - { save: [{ attribute: wis, fail: shaken, success: "0" }], target_escape_save: null, description: "Target creature makes a save or is shaken." }
+    - { description: "Target creature makes a save or is frightened; on a fumble it is panicked, on a success it is shaken. At the end of each of its turns it gains a save to reduce the severity by one step." }
+    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: point }, damage_type: emotional, damage_mod: none, description: "Every creature in the area makes a save or takes emotional damage and is frightened; on a fumble it is panicked, on a success it takes half and is shaken. At the end of each of its turns it gains a save to reduce the severity by one step." }
+    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point }, damage_type: emotional, damage_mod: none, description: "Every creature in the area makes a save or takes emotional damage and is frightened; on a fumble it is panicked, on a success it takes half and is shaken. At the end of each of its turns it gains a save to reduce the severity by one step." }
   description: "Fill creatures with fear."
 Latchwork:
   # Drafted for review (Arcane Trickster extra spell).

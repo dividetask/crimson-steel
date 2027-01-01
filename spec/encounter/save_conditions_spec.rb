@@ -197,6 +197,20 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     expect(dealt.call('Ball Lightning') - dealt.call('Standard Fear')).to eq(9) # half of 18
   end
 
+  it 'lays Fear with its end of turn save, one step down, at every Tier but 0' do
+    { -2 => 'panicked', 0 => 'frightened', 5 => 'shaken' }.each do |save, condition|
+      @cond.clear
+      cast('Lesser Fear', save: save)
+      due = @cond['2'].free_saves(at: 'end of turn')
+      expect(due.flat_map { |f| f[:conditions].map { |c| c[:name] } }).to eq([condition])
+      expect(@cond['2'].free_saves(at: 'start of turn')).to eq([])
+    end
+    @cond.clear
+    cast('Trivial Fear', save: 0)
+    expect(target_conditions.map { |c| c[:name] }).to eq(['shaken'])
+    expect(@cond['2'].free_saves).to eq([])
+  end
+
   it 'deals emotional damage with its Condition, half and the lesser one on a success (Standard Fear)' do
     failed = cast('Standard Fear', save: 0)
     expect(failed['applied'].find { |a| a['kind'] == 'damage' }).to include('damage_type' => 'emotional')

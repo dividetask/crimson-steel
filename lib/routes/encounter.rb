@@ -697,9 +697,10 @@ end
     end
   end
 
-  # Every save rolled before the Combatant's turn starts.
+  # Every save rolled before the Combatant's turn starts, or before it ends.
   def turn_saves_due(combatant)
-    combatant ? start_of_turn_saves(combatant) + free_turn_saves(combatant) : []
+    return [] unless combatant
+    (encounter_state.turn_ending?(combatant[:id]) ? [] : start_of_turn_saves(combatant)) + free_turn_saves(combatant)
   end
 
   def downtime_cards
@@ -1293,10 +1294,9 @@ post '/encounter/advance_turn' do
   require_dm!
   # End Turn is not offered before Start Turn: a page from before then asks for nothing.
   acting = encounter_state.acting_combatant_id
-  redirect(back || '/encounter') if acting && !encounter_state.turn_started?(acting)
-  end_turn!
+  redirect(back || '/encounter') if acting && !encounter_state.turn_under_way?(acting)
   # The turn is over: its dice leave every phone.
-  action_flows.clear_table!
+  request_end_turn!
   redirect back || '/encounter'
 end
 

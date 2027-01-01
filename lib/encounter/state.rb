@@ -948,6 +948,7 @@ end
     def await_turn_start(combatant_id, upkeep_done: false)
       c = combatant_for(combatant_id) or return
       c[:turn_started] = false
+      c[:turn_ending]  = false
       c[:upkeep_done]  = upkeep_done
       c[:turn_saves]   = {}
     end
@@ -960,6 +961,7 @@ end
       c = combatant_for(combatant_id) or return
       if c[:started_tick] == @elapsed_time_ticks
         c[:turn_started] = true
+        c[:turn_ending]  = false
       else
         await_turn_start(combatant_id, upkeep_done: c[:upkeep_tick] == @elapsed_time_ticks)
       end
@@ -968,6 +970,35 @@ end
     def turn_started?(combatant_id)
       c = combatant_for(combatant_id)
       c ? c[:turn_started] != false : true
+    end
+
+    # True while a turn that is over waits on its end of turn saves
+    # (encounter_design.md → Saves at the end of a turn).
+    def turn_ending?(combatant_id)
+      c = combatant_for(combatant_id)
+      !!(c && c[:turn_ending] && combat_active? && combatant_id == @acting_combatant_id && turn_started?(combatant_id))
+    end
+
+    # The Combatant may act: its turn has started, and is not waiting to end.
+    def turn_under_way?(combatant_id) = turn_started?(combatant_id) && !turn_ending?(combatant_id)
+
+    # The Acting Combatant's turn is over but for the saves it owes at its
+    # end. False when it owes none, and the turn can simply end.
+    def hold_turn_end(combatant_id)
+      return false unless turn_under_way?(combatant_id) && end_of_turn_saves?(combatant_id)
+      c = combatant_for(combatant_id)
+      c[:turn_ending] = true
+      c[:turn_saves]  = {}
+      persist!
+      true
+    end
+
+    # A turn given back, or stepped back to, has had its end already.
+    def end_of_turn_saves?(combatant_id)
+      return false unless combat_active? && combatant_id == @acting_combatant_id && @turn_returns.empty?
+      c = combatant_for(combatant_id) or return false
+      return false if c[:ended_tick] == @elapsed_time_ticks || creature_dead?(combatant_id)
+      conditions_for(c[:creature_id]).free_saves(current_round: current_abs_round, at: 'end of turn').any?
     end
 
     # The DM starts the Acting Combatant's turn. Returns the upkeep, nil
@@ -1003,6 +1034,7 @@ end
         apply_per_turn_cleanup(out[:id])
         out[:ended_tick] = @elapsed_time_ticks
       end
+      out[:turn_ending] = false if out
       note_ended_turn(out[:id]) if out
       # What a Save did is shown until the turn it was rolled in ends.
       @area_saves.reject! { |s| s[:result] }
@@ -1061,6 +1093,7 @@ end
       @acting_combatant_id = id
       c = combatant_for(id)
       c[:turn_started] = true
+      c[:turn_ending]  = false
       c[:main_actions_remaining] = main_actions_for(c[:creature_id])
       persist!
       id
@@ -2246,11 +2279,12 @@ end
     end
 
     # The Free Saves the Combatant owes (Conditions::Instance#free_saves): only
-    # while its own turn waits to be started, so each is made once a turn.
+    # while its own turn waits to be started, or to end, so each is made once a turn.
     def free_saves_due(combatant_id)
-      return [] unless combat_active? && combatant_id == @acting_combatant_id && !turn_started?(combatant_id)
+      return [] unless combat_active? && combatant_id == @acting_combatant_id && !turn_under_way?(combatant_id)
       c = combatant_for(combatant_id) or return []
-      conditions_for(c[:creature_id]).free_saves(current_round: current_abs_round)
+      conditions_for(c[:creature_id]).free_saves(current_round: current_abs_round,
+                                                 at: turn_ending?(combatant_id) ? 'end of turn' : 'start of turn')
     end
 
     def resolve_free_save(combatant_id, key, made)
@@ -2313,6 +2347,7 @@ end
     def begin_turn_for(combatant_id, upkeep: nil)
       c = combatant_for(combatant_id) or return nil
       c[:turn_started] = true
+      c[:turn_ending]  = false
       c[:upkeep_done]  = false
       c[:turn_saves]   = {}
       c[:started_tick] = c[:upkeep_tick] = @elapsed_time_ticks
@@ -4576,6 +4611,7 @@ end
         turn_start:          Array(c['turn_start']).map { |e| symbolize(e) },
         # Absent in data saved before Start Turn: that turn had begun.
         turn_started:        c['turn_started'] != false,
+        turn_ending:         c['turn_ending'] == true,
         upkeep_done:         c['upkeep_done'] == true,
         started_tick:        c['started_tick'], upkeep_tick: c['upkeep_tick'], ended_tick: c['ended_tick'],
         turn_saves:          (c['turn_saves'] || {}).to_h { |name, rec| [name.to_s, deep_symbolize(rec)] }
@@ -4598,7 +4634,7 @@ end
         'rend_held' => (c[:rend_held] ? stringify(c[:rend_held]) : nil), 'rend_round' => c[:rend_round],
         'ready_draw' => c[:ready_draw], 'thrown' => Array(c[:thrown]), 'moved' => !!c[:moved], 'stepped' => !!c[:stepped],
         'turn_start' => Array(c[:turn_start]).map { |e| stringify(e) },
-        'turn_started' => c[:turn_started] != false, 'upkeep_done' => c[:upkeep_done] == true,
+        'turn_started' => c[:turn_started] != false, 'turn_ending' => c[:turn_ending] == true, 'upkeep_done' => c[:upkeep_done] == true,
         'started_tick' => c[:started_tick], 'upkeep_tick' => c[:upkeep_tick], 'ended_tick' => c[:ended_tick],
         'turn_saves' => (c[:turn_saves] || {}).transform_values { |rec| stringify(rec) }
       }

@@ -249,7 +249,7 @@ AFFLICTIONS DUE
 | ① | The save's label | 16 sp Text bold | — |
 | ② | What it rolls, or once rolled what it will do | 14 sp; Dim, Gold once rolled | — |
 | ③ | **Roll** (the DM's own creature); for a player's save its fudge and Circumstance, **Approve**, **Roll for \<name\>** — then *Waiting for \<name\> to roll.* (13 sp Gold) once approved; **Change** once rolled | System buttons | **Change**: Alert with the label, its amount and *Potency*, **Set** / **Cancel** |
-| ④ | **Roll** while a save is left, then **Start Turn** | Big button, gold-filled, 18 sp | Rolls every save left / starts the turn |
+| ④ | **Roll** while a save is left, then **Start Turn** | Big button, gold-filled, 18 sp | Rolls every save left / starts the turn. For end of turn saves the button ends as **End Turn**, the header reads *End of turn saves*, and ⑤ is not shown |
 | ⑤ | **Automate Turn** | Big button, gold outline, 16 sp | Rolls what is left, starts the turn and ends it. On a player's turn it asks *Automate \<name\>'s turn? Their saves are rolled and their turn ends.* — **Automate** / **Cancel**. |
 
 ## Recent Action

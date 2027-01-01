@@ -1195,3 +1195,13 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** Standard Fear and Improved Fear deal successes + casting roll bonuses, half on a made save. Their cards say so.
 
 **Open:** a new save each turn for the fleeing; he asked to see the wording. Fear's text and duration are unchanged.
+
+## 124. Fear's text and its save at the end of each turn (2026-12-31)
+
+**Asked** (Brett, project chat, 23:58): "Is death the best domain? Surely there is a second or third option". "I don't like the description. Change it as follows: Target creature makes a save or is frightened; on a fumble it is panicked, on a success it is shaken. At the end of each of its turns it gains a save to reduce the severity by one step." "I guess I'll just have to accept spells having end of turn saves". "Is this too weak?"
+
+**Done:** Lesser Fear has his text word for word. Standard and Improved Fear keep their area and damage wording and end with the same sentence. Trivial Fear is unchanged: shaken, no later save. The app now has saves at the end of a turn (`when: end of turn` in `target_escape_save`): End Turn holds the turn until the save is rolled, by the player on their tablet or by the DM, and a made save steps panicked to frightened to shaken to nothing. Only Fear uses it.
+
+**Read this way, not said:** the last sentence on Standard and Improved, and Trivial's lack of a save, follow the project chat's reading of his message. The step-down keeps the turns the spell had left.
+
+**Open:** Fear's other domains, which he has not picked. The other spells with later saves still save at the start of a turn.
