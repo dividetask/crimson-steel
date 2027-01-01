@@ -136,7 +136,8 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
       wisdom(10)
       cast('Lesser Paralyze', save: 0)
       expect(target_conditions).to eq([{ name: 'paralyzed', turns_left: 4 }])
-      expect(@cond['2'].free_saves.size).to eq(1)
+      expect(@cond['2'].free_saves(at: 'end of turn').size).to eq(1)
+      expect(@cond['2'].free_saves(at: 'start of turn')).to eq([])
       @cond.delete('2')
       cast('Lesser Paralyze', save: 5)
       expect(target_conditions).to eq([])
@@ -149,12 +150,16 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
       @cond.delete('2')
       cast('Lesser Paralyze', save: 5)
       expect(target_conditions).to eq([{ name: 'hampered', turns_left: 4 }])
+      @cond['2'].end_free_save(@cond['2'].free_saves(at: 'end of turn').first[:key])
+      expect(target_conditions).to eq([])
     end
 
     it 'is not asked by Paralyze' do
       wisdom(20)
       cast('Paralyze', save: 0)
       expect(target_conditions.map { |c| c[:name] }).to eq(%w[paralyzed])
+      @cond['2'].end_free_save(@cond['2'].free_saves(at: 'end of turn').first[:key])
+      expect(target_conditions).to eq([])
     end
   end
 

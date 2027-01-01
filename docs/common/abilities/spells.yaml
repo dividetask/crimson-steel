@@ -705,7 +705,7 @@ Paralysis:
       fail: paralyzed
       success: "0"
       above: { attribute: wis, score: 10, fail: stunned, success: hampered }
-  target_escape_save: { action: free, attribute: wis }
+  target_escape_save: { action: free, when: end of turn, attribute: wis }
   duration: rank turns
   variant_overrides:
     - save:
@@ -724,12 +724,12 @@ Paralysis:
           condition_durations: { paralyzed: "1 turn", stunned: "1 turn" }
       target_escape_save: null
       description: "Target creature makes a save or is paralyzed for one round and hampered for the remaining duration. A creature with a Wisdom higher than 10 is stunned for one round instead of paralyzed."
-    - description: "Target creature makes a save or is paralyzed. A creature with a Wisdom higher than 10 is stunned on a failed save, and hampered on a successful one. At the start of each of its turns, an affected creature makes another save to end the effect."
+    - description: "Target creature makes a save or is paralyzed. A creature with a Wisdom higher than 10 is stunned on a failed save, and hampered on a successful one. At the end of each of its turns, a save ends the effect."
     - save:
         - attribute: wis
           fail: paralyzed
           success: "0"
-      description: "Target creature makes a save or is paralyzed. At the start of each of its turns, it makes another save to end the effect."
+      description: "Target creature makes a save or is paralyzed. At the end of each of its turns, a save ends the effect."
   description: "Lock a creature's muscles so it cannot move."
 
 Silence:
