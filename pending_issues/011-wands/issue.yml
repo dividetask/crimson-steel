@@ -1,0 +1,9 @@
+title: "Quick test 5: Wand charges and Recharge"
+session: session_013XLu2aYk7unCVDfghxn6Hq
+reference: PR 8
+test: |
+  Cottonballs' turn, with 4 Main Actions so one load covers everything.
+  Transposition holds 3 of 3 charges, Excavation 1 of 3. Press Cast, then:
+  - Benign Transposition, a target, Confirm: 2 of 3 left, no mana spent. The tokens do not move by themselves.
+  - Expeditious Excavation, dice, Place on the map, click Gorbin, Roll All, Confirm, Commit: 0 of 3 left. Cast again and it is greyed out.
+  - Minor Recharge on Wand of Expeditious Excavation, Confirm: 4 mana, back to 1 of 3.

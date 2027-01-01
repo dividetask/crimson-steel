@@ -1,0 +1,10 @@
+{
+  "creatures": {
+    "2": {
+      "hp_damage": {
+        "moderate": 3,
+        "minor": 3
+      }
+    }
+  }
+}

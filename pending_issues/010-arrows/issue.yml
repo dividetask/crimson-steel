@@ -1,0 +1,10 @@
+title: "Quick test 4: Heart Seeker and Poison Arrows"
+session: session_013XLu2aYk7unCVDfghxn6Hq
+reference: PR 7
+test: |
+  Lysander's turn. On the Encounter page press Attack, a target, the bow with
+  those arrows, any dice, No defense, Roll All, Confirm.
+  - Heart Seeker at The Name-taker (Tier 3): the damage line has no "tier mismatch", and each 10 rolled deals 4. Use Roll again until a 10 shows; a typed Crits number does not count here.
+  - Plain bow at The Name-taker, to compare: "− 5 tier mismatch", and each 10 deals 2.
+  - Poison Arrows at Gorbin: a hit that wounds leaves Arrow Poison as strong as the Bleeding.
+  Each named arrow shot is used up. One attack with 9 dice takes 11 of his 20 Combat Pool.
