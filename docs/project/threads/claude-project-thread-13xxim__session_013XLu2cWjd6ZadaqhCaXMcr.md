@@ -1476,3 +1476,14 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** Gag reads "Target creature makes a save or is silenced. Once on each of its turns, it can spend a main action to make another save, ending the silence on a success." The app and the website offer it as *Save Again (Silenced)*, as they do for Blinding Flash: one Main Action, no Combat Pool, once a turn. Trivial Gag, Silence and Improved Silence are unchanged.
 
 **Prepared for review, not built:** Falling Stars and Starfall (`spells/falling_stars_review.md`) and, in another series, Starburst (`spells/starburst_review.md`).
+
+## 157. Gag costs a full round action; Falling Stars and Starfall save each turn (2027-01-01)
+
+**Asked** (Brett, project chat, 20:38): "Let's make gag cost a full round action to save / As T2's text, including the new save, then: Additional smaller motes continue to rain down, dealing damage and dazzling creatures, or increasing dazzled by one step for already dazzled creatures, for 1 round on a failed save."
+
+**Done:**
+- Gag: "Once on each of its turns, it can spend a full round action to make another save, ending the silence on a success." Offered as *Save Again (Silenced)*, as Blinding Flash's is.
+- Falling Stars and Starfall: "At the end of each of its turns, a save reduces a creature's blindness by one step." The save is free: the coordinator read that from Brett building on the shown text, and told me it is not an explicit yes.
+- Starfall's last sentence is Brett's. "One step" is read as the same ladder upward: dazzled to clouded vision, clouded vision to blind.
+
+**Open:** the app doesn't roll Starfall's motes' save or raise the step; the Game Master calls for it and lays the Condition, as before. The raised step is a Condition of its own, so the save against the blindness doesn't end it. Starburst waits for Brett's review.

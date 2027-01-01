@@ -234,7 +234,7 @@ RSpec.describe 'Break Free requests', type: :request do
       expect(names).to eq([])
     end
 
-    it 'costs one Main Action when the Spell says so (Gag), once a turn' do
+    it 'costs one Main Action when the Spell says so, once a turn' do
       gag = { 'action' => 'main', 'attribute' => 'wis' }
       inst.apply_named_effect('silenced', source_id: 'encounter:cast:Gag:silenced', metadata: { 'escape' => gag })
       opt = -> { options.find { |o| o['key'] == 'break_free' } }

@@ -622,7 +622,7 @@ Returns: whether it was freed, the Condition, what was left in its place, the di
 
 #### Save Again
 
-A Condition laid by a Spell whose `target_escape_save` has a full turn action (Blinding Flash) or a Main Action (Gag) is broken free of by a save instead (`../abilities/abilities_design.md` → *Target Escape Save*). The Condition carries the escape save in its metadata (`escape`), so the Creature can still save after the cast is over.
+A Condition laid by a Spell whose `target_escape_save` has a full turn action (Blinding Flash, Gag) or a Main Action is broken free of by a save instead (`../abilities/abilities_design.md` → *Target Escape Save*). The Condition carries the escape save in its metadata (`escape`), so the Creature can still save after the cast is over.
 
 - **The option** is *Save Again (<Condition>)*, in Break Free's place.
 - **The roll** is the named Saving Throw at its Dice Cap, with the Creature's own save Modifiers, less the Condition's own (`../conditions/conditions_design.md` → *Conditions*). It costs no Combat Pool, and Luck may be spent on it.
