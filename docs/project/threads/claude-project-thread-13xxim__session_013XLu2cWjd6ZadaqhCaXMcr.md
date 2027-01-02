@@ -1685,3 +1685,14 @@ The rule was: "A creature that regenerates heals its tier + 1 minor damage at th
 The app reads the Wisdom and steps the condition from paralyzed to stunned to distracted to nothing.
 
 **Open:** whether Paralysis merges into Daze (suggested to him, not answered; `spells/paralysis.md` in the project files has it in full, and nobody in the campaign knows or carries it). If so, whether Daze gains Invocation. A new group description, "Take away a creature's will to act.", instead of "Briefly leave creatures unable to act normally." The vines' threshold of 3.
+
+## 183. Damage never has a threshold of 0 (2027-01-02)
+
+**Asked** (Brett, project chat, 05:26): "Damage never has a threshold of zero. Just because we didn't set it doesn't mean it's zero. Vines are doing bludgeoning damage right? That has a threshold"
+
+**Done:** physical damage that names no threshold now uses its damage type's own, in the app and the book: slashing 5, piercing 4, bludgeoning 3. Untyped physical damage uses the lowest, 3. It holds for every spell, item and attack.
+- Strangling Vines and Poisonous Vines: 3, from 0.
+- Rending Chord: 5 as before, now from the type and not a number of its own.
+- Harm: the app dealt its damage as physical with a threshold of 0, so most of it became major and it caused bleeding. It now lands as written (16 minor and 8 moderate at Tier 3), with no bleeding.
+- A Whip and a Net name no threshold: 5 and 3, from 0.
+- Call of Kali Ma is demonic, so always major. A fall keeps its threshold of 5, Create Pit's falls included.

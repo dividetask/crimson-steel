@@ -47,10 +47,11 @@ module Encounter
     # Compute the Severity Map + side effects.
     #   raw               — raw damage integer
     #   type              — Damage Type name
-    #   threshold         — Runtime Bucketing threshold (weapon/ability)
+    #   threshold         — Runtime Bucketing threshold (weapon/ability); nil: the type's own
+    #   split             — Severities the Spell names itself (Harm), in place of the type's
     #   damage_resilience — defender's Damage Resilience
     #   target_tags       — defender Creature tags (for upgrade_severity)
-    def compute(raw:, type:, threshold: 0, damage_resilience: 0, target_tags: [])
+    def compute(raw:, type:, threshold: nil, damage_resilience: 0, target_tags: [], split: nil)
       resolved  = resolve_type(type)
       mechanics = resolved[:severity].is_a?(Hash) ? resolved[:mechanics] : resolved[:mechanics]
       mechanics = Array(resolved[:mechanics])
@@ -88,8 +89,10 @@ module Encounter
       return { severity_map: {}, side_effects: [{ kind: 'heal', amount: amount }] } if heals
 
       severity_map =
-        if resolved[:severity].is_a?(Hash) && resolved[:severity]['runtime_bucketed']
-          runtime_bucket(amount, threshold: threshold, damage_resilience: damage_resilience)
+        if split
+          named_split(amount, split)
+        elsif resolved[:severity].is_a?(Hash) && resolved[:severity]['runtime_bucketed']
+          runtime_bucket(amount, threshold: threshold || threshold_for(type), damage_resilience: damage_resilience)
         else
           sev = resolved[:severity]&.to_sym || :minor
           raised = upgrade ? amount / (upgrade['divisor'] || 1).to_i : 0
@@ -97,6 +100,29 @@ module Encounter
         end
 
       { severity_map: severity_map.reject { |_, v| v.to_i.zero? }, side_effects: side_effects }
+    end
+
+    # A hit's Threshold: its own, or where it names none the one its Damage Type
+    # has (equipment_config.yaml → Damage Type Defaults). Untyped physical
+    # damage takes the lowest, as a weapon of several types does. 0 for a type
+    # that is not split.
+    def threshold_for(type, own = nil)
+      return own.to_i if own.to_i.positive?
+      return 0 unless physical?(type)
+      defaults = Equipment.catalog.damage_type_defaults.transform_keys { |k| k.to_s.downcase }.transform_values { |d| d['threshold'].to_i }
+      defaults[type.to_s.downcase] || defaults.values.min
+    end
+
+    # Damage whose Spell names its Severities: less than it names leaves the
+    # least severe first, more is shared out alike.
+    def named_split(amount, split)
+      parts = SEVERITY_KEYS.map { |k| [k, (split[k] || split[k.to_s]).to_i] }
+      total = parts.sum(&:last)
+      return { minor: amount } unless total.positive?
+      left = amount
+      map  = parts.to_h { |k, n| [k, (amount > total ? amount * n / total : [n, left].min).tap { |x| left -= x }] }
+      map[parts.reverse.find { |_, n| n.positive? }.first] += left
+      map
     end
 
     # Fill Minor up to (Threshold + Damage Resilience), then Moderate up

@@ -318,8 +318,8 @@ module Abilities
 
     # Damage Type / Severity / Threshold rules. A damage Effect must have
     # a determinable Severity (explicit in the string, or via the
-    # Ability's damage_type). A physical damage_type requires a threshold;
-    # threshold is rejected on non-physical Abilities.
+    # Ability's damage_type). A physical damage_type may name a threshold in
+    # place of its type's own; it is rejected on non-physical Abilities.
     def validate_damage!(name, a)
       dts = a['damage_type'].is_a?(Array) ? a['damage_type'] : [a['damage_type']].compact
       dts.each do |dt|
@@ -330,9 +330,7 @@ module Abilities
       if a.key?('threshold')
         err(name, 'threshold is only allowed on a physical damage_type') unless physical
         th = a['threshold']
-        err(name, 'threshold must be a non-negative integer') unless th.is_a?(Integer) && th >= 0
-      elsif physical
-        err(name, 'a physical damage_type requires a threshold')
+        err(name, 'threshold must be a positive integer') unless th.is_a?(Integer) && th.positive?
       end
 
       ([a] + Array(a['variant_overrides']).grep(Hash)).each do |fields|

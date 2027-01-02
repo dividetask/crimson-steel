@@ -372,7 +372,7 @@ helpers do
         # It makes light attacks alone.
         strike_in = strike_in.merge(dice_cap: [strike_in[:dice_cap].to_i, Encounter::Config.main_action_minimum].min) if own
         weapons << { item_type: 'spiritual_weapon', display_name: sw[:spell_name].to_s, ranged: false,
-                     speed: 0, damage_types: [own ? own['damage_type'] : 'force'], threshold: 0, bleed: 0, base_damage: 0,
+                     speed: 0, damage_types: [own ? own['damage_type'] : 'force'], threshold: nil, bleed: 0, base_damage: 0,
                      dice_cap: strike_in[:dice_cap].to_i, competency: strike_in[:competency_modifier],
                      guidance: own ? 0 : sw[:spell_tier].to_i, free_dice: free,
                      skill_modifiers: strike_in[:skill_modifiers] }
@@ -814,7 +814,7 @@ helpers do
         payload['free_attack'] = { 'dice' => [free_use_dice(spell, :attack, cap), atk['dice'].to_i].min }
       end
       payload['attacker'] = atk
-      payload['weapon'] = { 'damage_types' => [spell_strike_spec(spell)&.fetch('damage_type') || 'force'], 'threshold' => 0,
+      payload['weapon'] = { 'damage_types' => [spell_strike_spec(spell)&.fetch('damage_type') || 'force'],
                             'spell' => true, 'bleed' => spell_affliction_base(0, strike_cast(atk['id'].to_i, spell)&.fetch(:tier)),
                             'base_damage' => spell_strike_damage(payload, atk['id'].to_i, spell) }
       if (affliction = spell_strike_spec(spell)&.dig('affliction'))
