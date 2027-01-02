@@ -1622,3 +1622,9 @@ The rule was: "A creature that regenerates heals its tier + 1 minor damage at th
 **Done:** a list went to the project chat (`spells/whats_next.md` in the project files). All 100 groups have Tiers 0 to 3, a description and an icon.
 
 **Open:** Laughing Fit's fumble; how much radiant damage is major against undead; Harm's weak Tiers 0 to 2; the evil tag on Death Knell, Call of Kali Ma and Harm; and, optional, Mass Paralyze's radius and the vines' damage threshold.
+
+## 175. Laughing Fit also knocks prone on a fumble (2027-01-02)
+
+**Asked** (Brett, project chat, 04:59): "Yes", to giving Laughing Fit the fumble Giggles has, so that Tier 0 is no longer the more severe.
+
+**Done:** "Target creature makes a save or is distracted by a laughing fit; on a fumble it also falls prone. At the end of each of its turns, a save ends the fit." The save ends the distraction; the creature stays on the ground, as with Hideous Laughter. It was: "Target creature makes a save or is distracted by a laughing fit. At the end of each of its turns, a save ends the fit." Giggles is unchanged.
