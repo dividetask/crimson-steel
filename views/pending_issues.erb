@@ -4,6 +4,40 @@
 
   <% if @notice %><p class="pending-issues-notice"><%= h @notice %></p><% end %>
 
+  <% if @loaded %>
+    <form method="post" action="/pending-issues/restore" class="pending-issues-loaded"
+          onsubmit="return confirm('Put the live campaign back? What data/ holds now is dropped.');">
+      <span>Loaded: <strong><%= h(@loaded[:id].empty? ? 'a set-up' : @loaded[:id]) %></strong><%= " since #{h @loaded[:at]}" unless @loaded[:at].empty? %></span>
+      <button type="submit" class="ce-btn ce-btn-primary">Restore live data</button>
+    </form>
+  <% end %>
+
+  <% unless @earlier.empty? %>
+    <section class="pending-issues-backups">
+      <h2>Earlier backups</h2>
+      <p>One per load, from before this tab kept a single backup. The oldest is <code>data/</code> as it was before the first of those loads. <strong>Load data</strong> waits until none is left.</p>
+      <table class="pending-issues-table">
+        <tbody>
+          <% @earlier.each do |b| %>
+            <tr>
+              <td><code><%= h b %></code></td>
+              <td>
+                <form method="post" action="/pending-issues/backups/<%= h Rack::Utils.escape_path(b) %>/restore" class="pending-issues-inline"
+                      onsubmit="return confirm('Replace data/ with <%= h b %>? What data/ holds now is dropped.');">
+                  <button type="submit" class="ce-btn">Restore</button>
+                </form>
+                <form method="post" action="/pending-issues/backups/<%= h Rack::Utils.escape_path(b) %>/delete" class="pending-issues-inline"
+                      onsubmit="return confirm('Delete <%= h b %>? It cannot be brought back.');">
+                  <button type="submit" class="ce-btn">Delete</button>
+                </form>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </section>
+  <% end %>
+
   <% if @issues.empty? %>
     <p>No pending issues. Add a folder under <code>pending_issues/</code>.</p>
   <% else %>
@@ -21,8 +55,8 @@
             <td>
               <% if issue.data? %>
                 <form method="post" action="/pending-issues/<%= h issue.id %>/load"
-                      onsubmit="return confirm('Replace data/ with the data for <%= h issue.id %>? The current data/ is backed up first.');">
-                  <button type="submit" class="ce-btn ce-btn-primary">Load data</button>
+                      onsubmit="return confirm('Replace data/ with the data for <%= h issue.id %>? <%= @loaded ? 'What data/ holds now is dropped; the live campaign stays backed up.' : 'The live campaign is backed up first.' %>');">
+                  <button type="submit" class="ce-btn ce-btn-primary"<%= ' disabled' unless @earlier.empty? %>>Load data</button>
                 </form>
               <% else %>
                 No data folder
@@ -33,17 +67,4 @@
       </tbody>
     </table>
   <% end %>
-
-  <section class="pending-issues-backups">
-    <h2>Backups</h2>
-    <% if @backups.empty? %>
-      <p>None.</p>
-    <% else %>
-      <form method="post" action="/pending-issues/restore"
-            onsubmit="return confirm('Replace data/ with <%= h @backups.first %>?');">
-        <button type="submit" class="ce-btn">Restore <%= h @backups.first %></button>
-      </form>
-      <ul><% @backups.each do |b| %><li><code><%= h b %></code></li><% end %></ul>
-    <% end %>
-  </section>
 </div>

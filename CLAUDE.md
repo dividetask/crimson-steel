@@ -190,7 +190,7 @@ The server saves the logs and screenshots the tablets send into `device-logs/` a
 
 ### Pending issues (`pending_issues/`)
 
-The website's **Pending Issues** tab (DM only, development only) lists issues that need testing with particular data. **Load data** backs `data/` up to `data_backups/`, replaces it in full with the issue's `data/`, and reloads it without a restart; **Restore** puts the newest backup back. Rules: [docs/project/pending_issues.md](docs/project/pending_issues.md).
+The website's **Pending Issues** tab (DM only, development only) lists issues that need testing with particular data. **Load data** backs the live campaign's `data/` up to `data_backups/live/` (once, however many issues are loaded after it), replaces `data/` in full with the issue's `data/`, and reloads it without a restart; **Restore live data** puts the live campaign back. Rules: [docs/project/pending_issues.md](docs/project/pending_issues.md).
 
 When I ask for a pending issue (or a test that needs set-up data):
 

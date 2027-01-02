@@ -33,8 +33,9 @@ edited by hand; one is deleted once its issue has been tested.
 
 After a confirmation, **Load data**:
 
-1. copies the whole of `data/` to `data_backups/<date>-<time>-<id>/`
-   (git-ignored);
+1. with no set-up loaded, copies the whole of `data/`, the live campaign, to
+   `data_backups/live/` (git-ignored). With one loaded, nothing is backed up:
+   `data/` holds test data then, and it is dropped;
 2. empties `data/` and copies the issue's `data/` in — a full replace;
 3. has every store read `data/` again, and drops the action flows, check
    requests, player requests and group checks in progress, and the Recent
@@ -45,8 +46,19 @@ After a confirmation, **Load data**:
 machine, not the campaign: they are never backed up, removed or replaced, so
 device assignments, DM devices and the hotspot survive a load.
 
-## Backups
+## Restore
 
-The tab lists the backups, newest first. **Restore** puts the newest one back
-(the same full replace) and deletes it, so each Restore goes one load further
-back.
+While a set-up is loaded the tab names it, with the time it was loaded, and
+shows **Restore live data**: the live campaign is put back (the same full
+replace) and its backup removed. One Restore is enough however many set-ups
+were loaded; what `data/` held is dropped.
+
+## Earlier backups
+
+Until 2027-01-02 every load made its own backup,
+`data_backups/<date>-<time>-<id>/`, and Restore went back one load at a time.
+Where such folders are left, the tab lists them oldest first, each with
+**Restore** (puts that one back and removes it) and **Delete**. The oldest holds
+`data/` as it was before the first of those loads. None is restored or removed
+unasked, and **Load data** is off until none is left: while they remain,
+`data/` may hold the campaign or a set-up.
