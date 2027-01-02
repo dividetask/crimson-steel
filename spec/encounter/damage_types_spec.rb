@@ -24,11 +24,15 @@ RSpec.describe 'What the damage types do' do
     end
   end
 
-  it 'deals major radiant damage to a creature whose Race is undead, tagged or not' do
+  it 'deals a quarter of radiant damage as major to undead, shadow creatures and demons, by Race or by tag' do
     s = Encounter::State.new({}, data_path: File.join(Dir.tmpdir, "undead-#{Process.pid}.json"))
-    tags = ->(race) { s.send(:damage_tags, Struct.new(:tags, :race).new([], race)) }
-    map  = ->(race) { Encounter::Severity.compute(raw: 5, type: 'radiant', target_tags: tags.call(race))[:severity_map] }
-    expect([map.call('undead'), map.call('banshee'), map.call('human')]).to eq([{ major: 5 }, { major: 5 }, { moderate: 5 }])
+    map  = lambda do |race, *tags|
+      found = s.send(:damage_tags, Struct.new(:tags, :race).new(tags, race))
+      Encounter::Severity.compute(raw: 9, type: 'radiant', target_tags: found)[:severity_map]
+    end
+    %w[undead banshee shadow_creature demon].each { |race| expect(map.call(race)).to eq(moderate: 7, major: 2) }
+    %w[undead shadow_creature demon].each { |tag| expect(map.call('human', tag)).to eq(moderate: 7, major: 2) }
+    expect(map.call('human')).to eq(moderate: 9)
   end
 
   it 'heals undead by the necrotic damage it would have dealt, the worst wounds first' do

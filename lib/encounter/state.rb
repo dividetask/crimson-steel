@@ -2461,8 +2461,7 @@ end
 
     def doubled_by?(c, races)
       return false if Array(races).empty?
-      race = lookup!(c[:creature_id])&.race
-      Array(races).any? { |r| Creatures::Races.descends_from?(race, r) }
+      (Array(races) & damage_tags(lookup!(c[:creature_id]))).any?
     end
 
     # A Creature that starts its turn inside an Area that afflicts takes a

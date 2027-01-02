@@ -102,8 +102,8 @@ RSpec.describe 'Encounter combat-mode operations' do
       expect(described_class.compute(raw: 3, type: 'electricity')[:side_effects]).to eq([])
     end
 
-    it 'upgrades radiant severity against undead' do
-      expect(described_class.compute(raw: 5, type: 'radiant', target_tags: ['undead'])[:severity_map]).to eq(major: 5)
+    it 'upgrades a quarter of radiant damage against undead' do
+      expect(described_class.compute(raw: 5, type: 'radiant', target_tags: ['undead'])[:severity_map]).to eq(moderate: 4, major: 1)
       expect(described_class.compute(raw: 5, type: 'radiant')[:severity_map]).to eq(moderate: 5)
     end
   end

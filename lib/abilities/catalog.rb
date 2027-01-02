@@ -17,7 +17,7 @@ module Abilities
     PARALLEL_FIELDS = %w[name prefix suffix damage_type target area range duration].freeze
     # An Area's `linger`: the casting attribute's mod its lingering damage adds.
     LINGER_MODS = %w[quarter half].freeze
-    # What an Area's `double` may name. No Race is a demon yet.
+    # What an Area's `double` may name: a tag or a Race.
     DOUBLED_RACES = %w[undead demon].freeze
     STRUCTURAL_OVERRIDE_FIELDS = %w[tier aspects prefix suffix name variant_overrides].freeze
     # Toxicity Source Kinds a Spell's polarity may name (owned by

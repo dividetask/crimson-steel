@@ -460,9 +460,9 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Burning from damage.** A Tier 3 Spell whose Save lays `burning` and which deals 44 fire damage lays Burning 4; one that deals 24, 6 or none (Grease Fire) lays its Tier: Burning 3.
 
-**Radiant upgrades undead targets.** Undead defender (subtype set via `creature_lookup`) takes 5 radiant damage. Base severity = moderate; the `upgrade_severity` mechanic upgrades to major. Conditions receives `{major: 5}`.
+**Radiant upgrades undead targets.** Undead defender (subtype set via `creature_lookup`) takes 9 radiant damage: `{moderate: 7, major: 2}`. 3 radiant damage: `{moderate: 3}`. A shadow creature and a demon take the same, by Race or by tag.
 
-**Undead by Race.** A creature whose Race is undead, or descends from it (banshee), takes radiant damage as major, with no tag.
+**Undead by Race.** A creature whose Race is undead, or descends from it (banshee), takes a quarter of radiant damage as major, with no tag.
 
 **Necrotic heals undead.** 6 necrotic damage on a living creature: `{major: 6}`. On an undead with 2 major, 3 moderate and 4 minor damage: no damage, and 3 minor are left.
 

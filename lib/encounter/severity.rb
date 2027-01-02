@@ -56,7 +56,7 @@ module Encounter
       mechanics = Array(resolved[:mechanics])
 
       amount = raw
-      sev_override = nil
+      upgrade = nil
       heals = false
       side_effects = []
 
@@ -67,7 +67,7 @@ module Encounter
         when 'damage_multiplier'
           amount = (amount * (m['factor'] || m['amount'] || 1)).floor
         when 'upgrade_severity'
-          sev_override = m['to'].to_sym if condition_met?(m['when'], target_tags)
+          upgrade = m if condition_met?(m['when'], target_tags)
         when 'heal_instead'
           heals = true if condition_met?(m['when'], target_tags)
         when 'apply_acid_counter'
@@ -91,8 +91,9 @@ module Encounter
         if resolved[:severity].is_a?(Hash) && resolved[:severity]['runtime_bucketed']
           runtime_bucket(amount, threshold: threshold, damage_resilience: damage_resilience)
         else
-          sev = sev_override || resolved[:severity]&.to_sym || :minor
-          { sev => amount }
+          sev = resolved[:severity]&.to_sym || :minor
+          raised = upgrade ? amount / (upgrade['divisor'] || 1).to_i : 0
+          { sev => amount - raised }.tap { |map| map[upgrade['to'].to_sym] = map[upgrade['to'].to_sym].to_i + raised if upgrade }
         end
 
       { severity_map: severity_map.reject { |_, v| v.to_i.zero? }, side_effects: side_effects }
@@ -126,13 +127,11 @@ module Encounter
       Array(descriptors).map { |d| d.to_s.downcase }.include?('emotional') ? critical_modifier_for('emotional') : DiceResolution.config.critical_modifier
     end
 
+    # One condition or a list, of which any will do.
     def condition_met?(condition, target_tags)
-      return false if condition.nil?
-      tags = Array(target_tags).map(&:to_s)
-      case condition.to_s
-      when /\Atarget_has_subtype:(.+)\z/ then tags.include?(Regexp.last_match(1))
-      else false
-      end
+      (subtypes(condition) & Array(target_tags).map(&:to_s)).any?
     end
+
+    def subtypes(condition) = Array(condition).filter_map { |w| w.to_s[/\Atarget_has_subtype:(.+)\z/, 1] }
   end
 end

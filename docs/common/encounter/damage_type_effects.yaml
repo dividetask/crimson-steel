@@ -34,7 +34,7 @@ Damage Type Effects:
     heavier: stunned
   radiant:
     severity: "{{damage_types > radiant > severity}}"
-    effect: "Against undead it is {{damage_types > radiant > mechanics > 0 > to}}."
+    effect: "1 in every {{damage_types > radiant > mechanics > 0 > divisor}} damage is {{damage_types > radiant > mechanics > 0 > to}} against undead, shadow creatures and demons."
     lighter: dazzled
     heavier: blind
   emotional:
