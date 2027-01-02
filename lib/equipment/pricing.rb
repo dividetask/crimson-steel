@@ -24,7 +24,7 @@ module Equipment
         end
 
       price *= catalog.innately_usable_price_multiplier if defn['innately_usable']
-      price
+      price * (defn['price_multiplier'] || 1)
     end
 
     def guidance_item?(defn)

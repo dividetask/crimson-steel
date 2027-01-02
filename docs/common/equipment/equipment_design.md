@@ -221,6 +221,10 @@ A **unique item** is one of a kind and is never for sale. While worn it grants a
 - A potion, oil, orb, scroll or alchemical item costs {{Innately Usable Price Multiplier}} times the result.
 - A potion, oil or orb of a spell has no base price and takes the spell’s tier. A scroll costs {{Scroll Price Fraction}} of that potion’s price. A wand is gear: its base price plus the tier surcharge of its spell’s tier.
 - A tier 0 potion, oil, orb, scroll or wand takes the tier 1 surcharge times {{Tier Zero Value}}.
+- An item of a spell costs more when few crafters can make it, because demand is greater. The cheapest skill that casts the spell counts:
+  - Arcana, healing or a craft: the normal price.
+  - Invocation, perform or perception: {{Spell Item Price Multipliers > invocation}} times the price.
+  - Druidic or restricted magic, or a cleric’s domain: {{Spell Item Price Multipliers > druidic}} times the price.
 
 What a merchant pays you for an item is up to the DM.
 
@@ -813,6 +817,8 @@ Two Stacks match for *Stack Merge* iff **every** identity field is equal under t
 | Potion, Oil | `floor(Form Surcharge[tier] / Consumable Surcharge Divisor × Innately Usable Price Multiplier)` |
 | Scroll | `floor(Potion price × Scroll Price Fraction)`, from the unrounded Potion price |
 | Wand | `floor(Base Price + Form Surcharge[tier])`; a Wand is not `innately_usable` |
+
+Each result, before rounding, is then multiplied by the Spell's rarity: the lowest `Spell Item Price Multipliers` value among the Spell's own `skills`, and `domain` when it lists any `domains`. A key ending in `_` covers its whole skill family. The universal skills (`evocation`) don't count, and a Spell with none of these is multiplied by 1. The multiplier applies only to generated Item Forms, not to a handwritten Item that grants a Spell.
 
 For every other Item, Tier 0 contributes 0 surcharge. Tier Surcharge is the Per-Item map when the Item Type declares one; otherwise the Default. When `innately_usable: true`, the final formula result is multiplied by *Innately Usable Price Multiplier*.
 

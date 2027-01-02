@@ -54,6 +54,21 @@ Innately Usable Price Multiplier: 2.0
 # A Scroll costs this fraction of the Potion / Oil price of the same spell.
 Scroll Price Fraction: 0.5
 
+# Scrolls, potions, oils, orbs and wands of a Spell cost this many times the
+# normal price, by the skills that cast the Spell: the cheapest one counts.
+# Keys ending in `_` are skill families. `domain` is a cleric who has the Spell
+# only through a domain. The fewer crafters, the greater the demand.
+Spell Item Price Multipliers:
+  arcana: 1
+  healing: 1
+  craft_: 1
+  invocation: 2
+  perform_: 2
+  perception: 2
+  druidic: 4
+  restricted_magic: 4
+  domain: 4
+
 # =====================================================================
 # LOOT ECONOMY
 # =====================================================================
