@@ -1628,3 +1628,11 @@ The rule was: "A creature that regenerates heals its tier + 1 minor damage at th
 **Asked** (Brett, project chat, 04:59): "Yes", to giving Laughing Fit the fumble Giggles has, so that Tier 0 is no longer the more severe.
 
 **Done:** "Target creature makes a save or is distracted by a laughing fit; on a fumble it also falls prone. At the end of each of its turns, a save ends the fit." The save ends the distraction; the creature stays on the ground, as with Hideous Laughter. It was: "Target creature makes a save or is distracted by a laughing fit. At the end of each of its turns, a save ends the fit." Giggles is unchanged.
+
+## 176. Radiant damage: a quarter major against undead, shadow creatures and demons (2027-01-02)
+
+**Asked** (Brett, project chat, 05:02): "Ok. Quarter major but against undead, shadow creatures, and demons. / Keep the double against undead."
+
+**Done:** radiant damage stays moderate; against undead, shadow creatures and demons, 1 in every 4 (rounded down) is major. It was all major against undead. It holds for spells and weapons alike. Brilliant Light still deals double to undead and demons. `demon` and `shadow_creature` are now Races; a tag of the same name does as well, for Brilliant Light too. Harm was sent to the project chat in full, with its numbers.
+
+**Open:** no creature is a demon or a shadow creature yet. Which should be is Brett's to say: the Oni, Oni Warlord and Dungeon Warden (demons?), and the Cloaker (shadow creature?). None was changed.

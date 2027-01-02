@@ -426,6 +426,18 @@ giant:
   speed: 40
   abilities: []
 
+# No Creature is either yet. A tag of the same name does as well
+# (encounter_config.yaml → damage_types → radiant).
+demon:
+  size: medium
+  speed: 30
+  abilities: []
+
+shadow_creature:
+  size: medium
+  speed: 30
+  abilities: []
+
 aberration:
   size: medium
   speed: 30

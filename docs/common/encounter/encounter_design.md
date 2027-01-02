@@ -1099,12 +1099,13 @@ Combat takes raw damage + Damage Type and turns it into per-Severity Hit Point D
    - `damage_multiplier` factors.
    - `upgrade_severity` and other conditional tags
      (`target_has_subtype:undead`, etc.: a tag, or a Race the Creature's own
-     descends from) —
+     descends from; of a list, any one) —
      interpreted here against equipment / Creature state read through
      `creature_lookup`.
 3. Determine Severity:
    - Non-Runtime-Bucketed: every point lands at the resolved Severity
-     (after any `upgrade_severity` mechanic fired).
+     (after any `upgrade_severity` mechanic fired: with a `divisor`, only
+     the damage divided by it, rounded down, lands at `to`).
    - Runtime-Bucketed (e.g. Physical and its sub-types): read Threshold
      (caller-supplied — from the weapon for weapon attacks, from the
      ability's `threshold` for ability damage) and Damage Resilience

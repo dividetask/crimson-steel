@@ -107,7 +107,8 @@ damage_types:
   radiant:
     severity: moderate
     mechanics:
-      - { kind: upgrade_severity, when: target_has_subtype:undead, to: major }
+      # The damage divided by `divisor`, rounded down, lands at `to`; the rest keeps the type's severity.
+      - { kind: upgrade_severity, when: [target_has_subtype:undead, target_has_subtype:shadow_creature, target_has_subtype:demon], to: major, divisor: 4 }
 
   elemental:
 
