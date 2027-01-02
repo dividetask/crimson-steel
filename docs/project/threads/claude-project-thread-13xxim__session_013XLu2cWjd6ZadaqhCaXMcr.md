@@ -1548,3 +1548,11 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** the draft (`spells/regrowth_draft.md` in the project files) now heals about half of Heal at every tier: 1, 3, 6, 12, 25 and 50. Toxicity is 1, 1, 2, 4, 6 and 7, minimum 1, 1, 1, 2, 3 and 4. The comparison shows Heal's default, its cost with Improved Healing, and its minimum. Regrowth still doesn't beat Heal at Tier 0, and ties it at the minimum at Tier 1. It is not in the catalog.
 
 **Open:** Brett's review of the draft; whether Improved Healing should stop at a spell's minimum; whether scrolls and wands of Regrowth exist.
+
+## 165. Everything stops at the minimum toxicity (2027-01-02)
+
+**Asked** (Brett, project chat, 03:38): "1. Show me regrowths full details / 2. Everything stops at the minimum. That's what minimum means". The coordinator answered point 1 in the project chat.
+
+**Done:** Improved Healing stops at the spell's own minimum toxicity, where it used to stop only at 1. It still stops at 1 for a spell with no minimum. Its text now ends "down to the spell's minimum." instead of "but never less than 1." Saturation Resistance and potions already stopped at the minimum. No spell the app casts costs anything different. Surgery does by the rules (Tiers 3 to 5, at one point of major damage cured: 5 instead of 4, 2 and 1), but the app doesn't count Surgery's toxicity yet. The Regrowth draft is updated to match.
+
+**Open:** approval of Regrowth; whether scrolls, wands and potions of it exist.

@@ -237,9 +237,10 @@ helpers do
   # Magic Toxicity): the Spell's own `saturation` (floored, never below its
   # `minimum_saturation`), plus a Potion's or Oil's own (`item_toxicity`,
   # [amount, minimum]). A caster with Improved Healing takes Tier × 2 (Tier 0
-  # counts as ½) off a beneficial Spell they cast, never below 1; a Potion is
-  # not theirs, so it is not reduced. The target's own reducer is taken off in
-  # Encounter::State, which also lands it on the targets, never the caster.
+  # counts as ½) off a beneficial Spell they cast, never below its minimum (1
+  # when it has none); a Potion is not theirs, so it is not reduced. The
+  # target's own reducer is taken off in Encounter::State, which also lands it
+  # on the targets, never the caster.
   def set_cast_toxicity!(payload, item_toxicity)
     spell   = payload['spell']
     variant = spell_variant_definition(spell['name'], spell['tier']) || {}
@@ -250,8 +251,7 @@ helpers do
        improved_healing?(payload)
       ih   = (Abilities.catalog.ability('Improved Healing') rescue nil) || {}
       cut  = (Creatures::Config.tier_multiplier(spell['tier']) * ih['toxicity_reduction_per_tier'].to_i).floor
-      amount = [amount - cut, ih['toxicity_minimum'].to_i].max
-      minimum = [minimum, amount].min
+      amount = [amount - cut, minimum, ih['toxicity_minimum'].to_i].max
     end
     if item_toxicity
       amount  += item_toxicity[0]
