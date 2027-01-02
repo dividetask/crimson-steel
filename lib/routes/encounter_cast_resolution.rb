@@ -357,8 +357,9 @@ helpers do
     end
     if variant && Array(variant['modifiers']).any?
       effects += [{ 'kind' => 'modifiers', 'modifiers' => variant['modifiers'],
-                    'duration' => variant['duration'] }]
+                    'duration' => variant['duration'], 'own_turns' => (true if variant['mending']) }.compact]
     end
+    effects += [{ 'kind' => 'mending', 'mending' => variant['mending'], 'duration' => variant['duration'] }] if variant && variant['mending']
     effects += [{ 'kind' => 'poison_relief', 'amount' => variant['poison_relief'].to_i }] if variant && variant['poison_relief']
 
     base_name, = spell_base_axis(spell['name']) if spell['name']

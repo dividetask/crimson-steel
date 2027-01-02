@@ -72,6 +72,19 @@ RSpec.describe 'Regeneration' do
       expect(inst.state.hp_damage[:major]).to eq(2)
     end
 
+    it 'cures blindness on the hour, and not while suppressed' do
+      inst = build_instance(state: build_state(regen_major_round: 1600))
+      inst.apply_named_effect('blind', source_id: 'x')
+      inst.regenerate_hourly_majors(1599, per_hour)
+      expect(inst.active_effect_names).to include('blind')
+      inst.state.elemental_wound = 2
+      inst.regenerate_hourly_majors(1600, per_hour)
+      expect(inst.active_effect_names).to include('blind')
+      inst.state.elemental_wound = 0
+      inst.regenerate_hourly_majors(2200, per_hour)
+      expect(inst.active_effect_names).not_to include('blind')
+    end
+
     it 'advances the schedule but heals nothing while suppressed' do
       inst = build_instance(state: build_state(hp_damage: { major: 3 }, regen_major_round: 100, elemental_wound: 2))
       expect(inst.regenerate_hourly_majors(100 + per_hour, per_hour)).to eq(healed_major: 0, blocked: true)

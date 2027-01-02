@@ -291,6 +291,7 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `strike` | Strike Block | no | The Spell attacks by itself while it lasts. See *Strike Block*. |
 | `affliction` | string | no | The Affliction the Spell inflicts. See *Affliction Spells*. |
 | `poison_relief` | integer | no | Potency taken off each poison on a target. See *Poison Relief*. |
+| `mending` | Mending Block | no | The Spell heals at the start of its target's turns. See *Mending*. |
 | `target_escape_save` | Target Escape Save | no | When present, the Ability's target may spend the indicated action on its own turn to attempt a new save; success ends the effect early. |
 | `grants_equipment` | list of string | no | Equipment IDs the Ability grants to the Creature. Used by the Natural Attack Talent and similar; the granting Class or Race fills in the list. Schema defined here; aggregation and weapon lookup are deferred to the Equipment domain. |
 
@@ -388,6 +389,17 @@ A bonus on saves against poison counts on the poison's own saves.
 ### Poison Relief
 
 A Spell with `poison_relief` takes that much potency off every Affliction of category `poison` its targets carry, once, as it is cast (Purge Poison). A poison at 0 ends.
+
+### Mending
+
+A Spell with `mending` heals at the start of its target's turns while it lasts (Regrowth).
+
+| Field | Type | Description |
+|---|---|---|
+| `minor`, `moderate`, `major` | [amount, N] | Damage of that severity healed on every Nth turn. |
+| `cures` | list of string | Conditions taken off on the last turn. |
+
+Its `duration` counts the target's own turns, from the next one it starts, and its `modifiers` last as long. Outside a fight each Round the clock moves is a turn; the dead heal nothing. Each heal is an ordinary one (`../conditions/conditions_design.md` → *Healing*). An Oversaturated target gains nothing from the cast; once it is cast, later toxicity does not stop it. Cast again on the same creature it starts over, and never runs twice. It shows as the Condition `regrowth`, and ends with it.
 
 ### Strike Block
 

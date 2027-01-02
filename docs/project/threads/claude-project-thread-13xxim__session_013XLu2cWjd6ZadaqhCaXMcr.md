@@ -1578,3 +1578,21 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** the Regrowth draft compares Tier 3 with the trolls' Regeneration over 10 turns: 10 minor and 2 moderate, against 40 and 2 for a Tier 3 troll. Tiers 3 to 5 now say "it is also cured of any blindness", and "any" severed or lost limbs.
 
 **Open:** approval of Regrowth; whether its items cost 4 times or double.
+
+## 169. Regrowth goes in (2027-01-02)
+
+**Asked** (Brett, project chat, 03:54): "Items where clerics with a domain granting a spell would cost 4x as much because there would be few of them. […] Please just define regenerate for me, then give me the full details of regrowth please". Then, at 03:58, on the full draft: "Looks good. No need to bring it closer to regeneration. T5 should just grant regeneration for an hour / I think also you should grant a double tier bonus to bleeding and poison saves for the duration"
+
+**Done:** Regrowth's Tiers 0 to 3 are in the catalog and the app: Druidic, the Life domain, potions and oils. The app heals on the target's own turns, or by the clock outside a fight; it adds the Guidance bonus (+1, +2, +4, +6) to bleeding and poison saves, and takes blindness off on Tier 3's last turn. Tiers 4 and 5 are in `spells_pending_tiers.yaml`; Tier 5 grants regeneration for an hour. Its items cost 4 times the normal price through the rule on `claude/temp-main`.
+
+**Left to the DM:** druids get no spells in the app, so only Life clerics and items cast it there. A Creature with two turns a Round gets one turn of healing for each Round the clock moves outside a fight, as every effect timed in turns does.
+
+## 170. Regeneration regrows limbs and cures blindness (2027-01-02)
+
+**Asked** (Brett, project chat, 03:59), after being told that Tier 5 would keep limbs and blindness because regeneration does neither: "Grant regeneration limb regrowth and blindness cured."
+
+**Done:** read as a change to the regeneration ability itself. At the end of each hour any lost limbs regrow and any blindness is cured, unless an acid or fire wound is unhealed. The hour is the coordinator's suggestion. The app cures the blindness; the DM regrows limbs. Tier 5 of Regrowth doesn't repeat either.
+
+The rule was: "A creature that regenerates heals its tier + 1 minor damage at the start of each of its turns, 1 moderate damage every 5 turns and 1 major damage every hour. It heals nothing while it carries an unhealed acid or fire wound."
+
+**Open:** whether Brett meant the ability or only Tier 5, and whether an hour is right.
