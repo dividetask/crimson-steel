@@ -54,6 +54,15 @@ Innately Usable Price Multiplier: 2.0
 # A Scroll costs this fraction of the Potion / Oil price of the same spell.
 Scroll Price Fraction: 0.5
 
+# Scrolls, potions, oils, orbs and wands of a Spell cost this many times the
+# normal price, by the skills that cast the Spell: the cheapest one counts.
+# A skill not listed has no multiplier of its own.
+Spell Item Price Multipliers:
+  arcana: 1
+  healing: 1
+  invocation: 2
+  druidic: 4
+
 # =====================================================================
 # LOOT ECONOMY
 # =====================================================================

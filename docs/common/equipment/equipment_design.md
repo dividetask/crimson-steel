@@ -221,6 +221,7 @@ A **unique item** is one of a kind and is never for sale. While worn it grants a
 - A potion, oil, orb, scroll or alchemical item costs {{Innately Usable Price Multiplier}} times the result.
 - A potion, oil or orb of a spell has no base price and takes the spell’s tier. A scroll costs {{Scroll Price Fraction}} of that potion’s price. A wand is gear: its base price plus the tier surcharge of its spell’s tier.
 - A tier 0 potion, oil, orb, scroll or wand takes the tier 1 surcharge times {{Tier Zero Value}}.
+- An item of a spell costs more when few crafters can make it. If arcana or healing casts the spell, the price is normal. If not, it costs {{Spell Item Price Multipliers > invocation}} times as much when invocation casts it, and {{Spell Item Price Multipliers > druidic}} times as much when druidic is the only one of these skills that does.
 
 What a merchant pays you for an item is up to the DM.
 
@@ -813,6 +814,8 @@ Two Stacks match for *Stack Merge* iff **every** identity field is equal under t
 | Potion, Oil | `floor(Form Surcharge[tier] / Consumable Surcharge Divisor × Innately Usable Price Multiplier)` |
 | Scroll | `floor(Potion price × Scroll Price Fraction)`, from the unrounded Potion price |
 | Wand | `floor(Base Price + Form Surcharge[tier])`; a Wand is not `innately_usable` |
+
+Each result, before rounding, is then multiplied by the Spell's rarity: the lowest `Spell Item Price Multipliers` value among the Spell's own `skills`, or 1 when none of them is listed. The universal skills (`evocation`) don't count. A Spell that names no skill but has a domain counts as `invocation`; on any other Spell, a domain changes nothing. The multiplier applies only to generated Item Forms, not to a handwritten Item that grants a Spell.
 
 For every other Item, Tier 0 contributes 0 surcharge. Tier Surcharge is the Per-Item map when the Item Type declares one; otherwise the Default. When `innately_usable: true`, the final formula result is multiplied by *Innately Usable Price Multiplier*.
 

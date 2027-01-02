@@ -248,11 +248,23 @@ module Equipment
         forms["Wand of #{spell}"]   = wand_form(spell, tier)
         forms["Potion of #{spell}"] = consumable_form(spell, tier) if items.include?('potion')
         forms["Oil of #{spell}"]    = consumable_form(spell, tier) if items.include?('oil')
+        rarity = spell_item_price_multiplier(sp)
+        forms.each_value { |d| d['price_multiplier'] = rarity if d['spell'] == spell } if rarity != 1
         Array(sp['former_names']).each do |old|
           forms.select { |k, _| k.end_with?(" of #{spell}") }.each { |k, d| forms[k.delete_suffix(spell) + old] ||= d.merge('former_name' => old) }
         end
       end
       forms
+    end
+
+    # The cheapest of the Spell's rated skills sets the price. A Spell with no
+    # skill of its own but a domain is cast with Invocation. See
+    # equipment_design.md -> Item Forms.
+    def spell_item_price_multiplier(spell_entry)
+      rates  = @data['Spell Item Price Multipliers'] || {}
+      skills = Array(spell_entry['skills']).map(&:to_s)
+      skills = ['invocation'] if skills.empty? && Array(spell_entry['domains']).any?
+      skills.filter_map { |s| rates[s] }.min || 1
     end
 
     # The Tiers a Spell comes as a Scroll at: all but its `no_scroll` versions.
