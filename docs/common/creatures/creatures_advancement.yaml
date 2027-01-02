@@ -80,9 +80,10 @@ Tier Breakpoints:
 #                       casting skill or a list; a bare Set Skill key
 #                       (`craft_`) is every Skill of its set.
 #               attuned every spell matching `filter` is known (Attuned
-#                       Caster, Druid); the Creature picks nothing and the
-#                       Spell Selection step is skipped. Not granted yet:
-#                       an attuned Class knows no spell until it is built.
+#                       Caster, Druid) at every Tier up to the Creature's
+#                       Tier, advanced ones included, drafts not; the
+#                       Creature picks nothing and the Spell Selection step
+#                       is skipped. Any `choices.spellcasting` is ignored.
 #   budget  — formula giving the point pool (spontaneous, prepared) or the
 #             number of spells (count). Evaluated at the Creature's level.
 #   costs   — spontaneous and prepared: the cost of one version, by its Tier.

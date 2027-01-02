@@ -77,7 +77,6 @@ Mechanism: [feats_design.md](../common/feats/feats_design.md). The first Feats a
   - Training and Focus follow what gives the bonus; ruled, what it covers (whole Skill, or part of one).
   - A Tier 0 Roll shows a `0` Inherent entry; ruled, none shown.
   - `data/` and the loot assignment use `character:<id>`; ruled, `creature:<id>` (the code takes both).
-  - An Attuned Caster's Class entry grants no Spells yet (`creatures_advancement.yaml`, held back).
   - *Advance Turn* stops on a Creature that cannot act and waits for the DM; ruled, it is skipped unless it has a Save to roll or a Target Escape Save to try. No turn offers a Target Escape Save yet.
   - Set-Value Spend is deleted from the docs: `Encounter::State#set_value_spend`, `Encounter::Config.set_value_spend_ratio`, their examples in `spec/encounter/combat_state_spec.rb` and the config key are to go.
   - Ritual Casting: nothing checks the Feat before a Ritual, no Class gives a Feat outright, and `creatures_advancement.yaml` (held back) does not give it to the Wizard and the Arcane Trickster.
@@ -175,7 +174,7 @@ Ruled 2026-12-20: the Map needs significant work before it is built further. Pla
 - **Riders for the attribute Spells:** Grace (+10/+20 ft Speed, ignore difficult terrain, or move through enemy spaces), Vigor (Temporary HP, or bleeding does not worsen), Wit (recall a fact a scholar of the Tier would know, or +1 die on Knowledge), Insight (cannot be surprised, senses lies), Presence (allies in Close range gain +1/+2 Morale to saves against fear and charm).
 - **Rally and Jeer** are drafted ([spell_review/spells_not_approved.yaml](spell_review/spells_not_approved.yaml) → Part 4) and not approved. **Search** is not written: the author has not approved merging Sift into it.
 - **The Healing domain's Spells.** A domain grants no Spell: it opens whole Spell series to pick, never single versions. `e78e9809` meant the Healing domain to offer Healing Word, Surgery, Protection from Poison and Resistance: when `spells.yaml` reaches `main`, each series takes `Healing` in its `domains`. Today Heal, Restoration, Cleanse and Protection from Poison list it.
-- **The Druid knows no Spell** (`mode: attuned` grants nothing yet). **Repair**'s Tiers 1–5 read "TBD".
+- **Repair**'s Tiers 1–5 read "TBD".
 - **Signature Spell** halves a Spell's Mana cost, rounded down, so a Tier 0 Spell is free (ruled: intended; the Feat is taken once). The mana code does not halve it.
 - **Skill Specialization** can be picked and does nothing. Its choices are now the Skill Uses (`skill_uses.yaml`); the rulings they still need are in [skill_uses.md](skill_uses.md), with the held-back YAML the new Endurance Skill needs.
 

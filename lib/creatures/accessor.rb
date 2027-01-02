@@ -347,12 +347,20 @@ module Creatures
           Array(entry[:choices][choice]).each { |name| push.call(name, "class:#{list}") if known_spell?(name) }
         end
 
+        selection = cls['spell_selection'] || {}
+        attuned = selection['mode'] == 'attuned'
         casting_picks = Array(entry[:choices]['spellcasting'])
-        next if casting_picks.empty?
+        next if casting_picks.empty? && !attuned
         granted_so_far = progression.select { |lvl, _| Integer(lvl) <= entry[:level] }
                                    .values.flatten
         next unless granted_so_far.any? { |a| SPELLCASTING_ABILITIES.include?(a) }
-        series_picks = (cls['spell_selection'] || {})['mode'] == 'divine'
+        if attuned
+          Creatures::SpellPoints.attuned_series(selection).each do |series|
+            series_versions(series).each { |v| push.call(v, "class:#{key}") }
+          end
+          next
+        end
+        series_picks = selection['mode'] == 'divine'
         casting_picks.each do |name|
           if series_picks && Creatures::Deities.candidate_series?(name)
             series_versions(name).each { |v| push.call(v, "class:#{key}") }

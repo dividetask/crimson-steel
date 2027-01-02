@@ -107,7 +107,21 @@ module LevelUpWizard
       @summary << "Tier #{now.tier} → #{after.tier}" if after.tier != now.tier
       @summary << "Tier #{after.tier} set by hand, #{by_level} by level" if by_level.to_i > after.tier
       gains = after.granted_abilities.map { |g| g[:name] } - now.granted_abilities.map { |g| g[:name] }
-      @summary << "Gains #{gains.map { |g| CreatureSheet.titleize_ability(g) }.join(', ')}" unless gains.empty?
+      spells, rest = attuned_gains(draft, gains)
+      named = rest.map { |g| CreatureSheet.titleize_ability(g) } + spells
+      @summary << "Gains #{named.join(', ')}" unless named.empty?
+    end
+
+    # An Attuned Caster's new spells as one line: naming each would list dozens.
+    def attuned_gains(draft, gains)
+      sel = (Creatures::Advancement.look_up_class(draft.key) || {})['spell_selection'] || {}
+      return [[], gains] unless sel['mode'] == 'attuned'
+
+      spells, rest = gains.partition { |g| CreatureSheet.spell_info(g) }
+      tiers = spells.map { |g| CreatureSheet.spell_info(g)[:tier] }.uniq.sort
+      return [[], gains] if tiers.empty?
+
+      [["every #{Array(sel['filter']).join(' and ')} spell of Tier #{tiers.minmax.uniq.join(' to ')}"], rest]
     end
 
     def attribute_step(draft)

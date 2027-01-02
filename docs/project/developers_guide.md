@@ -405,7 +405,6 @@ The Player's Manual is the rule. Where the code differs, change the code. Remove
 | Holy Aura | Its save, in `talents.yaml` | `encounter_turn_saves.rb` |
 | Lay on Hands | Text | Grant the spell in `accessor.rb`, at tier `floor(level / 4) - 1`: 0 at level 4, 4 at level 20, never 5 |
 | Winning Smile | Its cost and save; `won_over` only displays | `use_special_payload`; `downtime_api.rb` outside combat |
-| Druid spells | `mode: attuned`, read by nothing | `Advancement.spell_pool`, `accessor.rb` |
 | Archetypes with `pending_abilities` | Grant nothing | `creatures_advancement.yaml` |
 
 ### Skills, feats and equipment
