@@ -1608,3 +1608,17 @@ The rule was: "A creature that regenerates heals its tier + 1 minor damage at th
 **Asked** (Brett, project chat, 04:38): "Actually let's move this guidance bonus for poisons and bleeding to regeneration. It should be morale"
 
 **Done:** no Tier of Regrowth gives the bonus now. Every creature that regenerates has it, as a Morale bonus of twice its own tier (+1 at Tier 0): +4 for a Troll and a Rock Troll, +6 for a Troll Elder. Tier 5 of Regrowth is only "Target creature gains regeneration." Brett named no size; twice the tier is kept from before, and it stays on while an acid or fire wound stops the healing, as the coordinator suggested.
+
+## 173. Regrowth keeps its save bonus; descriptions don't restate general rules (2027-01-02)
+
+**Asked** (Brett, project chat, 04:55): "No regrowth doesn't lose it. Obviously it isn't necessary for T5 / Don't say tier 0 counts as .5. ability descriptions aren't for general rules"
+
+**Done:** Regrowth's Tiers 0 to 4 give +1, +2, +4, +6 and +8 to saves against bleeding and poison again, as a Morale bonus. Tier 5 has none of its own: regeneration gives it. "Tier 0 counts as ½" is gone from Regeneration and Improved Healing, the only two descriptions that said it. The rule stands once for players, in the magical tier chapter: "wherever a rule calculates with tier, tier 0 is 0.5". No number changes.
+
+## 174. What is left for the spells (2027-01-02)
+
+**Asked** (Brett, project chat, 04:56): "What's next"
+
+**Done:** a list went to the project chat (`spells/whats_next.md` in the project files). All 100 groups have Tiers 0 to 3, a description and an icon.
+
+**Open:** Laughing Fit's fumble; how much radiant damage is major against undead; Harm's weak Tiers 0 to 2; the evil tag on Death Knell, Call of Kali Ma and Harm; and, optional, Mass Paralyze's radius and the vines' damage threshold.

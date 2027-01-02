@@ -12,7 +12,7 @@
 
 regeneration:
   description: "The creature is regenerating."
-  # conditions_design.md → Regeneration: twice its Tier, Tier 0 as ½.
+  # conditions_design.md → Regeneration.
   modifiers:
     - target: save
       type: Morale
