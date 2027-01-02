@@ -802,25 +802,309 @@ Olga has the party's lowest Charisma. Potions that don't heal, such as Ward, are
 
 **Done:** the points were taken out again. The open questions below were checked against the catalog on `claude/temp-main` (b13656d) and sent to the chat for the author.
 
+## 74. The seven leftovers answered; what armor does to afflictions (06:46 to 17:41)
+
+**Said, by question:**
+1. Fear: "Fill creatures with fear." Sure.
+2. Poison Bite and Ghoul Fever: yes. "There isn't a save to resist increases to affliction potency including initial dose."
+3. The elemental text: yes.
+4. Cloaker darkvision: asked whether it is an activated ability, which "sounds like evocation". It is an always-on racial trait, so: "Yeah make cloaker 60'."
+5. **Rejected:** bleeding from spells by the weapon rule. "Bleeding is an affliction so it follows the same rules as other afflictions."
+6. Rending Chord needs to be revised (entry 75).
+7. Automate the saves of creatures that enter a spell's area: yes, then yes to merging it. Done in the thread "Automate saves in spell areas".
+
+**Also said:**
+- Yes to dropping the save that lowered the starting potency of the poison clouds and Great Web, and the Constitution save against Sneak Attack's bleeding. The save against its slowed movement stays.
+- Armor normally reduces potency, because potency is based on damage. Cloudkill would not be affected, "so it really depends on the spell".
+- "Force effects typically don't inflict bleeding." Yes to Spiritual Weapon no longer causing it.
+- An affliction that enters through the wound starts from the damage after armor; one that gets in another way ignores armor: "Perfect". Sneak damage's +10 potency per point ignores armor: "Armor doesn't reduce potency, it reduces damage. If potency is based on damage then armor only indirectly reduces it not directly."
+
+**Corrected by this:** Claude had built spell bleeding from the damage before armor.
+
+**Settled on Spot Check (entry 39, question 14):** asked again at 18:02. The author no longer sees a difference after reopening Spot Check. It was the tablet showing old text.
+
+## 75. Rending Chord revised (December 31, 06:54 to 17:41)
+
+**Rejected:**
+- Damage every turn while concentrating, offered at a quarter (A) or half (B) of the attribute. "I don't think [R]ending chord should do damage each turn and should follow similar pattern to other spells."
+- Leaving its bleeding out: it needs a damage type, slashing is probably appropriate, "and that means it would inflict bleeding".
+- Giving up the hearing effects to pay for the bleeding. "Keep the hearing effects."
+
+**Settled ("Yes to rending chord"):** damage once per cast, like Fire's first hit, slashing, bleeding at every Tier.
+- **T0 Faint:** Close, one creature. **T1 Lesser:** Close, and splashes those around it.
+- **T2 Steady:** Medium, 10' radius, Dexterity save for half; ringing ears, or muffled hearing on a fumble.
+- **T3 Grand:** Long, 20' radius, enemies only, Dexterity save for half; deafened, or muffled on a success.
+
+The armor damage is gone: no rule said what it did.
+
+**Decided by Claude, for the author to change:** a damage threshold of 5, as slashing weapons have.
+
+## 76. Major damage and the combat pool (December 31, 17:43 to 18:02)
+
+**Said:**
+- "Major damage reduces combat pool and is impossible to heal during combat." Neither the rulebook nor the app said the first.
+- **Rejected:** 1 die for each point. "Each point reduces max combat pool by 2. 9 major is 18 combat dice lost until the major damage is healed."
+
+**Done:** in the rulebook and the app, for characters and creatures alike (thread "Make major damage reduce combat pool"). The pool stops at 0.
+
+## 77. Call of Kali Ma; saves at the start of the turn (December 31, 17:43 to 18:23)
+
+**Said:**
+- Why wouldn't the paralysis cost a turn? Then: "Walk me through this spell."
+- First moved the later save to the end of the turn, then undid it: it stays at the start; on a failure the paralysis lasts until the next turn, and on a success it still holds for this one.
+- Paralysis is worth far more than a lost turn: "Any ally can one shot a paralyzed monster."
+- "T0 doing major damage is already very strong." Tier 0 normally does none. The exception is because the spell is evil and restricted.
+- Comparing spells has to count their duration.
+- **The rule:** "Saves are always beginning of round, but some saves take up a full round action to save. Essentially they lose their turn regardless. Kali ma is one of those spells."
+- **Rejected:** Claude's changes to its damage and area, and to Paralysis. "Yeah I think Call is fine." It won't last more than 2 rounds, because the target will likely be killed first. "These spells are both very powerful."
+- It should not have Invocation, but one or more domains: Death is the obvious choice, and "yeah death and ruin". **Rejected:** Vengeance, which Claude had also offered.
+- **Rejected:** taking Invocation off Harm. "No, that's a classic cleric spell."
+
+## 78. Rating the damaging spells; Spiritual Weapon (December 31, 17:10 to 21:24)
+
+**Asked:** a list of every damaging spell, rated by potency: is any overpowered or underpowered? (Thread "Rate damaging spells by power".) Then to be walked through each spell Claude wants to change, with every Tier and the spells used to justify it.
+
+**Rejected:** every change to Spiritual Weapon. Claude claimed it out-hit the best fighter. "Why is Olga doing less. The bonuses should be the same." Then: "Look man, your math looks funny." Olga gets her level in free dice on a full attack, +2 from the enhancement, +2 for a two-handed weapon and two more dice from the enhancement, has feats not yet picked, and spent neither a spell nor mana. The spell does no major damage or bleeding.
+
+**Withdrawn by Claude:** the numbers were wrong: three attacks were counted as two. Spiritual Weapon stays as it is.
+
+## 79. How Olga's damage is counted (December 31, 21:26 to 21:42)
+
+**Said:**
+- Major damage is split per hit: "You don't add all the damage from the round together when calculating major."
+- Are the enemies dodging? Is she always hitting? How many dice does each attack use, and what are their combat pools?
+- "Why is she only using 4? She typically uses max dice on each attack except the last uses the remaining." Four dice against two dodge dice would miss often, and with a speed of 3 on each attack she wastes half her dice.
+
+**Settled, for later comparisons:** maximum dice on each attack and the rest on the last, against enemies in their real armor that defend with half their dice. Spiritual Weapon still needs no change.
+
+## 80. What each damage type does (December 31, 21:42 to 23:15)
+
+Started from Cold, the second spell of entry 78's walkthrough, and became a rule for every type.
+
+**Said:**
+- "All fire damage is always +1", burning and Rain of Fire's later turns included.
+- Shock should belong to the damage type and not the spells, at a quarter of the damage. Then: Cold and Electricity must not do the same thing, and "Shock makes more sense for electricity", so Cold needs something else.
+- A +1 cold weapon turns most of its physical damage to cold. "Reread the rules on these weapons." (Claude had said it would never cause shock.)
+- **Cold:** hampered for 1 round, only if 5 or more damage is dealt. **Rejected:** Claude's Stiff, Numb and Freezing over.
+- **Electricity:** a quarter as shock with +2 successes against metal is "extremely strong", so +1 circumstance against metal.
+- **Acid:** also damages armor, which "sounds better but it's actually a drawback as it destroys loot".
+- Each physical type has its own default bleed and threshold. Force does full damage to ethereal creatures. The list shows severity and helpful effects, such as Fire lowering bleeding.
+- Each type gets one further effect that spells commonly add and that is never automatic. It goes into a YAML file as a guide. **Rejected:** tiers and triggers in that file. "We aren't defining which tier grants secondary effects. Simply saying what a more severe penalty for this damage is typically."
+- Burning needs oil or other fuel in the description: a tenth of the damage, with a save as a main action to put it out.
+- Nauseated allows only a move, as in Pathfinder. Approved with sickened.
+- **Rejected:** a new condition, staggered. "I don't want staggered. We shouldn't try to add conditions we don't need." Distracted stays as it is.
+- **Rejected:** dropping sickened as well. "Keep sickened so acid has a lesser type bringing it inline with the others." The author disliked its overlap with distracted, so it became -1 on all checks and no eating, drinking or potions (Claude's wording, not objected to).
+
+**Settled:**
+
+| Type | Always | Typical penalty, lighter / heavier |
+|---|---|---|
+| Fire, moderate | +1 damage, lowers bleeding | Burning |
+| Cold, minor | Hampered for 1 round at 5 or more | Partially frozen / frozen |
+| Electricity, moderate | Shock of a quarter, +1 circumstance against metal | Distracted / stunned |
+| Acid, moderate | Acid counter, damages armor | Sickened / nauseated |
+| Emotional, minor | Aces count as 3 | Shaken / despondent |
+| Radiant, moderate | Major against undead | Dazzled / blinded |
+| Force, moderate | Full damage to ethereal creatures, no bleeding | Pushed back |
+
+The author's own list wrote Radiant as major against demons, then: "My last message wasn't meant to change anything I was attempting to remember the rules."
+
+## 81. Acid and armor; hardness and durability (December 31, 22:12 to 23:03)
+
+**Said:**
+- Armor has hardness, which reduces the damage, and durability, both from its material and thickness. Less than a quarter lost is fine, then damaged at -1, broken at -2 from half, and destroyed at 0. Craft checks to fix it come later.
+- **Rejected:** a counter on the armor. "The armor doesn't have an acid counter. The player does." Then: "You are confusing me here." A hit of more than the hardness damages the armor; the next round half the damage goes to both the creature and its armor, even if the hit left no mark.
+- Magic makes both take a big step up. Pathfinder's numbers are weaker than they should be.
+- **Rejected:** Pathfinder's scale stretched to +1, +4, +6 and +8, and tougher plain leather. Chose +5 / +10 / +20 / +40 hardness, "doubling each time", and 20 / 40 / 80 durability, also doubling.
+- "Having mundane leather getting one shotted is fine. It's thin and not really designed to take an acid bath."
+
+**Decided by Claude, for the author to change:** 160 durability at +4. Sunder now takes the armor's durability, and a magic weapon ignores as much magic hardness as its own bonus gives. Sunder's wording no longer matters: the feat was left out (entry 85).
+
+**Done:** built, with the damage types.
+
+## 82. Necrotic and Demonic; elemental spells finished (December 31, 23:36 to 23:45)
+
+**Said:**
+- Demonic is right, with Call of Kali Ma using it.
+- **Necrotic:** "shouldn't necrotic be major?" It could also heal undead. Harm stays untyped, "as we can't have it major". Too powerful outside restricted spells and some clerical domains.
+- **Rejected:** saying that in the description. "That can be noted somewhere for our use but the description isn't for ga[m]e design notes."
+- "Ball lightning should have shock as additional effect. The damage adds that effect not the spell." A spell lists only what its damage type does not do.
+- Yes to Ice Storm freezing only on a fumble, and to Sacred Orb dazzling for 1 turn on a fumble.
+
+## 83. Fear; what debilitating spells may deal (December 31, 23:47 to January 1, 00:08)
+
+**Said:**
+- **The rule:** "Spells focused on debilitation, rather then damage, should do significantly less damage compared to damage spells of the same tier."
+- Agreed to leaving the casting attribute out of Fear's damage.
+- "T0 better be rank turns. 1 round shaken us useless." It already was.
+- "For now on please give me full details." A suggestion shows the whole spell.
+- **Rejected:** Claude's two wordings for the new save (they flee that turn, then the fear ends; or are left shaken). Wrote: "At the end of each of its turns it gains a save to reduce the severity by one step."
+- "I guess I'll just have to accept spells having end of turn saves." This relaxes the rule of entry 77.
+- Is Death the best domain? Yes to adding Madness and Darkness.
+- A condition's effects never apply to saves against it. (Claude had asked about fear only.)
+
+## 84. Emotional damage; Mockery; concise text (January 1, 00:08 to 00:18)
+
+**Said:**
+- A die should not have two results, one for success and one for damage. Instead an ace counts as 3 successes on any emotional effect, emotional weapons included, and every spell that deals emotional damage gets the descriptor.
+- Emotional is the weakest type: minor, easy to heal, and many creatures are immune.
+- **Rejected:** Claude's rule text. "What's with the wordy descriptions? Keep them concise." The author's: "Emotional. Each ace counts as 3 successes."
+- First, saves gain it too, since "it goes both ways". Then not for dodging an emotional weapon. Then: "That's too confusing. Saves don't get the 3 per ace." Only the roll that makes the attack or casts the spell does.
+- Yes to Mockery: its damage stays, and a save at the end of each turn ends its penalty.
+- Asked for a review of which other spells need their saves moved to the end of the turn.
+
+## 85. Shorter rules (January 1, 00:20 to 05:00)
+
+**Said:**
+- **Nauseated:** "may only take a single move action each turn. No reactions." It affects every creature, breathing or not. Sickened loses its breathing line too.
+- **Burning N:** N + 1 fire damage at the start of each turn. N is a tenth of the damage that set you alight, at least the effect's Tier. A Dexterity save as a main action, or water, ends it. Fires don't stack.
+- **Rejected:** "All types. Penalties apply only when a spell says so." "Why do we need to say that?"
+- **Rejected:** a line on how a poison cloud adds potency. "Every round adds successes, just most spells only roll on the first round."
+- Hardness protects items, not only armor: shields and weapons are mechanically the same. Each penalty lowers both damage reduction and damage resilience.
+- **Rejected:** "At 0 durability the armor is destroyed" under penalties. Durability destroys an item, not penalties. It went under durability.
+- **Rejected:** the Sunder text, then the feat with it: "Yes leave it" out.
+- Yes to a damaged shield's penalty on blocks, and to the vapor spells sparing creatures that don't breathe.
+- "Only ask about one spell at a time. Provide context."
+
+**Corrected by Claude:** it had said the app could sunder armor; it never could.
+
+## 86. Saves at the end of the turn, spell by spell (January 1, 05:11 to 21:24)
+
+Each was shown whole, one at a time.
+
+- **Despair:** yes, with Overwhelming Grief losing its attribute from the damage.
+- **Hideous Laughter:** first left alone, since a creature that saves must still stand up. Then, because it hits one creature at Tier 2 where most spells hit an area: "Move all to the end of turn." One save per turn is fine for Contagious Laughter. "The term is language dependent", not "needs a shared language".
+- **Confusion:** approved, and Madness added beside Chaos.
+- **Paralysis:** yes.
+- **Call of Kali Ma:** yes to the same wording.
+- **Terrifying Phantasm:** a new save each round. **Rejected:** its stun. "Phantasm shouldn't stun."
+- **Gag:** silenced is "can't speak or cast spells with verbal components". Silent Spell and wands get around it. The new save first costs an action, then a full round action. **Rejected:** a free save.
+- **Falling Stars and Starfall:** approved. Starfall's later motes dazzle, or worsen an already dazzled creature by one step, for 1 round.
+- **Starburst:** approved, with a full round action to save.
+- **Blind:** stays permanent at Tiers 2 and 3.
+  - Tier 0 is never more severe than Tier 1, so Tier 0 is clouded vision for rank turns (named Hazy Sight).
+  - It is not Arcana: Restricted Magic and Invocation, and evil. **Rejected:** Darkness as its only domain.
+  - "Never use an area of 2 squares" meant the wording: "10' square is fine. Saying 2 squares is not." Areas are written in feet.
+  - **Rejected:** curing it with Restoration. "I don't think I want blindness cured so easily. Keep restoration as is." A druid spell, regeneration, would be interesting, since druids are less common than clerics (entry 89).
+
+## 87. Domains (January 1, 07:47 to 20:08)
+
+**Said:**
+- Asked for the domains with candidates for each. Approved Claude's list except: Detect Magic to Knowledge; Message for Harmony "is a bit of a stretch"; Recharge to Artifice; "no more for healing".
+- Order: perhaps Paralysis, then no, since it is Invocation already. Calm instead. Calm also goes to Hearth, which "has a strong peace component".
+- Glory and Hope clerics may have Timely Inspiration. This changes entry 55, which kept it to bards.
+- Fire gets Resist Energy for fire only, Tempest for electricity only, and cold for cold (Claude put it on Water).
+- Glory would benefit from a spell that makes creatures attack you. **Rejected:** Claude's new spell for it, Challenge. "I didn't want you to draft a spell for glory but find what we have already." Grudge was added to Glory.
+- Truth might want Hearsay, and Nature or Life the druid version.
+
+**Open, never answered here:** whether Water is right for cold, and whether Hearsay goes to Secrets (suggested), Knowledge or neither.
+
+## 88. Dispassion and Beguiling Gift (January 1, 19:00 to 20:13)
+
+**Said, on Dispassion, the author's idea for Order:**
+- It suppresses morale bonuses and penalties, turning allies and enemies alike into emotionless creatures. Calm stops people from fighting; this does not.
+- **Rejected:** sparing Barbarians the exhaustion. "That's the point. This spell is the bane of barbarians. They get a save." Every Tier ends rage.
+- **Rejected:** making Fast Movement something other than a morale bonus. "Stop trying to gimp the spell."
+- Rage gives morale bonuses, not circumstance. A creature can choose to fail a save, and willingly drinking a potion is choosing to.
+- Dispassionate: "You have no morale bonuses or penalties. Fear and other emotion effects on you are suppressed. Raging creatures immediately end their rage."
+
+**Said, on Beguiling Gift, brought back because of Lysander's coin:**
+- Offer an object, or choose an unattended one within the target's reach. Higher Tiers can use attended objects and ones further away.
+- "If the object isn't made for combat, the creature covets it and defends it. not covers."
+- Greed and Madness. The cultist cleric and dread priest get it back.
+- The coin itself is under Bone of Contention: Tier 2, or Lysander's Arcana roll when used on purpose. Lysander doesn't save, and a creature that saved doesn't save again.
+
+**Open, never answered here:** whether Primal Tenacity and Reckless Attacks should give morale bonuses too (suggested: no).
+
+## 89. Regrowth, the slow healing spell (January 2, 02:30 to 04:59)
+
+**Asked:** a spell like regeneration, for druids and perhaps the Life domain: more efficient than Heal in magic toxicity, less in mana and time, healing over a minute. It must have toxicity. It cures blindness one Tier above the spell that makes blindness permanent, so from Tier 3. It regrows limbs later, at Tier 4 or 5, kept with the other set-aside Tiers.
+
+**Rejected:**
+- Claude's reading that each Tier cures the blindness of the Tier below. "No that is not what I said."
+- The first draft's amounts, about as much as Heal. "It needs to heal less then heal, maybe half as much." Tier 0 heals 1 minor damage on the tenth turn, toxicity 1, minimum 1.
+- A comparison of toxicity without Heal's minimum.
+- "Its blindness is cured", "as it might not be blind".
+- Claude's question whether Improved Healing should stop at the minimum: "Everything stops at the minimum. That's what minimum means." Then, writing that into Improved Healing: "No. That definition belongs in the section describing mana toxicity".
+- Claude taking the save bonus off Regrowth when it was added to regeneration. "No regrowth doesn't lose it."
+- "Tier 0 counts as 0.5" in regeneration's text. "ability descriptions aren't for general rules".
+
+**Settled:**
+- Compared with the trolls' ability: "Looks good. No need to bring it closer to regeneration."
+- For its duration, a Morale bonus of twice the Tier to saves against bleeding and poison (it was built as Guidance first). Tier 5 leaves it out, as it only grants regeneration for an hour.
+- The regeneration ability itself, trolls' included, regrows lost limbs, cures blindness and has the same Morale bonus.
+
+**Done:** Tiers 0 to 3 built; Tiers 4 and 5 set aside.
+
+**Decided by Claude, not objected to:** the name Regrowth; limbs and blindness after an hour of regeneration; the bonus stays while an acid or fire wound stops the healing.
+
+## 90. What magic items cost (January 2, 03:46 to 04:05)
+
+**Said:** the price follows how few can make the item, not crafters choosing to charge more: "there are few crafters and thus greater demand".
+
+| Price | Made with |
+|---|---|
+| Normal | Arcana, Healing, Craft |
+| Double | Invocation, Perform |
+| 4 times | druids only, and clerics who get the spell from a domain |
+| 8 times | restricted or evil spells, whoever else can make them |
+
+**Rejected:** Claude's 4 times for Restricted Magic.
+
+**Decided by Claude, not objected to:** double for Perception (only Sift).
+
+**Done:** in the thread [Price magic items by rarity](claude-project-thread-jnyc8u__session_013XLu2bCRHK7rkg5i2ZKVmj.md).
+
+## 91. The last spell decisions (January 2, 04:56 to 05:18)
+
+Asked "What's next", Claude listed six left.
+
+- **Laughing Fit:** also knocks prone on a fumble, as Giggles does. "Yes".
+- **Radiant:** "Quarter major but against undead, shadow creatures, and demons." **Rejected:** taking Brilliant Light's double damage against undead away.
+- **Harm:**
+  - **Rejected:** Claude's higher damage at Tiers 0 to 2. "Are you forgetting the mana toxicity? That's the real damage". The numbers keep mirroring Heal's.
+  - Same minimum toxicity as Heal. A save halves the damage but no longer removes the toxicity.
+- **Evil tag:** Harm, Call of Kali Ma and Death Knell. **Rejected:** Claude's suggestion to leave Harm without it.
+- **Creatures:** whether the Oni are demons and the Cloaker a shadow creature was dropped. "We aren't here to fix creatures. We are here for spells". So radiant's new rule reaches only undead for now.
+- **Strangling and Poisonous Vines:** Claude asked for a threshold of 3 in place of 0. "Damage never has a threshold of zero. Just because we didn't set it doesn't mean it's zero." It takes its damage type's own, in every spell. Harm, the Whip and the Net had the same bug.
+
+## 92. Daze becomes the hold spell (January 2, 05:06 to 05:34)
+
+**Said:**
+- Daze is a compulsion: the creatures are not confused but unable to move themselves. It hits allies and enemies.
+- "1 turn at every tier is terrible. Compare it to Pathfinders hold person".
+- Gave Tier 1's text: stunned, paralyzed on a fumble, distracted on a success, one step milder at Wisdom 10 or higher, and a save at the end of each turn takes it down one step. Tier 2 is the same on one creature, but paralyzed on a failure.
+- Asked Claude's opinion, which was to let one save end Tier 3. **Rejected:** "T3 is just distracted if they make their first save. That's the one that really matters".
+- Merge Paralysis into it: "Ok merge them."
+
+**Also replaced:** Claude's first version, where a save ended the whole effect, and its smaller area for Mass Paralyze. The radius stays 20', since it now catches allies too.
+
+**Settled:** Daze, Stun, Hold Creature (was Mass Stun), Mass Paralyze. Asked "Is there a domain or is this invocation?": Invocation, so every cleric can learn it, and no domain.
+
+**Decided by Claude, not objected to:** the name Hold Creature, Tier 3 as Tier 2 in an area, and the description "Take away a creature's will to act."
+
+**Done:** built. Claude said at 05:34 that the merge was in; it reached `claude/temp-main` only at 05:45, and Claude corrected itself.
+
+## 93. Druids' spells, and the end of the spell work (January 2, 05:34 to 06:36)
+
+**Said:** "Druids should always get all druid spells", answering whether to add them to the app. Built in [Give druids all druid spells](claude-project-thread-vubrs8__session_013XLu2YQFqCs91m82AjYkcB.md).
+
+**Asked:** "We are done?" Yes: every spell group has Tiers 0 to 3, a description and an icon, and no spell decision is waiting. None of January 2's changes has been tried on a tablet.
+
 ## Open across entries
 
-Checked on December 31, 06:50, against `claude/temp-main` (b13656d). Where finished work goes was settled in entry 36.
+Checked on January 2, 06:40, against `claude/temp-main` (a21ee422). Entry 74 answered every question listed here before.
 
-**Needs the author's answer:**
-- Entry 39, question 14: which spell's text read differently in Spot Check and the Compendium. The author asked to be asked again on December 31. A comparison on December 29 found all 291 spell texts the same in both. The tablet keeps the text it fetched while its screen is open, so it can show an older one after a change. It needs an example.
-- Entry 10: whether to automate the saves of a creature that enters a spell's area. (Suggested: yes, as separate work.) Today the app asks only at the cast.
-- Entry 8: whether bleeding from spells follows the weapon rule. (Suggested: yes.) Today it does: the potency is the damage dealt. Entry 68's rule for afflictions came later and did not mention bleeding.
-- Entries 23 and 24: the texts of Poison Bite and Ghoul Fever. Both still ask for a save before the poison or disease lands, against the ruling in entry 23. (Suggested: "The bite inflicts the creature's poison." and "The bite inflicts ghoul fever.") No creature in the campaign has either.
-- Entry 22: the elemental text. It still says "Creating fire, acid, cold, electricity and vapor", though the acid spells moved to conjuration. (Suggested: "Creating fire, cold and electricity, and drawing mist from the air. It can move air and water, but not make them.")
-- Entry 5: Fear's group description, now "Frighten creatures." (Suggested: "Fill creatures with fear.")
-- Entry 5: how far a Cloaker's darkvision reaches. The rules give 5 feet per rank, and a Cloaker has no rank for it. (Suggested: 60 feet.)
+**Never answered, and as Claude suggested for now:**
+- Entry 87: cold resistance is the Water domain's.
+- Entry 87: whether Hearsay goes to a domain. (Suggested: Secrets.)
+- Entry 88: whether Primal Tenacity and Reckless Attacks give morale bonuses. (Suggested: no, and they don't.)
 
 **Put off:**
-- Entry 45: Warded Walls' Tiers 4 and 5, with every other spell above Tier 3.
+- Every spell above Tier 3, Warded Walls' (entry 45) and Regrowth's (entry 89) included.
 - Entry 8: defining more afflictions.
 - Entries 69 and 70: the bonded item, and whether casting items and cloaks help only their owner's roll.
-- The author's testing of the poisons (told in entry 73 as saved for later).
+- Entry 73: the author's testing of the poisons.
+- Entry 91: which creatures count as demons and shadow creatures. Until some do, radiant's major damage reaches only undead.
 
-**Never answered, but the app already does what was suggested:**
-- Entry 1: one icon per group. Detect Magic and Languages now have different pictures.
-- Entry 63: Seize Up does nothing to a creature with a Wisdom above 10 that saves, as the author's text reads.
+**For the author:** trying the spells on a tablet, Regrowth, Daze and Harm first.
