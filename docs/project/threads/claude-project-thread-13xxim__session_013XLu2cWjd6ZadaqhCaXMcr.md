@@ -1540,3 +1540,11 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** drafted Regrowth, Tiers 0 to 5, for Druidic and the Life domain, in `spells/regrowth_draft.md` in the project files. It is not in the catalog.
 
 **Open:** Brett's review: the name, the numbers, whether Improved Healing lowers its toxicity, whether scrolls and wands of it exist.
+
+## 164. Regrowth heals half of what Heal does (2027-01-02)
+
+**Asked** (Brett, project chat, 03:25): "It needs to heal less then heal, maybe half as much / T0 Knit Skin / Target creature heals 1 minor damage minor damage at the start of every tenth turn. / 1 toxicity, minimum 1 / You can't compare them without showing heals minimum toxicity as well as default"
+
+**Done:** the draft (`spells/regrowth_draft.md` in the project files) now heals about half of Heal at every tier: 1, 3, 6, 12, 25 and 50. Toxicity is 1, 1, 2, 4, 6 and 7, minimum 1, 1, 1, 2, 3 and 4. The comparison shows Heal's default, its cost with Improved Healing, and its minimum. Regrowth still doesn't beat Heal at Tier 0, and ties it at the minimum at Tier 1. It is not in the catalog.
+
+**Open:** Brett's review of the draft; whether Improved Healing should stop at a spell's minimum; whether scrolls and wands of Regrowth exist.
