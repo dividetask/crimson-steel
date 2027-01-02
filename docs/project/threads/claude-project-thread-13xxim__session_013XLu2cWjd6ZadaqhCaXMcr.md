@@ -1556,3 +1556,11 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** Improved Healing stops at the spell's own minimum toxicity, where it used to stop only at 1. It still stops at 1 for a spell with no minimum. Its text now ends "down to the spell's minimum." instead of "but never less than 1." Saturation Resistance and potions already stopped at the minimum. No spell the app casts costs anything different. Surgery does by the rules (Tiers 3 to 5, at one point of major damage cured: 5 instead of 4, 2 and 1), but the app doesn't count Surgery's toxicity yet. The Regrowth draft is updated to match.
 
 **Open:** approval of Regrowth; whether scrolls, wands and potions of it exist.
+
+## 166. Regrowth gets items, priced by rarity (2027-01-02)
+
+**Asked** (Brett, project chat, 03:46): "Arcana and healing items are normal price. Invocation items cost double, and 4x for druid. This is due to wizards and healers often being crafters, whereas Druids often spend large amounts of time away from civilization / Essentially if arcane can make it, it is normal price. If only druid can make it there is 4x the price due to rarity"
+
+**Done:** the Regrowth draft no longer suggests leaving out its scrolls, wands and potions. They exist, at a higher price. The pricing rule itself is done in the thread "Price magic items by rarity".
+
+**Open:** whether Regrowth's items cost 4 times or double, since Life clerics can make it too; approval of Regrowth.
