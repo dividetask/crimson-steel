@@ -1570,3 +1570,11 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Asked** (Brett, project chat, 03:48), about Improved Healing's corrected text: "No. That definition belongs in the section describing mana toxicity". The coordinator asked that no feat or ability restate it, and that the app keep stopping at the minimum.
 
 **Done:** the Magic toxicity section now says "A spell or item’s **minimum toxicity** is the least it can inflict. Nothing reduces its toxicity below that." Improved Healing, Saturation Resistance and the potion rule no longer restate it. Improved Healing's separate floor of 1 is gone; every healing spell has its own minimum. No spell's toxicity changes.
+
+## 168. Regrowth against the Regeneration ability (2027-01-02)
+
+**Asked** (Brett, project chat, 03:50): "Compare T3 to actual regenerate ability / Don't say it's blindness is cured as it might not be blind."
+
+**Done:** the Regrowth draft compares Tier 3 with the trolls' Regeneration over 10 turns: 10 minor and 2 moderate, against 40 and 2 for a Tier 3 troll. Tiers 3 to 5 now say "it is also cured of any blindness", and "any" severed or lost limbs.
+
+**Open:** approval of Regrowth; whether its items cost 4 times or double.
