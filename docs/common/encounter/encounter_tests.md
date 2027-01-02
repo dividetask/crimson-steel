@@ -337,7 +337,7 @@ The caster has 4 ranks in the Skill it casts with, and a minute is 10 Rounds.
 
 **A Spell's save bonus.** With Lesser Resistance on it (+1 Guidance on every save), a creature's Save against a Spell carries +1 Guidance, aimed at it alone or in an Area. With Guarded Sight (+2 Circumstance against the light descriptor) its Save against Dazzle or Flash carries +2 Circumstance; against Stun it does not.
 
-**An Area for foes only.** Mass Paralyze, placed over an ally and a foe of its caster, asks the foe alone for a Save and paralyzes it; the ally is untouched. A foe that makes its Save is distracted.
+**An Area for foes only.** Grand Rending Chord, placed over an ally and a foe of its caster, asks the foe alone for a Save; the ally is untouched. Mass Paralyze catches both, and a creature that makes its Save is distracted.
 
 **A Spell's physical damage bleeds.** Grand Rending Chord (Tier 3) deals a Creature 20 slashing damage after its reductions: bleeding 26. A save halves the damage first: 10, bleeding 16. No damage left, or an undead target: no bleeding.
 

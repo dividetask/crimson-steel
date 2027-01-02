@@ -139,15 +139,15 @@ RSpec.describe 'Spells on an area instead of 2 or 4 targets', type: :request do
   end
 
   describe 'the Spells against foes' do
-    it 'Mass Paralyze works on foes only: an ally it catches is spared' do
-      get "/encounter/cast_area_rolls?caster_id=#{@caster[:id]}&spell=Mass+Paralyze&affected[]=#{@near[:id]}&affected[]=#{@foe[:id]}"
+    it 'Grand Rending Chord asks no Save of an ally it catches; Mass Paralyze catches both' do
+      get "/encounter/cast_area_rolls?caster_id=#{@caster[:id]}&spell=Grand+Rending+Chord&affected[]=#{@near[:id]}&affected[]=#{@foe[:id]}"
       expect(last_response.body).to include("save-#{@foe[:id]}")
       expect(last_response.body).not_to include("save-#{@near[:id]}")
 
       hit = [@near, @foe].map { |c| { id: c[:id], save: { successes: 0 } } }
       body = resolve('Mass Paralyze', targets: hit, placement: { x: 10, y: 10 })
-      expect(ids(body)).to eq([@foe[:id]])
-      expect(body['targets'].first['applied'].map { |e| e['name'] }).to include('paralyzed')
+      expect(ids(body)).to contain_exactly(@near[:id], @foe[:id])
+      body['targets'].each { |x| expect(x['applied'].map { |e| e['name'] }).to include('paralyzed') }
     end
 
     it 'Mass Paralyze distracts a foe that makes its save' do

@@ -1141,7 +1141,7 @@ Daze:
   name: [Daze, Stun, Mass Stun, Mass Paralyze]
   school: enchantment
   properties: [mind_affecting]
-  subschool: delusion
+  subschool: compulsion
   range: Close
   target: "1"
   save:
@@ -1170,12 +1170,12 @@ Daze:
       description: "Every creature in the area makes a save or is stunned; on a fumble it is paralyzed, and on a success it is distracted."
     - range: Long
       target: null
-      area: { shape: circle, size: 4, anchor: point, foes: true }
+      area: { shape: circle, size: 4, anchor: point }
       save:
         - attribute: wis
           fail: paralyzed
           success: distracted
-      description: "Every enemy in the area makes a save or is paralyzed; on a success it is distracted."
+      description: "Every creature in the area makes a save or is paralyzed; on a success it is distracted."
   description: "Briefly leave creatures unable to act normally."
 
 Glamour:
@@ -1948,12 +1948,13 @@ Harm:
     minor_damage: [2, 4, 8, 16]
     moderate_damage: [0, 2, 4, 8]
     major_damage: [0, 0, 0, 0]
+    minimum_saturation: "tier*2"
     saturation: "tier*5"
   variant_overrides:
-    - { description: "Target creature takes up to {minor_damage} minor damage and magic toxicity. An oversaturated creature takes double damage. A save halves the damage and negates the toxicity." }
-    - { description: "Target creature takes up to {minor_damage} minor and {moderate_damage} moderate damage and magic toxicity. An oversaturated creature takes double damage. A save halves the damage and negates the toxicity." }
-    - { description: "Target creature takes up to {minor_damage} minor and {moderate_damage} moderate damage and magic toxicity. An oversaturated creature takes double damage. A save halves the damage and negates the toxicity." }
-    - { description: "Target creature takes up to {minor_damage} minor and {moderate_damage} moderate damage and magic toxicity. An oversaturated creature takes double damage. A save halves the damage and negates the toxicity." }
+    - { description: "Target creature takes up to {minor_damage} minor damage and magic toxicity. An oversaturated creature takes double damage. A save halves only the damage." }
+    - { description: "Target creature takes up to {minor_damage} minor and {moderate_damage} moderate damage and magic toxicity. An oversaturated creature takes double damage. A save halves only the damage." }
+    - { description: "Target creature takes up to {minor_damage} minor and {moderate_damage} moderate damage and magic toxicity. An oversaturated creature takes double damage. A save halves only the damage." }
+    - { description: "Target creature takes up to {minor_damage} minor and {moderate_damage} moderate damage and magic toxicity. An oversaturated creature takes double damage. A save halves only the damage." }
   description: "Wound a creature."
 
 Surgery:

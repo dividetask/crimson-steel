@@ -1650,3 +1650,24 @@ The rule was: "A creature that regenerates heals its tier + 1 minor damage at th
 **Done:** all three carry the evil tag, as Blind does. It changes the spell's entry only: who learns them is the same, and their items already cost 8 times as restricted spells.
 
 **Open:** Mass Paralyze's radius and the vines' damage threshold, both optional. The two spells went to the project chat in full.
+
+## 179. Heal's and Harm's toxicity (2027-01-02)
+
+**Asked** (Brett, project chat, 05:07): "What's heal/harm toxicity? Including minimum"
+
+**Answered:** both 2 / 5 / 10 / 15 at Tiers 0 to 3. Heal's minimum was 1 / 2 / 4 / 6 and Harm had none. A save against Harm stopped all of its toxicity in the app.
+
+## 180. Daze is a compulsion and spares nobody; Harm's save leaves its toxicity (2027-01-02)
+
+**Asked** (Brett, project chat, 05:12): "Daze is compulsion. They are confused but unable to move themselves / Make the spell hit allies and enemies / What's the duration of this spell?"; then "Are not confused I mean". "Harm uses the same minimum as heal, but obviously the caster isn't going to intentionally reduce it / Let's remove the part where a save removes toxicity / What are your thoughts on harm now?"
+
+**Done:**
+- Daze is enchantment (compulsion) at every Tier; it was delusion. Mass Paralyze catches allies as well: "Every creature in the area makes a save or is paralyzed; on a success it is distracted." It was "Every enemy in the area…". Its area stays a 20' radius.
+- Every Tier of Daze lasts 1 turn.
+- Harm's minimum toxicity is Heal's, 1 / 2 / 4 / 6. A save halves its damage and none of its toxicity, in the app too: "A save halves only the damage." A save that negates a spell still keeps its toxicity off.
+
+## 181. This work is about spells (2027-01-02)
+
+**Asked** (Brett, project chat, 05:13), about which creatures are demons or shadow creatures: "We aren't here to fix creatures. We are here for spells, let's not get side tracked"
+
+**Done:** the question is dropped and no creature changes.

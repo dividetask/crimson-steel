@@ -3556,9 +3556,10 @@ end
     # The cast's Magic Toxicity lands on each target, never the caster
     # (conditions_design.md → Magic Toxicity), less the target's own reducer
     # (Saturation Resistance) but not below `floor`. Returns the totals and
-    # each target's own (`targets`). A target that made its Save takes none.
+    # each target's own (`targets`). A Save that halves the Spell (Harm) halves
+    # none of it; any other made Save lets none land.
     def cast_toxicity(targets, amount, floor, commit:)
-      landing = targets.reject { |t| t[:outcome].to_s.start_with?('saved') }
+      landing = targets.reject { |t| t[:outcome].to_s.start_with?('saved') && t[:outcome].to_s != 'saved_halved' }
       rows = amount.to_i.positive? ? landing.map { |t| target_toxicity(t[:id], amount.to_i, floor.to_i, commit) } : []
       { requested: rows.sum { |r| r[:requested].to_i },
         charisma_damage: rows.sum { |r| r[:charisma_damage].to_i },
