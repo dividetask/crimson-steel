@@ -1596,3 +1596,9 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 The rule was: "A creature that regenerates heals its tier + 1 minor damage at the start of each of its turns, 1 moderate damage every 5 turns and 1 major damage every hour. It heals nothing while it carries an unhealed acid or fire wound."
 
 **Open:** whether Brett meant the ability or only Tier 5, and whether an hour is right.
+
+## 171. Regeneration itself regrows limbs and cures blindness (2027-01-02)
+
+**Asked** (Brett, project chat, 04:09), on being asked whether trolls should do it too or only Tier 5 of Regrowth: "Didn't I say the regeneration ability does that?"
+
+**Done:** nothing to change. The ability does it for everyone who has it, trolls included, as built in entry 170.
