@@ -1532,3 +1532,11 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Answered:** no spell is called that, in use, set aside or deleted. Regeneration exists only as a racial ability (trolls). The nearest text is Surgery's Tier 5, set aside: "lost limbs regrow"; it is cast with Healing. Only Entangle and Speak with Plants are druid-only, and neither heals. Every healing spell druids have is shared with Healing and Perform. Nothing was changed or drafted.
 
 **Open:** what cures blindness.
+
+## 163. A draft of a slow healing spell that cures blindness (2027-01-02)
+
+**Asked** (Brett, project chat, 02:30): "Life domain could get it too. / Draft a regeneration like spell, that doesn't have to be the name / This spell should be more efficient then heal in regards to magic toxicity, but less efficient in mana and time / Something like dnds spell that heals over a minute / It needs to have toxicity. It should heal blindness at one step above the tier causing blindness. It will eventually regenerate limbs but not necessarily tier 3, which means we can draft 4 or 5 but keep it where the other 4 and 5 ones are". Then (02:31), correcting the coordinator's reading of the blindness rule: "No that is not what I said. I said make sure the spell doesn't cure bliness until 1 tier above the spell making it permanent". Blindness becomes permanent at Tier 2, so the cure starts at Tier 3.
+
+**Done:** drafted Regrowth, Tiers 0 to 5, for Druidic and the Life domain, in `spells/regrowth_draft.md` in the project files. It is not in the catalog.
+
+**Open:** Brett's review: the name, the numbers, whether Improved Healing lowers its toxicity, whether scrolls and wands of it exist.
