@@ -28,11 +28,9 @@ RSpec.describe 'Magic Toxicity of a cast' do
     expect(toxicity({ 'name' => 'Heal', 'tier' => 2 }, item: [4, 2], improved: true)).to eq([14, 6])
   end
 
-  it "stops Improved Healing at the Spell's minimum, or at 1 when it has none" do
+  it "stops Improved Healing at the Spell's minimum" do
     spell = { 'name' => 'Mend', 'tier' => 2, 'polarity' => 'positive' }
     allow(app).to receive(:spell_variant_definition).and_return('effect_hash' => { 'saturation' => 5, 'minimum_saturation' => 3 })
-    expect(toxicity(spell.dup, improved: true)).to eq([3, 3])
-    allow(app).to receive(:spell_variant_definition).and_return('effect_hash' => { 'saturation' => 3 })
-    expect(toxicity(spell.dup, improved: true).first).to eq(1)
+    expect(toxicity(spell, improved: true)).to eq([3, 3])
   end
 end

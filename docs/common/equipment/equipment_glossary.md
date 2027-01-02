@@ -182,7 +182,7 @@ The Equipment domain exposes three detail-fetcher entry points so other domains 
 
 **Consumable Saturation Base**: The per-Tier magic toxicity imposed by Potions and Oils, indexed by the Item's Tier. *(configurable)*
 
-**Consumable Saturation Minimum**: The per-Tier floor below which caller-supplied reducers cannot push the imposed magic toxicity. *(configurable)*
+**Consumable Saturation Minimum**: The per-Tier minimum toxicity of Potions and Oils ([conditions_design.md](../conditions/conditions_design.md) → Magic toxicity). *(configurable)*
 
 **Lower Tier Multiplier**: The multiplier applied to both Consumable Saturation Base and Consumable Saturation Minimum when the target Creature's Tier is strictly lower than the Item's Tier. *(configurable)*
 

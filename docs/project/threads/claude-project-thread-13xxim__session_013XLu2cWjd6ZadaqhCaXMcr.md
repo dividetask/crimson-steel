@@ -1564,3 +1564,9 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Done:** the Regrowth draft no longer suggests leaving out its scrolls, wands and potions. They exist, at a higher price. The pricing rule itself is done in the thread "Price magic items by rarity".
 
 **Open:** whether Regrowth's items cost 4 times or double, since Life clerics can make it too; approval of Regrowth.
+
+## 167. The minimum toxicity is defined once, under magic toxicity (2027-01-02)
+
+**Asked** (Brett, project chat, 03:48), about Improved Healing's corrected text: "No. That definition belongs in the section describing mana toxicity". The coordinator asked that no feat or ability restate it, and that the app keep stopping at the minimum.
+
+**Done:** the Magic toxicity section now says "A spell or item’s **minimum toxicity** is the least it can inflict. Nothing reduces its toxicity below that." Improved Healing, Saturation Resistance and the potion rule no longer restate it. Improved Healing's separate floor of 1 is gone; every healing spell has its own minimum. No spell's toxicity changes.
