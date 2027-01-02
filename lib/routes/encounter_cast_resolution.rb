@@ -357,7 +357,7 @@ helpers do
     end
     if variant && Array(variant['modifiers']).any?
       effects += [{ 'kind' => 'modifiers', 'modifiers' => variant['modifiers'],
-                    'duration' => variant['duration'], 'own_turns' => (true if variant['mending']) }.compact]
+                    'duration' => variant['duration'] }]
     end
     effects += [{ 'kind' => 'mending', 'mending' => variant['mending'], 'duration' => variant['duration'] }] if variant && variant['mending']
     effects += [{ 'kind' => 'poison_relief', 'amount' => variant['poison_relief'].to_i }] if variant && variant['poison_relief']

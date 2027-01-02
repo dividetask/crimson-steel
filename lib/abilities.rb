@@ -122,7 +122,7 @@ module Abilities
     mod = catalog.modifier_ability(name)
     return mod['modifiers'] || [] if mod
 
-    []
+    (catalog.stateful_ability(name) || {})['modifiers'] || []
   end
 
   # The Granted Ability that makes the Creature immune to +descriptor+ (an

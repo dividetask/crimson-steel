@@ -657,7 +657,7 @@ Effect Names:
 Trackers:
 
   regenerating:
-    description: "Each turn the creature mends minor damage equal to its tier plus 1, 1 moderate every 5 turns, and 1 major every hour, when any blindness is cured and any lost limbs regrow. Suppressed while it carries unhealed acid or fire damage (which still heals normally)."
+    description: "Each turn the creature mends minor damage equal to its tier plus 1, 1 moderate every 5 turns, and 1 major every hour, when any blindness is cured and any lost limbs regrow. Suppressed while it carries unhealed acid or fire damage (which still heals normally). It has a Morale bonus to saves against bleeding and poison of twice its tier."
     mechanics:
       - kind: display
         text: "Regeneration: tier + 1 minor per turn, 1 moderate every 5 turns, 1 major every hour, with any blindness cured and any lost limbs regrown; stops while unhealed acid or fire damage remains."

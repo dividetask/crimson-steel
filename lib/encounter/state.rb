@@ -3922,8 +3922,6 @@ end
         Array(eff[:modifiers]).each do |m|
           inst.apply_effect('target_key' => m[:target_key], 'bonus_type' => m[:bonus_type],
                             'amount' => m[:amount], 'ends_on_round' => m[:ends_on_round],
-                            'turns_left' => own_turns(target_id, m[:turns]),
-                            'metadata' => (m[:turns] ? { 'effect_name' => 'regrowth' } : {}),
                             'source_id' => "#{cast_source_id(spell)}:#{Array(m[:target_key]).join('+')}")
         end
         { kind: 'modifiers', modifiers: eff[:modifiers] }
@@ -3936,10 +3934,8 @@ end
     # modifier's `add` is evaluated against the caster bindings (literals pass
     # through; formulas like `caster_tier` resolve), a non-`all`
     # descriptor narrows the target_key, and a turns-based duration sets expiry.
-    # `own_turns`: it lasts that many of the target's turns, not Rounds.
     def resolve_modifier_effect(eff, binds)
-      turns = duration_turns(eff[:duration], binds) if eff[:own_turns]
-      ends  = modifier_ends_on_round(eff[:duration], binds) unless turns
+      ends = modifier_ends_on_round(eff[:duration], binds)
       mods = Array(eff[:modifiers]).filter_map do |raw|
         m = (raw.transform_keys(&:to_s) rescue raw)
         target = m['target'] or next
@@ -3948,7 +3944,7 @@ end
         next if amount.nil?
         descriptors = Array(m['descriptors']).map(&:to_s).reject { |d| d == 'all' }
         tkey = descriptors.empty? ? target.to_s : descriptors
-        { target_key: tkey, bonus_type: btype.to_s, amount: amount, ends_on_round: ends, turns: turns }.compact
+        { target_key: tkey, bonus_type: btype.to_s, amount: amount, ends_on_round: ends }
       end
       { kind: 'modifiers', modifiers: mods }
     end
