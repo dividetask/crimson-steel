@@ -136,7 +136,8 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
       wisdom(10)
       cast('Lesser Paralyze', save: 0)
       expect(target_conditions).to eq([{ name: 'paralyzed', turns_left: 4 }])
-      expect(@cond['2'].free_saves.size).to eq(1)
+      expect(@cond['2'].free_saves(at: 'end of turn').size).to eq(1)
+      expect(@cond['2'].free_saves(at: 'start of turn')).to eq([])
       @cond.delete('2')
       cast('Lesser Paralyze', save: 5)
       expect(target_conditions).to eq([])
@@ -149,18 +150,30 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
       @cond.delete('2')
       cast('Lesser Paralyze', save: 5)
       expect(target_conditions).to eq([{ name: 'hampered', turns_left: 4 }])
+      @cond['2'].end_free_save(@cond['2'].free_saves(at: 'end of turn').first[:key])
+      expect(target_conditions).to eq([])
     end
 
     it 'is not asked by Paralyze' do
       wisdom(20)
       cast('Paralyze', save: 0)
       expect(target_conditions.map { |c| c[:name] }).to eq(%w[paralyzed])
+      @cond['2'].end_free_save(@cond['2'].free_saves(at: 'end of turn').first[:key])
+      expect(target_conditions).to eq([])
     end
   end
 
   it 'lays the success Condition on a target that saves' do
     cast('Starburst', save: 5) # fail: blind, success: clouded_vision, rank turns
     expect(target_conditions).to eq([{ name: 'clouded_vision', turns_left: 4 }])
+  end
+
+  it 'Starburst: either Condition is saved against again, a step at a time, with a full turn action' do
+    { 0 => %w[blind clouded_vision], 5 => %w[clouded_vision dazzled] }.each do |successes, (name, leaves)|
+      @cond.delete('2')
+      cast('Starburst', save: successes)
+      expect(@cond['2'].break_free_conditions).to match([include(name: name, leaves: leaves, save: 'dex', main_action: false)])
+    end
   end
 
   it 'lays the fail Condition, not the success one, on a target that fails' do
@@ -201,15 +214,67 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     expect(@cond['2'].free_saves).to eq([])
   end
 
-  it 'leaves the casting attribute out of the damage of Fear' do
+  it 'leaves the casting attribute out of the damage of Fear and Overwhelming Grief' do
     require 'spell_detail'
     (2..3).each do |t|
       expect(SpellDetail.view(Abilities.lookup('Fear', axis_index: t))[:damage]).to eq('Successes + casting roll bonuses')
     end
+    expect(SpellDetail.view(Abilities.lookup('Despair', axis_index: 3))[:damage]).to eq('Successes + casting roll bonuses')
     expect(SpellDetail.view(Abilities.lookup('Fire', axis_index: 2))[:damage]).to eq('Successes + Half Mod + casting roll bonuses')
     dealt = ->(spell) { cast(spell, save: 0, commit: false)['applied'].find { |e| e['kind'] == 'damage' }['severity_map'].values.sum }
     allow(Equipment.instance).to receive(:metal_armor?).and_return(false)
     expect(dealt.call('Ball Lightning') - dealt.call('Standard Fear')).to eq(9) # half of 18
+    expect(dealt.call('Overwhelming Grief')).to eq(dealt.call('Improved Fear'))
+  end
+
+  it 'lays Despair with an end of turn save that ends it, at every Tier but 0' do
+    [['Despair', 0, 'despondent'], ['Crushing Despair', 0, 'despondent'],
+     ['Overwhelming Grief', 0, 'stunned'], ['Overwhelming Grief', 5, 'despondent']].each do |spell, save, condition|
+      @cond.clear
+      cast(spell, save: save)
+      expect(@cond['2'].free_saves(at: 'start of turn')).to eq([]), spell
+      due = @cond['2'].free_saves(at: 'end of turn')
+      expect(due.flat_map { |f| f[:conditions].map { |c| c.values_at(:name, :leaves) } }).to eq([[condition, nil]]), spell
+      @cond['2'].end_free_save(due.first[:key])
+      expect(target_conditions).to eq([])
+    end
+    @cond.clear
+    cast('Pang of Despair', save: 0)
+    expect(target_conditions.map { |c| c[:name] }).to eq(['despondent'])
+    expect(@cond['2'].free_saves).to eq([])
+  end
+
+  it 'asks for the save against a laughing fit at the end of the turn, and leaves the creature prone' do
+    { 'Laughing Fit' => [], 'Hideous Laughter' => ['prone'], 'Contagious Laughter' => ['prone'] }.each do |spell, left|
+      @cond.clear
+      cast(spell, save: 0)
+      expect(@cond['2'].free_saves(at: 'start of turn')).to eq([]), spell
+      @cond['2'].end_free_save(@cond['2'].free_saves(at: 'end of turn').first[:key])
+      expect(target_conditions.map { |c| c[:name] }).to eq(left), spell
+    end
+  end
+
+  it 'lays Confusion with an end of turn save that ends it, at every Tier but 0' do
+    ['Lingering Confusion', 'Confusion', 'Deep Confusion'].each do |spell|
+      @cond.clear
+      cast(spell, save: 0)
+      expect(@cond['2'].free_saves(at: 'start of turn')).to eq([]), spell
+      @cond['2'].end_free_save(@cond['2'].free_saves(at: 'end of turn').first[:key])
+      expect(target_conditions).to eq([]), spell
+    end
+    cast('Fleeting Confusion', save: 0)
+    expect(target_conditions.map { |c| c[:name] }).to eq(['confused'])
+    expect(@cond['2'].free_saves).to eq([])
+  end
+
+  it 'asks for the save against Call and Wrath of Kali Ma at the end of the turn, and a made one ends the paralysis' do
+    ['Call of Kali Ma', 'Wrath of Kali Ma'].each do |spell|
+      @cond.clear
+      cast(spell, save: 0)
+      expect(@cond['2'].free_saves(at: 'start of turn')).to eq([]), spell
+      @cond['2'].end_free_save(@cond['2'].free_saves(at: 'end of turn').first[:key])
+      expect(target_conditions).to eq([]), spell
+    end
   end
 
   it 'lays Fear with its end of turn save, one step down, at every Tier but 0' do
@@ -244,6 +309,17 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     saved = cast('Overwhelming Grief', save: 5)
     expect(Array(saved['applied']).select { |a| a['kind'] == 'damage' }).to eq([])
     expect(target_conditions.map { |c| c[:name] }).to eq(['despondent'])
+  end
+
+  it 'compels one creature with Beguiling Gift, and has the area covet the object from Tier 2, with a save each turn' do
+    { 'Curious Trinket' => ['compelled', 1, nil], 'Beguiling Gift' => ['compelled', 1, nil],
+      'Bone of Contention' => ['covetous', nil, 'wis'], 'Apple of Discord' => ['covetous', nil, 'wis'] }.each do |spell, (condition, turns, attr)|
+      @cond.clear
+      cast(spell, save: 0)
+      expect(target_conditions.map { |c| c[:name] }).to eq([condition]), spell
+      expect(target_conditions.first[:turns_left]).to eq(turns) if turns
+      expect(@cond['2'].free_saves(at: 'end of turn').map { |s| s[:attribute] }).to eq([attr].compact), spell
+    end
   end
 
   it 'leaves a despondent creature no movement and no reactions (Despair)' do

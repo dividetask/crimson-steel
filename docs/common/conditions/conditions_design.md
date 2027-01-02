@@ -71,11 +71,9 @@ A Creature that saved against a Spell takes none of its toxicity: the caller doe
 @player
 An **affliction** is an ongoing harm such as bleeding, a poison, a disease or a curse. Each has a **potency**, its strength. An affliction you already carry adds the new potency to its own.
 
-A spell that inflicts an affliction gives it a potency equal to the damage the spell deals, or would deal (Chapter 12), plus double the spell’s tier. The damage counts all your casting roll’s successes, less only those of a defense against an attack, and never less than 0. No save lowers the potency an affliction starts at. The affliction’s own saves come after, to resist its harm.
+A spell’s affliction has potency equal to the spell’s damage + double its tier. Saves do not lower it.
 
-Armor reduces damage, never potency. An affliction that enters through a wound (bleeding, a venomous bite, the thorns of Poisonous Vines) takes its potency from the damage dealt, so less damage means a lower potency, and no damage means no affliction. One that gets in another way (a cloud you breathe, the tiny spiders of Great Web) takes it from the damage the spell would deal, whatever you wear. Potency added on top, as a sneak attack adds it, counts in full if the hit deals any damage.
-
-A cloud of poison gives its potency again at the start of each turn a creature spends in it. Only the first adds your successes.
+An affliction that enters through a wound uses the damage after armor; no damage, no affliction. Any other ignores armor.
 
 An affliction resolves once every round or once every day, as its entry says. In combat, one that is due resolves at the start of your first turn of the round. If time is skipped, it resolves once for each interval that passed. When it resolves:
 
@@ -101,7 +99,7 @@ An affliction resolves once every round or once every day, as its entry says. In
 @player
 **Shock.** At the start of your turn, after your combat pool refills, each point of shock you carry takes one die out of it and is gone. Shock the pool cannot cover waits for your next turn.
 
-**Acid.** Acid damage is also added to your **acid counter**. At the start of each of your turns, divide the counter by {{Acid Counter Decay Divisor}}, rounding down, and take the result as minor damage. Your armor takes the same damage (Chapter 9). The counter ends at 0, or when the acid is washed off.
+**Acid.** Acid damage adds to your **acid counter**. At the start of each of your turns, halve the counter; you and your armor take that much minor damage. Washing ends it.
 
 *Example.* An acid hit deals you 7 damage, so your acid counter is 7. On your next turn it falls to 3 and you take 3 minor damage. The turn after, it falls to 1 and you take 1. Then it ends.
 
@@ -126,10 +124,10 @@ A condition's effects never apply to saves against that condition.
 | dazzled | {{conditions_effect_names.yaml > Effect Names > dazzled > mechanics > 0 > amount}} circumstance on attack rolls and Wisdom-based skill checks. |
 | clouded vision | Every creature has partial concealment against you. |
 | blind | You cannot see: every creature has full concealment against you, and sight-based perception fails. |
-| ringing ears | Initiative dice multiplied by {{conditions_effect_names.yaml > Effect Names > ringing_ears > mechanics > 0 > factor}}; {{conditions_effect_names.yaml > Effect Names > ringing_ears > mechanics > 1 > amount}} circumstance on casting checks for spells that need words. |
-| muffled hearing | Initiative dice multiplied by {{conditions_effect_names.yaml > Effect Names > muffled_hearing > mechanics > 0 > factor}}; {{conditions_effect_names.yaml > Effect Names > muffled_hearing > mechanics > 1 > amount}} circumstance on casting checks for spells that need words. |
-| deafened | You cannot hear. Initiative dice multiplied by {{conditions_effect_names.yaml > Effect Names > deafened > mechanics > 0 > factor}}; {{conditions_effect_names.yaml > Effect Names > deafened > mechanics > 1 > amount}} circumstance on casting checks for spells that need words. |
-| silenced | You cannot speak, or cast spells that need words. |
+| ringing ears | Initiative dice multiplied by {{conditions_effect_names.yaml > Effect Names > ringing_ears > mechanics > 0 > factor}}; {{conditions_effect_names.yaml > Effect Names > ringing_ears > mechanics > 1 > amount}} circumstance on casting checks for spells with verbal components. |
+| muffled hearing | Initiative dice multiplied by {{conditions_effect_names.yaml > Effect Names > muffled_hearing > mechanics > 0 > factor}}; {{conditions_effect_names.yaml > Effect Names > muffled_hearing > mechanics > 1 > amount}} circumstance on casting checks for spells with verbal components. |
+| deafened | You cannot hear. Initiative dice multiplied by {{conditions_effect_names.yaml > Effect Names > deafened > mechanics > 0 > factor}}; {{conditions_effect_names.yaml > Effect Names > deafened > mechanics > 1 > amount}} circumstance on casting checks for spells with verbal components. |
+| silenced | You cannot speak or cast spells with verbal components. |
 | partial concealment | Every ace on an attack or sight-based check against you, or made through the concealment, is rerolled. |
 | full concealment | Every success on an attack or sight-based check against you, or made through the concealment, is rerolled. |
 | unseen | Observers who cannot see you give you full concealment and are flatfooted against you. |
@@ -153,9 +151,11 @@ Dazzled, clouded vision and blind are one ladder, from least to most severe; so 
 | charmed | You treat the creature that charmed you as a trusted ally. |
 | enthralled | You want to do whatever the creature that enthralled you requests. |
 | compelled | You are forced to obey a command. |
+| covetous | You must have the object. You spend your turns taking it, by force if someone else holds it. While you hold it, you attack only those who try to take it. |
 | dominated | You obey the commands of the creature that dominates you. |
 | lulled | You take no aggressive action. It ends when a hostile action is aimed at you or an ally. |
 | despondent | You cannot move, and you have no reactions. |
+| dispassionate | You have no morale bonuses or penalties. Fear and other emotion effects on you are suppressed. Raging creatures immediately end their rage. |
 | challenged | You may attack only your challenger, who deals you extra damage. It ends if the challenger is out of range. |
 | hyped | +{{conditions_effect_names.yaml > Effect Names > hyped > mechanics > 0 > amount}} competency (focus) on damage; {{conditions_effect_names.yaml > Effect Names > hyped > mechanics > 1 > amount}} on attacks. |
 | frenzied | +{{conditions_effect_names.yaml > Effect Names > frenzied > mechanics > 0 > amount}} competency (focus) on damage; {{conditions_effect_names.yaml > Effect Names > frenzied > mechanics > 1 > amount}} on attacks. |
@@ -169,8 +169,8 @@ Ladders, from least to most severe: shaken, frightened, panicked; flustered, rat
 | Condition | Effect |
 | --- | --- |
 | distracted | One main action a turn instead of {{Main Actions Per Turn}}, and no reactions. |
-| sickened | {{conditions_effect_names.yaml > Effect Names > sickened > mechanics > 0 > amount}} circumstance on every check. You cannot eat, drink or use a potion. A creature that does not breathe is not affected. |
-| nauseated | You may only take a single move action each turn. No reactions. Affects only creatures that breathe. |
+| sickened | {{conditions_effect_names.yaml > Effect Names > sickened > mechanics > 0 > amount}} circumstance on every check. You cannot eat, drink or use potions. |
+| nauseated | You may only take a single move action each turn. No reactions. |
 | stunned | No main actions, no reactions, and an empty combat pool. |
 | paralyzed | You cannot move or act. |
 | unconscious | You cannot act and are unaware. Your Strength, Dexterity, Intelligence, Wisdom and combat pool are {{conditions_effect_names.yaml > Effect Names > unconscious > mechanics > 3 > value}}. |
@@ -513,6 +513,15 @@ Behavior: Scan `effects` for entries whose `target_key` matches. Group surviving
 Returns: a list of `(bonus_type, signed_amount)` pairs — at most two entries per Bonus Type (one positive, one negative). The shape matches what Dice Resolution's per-type stacking expects when passed in as the Roll's `bonus_penalty_list`.
 
 Removing a stronger Effect does not quietly promote a weaker one — the next *Get Modifiers* call just picks up whichever entry is now largest in magnitude on its sign.
+
+### Suppressed Effects
+
+An Effect Name with `suppresses:` (dispassionate) holds off, while it is on the Creature: every Modifier of its `modifier_types`, every Effect in its `effects`, and with `emotion_spells` every Effect laid by a Spell of the emotion subschool (`metadata.emotion`, set by the cast). It never holds off another Effect that itself suppresses.
+
+- **Held off** means the Modifiers and Mechanics count for nothing. The entries stay, run out and are saved against as before, are still named on the Creature, and count again when the suppressing Effect is gone.
+- The Creature's own Ability Modifiers of those types are held off too: a Barbarian's Fast Movement, Morale, adds no Speed.
+- *End Suppressed Effects* removes the held-off Effects, and leaves the Modifiers of the named types that belong to none (`ends_suppressed`, `../abilities/abilities_design.md` → *Save Spec*).
+- `ends_rage: true`: Encounter ends the Creature's rage as the Effect lands, and it is exhausted as after any rage. It cannot enter one while the Effect lasts.
 
 ### Create Zone Effect (`CREATE_ZONE_EFFECT`)
 

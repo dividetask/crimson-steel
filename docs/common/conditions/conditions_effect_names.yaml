@@ -73,6 +73,12 @@
 # when breaking free simply ends it, `{ leaves: <name> }` when it leaves
 # another Effect in its place (encounter_design.md, "Break Free").
 #
+# An Effect that holds others off carries `suppresses:` — the
+# `modifier_types` that no longer count, the Effect Names in `effects`, and
+# with `emotion_spells: true` whatever a Spell of the emotion subschool laid.
+# They keep running and count again once it is gone. `ends_rage: true` ends a
+# rage outright (conditions_design.md, "Suppressed Effects").
+#
 # Any Effect may carry `ladder: { less_severe: <name>, more_severe: <name> }`
 # naming the neighbouring rungs of a related series (shaken, frightened,
 # panicked). Absent keys mean that end of the ladder. `escalates: true`
@@ -168,7 +174,7 @@ Effect Names:
 
   # ---- Sick to the stomach: sickened → nauseated ----
   sickened:
-    description: "The target suffers a -1 Circumstance penalty on all checks, and cannot eat, drink or use a potion. A creature that does not breathe is not affected."
+    description: "-1 circumstance on every check. You cannot eat, drink or use potions."
     ladder: { more_severe: nauseated }
     mechanics:
       - kind: modifier
@@ -179,7 +185,7 @@ Effect Names:
         text: "Cannot eat, drink or use a potion."
 
   nauseated:
-    description: "You may only take a single move action each turn. No reactions. Affects only creatures that breathe."
+    description: "You may only take a single move action each turn. No reactions."
     ladder: { less_severe: sickened }
     mechanics:
       - kind: flag
@@ -382,6 +388,12 @@ Effect Names:
     mechanics:
       - kind: display
 
+  covetous:
+    description: "You must have the object. You spend your turns taking it, by force if someone else holds it. While you hold it, you attack only those who try to take it."
+    mechanics:
+      - kind: display
+        text: "Must have the object, and takes it by force. Holding it, attacks only those who try to take it. Resolved by the DM."
+
   dominated:
     description: "The target obeys the commands of the creature that dominates it."
     ladder: { less_severe: compelled }
@@ -500,6 +512,17 @@ Effect Names:
       - kind: flag
         flag: ends_when_attacked
 
+  dispassionate:
+    description: "You have no morale bonuses or penalties. Fear and other emotion effects on you are suppressed. Raging creatures immediately end their rage."
+    ends_rage: true
+    suppresses:
+      modifier_types: [Morale]
+      effects: [shaken, frightened, panicked, flustered, rattled, humiliated, despondent]
+      emotion_spells: true
+    mechanics:
+      - kind: display
+        text: "No morale bonuses or penalties, no rage. Fear and other emotion effects are suppressed."
+
   despondent:
     description: "Cannot move, and cannot take reactions."
     mechanics:
@@ -512,7 +535,7 @@ Effect Names:
         flag: cannot_react
 
   silenced:
-    description: "Cannot speak or cast spells that need words."
+    description: "Cannot speak or cast spells with verbal components."
     mechanics:
       - kind: flag
         flag: cannot_speak
@@ -666,11 +689,11 @@ Trackers:
   rage:
     mechanics:
       - kind: modifier
-        modifier_type: Circumstance
+        modifier_type: Morale
         amount: "1 + level / 3"
         applies_to: [damage_reduction]
       - kind: modifier
-        modifier_type: Circumstance
+        modifier_type: Morale
         amount: "1 + level / 2"
         applies_to: [damage_resilience]
       - kind: flag

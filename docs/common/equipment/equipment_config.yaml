@@ -69,7 +69,7 @@ Max Secondary Properties: 1
 Magic Hardness: 5
 Magic Durability: 20
 
-# Armor that has lost this share of its durability takes the penalty. The worse replaces the other.
+# Armor that has lost this share of its durability takes the penalty, off its damage reduction and its resilience alike. The worse replaces the other.
 Durability States:
   damaged: { lost: 0.25, penalty: 1 }
   broken: { lost: 0.5, penalty: 2 }

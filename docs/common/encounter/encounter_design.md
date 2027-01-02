@@ -170,10 +170,6 @@ Physical damage (bludgeoning, slashing and piercing) is split by severity (Chapt
 
 {{table: damage_type_effects.yaml > Damage Type Effects | columns: severity=Severity, effect=Effect, lighter=Penalty (lighter), heavier=Penalty (heavier) | label: Damage type}}
 
-A spell that also inflicts one of the **penalties** says so. The damage does not do it by itself.
-
-Necrotic damage heals undead by what it would have dealt: major wounds first, then moderate, then minor.
-
 Chapter 9 says what acid does to armor (*Hardness and durability*).
 
 Fire, cold, acid and electricity are **elemental** damage.
@@ -475,7 +471,7 @@ While a turn waits to be started, the Game Master is shown each Affliction Save 
 
 #### Free Saves
 
-A Condition laid by a Spell whose `target_escape_save` is a free action (Confusion) is saved against at the start of each of its Creature's turns, along with the Afflictions and under the same rules: who rolls it, the Game Master's approval, and landing when the turn starts.
+A Condition laid by a Spell whose `target_escape_save` is a free action is saved against at the start of each of its Creature's turns, along with the Afflictions and under the same rules: who rolls it, the Game Master's approval, and landing when the turn starts.
 
 - **Due** at the start of every turn the Creature takes while the Condition lasts, the first being its next turn after the cast. Each is made once a turn. Outside Combat none is rolled.
 - **One Save per Spell**, however many Conditions the Spell laid.
@@ -487,7 +483,7 @@ A Condition laid by a Spell whose `target_escape_save` is a free action (Confusi
 
 #### Saves at the end of a turn
 
-A Free Save whose `target_escape_save` has `when: end of turn` (Fear, Mockery) is made at the end of each of its Creature's turns instead, the turn the Condition was laid in included when it is the Creature's own.
+A Free Save whose `target_escape_save` has `when: end of turn` (Fear) is made at the end of each of its Creature's turns instead, the turn the Condition was laid in included when it is the Creature's own.
 
 - **The turn waits to end.** Ending the turn of a Combatant that owes one sets `turn_ending`: the turn is over and offers no action, but has not passed on. The Saves are rolled, approved and changed as those at the start of a turn are, and kept in `turn_saves`. They land when the Game Master ends the turn, before *Advance Turn* and so before its Per-Turn Cleanup counts a turn off.
 - A Condition stepped down keeps the turns it had left and is saved against again at the end of the next turn.
@@ -626,10 +622,12 @@ Returns: whether it was freed, the Condition, what was left in its place, the di
 
 #### Save Again
 
-A Condition laid by a Spell whose `target_escape_save` has a full turn action (Blinding Flash) is broken free of by a save instead (`../abilities/abilities_design.md` → *Target Escape Save*). The Condition carries the escape save in its metadata (`escape`), so the Creature can still save after the cast is over.
+A Condition laid by a Spell whose `target_escape_save` has a full turn action (Blinding Flash, Gag) or a Main Action is broken free of by a save instead (`../abilities/abilities_design.md` → *Target Escape Save*). The Condition carries the escape save in its metadata (`escape`), so the Creature can still save after the cast is over.
 
 - **The option** is *Save Again (<Condition>)*, in Break Free's place.
 - **The roll** is the named Saving Throw at its Dice Cap, with the Creature's own save Modifiers, less the Condition's own (`../conditions/conditions_design.md` → *Conditions*). It costs no Combat Pool, and Luck may be spent on it.
+- **Once a turn.** A Creature saves again once on each of its turns, whatever it is saving against.
+- **A Main Action** (`action: main`) spends one of the turn's Main Actions and ends the full round attack, whether or not the save is made.
 - **A full turn action.** It is refused unless every Main Action of the turn is still unspent. It spends all of them and ends the full round attack, whether or not the save is made.
 - **A made save** reaches the Default Success Threshold. It ends the Condition, or, with `on_success: step_down`, lays the next less severe step of the Condition's ladder for the turns it had left (blind → clouded vision → dazzled → none). The step keeps the escape save, so the Creature can save against it on a later turn.
 
@@ -1043,6 +1041,8 @@ A Saving Throw is the defender's response to an effect that targets a Save Attri
 
 **A Saving Throw is a Free Action**. It spends no Reaction: a Combatant that rolled one still has its Reaction in that Main Action. It is its roller's own action, so its roller has no Reaction to it, nor to a Reaction another Combatant makes to it (*A Reaction Spell → Never in the caster's own action*). A Combatant rolling a save against bleeding spends no Luck on that save, and answers nobody who reacts to it.
 
+**A Saving Throw its roller chooses to fail** is not rolled: it is a failure, never a fumble. Drinking a Potion is that choice, so its drinker is asked no Save.
+
 **No Strength or Dexterity save without Reactions**. A Combatant for whom *Creature Can React?* is false rolls no Strength or Dexterity Saving Throw: it fails it. Its other Saving Throws are rolled as always — a pinned or paralyzed Combatant does not save against a burst of fire, and does save against bleeding.
 
 **TODO — a Saving Throw in the middle of a Long Cast**. Rolling one may make the cast fail, or ask a Concentration Save of its caster. Undecided: until then the caster follows the two rules above, and the cast is untouched.
@@ -1185,7 +1185,7 @@ A second cast of the same Spell by the same caster places a Zone of its own; the
 
 `no_main_actions` wins when both apply. A turn that begins with fewer than `MAIN_ACTIONS_PER_TURN` Main Actions has no full round attack (`weapon_attacks_only` starts `false`).
 
-A stunned Creature keeps its place in the order: its turn comes up with no Main Actions and an empty Combat Pool (the Condition sets its Combat Pool to nothing, which *Get Combat Pool* reads through Conditions' *Adjust Value*). A Target Escape Save is offered whatever the Condition takes away: a stunned Creature still makes a full turn one (*Break Free → Save Again*), and a free one (Hideous Laughter) is rolled before the turn starts, so a Creature that makes it has its whole turn. A Creature whose Condition carries `cannot_act` (paralyzed, unconscious) is skipped (*A Creature that cannot act is skipped, not passed over*, above); the Dead are passed over.
+A stunned Creature keeps its place in the order: its turn comes up with no Main Actions and an empty Combat Pool (the Condition sets its Combat Pool to nothing, which *Get Combat Pool* reads through Conditions' *Adjust Value*). A Target Escape Save is offered whatever the Condition takes away: a stunned Creature still makes a full turn one (*Break Free → Save Again*), and a free one is rolled before the turn starts, so a Creature that makes it has its whole turn, or as the turn ends (Hideous Laughter), so the turn is lost whatever it rolls. A Creature whose Condition carries `cannot_act` (paralyzed, unconscious) is skipped (*A Creature that cannot act is skipped, not passed over*, above); the Dead are passed over.
 
 **Move only.** While one of the Creature's Conditions carries `move_only` (nauseated), the only action it is offered is a Move, and End Turn: no other Main Action, no *Break Free*, and no Bonus or Free Action (a Draw, a Five-Foot Step, a conjured weapon's free attack). Ending a Spell or a Long Cast takes no action, so it stays.
 

@@ -238,8 +238,8 @@ RSpec.describe 'Encounter::State special actions' do
       # ...and its Modifiers resolve to concrete amounts at level 5:
       #   damage_reduction  = 1 + floor(5/3) = 2
       #   damage_resilience = 1 + floor(5/2) = 3
-      expect(cond.get_modifiers('damage_reduction')).to eq([['Circumstance', 2]])
-      expect(cond.get_modifiers('damage_resilience')).to eq([['Circumstance', 3]])
+      expect(cond.get_modifiers('damage_reduction')).to eq([['Morale', 2]])
+      expect(cond.get_modifiers('damage_resilience')).to eq([['Morale', 3]])
       expect(cond.active_effect_names).to include('rage')
     end
 

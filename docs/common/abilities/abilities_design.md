@@ -33,7 +33,7 @@ Sibling domains:
 
 An **advanced** spell can be learned only from classes that allow it and never from feats; clerics may learn those cast with invocation. A **language-dependent** spell does nothing to a target that cannot understand you. A **mind-affecting** spell works on the mind, as every enchantment spell does, and reaches even an ethereal creature in full. A **willing** spell does nothing to a creature that refuses it.
 
-**Components.** Unless its entry says otherwise, a spell needs words and gestures: you cannot cast it if you cannot speak, or cannot move your hands freely.
+**Components.** Unless its entry says otherwise, a spell has verbal and somatic components (words and gestures): you cannot cast it if you cannot speak, or cannot move your hands freely.
 
 ### Schools
 
@@ -334,6 +334,7 @@ A Spell's own `tier` in an `add` Formula is the `tier` its Effect Hash reads (*E
 | `condition_durations` | mapping or absent | A duration of its own for a Condition this Save lays, by Effect Name: Stiffen hampers for its whole duration, and a fumble stuns for 1 turn. |
 | `above` | mapping or absent | Other results for a target whose score in `attribute` is higher than `score`: `{ attribute, score, <outcome_key>… }`, `fail` required. They replace every result of the Save Spec for that target. The score is the Effective Attribute, Ability Damage taken off (Lesser Paralyze: a Creature whose Wisdom is drained to 10 can be paralyzed). |
 | `attacked_alone` | bool | Default `false`. A Condition this Save lays that ends when its Creature or an ally is attacked (lulled) ends only when the Creature itself is (Calm Crowd). |
+| `ends_suppressed` | bool | Default `false`. What the Condition this Save lays suppresses ends, fear and emotion effects alike (Perfect Order; `../conditions/conditions_design.md` → *Suppressed Effects*). |
 | `damage_on_success` | `none` | A made save takes none of the Spell's default damage, where it otherwise takes half (Overwhelming Grief). |
 | `success_duration` | Duration or absent | How long the Conditions of a made Save last, when that is not as long as a failed one's (Lesser Jingle: 1 turn). |
 | `deepens` | list of Effect Names or absent | On an Area's `on_enter` or `on_end_of_turn`: the steps a failed Save takes its creature down, one at a time, from the last it carries. It replaces `fail` and `fumble` there. A last step that is no Condition is the Game Master's (Quicksand: held, pinned, buried). |
@@ -405,10 +406,10 @@ On each of its caster's turns while the Spell lasts, the turn it is cast on incl
 | Field | Type | Description |
 |---|---|---|
 | `action` | string | Activation Time string for the action the target spends on its own turn. |
-| `when` | enum | Free saves only: `start of turn` (default) or `end of turn` (Fear, Mockery), the point of each of the target's turns the save is made at. |
+| `when` | enum | Free saves only: `start of turn` (default) or `end of turn` (Fear), the point of each of the target's turns the save is made at. |
 | `attribute` | enum | Save attribute the target re-rolls. One of `str`, `dex`, `con`, `int`, `wis`, `cha`. |
 | `ends` | list of Effect Name | Free saves only: the Conditions a made save ends, of those the Spell laid; the others stay (Hideous Laughter: `[stunned]`, its target stays prone). All of them when absent. |
-| `on_success` | enum | `end` (default): a made save ends the effect. `step_down`: it moves the Spell's Condition one step down its ladder (blind → clouded vision → dazzled → none). `end_of_turn` (free saves only): what the save ends lasts until the end of the turn it was made in (Call of Kali Ma). A full turn action save is offered as *Save Again* (`../encounter/encounter_design.md` → *Break Free → Save Again*); a free one is rolled with the Affliction Saves before the turn starts, or before it ends (→ *Free Saves*, *Saves at the end of a turn*). |
+| `on_success` | enum | `end` (default): a made save ends the effect. `step_down`: it moves the Spell's Condition one step down its ladder (blind → clouded vision → dazzled → none). `end_of_turn` (free saves only): what the save ends lasts until the end of the turn it was made in. A Main Action or full turn action save is offered as *Save Again* (`../encounter/encounter_design.md` → *Break Free → Save Again*); a free one is rolled with the Affliction Saves before the turn starts, or before it ends (→ *Free Saves*, *Saves at the end of a turn*). |
 
 Resolution is caller-side: Combat presents the option to the target on its turn, whatever the effect takes away from that turn, and it is then the only action the turn offers a target that cannot otherwise act (`../encounter/encounter_design.md` → *A Creature that cannot act is skipped, not passed over*). On success, the effect ends.
 

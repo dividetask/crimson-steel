@@ -78,6 +78,8 @@ Critical successes and fumbles still happen in an opposed check. Skill and attri
 @player
 A **saving throw**, or **save**, resists something done to you: a spell, a poison, a trap. Most saves are named for an attribute: a Dexterity save, a Strength save. Some spells let a skill stand in, such as a sense motive save against a spell or a lore check against an illusion. The creature saving is the primary roller and saves when the check succeeds. Resisting a combat maneuver is not a save (Chapter 10).
 
+You can choose to fail a save. Willingly drinking a potion counts as choosing to fail any save it asks of you.
+
 When a creature or a trap causes the save, its roll hinders yours. Nothing rolls against a save from bleeding, a poison already in your blood or a lingering spell, but the inherent bonus of the creature that caused it still counts against you as a penalty.
 
 A spell that catches several creatures gives each of them a separate save. The caster throws once, and that throw hinders every save. Its TN can differ from one target to the next, because each target’s bonuses cross over to it differently.

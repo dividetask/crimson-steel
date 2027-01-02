@@ -12,7 +12,7 @@ RSpec.describe 'A Potion or a Scroll, cast by whoever uses it', type: :request d
   def app = Sinatra::Application
 
   POTION_CARRIED = [['Potion of Heal', 0, 3], ['Potion of Heal', 1, 1], ['Scroll of Heal', 0, 1],
-                    ['Potion of Expeditious Retreat', 1, 1]].freeze
+                    ['Potion of Expeditious Retreat', 1, 1], ['Potion of Recharge', 1, 1], ['Scroll of Recharge', 1, 1]].freeze
   HEAL_PETTY = 'Heal Petty Wounds'.freeze
 
   let(:tmp) { Dir.mktmpdir('potion-cast') }
@@ -109,6 +109,16 @@ RSpec.describe 'A Potion or a Scroll, cast by whoever uses it', type: :request d
   def applied(out) = out['targets'].flat_map { |t| t['applied'].map { |a| a['kind'] } }
   def bleeding = (conditions.state.afflictions['bleeding'] || {})[:potency].to_i
   def channel_names = phone_options.select { |o| o['key'].start_with?('cast:channel:') }.map { |o| o['name'] }
+
+  it 'asks its drinker no Save, as a Scroll of the same Spell does (encounter_design.md → Saving Throws)' do
+    get "/encounter/item_builder?actor_id=#{@mine[:id]}", {}, dm_env
+    steps = JSON.parse(CGI.unescapeHTML(last_response.body.match(/data-builder="([^"]*)"/)[1]))['steps']
+    asked = lambda do |type|
+      steps.find { |s| s['key'] == 'defense' }['options_map']["#{@mine[:id]}|#{items.fetch([type, 1])[:key]}"].map { |o| o['label'] }
+    end
+    expect(asked.call('Potion of Recharge')).to eq(['No save (potion)'])
+    expect(asked.call('Scroll of Recharge').first).to start_with('Charisma save')
+  end
 
   describe 'its rank (Potion Minimum Rank)' do
     it 'is at least the Formula of the Potion\'s Tier, Tier 0 counting as a half' do

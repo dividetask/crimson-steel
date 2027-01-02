@@ -324,7 +324,7 @@ RSpec.describe 'Saves at the start of a turn', type: :request do
       expect(conditions(wolf).free_saves).to eq([])
     end
 
-    it 'ends only what its Spell names (`ends`): Hideous Laughter leaves its target prone' do
+    it 'ends only what its Spell names (`ends`), and leaves the rest' do
       lay(wolf, %w[stunned prone], escape: { 'ends' => %w[stunned] })
       expect(conditions(wolf).free_saves.first[:conditions].map { |c| c[:name] }).to eq(%w[stunned])
       set_result(wolf, false)
@@ -388,9 +388,9 @@ RSpec.describe 'Saves at the start of a turn', type: :request do
       expect(conditions(wolf).free_saves.size).to eq(1)
     end
 
-    it 'gives both paralyzing Tiers of Call of Kali Ma that save' do
+    it 'gives both paralyzing Tiers of Call of Kali Ma a save at the end of the turn' do
       [2, 3].each do |tier|
-        expect(Abilities.lookup('Call of Kali Ma', axis_index: tier)['target_escape_save']).to include('action' => 'free', 'on_success' => 'end_of_turn')
+        expect(Abilities.lookup('Call of Kali Ma', axis_index: tier)['target_escape_save']).to eq('action' => 'free', 'when' => 'end of turn', 'attribute' => 'con')
       end
     end
 
@@ -462,6 +462,25 @@ RSpec.describe 'Saves at the start of a turn', type: :request do
         fear(wolf)
       end
       expect(seen).to eq([['frightened'], ['shaken'], []])
+    end
+
+    { 'stunned' => 'Despair', 'paralyzed' => 'Paralysis' }.each do |name, spell|
+      it "is owed by a #{name} creature too, whose turn is lost (#{spell})" do
+        esc = { 'action' => 'free', 'when' => 'end of turn', 'attribute' => 'wis', 'spell' => spell, 'caster_tier' => 3 }
+        conditions(wolf).apply_named_effect(name, source_id: "encounter:cast:#{spell}:#{name}", turns: 4, metadata: { 'escape' => esc })
+        es.set_acting_combatant(wolf[:id])
+        dm_post('/encounter/start_turn') unless es.turn_started?(wolf[:id])
+        expect(panel).to include('>End Turn<')
+        expect(panel).not_to match(/>\s*(Attack|Move|Cast)\s*</) if name == 'paralyzed'
+        expect(es.main_actions_remaining(wolf[:id])).to eq(0) if name == 'stunned'
+        dm_post('/encounter/advance_turn')
+        expect(es.acting_combatant_id).to eq(wolf[:id])
+        expect(panel).to include("#{name.capitalize} (#{spell})", 'ta-roll-saves')
+        es.note_turn_save(wolf[:id], "free_save_encounter_cast_#{spell.downcase}", dois: 3, amount: 0)
+        dm_post('/encounter/start_turn')
+        expect(conditions(wolf).active_conditions.map { |x| x[:name].to_s }).not_to include(name)
+        expect(es.acting_combatant_id).not_to eq(wolf[:id])
+      end
     end
 
     it 'leaves the Condition when failed' do

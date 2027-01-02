@@ -17,6 +17,7 @@ Acid:
   subschool: conjuration
   descriptors: [acid]
   damage_type: acid
+  domains: [Ruin]
   skills: [arcana, druidic]
   save: [{ attribute: dex, fail: full, success: halved }]
   # Elemental Ladder (abilities design) sets shape, range, damage_mod and
@@ -36,6 +37,7 @@ Electricity:
   subschool: elemental
   descriptors: [electricity]
   damage_type: electricity
+  domains: [Tempest]
   skills: [arcana, druidic]
   save: [{ attribute: dex, fail: full, success: halved }]
   # Elemental Ladder (abilities design) sets shape, range, damage_mod and
@@ -55,6 +57,7 @@ Cold:
   subschool: elemental
   descriptors: [cold]
   damage_type: cold
+  domains: [Water]
   skills: [arcana, druidic]
   save: [{ attribute: dex, fail: full, success: halved }]
   # Elemental Ladder (abilities design) sets shape, range, damage_mod and
@@ -152,7 +155,7 @@ Grudge:
   properties: [mind_affecting]
   subschool: emotion
   descriptors: [emotional]
-  domains: [Vengeance]
+  domains: [Vengeance, Glory]
   skills: [arcana, perform_]
   range: Close
   target: "1"
@@ -181,14 +184,56 @@ Despair:
   range: Close
   target: "1"
   save: [{ attribute: wis, fail: despondent, success: "0" }]
-  target_escape_save: { action: free, attribute: wis }
+  target_escape_save: { action: free, when: end of turn, attribute: wis }
   duration: rank turns
   variant_overrides:
     - { duration: 1 turn, target_escape_save: null, description: "Target creature makes a save or is despondent." }
-    - { description: "Target creature makes a save or is despondent. At the start of each of its turns, it makes another save to end the grief." }
-    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: point }, description: "Every creature in the area makes a save or is despondent. At the start of each of its turns, it makes another save to end the grief." }
-    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point, foes: true }, damage_type: emotional, damage_mod: quarter, save: [{ attribute: wis, fail: stunned, success: despondent, damage_on_success: none }], description: "Every enemy in the area makes a save or takes emotional damage and is stunned by grief; on a success it takes no damage and is despondent. At the start of each of its turns, it makes another save to end the grief." }
+    - { description: "Target creature makes a save or is despondent. At the end of each of its turns, a save ends the grief." }
+    - { range: Medium, target: null, area: { shape: circle, size: 2, anchor: point }, description: "Every creature in the area makes a save or is despondent. At the end of each of its turns, a save ends the grief." }
+    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point, foes: true }, damage_type: emotional, damage_mod: none, save: [{ attribute: wis, fail: stunned, success: despondent, damage_on_success: none }], description: "Every enemy in the area makes a save or takes emotional damage and is stunned by grief; on a success it takes no damage and is despondent. At the end of each of its turns, a save ends the grief." }
   description: "Immobilize creatures with grief."
+
+Beguiling Gift:
+  type: spell
+  tier: [0, 1, 2, 3]
+  name: [Curious Trinket, Beguiling Gift, Bone of Contention, Apple of Discord]
+  school: enchantment
+  properties: [mind_affecting]
+  subschool: compulsion
+  domains: [Greed, Madness]
+  skills: [arcana, perform_]
+  range: Close
+  target: "1"
+  save: [{ attribute: wis, fail: compelled, success: "0" }]
+  duration: 1 turn
+  variant_overrides:
+    - { description: "Offer an object to target creature, or choose an unattended object within reach of target creature. It makes a save or takes the object and examines it." }
+    - { description: "As Curious Trinket, but the unattended object can be anywhere the creature can get to this turn, and it must use the object if able. If the object isn't made for combat, the creature covets it and defends it." }
+    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point, zone: false }, save: [{ attribute: wis, fail: covetous, success: "0" }], target_escape_save: { action: free, when: end of turn, attribute: wis }, duration: rank turns, description: "As Beguiling Gift, but you can choose any object within range, even one another creature is holding or wearing. The target takes it by force if it must. Every other creature in the area makes a save or covets the object. At the end of each of its turns, an affected creature makes a save to end the effect on itself." }
+    # Its Zone shows the area to the DM, who asks the save of an enemy that enters.
+    - { range: Medium, target: null, area: { shape: circle, size: 6, anchor: point, foes: true }, save: [{ attribute: wis, fail: covetous, success: "0" }], target_escape_save: { action: free, when: end of turn, attribute: wis }, duration: rank turns, description: "As Bone of Contention, but it affects only enemies, including any that enter the area." }
+  description: "Make creatures covet an object."
+
+Dispassion:
+  type: spell
+  tier: [0, 1, 2, 3]
+  name: [Detachment, Dispassion, Cold Order, Perfect Order]
+  school: enchantment
+  properties: [mind_affecting]
+  subschool: emotion
+  descriptors: [emotional]
+  domains: [Order]
+  skills: [arcana, perform_]
+  range: Close
+  target: "1"
+  save: [{ attribute: wis, fail: dispassionate, success: "0" }]
+  duration: rank turns
+  variant_overrides:
+    - { duration: 1 turn, description: "Target creature makes a save or is dispassionate." }
+    - { description: "Target creature makes a save or is dispassionate." }
+    - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point }, description: "Every creature in the area makes a save or is dispassionate." }
+    - { range: Long, target: null, area: { shape: circle, size: 6, anchor: point }, duration: rank minutes, save: [{ attribute: wis, fail: dispassionate, success: "0", ends_suppressed: true }], description: "Every creature in the area makes a save or is dispassionate, and fear and other emotion effects on it end." }
+  description: "Strip creatures of emotion."
 
 Fetch:
   type: spell
@@ -196,6 +241,7 @@ Fetch:
   name: [Fetch, Snatch, Sleight of Space, Plunder]
   school: convergence
   subschool: translocation
+  domains: [Greed]
   skills: [arcana]
   activation_time: bonus
   range: Medium
@@ -243,6 +289,7 @@ Warded Walls:
   target: object
   duration: permanent
   # Learned mostly by NPCs.
+  domains: [Hearth]
   skills: [craft_masonry, craft_carpentry, craft_glasswork]
   variant_overrides:
     - description: "Enchant up to rank*100 square feet of walls, floors, ceilings, doors or windows built with the craft. Free spirits of Tier 0 cannot pass through them; spirits already inside stay inside. An opening is a gap unless it is filled by a closed warded door or window. A full charge costs 1 mana per 100 square feet and lasts 1 day. Without a charge the magic lies dormant and blocks nothing until it is recharged. If it stays dormant for 1 week, it unravels."
@@ -372,12 +419,12 @@ Resist Energy:
   school: resonance
   subschool: warding
   polarity: positive
-  domains: [Protection]
+  domains: [Protection, Fire, Tempest, Water] # the last three for one energy each: description_prefix
   skills: [arcana, druidic]
   range: Touch
   target: "1"
   duration: rank minutes
-  description_prefix: "Choose acid, cold, electricity or fire. Choosing fire also covers heat."
+  description_prefix: "Choose acid, cold, electricity or fire. Choosing fire also covers heat. Learned through the Fire domain, it covers only fire; through Tempest, only electricity; through Water, only cold."
   variant_overrides:
     - { duration: rank hours, description: "Target creature takes 2 less damage from the chosen energy each time it is dealt, and gains a +1 Guidance bonus on saves against effects with its descriptor." }
     - { description: "Target creature takes 5 less damage from the chosen energy each time it is dealt, and gains a +2 Guidance bonus on saves against effects with its descriptor." }
@@ -479,6 +526,7 @@ Detect Magic:
   range: 60
   target: self
   duration: rank minutes
+  domains: [Knowledge]
   skills: [perform_, arcana]
   variant_overrides:
     - { range: Touch, target: object, description: "Detects every stationary magical aura that is not hidden on a creature or object you touch." }
@@ -498,6 +546,7 @@ Light:
   range: Close
   target: "1"
   duration: rank hours
+  domains: [Light]
   skills: [arcana, perform_]
   effect_hash:
     radius: [20, 30, 60, 60]   # feet
@@ -575,6 +624,7 @@ Recharge:
       fail: "0"
       success: "0"
   duration: instant
+  domains: [Artifice]
   skills: [arcana, perform_]
   items: [potion, oil]
   effect_hash:
@@ -704,7 +754,7 @@ Paralysis:
       fail: paralyzed
       success: "0"
       above: { attribute: wis, score: 10, fail: stunned, success: hampered }
-  target_escape_save: { action: free, attribute: wis }
+  target_escape_save: { action: free, when: end of turn, attribute: wis }
   duration: rank turns
   variant_overrides:
     - save:
@@ -723,12 +773,12 @@ Paralysis:
           condition_durations: { paralyzed: "1 turn", stunned: "1 turn" }
       target_escape_save: null
       description: "Target creature makes a save or is paralyzed for one round and hampered for the remaining duration. A creature with a Wisdom higher than 10 is stunned for one round instead of paralyzed."
-    - description: "Target creature makes a save or is paralyzed. A creature with a Wisdom higher than 10 is stunned on a failed save, and hampered on a successful one. At the start of each of its turns, an affected creature makes another save to end the effect."
+    - description: "Target creature makes a save or is paralyzed. A creature with a Wisdom higher than 10 is stunned on a failed save, and hampered on a successful one. At the end of each of its turns, a save ends the effect."
     - save:
         - attribute: wis
           fail: paralyzed
           success: "0"
-      description: "Target creature makes a save or is paralyzed. At the start of each of its turns, it makes another save to end the effect."
+      description: "Target creature makes a save or is paralyzed. At the end of each of its turns, a save ends the effect."
   description: "Lock a creature's muscles so it cannot move."
 
 Silence:
@@ -775,7 +825,8 @@ Silence:
       area: null
       alt_target: null
       duration: "rank turns"
-      description: "Target creature makes a save or is silenced."
+      target_escape_save: { action: full turn, attribute: wis }
+      description: "Target creature makes a save or is silenced. Once on each of its turns, it can spend a full round action to make another save, ending the silence on a success."
     - description: "Complete silence fills the area, centered on a creature or point. A creature target carries the area with it and makes a save to negate the spell; creatures inside an area cast on a point get no save. No sound issues from, enters, or passes through the area, and no one inside can cast the spells they know without Silent Spell."
     - range: Long
       alt_target: [point, object]
@@ -807,6 +858,7 @@ Languages:
   name: [Childish Speech, Emergency Languages, Comprehend Languages, Fluent Languages]
   school: augury
   subschool: telepathy
+  domains: [Knowledge]
   skills: [arcana]
   range: Close
   target: "1"
@@ -870,8 +922,9 @@ Hideous Laughter:
       fail: [stunned, prone]
       success: "0"
   # A made save ends the fit; the creature is still on the ground.
-  target_escape_save: { action: free, attribute: wis, ends: [stunned] }
+  target_escape_save: { action: free, when: end of turn, attribute: wis, ends: [stunned] }
   duration: rank turns
+  domains: [Chaos]
   skills: [arcana, perform_]
   variant_overrides:
     - range: Close
@@ -887,10 +940,10 @@ Hideous Laughter:
         - attribute: wis
           fail: distracted
           success: "0"
-      target_escape_save: { action: free, attribute: wis }
-      description: "Target creature makes a save or is distracted by a laughing fit. At the start of each of its turns, it makes another save to end the fit."
-    - description: "Target creature makes a save or falls prone and is effectively stunned by a laughing fit. At the start of each of its turns, it makes another save to end the fit."
-    - description: "As Hideous Laughter, but the laughter spreads. Each creature adjacent to an affected creature, when the spell is cast or at the end of its own turn, must make a save or be affected too."
+      target_escape_save: { action: free, when: end of turn, attribute: wis }
+      description: "Target creature makes a save or is distracted by a laughing fit. At the end of each of its turns, a save ends the fit."
+    - description: "Target creature makes a save or falls prone, stunned by a laughing fit. At the end of each of its turns, a save ends the fit."
+    - description: "As Hideous Laughter, but the laughter spreads. Each creature next to an affected one when the spell is cast, or at the end of its own turn, makes a save or is affected too. A creature makes only one save a turn."
   description: "Laughter that creatures cannot hold back."
 
 Illusion of Calm:
@@ -944,6 +997,7 @@ Entangle:
   range: [Close, Long, Long, Long]
   save: [{ attribute: str, fail: [hampered, held], success: hampered }]
   duration: ["1 turn", "rank minutes", "rank minutes", "rank minutes"]
+  domains: [Nature]
   skills: [druidic]
   variant_overrides:
     - area: { shape: square, size: 2, texture: entangle.png, on_enter: [{ attribute: str, fail: [hampered, held], success: hampered, duration: 1 turn }], on_end_of_turn: [{ attribute: str, fail: [hampered, held], success: hampered, duration: 1 turn }] }
@@ -1061,6 +1115,7 @@ Calm:
       fail: lulled
       success: "0"
   duration: "1 turn"
+  domains: [Harmony, Hearth, Order]
   skills: [arcana, perform_]
   variant_overrides:
     - description: "Target creature makes a save or is lulled."
@@ -1159,6 +1214,7 @@ Grasp:
   range: Close
   target: ["1", "1", "1", null]
   duration: [rank turns, rank turns, rank minutes, rank minutes]
+  domains: [Strength]
   skills: [perform_]
   # One use of one Skill: twice the Tier (abilities_design.md → How big a bonus is).
   effect_hash:
@@ -1187,6 +1243,7 @@ Surface Thoughts:
       fail: "0"
       success: "0"
   duration: [rank turns, rank turns, rank minutes, rank minutes]
+  domains: [Truth]
   skills: [arcana]
   channel:
     mode: fire
@@ -1249,6 +1306,7 @@ Timely Inspiration:
   range: Close
   target: "1"
   duration: instant
+  domains: [Glory, Hope]
   skills: [perform_brass, perform_dance, perform_sing]
   # A Scroll takes a main action on its reader's own turn: too late for a check already rolled.
   no_scroll: true
@@ -1446,13 +1504,13 @@ Healing Word:
     - { description: "Prevent 4 damage per success after damage is rolled." }
   description: "Prevent damage dealt from an attack."
 Blind:
-  # Tier names drafted for review.
   type: spell
   tier: [0, 1, 2, 3]
-  name: [Fleeting Blindness, Clouded Sight, Blind, Mass Blind]
+  name: [Hazy Sight, Clouded Sight, Blind, Mass Blind]
   school: pneumancy
   subschool: soul
-  skills: [arcana]
+  descriptors: [evil]
+  skills: [invocation, restricted_magic]
   range: Medium
   target: "1"
   save:
@@ -1461,7 +1519,7 @@ Blind:
       success: "0"
   duration: permanent
   variant_overrides:
-    - { duration: 1 turn, description: "Target creature makes a save or is blinded." }
+    - { duration: rank turns, save: [{ attribute: wis, fail: clouded_vision, success: "0" }], description: "Target creature makes a save or has clouded vision." }
     - { duration: rank minutes, save: [{ attribute: wis, fail: clouded_vision, success: "0" }], description: "Target creature makes a save or has clouded vision." }
     - { description: "Target creature makes a save or is blinded." }
     - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in the area makes a save or is blinded." }
@@ -1521,16 +1579,16 @@ Deadly Cloud:
   variant_overrides:
     - save: [{ attribute: con, fail: distracted, success: "0" }]
       area: { shape: square, size: 1, anchor: point, texture: obscuringmist.png }
-      description: "Foul vapor fills the area. Each creature in it makes a save or is distracted by retching."
+      description: "Foul vapor fills the area. Each creature in it makes a save or is distracted by retching. Affects only creatures that breathe."
     - target: "1"
       affliction: choking_death
-      description: "Target creature is inflicted with choking death."
+      description: "Target creature is inflicted with choking death. Affects only creatures that breathe."
     - affliction: choking_death
       area: { shape: square, size: 2, anchor: point, texture: obscuringmist.png }
-      description: "Poisonous vapor fills the area. Creatures that start their turn in the cloud are afflicted with choking death."
+      description: "Poisonous vapor fills the area. Creatures that start their turn in the cloud are afflicted with choking death. Affects only creatures that breathe."
     - affliction: choking_death
       area: { shape: circle, size: 4, anchor: point, texture: obscuringmist.png }
-      description: "Poisonous vapor fills the area. Creatures that start their turn in the cloud are afflicted with choking death. On each of your turns you can move the cloud 10 feet. Creatures in it have partial concealment."
+      description: "Poisonous vapor fills the area. Creatures that start their turn in the cloud are afflicted with choking death. Affects only creatures that breathe. On each of your turns you can move the cloud 10 feet. Creatures in it have partial concealment."
   description: "Fill an area with poisonous vapor."
 
 Expeditious Retreat:
@@ -1539,6 +1597,7 @@ Expeditious Retreat:
   name: [Quick Step, Personal Retreat, Rapid Escape, Wind Runners]
   school: transmutation
   subschool: enhancement
+  domains: [Travel]
   skills: [arcana]
   range: Self
   target: self
@@ -1568,6 +1627,7 @@ Expeditious Excavation:
       fail: prone
       success: "0"
   duration: permanent
+  domains: [Earth]
   skills: [druidic, arcana]
   variant_overrides:
     - { save: null, description: "Excavate and move earth, dust or sand in the area. Creatures in the area can land on their feet in the pit or move to an adjacent square as a free action. Adjacent squares gain partial concealment for 1 turn." }
@@ -1583,6 +1643,7 @@ Blindspot:
   school: enchantment
   properties: [mind_affecting]
   subschool: delusion
+  domains: [Humility]
   skills: [arcana]
   range: Close
   target: "1"
@@ -1612,6 +1673,7 @@ Darkness:
   range: Close
   target: "1"
   duration: rank hours
+  domains: [Darkness]
   skills: [arcana, perform_]
   resolution: dm
   effect_hash:
@@ -1702,6 +1764,7 @@ Death Knell:
   polarity: forced
   range: Touch
   target: "1"
+  domains: [Death]
   skills: [restricted_magic]
   save:
     - attribute: cha
@@ -1735,7 +1798,6 @@ Death Knell:
   description: "Slay a helpless creature and absorb its life force."
 
 Call of Kali Ma:
-  # Tiers 0, 1 and 3 drafted for review.
   type: spell
   tier: [0, 1, 2, 3]
   name: [Pang of Kali Ma, Grip of Kali Ma, Call of Kali Ma, Wrath of Kali Ma]
@@ -1752,16 +1814,16 @@ Call of Kali Ma:
       success: "0"
   target_escape_save:
     action: free
+    when: end of turn
     attribute: con
-    on_success: end_of_turn
   channel:
     mode: maintain
   duration: concentration
   variant_overrides:
     - { range: Close, save: [{ attribute: con, fail: "1 major damage", success: "0" }], target_escape_save: null, channel: null, duration: instant, description: "Remotely squeeze and damage the target's heart." }
-    - { range: Close, save: [{ attribute: con, fail: "1 major damage", success: "0" }], description: "While concentrating squeeze and damage the target's heart until they make a successful save." }
-    - { description: "While concentrating squeeze and damage the target's heart and paralyze them. At the start of each of its turns, the target makes another save. On a failure it takes the damage again and stays paralyzed until its next turn; on a success the spell and the paralysis end when that turn does." }
-    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: point }, save: [{ attribute: con, fail: ["tier + competency major damage", paralyzed], success: "0" }], target_escape_save: { action: free, attribute: con, on_success: end_of_turn }, channel: null, duration: rank turns, description: "Every creature in the area is paralyzed with pain as its heart is crushed. At the start of each of its turns, it makes another save. On a failure it takes the damage again and stays paralyzed until its next turn; on a success the spell and the paralysis end for it when that turn does." }
+    - { range: Close, save: [{ attribute: con, fail: "1 major damage", success: "0" }], description: "Squeeze and damage the target's heart. At the end of each of its turns, it makes another save. On a failure it takes the damage again; on a success the spell ends." }
+    - { description: "Squeeze and damage the target's heart and paralyze it. At the end of each of its turns, it makes another save. On a failure it takes the damage again; on a success the spell ends." }
+    - { range: Long, target: null, area: { shape: circle, size: 4, anchor: point }, save: [{ attribute: con, fail: ["tier + competency major damage", paralyzed], success: "0" }], target_escape_save: { action: free, when: end of turn, attribute: con }, channel: null, duration: rank turns, description: "Every creature in the area is paralyzed with pain as its heart is crushed. At the end of each of its turns, it makes another save. On a failure it takes the damage again; on a success the spell ends for it." }
   description: "Crush a target's heart."
 
 # --- Greed domain ---
@@ -1779,9 +1841,10 @@ Spark Shower:
   variant_overrides:
     - { range: Close, target: "1", save: [{ attribute: dex, fail: dazzled, success: halved }], duration: 1 turn, description: "Searing motes deal radiant damage to target creature. On a failed save it is dazzled." }
     - { range: Medium, area: { shape: circle, size: 2, anchor: point, zone: false }, duration: 1 turn, description: "Streaking motes deal radiant damage to creatures in the area. On a failed save they are blinded." }
-    - { range: Long, area: { shape: circle, size: 4, anchor: point, zone: false }, duration: rank turns, description: "Streaking motes rain down on the area, dealing radiant damage to creatures in the area. On a failed save they are blinded." }
-    # The smaller motes: `linger` deals the damage, the Game Master calls for the save.
-    - { range: Long, area: { shape: circle, size: 8, anchor: point, linger: quarter, on_start_of_turn: [{ attribute: dex, fail: dazzled, success: "0", duration: 1 round }] }, duration: rank turns, description: "Streaking motes rain down on the area, dealing radiant damage to creatures in the area. On a failed save they are blinded. Additional smaller motes continue to rain down, dealing damage and dazzling creatures for 1 round on a failed save." }
+    - { range: Long, area: { shape: circle, size: 4, anchor: point, zone: false }, duration: rank turns, target_escape_save: { action: free, when: end of turn, attribute: dex, on_success: step_down }, description: "Streaking motes rain down on the area, dealing radiant damage to creatures in the area. On a failed save they are blinded. At the end of each of its turns, a save reduces a creature's blindness by one step." }
+    # The smaller motes: `linger` deals the damage, the Game Master calls for the save and lays
+    # the step: dazzled, or one above what the creature has (clouded_vision, blind).
+    - { range: Long, area: { shape: circle, size: 8, anchor: point, linger: quarter, on_start_of_turn: [{ attribute: dex, fail: dazzled, success: "0", duration: 1 round }] }, duration: rank turns, target_escape_save: { action: free, when: end of turn, attribute: dex, on_success: step_down }, description: "Streaking motes rain down on the area, dealing radiant damage to creatures in the area. On a failed save they are blinded. At the end of each of its turns, a save reduces a creature's blindness by one step. Additional smaller motes continue to rain down, dealing damage and dazzling creatures, or increasing dazzled by one step for already dazzled creatures, for 1 round on a failed save." }
   description: "Searing motes that burn and blind."
 
 Scry:
@@ -1790,6 +1853,7 @@ Scry:
   prefix: [Petty, Lesser, Basic, Improved]
   school: augury
   subschool: clairvoyance
+  domains: [Secrets]
   skills: [arcana]
   target: [self, self, "1", "1"]
   duration: rank minutes
@@ -1987,6 +2051,7 @@ Fire:
   subschool: elemental
   descriptors: [fire]
   damage_type: fire
+  domains: [Fire]
   skills: [arcana, druidic]
   save: [{ attribute: dex, fail: full, success: halved }]
   # Elemental Ladder (abilities design) sets shape, range, damage_mod and
@@ -2034,6 +2099,7 @@ Phantasm:
       fail: believes_illusion
       success: "0"
   duration: "rank turns"
+  domains: [Madness]
   skills: [arcana, perform_percussion, perform_ventriloquism]
   # Lives only in the targets' minds, built from their own knowledge.
   channel:
@@ -2044,7 +2110,7 @@ Phantasm:
     - { description: "Target creatures make a save or hear imagined sound such as their chieftain's voice. This can include intelligible speech in languages you do not know, and the details of this sound are based upon the target's knowledge, not yours. The sounds are still heard on a successful save, but the target knows the sounds to be illusionary. The details of the sound can be changed by concentrating on the spell." }
     - { description: "Target creatures make a save or see illusionary images along with sound, heat, and other sensations. These sensations feel real but do not do any damage. All aspects of this illusion are based upon the creature's knowledge, which may result in each target seeing very different illusions. The details of the illusion can be changed by concentrating on the spell." }
     # A held phantasm hurts whoever still believes it (channel `linger`).
-    - { damage_type: emotional, descriptors: [emotional], damage_mod: quarter, channel: { mode: maintain, linger: quarter, description: "Change the phantasm. Creatures that believe it take emotional damage." }, save: [{ attribute: wis, fail: believes_illusion, fumble: [stunned, believes_illusion], success: "0", damage_on_success: none }], description: "Target creatures make a save or see illusionary images along with sound, heat, and other sensations. These sensations feel real and inflict emotional damage. All aspects of this illusion are based upon the creature's knowledge, which may result in each target seeing very different illusions. The details of the illusion, and additional damage inflicted, can be changed by concentrating on the spell." }
+    - { damage_type: emotional, descriptors: [emotional], damage_mod: quarter, channel: { mode: maintain, linger: quarter, description: "Change the phantasm. Creatures that believe it take emotional damage." }, save: [{ attribute: wis, fail: believes_illusion, success: "0", damage_on_success: none }], target_escape_save: { action: free, when: end of turn, attribute: wis }, description: "As Phantasm, but it inflicts emotional damage. At the end of each of its turns, a save ends the illusion. Concentrating damages those who still believe it." }
   description: "Create imaginary experiences in the minds of other creatures."
 
 Dimensional Space:
@@ -2100,6 +2166,7 @@ Vigor:
   range: Touch
   target: "1"
   duration: rank minutes
+  domains: [Life]
   skills: [arcana, druidic]
   variant_overrides:
     - { modifiers: [{ target: con, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus to Constitution." }
@@ -2134,6 +2201,7 @@ Insight:
   range: Touch
   target: "1"
   duration: rank minutes
+  domains: [Wisdom]
   skills: [arcana, druidic]
   variant_overrides:
     - { modifiers: [{ target: wis, type: Guidance, add: 1 }], description: "Target creature gains a +1 Guidance bonus to Wisdom." }
@@ -2196,6 +2264,7 @@ Disguise:
   target: self
   save: [{ attribute: int, save_target: observers, fail: "0", success: "0" }]
   duration: rank hours
+  domains: [Trickery]
   skills: [arcana, perform_woodwind, perform_act]
   variant_overrides:
     - duration: rank*10 minutes
@@ -2219,16 +2288,17 @@ Confusion:
   subschool: delusion
   skills: [arcana]
   items: [orb]
-  domains: [Chaos]
+  domains: [Chaos, Madness]
   range: Close
   target: "1"
   save: [{ attribute: wis, fail: confused, success: "0" }]
+  target_escape_save: { action: free, when: end of turn, attribute: wis }
   duration: rank turns
   variant_overrides:
-    - { duration: 1 turn, description: "Target creature makes a save or is confused." }
-    - { target_escape_save: { action: free, attribute: wis }, description: "Target creature makes a save or is confused. At the start of each of its turns it saves again, ending the condition on a success." }
-    - { target_escape_save: { action: free, attribute: wis }, range: Medium, target: null, area: { shape: square, size: 2, anchor: target }, description: "Creatures in the spell effect make a save or are confused. At the start of each of its turns a creature saves again, ending the condition on a success." }
-    - { range: Medium, target: null, area: { shape: circle, size: 8, anchor: target }, description: "Creatures in the spell effect make a save or are confused." }
+    - { duration: 1 turn, target_escape_save: null, description: "Target creature makes a save or is confused." }
+    - { description: "Target creature makes a save or is confused. At the end of each of its turns, a save ends the confusion." }
+    - { range: Medium, target: null, area: { shape: square, size: 2, anchor: target }, description: "Creatures in the spell effect make a save or are confused. At the end of each of its turns, a save ends the confusion." }
+    - { range: Medium, target: null, area: { shape: circle, size: 8, anchor: target }, description: "Creatures in the spell effect make a save or are confused. At the end of each of its turns, a save ends the confusion." }
   description: "Confuse creatures."
 
 Fear:
@@ -2282,6 +2352,7 @@ Distract:
   school: enchantment
   properties: [mind_affecting]
   subschool: delusion
+  domains: [Cunning]
   skills: [arcana]
   range: Close
   target: "1"
@@ -2317,7 +2388,7 @@ Dazzle:
     - { description: "A spark of light before target creature's eyes: it makes a save or is dazzled." }
     - { target: null, area: { shape: square, size: 2, anchor: target }, description: "Every creature in the area makes a save or is dazzled." }
     - { range: Medium, target: null, area: { shape: circle, size: 4, anchor: point }, save: [{ attribute: dex, fail: clouded_vision, fumble: blind, success: dazzled }], target_escape_save: { action: full turn, attribute: dex, on_success: step_down }, description: "Every creature in the area makes a save or has clouded vision; on a fumble it is blinded, and on a success it is dazzled. They can spend a full round action to make a new save to reduce the severity of this condition by one step." }
-    - { range: Long, target: null, area: { shape: circle, size: 6, anchor: point }, save: [{ attribute: dex, fail: blind, success: clouded_vision }], description: "Every creature in the area makes a save or is blinded; on a success it has clouded vision." }
+    - { range: Long, target: null, area: { shape: circle, size: 6, anchor: point }, save: [{ attribute: dex, fail: blind, success: clouded_vision }], target_escape_save: { action: full turn, attribute: dex, on_success: step_down }, description: "Every creature in the area makes a save or is blinded; on a success it has clouded vision. They can spend a full round action to make a new save to reduce the severity of this condition by one step." }
   description: "A flash of light that spoils a creature's sight."
 
 Diagnose:

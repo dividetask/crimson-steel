@@ -66,6 +66,32 @@ RSpec.describe 'Spark Shower', type: :request do
     end
   end
 
+  it 'Falling Stars and Starfall: a save at the end of each turn steps the blindness down' do
+    ['Falling Stars', 'Starfall'].each do |spell|
+      Conditions.store = Conditions::Store.new({}, data_path: File.join(tmp, "#{spell}.json"))
+      cast(spell, 0)
+      held = Conditions.store.instance_for('s2')
+      %w[blind clouded_vision dazzled].each do |name|
+        expect(held.active_effect_names).to eq([name])
+        save = held.free_saves(at: 'end of turn')
+        expect(save.map { |f| f[:attribute] }).to eq(['dex'])
+        held.end_free_save(save.first[:key])
+      end
+      expect(held.active_effect_names).to be_empty
+    end
+  end
+
+  it "Starfall: a step the motes add is its own, left alone by the save against the blindness" do
+    cast('Starfall', 0)
+    held = Conditions.store.instance_for('s2')
+    held.end_free_save(held.free_saves.first[:key])
+    Encounter.state.add_condition(@target[:id], 'blind', turns: 1)
+    held.end_free_save(held.free_saves.first[:key])
+    expect(held.active_effect_names).to contain_exactly('blind', 'dazzled')
+    held.end_turn
+    expect(held.active_effect_names).to eq(['dazzled'])
+  end
+
   it 'only Starfall stays, and hurts who starts its turn in it' do
     cast('Falling Stars', 0)
     expect(Conditions.store.list_zone_effects).to be_empty

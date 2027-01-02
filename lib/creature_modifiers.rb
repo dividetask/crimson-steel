@@ -189,11 +189,13 @@ module CreatureModifiers
 
   def ability_modifier_entries(accessor)
     return [] unless defined?(Abilities)
-    (accessor.granted_abilities rescue []).flat_map do |g|
+    entries = (accessor.granted_abilities rescue []).flat_map do |g|
       name = g[:name]
       next [] if active_ability?(name)
       (Abilities.get_modifiers(name) rescue []).map { |m| [name, m] }
     end
+    inst = defined?(Conditions) ? (Conditions.store.instance_for(accessor.id) rescue nil) : nil
+    inst ? entries.reject { |_, m| inst.suppresses_type?(m['type']) } : entries
   rescue StandardError
     []
   end

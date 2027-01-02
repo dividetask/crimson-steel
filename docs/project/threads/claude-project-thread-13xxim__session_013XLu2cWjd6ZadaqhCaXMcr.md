@@ -1259,3 +1259,284 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Asked** (Brett, project chat, 02:30): "No, minimum tier is fine. It's not like T0 is going to inflict burning anyway".
 
 **Done:** the separate minimum of 1 for Tier 0 is gone from the app and the design doc. The book's text never had it.
+
+## 131. Fires don't stack; nauseated affects every creature (2027-01-01)
+
+**Asked** (Brett, project chat, 02:34): "1. No. 2. Yes", answering "Should several fires stack, or does only the highest N count, as now?" and "Should nauseated affect creatures that don't breathe?"
+
+**Done:** nauseated's text no longer ends with "Affects only creatures that breathe." The app never checked for breathing, so only the text changed. Several fires keep burning as the highest N.
+
+**Open:** whether sickened keeps its line about breathing; the other shorter rule texts.
+
+## 132. Sickened affects every creature (2027-01-01)
+
+**Asked** (Brett, project chat, 04:40): "1. Yes remove it", about sickened's line on creatures that do not breathe.
+
+**Done:** the line is gone from the book and the app. The app never checked for breathing, so only the text changed.
+
+**Open:** the other shorter rule texts; he asked to be reminded of them.
+
+## 133. The shorter rules, and armor penalties (2027-01-01)
+
+**Asked** (Brett, project chat, 04:47), on the shorter versions sent to him: "All types. Penalties apply only when a spell says so. Why do we need to say that?" "Remove this: 'A poison cloud adds its potency each turn. Only the first adds your successes.' There is no reason to specify this. Every round adds successes, just most spells only roll on the first round." "Hardness. Damage to items is reduced by its hardness. The rest comes off its durability." "Mechanically shields and weapons are the same thing. Each penalty lowers both damage reduction and damage resilance." "Remove this: Sunder. Attack a creature's armor instead of the creature. […]" "Otherwise good".
+
+**Done:** the other shorter texts are in the book and the app as sent: sickened, acid, fire, cold, electricity, necrotic, afflictions from spells, acid on armor. The lines he rejected are out, with the longer ones they were to replace. Hardness and penalties read as he wrote them. In the app a penalty on armor now comes off both its damage reduction and its resilience; before, it came off the resilience only once the reduction was gone. Neither goes below 0.
+
+**Sunder:** its only text was the Sunder feat, so the feat is out of the list; nobody in the campaign data holds it. The DM can still set the durability an item has lost.
+
+**Open:** whether attacking armor goes from the game altogether. Weapons have no hardness or durability numbers, so only armor and shields can be damaged.
+
+## 134. Penalties: no line about being destroyed (2027-01-01)
+
+**Asked** (Brett, project chat, 04:48): "Wait. Remove this last line. Penalties. Each penalty lowers both damage reduction and damage resilience. At 0 durability the armor is destroyed. The item is destroyed based upon durability not penalities. I don't know why you put that in".
+
+**Done:** the rule reads only "Each penalty lowers both damage reduction and damage resilience." Items are still destroyed at 0 durability in the app.
+
+## 135. Sunder stays out; destroyed items, damaged shields and the vapors (2027-01-01)
+
+**Asked** (Brett, project chat, 04:58): "1. Yes leave it. 2. Yes. 3. Yes. 4. Yes", to four questions: leave the Sunder feat out; say by hardness that an item at 0 durability is destroyed; say that a damaged shield takes its penalty on blocks; have the four vapor spells spare creatures that do not breathe.
+
+**Done:** the durability rule says "At 0 durability the item is destroyed." The penalties say "A damaged shield takes its penalty on blocks." Nauseating Vapors, Poisonous Vapors, Poisonous Cloud and Deadly Cloud say "Affects only creatures that breathe." The DM leaves those creatures out by hand, as with Smoke Cloud.
+
+## 136. Despair's save at the end of the turn (2027-01-01)
+
+**Asked** (Brett, project chat, 05:40): "Yes", to this version of Despair: at Tiers 1 to 3 the repeat save moves from the start to the end of the turn, worded "At the end of each of its turns, a save ends the grief."; Overwhelming Grief's damage leaves out the casting attribute, as Fear's does.
+
+**Done:** both. A made save ends the grief outright. Overwhelming Grief deals bonuses plus successes, where a quarter of the attribute was added before. Pang of Despair is unchanged.
+
+**Open:** the other spells with repeat saves, which he is taking one at a time in the project chat.
+
+## 137. Hideous Laughter keeps its saves at the start of the turn (2027-01-01)
+
+**Asked** (Brett, project chat, 06:00): "Why did you write needs a shared language? The term is language dependent. We are using those terms correct? No this one is actually fine. Remember they fall prone. So even if they save they must stand back up. One save per turn is fine".
+
+**Done:** the repeat saves stay at the start of the turn. Contagious Laughter's text ends with "A creature makes only one save a turn." The app has no rolls for the spreading laughter, so the DM keeps to this by hand.
+
+**Open:** Laughing Fit, which does not knock its target prone.
+
+## 138. Laughing Fit's save at the end of the turn (2027-01-01)
+
+**Asked** (Brett, project chat, 06:01): "Ok move that one to the end", about Laughing Fit, which does not knock its target prone.
+
+**Done:** its repeat save comes at the end of the target's turn, and its text says "At the end of each of its turns, a save ends the fit." Hideous Laughter and Contagious Laughter keep theirs at the start.
+
+## 139. All of Hideous Laughter saves at the end of the turn (2027-01-01)
+
+**Asked** (Brett, project chat, 06:02): "Actually. No it's T2. Most spells are doing area effect at 2. Move all to the end of turn".
+
+**Done:** the repeat saves of Laughing Fit, Hideous Laughter and Contagious Laughter all come at the end of the turn, in place of his earlier answer to leave Tiers 2 and 3 at the start. Hideous Laughter still hits one creature. A made save ends the stun or distraction, and the creature stays prone.
+
+**Open:** Confusion's repeat saves.
+
+## 140. Confusion's save at the end of the turn, and Madness (2027-01-01)
+
+**Asked** (Brett, project chat, 06:04): "Is there another better domain for confusion? Madness also works. I approve your changes to confusion".
+
+**Done:** the repeat save of Lingering Confusion and Confusion comes at the end of the turn, and Deep Confusion has it too, where it had none. A made save ends the confusion. Madness joins Chaos as its domain. Fleeting Confusion, the ranges and the areas are unchanged.
+
+**Open:** the other spells that save at the start of the turn: Lesser Paralyze, Paralyze, the Call of Kali Ma group and Grand Jingle's damage.
+
+## 141. Paralysis's save at the end of the turn (2027-01-01)
+
+**Asked** (Brett, project chat, 07:47): "Yes", to this version of Paralysis: Lesser Paralyze and Paralyze make their repeat save at the end of the turn, worded "At the end of each of its turns, a save ends the effect."
+
+**Done:** both. A success ends the effect, the hampered of Lesser Paralyze's made save included. Stiffen and Seize Up are unchanged.
+
+**Open:** the Call of Kali Ma group and Grand Jingle's damage still save at the start of the turn. His question about domains is answered in the project chat.
+
+## 142. More spells for the cleric domains (2027-01-01)
+
+**Asked** (Brett, project chat), on a list of a spell for each domain: 08:16 "Knowledge needs detect magic. Order maybe paralyze. Message for Harmony is a bit of a stretch. Recharge should go to artifice. No more for healing. Otherwise these are good suggestions". 08:16, told that Paralysis is cast with Invocation: "No, I forgot it was invocation".
+
+**Done:** the spells offered, each keeping its skills: Artifice Recharge, Chaos Hideous Laughter, Cunning Distract, Darkness Darkness, Death Death Knell, Earth Expeditious Excavation, Fire Fire, Glory and Hope Timely Inspiration, Greed Fetch, Harmony Calm, Hearth Warded Walls, Humility Blindspot, Knowledge Languages and Detect Magic, Life Vigor, Light Light, Madness Phantasm, Nature Entangle, Ruin Acid, Secrets Scry, Strength Grasp, Tempest Electricity, Travel Expeditious Retreat, Trickery Disguise, Truth Surface Thoughts, Water Cold, Wisdom Insight. Paralysis keeps Invocation and gets no domain.
+
+**Open:** Order has no spell of its own. Timely Inspiration was for Bards alone until now; Clerics of Glory and Hope can now pick it.
+
+## 143. Calm for Order (2027-01-01)
+
+**Asked** (Brett, project chat, 08:41): "Calm would be order right?"
+
+**Done:** Calm has the domains Harmony and Order. Every domain now has at least one spell.
+
+**Read this way, not said:** Calm keeps Harmony.
+
+## 144. Call of Kali Ma's save at the end of the turn (2027-01-01)
+
+**Asked** (Brett, project chat, 19:00): "1. Yes. 2. Yes", to two questions: that Clerics of Glory and Hope may have Timely Inspiration, and that the version of Call of Kali Ma he was shown goes in.
+
+**Done:** Grip, Call and Wrath of Kali Ma save at the end of each of the target's turns. A failure deals the damage again, and a success ends the spell. Pang of Kali Ma is unchanged. On `claude/temp-main` a made save no longer leaves the paralysis until the turn ends, since it is now made as the turn ends.
+
+**Open:** the app deals none of this spell's damage, first or repeated, and has no save to roll for Grip of Kali Ma, which lays no condition. The DM does both by hand, as before.
+
+## 145. A draft spell for the Order domain (2027-01-01)
+
+**Asked** (Brett, project chat, 19:00): "I am trying to think of what would be appropriate for order and a spell suppressing morale bonuses and penalties sounds appropriate. This would stop raging barbarians and likely end fear effects. Calm prevents people from fighting, this wouldn't do that but rather turn all creatures (allies and enemies) into emotionless creatures. Thoughts? Want to try to draft something like that?" and "Look at Pathfinder and DND for ideas here". At 19:01: "Order will keep calm by the way".
+
+**Done:** drafted Dispassion (Detachment, Dispassion, Cold Order, Perfect Order), an enchantment of the emotion subschool, with a new condition: "You have no morale bonuses or penalties. Rage, fear and other emotion effects on you are suppressed." Rage and fear are named because a rage's bonuses are circumstance bonuses and a fear's fleeing is no penalty. Tier 3 ends fear and other emotion effects, but not a rage, since a rage that ends leaves the creature exhausted. Drawn from Calm Emotions (Pathfinder, D&D 5e) and Unbreakable Heart (Pathfinder). The draft is `spells/order_spell_draft.md` in the project files. Calm keeps its Order domain.
+
+**Open:** Brett's review. Two questions went with it: whether a creature may choose to fail a save, and whether Fast Movement should stop being a morale bonus. Nothing is in the catalog.
+
+## 146. A draft to bring Beguiling Gift back (2027-01-01)
+
+**Asked** (Brett, project chat, 19:01): "Additionally I'm thinking of adding beguiling gift back. I'm thinking of lysanders coin and how he has used it to start fights".
+
+**Done:** the old spell was deleted on 2026-12-29 because it did not work at higher Tiers, which needed an object for every target. Lysander's Tempting Gold Coin is in his gear; the campaign notes do not record a fight started with it. Drafted Curious Trinket and Beguiling Gift (the old Tiers 0 and 1), then Bone of Contention and Apple of Discord, where every creature in an area covets one object. The draft is `spells/beguiling_gift_draft.md` in the project files.
+
+**Open:** Brett's review, with two questions: whether damage to the holder should end its desire for the object, and what Lysander's coin should do. Nothing is in the catalog.
+
+## 147. Resist Energy for Fire, Tempest and Water, and a draft for Glory (2027-01-01)
+
+**Asked** (Brett, project chat, 19:08): "Fire domain should get protection from energy (fire only). Tempest too for electricity. Cold for cold. Glory would benefit from a spell causing creatures to attack you. Greed obviously wants beguiling gift. Truth might want hearsay. Nature or life might want the druid version of that spell. What is vigor?"
+
+**Done:**
+
+- **Resist Energy** is offered to Fire, Tempest and Water, each for its own energy. There is no Cold domain; Water is read as the one meant, since it holds the Cold spell. A domain can only offer a whole spell, so the limit is a sentence in the spell's text. The app does not ask which energy is chosen for any caster, so it does not check the limit.
+- **Glory:** drafted Challenge (Taunt, Challenge, Call to Glory, Legendary Challenge), which gives the `challenged` condition no spell used. Grudge, of Vengeance, comes closest. The draft is `spells/glory_spell_draft.md` in the project files.
+- **Vigor** is the Constitution spell of the attribute series, already in the Life domain.
+
+**Open:** Brett's review of Challenge. Beguiling Gift's draft (entry 146) already names Greed. Not added, since he said "might": Hearsay for Truth (its spirits may lie, and Tier 0 spreads rumors true or false, so Secrets or Knowledge fits better) and the druid version, read as Speak with Plants, which Nature already has, for Life.
+
+## 148. Dispassion goes in and ends rage; rage is morale; a save can be failed by choice (2027-01-01)
+
+**Asked** (Brett, project chat, 19:13): "Calm should go to hearth. Hearth has a strong peace component. Rage should not be giving circumstance bonuses. It's morale." On Tier 3 of the draft not ending a rage: "That's the point. This spell is the bane of barbarians. They get a save." To the draft's two questions: "1. Yes, creatures can choose to fail. Willingly drinking a potion means any save is intentional failed. 2. No. It's a morale bonus. Stop trying to gimp the spell." At 19:14: "Dude. It's ends rage. Every version does. The barbarian becomes exhausted when rage ends. There is a tier 0 Pathfinder spell that does the same thing".
+
+**Rejected:** the draft's suppressed rage, and changing Fast Movement's type.
+
+**Done:**
+
+- **Dispassion** is in the spell list for Order, Wizards, Sorcerers and Bards, as drafted in entry 145, with every Tier ending a rage. New condition, dispassionate: "You have no morale bonuses or penalties. Your rage ends. Fear and other emotion effects on you are suppressed." The app does all of it: the rage ends and leaves its creature exhausted, none can begin while the condition lasts, morale counts for nothing (Fast Movement included), and the held-off effects come back if they have time left. Tier 3 ends them.
+- **Rage's** damage reduction and resilience are morale bonuses. Primal Tenacity and Reckless Attacks keep their circumstance bonuses.
+- **Choosing to fail a save** is a rule in Saving throws. The app asks a Potion's drinker no save; before, a drinker of a Potion of Recharge could save against its mana.
+- **Calm** is offered to Hearth, beside Harmony and Order.
+
+**Open:** the app still rolls the save of a creature that wants to fail for any reason but a Potion; the DM sets the result.
+
+## 149. Brett's wording for dispassionate, and for Beguiling Gift (2027-01-01)
+
+**Asked** (Brett, project chat, 19:19): "Dispassionate. You have no morale bonuses or penalties. Fear and other emotion effects on you are suppressed. Raging creatures immediately end their rage". For Beguiling Gift's Tier 1: "Offer an object to target creature. It makes a save or is compelled to use the object if it is able to. Objects not made for combat are covered and defended." For Tier 2, the same, then: "Every creature in the area makes a save or covets the object. At the end of each of its turns, a save ends the desire." And: "This is what I'm thinking. It could be worded better".
+
+**Done:** the condition carries his wording, in place of the one in entry 148.
+
+**Open:** Beguiling Gift waits until he settles its wording. Nothing of it is in the catalog.
+
+## 150. Beguiling Gift goes in (2027-01-01)
+
+**Asked** (Brett, project chat): at 19:21, for Tier 0, "Offer an object to target creature, or choose an unattended object within reach of target creature. It makes a save or takes the object and examines it." At 19:43: "Higher tiers can do attended objects and objects further away". At 19:44, correcting the version he was shown: "If the object isn't made for combat, the creature covets it and defends it. not covers. I think you write this condition already". The rest of that version was read as accepted, since he corrected only that line.
+
+**Done:** Curious Trinket, Beguiling Gift, Bone of Contention and Apple of Discord, for Greed, Wizards, Sorcerers and Bards, with the covetous condition of entry 146's draft. Tier 2 acts on the one the object is offered to and on the area. The app rolls the saves, lays compelled (Tiers 0 and 1) or covetous, and asks for the save at the end of each turn.
+
+**Open:** the DM runs the object: who takes it, its use, when a Tier 1 creature covets it, and the save of an enemy that enters Apple of Discord's area. What Lysander's Tempting Gold Coin should do has not been asked.
+
+## 151. Grudge for Glory, and no new spell (2027-01-01)
+
+**Asked** (Brett, project chat, 19:48): "This (beguiling gift) might be a madness canidate? What do you recommend domain wise? I didn't want you to draft a spell for glory but find what we have already".
+
+**Rejected:** Challenge, the spell drafted for Glory in entry 147.
+
+**Done:** Grudge, the spell in the list that turns attacks on its caster, is offered to Glory beside Vengeance. It was picked for him from the comparison in entry 147. The draft file is deleted.
+
+**Open:** whether Beguiling Gift also goes to Madness. That was recommended to him; it stays with Greed until he answers.
+
+## 152. Beguiling Gift for two enemy clerics, and Lysander's coin (2027-01-01)
+
+**Asked** (Brett, project chat, 20:01): "1. Yes. 2. Kinda. The coin is under the effects", to two questions: whether the cultist cleric and the dread priest get Beguiling Gift back, and whether Lysander's coin should cast Bone of Contention.
+
+**Done:** both spell lists offer Beguiling Gift as before it was deleted. The Tempting Gold Coin in `data/equipment_data.yaml` read "Anyone who sees the coin feels compelled to possess it. Mind effecting, range 30 feet, and effect lasts 1 minute." It now reads "The coin is under the effects of Bone of Contention. Anyone within 30 feet who sees it makes a Wisdom save or covets it for 1 minute. At the end of each of its turns, a save ends the effect. Mind-affecting."
+
+**Open:** the coin has no Tier, so nothing says what its saves roll against; whether its owner saves too; and whether a creature that saved must save again while the coin is in sight.
+
+## 153. The coin's saves, and Beguiling Gift for Madness (2027-01-01)
+
+**Asked** (Brett, project chat, 20:08): "1. Tier 2. Use lysanders arcane roll if he intentionally uses it. 2. No. 3. No. Madness gets beguiling gift", to three questions: what the coin's saves roll against, whether Lysander saves too, and whether a creature that saved must save again.
+
+**Done:** the Tempting Gold Coin is Tier 2, leaves Lysander out, does not affect again a creature that saved, and its saves are against Lysander's Arcana roll when Lysander uses it on purpose. Beguiling Gift is offered to Madness beside Greed. Phantasm was prepared for the repeat-save review (`spells/phantasm_review.md` in the project files).
+
+**Open:** Brett's review of Phantasm.
+
+## 154. Terrifying Phantasm saves each turn and stuns nobody (2027-01-01)
+
+**Asked** (Brett, project chat, 20:20): "Phantasm shouldn't stun. Give it the new save each round".
+
+**Done:** Terrifying Phantasm no longer stuns on a fumble, and a creature that believes it saves at the end of each of its turns. Its text is now "As Phantasm, but it inflicts emotional damage. At the end of each of its turns, a save ends the illusion. Concentrating damages those who still believe it." Tiers 0 to 2 are unchanged. Gag was prepared next for the repeat-save review (`spells/gag_review.md` in the project files).
+
+**Open:** Brett's review of Gag.
+
+## 155. Silenced names verbal components (2027-01-01)
+
+**Asked** (Brett, project chat, 20:26): "Silenced: can't speak or cast spells with verbal components."
+
+**Done:** the `silenced` condition reads "Cannot speak or cast spells with verbal components." The player's conditions table said "need words" for silenced and the three hearing conditions, and the book's *Components* line said "needs words and gestures"; all now say verbal (and somatic) components. No spell in the catalog is marked as lacking verbal components, so every spell has them unless cast with Silent Spell.
+
+**Open:** whether Gag gets a save at the end of each turn.
+
+## 156. Gag: a main action to save again (2027-01-01)
+
+**Asked** (Brett, project chat, 20:29): "Casters can take the silent spell feat, so silence doesn't fully prevent spells. They also can use wands / Still though save each round is good. Let's cost them an action though to save". "An action" was read as a main action, and Brett was told so.
+
+**Done:** Gag reads "Target creature makes a save or is silenced. Once on each of its turns, it can spend a main action to make another save, ending the silence on a success." The app and the website offer it as *Save Again (Silenced)*, as they do for Blinding Flash: one Main Action, no Combat Pool, once a turn. Trivial Gag, Silence and Improved Silence are unchanged.
+
+**Prepared for review, not built:** Falling Stars and Starfall (`spells/falling_stars_review.md`) and, in another series, Starburst (`spells/starburst_review.md`).
+
+## 157. Gag costs a full round action; Falling Stars and Starfall save each turn (2027-01-01)
+
+**Asked** (Brett, project chat, 20:38): "Let's make gag cost a full round action to save / As T2's text, including the new save, then: Additional smaller motes continue to rain down, dealing damage and dazzling creatures, or increasing dazzled by one step for already dazzled creatures, for 1 round on a failed save."
+
+**Done:**
+- Gag: "Once on each of its turns, it can spend a full round action to make another save, ending the silence on a success." Offered as *Save Again (Silenced)*, as Blinding Flash's is.
+- Falling Stars and Starfall: "At the end of each of its turns, a save reduces a creature's blindness by one step." The save is free: the coordinator read that from Brett building on the shown text, and told me it is not an explicit yes.
+- Starfall's last sentence is Brett's. "One step" is read as the same ladder upward: dazzled to clouded vision, clouded vision to blind.
+
+**Open:** the app doesn't roll Starfall's motes' save or raise the step; the Game Master calls for it and lays the Condition, as before. The raised step is a Condition of its own, so the save against the blindness doesn't end it. Starburst waits for Brett's review.
+
+## 158. Starburst: a full round action to save again (2027-01-01)
+
+**Asked** (Brett, project chat, 20:43): "I approve changes to starburst".
+
+**Done:** Starburst reads "Every creature in the area makes a save or is blinded; on a success it has clouded vision. They can spend a full round action to make a new save to reduce the severity of this condition by one step." It is offered as *Save Again*, as Blinding Flash's is.
+
+**Prepared for review, not built:** Blind and Mass Blind, which are permanent (`spells/blind_review.md`).
+
+## 159. Blind: a milder Tier 0, a larger Mass Blind (2027-01-01)
+
+**Asked** (Brett, project chat, 21:07): "Blind needs a domain or needs to be invocation / T0 should never be more severe then T0. Make t0 clouded for rank turns / Never use an area of 2 squares." On nothing curing blindness: "That's a short term problem. We will make a spell for it". The second rule was read as Tier 0 never being more severe than Tier 1.
+
+**Done:**
+- Tier 0 clouds vision for rank turns. Its name, Fleeting Blindness, no longer fit: it is now Hazy Sight (my pick).
+- Mass Blind covers a 20-foot radius instead of a 10-foot square (the coordinator's pick; Brett named no size).
+- Blind and Mass Blind stay permanent with no repeat save.
+- The coordinator first picked the Darkness domain; entry 160 replaced that before it was pushed.
+- The catalog was checked against both rules; the spells that break them are in `spells/t0_and_area_check.md` in the project files. None was changed.
+
+**Open:** whether the area rule covers 10-foot-radius circles; what to do with the spells listed.
+
+## 160. Blind is restricted, and evil (2027-01-01)
+
+**Asked** (Brett, project chat, 21:09): "Blind isn't arcana. It's restricted. It also should have the evil tag / If Darkness is the only domain that matches well then I'd rather invocation / Let's look at restoration and consider adding curing blindness."
+
+**Done:** Blind is cast with Invocation or Restricted Magic, has no domain, and carries a new descriptor, evil ("Marks an effect that draws on evil."). No rule reads it yet. No creature in `data/` knew Blind. It left the illusionist wizard's and the enchanter sorcerer's spell loadouts, since neither can learn it now.
+
+**Prepared for review, not built:** Restoration curing blindness (`spells/restoration_review.md`). This sets aside the separate cure spell of entry 159.
+
+## 161. Areas are said in feet (2027-01-01)
+
+**Asked** (Brett, project chat, 21:20): "10' square is fine. Saying 2 squares is not". This corrects how entry 159 read the rule: it is about wording, not size.
+
+**Done:** Mass Blind is back to its 10-foot square. The book, the app and the website were checked: every spell's area is already shown in feet ("10' square", "20' radius") or by a named range ("Long radius"), and no text gives an area in squares. The stored data keeps its own units. My reviews in the project files now give areas in feet.
+
+**Open:** Giggles knocks prone on a fumble when Laughing Fit doesn't (entry 159's other rule). Restoration waits for Brett.
+
+## 162. Restoration stays; is there a regeneration spell for druids? (2027-01-01)
+
+**Asked** (Brett, project chat, 21:24): "I don't think I want blindness cured so easily. Keep restoration as is. Is there a regeneration druid spell? Relying on druids to cure this would be interesting as they are less common then clerics"
+
+**Answered:** no spell is called that, in use, set aside or deleted. Regeneration exists only as a racial ability (trolls). The nearest text is Surgery's Tier 5, set aside: "lost limbs regrow"; it is cast with Healing. Only Entangle and Speak with Plants are druid-only, and neither heals. Every healing spell druids have is shared with Healing and Perform. Nothing was changed or drafted.
+
+**Open:** what cures blindness.
+
+## 163. A draft of a slow healing spell that cures blindness (2027-01-02)
+
+**Asked** (Brett, project chat, 02:30): "Life domain could get it too. / Draft a regeneration like spell, that doesn't have to be the name / This spell should be more efficient then heal in regards to magic toxicity, but less efficient in mana and time / Something like dnds spell that heals over a minute / It needs to have toxicity. It should heal blindness at one step above the tier causing blindness. It will eventually regenerate limbs but not necessarily tier 3, which means we can draft 4 or 5 but keep it where the other 4 and 5 ones are". Then (02:31), correcting the coordinator's reading of the blindness rule: "No that is not what I said. I said make sure the spell doesn't cure bliness until 1 tier above the spell making it permanent". Blindness becomes permanent at Tier 2, so the cure starts at Tier 3.
+
+**Done:** drafted Regrowth, Tiers 0 to 5, for Druidic and the Life domain, in `spells/regrowth_draft.md` in the project files. It is not in the catalog.
+
+**Open:** Brett's review: the name, the numbers, whether Improved Healing lowers its toxicity, whether scrolls and wands of it exist.

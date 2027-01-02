@@ -364,7 +364,7 @@ A Tier 0 Potion is `floor(250 × 0.5 / 10 × 2.0) = 25`, a Tier 0 Scroll `floor(
 
 **Hardness and durability.** Chain mail: 10 and 60; +1, 15 and 80; +2, 20 and 100; +3, 30 and 140; +4, 50 and 220. Leather armor: 2 and 5; +1, 7 and 25.
 
-**Damaged, broken, destroyed.** Chain mail (60) with 14 lost is fine: damage reduction 3. At 15 it is damaged: 2. At 30, broken: 1. At 60, destroyed: it gives nothing. +1 Leather armor (25, damage reduction 1, resilience 1) with 13 lost is broken: damage reduction 0, resilience 0.
+**Damaged, broken, destroyed.** Chain mail (60) with 14 lost is fine: damage reduction 3. At 15 it is damaged: 2. At 30, broken: 1. At 60, destroyed: it gives nothing. +1 Leather armor (25, damage reduction 1, resilience 1) with 13 lost is broken: damage reduction 0, resilience 0. +2 Chain mail (100, damage reduction 3, resilience 4) with 25 lost is damaged: 2 and 3; with 50, broken: 1 and 2.
 
 **Damage Armor.** Plate mail takes 14: it loses 4. It takes 8: nothing. Ignoring hardness it takes 8: it loses 8. A shield held beside it loses nothing.
 

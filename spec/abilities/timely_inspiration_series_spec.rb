@@ -9,11 +9,11 @@ require 'dice_resolution'
 RSpec.describe 'Timely Inspiration, the series' do
   def version(tier) = Abilities.lookup('Timely Inspiration', axis_index: tier)
 
-  it 'is a reaction for Bards alone' do
+  it 'is a reaction for Bards, and Clerics of Glory and Hope' do
     expect((0..3).map { |t| version(t)['activation_time'] }.uniq).to eq(['reaction'])
     series = Abilities.catalog.ability('Timely Inspiration')
     expect(series['skills']).to eq(%w[perform_brass perform_dance perform_sing])
-    expect(series['domains']).to be_nil
+    expect(series['domains']).to eq(%w[Glory Hope])
     expect(Creatures::Advancement.spell_pool(%w[arcana craft_ druidic invocation]).map { |s| s[:series] })
       .not_to include('Timely Inspiration')
   end

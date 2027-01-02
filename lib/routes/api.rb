@@ -447,8 +447,10 @@ helpers do
                     detail: "1 Combat Pool die per die rolled · #{needs} #{needs == 1 ? 'Success' : 'Successes'} #{after}.",
                     dice: break_free_dice(roll[:dice_count].to_i, pool, save: !!held[:save]), pool_cost: nil, mana_cost: 0 })
       if held[:save]
-        out.first[:detail] = "Your whole turn · a made save #{held[:leaves] ? "leaves you #{condition_label(held[:leaves]).downcase}" : 'ends it'}."
-        out.first[:disabled_reason] = 'needs your whole turn' if es.main_actions_remaining(combatant[:id]).to_i < Encounter::Config.main_actions_per_turn
+        out.first[:detail] = "#{held[:main_action] ? '1 Main Action' : 'Your whole turn'} · a made save #{held[:leaves] ? "leaves you #{condition_label(held[:leaves]).downcase}" : 'ends it'}."
+        refusal = es.escape_save_refusal(combatant[:id], held)
+        refusal = 'needs your whole turn' if refusal.to_s.start_with?('a full turn action')
+        out.first[:disabled_reason] = refusal if refusal
       end
       if es.break_free_only?(combatant[:id])
         out.each { |o| o[:disabled_reason] ||= "#{condition_label(held[:name]).downcase}: break free first" unless o[:key] == 'break_free' }

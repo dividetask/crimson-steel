@@ -442,9 +442,9 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Shock shortens the next turn.** A Creature with a Combat Pool of 8 and 3 Shock starts its turn: 5 dice remain and its Shock is 0. With 11 Shock: no dice remain and 3 Shock stays; at its next *Start Turn* 5 dice remain and its Shock is 0. A Creature with no Shock starts with all 8.
 
-**A Free Save is rolled with the Afflictions.** A Creature is confused by Lingering Confusion and bleeding. Its turn waits with two Saves due: Constitution against Bleeding, Wisdom against the Spell. At 2 Successes on the Wisdom Save, *Start Turn* ends the confusion; at 1 it stays, and the Save is due again at the start of its next turn.
+**A Free Save is rolled with the Afflictions.** A Creature is confused by a Spell with a Free Save at the start of the turn, and bleeding. Its turn waits with two Saves due: Constitution against Bleeding, Wisdom against the Spell. At 2 Successes on the Wisdom Save, *Start Turn* ends the confusion; at 1 it stays, and the Save is due again at the start of its next turn.
 
-**A made Save that ends with the turn.** A Creature is `paralyzed` by *Call of Kali Ma*. At 2 Successes *Start Turn* leaves it paralyzed with no Save left to make, and it is free once that turn ends; at 1 it is still paralyzed after the turn, and saves again at the start of its next.
+**A made Save that ends with the turn.** A Creature is `paralyzed` with a free Save marked `on_success: end_of_turn`. At 2 Successes *Start Turn* leaves it paralyzed with no Save left to make, and it is free once that turn ends; at 1 it is still paralyzed after the turn, and saves again at the start of its next.
 
 **Fear is saved against at the end of a turn.** A Creature panicked by Lesser Fear starts its turn with no Save due. When its turn is ended, the turn waits on a Wisdom Save and offers no action. Made, the Creature is frightened when the turn passes on; at the end of its next turn a second made Save leaves it shaken, and a third leaves it with nothing. Failed, the Condition stays as it is.
 
@@ -659,7 +659,7 @@ The caster knows *Whisper to Spirits* (`roll_table: [Town Spirits, Spirit Intere
 
 **The turn of a Creature that cannot act still counts.** Order A, B, C; B carries `paralyzed` for 1 turn, laid while A is acting. *Advance Turn* from A skips B, which cannot act: B's turn is started and ended in that step, C is acting and B's `paralyzed` is gone. On the next Round, *Advance Turn* from A lands on B.
 
-**A skipped Creature with something to do is not skipped.** B is `paralyzed` and Bleeding: *Advance Turn* from A stops on B, whose turn waits on its Bleeding save and offers no action. B is `stunned` and `prone` from Hideous Laughter: the turn stops on B and waits on its Free Save. Made, B is `prone` alone and has its Main Actions.
+**A skipped Creature with something to do is not skipped.** B is `paralyzed` and Bleeding: *Advance Turn* from A stops on B, whose turn waits on its Bleeding save and offers no action. B is `stunned` by a Spell with a Free Save at the start of the turn: the turn stops on B and waits on it. Made, B has its Main Actions. B is `stunned` and `prone` from Hideous Laughter: its turn has no Main Actions and, ended, waits on its Free Save. Made, B is `prone` alone.
 
 **A turn whose upkeep frees the Creature is its own.** B is Dying and has `regeneration`. *Advance Turn* from A lands on B; *Start Turn* runs B's upkeep once, and when the mending leaves B no longer Dying, B has its Main Actions.
 

@@ -575,7 +575,8 @@ module Encounter
     # — or nil when the Creature carries none it can break free of.
     def break_free_condition(combatant_id)
       c = combatant_for(combatant_id) or return nil
-      conditions_for(c[:creature_id]).break_free_conditions.first
+      list = conditions_for(c[:creature_id]).break_free_conditions
+      (c[:saved_again] && list.find { |h| !h[:save] }) || list.first
     end
 
     # True while a Condition leaves the Creature no action but Break Free
@@ -641,15 +642,25 @@ module Encounter
         pool_spent: cost, pool_remaining: remaining }
     end
 
-# Save Again (encounter_design.md → Break Free → Save Again): a full turn
-# action, no Combat Pool. A made save ends the Condition or steps it down,
-# the step keeping the Spell's escape save for the next turn.
+# Why a Save Again is refused now, nil when it may be rolled: one a turn, and
+# the action it costs.
+def escape_save_refusal(combatant_id, held)
+  c = combatant_for(combatant_id) or return 'unknown combatant'
+  left = c[:main_actions_remaining].to_i
+  return 'a full turn action needs every Main Action' if !held[:main_action] && left < Config.main_actions_per_turn
+  return 'already saved again this turn' if c[:saved_again]
+  'needs a Main Action' if left < 1
+end
+
+# Save Again (encounter_design.md → Break Free → Save Again): a Main Action
+# or a full turn action, no Combat Pool. A made save ends the Condition or
+# steps it down, the step keeping the Spell's escape save for the next turn.
 def escape_save(c, held, successes:, luck: nil)
-  if c[:main_actions_remaining].to_i < Config.main_actions_per_turn
-    return { ok: false, error: 'a full turn action needs every Main Action' }
-  end
+  refusal = escape_save_refusal(c[:id], held)
+  return { ok: false, error: refusal } if refusal
   apply_luck_spends(luck)
-  c[:main_actions_remaining] = 0
+  c[:main_actions_remaining] = held[:main_action] ? c[:main_actions_remaining].to_i - 1 : 0
+  c[:saved_again] = true
   end_weapon_attacks_only(c[:id])
   freed = successes.to_i >= DiceResolution.config.default_success_threshold
   if freed
@@ -1100,6 +1111,7 @@ end
       c[:turn_started] = true
       c[:turn_ending]  = false
       c[:main_actions_remaining] = main_actions_for(c[:creature_id])
+      c[:saved_again] = false
       persist!
       id
     end
@@ -2101,7 +2113,7 @@ end
       0
     end
 
-    # Active-effect Damage Reduction Modifiers (e.g. Rage's Circumstance DR)
+    # Active-effect Damage Reduction Modifiers (e.g. Rage's Morale DR)
     # for a Creature, added to equipped-Armor Reduction when reducing an
     # incoming hit. Excludes the one-shot Primal Tenacity Reaction, which
     # rides the attack payload separately (`extra_reduce`).
@@ -2398,6 +2410,7 @@ end
       upkeep = upkeep.merge(shock: consume_shock_into_pool(c))
       # Granted after the upkeep: an Effect that has just run out limits nothing.
       c[:main_actions_remaining] = main_actions_for(c[:creature_id])
+      c[:saved_again] = false
       # A Condition that limits the Main Actions leaves no full round attack.
       c[:weapon_attacks_only] = c[:main_actions_remaining] >= State.main_actions_per_turn
       persist!
@@ -2654,13 +2667,26 @@ end
       cid = c[:creature_id]
       return { ok: false, error: 'not raging' } unless raging?(cid)
       end_weapon_attacks_only(combatant_id) # takes a minute: not a weapon attack
-      inst = conditions_for(cid)
-      inst.remove_effects_by_prefix("special:#{cid}:Rage:")
-      base = current_abs_round
-      inst.apply_named_effect('exhausted', source_id: "special:#{cid}:End Rage:exhausted",
-                              ends_on_round: base && base + exhausted_rounds)
+      finish_rage(cid)
       { ok: true }
     end
+
+    def finish_rage(creature_id)
+      inst = conditions_for(creature_id)
+      inst.remove_effects_by_prefix("special:#{creature_id}:Rage:")
+      base = current_abs_round
+      inst.apply_named_effect('exhausted', source_id: "special:#{creature_id}:End Rage:exhausted",
+                              ends_on_round: base && base + exhausted_rounds)
+    end
+
+    # An Effect that ends a rage (`ends_rage`: dispassionate) was laid.
+    def rage_ended_by(combatant_id, effect_name)
+      return unless ends_rage?(effect_name)
+      cid = (combatant_for(combatant_id) || {})[:creature_id] or return
+      finish_rage(cid) if raging?(cid)
+    end
+
+    def ends_rage?(effect_name) = !!Conditions::Catalog.shared.effect_names.dig(effect_name.to_s, 'ends_rage')
 
     def special_options(combatant_id)
       c = combatant_for(combatant_id) or return []
@@ -2677,7 +2703,8 @@ end
         afford_mana     = mana_rem.nil? || mana_rem >= desc[:mana_cost]
         afford_pool     = pool_rem >= desc[:action_cost]
         tired           = desc[:name].to_s == 'Rage' &&
-                          (active_condition_names(c[:creature_id]) & Conditions::Instance::FATIGUE_TRACK).first
+                          active_condition_names(c[:creature_id])
+                          .find { |n| Conditions::Instance::FATIGUE_TRACK.include?(n) || ends_rage?(n) }
         nulled          = desc[:mana_cost].to_i.positive? && MagicSuppression.mana_barred(c[:creature_id])
         desc[:disabled] = !(afford_mana && afford_pool) || !!tired || !!nulled
         desc[:disabled_reason] =
@@ -2919,6 +2946,7 @@ end
       conditions_for(c[:creature_id]).apply_named_effect(
         name, source_id: "dm:#{name}", turns: own_turns(c[:id], turns), metadata: metadata
       )
+      rage_ended_by(c[:id], name)
       true
     rescue ArgumentError
       # A name the Effect Names catalog does not hold.
@@ -3925,8 +3953,11 @@ end
                                       turns: own_turns(target_id, eff[:turns]),
                                       metadata: { 'escape' => escape&.transform_keys(&:to_s), 'attacked_alone' => alone,
                                                   'turn_save' => turn_save&.transform_keys(&:to_s),
+                                                  'emotion' => (true if spell[:emotion] || spell['emotion']),
                                                   'penalty' => (eff[:amount] if name == 'jingled'),
                                                   'burning' => (eff[:amount] if name == 'burning') }.compact)
+        rage_ended_by(target_id, name)
+        inst.end_suppressed_effects if spell[:ends_suppressed] || spell['ends_suppressed']
         { kind: 'effect', name: name, turns: eff[:turns], amount: eff[:amount] }.compact
       when 'modifiers'
         Array(eff[:modifiers]).each do |m|
@@ -4266,7 +4297,7 @@ end
     def blank_combatant(id, creature_id, name)
       { id: id, creature_id: creature_id, name: name,
         initiative_string: '', initiative_preroll: '', combat_pool_spent: 0, time_tick_schedule: [],
-        luck_points: 0, item_luck: 0, item_luck_next: 0, concentration: [], casting: [], drawn: [], main_actions_remaining: -1,
+        luck_points: 0, item_luck: 0, item_luck_next: 0, concentration: [], casting: [], drawn: [], main_actions_remaining: -1, saved_again: false,
         weapon_attacks_only: false, ready_draw: nil, thrown: [], rend_held: nil, rend_round: nil, moved: false, stepped: false }
     end
 
@@ -4657,6 +4688,7 @@ end
         # Main Actions left this turn. -1 = the Combatant has not begun a turn
         # yet (pre-combat / not their turn); a turn-start sets it to 2.
         main_actions_remaining: Integer(c['main_actions_remaining'] || -1),
+        saved_again: c['saved_again'] == true,
         weapon_attacks_only: c['weapon_attacks_only'] == true,
         rend_held:           (c['rend_held'].is_a?(Hash) ? deep_symbolize(c['rend_held']) : nil),
         rend_round:          c['rend_round'],

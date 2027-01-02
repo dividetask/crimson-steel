@@ -431,14 +431,15 @@ The Player's Manual is the rule. Where the code differs, change the code. Remove
 | Steal an item within easy reach | Held items only; equipment does not record what is in reach | Same |
 | Limits on movement and charges | The cost, with no distance | `lib/encounter/state.rb` |
 | Casting check when hurt | The hook; it always passes | `apply_damage`, `lib/encounter/state.rb` |
-| Shaking a spell off | `target_escape_save`, not read | The turn options in `lib/routes/api.rb` |
 | Putting out burning | The DM removes it | Same |
 | Saves at the start of a turn in a Zone (Smoke Cloud, Shooting Stars), of a Token dragged through a Zone and out, or of one a Zone moves over | Text; the Game Master calls for them | `lib/encounter/area_saves.rb` |
 | Damage written in a save's outcome (Call of Kali Ma) | Only named effects apply | `encounter_cast_resolution.rb` |
 | Confused | Text; data not read | `lib/encounter/state.rb` |
 | Grudge: the penalty and bonus on attacks, and the Wisdom save before each attack on anyone but its caster | The save when cast; the rest is the DM's | `encounter_attack_ui.rb`, `encounter_cast_ui.rb` |
 | Foresight: its roll, kept for the announced action, with its Guidance bonus | Text; no roll is asked for | `encounter_cast_ui.rb`, `encounter_attack_ui.rb` |
-| Resist Energy: less damage of the chosen energy, and the bonus on saves against it | Text; the energy is not chosen when cast. The Acid, Cold, Electricity and Fire spells carry the descriptor | `encounter_cast_ui.rb`, `lib/encounter/state.rb` |
+| Beguiling Gift: the object, its use and who takes it; the save of an enemy that enters Apple of Discord's area | The save when cast, `covetous` and its save each turn; the rest is the DM's | `encounter_cast_resolution.rb` |
+| Choosing to fail a save (check_resolution_design.md → *Saving throws*) | Only a Potion's drinker is asked none; every other save is rolled, and the Game Master sets its result | `encounter_cast_ui.rb` |
+| Resist Energy: less damage of the chosen energy, and the bonus on saves against it | Text; the energy is not chosen when cast, so the one a Fire, Tempest or Water Cleric is held to is not checked. The Acid, Cold, Electricity and Fire spells carry the descriptor | `encounter_cast_ui.rb`, `lib/encounter/state.rb` |
 | Cleanse: its bonus on saves against the afflictions chosen (`affliction_saves`), and each success lowering their potency | Text; no affliction is chosen when cast | `lib/conditions/instance.rb`, `encounter_afflictions.rb` |
 | Fetch: the object moving to its new place, its weight limit, and what is attached | The owner's Charisma save; the Game Master moves the object | `encounter_cast_ui.rb`, Equipment |
 | Fetter: blocking a teleport by its Tier, and the light saves of a Tethered object | The save of an unwilling creature; the Game Master blocks the spell and rolls for the object | `encounter_cast_ui.rb`, `encounter_cast_resolution.rb` |
