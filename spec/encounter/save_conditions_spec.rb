@@ -54,6 +54,7 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
   end
 
   def target_conditions = @cond['2'].active_conditions
+  def wisdom(n) = allow_any_instance_of(Creatures::Accessor).to receive(:attribute_value).and_wrap_original { |m, a| a.to_s == 'wis' ? n : m.call(a) }
 
   describe 'the cold and lightning ladders' do
     def names = target_conditions.map { |c| c[:name] }
@@ -130,8 +131,6 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
   end
 
   describe 'other results above a score (`above`: Lesser Paralyze, Wisdom 10)' do
-    def wisdom(n) = allow_any_instance_of(Creatures::Accessor).to receive(:attribute_value).and_wrap_original { |m, a| a.to_s == 'wis' ? n : m.call(a) }
-
     it 'paralyzes a target at the score, with a free save, and leaves one that saves alone' do
       wisdom(10)
       cast('Lesser Paralyze', save: 0)
@@ -160,6 +159,34 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
       expect(target_conditions.map { |c| c[:name] }).to eq(%w[paralyzed])
       @cond['2'].end_free_save(@cond['2'].free_saves(at: 'end of turn').first[:key])
       expect(target_conditions).to eq([])
+    end
+  end
+
+  # Each: a failed save, a fumble and a made save.
+  describe 'Daze, from Stun up: a Wisdom of 10 makes it milder, and saves step it down' do
+    { 'Stun'          => { 9 => %w[stunned paralyzed distracted], 10 => ['distracted', 'stunned', nil] },
+      'Hold Creature' => { 9 => %w[paralyzed paralyzed distracted], 10 => ['stunned', 'paralyzed', nil] },
+      'Mass Paralyze' => { 9 => %w[paralyzed paralyzed distracted], 10 => ['stunned', 'paralyzed', nil] } }.each do |spell, scores|
+      it "#{spell} lays what each result names, for its duration" do
+        scores.each do |score, results|
+          wisdom(score)
+          [0, -2, 5].zip(results).each do |save, condition|
+            @cond.delete('2')
+            cast(spell, save: save)
+            expect(target_conditions).to eq(condition ? [{ name: condition, turns_left: 4 }] : [])
+          end
+        end
+      end
+    end
+
+    it 'steps from paralyzed to stunned to distracted to nothing' do
+      wisdom(9)
+      cast('Hold Creature', save: 0)
+      left = 3.times.map do
+        @cond['2'].end_free_save(@cond['2'].free_saves(at: 'end of turn').first[:key])
+        target_conditions.map { |c| c[:name] }
+      end
+      expect(left).to eq([['stunned'], ['distracted'], []])
     end
   end
 

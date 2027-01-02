@@ -1138,7 +1138,7 @@ Calm:
 Daze:
   type: spell
   tier: [0, 1, 2, 3]
-  name: [Daze, Stun, Mass Stun, Mass Paralyze]
+  name: [Daze, Stun, Hold Creature, Mass Paralyze]
   school: enchantment
   properties: [mind_affecting]
   subschool: compulsion
@@ -1149,25 +1149,28 @@ Daze:
       fail: distracted
       fumble: stunned
       success: "0"
-  duration: "1 turn"
+  target_escape_save: { action: free, when: end of turn, attribute: wis, on_success: step_down }
+  duration: rank turns
   skills: [arcana, perform_]
+  # `above` 9: a Wisdom of 10 or higher.
   variant_overrides:
-    - description: "Target creature makes a save or is distracted; on a fumble it is stunned."
+    - duration: "1 turn"
+      target_escape_save: null
+      description: "Target creature makes a save or is distracted; on a fumble it is stunned."
     - save:
         - attribute: wis
           fail: stunned
           fumble: paralyzed
           success: distracted
-      description: "Target creature makes a save or is stunned; on a fumble it is paralyzed, and on a success it is distracted."
+          above: { attribute: wis, score: 9, fail: distracted, fumble: stunned, success: "0" }
+      description: "Target creature makes a save or is stunned; on a fumble it is paralyzed, and on a success it is distracted. If its Wisdom is 10 or higher, the condition is one step milder. At the end of each of its turns, a save reduces the condition by one step."
     - range: Medium
-      target: null
-      area: { shape: square, size: 2, anchor: point }
       save:
         - attribute: wis
-          fail: stunned
-          fumble: paralyzed
+          fail: paralyzed
           success: distracted
-      description: "Every creature in the area makes a save or is stunned; on a fumble it is paralyzed, and on a success it is distracted."
+          above: { attribute: wis, score: 9, fail: stunned, fumble: paralyzed, success: "0" }
+      description: "Target creature makes a save or is paralyzed; on a success it is distracted. If its Wisdom is 10 or higher, it is stunned on a failure, paralyzed only on a fumble, and unaffected on a success. At the end of each of its turns, a save reduces the condition by one step."
     - range: Long
       target: null
       area: { shape: circle, size: 4, anchor: point }
@@ -1175,7 +1178,8 @@ Daze:
         - attribute: wis
           fail: paralyzed
           success: distracted
-      description: "Every creature in the area makes a save or is paralyzed; on a success it is distracted."
+          above: { attribute: wis, score: 9, fail: stunned, fumble: paralyzed, success: "0" }
+      description: "Every creature in the area makes a save or is paralyzed; on a success it is distracted. A creature with a Wisdom of 10 or higher is stunned on a failure, paralyzed only on a fumble, and unaffected on a success. At the end of each of its turns, a save reduces a creature's condition by one step."
   description: "Briefly leave creatures unable to act normally."
 
 Glamour:

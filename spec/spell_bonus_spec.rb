@@ -75,7 +75,7 @@ RSpec.describe 'A bonus a Spell lays as it is cast', type: :request do
     it 'Resistance counts on every save, one in an Area too' do
       cast('Lesser Resistance')
       expect(save_bonus([])).to include(['Guidance', 1])
-      expect(area_save('Mass Stun')).to include(['Guidance', 1])
+      expect(area_save('Mass Paralyze')).to include(['Guidance', 1])
     end
 
     it 'Protection from Poison counts only against poison' do
@@ -104,7 +104,7 @@ RSpec.describe 'A bonus a Spell lays as it is cast', type: :request do
       expect(save_bonus(%w[resonance light])).to include(['Circumstance', 4])
       expect(save_bonus(%w[enchantment])).not_to include(['Circumstance', 4])
       expect(area_save('Flash')).to include(['Circumstance', 4])
-      expect(area_save('Mass Stun')).not_to include(['Circumstance', 4])
+      expect(area_save('Mass Paralyze')).not_to include(['Circumstance', 4])
     end
   end
 
