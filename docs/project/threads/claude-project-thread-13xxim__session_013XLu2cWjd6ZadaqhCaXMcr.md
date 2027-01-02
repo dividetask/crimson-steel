@@ -1696,3 +1696,11 @@ The app reads the Wisdom and steps the condition from paralyzed to stunned to di
 - Harm: the app dealt its damage as physical with a threshold of 0, so most of it became major and it caused bleeding. It now lands as written (16 minor and 8 moderate at Tier 3), with no bleeding.
 - A Whip and a Net name no threshold: 5 and 3, from 0.
 - Call of Kali Ma is demonic, so always major. A fall keeps its threshold of 5, Create Pit's falls included.
+
+## 184. Paralysis merges into Daze (2027-01-02)
+
+**Asked** (Brett, project chat, 05:28), to the suggestion to merge them: "Ok merge them. Is there a domain or is this invocation?" Answered in the chat: Invocation, no domain.
+
+**Done:** Stiffen, Seize Up, Lesser Paralyze and Paralyze are gone. Daze has Arcana, Invocation and Perform, no domain, and is not advanced, so every cleric has it in their common pool and bards, bloodragers and arcane tricksters can learn it. Its description is "Take away a creature's will to act."; it was "Briefly leave creatures unable to act normally." The enemies' spell lists, the loot tables and the character creation guide name Daze. A Scroll of Paralysis or of Hold Person is a Scroll of Daze. Paralysis as it was: `spells/paralysis.md` in the project files.
+
+**Open:** Brett may still want a domain in place of Invocation.

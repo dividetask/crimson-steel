@@ -73,12 +73,12 @@ RSpec.describe 'Spell versions bought with points', type: :model do
     end
 
     it 'keeps advanced spells for the Classes that learn them' do
-      expect(points.allowed_series(sel)).not_to include('Paralysis')
-      expect(Creatures::Advancement.spell_pool('arcana').map { |s| s[:key] }).to include('Daze').and(satisfy { |keys| !keys.include?('Paralysis') })
+      expect(points.allowed_series(sel)).not_to include('Wall of Force')
+      expect(Creatures::Advancement.spell_pool('arcana').map { |s| s[:key] }).to include('Daze').and(satisfy { |keys| !keys.include?('Wall of Force') })
       feat = Feats.spell_options({ 'choice_filter' => { 'tier' => 0, 'skill' => 'arcana' } }).map { |o| o[:value] }
-      expect(feat).to include('Daze').and(satisfy { |names| !names.include?('Stiffen') })
-      expect(sheet_line(:arcane_trickster, ['Lesser Paralyze'], level: 4)[:not_allowed]).to eq(['Lesser Paralyze'])
-      expect(points.allowed_series(selection('wizard'))).to include('Paralysis')
+      expect(feat).to include('Daze').and(satisfy { |names| !names.include?('Force Pane') })
+      expect(sheet_line(:arcane_trickster, ['Wall of Force'], level: 4)[:not_allowed]).to eq(['Wall of Force'])
+      expect(points.allowed_series(selection('wizard'))).to include('Wall of Force')
     end
 
     it 'holds an Arcane Trickster to Tier 1 spells before level 6' do
@@ -140,10 +140,10 @@ RSpec.describe 'Spell versions bought with points', type: :model do
     end
 
     it 'lets a Sorcerer learn advanced spells and a Bard none' do
-      expect(sheet_line(:sorcerer, ['Lesser Paralyze'], level: 4)).to include(spent: 4, not_allowed: [])
-      expect(points.buyable_versions(sorcerer, 'Paralysis', level: 30, tier: 3).map { |v| v[:name] })
-        .to eq(['Stiffen', 'Seize Up', 'Lesser Paralyze', 'Paralyze'])
-      expect(points.allowed_series(bard)).not_to include('Paralysis')
+      expect(sheet_line(:sorcerer, ['Wall of Force'], level: 4)).to include(spent: 4, not_allowed: [])
+      expect(points.buyable_versions(sorcerer, 'Wall of Force', level: 30, tier: 3).map { |v| v[:name] })
+        .to eq(['Force Pane', 'Force Barrier', 'Wall of Force', 'Force Cage'])
+      expect(points.allowed_series(bard)).not_to include('Wall of Force')
     end
 
     it 'flags a spell outside the pool' do

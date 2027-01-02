@@ -429,12 +429,11 @@ helpers do
       rolls   = %w[target area_creatures].include?((save_meta['save_target'] || 'target').to_s)
       # A Save Spec's own `duration` outlasts an instant Spell (Ice Ball: hampered for 1 turn).
       dur     = save_meta['duration'] || spell['duration'] || variant['duration']
-      own_durs = save_meta['condition_durations']
-      failed  = rolls ? condition_effects(save_meta['fail'], dur, own_durs) : []
-      saved   = rolls ? condition_effects(save_meta['success'], dur, own_durs) : []
+      failed  = rolls ? condition_effects(save_meta['fail'], dur) : []
+      saved   = rolls ? condition_effects(save_meta['success'], dur) : []
       # A fumbled Save lays what `fumble` names in place of `fail` — the
       # Area's own `on_enter` likewise (Strangling Vines: pinned, not held).
-      fumbled = rolls && save_meta.key?('fumble') ? condition_effects(save_meta['fumble'], dur, own_durs) : nil
+      fumbled = rolls && save_meta.key?('fumble') ? condition_effects(save_meta['fumble'], dur) : nil
       if fumbled && oe && oe.key?('fumble')
         fumbled += condition_effects(oe['fumble'], nil).reject { |e| fumbled.any? { |f| f['name'] == e['name'] } }
         replaced = condition_effects(oe['fail'], nil).map { |e| e['name'] }
@@ -443,9 +442,9 @@ helpers do
       Array(payload['targets']).each do |t|
         if rolls && above_score?(save_meta['above'], t['id'])
           own = save_meta['above']
-          t['fail_conditions']    = condition_effects(own['fail'], dur, own_durs)
-          t['success_conditions'] = condition_effects(own['success'], dur, own_durs)
-          t['fumble_conditions']  = condition_effects(own['fumble'], dur, own_durs) if own.key?('fumble')
+          t['fail_conditions']    = condition_effects(own['fail'], dur)
+          t['success_conditions'] = condition_effects(own['success'], dur)
+          t['fumble_conditions']  = condition_effects(own['fumble'], dur) if own.key?('fumble')
         else
           t['fail_conditions']    = failed unless failed.empty?
           t['success_conditions'] = saved unless saved.empty?
@@ -975,13 +974,12 @@ helpers do
   # Effect Name it lists (a single name or a list — abilities_design.md →
   # Flavored conditions). `"0"`, `halved`, `full` and damage Formulas name no
   # Condition and give none.
-  # `own` holds the durations of Conditions that have one of their own (Save Spec → `condition_durations`).
-  def condition_effects(outcome, duration, own = nil)
+  def condition_effects(outcome, duration)
     known = Conditions.store.catalog
     names = Array(outcome).map(&:to_s)
     names.select { |n| known.effect_name?(n) }.map do |n|
       # A fire burns until it is put out, not for the Spell's duration.
-      { 'kind' => 'effect', 'name' => n, 'duration' => ((own || {})[n] || duration unless n == 'burning') }.compact
+      { 'kind' => 'effect', 'name' => n, 'duration' => (duration unless n == 'burning') }.compact
     end
   rescue StandardError
     []

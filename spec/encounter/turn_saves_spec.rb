@@ -437,7 +437,7 @@ RSpec.describe 'Saves at the start of a turn', type: :request do
       expect(seen).to eq([['frightened'], ['shaken'], []])
     end
 
-    { 'stunned' => 'Despair', 'paralyzed' => 'Paralysis' }.each do |name, spell|
+    { 'stunned' => 'Despair', 'paralyzed' => 'Daze' }.each do |name, spell|
       it "is owed by a #{name} creature too, whose turn is lost (#{spell})" do
         esc = { 'action' => 'free', 'when' => 'end of turn', 'attribute' => 'wis', 'spell' => spell, 'caster_tier' => 3 }
         conditions(wolf).apply_named_effect(name, source_id: "encounter:cast:#{spell}:#{name}", turns: 4, metadata: { 'escape' => esc })

@@ -133,38 +133,6 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     expect(@cond['2'].free_saves.map { |f| f[:conditions].map { |c| c[:name] } }).to eq([%w[stunned]])
   end
 
-  describe 'other results above a score (`above`: Lesser Paralyze, Wisdom 10)' do
-    it 'paralyzes a target at the score, with a free save, and leaves one that saves alone' do
-      wisdom(10)
-      cast('Lesser Paralyze', save: 0)
-      expect(target_conditions).to eq([{ name: 'paralyzed', turns_left: 4 }])
-      expect(@cond['2'].free_saves(at: 'end of turn').size).to eq(1)
-      expect(@cond['2'].free_saves(at: 'start of turn')).to eq([])
-      @cond.delete('2')
-      cast('Lesser Paralyze', save: 5)
-      expect(target_conditions).to eq([])
-    end
-
-    it 'stuns one above it, and hampers it on a made save' do
-      wisdom(11)
-      cast('Lesser Paralyze', save: 0)
-      expect(target_conditions).to eq([{ name: 'stunned', turns_left: 4 }])
-      @cond.delete('2')
-      cast('Lesser Paralyze', save: 5)
-      expect(target_conditions).to eq([{ name: 'hampered', turns_left: 4 }])
-      @cond['2'].end_free_save(@cond['2'].free_saves(at: 'end of turn').first[:key])
-      expect(target_conditions).to eq([])
-    end
-
-    it 'is not asked by Paralyze' do
-      wisdom(20)
-      cast('Paralyze', save: 0)
-      expect(target_conditions.map { |c| c[:name] }).to eq(%w[paralyzed])
-      @cond['2'].end_free_save(@cond['2'].free_saves(at: 'end of turn').first[:key])
-      expect(target_conditions).to eq([])
-    end
-  end
-
   # Each: a failed save, a fumble and a made save.
   describe 'Daze, from Stun up: a Wisdom of 10 makes it milder, and saves step it down' do
     { 'Stun'          => { 9 => %w[stunned paralyzed distracted], 10 => ['distracted', 'stunned', nil] },

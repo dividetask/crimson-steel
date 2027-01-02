@@ -330,7 +330,7 @@ Returned list (in encounter order, deduplicated): `low_light_vision`, `dwarven_r
 
 **Each named aspect of a spell is its own version.** Given a Tier 0 spell whose aspects are named `Acid Dart` and `Cold Dart`, each is a version and neither needs the other: a Wizard holding only `Cold Dart` has spent 1 AP with nothing missing.
 
-**Advanced spells need a Class that learns them.** `Lesser Paralyze` is advanced: an Arcane Trickster's pick of it is reported as not allowed, and a Wizard may study it.
+**Advanced spells need a Class that learns them.** `Wall of Force` is advanced: an Arcane Trickster's pick of it is reported as not allowed, and a Wizard may study it.
 
 **The Spell Tier Limit holds an Arcane Trickster to Tier 1 before level 6.** An Arcane Trickster 5 (Tier 2) holding `Standard Charm` has it reported as above Tier 1; at level 6 it is not.
 
@@ -350,7 +350,7 @@ Returned list (in encounter order, deduplicated): `low_light_vision`, `dwarven_r
 
 **The Spell Tier Limit holds a Bard to Tier 1 before level 6; a Sorcerer follows its Tier.** A Bard 5 holding `Ridicule` (Tier 2) has it reported as above Tier 1; a Bard 6 does not. A Sorcerer 3 (Tier 1) holding `Fire Burst` (Tier 2) has it reported as above Tier 1; a Sorcerer 4 (Tier 2) does not.
 
-**A Sorcerer learns advanced spells; a Bard does not.** A Sorcerer 4 holding `Lesser Paralyze` has spent 4 points with nothing reported.
+**A Sorcerer learns advanced spells; a Bard does not.** A Sorcerer 4 holding `Wall of Force` has spent 4 points with nothing reported.
 
 ### Study Spells
 
