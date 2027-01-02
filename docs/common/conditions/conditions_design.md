@@ -51,6 +51,8 @@ An attribute reaching zero from damage or spell effects leaves you prone and par
 @player
 **Magic toxicity** is the residue magic leaves in a body. Healing spells, recharge spells and the Harm spell inflict toxicity, as do potions and oils.
 
+A spell or item’s **minimum toxicity** is the least it can inflict. Nothing reduces its toxicity below that.
+
 Your **toxicity threshold** is your Charisma × ({{Toxicity Threshold > Added To Tier}} + your tier), and never less than {{Toxicity Threshold > Minimum}}.
 
 - At or over your threshold you are **oversaturated**: magic that heals you or restores your mana has no beneficial effect, but still adds its toxicity.

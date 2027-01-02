@@ -166,7 +166,7 @@ A Feat's `effects` list says what it changes. Each entry names a `target`; only 
 |---|---|---|
 | `combat_pool` | `add` | Added to the Combat Pool size, each time the Feat is held (Agile). |
 | `damage_resilience` | `add` | Added to Damage Resilience, each time held (Toughness). |
-| `toxicity_reduction` | `add` | Taken off the magic toxicity an Item Form imposes, never below its minimum (Saturation Resistance). |
+| `toxicity_reduction` | `add` | Taken off the magic toxicity a Spell or an Item imposes (Saturation Resistance). |
 | `initiative` | `raise` | After the Initiative roll and its Luck rerolls, one die is raised by the total of the Creature's `raise`, never above the Die Size. The die is the one that leaves the highest roll, dice compared from the highest down. No Feat has it now. |
 | `speed` | `set` | Speed is at least this (Fleet of Foot). |
 | `chosen_attributes` | `add` | Added to each Attribute of the Feat Choice. It is part of the Creature's own score: Prerequisites read it, and such a Feat has no Prerequisite itself (Prodigy). |

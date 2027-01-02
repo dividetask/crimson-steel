@@ -982,7 +982,7 @@ For Potions and Oils, given the item's Tier `T`, the target Creature's Tier `tar
 3. Add the Spell's own toxicity: its `effect_hash.saturation` to `base` and its `effect_hash.minimum_saturation` to `minimum` (both floored; none when the Spell has none). A healing Potion so imposes the Potion's toxicity and the healing Spell's, added.
 4. `saturation_cost = max(base − saturation_reducer, minimum)`.
 
-The `saturation_reducer` argument is the drinker's own (Saturation Resistance): it lowers the cost without going under the floor. A caster's reductions (Improved Healing) do not apply to a Potion.
+The `saturation_reducer` argument is the drinker's own (Saturation Resistance): it lowers the cost. A caster's reductions (Improved Healing) do not apply to a Potion.
 
 Equipment calls Conditions' *Apply Magic Toxicity* with the computed `saturation_cost`.
 
