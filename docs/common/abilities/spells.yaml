@@ -1483,13 +1483,14 @@ Healing Word:
   prefix: [Trivial, Lesser, Standard, Improved]
   school: resonance
   subschool: warding
+  domains: [Healing, Protection]
   polarity: positive
   activation_time: reaction
   no_scroll: true
   range: Close
   target: "1"
   duration: instant
-  skills: [healing, druidic, perform_brass, perform_dance, invocation]
+  skills: [healing, druidic, perform_brass, perform_dance]
   reaction_trigger: "ally about to take damage from a resolved attack"
   # Prevents damage, so it causes no magic toxicity.
   effect_hash:

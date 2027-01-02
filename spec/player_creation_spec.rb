@@ -91,8 +91,9 @@ RSpec.describe 'Player Character creation from the app', type: :request do
       cleric = choices.merge('class' => 'cleric', 'skills' => %w[invocation], 'deity' => 'Thraxun',
                              'domains' => %w[Wisdom Protection], 'equipment' => {})
       rituals = CreatureSheet.rituals(PlayerCreation.draft(cleric)).flat_map { |g| g[:names] }
-      expect(rituals).to include('Whispered Prayer', 'Humble Prayer', 'Lesser Healing Word')
-      expect(rituals).not_to include('Devout Prayer', 'Surgery')
+      expect(rituals).to include('Whispered Prayer', 'Humble Prayer', 'Lesser Spiritual Shield')
+      # Healing Word is a domain's Spell: it lists no Invocation, so it is no Rite.
+      expect(rituals).not_to include('Devout Prayer', 'Surgery', 'Lesser Healing Word')
     end
 
     it 'offers only the selectable deities to a new Cleric' do
