@@ -940,9 +940,10 @@ Hideous Laughter:
     - save:
         - attribute: wis
           fail: distracted
+          fumble: [distracted, prone]
           success: "0"
-      target_escape_save: { action: free, when: end of turn, attribute: wis }
-      description: "Target creature makes a save or is distracted by a laughing fit. At the end of each of its turns, a save ends the fit."
+      target_escape_save: { action: free, when: end of turn, attribute: wis, ends: [distracted] }
+      description: "Target creature makes a save or is distracted by a laughing fit; on a fumble it also falls prone. At the end of each of its turns, a save ends the fit."
     - description: "Target creature makes a save or falls prone, stunned by a laughing fit. At the end of each of its turns, a save ends the fit."
     - description: "As Hideous Laughter, but the laughter spreads. Each creature next to an affected one when the spell is cast, or at the end of its own turn, makes a save or is affected too. A creature makes only one save a turn."
   description: "Laughter that creatures cannot hold back."

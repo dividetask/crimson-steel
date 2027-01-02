@@ -254,6 +254,16 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     end
   end
 
+  it 'knocks prone on a fumble against Laughing Fit, and the fit ends without it' do
+    cast('Laughing Fit', save: -2)
+    expect(target_conditions.map { |c| c[:name] }).to contain_exactly('distracted', 'prone')
+    @cond['2'].end_free_save(@cond['2'].free_saves(at: 'end of turn').first[:key])
+    expect(target_conditions.map { |c| c[:name] }).to eq(['prone'])
+    @cond.clear
+    cast('Laughing Fit', save: 0)
+    expect(target_conditions.map { |c| c[:name] }).to eq(['distracted'])
+  end
+
   it 'lays Confusion with an end of turn save that ends it, at every Tier but 0' do
     ['Lingering Confusion', 'Confusion', 'Deep Confusion'].each do |spell|
       @cond.clear
