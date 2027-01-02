@@ -1671,3 +1671,17 @@ The rule was: "A creature that regenerates heals its tier + 1 minor damage at th
 **Asked** (Brett, project chat, 05:13), about which creatures are demons or shadow creatures: "We aren't here to fix creatures. We are here for spells, let's not get side tracked"
 
 **Done:** the question is dropped and no creature changes.
+
+## 182. Daze becomes the hold spell (2027-01-02)
+
+**Asked** (Brett, project chat, 05:13 to 05:22): "1 turn at every tier is terrible. Compare it to Pathfinders hold person"; then "Target creature makes a save or is stunned; on a fumble it is paralyzed, and on a success it is distracted. Creatures with 10 or more wisdom have their condition reduced one step. At the end of each of its turns, a save reduces the condition one step. / Try to improve the wording / Then make T2 still single target but paralyzed on a failed rather then fumble and paralyzed on a fumble if wisdom is 10 or higher / Show me the new version". The version was shown to him with Tier 3 as Tier 2 on an area. To the suggestion that one save should end Tier 3: "T3 is just distracted if they make their first save. That's the one that really matters"
+
+**Done:** built as shown; Tier 3 steps down as Tier 2 does.
+- T0 Daze: unchanged, 1 turn.
+- T1 Stun, Close, rank turns: "Target creature makes a save or is stunned; on a fumble it is paralyzed, and on a success it is distracted. If its Wisdom is 10 or higher, the condition is one step milder. At the end of each of its turns, a save reduces the condition by one step."
+- T2 Hold Creature (was Mass Stun, a 10' square), Medium, one creature, rank turns: "Target creature makes a save or is paralyzed; on a success it is distracted. If its Wisdom is 10 or higher, it is stunned on a failure, paralyzed only on a fumble, and unaffected on a success. At the end of each of its turns, a save reduces the condition by one step."
+- T3 Mass Paralyze, Long, 20' radius, rank turns: the same on every creature in the area.
+
+The app reads the Wisdom and steps the condition from paralyzed to stunned to distracted to nothing.
+
+**Open:** whether Paralysis merges into Daze (suggested to him, not answered; `spells/paralysis.md` in the project files has it in full, and nobody in the campaign knows or carries it). If so, whether Daze gains Invocation. A new group description, "Take away a creature's will to act.", instead of "Briefly leave creatures unable to act normally." The vines' threshold of 3.

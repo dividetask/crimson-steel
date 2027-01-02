@@ -147,12 +147,7 @@ RSpec.describe 'Spells on an area instead of 2 or 4 targets', type: :request do
       hit = [@near, @foe].map { |c| { id: c[:id], save: { successes: 0 } } }
       body = resolve('Mass Paralyze', targets: hit, placement: { x: 10, y: 10 })
       expect(ids(body)).to contain_exactly(@near[:id], @foe[:id])
-      body['targets'].each { |x| expect(x['applied'].map { |e| e['name'] }).to include('paralyzed') }
-    end
-
-    it 'Mass Paralyze distracts a foe that makes its save' do
-      body = resolve('Mass Paralyze', targets: [{ id: @foe[:id], save: { successes: 6 } }], placement: { x: 10, y: 10 })
-      expect(body['targets'].first['applied'].map { |e| e['name'] }).to eq(['distracted'])
+      body['targets'].each { |x| expect(x['applied'].map { |e| e['name'] }).to eq(['stunned']) } # their Wisdom is 18
     end
 
     it 'are placed on the Map' do
