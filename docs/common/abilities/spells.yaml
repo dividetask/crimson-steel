@@ -1763,6 +1763,7 @@ Death Knell:
   name: [Death Rattle, Death Knell, Death Toll, Death Harvest]
   school: pneumancy
   subschool: soul
+  descriptors: [evil]
   polarity: forced
   range: Touch
   target: "1"
@@ -1805,6 +1806,7 @@ Call of Kali Ma:
   name: [Pang of Kali Ma, Grip of Kali Ma, Call of Kali Ma, Wrath of Kali Ma]
   school: pneumancy
   subschool: smiting
+  descriptors: [evil]
   domains: [Death, Ruin]
   skills: [restricted_magic]
   damage_type: demonic
@@ -1931,6 +1933,7 @@ Harm:
   prefix: [Trivial, Lesser, Standard, Improved]
   school: pneumancy
   subschool: soul
+  descriptors: [evil]
   polarity: forced
   range: Touch
   target: "1"
@@ -1947,10 +1950,10 @@ Harm:
     major_damage: [0, 0, 0, 0]
     saturation: "tier*5"
   variant_overrides:
-    - { description: "Deals up to {minor_damage} minor damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
-    - { description: "Deals up to {minor_damage} minor and {moderate_damage} moderate damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
-    - { description: "Deals up to {minor_damage} minor and {moderate_damage} moderate damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
-    - { description: "Deals up to {minor_damage} minor and {moderate_damage} moderate damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
+    - { description: "Target creature takes up to {minor_damage} minor damage and magic toxicity. An oversaturated creature takes double damage. A save halves the damage and negates the toxicity." }
+    - { description: "Target creature takes up to {minor_damage} minor and {moderate_damage} moderate damage and magic toxicity. An oversaturated creature takes double damage. A save halves the damage and negates the toxicity." }
+    - { description: "Target creature takes up to {minor_damage} minor and {moderate_damage} moderate damage and magic toxicity. An oversaturated creature takes double damage. A save halves the damage and negates the toxicity." }
+    - { description: "Target creature takes up to {minor_damage} minor and {moderate_damage} moderate damage and magic toxicity. An oversaturated creature takes double damage. A save halves the damage and negates the toxicity." }
   description: "Wound a creature."
 
 Surgery:

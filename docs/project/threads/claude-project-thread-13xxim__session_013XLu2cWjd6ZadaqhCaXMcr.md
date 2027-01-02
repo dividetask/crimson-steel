@@ -1636,3 +1636,17 @@ The rule was: "A creature that regenerates heals its tier + 1 minor damage at th
 **Done:** radiant damage stays moderate; against undead, shadow creatures and demons, 1 in every 4 (rounded down) is major. It was all major against undead. It holds for spells and weapons alike. Brilliant Light still deals double to undead and demons. `demon` and `shadow_creature` are now Races; a tag of the same name does as well, for Brilliant Light too. Harm was sent to the project chat in full, with its numbers.
 
 **Open:** no creature is a demon or a shadow creature yet. Which should be is Brett's to say: the Oni, Oni Warlord and Dungeon Warden (demons?), and the Cloaker (shadow creature?). None was changed.
+
+## 177. Harm keeps its numbers (2027-01-02)
+
+**Asked** (Brett, project chat, 05:04), about the comparison of Harm with Sacred Flame: "Are you forgetting the mana toxicity? That's the real damage"
+
+**Done:** no change to what Harm does at any Tier. Only its text is shorter, and it now says what a save does to the toxicity, as the app has always done it: "Target creature takes up to 4 minor and 2 moderate damage and magic toxicity. An oversaturated creature takes double damage. A save halves the damage and negates the toxicity." It was: "Deals up to 4 minor and 2 moderate damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage."
+
+## 178. Harm, Call of Kali Ma and Death Knell are evil (2027-01-02)
+
+**Asked** (Brett, project chat, 05:05): "Harm should get the evil tag / So should call and death knell"
+
+**Done:** all three carry the evil tag, as Blind does. It changes the spell's entry only: who learns them is the same, and their items already cost 8 times as restricted spells.
+
+**Open:** Mass Paralyze's radius and the vines' damage threshold, both optional. The two spells went to the project chat in full.
