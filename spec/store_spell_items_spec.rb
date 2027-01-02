@@ -76,11 +76,10 @@ RSpec.describe StoreSpellItems do
     def scroll(spell, tier = 1) = described_class.line_price("Scroll of #{spell}", tier, catalog)
 
     it 'prices by the cheapest skill that casts the spell' do
-      expect(scroll('Acid')).to eq(25.0)              # arcana beside druidic
-      expect(scroll('Heal')).to eq(25.0)              # healing beside druidic
-      expect(scroll('Prayer')).to eq(50.0)            # invocation
-      expect(scroll('Spiritual Weapon')).to eq(50.0)  # no skill, a domain: invocation
-      expect(scroll('Entangle')).to eq(100.0)         # druidic alone
+      prices = { 'Acid' => 25.0, 'Heal' => 25.0, 'Creation' => 25.0,
+                 'Prayer' => 50.0, 'Silence' => 50.0, 'Mockery' => 50.0,
+                 'Entangle' => 100.0, 'Spiritual Weapon' => 100.0, 'Death Knell' => 100.0 }
+      expect(prices.keys.to_h { |spell| [spell, scroll(spell)] }).to eq(prices)
       expect(scroll('Entangle', 0)).to eq(50.0)
     end
 

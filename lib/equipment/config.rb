@@ -257,14 +257,13 @@ module Equipment
       forms
     end
 
-    # The cheapest of the Spell's rated skills sets the price. A Spell with no
-    # skill of its own but a domain is cast with Invocation. See
-    # equipment_design.md -> Item Forms.
+    # The cheapest way to cast the Spell sets the price; a domain is one way
+    # more. See equipment_design.md -> Item Forms.
     def spell_item_price_multiplier(spell_entry)
-      rates  = @data['Spell Item Price Multipliers'] || {}
-      skills = Array(spell_entry['skills']).map(&:to_s)
-      skills = ['invocation'] if skills.empty? && Array(spell_entry['domains']).any?
-      skills.filter_map { |s| rates[s] }.min || 1
+      rates = @data['Spell Item Price Multipliers'] || {}
+      ways  = Array(spell_entry['skills']).map(&:to_s)
+      ways += ['domain'] if Array(spell_entry['domains']).any?
+      ways.filter_map { |w| rates[w] || rates[w[/\A[a-z]+_/]] }.min || 1
     end
 
     # The Tiers a Spell comes as a Scroll at: all but its `no_scroll` versions.

@@ -13,3 +13,14 @@
 - Whether a domain lowers a druid spell to double. Entangle and Speak with Plants are in the Nature domain, so a cleric could make them too; if it does, no spell costs 4 times. Regrowth (Druidic and the Life domain) follows the same answer.
 - The price of spells made only with other skills, normal for now: Perform (Silence, Grasp, Mockery, Hearsay, Jingle, Rending Chord, Timely Inspiration), Restricted Magic (Death Knell, Call of Kali Ma), Craft (Warded Walls, Creation), Perception (Sift).
 - Merging into `claude/temp-main`.
+
+## 2. Domains, Perform and Craft (2027-01-02)
+
+**Asked** (Brett, project chat, 03:54): "Items where clerics with a domain granting a spell would cost 4x as much because there would be few of them. These items don't cost more because the crafters are choosing to raise their price but because there are few crafters and thus greater demand / … / Perform will be the same as invocation". Then: "Craft same as arcana". The part left out asks about Regrowth and is answered in the project chat.
+
+**Done:** a cleric's domain prices at 4 times, Perform at 2, Craft at 1. Brett named neither Restricted Magic nor Perception, so they take the suggested 4 and 2. Divine Favor and Spiritual Weapon, which only a domain grants, go from double to 4 times. The rules give scarcity and demand as the reason.
+
+- **Double:** Blind, Grasp, Harm, Hearsay, Jingle, Mockery, Omen, Prayer, Rending Chord, Sacred Flame, Sift, Silence, Spiritual Shield, Timely Inspiration.
+- **4 times:** Call of Kali Ma, Death Knell, Divine Favor, Entangle, Speak with Plants, Spiritual Weapon.
+
+Merged into `claude/temp-main`, as the author allows for approved work. Regrowth (Druidic and the Life domain) will be 4 times if it goes in.
