@@ -78,7 +78,7 @@ RSpec.describe StoreSpellItems do
     it 'prices by the cheapest skill that casts the spell' do
       prices = { 'Acid' => 25.0, 'Heal' => 25.0, 'Creation' => 25.0,
                  'Prayer' => 50.0, 'Silence' => 50.0, 'Mockery' => 50.0,
-                 'Entangle' => 100.0, 'Spiritual Weapon' => 100.0, 'Death Knell' => 100.0 }
+                 'Entangle' => 100.0, 'Spiritual Weapon' => 100.0, 'Blind' => 50.0, 'Death Knell' => 200.0 }
       expect(prices.keys.to_h { |spell| [spell, scroll(spell)] }).to eq(prices)
       expect(scroll('Entangle', 0)).to eq(50.0)
     end

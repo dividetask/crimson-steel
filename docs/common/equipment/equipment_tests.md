@@ -8,7 +8,7 @@ Unless a test specifies otherwise, all tests use the values in `equipment_config
 - Magical Ammunition Divisor: 100.
 - Consumable Surcharge Divisor: 10.
 - Innately Usable Price Multiplier: 2.0.
-- Spell Item Price Multipliers: `{arcana: 1, healing: 1, craft_: 1, invocation: 2, perform_: 2, perception: 2, druidic: 4, restricted_magic: 4, domain: 4}`.
+- Spell Item Price Multipliers: `{arcana: 1, healing: 1, craft_: 1, invocation: 2, perform_: 2, perception: 2, druidic: 4, restricted_magic: 8, domain: 4}`.
 - Tier Prefix Format: `"+{tier}"`, Tier Hidden For: `[Consumable]`, Default Property Position: `prefix`.
 - Consumable Saturation: `Base = [2, 4, 6, 8, 10, 12]`, `Minimum = [1, 2, 3, 4, 5, 6]`, `Lower Tier Multiplier = 2`.
 - Potion Minimum Rank: `"tier + 1"`.
@@ -126,7 +126,7 @@ Conditions, Combat, and Abilities are mocked as recorded-call stubs. A test asse
 
 A Tier 0 Potion is `floor(250 × 0.5 / 10 × 2.0) = 25`, a Tier 0 Scroll `floor(25 × 0.5) = 12`, a Tier 0 Wand `25 + 250 × 0.5 = 150`.
 
-**Item Forms cost more when few can make them.** With Spell Item Price Multipliers `{arcana: 1, healing: 1, craft_: 1, invocation: 2, perform_: 2, perception: 2, druidic: 4, restricted_magic: 4, domain: 4}`, a Tier 1 Scroll costs: Acid (`arcana`, `druidic`) 25; Heal (`healing`, `druidic`, `perform_`) 25; Creation (`craft_`, a domain) 25; Prayer (`invocation`) 50; Silence (`perform_`, a domain) 50; Mockery (`perform_comedy`, `perform_sing`) 50; Entangle (`druidic`, a domain) 100; Spiritual Weapon (a domain alone) 100; Death Knell (`restricted_magic`, a domain) 100.
+**Item Forms cost more when few can make them.** With Spell Item Price Multipliers `{arcana: 1, healing: 1, craft_: 1, invocation: 2, perform_: 2, perception: 2, druidic: 4, restricted_magic: 8, domain: 4}`, a Tier 1 Scroll costs: Acid (`arcana`, `druidic`) 25; Heal (`healing`, `druidic`, `perform_`) 25; Creation (`craft_`, a domain) 25; Prayer (`invocation`) 50; Silence (`perform_`, a domain) 50; Mockery (`perform_comedy`, `perform_sing`) 50; Entangle (`druidic`, a domain) 100; Spiritual Weapon (a domain alone) 100; Blind (`invocation`, `restricted_magic`) 50; Death Knell (`restricted_magic`, a domain) 200.
 
 **Currency Unit Price is `value_in_gold`.** A Gold Stack prices at 1.0; Silver at 0.1; Copper at 0.01.
 
