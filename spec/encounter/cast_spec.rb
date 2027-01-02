@@ -377,8 +377,8 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
                   effects: [{ kind: 'damage', amount: 6, damage_type: 'physical', threshold: 0 }] }]
     )
     expect(out[:targets].first[:outcome]).to eq('saved_halved')
-    expect(out[:toxicity][:targets]).to eq([])
-    expect(target_cond.state.magic_toxicity).to eq(0)
+    expect(out[:toxicity][:targets].first[:requested]).to eq(4)
+    expect(target_cond.state.magic_toxicity).to eq(4)
   end
 
   it 'nets the caster Successes against a target Save (save-for-half / negates)' do

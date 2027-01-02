@@ -66,7 +66,7 @@ Your **toxicity threshold** is your Charisma × ({{Toxicity Threshold > Added To
 
 **Toxicity Damage.** All of an increase on an Oversaturated Creature is dealt to it as Charisma Ability Damage at the `Toxicity Damage Severity`, whatever added it. An increase that takes it to or past the threshold deals none.
 
-A Creature that saved against a Spell takes none of its toxicity: the caller does not make the call.
+A Creature whose Save negates a Spell takes none of its toxicity: the caller does not make the call. One whose Save halves it (Harm) takes all of its toxicity.
 
 ## Afflictions
 
