@@ -1602,3 +1602,9 @@ The rule was: "A creature that regenerates heals its tier + 1 minor damage at th
 **Asked** (Brett, project chat, 04:09), on being asked whether trolls should do it too or only Tier 5 of Regrowth: "Didn't I say the regeneration ability does that?"
 
 **Done:** nothing to change. The ability does it for everyone who has it, trolls included, as built in entry 170.
+
+## 172. The bleeding and poison bonus moves to regeneration (2027-01-02)
+
+**Asked** (Brett, project chat, 04:38): "Actually let's move this guidance bonus for poisons and bleeding to regeneration. It should be morale"
+
+**Done:** no Tier of Regrowth gives the bonus now. Every creature that regenerates has it, as a Morale bonus of twice its own tier (+1 at Tier 0): +4 for a Troll and a Rock Troll, +6 for a Troll Elder. Tier 5 of Regrowth is only "Target creature gains regeneration." Brett named no size; twice the tier is kept from before, and it stays on while an acid or fire wound stops the healing, as the coordinator suggested.

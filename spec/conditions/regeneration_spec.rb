@@ -137,4 +137,14 @@ RSpec.describe 'Regeneration' do
       expect(Conditions::State.new.to_h).not_to have_key('regen_major_round')
     end
   end
+
+  it 'gives a Morale bonus of twice the Tier to saves against bleeding and poison alone, +1 at Tier 0' do
+    { 0 => 1, 2 => 4, 3 => 6 }.each do |tier, bonus|
+      troll = double('troll', id: 999_999, tier: tier, granted_abilities: [{ name: 'regeneration' }], level_for_ability: 0)
+      on = ->(category) { CreatureModifiers.save_modifiers(troll, 'con', descriptors: [category]) }
+      expect(on['bleed']).to include(['Morale', bonus])
+      expect(on['poison']).to include(['Morale', bonus])
+      expect(on['disease']).to be_empty
+    end
+  end
 end

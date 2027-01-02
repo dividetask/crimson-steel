@@ -12,6 +12,12 @@
 
 regeneration:
   description: "The creature is regenerating."
+  # conditions_design.md → Regeneration: twice its Tier, Tier 0 as ½.
+  modifiers:
+    - target: save
+      type: Morale
+      descriptors: [bleed, poison]
+      add: "tier*2"
 
 undead_traits:
   description: "The creature has the immunities and weaknesses typical of the undead. Immune to Bleeding."

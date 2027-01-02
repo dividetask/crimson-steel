@@ -212,7 +212,7 @@ module CreatureModifiers
     return add if add.is_a?(Integer)
     return nil if add.nil?
     binds = { 'level' => (accessor.level_for_ability(ability_name) rescue 0),
-              'tier'  => (accessor.tier rescue 0) }
+              'tier'  => (Creatures::Config.tier_multiplier(accessor.tier) rescue 0) }
     Integer(Abilities::Formula.evaluate(add.to_s, binds))
   rescue StandardError
     nil
