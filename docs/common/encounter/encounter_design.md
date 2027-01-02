@@ -59,7 +59,7 @@ At the start of your turn, in this order:
 1. Roll the save for each affliction that has come due (Chapter 11).
 2. Your combat pool refills.
 3. Effects on you that run out this round end.
-4. You take what is due: your acid counter, burning, a lingering or poisonous area you stand in, then regeneration (Chapters 11 and 12).
+4. You take what is due: your acid counter, burning, a lingering or poisonous area you stand in, then regeneration and any spell that heals you each turn (Chapters 11 and 12).
 5. Shock you carry comes out of your combat pool, one die per point (Chapter 11).
 
 Then you take your actions, in any order.
@@ -1146,6 +1146,7 @@ Conditions stores a Creature's Conditions and says what each one carries (`condi
 3. **Acid Counter.** A Creature with an Acid Counter takes what Conditions' *Resolve Acid Turn Start* returns: the counter is divided by {{Acid Counter Decay Divisor}} (rounded down) and the rest dealt as Minor damage, with no Severity Calculation, no reduction and no Damage Type side effect — the tick adds nothing to the counter. Like any acid damage it leaves an elemental wound, so the Creature does not regenerate.
 4. **Lingering Areas.** A Creature whose Token stands in an Area that lingers takes that Area's damage — *Lingering Areas*, below.
 5. **Regeneration.** A Creature with the `regeneration` Ability mends through Conditions' *Regenerate Turn*, asked for Tier + {{Regeneration Minor Per Turn Bonus}} Minor Damage (Tier 0 counts as {{Tier Zero Value}}, rounded down after the sum), and through *Regenerate Hourly Majors*.
+6. **Mending.** A Spell that heals each turn heals what this turn is due (`../abilities/abilities_design.md` → *Mending*).
 
 The upkeep runs before the turn's Main Actions are granted, so an Effect that has just run out limits nothing.
 

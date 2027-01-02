@@ -26,6 +26,18 @@ helpers do
     end
   end
 
+  # Each Round the clock moves is a turn for a Spell that heals every turn
+  # (abilities_design.md → Mending). It brings nobody back from the dead.
+  def mend_by_clock(rounds, except: [])
+    return unless rounds.positive?
+    (Conditions.store.creature_ids - Array(except).map(&:to_s)).each do |id|
+      inst = Conditions.store.instance_for(id)
+      next unless inst.active_effect_names.map(&:to_s).include?('regrowth')
+      acc = (Creatures.lookup(id.to_i) rescue nil) or next
+      inst.mend_turns(rounds) unless encounter_state.creature_dead_of?(acc, inst)
+    end
+  end
+
   # Where the game clock stands (an absolute Round) and whether a fight is
   # on; nil when the clock cannot be read.
   def clock_mark
@@ -49,6 +61,7 @@ helpers do
     rounds = [rounds.to_i, 0].max
     # First, so nothing that fails below can keep a pool empty (author, 2026-12-16).
     es.reset_all_combat_pools if rounds.positive? && !es.combat_active?
+    mend_by_clock(rounds, except: fighting)
     Conditions.store.pass_time(current_round: round, rounds: rounds, except: fighting)
     advance_regeneration_to(round, except: fighting, since: round - rounds)
     unless es.combat_active?

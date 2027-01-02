@@ -353,6 +353,8 @@ With `charisma = 5`, `tier = 1` the Toxicity Threshold is `floor(5 × (1 + 1)) =
 
 All with 600 Rounds in an hour.
 
+**Each hour cures blindness.** Given `blind`, and an hour come due: `blind` is gone. With an unhealed fire wound it stays.
+
 **The first call starts the count.** Given `hp_damage = {major: 3}` and no `regen_major_round`. *Regenerate Hourly Majors* at Round 1000: nothing mends and `regen_major_round` is 1600.
 
 **A whole hour mends 1 Major.** Given `hp_damage = {major: 3}` and `regen_major_round = 1600`. At Round 1599: nothing mends. At Round 1600: `major` is 2 and `regen_major_round` is 2200. Asked again at Round 1600: nothing more.

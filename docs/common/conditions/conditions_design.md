@@ -30,7 +30,7 @@ A heal names an amount for each severity. Apply the most severe first. What an a
 
 *Example.* A spell heals 1 major, 1 moderate and 1 minor damage, and you carry 3 moderate damage. The major point flows down, so you heal 2 moderate damage. The minor point is lost.
 
-**Regeneration.** A creature that regenerates heals its tier + {{Regeneration Minor Per Turn Bonus}} minor damage at the start of each of its turns, 1 moderate damage every {{Regeneration Moderate Interval Turns}} turns and 1 major damage every hour. It heals nothing while it carries an unhealed acid or fire wound.
+**Regeneration.** A creature that regenerates heals its tier + {{Regeneration Minor Per Turn Bonus}} minor damage at the start of each of its turns, 1 moderate damage every {{Regeneration Moderate Interval Turns}} turns and 1 major damage every hour. At the end of each hour any lost limbs regrow and any blindness is cured. None of this happens while it carries an unhealed acid or fire wound.
 
 ## Ability damage
 
@@ -888,7 +888,7 @@ The `regeneration` Ability (`stateful_abilities.yaml`) states the rates; the con
 - `regen_turns` counts the turns toward the next Moderate and returns to zero when the interval completes. It counts every turn — also a turn on which nothing mends.
 - While the Creature carries an unhealed acid or fire wound, Regeneration is suppressed: nothing mends, and the suppressed turns bank nothing.
 
-**Major Damage mends by the clock.** *Regenerate Hourly Majors* mends 1 Major Damage for each whole hour the game clock has passed since the count started.
+**Major Damage mends by the clock.** *Regenerate Hourly Majors* mends 1 Major Damage for each whole hour the game clock has passed since the count started, and takes `blind` off the Creature on each. Limbs are not tracked: the DM regrows them.
 
 - `regen_major_round` is the Round the next Major is due. Each due Round the clock has reached mends 1 Major and moves it on an hour, so asking again in the same Round mends nothing more.
 - The count starts the first time it is asked for: an hour after `since`. The wait that starts it mends for the hours it covers.

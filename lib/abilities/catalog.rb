@@ -159,6 +159,7 @@ module Abilities
       validate_strike!(name, a)
       validate_affliction!(name, a)
       validate_poison_relief!(name, a)
+      validate_mending!(name, a)
       validate_trigger!(name, a)
       validate_modifiers!(name, a['modifiers'])
       validate_variant_overrides!(name, a)
@@ -409,6 +410,20 @@ module Abilities
     def validate_poison_relief!(name, a)
       ([a] + Array(a['variant_overrides']).grep(Hash)).filter_map { |f| f['poison_relief'] }.each do |n|
         err(name, 'poison_relief must be a positive integer') unless n.is_a?(Integer) && n.positive?
+      end
+    end
+
+    # `mending` (abilities_design.md → Mending).
+    def validate_mending!(name, a)
+      ([a] + Array(a['variant_overrides']).grep(Hash)).filter_map { |f| f['mending'] }.each do |m|
+        next err(name, 'mending must be a mapping') unless m.is_a?(Hash)
+        m.slice('minor', 'moderate', 'major').each do |sev, pair|
+          ok = pair.is_a?(Array) && pair.size == 2 && pair.all? { |n| n.is_a?(Integer) && n.positive? }
+          err(name, "mending #{sev} must be [amount, every N turns]") unless ok
+        end
+        Array(m['cures']).each do |c|
+          err(name, "unknown mending cure #{c.inspect}") unless Conditions::Catalog.shared.effect_names.key?(c.to_s)
+        end
       end
     end
 
