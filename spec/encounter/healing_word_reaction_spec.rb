@@ -64,17 +64,18 @@ RSpec.describe 'Healing Word reaction step', type: :request do
     JSON.parse(last_response.body)
   end
 
-  # abilities_design.md → domains: Healing Word is a domain's Spell, so it does
-  # not list Invocation, and the Cleric who learned it casts it with that.
+  # creatures_design.md → Casting Skill: the class's own Skill, whatever the
+  # Spell lists. Healing Word is a domain's Spell and lists no Invocation; its
+  # untrained Healing has the higher dice cap and is not taken for the better.
   it 'rolls a Cleric\'s Healing Word with Invocation, which the Spell does not list' do
     expect(Abilities.lookup('Healing Word')['skills']).not_to include('invocation')
     helpers = Sinatra::Application.new!
     allow(helpers).to receive(:roll_inputs_for) do |_acc, skill|
-      { dice_cap: skill == 'invocation' ? 6 : 2, competency_modifier: ['Competency', skill == 'invocation' ? 3 : 0] }
+      skill == 'invocation' ? { dice_cap: 6, competency_modifier: ['Competency', 2] } : { dice_cap: 10, competency_modifier: ['Competency', -2] }
     end
     hw = helpers.send(:healing_word_version, @caster)
     roll = helpers.send(:healing_word_roll_spec, @caster, creature(spells: true), hw)
-    expect(roll).to include('what' => 'Invocation (Lesser Healing Word)', 'dice_cap' => 6, 'bonus' => 3)
+    expect(roll).to include('what' => 'Invocation (Lesser Healing Word)', 'dice_cap' => 6, 'bonus' => 2)
   end
 
   it 'offers the highest Healing Word an ally knows once the hit lands' do

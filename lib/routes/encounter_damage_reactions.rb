@@ -65,18 +65,12 @@ helpers do
     offers.values.select { |o| o[:options].size > 1 || o[:karthak] }
   end
 
-  # Healing Word's casting Roll: the caster's best of its Skills, and of the
-  # casting Skill of the class that taught it. A domain's Spell never lists
-  # Invocation, and its Cleric still casts it with that
-  # (abilities_design.md → domains).
+  # Healing Word's casting Roll, with the Skill any cast of it takes
+  # (creatures_design.md → Casting Skill): the class's own for the Spell it
+  # taught, so a Cleric rolls Invocation though a domain's Spell lists none.
   def healing_word_roll_spec(combatant, acc, hw)
-    skills = Array((Abilities.lookup('Healing Word') rescue nil)&.dig('skills'))
-    klass = spell_source_classes(acc)[hw[:spell_name].to_s]
-    skills |= [class_casting_skill(acc, klass, hw[:spell_name])].compact if klass
-    skills = ['healing'] if skills.empty?
-    best = skills.map { |s| [s, roll_inputs_for(acc, s)] }
-                 .max_by { |_, ri| [ri[:dice_cap].to_i, Array(ri[:competency_modifier])[1].to_i] }
-    skill, ri = best
+    skill = cast_skill_for(acc, nil, hw[:spell_name])
+    ri = roll_inputs_for(acc, skill)
     bpl = []
     bpl << ri[:competency_modifier] if ri[:competency_modifier]
     tier = (acc.tier rescue 0).to_i
