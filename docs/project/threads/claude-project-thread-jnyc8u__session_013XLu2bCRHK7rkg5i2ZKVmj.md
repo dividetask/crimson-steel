@@ -30,3 +30,9 @@ Merged into `claude/temp-main`, as the author allows for approved work. Regrowth
 **Asked** (Brett, project chat, 04:01): "Make restricted 8x"
 
 **Done:** Restricted Magic is 8 times the price: Death Knell and Call of Kali Ma. Both are also in a cleric domain (4 times), which would have left nothing at 8, so a domain now counts only for a spell that names no skill. No other price changes. Blind and Harm stay double through Invocation.
+
+## 4. Restricted or evil spells cost 8 times (2027-01-02)
+
+**Asked** (Brett, project chat, 04:03): "Restricted or evil tag 8x"
+
+**Done:** a spell that Restricted Magic casts, or that has the evil descriptor, costs 8 times whatever else casts it (`Restricted Spell Item Price Multiplier`): Blind, Call of Kali Ma, Death Knell and Harm. Blind and Harm were double through Invocation. None of the four is cast with Arcana or Healing. Only Blind has the evil descriptor. The exception for domains from entry 3 is gone, as nothing needs it; no other price changes.

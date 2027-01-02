@@ -257,12 +257,17 @@ module Equipment
       forms
     end
 
-    # The cheapest skill that casts the Spell sets the price; a domain counts
-    # only for a Spell that names no skill. See equipment_design.md -> Item Forms.
+    # A restricted or evil Spell has a price of its own. For any other, the
+    # cheapest way to cast it sets the price, a domain being one way more. See
+    # equipment_design.md -> Item Forms.
     def spell_item_price_multiplier(spell_entry)
+      ways = Array(spell_entry['skills']).map(&:to_s)
+      if ways.include?('restricted_magic') || Array(spell_entry['descriptors']).include?('evil')
+        return @data['Restricted Spell Item Price Multiplier'] || 1
+      end
+
       rates = @data['Spell Item Price Multipliers'] || {}
-      ways  = Array(spell_entry['skills']).map(&:to_s)
-      ways  = ['domain'] if ways.empty? && Array(spell_entry['domains']).any?
+      ways += ['domain'] if Array(spell_entry['domains']).any?
       ways.filter_map { |w| rates[w] || rates[w[/\A[a-z]+_/]] }.min || 1
     end
 

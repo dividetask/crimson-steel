@@ -75,12 +75,17 @@ RSpec.describe StoreSpellItems do
   describe 'rarity' do
     def scroll(spell, tier = 1) = described_class.line_price("Scroll of #{spell}", tier, catalog)
 
-    it 'prices by the cheapest skill that casts the spell' do
+    it 'prices by the cheapest way to cast the spell, unless it is restricted or evil' do
       prices = { 'Acid' => 25.0, 'Heal' => 25.0, 'Creation' => 25.0,
                  'Prayer' => 50.0, 'Silence' => 50.0, 'Mockery' => 50.0,
-                 'Entangle' => 100.0, 'Spiritual Weapon' => 100.0, 'Blind' => 50.0, 'Death Knell' => 200.0 }
+                 'Entangle' => 100.0, 'Spiritual Weapon' => 100.0, 'Blind' => 200.0, 'Harm' => 200.0, 'Death Knell' => 200.0 }
       expect(prices.keys.to_h { |spell| [spell, scroll(spell)] }).to eq(prices)
       expect(scroll('Entangle', 0)).to eq(50.0)
+    end
+
+    it 'prices an evil spell as restricted whatever casts it' do
+      evil = { 'name' => 'Vile Spark', 'tier' => [1], 'skills' => ['arcana'], 'descriptors' => ['evil'] }
+      expect(catalog.send(:spell_item_price_multiplier, evil)).to eq(8)
     end
 
     it 'applies to wands, and not to unique items that grant the spell' do
