@@ -59,3 +59,33 @@
 - A Named Item is found by its Stack's display name: renaming the Item drops what it does.
 - "full round action" (32 places) against the defined "full turn action".
 - `claude/temp-main` still moves: what lands there after `d297aac3` is not here.
+
+## 2. The author's answers to the seven questions (2027-01-02)
+
+**Asked:** "1. I don't understand the question. Temp production is the current campaign. I can't update production until the changes are migrated to main 2. No. Stay on this branch and I'll manually migrate to main 3. I don't understand 4. Yes 5. I don't understand. I suspect the version on main is more current 6. Healing Word goes to healing. And protection. Not surgery 7. Yes"
+
+**1. The data.** `TEMP-PRODUCTION` is the current campaign. Checked: it is inside this branch, and this branch's `data/` is its `data/` plus 22 lines in four files, each an edit the author asked a thread for: the hidden Fox, `Armor Proficiency`, `game_board`, `laughing_fit` (twice), the coin's Tier and text, the Trailmix Bag and Alric's Locket texts.
+
+**2. Where next.** This branch stays as it is; the author migrates to `main` by hand. Nothing goes into `claude/temp-main`.
+
+**4. `TODO.md`** is deleted.
+
+**6. Healing Word** lists `domains: [Healing, Protection]`. Surgery takes none.
+- A domain's Spell never lists `invocation` ([abilities_design.md](../../common/abilities/abilities_design.md) → domains) and the catalog refuses one that does, so Healing Word lost it: only a Cleric of one of the two domains picks it, where every Cleric could, and Sacred Rites gives no Rite of it. Every Cleric who has it has the Healing domain.
+- The Healing Word reaction had a picker of its own: the Spell's listed Skill with the highest dice cap. The dice cap is what Prowess leaves over, so an untrained Skill can have the highest: Stumpy rolled Healing untrained, 10 dice at TN 8. It now follows [creatures_design.md](../../common/creatures/creatures_design.md) → Casting Skill, as every other cast does: Invocation, 6 dice at TN 4.
+- Read "And protection" as the Protection domain. Resistance was not named.
+
+**7. Pending Issues.** The live campaign is backed up once, to `data_backups/live/`; a load on top of a loaded set-up backs up nothing; the tab names what is loaded and **Restore live data** puts the campaign back. Backups the earlier version left are listed with Restore and Delete, and **Load data** is off until none is left. Rules: [pending_issues.md](../pending_issues.md). Checked in a browser and on a copy of the campaign data: two loads, one Restore, every file as it was.
+
+**Merged again:** `claude/temp-main` at `a21ee422` (Regrowth and Regeneration, Radiant, a damage type's own threshold, Daze as Hold Person, evil Spells, Spell items priced by how few cast them, a Druid knows every druidic Spell). By hand: `Encounter::State#cast_toxicity` (a Save that halves still lands the toxicity; a reflected Spell lands none, now with an example) and [open_items.md](../open_items.md). A wand's price by charges takes the new multiplier.
+
+**Checked:** `bundle exec rspec` 3531 examples, 0 failures, 1 pending (the Simple Combat scenario), in file order and in random order; `npm test` 92 tests, 0 failing; every DM page opens on the campaign data.
+
+**Corrected:** entry 1 said pull request 3 would conflict with this branch in 38 files. It does not: its branch is inside this one, so either order merges cleanly.
+
+**Open, for the author:**
+- Pull request 3 (the docs piece of 2026-12-26, into `main`): close it?
+- `CLAUDE.md`: `main`'s is the version of 2026-12-21 without *Tell me what to update*, which the author removed himself. This branch has that section and three later additions (the Developer's Guide in the Documents table, imported icons, the thread log of a project's main chat). Keep the section?
+- Healing Word: was "protection" the Protection domain? Resistance: a domain, or none?
+- The Raider Shaman (`data/creatures_data_humanoids.yaml`) is a Cleric trained in Healing and not in Invocation: every Spell it casts rolls untrained.
+- Ten notes the author had removed from the docs going to `main` on 2026-12-19 are on this branch, from `claude/temp-main` ([docs_review.md](../docs_review.md) → *Notes removed and notes kept*): delete them here too?

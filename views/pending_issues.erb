@@ -23,11 +23,11 @@
               <td><code><%= h b %></code></td>
               <td>
                 <form method="post" action="/pending-issues/backups/<%= h Rack::Utils.escape_path(b) %>/restore" class="pending-issues-inline"
-                      onsubmit="return confirm('Replace data/ with <%= h b %>? What data/ holds now is dropped.');">
+                      onsubmit="return confirm('Replace data/ with this backup? What data/ holds now is dropped.');">
                   <button type="submit" class="ce-btn">Restore</button>
                 </form>
                 <form method="post" action="/pending-issues/backups/<%= h Rack::Utils.escape_path(b) %>/delete" class="pending-issues-inline"
-                      onsubmit="return confirm('Delete <%= h b %>? It cannot be brought back.');">
+                      onsubmit="return confirm('Delete this backup? It cannot be brought back.');">
                   <button type="submit" class="ce-btn">Delete</button>
                 </form>
               </td>

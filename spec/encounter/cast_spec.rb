@@ -381,6 +381,19 @@ RSpec.describe 'Encounter::State#resolve_cast_payload' do
     expect(target_cond.state.magic_toxicity).to eq(4)
   end
 
+  it 'lands toxicity on a hit and a Save that halves, and none on a Save made or a Spell reflected' do
+    conds = Hash.new { |h, id| h[id] = build_instance }
+    s = Encounter::State.new({}, data_path: data_path,
+                             creature_lookup: ->(_id) { creature(cha: 10, tier: 2) },
+                             conditions_for: ->(id) { conds[id.to_s] },
+                             current_timestamp_fn: -> { { day_index: 0, round_of_day: 0 } },
+                             rounds_per_day: 10_000)
+    ids = %w[1 2 3 4].map { |c| s.add_combatant(c)[:id] }
+    targets = ids.zip(%w[hit saved_halved saved reflected]).map { |id, outcome| { id: id, outcome: outcome } }
+    out = s.send(:cast_toxicity, targets, 4, 0, commit: false)
+    expect(out[:targets].map { |r| r[:id] }).to eq(ids.first(2))
+  end
+
   it 'nets the caster Successes against a target Save (save-for-half / negates)' do
     cond = build_instance
     s = state(cond)
