@@ -736,50 +736,6 @@ Spiritual Weapon:
     - { damage_mod: half, free_attacks: { per_turn: 2, kind: light }, description: "Conjure a floating +3 one-handed weapon of force under your direct control. It attacks with your casting skill and adds half your casting stat to damage in place of Martial and Strength. Twice per turn it can make a light attack that you can supplement, and it changes targets as a Main Action." }
   description: "Conjure a floating weapon of force under your direct control."
 
-Paralysis:
-  type: spell
-  tier: [0, 1, 2, 3]
-  name: [Stiffen, Seize Up, Lesser Paralyze, Paralyze]
-  former_names: [Hold Person]
-  advanced: true
-  skills: [arcana, invocation]
-  school: enchantment
-  properties: [mind_affecting]
-  subschool: compulsion
-  range: Close
-  target: "1"
-  save:
-    - attribute: wis
-      fail: paralyzed
-      success: "0"
-      above: { attribute: wis, score: 10, fail: stunned, success: hampered }
-  target_escape_save: { action: free, when: end of turn, attribute: wis }
-  duration: rank turns
-  variant_overrides:
-    - save:
-        - attribute: wis
-          fail: hampered
-          fumble: [hampered, stunned]
-          success: "0"
-          condition_durations: { stunned: "1 turn" }
-      target_escape_save: null
-      description: "Target creature makes a save or is hampered; on a fumble it is also stunned for 1 turn."
-    - save:
-        - attribute: wis
-          fail: [paralyzed, hampered]
-          success: "0"
-          above: { attribute: wis, score: 10, fail: [stunned, hampered], success: "0" }
-          condition_durations: { paralyzed: "1 turn", stunned: "1 turn" }
-      target_escape_save: null
-      description: "Target creature makes a save or is paralyzed for one round and hampered for the remaining duration. A creature with a Wisdom higher than 10 is stunned for one round instead of paralyzed."
-    - description: "Target creature makes a save or is paralyzed. A creature with a Wisdom higher than 10 is stunned on a failed save, and hampered on a successful one. At the end of each of its turns, a save ends the effect."
-    - save:
-        - attribute: wis
-          fail: paralyzed
-          success: "0"
-      description: "Target creature makes a save or is paralyzed. At the end of each of its turns, a save ends the effect."
-  description: "Lock a creature's muscles so it cannot move."
-
 Silence:
   type: spell
   tier: [0, 1, 2, 3]
@@ -1137,6 +1093,7 @@ Daze:
   type: spell
   tier: [0, 1, 2, 3]
   name: [Daze, Stun, Hold Creature, Mass Paralyze]
+  former_names: [Paralysis, Hold Person]
   school: enchantment
   properties: [mind_affecting]
   subschool: compulsion
@@ -1149,7 +1106,7 @@ Daze:
       success: "0"
   target_escape_save: { action: free, when: end of turn, attribute: wis, on_success: step_down }
   duration: rank turns
-  skills: [arcana, perform_]
+  skills: [arcana, invocation, perform_]
   # `above` 9: a Wisdom of 10 or higher.
   variant_overrides:
     - duration: "1 turn"
@@ -1178,7 +1135,7 @@ Daze:
           success: distracted
           above: { attribute: wis, score: 9, fail: stunned, fumble: paralyzed, success: "0" }
       description: "Every creature in the area makes a save or is paralyzed; on a success it is distracted. A creature with a Wisdom of 10 or higher is stunned on a failure, paralyzed only on a fumble, and unaffected on a success. At the end of each of its turns, a save reduces a creature's condition by one step."
-  description: "Briefly leave creatures unable to act normally."
+  description: "Take away a creature's will to act."
 
 Glamour:
   type: spell

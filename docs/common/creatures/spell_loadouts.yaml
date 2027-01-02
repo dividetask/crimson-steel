@@ -65,7 +65,7 @@ battle_wizard_spell_loadout:
     - { series: Magic Vestments, weight: 2 }
     - { series: Magic Weapon, weight: 2 }
     - { series: Web, weight: 2 }
-    - { series: Paralysis, weight: 2 }
+    - { series: Daze, weight: 2 }
     - { series: Might }
     - { series: Fear }
     - { series: Create Pit }
@@ -81,7 +81,7 @@ archmage_spell_loadout:
     - { series: Magic Vestments, weight: 2 }
     - { series: Dimensional Space, weight: 2 }
     - { series: Scry, weight: 2 }
-    - { series: Paralysis, weight: 2 }
+    - { series: Daze, weight: 2 }
     - { series: Command }
     - { series: Charm }
     - { series: Confusion }
@@ -126,12 +126,11 @@ storm_sorcerer_spell_loadout:
 enchanter_sorcerer_spell_loadout:
   always: [Charm, Command]
   from:
-    - { series: Paralysis, weight: 3 }
+    - { series: Daze, weight: 3 }
     - { series: Hideous Laughter, weight: 2 }
     - { series: Illusion of Calm, weight: 2 }
     - { series: Confusion }
     - { series: Fear }
-    - { series: Daze }
     - { series: Calm }
     - { series: Phantasm }
     - { series: Disguise }
@@ -153,7 +152,7 @@ pyromancer_sorcerer_spell_loadout:
     - { series: Might }
     - { series: Fear }
     - { series: Web }
-    - { series: Paralysis }
+    - { series: Daze }
     - { series: Mage Hand }
 
 # --- Bards -------------------------------------------------------------

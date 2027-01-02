@@ -100,22 +100,6 @@ RSpec.describe 'Calm: no aggressive actions', type: :request do
       expect(held[:turns_left]).to eq(creature('c1').ranks_for('arcana'))
     end
 
-    it 'may give one Condition a duration of its own: a fumble stuns for 1 turn beside the Spell\'s hampering' do
-      post '/encounter/resolve_cast', JSON.generate(
-        commit: true, spell_name: 'Stiffen', spell: { name: 'Stiffen' },
-        caster: { id: @bard[:id], dice: 4, speed: 0, successes: 2 },
-        targets: [{ id: @orc[:id], save: { successes: -5 } }]
-      ), 'CONTENT_TYPE' => 'application/json'
-      left = Conditions.store.instance_for('c2').active_conditions.to_h { |c| [c[:name].to_s, c[:turns_left]] }
-      expect(left).to include('stunned' => 1, 'hampered' => creature('c1').ranks_for('arcana'))
-    end
-
-    it 'keeps that duration for a target above the Save\'s score too: Seize Up stuns for 1 turn, then hampers' do
-      cast('Seize Up') # Wisdom 14
-      left = Conditions.store.instance_for('c2').active_conditions.to_h { |c| [c[:name].to_s, c[:turns_left]] }
-      expect(left).to eq('stunned' => 1, 'hampered' => creature('c1').ranks_for('arcana'))
-    end
-
     it 'made, lays nothing' do
       cast('Fleeting Calm', saved: true)
       expect(lulled?(@orc)).to be(false)
