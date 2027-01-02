@@ -257,12 +257,12 @@ module Equipment
       forms
     end
 
-    # The cheapest way to cast the Spell sets the price; a domain is one way
-    # more. See equipment_design.md -> Item Forms.
+    # The cheapest skill that casts the Spell sets the price; a domain counts
+    # only for a Spell that names no skill. See equipment_design.md -> Item Forms.
     def spell_item_price_multiplier(spell_entry)
       rates = @data['Spell Item Price Multipliers'] || {}
       ways  = Array(spell_entry['skills']).map(&:to_s)
-      ways += ['domain'] if Array(spell_entry['domains']).any?
+      ways  = ['domain'] if ways.empty? && Array(spell_entry['domains']).any?
       ways.filter_map { |w| rates[w] || rates[w[/\A[a-z]+_/]] }.min || 1
     end
 

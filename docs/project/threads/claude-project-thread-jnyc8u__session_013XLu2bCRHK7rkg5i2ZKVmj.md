@@ -24,3 +24,9 @@
 - **4 times:** Call of Kali Ma, Death Knell, Divine Favor, Entangle, Speak with Plants, Spiritual Weapon.
 
 Merged into `claude/temp-main`, as the author allows for approved work. Regrowth (Druidic and the Life domain) will be 4 times if it goes in.
+
+## 3. Restricted Magic costs 8 times (2027-01-02)
+
+**Asked** (Brett, project chat, 04:01): "Make restricted 8x"
+
+**Done:** Restricted Magic is 8 times the price: Death Knell and Call of Kali Ma. Both are also in a cleric domain (4 times), which would have left nothing at 8, so a domain now counts only for a spell that names no skill. No other price changes. Blind and Harm stay double through Invocation.

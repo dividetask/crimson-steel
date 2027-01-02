@@ -56,8 +56,8 @@ Scroll Price Fraction: 0.5
 
 # Scrolls, potions, oils, orbs and wands of a Spell cost this many times the
 # normal price, by the skills that cast the Spell: the cheapest one counts.
-# Keys ending in `_` are skill families. `domain` is a cleric who has the Spell
-# only through a domain. The fewer crafters, the greater the demand.
+# Keys ending in `_` are skill families. `domain` is for a Spell that names no
+# skill, which only a cleric's domain grants. The fewer crafters, the greater the demand.
 Spell Item Price Multipliers:
   arcana: 1
   healing: 1
@@ -66,7 +66,7 @@ Spell Item Price Multipliers:
   perform_: 2
   perception: 2
   druidic: 4
-  restricted_magic: 4
+  restricted_magic: 8
   domain: 4
 
 # =====================================================================
