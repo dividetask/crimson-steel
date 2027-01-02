@@ -397,7 +397,7 @@ A Spell with `mending` heals at the start of its target's turns while it lasts (
 | `minor`, `moderate`, `major` | [amount, N] | Damage of that severity healed on every Nth turn. |
 | `cures` | list of string | Conditions taken off on the last turn. |
 
-Its `duration` counts the target's own turns, from the next one it starts. Outside a fight each Round the clock moves is a turn; the dead heal nothing. Each heal is an ordinary one (`../conditions/conditions_design.md` → *Healing*). An Oversaturated target gains nothing from the cast; once it is cast, later toxicity does not stop it. Cast again on the same creature it starts over, and never runs twice. It shows as the Condition `regrowth`.
+Its `duration` counts the target's own turns, from the next one it starts, and its `modifiers` last as long. Outside a fight each Round the clock moves is a turn; the dead heal nothing. Each heal is an ordinary one (`../conditions/conditions_design.md` → *Healing*). An Oversaturated target gains nothing from the cast; once it is cast, later toxicity does not stop it. Cast again on the same creature it starts over, and never runs twice. It shows as the Condition `regrowth`, and ends with it.
 
 ### Strike Block
 

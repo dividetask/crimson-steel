@@ -62,7 +62,7 @@ Improved Healing:
   type: talent
   # A healing spell's magic toxicity drops by floor(per Tier x Tier).
   toxicity_reduction_per_tier: 2
-  description: "Your healing spells and rituals cause less magic toxicity: each causes 2 × its Tier less (Tier 0 counts as ½)."
+  description: "Your healing spells and rituals cause less magic toxicity: each causes 2 × its Tier less."
 
 Sacred Rites:
   type: talent

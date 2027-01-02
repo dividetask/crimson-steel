@@ -44,6 +44,8 @@ RSpec.describe 'A Spell that heals each turn (Regrowth)' do
     [12 - target.state.hp_damage[:minor].to_i, 4 - target.state.hp_damage[:moderate].to_i]
   end
 
+  def save_bonus(category) = CreatureModifiers.save_modifiers(Creatures.lookup(target_id), 'con', descriptors: [category])
+
   { 'Knit Skin' => [1, 0], 'Knit Flesh' => [2, 1], 'Renew Flesh' => [5, 1], 'Regrowth' => [10, 2] }.each do |spell, total|
     it "heals #{total.join(' minor and ')} moderate over ten turns with #{spell}, and no more" do
       expect(healed(spell, 12)).to eq(total)
@@ -68,6 +70,21 @@ RSpec.describe 'A Spell that heals each turn (Regrowth)' do
     expect(healed('Knit Skin', 9)).to eq([0, 0])
     take_turn
     expect(target.state.hp_damage[:minor]).to eq(11)
+  end
+
+  it 'adds to saves against bleeding and poison alone, for as long' do
+    cast('Regrowth')
+    expect(save_bonus('bleed')).to include(['Morale', 6])
+    expect(save_bonus('poison')).to include(['Morale', 6])
+    expect(save_bonus('disease')).not_to include(['Morale', 6])
+    10.times { take_turn }
+    expect(save_bonus('bleed')).not_to include(['Morale', 6])
+  end
+
+  it 'ends, bonus and all, when its Condition is taken off' do
+    cast('Regrowth')
+    es.remove_condition(@target[:id], 'regrowth')
+    expect(save_bonus('bleed')).not_to include(['Morale', 6])
   end
 
   it 'cures blindness on the last turn of Tier 3, and never below it' do

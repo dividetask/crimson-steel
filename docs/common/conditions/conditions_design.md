@@ -30,7 +30,7 @@ A heal names an amount for each severity. Apply the most severe first. What an a
 
 *Example.* A spell heals 1 major, 1 moderate and 1 minor damage, and you carry 3 moderate damage. The major point flows down, so you heal 2 moderate damage. The minor point is lost.
 
-**Regeneration.** A creature that regenerates heals its tier + {{Regeneration Minor Per Turn Bonus}} minor damage at the start of each of its turns, 1 moderate damage every {{Regeneration Moderate Interval Turns}} turns and 1 major damage every hour. At the end of each hour any lost limbs regrow and any blindness is cured. None of this happens while it carries an unhealed acid or fire wound. It always has a Morale bonus to saves against bleeding and poison of twice its tier (tier 0 counts as {{Tier Zero Value}}).
+**Regeneration.** A creature that regenerates heals its tier + {{Regeneration Minor Per Turn Bonus}} minor damage at the start of each of its turns, 1 moderate damage every {{Regeneration Moderate Interval Turns}} turns and 1 major damage every hour. At the end of each hour any lost limbs regrow and any blindness is cured. None of this happens while it carries an unhealed acid or fire wound. It always has a Morale bonus to saves against bleeding and poison of twice its tier.
 
 ## Ability damage
 
