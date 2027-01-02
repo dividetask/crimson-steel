@@ -257,7 +257,7 @@ Class Guide:
           - { spell: Command, like: "Command", note: "" }
           - { spell: Ward, like: "Aid, False Life", note: "Temporary hit points." }
           - { spell: Magic Vestments, like: "Magic Vestment", note: "" }
-          - { spell: Paralysis, like: "Hold Person", note: "" }
+          - { spell: Daze, like: "Hold Person", note: "" }
           - { spell: Omen, like: "Augury", note: "" }
           - { spell: Harm, like: "Inflict Wounds, Harm", note: "" }
         iconic:
