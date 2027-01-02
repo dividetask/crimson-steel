@@ -337,7 +337,7 @@ The caster has 4 ranks in the Skill it casts with, and a minute is 10 Rounds.
 
 **A Spell's save bonus.** With Lesser Resistance on it (+1 Guidance on every save), a creature's Save against a Spell carries +1 Guidance, aimed at it alone or in an Area. With Guarded Sight (+2 Circumstance against the light descriptor) its Save against Dazzle or Flash carries +2 Circumstance; against Stun it does not.
 
-**An Area for foes only.** Mass Paralyze, placed over an ally and a foe of its caster, asks the foe alone for a Save and paralyzes it; the ally is untouched. A foe that makes its Save is distracted.
+**An Area for foes only.** Grand Rending Chord, placed over an ally and a foe of its caster, asks the foe alone for a Save; the ally is untouched. Mass Paralyze catches both.
 
 **A Spell's physical damage bleeds.** Grand Rending Chord (Tier 3) deals a Creature 20 slashing damage after its reductions: bleeding 26. A save halves the damage first: 10, bleeding 16. No damage left, or an undead target: no bleeding.
 
@@ -438,6 +438,10 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 - Moderate fills 3..6 (3 points).
 - Major: remaining 1. Conditions receives `{minor: 3, moderate: 3, major: 1}`.
 
+**No damage has a Threshold of 0.** Strangling Vines name none: 7 bludgeoning damage on a creature of Damage Resilience 1 uses bludgeoning's 3, a bucket of 4: `{minor: 4, moderate: 3}`. Untyped physical damage takes the lowest of the types'.
+
+**Harm names its Severities.** Improved Harm deals 24: 16 minor and 8 moderate, never major and with no bleeding. Reduced to 20: 16 and 4. Doubled to 48: 32 and 16.
+
 **Acid damage routes through Conditions' Acid Counter.** Defender takes 6 acid damage. Catalog: acid severity = moderate with `apply_acid_counter`. Conditions receives `APPLY_HIT_POINT_DAMAGE {moderate: 6}` and `APPLY_ACID_DAMAGE(6)`.
 
 **Shock shortens the next turn.** A Creature with a Combat Pool of 8 and 3 Shock starts its turn: 5 dice remain and its Shock is 0. With 11 Shock: no dice remain and 3 Shock stays; at its next *Start Turn* 5 dice remain and its Shock is 0. A Creature with no Shock starts with all 8.
@@ -460,9 +464,9 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 
 **Burning from damage.** A Tier 3 Spell whose Save lays `burning` and which deals 44 fire damage lays Burning 4; one that deals 24, 6 or none (Grease Fire) lays its Tier: Burning 3.
 
-**Radiant upgrades undead targets.** Undead defender (subtype set via `creature_lookup`) takes 5 radiant damage. Base severity = moderate; the `upgrade_severity` mechanic upgrades to major. Conditions receives `{major: 5}`.
+**Radiant upgrades undead targets.** Undead defender (subtype set via `creature_lookup`) takes 9 radiant damage: `{moderate: 7, major: 2}`. 3 radiant damage: `{moderate: 3}`. A shadow creature and a demon take the same, by Race or by tag.
 
-**Undead by Race.** A creature whose Race is undead, or descends from it (banshee), takes radiant damage as major, with no tag.
+**Undead by Race.** A creature whose Race is undead, or descends from it (banshee), takes a quarter of radiant damage as major, with no tag.
 
 **Necrotic heals undead.** 6 necrotic damage on a living creature: `{major: 6}`. On an undead with 2 major, 3 moderate and 4 minor damage: no damage, and 3 minor are left.
 
@@ -656,6 +660,8 @@ The caster knows *Whisper to Spirits* (`roll_table: [Town Spirits, Spirit Intere
 **Burning.** A Combatant that is Burning 3 begins its turn: 4 fire damage lands (`{moderate: 4}`: 3, and the fire Type's `damage_bonus` of 1). A Creature with `regeneration` that is burning mends nothing that turn — the fire damage is an unhealed elemental wound.
 
 **Regeneration by Tier.** A Tier 0 Creature with `regeneration` and 5 Minor Damage begins its turn: 4 Minor remain (`floor(0.5 + 1) = 1`). A Tier 2 one: 2 remain (`2 + 1 = 3`).
+
+**A Spell that heals each turn.** Regrowth (Tier 3: `mending: {minor: [1, 1], moderate: [1, 5], cures: [blind]}`, 10 turns) on a Creature with `{minor: 12, moderate: 4}` and `blind`: after 10 of its turns it carries `{minor: 2, moderate: 2}` and is not blind; an 11th heals nothing. Knit Skin (`minor: [1, 10]`) heals its 1 on the 10th turn alone.
 
 **The turn of a Creature that cannot act still counts.** Order A, B, C; B carries `paralyzed` for 1 turn, laid while A is acting. *Advance Turn* from A skips B, which cannot act: B's turn is started and ended in that step, C is acting and B's `paralyzed` is gone. On the next Round, *Advance Turn* from A lands on B.
 

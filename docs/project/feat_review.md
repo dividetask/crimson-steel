@@ -102,7 +102,7 @@ The duration of Temporary hit points you gain is twice as long.
 
 **Prerequisites:** Charisma 14+ · **Repeatable**
 
-Magic toxicity inflicted upon you is reduced by 1, down to the spell's or effect's minimum.
+Magic toxicity inflicted upon you is reduced by 1.
 
 #### Toughness
 

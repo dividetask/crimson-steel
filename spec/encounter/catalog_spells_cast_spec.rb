@@ -80,10 +80,10 @@ RSpec.describe 'Casting the shipped Spells', type: :request do
     it 'lays what a failed Save names: Daze by its Tier, Glamour for its minute' do
       cast('Daze')
       expect(conditions).to eq([{ name: 'distracted', turns_left: 1 }])
-      cast('Stun')
-      expect(conditions).to include({ name: 'stunned', turns_left: 1 })
+      cast('Stun') # Wisdom 10 or higher: one step milder
+      expect(conditions).to eq([{ name: 'distracted', turns_left: 4 }])
       cast('Stun', save: -2) # a fumble: two net failures on the Save
-      expect(conditions).to include({ name: 'paralyzed', turns_left: 1 })
+      expect(conditions).to include({ name: 'stunned', turns_left: 4 })
       cast('Targeted Glamour') # duration: 1 minute
       expect(conditions).to include({ name: 'believes_illusion', turns_left: 10 })
     end

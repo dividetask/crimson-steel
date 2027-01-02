@@ -72,6 +72,19 @@ RSpec.describe 'Regeneration' do
       expect(inst.state.hp_damage[:major]).to eq(2)
     end
 
+    it 'cures blindness on the hour, and not while suppressed' do
+      inst = build_instance(state: build_state(regen_major_round: 1600))
+      inst.apply_named_effect('blind', source_id: 'x')
+      inst.regenerate_hourly_majors(1599, per_hour)
+      expect(inst.active_effect_names).to include('blind')
+      inst.state.elemental_wound = 2
+      inst.regenerate_hourly_majors(1600, per_hour)
+      expect(inst.active_effect_names).to include('blind')
+      inst.state.elemental_wound = 0
+      inst.regenerate_hourly_majors(2200, per_hour)
+      expect(inst.active_effect_names).not_to include('blind')
+    end
+
     it 'advances the schedule but heals nothing while suppressed' do
       inst = build_instance(state: build_state(hp_damage: { major: 3 }, regen_major_round: 100, elemental_wound: 2))
       expect(inst.regenerate_hourly_majors(100 + per_hour, per_hour)).to eq(healed_major: 0, blocked: true)
@@ -122,6 +135,16 @@ RSpec.describe 'Regeneration' do
       loaded = Conditions::State.load(Conditions::State.new(regen_major_round: 4200).to_h)
       expect(loaded.regen_major_round).to eq(4200)
       expect(Conditions::State.new.to_h).not_to have_key('regen_major_round')
+    end
+  end
+
+  it 'gives a Morale bonus of twice the Tier to saves against bleeding and poison alone, +1 at Tier 0' do
+    { 0 => 1, 2 => 4, 3 => 6 }.each do |tier, bonus|
+      troll = double('troll', id: 999_999, tier: tier, granted_abilities: [{ name: 'regeneration' }], level_for_ability: 0)
+      on = ->(category) { CreatureModifiers.save_modifiers(troll, 'con', descriptors: [category]) }
+      expect(on['bleed']).to include(['Morale', bonus])
+      expect(on['poison']).to include(['Morale', bonus])
+      expect(on['disease']).to be_empty
     end
   end
 end

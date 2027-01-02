@@ -281,8 +281,8 @@ helpers do
   # Magic Toxicity): the Spell's own `saturation` (floored, never below its
   # `minimum_saturation`), plus a Potion's or Oil's own (`item_toxicity`,
   # [amount, minimum]). A caster with Improved Healing takes Tier × 2 (Tier 0
-  # counts as ½) off a beneficial Spell they cast, never below 1; a Potion is
-  # not theirs, so it is not reduced. The target's own reducer is taken off in
+  # counts as ½) off a beneficial Spell they cast; a Potion is not
+  # theirs, so it is not reduced. The target's own reducer is taken off in
   # Encounter::State, which also lands it on the targets, never the caster.
   def set_cast_toxicity!(payload, item_toxicity)
     spell   = payload['spell']
@@ -294,8 +294,7 @@ helpers do
        improved_healing?(payload)
       ih   = (Abilities.catalog.ability('Improved Healing') rescue nil) || {}
       cut  = (Creatures::Config.tier_multiplier(spell['tier']) * ih['toxicity_reduction_per_tier'].to_i).floor
-      amount = [amount - cut, ih['toxicity_minimum'].to_i].max
-      minimum = [minimum, amount].min
+      amount = [amount - cut, minimum].max
     end
     if item_toxicity
       amount  += item_toxicity[0]
@@ -402,8 +401,9 @@ helpers do
     end
     if variant && Array(variant['modifiers']).any?
       effects += [{ 'kind' => 'modifiers', 'modifiers' => variant['modifiers'],
-                    'duration' => variant['duration'] }]
+                    'duration' => variant['duration'], 'own_turns' => (true if variant['mending']) }.compact]
     end
+    effects += [{ 'kind' => 'mending', 'mending' => variant['mending'], 'duration' => variant['duration'] }] if variant && variant['mending']
     effects += [{ 'kind' => 'poison_relief', 'amount' => variant['poison_relief'].to_i }] if variant && variant['poison_relief']
 
     base_name, = spell_base_axis(spell['name']) if spell['name']
@@ -476,12 +476,11 @@ helpers do
       rolls   = %w[target area_creatures].include?((save_meta['save_target'] || 'target').to_s)
       # A Save Spec's own `duration` outlasts an instant Spell (Ice Ball: hampered for 1 turn).
       dur     = save_meta['duration'] || spell['duration'] || variant['duration']
-      own_durs = save_meta['condition_durations']
-      failed  = rolls ? condition_effects(save_meta['fail'], dur, own_durs) : []
-      saved   = rolls ? condition_effects(save_meta['success'], dur, own_durs) : []
+      failed  = rolls ? condition_effects(save_meta['fail'], dur) : []
+      saved   = rolls ? condition_effects(save_meta['success'], dur) : []
       # A fumbled Save lays what `fumble` names in place of `fail` — the
       # Area's own `on_enter` likewise (Strangling Vines: pinned, not held).
-      fumbled = rolls && save_meta.key?('fumble') ? condition_effects(save_meta['fumble'], dur, own_durs) : nil
+      fumbled = rolls && save_meta.key?('fumble') ? condition_effects(save_meta['fumble'], dur) : nil
       if fumbled && oe && oe.key?('fumble')
         fumbled += condition_effects(oe['fumble'], nil).reject { |e| fumbled.any? { |f| f['name'] == e['name'] } }
         replaced = condition_effects(oe['fail'], nil).map { |e| e['name'] }
@@ -490,9 +489,9 @@ helpers do
       Array(payload['targets']).each do |t|
         if rolls && above_score?(save_meta['above'], t['id'])
           own = save_meta['above']
-          t['fail_conditions']    = condition_effects(own['fail'], dur, own_durs)
-          t['success_conditions'] = condition_effects(own['success'], dur, own_durs)
-          t['fumble_conditions']  = condition_effects(own['fumble'], dur, own_durs) if own.key?('fumble')
+          t['fail_conditions']    = condition_effects(own['fail'], dur)
+          t['success_conditions'] = condition_effects(own['success'], dur)
+          t['fumble_conditions']  = condition_effects(own['fumble'], dur) if own.key?('fumble')
         else
           t['fail_conditions']    = failed unless failed.empty?
           t['success_conditions'] = saved unless saved.empty?
@@ -878,7 +877,7 @@ helpers do
     held = encounter_state.concentration_entry(payload.dig('caster', 'id').to_i, payload['channel_id'])
     acc  = (Creatures.lookup(combatant_for_id_creature(payload.dig('caster', 'id'))) rescue nil)
     stat = (acc&.attribute_value((Proficiencies.attribute_for(spell['cast_skill']) || :cha).to_sym) rescue 0).to_i
-    hurt = { 'kind' => 'damage', 'damage_type' => Array(variant['damage_type']).compact.first.to_s, 'threshold' => 0,
+    hurt = { 'kind' => 'damage', 'damage_type' => Array(variant['damage_type']).compact.first.to_s,
              'amount' => Encounter::Cast.default_spell_damage(casting_stat: stat, bonus: spell['cast_bonus'], damage_mod: mod) }
     names = Array(variant['save']).flat_map { |s| Array(s['fail']) }.map(&:to_s)
     under = Array(held_cast_present_targets(held)).select do |id|
@@ -1074,13 +1073,12 @@ helpers do
   # Effect Name it lists (a single name or a list — abilities_design.md →
   # Flavored conditions). `"0"`, `halved`, `full` and damage Formulas name no
   # Condition and give none.
-  # `own` holds the durations of Conditions that have one of their own (Save Spec → `condition_durations`).
-  def condition_effects(outcome, duration, own = nil)
+  def condition_effects(outcome, duration)
     known = Conditions.store.catalog
     names = Array(outcome).map(&:to_s)
     names.select { |n| known.effect_name?(n) }.map do |n|
       # A fire burns until it is put out, not for the Spell's duration.
-      { 'kind' => 'effect', 'name' => n, 'duration' => ((own || {})[n] || duration unless n == 'burning') }.compact
+      { 'kind' => 'effect', 'name' => n, 'duration' => (duration unless n == 'burning') }.compact
     end
   rescue StandardError
     []
@@ -1092,7 +1090,7 @@ helpers do
       if e.key?('damage')
         d = (e['damage'] || {}).transform_keys(&:to_s)
         [{ 'kind' => 'damage', 'amount' => d['amount'].to_i,
-           'damage_type' => (d['type'] || 'physical'), 'threshold' => 0 }]
+           'damage_type' => (d['type'] || 'physical') }]
       elsif e.key?('temp_hp')
         [{ 'kind' => 'temp_hp', 'amount' => e['temp_hp'].to_i }]
       elsif e.key?('mana')
@@ -1104,8 +1102,8 @@ helpers do
           heal = sev.each_with_object({}) { |(k, v), h| h[k] = -v if v.negative? }
           [{ 'kind' => 'heal', 'severity_map' => heal }]
         else
-          [{ 'kind' => 'damage', 'amount' => sev.values.select(&:positive?).sum,
-             'damage_type' => 'physical', 'threshold' => 0 }]
+          split = sev.select { |_, n| n.positive? }
+          [{ 'kind' => 'damage', 'amount' => split.values.sum, 'damage_type' => 'untyped', 'split' => split }]
         end
       else
         []

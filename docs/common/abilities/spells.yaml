@@ -478,7 +478,6 @@ Rending Chord:
   subschool: amplification
   duration: instant
   damage_type: slashing
-  threshold: 5 # as a slashing weapon's
   skills: [perform_string, perform_dance]
   save: [{ attribute: dex, fail: full, success: halved }]
   variant_overrides:
@@ -737,50 +736,6 @@ Spiritual Weapon:
     - { damage_mod: half, free_attacks: { per_turn: 2, kind: light }, description: "Conjure a floating +3 one-handed weapon of force under your direct control. It attacks with your casting skill and adds half your casting stat to damage in place of Martial and Strength. Twice per turn it can make a light attack that you can supplement, and it changes targets as a Main Action." }
   description: "Conjure a floating weapon of force under your direct control."
 
-Paralysis:
-  type: spell
-  tier: [0, 1, 2, 3]
-  name: [Stiffen, Seize Up, Lesser Paralyze, Paralyze]
-  former_names: [Hold Person]
-  advanced: true
-  skills: [arcana, invocation]
-  school: enchantment
-  properties: [mind_affecting]
-  subschool: compulsion
-  range: Close
-  target: "1"
-  save:
-    - attribute: wis
-      fail: paralyzed
-      success: "0"
-      above: { attribute: wis, score: 10, fail: stunned, success: hampered }
-  target_escape_save: { action: free, when: end of turn, attribute: wis }
-  duration: rank turns
-  variant_overrides:
-    - save:
-        - attribute: wis
-          fail: hampered
-          fumble: [hampered, stunned]
-          success: "0"
-          condition_durations: { stunned: "1 turn" }
-      target_escape_save: null
-      description: "Target creature makes a save or is hampered; on a fumble it is also stunned for 1 turn."
-    - save:
-        - attribute: wis
-          fail: [paralyzed, hampered]
-          success: "0"
-          above: { attribute: wis, score: 10, fail: [stunned, hampered], success: "0" }
-          condition_durations: { paralyzed: "1 turn", stunned: "1 turn" }
-      target_escape_save: null
-      description: "Target creature makes a save or is paralyzed for one round and hampered for the remaining duration. A creature with a Wisdom higher than 10 is stunned for one round instead of paralyzed."
-    - description: "Target creature makes a save or is paralyzed. A creature with a Wisdom higher than 10 is stunned on a failed save, and hampered on a successful one. At the end of each of its turns, a save ends the effect."
-    - save:
-        - attribute: wis
-          fail: paralyzed
-          success: "0"
-      description: "Target creature makes a save or is paralyzed. At the end of each of its turns, a save ends the effect."
-  description: "Lock a creature's muscles so it cannot move."
-
 Silence:
   type: spell
   tier: [0, 1, 2, 3]
@@ -939,9 +894,10 @@ Hideous Laughter:
     - save:
         - attribute: wis
           fail: distracted
+          fumble: [distracted, prone]
           success: "0"
-      target_escape_save: { action: free, when: end of turn, attribute: wis }
-      description: "Target creature makes a save or is distracted by a laughing fit. At the end of each of its turns, a save ends the fit."
+      target_escape_save: { action: free, when: end of turn, attribute: wis, ends: [distracted] }
+      description: "Target creature makes a save or is distracted by a laughing fit; on a fumble it also falls prone. At the end of each of its turns, a save ends the fit."
     - description: "Target creature makes a save or falls prone, stunned by a laughing fit. At the end of each of its turns, a save ends the fit."
     - description: "As Hideous Laughter, but the laughter spreads. Each creature next to an affected one when the spell is cast, or at the end of its own turn, makes a save or is affected too. A creature makes only one save a turn."
   description: "Laughter that creatures cannot hold back."
@@ -1136,10 +1092,11 @@ Calm:
 Daze:
   type: spell
   tier: [0, 1, 2, 3]
-  name: [Daze, Stun, Mass Stun, Mass Paralyze]
+  name: [Daze, Stun, Hold Creature, Mass Paralyze]
+  former_names: [Paralysis, Hold Person]
   school: enchantment
   properties: [mind_affecting]
-  subschool: delusion
+  subschool: compulsion
   range: Close
   target: "1"
   save:
@@ -1147,34 +1104,38 @@ Daze:
       fail: distracted
       fumble: stunned
       success: "0"
-  duration: "1 turn"
-  skills: [arcana, perform_]
+  target_escape_save: { action: free, when: end of turn, attribute: wis, on_success: step_down }
+  duration: rank turns
+  skills: [arcana, invocation, perform_]
+  # `above` 9: a Wisdom of 10 or higher.
   variant_overrides:
-    - description: "Target creature makes a save or is distracted; on a fumble it is stunned."
+    - duration: "1 turn"
+      target_escape_save: null
+      description: "Target creature makes a save or is distracted; on a fumble it is stunned."
     - save:
         - attribute: wis
           fail: stunned
           fumble: paralyzed
           success: distracted
-      description: "Target creature makes a save or is stunned; on a fumble it is paralyzed, and on a success it is distracted."
+          above: { attribute: wis, score: 9, fail: distracted, fumble: stunned, success: "0" }
+      description: "Target creature makes a save or is stunned; on a fumble it is paralyzed, and on a success it is distracted. If its Wisdom is 10 or higher, the condition is one step milder. At the end of each of its turns, a save reduces the condition by one step."
     - range: Medium
-      target: null
-      area: { shape: square, size: 2, anchor: point }
-      save:
-        - attribute: wis
-          fail: stunned
-          fumble: paralyzed
-          success: distracted
-      description: "Every creature in the area makes a save or is stunned; on a fumble it is paralyzed, and on a success it is distracted."
-    - range: Long
-      target: null
-      area: { shape: circle, size: 4, anchor: point, foes: true }
       save:
         - attribute: wis
           fail: paralyzed
           success: distracted
-      description: "Every enemy in the area makes a save or is paralyzed; on a success it is distracted."
-  description: "Briefly leave creatures unable to act normally."
+          above: { attribute: wis, score: 9, fail: stunned, fumble: paralyzed, success: "0" }
+      description: "Target creature makes a save or is paralyzed; on a success it is distracted. If its Wisdom is 10 or higher, it is stunned on a failure, paralyzed only on a fumble, and unaffected on a success. At the end of each of its turns, a save reduces the condition by one step."
+    - range: Long
+      target: null
+      area: { shape: circle, size: 4, anchor: point }
+      save:
+        - attribute: wis
+          fail: paralyzed
+          success: distracted
+          above: { attribute: wis, score: 9, fail: stunned, fumble: paralyzed, success: "0" }
+      description: "Every creature in the area makes a save or is paralyzed; on a success it is distracted. A creature with a Wisdom of 10 or higher is stunned on a failure, paralyzed only on a fumble, and unaffected on a success. At the end of each of its turns, a save reduces a creature's condition by one step."
+  description: "Take away a creature's will to act."
 
 Glamour:
   type: spell
@@ -1762,6 +1723,7 @@ Death Knell:
   name: [Death Rattle, Death Knell, Death Toll, Death Harvest]
   school: pneumancy
   subschool: soul
+  descriptors: [evil]
   polarity: forced
   range: Touch
   target: "1"
@@ -1804,6 +1766,7 @@ Call of Kali Ma:
   name: [Pang of Kali Ma, Grip of Kali Ma, Call of Kali Ma, Wrath of Kali Ma]
   school: pneumancy
   subschool: smiting
+  descriptors: [evil]
   domains: [Death, Ruin]
   skills: [restricted_magic]
   damage_type: demonic
@@ -1930,6 +1893,7 @@ Harm:
   prefix: [Trivial, Lesser, Standard, Improved]
   school: pneumancy
   subschool: soul
+  descriptors: [evil]
   polarity: forced
   range: Touch
   target: "1"
@@ -1944,12 +1908,13 @@ Harm:
     minor_damage: [2, 4, 8, 16]
     moderate_damage: [0, 2, 4, 8]
     major_damage: [0, 0, 0, 0]
+    minimum_saturation: "tier*2"
     saturation: "tier*5"
   variant_overrides:
-    - { description: "Deals up to {minor_damage} minor damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
-    - { description: "Deals up to {minor_damage} minor and {moderate_damage} moderate damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
-    - { description: "Deals up to {minor_damage} minor and {moderate_damage} moderate damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
-    - { description: "Deals up to {minor_damage} minor and {moderate_damage} moderate damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage." }
+    - { description: "Target creature takes up to {minor_damage} minor damage and magic toxicity. An oversaturated creature takes double damage. A save halves only the damage." }
+    - { description: "Target creature takes up to {minor_damage} minor and {moderate_damage} moderate damage and magic toxicity. An oversaturated creature takes double damage. A save halves only the damage." }
+    - { description: "Target creature takes up to {minor_damage} minor and {moderate_damage} moderate damage and magic toxicity. An oversaturated creature takes double damage. A save halves only the damage." }
+    - { description: "Target creature takes up to {minor_damage} minor and {moderate_damage} moderate damage and magic toxicity. An oversaturated creature takes double damage. A save halves only the damage." }
   description: "Wound a creature."
 
 Surgery:
@@ -1977,6 +1942,37 @@ Surgery:
     - description: "Target helpless or willing creature immediately loses all temporary hitpoints and takes 3 moderate damage per point of major damage it has, and 3 moderate ability damage per point of major ability damage it has, whether or not the spell succeeds. Any attempt to prevent this damage causes the spell to fail. At the end of casting a spell check is rolled; each success cures 1 point of major damage or major ability damage. This spell causes 10 points of magic toxicity per major point cured, with a minimum of 5 points of magic toxicity per point cured."
     - description: "Target helpless or willing creature immediately loses all temporary hitpoints and takes 2 moderate damage per point of major damage it has, and 2 moderate ability damage per point of major ability damage it has, whether or not the spell succeeds. Any attempt to prevent this damage causes the spell to fail. At the end of casting a spell check is rolled; each success cures 1 point of major damage or major ability damage. This spell causes 10 points of magic toxicity per major point cured, with a minimum of 5 points of magic toxicity per point cured."
   description: "Perform surgery on a creature to heal debilitating injuries."
+
+Regrowth:
+  type: spell
+  tier: [0, 1, 2, 3]
+  name: [Knit Skin, Knit Flesh, Renew Flesh, Regrowth]
+  school: pneumancy
+  subschool: healing
+  domains: [Life]
+  polarity: positive
+  range: Touch
+  target: "1"
+  duration: 10 turns
+  skills: [druidic]
+  items: [potion, oil]
+  effect_hash:
+    saturation: [1, 1, 2, 4]
+    minimum_saturation: [1, 1, 1, 2]
+  variant_overrides:
+    - mending: { minor: [1, 10] }
+      modifiers: [{ target: save, type: Morale, descriptors: [bleed, poison], add: 1 }]
+      description: "Target creature heals 1 minor damage at the start of every tenth turn. It also gains a +1 Morale bonus to saves against bleeding and poison."
+    - mending: { minor: [1, 5], moderate: [1, 10] }
+      modifiers: [{ target: save, type: Morale, descriptors: [bleed, poison], add: 2 }]
+      description: "Target creature heals 1 minor damage at the start of every fifth turn, and 1 moderate damage at the start of every tenth. It also gains a +2 Morale bonus to saves against bleeding and poison."
+    - mending: { minor: [1, 2], moderate: [1, 10] }
+      modifiers: [{ target: save, type: Morale, descriptors: [bleed, poison], add: 4 }]
+      description: "Target creature heals 1 minor damage at the start of every second turn, and 1 moderate damage at the start of every tenth. It also gains a +4 Morale bonus to saves against bleeding and poison."
+    - mending: { minor: [1, 1], moderate: [1, 5], cures: [blind] }
+      modifiers: [{ target: save, type: Morale, descriptors: [bleed, poison], add: 6 }]
+      description: "Target creature heals 1 minor damage at the start of each of its turns, and 1 moderate damage at the start of every fifth. It also gains a +6 Morale bonus to saves against bleeding and poison. On the last turn, it is also cured of any blindness."
+  description: "Flesh slowly mends itself."
 
 Restoration:
   type: spell

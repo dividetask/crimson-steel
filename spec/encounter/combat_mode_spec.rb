@@ -84,6 +84,20 @@ RSpec.describe 'Encounter combat-mode operations' do
       expect(out[:severity_map]).to eq(minor: 3, moderate: 3, major: 1)
     end
 
+    it 'gives damage that names no threshold its type\'s own, never 0' do
+      { 'slashing' => 5, 'piercing' => 4, 'bludgeoning' => 3, 'physical' => 3, 'fire' => 0 }.each do |type, own|
+        expect([nil, 0, 8].map { |t| described_class.threshold_for(type, t) }).to eq([own, own, 8])
+      end
+      expect(described_class.compute(raw: 7, type: 'bludgeoning', damage_resilience: 1)[:severity_map]).to eq(minor: 4, moderate: 3)
+    end
+
+    it 'lands damage at the Severities its Spell names, whatever the amount becomes' do
+      split = { 'minor' => 16, 'moderate' => 8 }
+      { 24 => { minor: 16, moderate: 8 }, 20 => { minor: 16, moderate: 4 }, 12 => { minor: 12 }, 48 => { minor: 32, moderate: 16 } }.each do |raw, map|
+        expect(described_class.compute(raw: raw, type: 'untyped', split: split)[:severity_map]).to eq(map)
+      end
+    end
+
     it 'routes acid to the Acid Counter' do
       out = described_class.compute(raw: 6, type: 'acid')
       expect(out[:severity_map]).to eq(moderate: 6)
@@ -102,8 +116,8 @@ RSpec.describe 'Encounter combat-mode operations' do
       expect(described_class.compute(raw: 3, type: 'electricity')[:side_effects]).to eq([])
     end
 
-    it 'upgrades radiant severity against undead' do
-      expect(described_class.compute(raw: 5, type: 'radiant', target_tags: ['undead'])[:severity_map]).to eq(major: 5)
+    it 'upgrades a quarter of radiant damage against undead' do
+      expect(described_class.compute(raw: 5, type: 'radiant', target_tags: ['undead'])[:severity_map]).to eq(moderate: 4, major: 1)
       expect(described_class.compute(raw: 5, type: 'radiant')[:severity_map]).to eq(moderate: 5)
     end
   end

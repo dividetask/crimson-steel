@@ -50,6 +50,12 @@ RSpec.describe LevelUpWizard do
     expect(walk(ash, 'bard', 'cha;luck')).to include(error: 'Choose 2.')
   end
 
+  it "sums up an Attuned Caster's new spells in one line" do
+    gains = walk(ash, 'druid')[:summary].grep(/\AGains/)
+    expect(gains).to contain_exactly(a_string_ending_with('every druidic spell of Tier 0 to 2'))
+    expect(gains.first).to include('Druidic Spellcasting')
+  end
+
   it 'asks for the Skills the level trains, a Set Skill by name' do
     out = walk(ash, 'bard', 'cha;cha')
     expect(out[:summary]).to include('Attributes: Charisma +3')

@@ -1532,3 +1532,175 @@ New rule: a spell that deals bludgeoning, slashing or piercing damage causes ble
 **Answered:** no spell is called that, in use, set aside or deleted. Regeneration exists only as a racial ability (trolls). The nearest text is Surgery's Tier 5, set aside: "lost limbs regrow"; it is cast with Healing. Only Entangle and Speak with Plants are druid-only, and neither heals. Every healing spell druids have is shared with Healing and Perform. Nothing was changed or drafted.
 
 **Open:** what cures blindness.
+
+## 163. A draft of a slow healing spell that cures blindness (2027-01-02)
+
+**Asked** (Brett, project chat, 02:30): "Life domain could get it too. / Draft a regeneration like spell, that doesn't have to be the name / This spell should be more efficient then heal in regards to magic toxicity, but less efficient in mana and time / Something like dnds spell that heals over a minute / It needs to have toxicity. It should heal blindness at one step above the tier causing blindness. It will eventually regenerate limbs but not necessarily tier 3, which means we can draft 4 or 5 but keep it where the other 4 and 5 ones are". Then (02:31), correcting the coordinator's reading of the blindness rule: "No that is not what I said. I said make sure the spell doesn't cure bliness until 1 tier above the spell making it permanent". Blindness becomes permanent at Tier 2, so the cure starts at Tier 3.
+
+**Done:** drafted Regrowth, Tiers 0 to 5, for Druidic and the Life domain, in `spells/regrowth_draft.md` in the project files. It is not in the catalog.
+
+**Open:** Brett's review: the name, the numbers, whether Improved Healing lowers its toxicity, whether scrolls and wands of it exist.
+
+## 164. Regrowth heals half of what Heal does (2027-01-02)
+
+**Asked** (Brett, project chat, 03:25): "It needs to heal less then heal, maybe half as much / T0 Knit Skin / Target creature heals 1 minor damage minor damage at the start of every tenth turn. / 1 toxicity, minimum 1 / You can't compare them without showing heals minimum toxicity as well as default"
+
+**Done:** the draft (`spells/regrowth_draft.md` in the project files) now heals about half of Heal at every tier: 1, 3, 6, 12, 25 and 50. Toxicity is 1, 1, 2, 4, 6 and 7, minimum 1, 1, 1, 2, 3 and 4. The comparison shows Heal's default, its cost with Improved Healing, and its minimum. Regrowth still doesn't beat Heal at Tier 0, and ties it at the minimum at Tier 1. It is not in the catalog.
+
+**Open:** Brett's review of the draft; whether Improved Healing should stop at a spell's minimum; whether scrolls and wands of Regrowth exist.
+
+## 165. Everything stops at the minimum toxicity (2027-01-02)
+
+**Asked** (Brett, project chat, 03:38): "1. Show me regrowths full details / 2. Everything stops at the minimum. That's what minimum means". The coordinator answered point 1 in the project chat.
+
+**Done:** Improved Healing stops at the spell's own minimum toxicity, where it used to stop only at 1. It still stops at 1 for a spell with no minimum. Its text now ends "down to the spell's minimum." instead of "but never less than 1." Saturation Resistance and potions already stopped at the minimum. No spell the app casts costs anything different. Surgery does by the rules (Tiers 3 to 5, at one point of major damage cured: 5 instead of 4, 2 and 1), but the app doesn't count Surgery's toxicity yet. The Regrowth draft is updated to match.
+
+**Open:** approval of Regrowth; whether scrolls, wands and potions of it exist.
+
+## 166. Regrowth gets items, priced by rarity (2027-01-02)
+
+**Asked** (Brett, project chat, 03:46): "Arcana and healing items are normal price. Invocation items cost double, and 4x for druid. This is due to wizards and healers often being crafters, whereas Druids often spend large amounts of time away from civilization / Essentially if arcane can make it, it is normal price. If only druid can make it there is 4x the price due to rarity"
+
+**Done:** the Regrowth draft no longer suggests leaving out its scrolls, wands and potions. They exist, at a higher price. The pricing rule itself is done in the thread "Price magic items by rarity".
+
+**Open:** whether Regrowth's items cost 4 times or double, since Life clerics can make it too; approval of Regrowth.
+
+## 167. The minimum toxicity is defined once, under magic toxicity (2027-01-02)
+
+**Asked** (Brett, project chat, 03:48), about Improved Healing's corrected text: "No. That definition belongs in the section describing mana toxicity". The coordinator asked that no feat or ability restate it, and that the app keep stopping at the minimum.
+
+**Done:** the Magic toxicity section now says "A spell or item’s **minimum toxicity** is the least it can inflict. Nothing reduces its toxicity below that." Improved Healing, Saturation Resistance and the potion rule no longer restate it. Improved Healing's separate floor of 1 is gone; every healing spell has its own minimum. No spell's toxicity changes.
+
+## 168. Regrowth against the Regeneration ability (2027-01-02)
+
+**Asked** (Brett, project chat, 03:50): "Compare T3 to actual regenerate ability / Don't say it's blindness is cured as it might not be blind."
+
+**Done:** the Regrowth draft compares Tier 3 with the trolls' Regeneration over 10 turns: 10 minor and 2 moderate, against 40 and 2 for a Tier 3 troll. Tiers 3 to 5 now say "it is also cured of any blindness", and "any" severed or lost limbs.
+
+**Open:** approval of Regrowth; whether its items cost 4 times or double.
+
+## 169. Regrowth goes in (2027-01-02)
+
+**Asked** (Brett, project chat, 03:54): "Items where clerics with a domain granting a spell would cost 4x as much because there would be few of them. […] Please just define regenerate for me, then give me the full details of regrowth please". Then, at 03:58, on the full draft: "Looks good. No need to bring it closer to regeneration. T5 should just grant regeneration for an hour / I think also you should grant a double tier bonus to bleeding and poison saves for the duration"
+
+**Done:** Regrowth's Tiers 0 to 3 are in the catalog and the app: Druidic, the Life domain, potions and oils. The app heals on the target's own turns, or by the clock outside a fight; it adds the Guidance bonus (+1, +2, +4, +6) to bleeding and poison saves, and takes blindness off on Tier 3's last turn. Tiers 4 and 5 are in `spells_pending_tiers.yaml`; Tier 5 grants regeneration for an hour. Its items cost 4 times the normal price through the rule on `claude/temp-main`.
+
+**Left to the DM:** druids get no spells in the app, so only Life clerics and items cast it there. A Creature with two turns a Round gets one turn of healing for each Round the clock moves outside a fight, as every effect timed in turns does.
+
+## 170. Regeneration regrows limbs and cures blindness (2027-01-02)
+
+**Asked** (Brett, project chat, 03:59), after being told that Tier 5 would keep limbs and blindness because regeneration does neither: "Grant regeneration limb regrowth and blindness cured."
+
+**Done:** read as a change to the regeneration ability itself. At the end of each hour any lost limbs regrow and any blindness is cured, unless an acid or fire wound is unhealed. The hour is the coordinator's suggestion. The app cures the blindness; the DM regrows limbs. Tier 5 of Regrowth doesn't repeat either.
+
+The rule was: "A creature that regenerates heals its tier + 1 minor damage at the start of each of its turns, 1 moderate damage every 5 turns and 1 major damage every hour. It heals nothing while it carries an unhealed acid or fire wound."
+
+**Open:** whether Brett meant the ability or only Tier 5, and whether an hour is right.
+
+## 171. Regeneration itself regrows limbs and cures blindness (2027-01-02)
+
+**Asked** (Brett, project chat, 04:09), on being asked whether trolls should do it too or only Tier 5 of Regrowth: "Didn't I say the regeneration ability does that?"
+
+**Done:** nothing to change. The ability does it for everyone who has it, trolls included, as built in entry 170.
+
+## 172. The bleeding and poison bonus moves to regeneration (2027-01-02)
+
+**Asked** (Brett, project chat, 04:38): "Actually let's move this guidance bonus for poisons and bleeding to regeneration. It should be morale"
+
+**Done:** no Tier of Regrowth gives the bonus now. Every creature that regenerates has it, as a Morale bonus of twice its own tier (+1 at Tier 0): +4 for a Troll and a Rock Troll, +6 for a Troll Elder. Tier 5 of Regrowth is only "Target creature gains regeneration." Brett named no size; twice the tier is kept from before, and it stays on while an acid or fire wound stops the healing, as the coordinator suggested.
+
+## 173. Regrowth keeps its save bonus; descriptions don't restate general rules (2027-01-02)
+
+**Asked** (Brett, project chat, 04:55): "No regrowth doesn't lose it. Obviously it isn't necessary for T5 / Don't say tier 0 counts as .5. ability descriptions aren't for general rules"
+
+**Done:** Regrowth's Tiers 0 to 4 give +1, +2, +4, +6 and +8 to saves against bleeding and poison again, as a Morale bonus. Tier 5 has none of its own: regeneration gives it. "Tier 0 counts as ½" is gone from Regeneration and Improved Healing, the only two descriptions that said it. The rule stands once for players, in the magical tier chapter: "wherever a rule calculates with tier, tier 0 is 0.5". No number changes.
+
+## 174. What is left for the spells (2027-01-02)
+
+**Asked** (Brett, project chat, 04:56): "What's next"
+
+**Done:** a list went to the project chat (`spells/whats_next.md` in the project files). All 100 groups have Tiers 0 to 3, a description and an icon.
+
+**Open:** Laughing Fit's fumble; how much radiant damage is major against undead; Harm's weak Tiers 0 to 2; the evil tag on Death Knell, Call of Kali Ma and Harm; and, optional, Mass Paralyze's radius and the vines' damage threshold.
+
+## 175. Laughing Fit also knocks prone on a fumble (2027-01-02)
+
+**Asked** (Brett, project chat, 04:59): "Yes", to giving Laughing Fit the fumble Giggles has, so that Tier 0 is no longer the more severe.
+
+**Done:** "Target creature makes a save or is distracted by a laughing fit; on a fumble it also falls prone. At the end of each of its turns, a save ends the fit." The save ends the distraction; the creature stays on the ground, as with Hideous Laughter. It was: "Target creature makes a save or is distracted by a laughing fit. At the end of each of its turns, a save ends the fit." Giggles is unchanged.
+
+## 176. Radiant damage: a quarter major against undead, shadow creatures and demons (2027-01-02)
+
+**Asked** (Brett, project chat, 05:02): "Ok. Quarter major but against undead, shadow creatures, and demons. / Keep the double against undead."
+
+**Done:** radiant damage stays moderate; against undead, shadow creatures and demons, 1 in every 4 (rounded down) is major. It was all major against undead. It holds for spells and weapons alike. Brilliant Light still deals double to undead and demons. `demon` and `shadow_creature` are now Races; a tag of the same name does as well, for Brilliant Light too. Harm was sent to the project chat in full, with its numbers.
+
+**Open:** no creature is a demon or a shadow creature yet. Which should be is Brett's to say: the Oni, Oni Warlord and Dungeon Warden (demons?), and the Cloaker (shadow creature?). None was changed.
+
+## 177. Harm keeps its numbers (2027-01-02)
+
+**Asked** (Brett, project chat, 05:04), about the comparison of Harm with Sacred Flame: "Are you forgetting the mana toxicity? That's the real damage"
+
+**Done:** no change to what Harm does at any Tier. Only its text is shorter, and it now says what a save does to the toxicity, as the app has always done it: "Target creature takes up to 4 minor and 2 moderate damage and magic toxicity. An oversaturated creature takes double damage. A save halves the damage and negates the toxicity." It was: "Deals up to 4 minor and 2 moderate damage to the target and inflicts magic toxicity on it. An Oversaturated creature takes double damage. A save halves the damage."
+
+## 178. Harm, Call of Kali Ma and Death Knell are evil (2027-01-02)
+
+**Asked** (Brett, project chat, 05:05): "Harm should get the evil tag / So should call and death knell"
+
+**Done:** all three carry the evil tag, as Blind does. It changes the spell's entry only: who learns them is the same, and their items already cost 8 times as restricted spells.
+
+**Open:** Mass Paralyze's radius and the vines' damage threshold, both optional. The two spells went to the project chat in full.
+
+## 179. Heal's and Harm's toxicity (2027-01-02)
+
+**Asked** (Brett, project chat, 05:07): "What's heal/harm toxicity? Including minimum"
+
+**Answered:** both 2 / 5 / 10 / 15 at Tiers 0 to 3. Heal's minimum was 1 / 2 / 4 / 6 and Harm had none. A save against Harm stopped all of its toxicity in the app.
+
+## 180. Daze is a compulsion and spares nobody; Harm's save leaves its toxicity (2027-01-02)
+
+**Asked** (Brett, project chat, 05:12): "Daze is compulsion. They are confused but unable to move themselves / Make the spell hit allies and enemies / What's the duration of this spell?"; then "Are not confused I mean". "Harm uses the same minimum as heal, but obviously the caster isn't going to intentionally reduce it / Let's remove the part where a save removes toxicity / What are your thoughts on harm now?"
+
+**Done:**
+- Daze is enchantment (compulsion) at every Tier; it was delusion. Mass Paralyze catches allies as well: "Every creature in the area makes a save or is paralyzed; on a success it is distracted." It was "Every enemy in the area…". Its area stays a 20' radius.
+- Every Tier of Daze lasts 1 turn.
+- Harm's minimum toxicity is Heal's, 1 / 2 / 4 / 6. A save halves its damage and none of its toxicity, in the app too: "A save halves only the damage." A save that negates a spell still keeps its toxicity off.
+
+## 181. This work is about spells (2027-01-02)
+
+**Asked** (Brett, project chat, 05:13), about which creatures are demons or shadow creatures: "We aren't here to fix creatures. We are here for spells, let's not get side tracked"
+
+**Done:** the question is dropped and no creature changes.
+
+## 182. Daze becomes the hold spell (2027-01-02)
+
+**Asked** (Brett, project chat, 05:13 to 05:22): "1 turn at every tier is terrible. Compare it to Pathfinders hold person"; then "Target creature makes a save or is stunned; on a fumble it is paralyzed, and on a success it is distracted. Creatures with 10 or more wisdom have their condition reduced one step. At the end of each of its turns, a save reduces the condition one step. / Try to improve the wording / Then make T2 still single target but paralyzed on a failed rather then fumble and paralyzed on a fumble if wisdom is 10 or higher / Show me the new version". The version was shown to him with Tier 3 as Tier 2 on an area. To the suggestion that one save should end Tier 3: "T3 is just distracted if they make their first save. That's the one that really matters"
+
+**Done:** built as shown; Tier 3 steps down as Tier 2 does.
+- T0 Daze: unchanged, 1 turn.
+- T1 Stun, Close, rank turns: "Target creature makes a save or is stunned; on a fumble it is paralyzed, and on a success it is distracted. If its Wisdom is 10 or higher, the condition is one step milder. At the end of each of its turns, a save reduces the condition by one step."
+- T2 Hold Creature (was Mass Stun, a 10' square), Medium, one creature, rank turns: "Target creature makes a save or is paralyzed; on a success it is distracted. If its Wisdom is 10 or higher, it is stunned on a failure, paralyzed only on a fumble, and unaffected on a success. At the end of each of its turns, a save reduces the condition by one step."
+- T3 Mass Paralyze, Long, 20' radius, rank turns: the same on every creature in the area.
+
+The app reads the Wisdom and steps the condition from paralyzed to stunned to distracted to nothing.
+
+**Open:** whether Paralysis merges into Daze (suggested to him, not answered; `spells/paralysis.md` in the project files has it in full, and nobody in the campaign knows or carries it). If so, whether Daze gains Invocation. A new group description, "Take away a creature's will to act.", instead of "Briefly leave creatures unable to act normally." The vines' threshold of 3.
+
+## 183. Damage never has a threshold of 0 (2027-01-02)
+
+**Asked** (Brett, project chat, 05:26): "Damage never has a threshold of zero. Just because we didn't set it doesn't mean it's zero. Vines are doing bludgeoning damage right? That has a threshold"
+
+**Done:** physical damage that names no threshold now uses its damage type's own, in the app and the book: slashing 5, piercing 4, bludgeoning 3. Untyped physical damage uses the lowest, 3. It holds for every spell, item and attack.
+- Strangling Vines and Poisonous Vines: 3, from 0.
+- Rending Chord: 5 as before, now from the type and not a number of its own.
+- Harm: the app dealt its damage as physical with a threshold of 0, so most of it became major and it caused bleeding. It now lands as written (16 minor and 8 moderate at Tier 3), with no bleeding.
+- A Whip and a Net name no threshold: 5 and 3, from 0.
+- Call of Kali Ma is demonic, so always major. A fall keeps its threshold of 5, Create Pit's falls included.
+
+## 184. Paralysis merges into Daze (2027-01-02)
+
+**Asked** (Brett, project chat, 05:28), to the suggestion to merge them: "Ok merge them. Is there a domain or is this invocation?" Answered in the chat: Invocation, no domain.
+
+**Done:** Stiffen, Seize Up, Lesser Paralyze and Paralyze are gone. Daze has Arcana, Invocation and Perform, no domain, and is not advanced, so every cleric has it in their common pool and bards, bloodragers and arcane tricksters can learn it. Its description is "Take away a creature's will to act."; it was "Briefly leave creatures unable to act normally." The enemies' spell lists, the loot tables and the character creation guide name Daze. A Scroll of Paralysis or of Hold Person is a Scroll of Daze. Paralysis as it was: `spells/paralysis.md` in the project files.
+
+**Open:** Brett may still want a domain in place of Invocation.

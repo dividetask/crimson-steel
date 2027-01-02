@@ -23,8 +23,8 @@ RSpec.describe 'GET /spell-detail — school, advanced and damage', type: :reque
   end
 
   it 'marks an advanced spell or version' do
-    expect(detail('Lesser Paralyze')).to include('>Advanced<')
-    expect(detail('Stiffen')).to include('>Advanced<')
+    expect(detail('Wall of Force')).to include('>Advanced<')
+    expect(detail('Force Pane')).to include('>Advanced<')
     expect(detail('Mage Hand')).not_to include('>Advanced<')
   end
 
@@ -32,7 +32,7 @@ RSpec.describe 'GET /spell-detail — school, advanced and damage', type: :reque
     laugh = SpellDetail.view(Abilities.lookup('Hideous Laughter', axis_index: 0))
     expect(laugh[:school]).to eq('Enchantment (delusion) [language-dependent, mind-affecting]')
     expect(laugh[:conditions].find { |c| c[:name] == 'Language-Dependent' }[:description]).to include('share a language')
-    expect(SpellDetail.view(Abilities.lookup('Paralysis', axis_index: 0))[:school]).to eq('Enchantment (compulsion) [mind-affecting]')
+    expect(SpellDetail.view(Abilities.lookup('Daze', axis_index: 0))[:school]).to eq('Enchantment (compulsion) [mind-affecting]')
   end
 
   it 'writes the size of a spell\'s area after its range' do

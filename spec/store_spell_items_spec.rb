@@ -72,6 +72,29 @@ RSpec.describe StoreSpellItems do
     end
   end
 
+  describe 'rarity' do
+    def scroll(spell, tier = 1) = described_class.line_price("Scroll of #{spell}", tier, catalog)
+
+    it 'prices by the cheapest way to cast the spell, unless it is restricted or evil' do
+      prices = { 'Acid' => 25.0, 'Heal' => 25.0, 'Creation' => 25.0,
+                 'Prayer' => 50.0, 'Silence' => 50.0, 'Mockery' => 50.0,
+                 'Entangle' => 100.0, 'Spiritual Weapon' => 100.0, 'Blind' => 200.0, 'Harm' => 200.0, 'Death Knell' => 200.0 }
+      expect(prices.keys.to_h { |spell| [spell, scroll(spell)] }).to eq(prices)
+      expect(scroll('Entangle', 0)).to eq(50.0)
+    end
+
+    it 'prices an evil spell as restricted whatever casts it' do
+      evil = { 'name' => 'Vile Spark', 'tier' => [1], 'skills' => ['arcana'], 'descriptors' => ['evil'] }
+      expect(catalog.send(:spell_item_price_multiplier, evil)).to eq(8)
+    end
+
+    it 'applies to wands, and not to unique items that grant the spell' do
+      wand = ->(spell) { Equipment::Pricing.unit_price(Equipment::Stack.normalize('item' => "Wand of #{spell}", 'tier' => 1), catalog) }
+      expect(wand['Entangle']).to eq(wand['Acid'] * 4)
+      expect(catalog.definition_of('Circlet of the Boughking')).not_to have_key('price_multiplier')
+    end
+  end
+
   describe '.spell_form_item?' do
     it 'recognizes generated Scroll/Potion/Oil consumables' do
       expect(described_class.spell_form_item?('Scroll of Heal', catalog)).to be_truthy

@@ -61,7 +61,7 @@ At the start of your turn, in this order:
 1. Roll the save for each affliction that has come due (Chapter 11).
 2. Your combat pool refills.
 3. Effects on you that run out this round end.
-4. You take what is due: your acid counter, burning, a lingering or poisonous area you stand in, then regeneration (Chapters 11 and 12).
+4. You take what is due: your acid counter, burning, a lingering or poisonous area you stand in, then regeneration and any spell that heals you each turn (Chapters 11 and 12).
 5. Shock you carry comes out of your combat pool, one die per point (Chapter 11).
 
 Then you take your actions, in any order.
@@ -641,7 +641,7 @@ Returns: boolean. False while a Condition sets the Creature's movement to nothin
 
 ### Apply Damage
 
-Inputs: defender Combat ID, raw damage integer, Damage Type name, optional `threshold` (used only for Damage Types that Runtime-Bucket).
+Inputs: defender Combat ID, raw damage integer, Damage Type name, optional `threshold` (used only for Damage Types that Runtime-Bucket; without one, the Damage Type's own).
 
 Behavior: Run the *Severity Calculation* pipeline (see Operations) and call Conditions' `APPLY_HIT_POINT_DAMAGE` with the resulting `{minor, moderate, major}` map. Apply Damage Type Mechanic side effects (e.g. Acid → call Conditions' `APPLY_ACID_DAMAGE`; Cold → call Conditions' Shock apply). If the defender has any Concentration entries or Casting entries, trigger one Concentration Save per entry (see *Concentration Damage Save* in Operations); on a failed save, call *End Concentration* for the matching Concentration entry, or *Cancel Long Cast* with `reason: damage` for the matching Casting entry.
 
@@ -858,7 +858,7 @@ A weapon's **Glory** Property no longer shifts the Tier gap: a Glorious weapon i
 
 Inputs: actor Combat ID, target spec, the action data (weapon, spell name, item, etc.).
 
-Behavior: resolution is client-side (the JS Dice/Check engine) and comes back to Combat as a *resolved payload* that Combat applies. **Attack** is implemented via `resolve_attack_payload`; **Cast** via `resolve_cast_payload` (with the pure helpers in `Encounter::Cast`) — it spends Combat Pool (`Speed + dice`), debits Mana, lands the cast's Magic Toxicity on each target — never the caster — (the Spell's `effect_hash.saturation`, never below its `minimum_saturation`; a Potion's or Oil's own added; Improved Healing takes the Tier × 2, Tier 0 as ½, off a beneficial Spell its holder casts, never below 1; the target's Saturation Resistance comes off without going under the minimum; a Spell that heals or restores mana lands nothing but its damage and its toxicity on an Oversaturated target, read before the cast's own toxicity lands; a channel goes by what the target was when its Spell was cast, kept as `oversaturated` on the Concentration Entry), nets the casting check against each target's Save, routes the resolved Effects (damage through *Apply Damage*; heal / mana / Temporary HP / named Active Effect through Conditions; and a buff Spell's `modifiers:` — Magic Weapon, Magic Vestments, Expeditious Retreat, Resistance, Protection from Poison — evaluated against the caster and applied as timed modifier Active Effects via Conditions' *Apply Effect*, a turns-based `duration` setting expiry), and registers a Concentration / Long Cast Entry for a sustained spell. A Spell whose casting time is longer than its turn is only begun here — its Mana paid and its time settled — and comes back through *Cast* to be finished when the time is up: *Long Cast*, under Operations. The spell's Effects are produced by the Abilities domain (`Abilities.resolve_spell`); Combat never reads spell data, it only routes the resolved Effects, exactly as the Attack flow routes an already-evaluated weapon. **Use Item** is still future work (it needs the Equipment-consumable wiring).
+Behavior: resolution is client-side (the JS Dice/Check engine) and comes back to Combat as a *resolved payload* that Combat applies. **Attack** is implemented via `resolve_attack_payload`; **Cast** via `resolve_cast_payload` (with the pure helpers in `Encounter::Cast`) — it spends Combat Pool (`Speed + dice`), debits Mana, lands the cast's Magic Toxicity on each target — never the caster — (the Spell's `effect_hash.saturation`, never below its `minimum_saturation`; a Potion's or Oil's own added; Improved Healing takes the Tier × 2, Tier 0 as ½, off a beneficial Spell its holder casts; the target's Saturation Resistance comes off; a Spell that heals or restores mana lands nothing but its damage and its toxicity on an Oversaturated target, read before the cast's own toxicity lands; a channel goes by what the target was when its Spell was cast, kept as `oversaturated` on the Concentration Entry), nets the casting check against each target's Save, routes the resolved Effects (damage through *Apply Damage*; heal / mana / Temporary HP / named Active Effect through Conditions; and a buff Spell's `modifiers:` — Magic Weapon, Magic Vestments, Expeditious Retreat, Resistance, Protection from Poison — evaluated against the caster and applied as timed modifier Active Effects via Conditions' *Apply Effect*, a turns-based `duration` setting expiry), and registers a Concentration / Long Cast Entry for a sustained spell. A Spell whose casting time is longer than its turn is only begun here — its Mana paid and its time settled — and comes back through *Cast* to be finished when the time is up: *Long Cast*, under Operations. The spell's Effects are produced by the Abilities domain (`Abilities.resolve_spell`); Combat never reads spell data, it only routes the resolved Effects, exactly as the Attack flow routes an already-evaluated weapon. **Use Item** is still future work (it needs the Equipment-consumable wiring).
 
 **Area Spells place a Zone.** A committed area Spell (Obscuring Mist, Darkness, Web, Create Pit, Silence) drops its footprint on the active Map: Combat anchors an Atlas Zone at the target's Token and pairs it with a Conditions Zone Effect carrying the area's triggers, with `ends_on_round` computed from the Spell's `duration` (turns count as Rounds; minutes/hours convert via Timekeeping's Round Length). The Zone **auto-expires at the caster's start of turn** — the turn-start side effects (`begin_turn_side_effects!`, run when the turn is started — *Start Turn*) remove the caster's elapsed Zone Effects via Conditions' *Expire Zone Effects For* and drop the paired Atlas Zones. A Zone a Round past its end, whose caster took no turn to end it (dead, or gone from Combat), goes the same way at the next turn to begin, whoever's it is. The Saves the Zone asks later are *Area Saves*, under Operations.
 
@@ -1107,15 +1107,17 @@ Combat takes raw damage + Damage Type and turns it into per-Severity Hit Point D
    - `damage_multiplier` factors.
    - `upgrade_severity` and other conditional tags
      (`target_has_subtype:undead`, etc.: a tag, or a Race the Creature's own
-     descends from) —
+     descends from; of a list, any one) —
      interpreted here against equipment / Creature state read through
      `creature_lookup`.
 3. Determine Severity:
    - Non-Runtime-Bucketed: every point lands at the resolved Severity
-     (after any `upgrade_severity` mechanic fired).
+     (after any `upgrade_severity` mechanic fired: with a `divisor`, only
+     the damage divided by it, rounded down, lands at `to`).
    - Runtime-Bucketed (e.g. Physical and its sub-types): read Threshold
      (caller-supplied — from the weapon for weapon attacks, from the
-     ability's `threshold` for ability damage) and Damage Resilience
+     ability's `threshold` for ability damage, else the Damage Type's own;
+     never 0) and Damage Resilience
      (read from the defender's Creature). Fill Minor up to
      `Threshold + Damage Resilience`, then Moderate up to another
      `Threshold + Damage Resilience`, then everything else into Major.
@@ -1154,6 +1156,7 @@ Conditions stores a Creature's Conditions and says what each one carries (`condi
 3. **Acid Counter.** A Creature with an Acid Counter takes what Conditions' *Resolve Acid Turn Start* returns: the counter is divided by {{Acid Counter Decay Divisor}} (rounded down) and the rest dealt as Minor damage, with no Severity Calculation, no reduction and no Damage Type side effect — the tick adds nothing to the counter. Like any acid damage it leaves an elemental wound, so the Creature does not regenerate.
 4. **Lingering Areas.** A Creature whose Token stands in an Area that lingers takes that Area's damage — *Lingering Areas*, below.
 5. **Regeneration.** A Creature with the `regeneration` Ability mends through Conditions' *Regenerate Turn*, asked for Tier + {{Regeneration Minor Per Turn Bonus}} Minor Damage (Tier 0 counts as {{Tier Zero Value}}, rounded down after the sum), and through *Regenerate Hourly Majors*.
+6. **Mending.** A Spell that heals each turn heals what this turn is due (`../abilities/abilities_design.md` → *Mending*).
 
 The upkeep runs before the turn's Main Actions are granted, so an Effect that has just run out limits nothing.
 

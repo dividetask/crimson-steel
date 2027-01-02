@@ -121,10 +121,18 @@ module ItemMechanics
       when 'corrode_armor' then notes << 'damaging the armor worn'
       when 'apply_acid_counter' then notes << 'leaving an Acid Counter'
       when 'circumstance_against' then notes << "with +#{m['amount']} Circumstance against #{m['armor']} armor"
-      when 'upgrade_severity' then notes << "#{m['to']} against #{m['when'].to_s.split(':').last}"
+      when 'upgrade_severity' then notes << upgrades(m)
       end
     end
     { severity: d['severity'], critical: crit, notes: notes }
+  end
+
+  # A Damage Type's `upgrade_severity` mechanic in words: "1 in every 4 damage
+  # major against undead, shadow creatures and demons".
+  def upgrades(m)
+    kinds = Encounter::Severity.subtypes(m['when']).map { |k| k == 'undead' ? k : "#{k.tr('_', ' ')}s" }
+    share = "1 in every #{m['divisor']} damage " if m['divisor'].to_i > 1
+    "#{share}#{m['to']} against #{[kinds[0..-2].join(', '), kinds.last].reject(&:empty?).join(' and ')}"
   end
 
   # A Damage Type's `inflict` mechanic in words (encounter_config.yaml → Damage Types).

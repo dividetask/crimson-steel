@@ -124,7 +124,7 @@ The tablet and combat:
 Magic:
 
 - Oversaturated, at the Threshold or over it, stops magical healing, Potions and Oils; other magic lands.
-- A save against harmful magic takes none of its toxicity.
+- A save that negates harmful magic takes none of its toxicity; one that halves it takes it all (2027-01-02).
 - Potions, Oils and healing Spells add toxicity; a Scroll or a Wand adds none of its own.
 - Reservoirs and Shield of Faith are removed from the docs (2026-12-21). Magical Performance fills the performer's Luck Points. The code and the held-back data still have them ([open_items.md](open_items.md)).
 - An attack Spell with no damage formula deals Quarter Mod + Tier + Competency + net Successes.

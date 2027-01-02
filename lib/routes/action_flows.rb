@@ -112,7 +112,7 @@ helpers do
       when 'corrode_armor' then "#{name} damages the target's armor"
       when 'apply_acid_counter' then "#{name} adds its damage to the target's Pain"
       when 'circumstance_against' then "#{name} gains +#{m['amount']} Circumstance against #{m['armor']} armor"
-      when 'upgrade_severity' then "#{name} damage is #{m['to'].to_s.capitalize} against #{m['when'].to_s.split(':').last}"
+      when 'upgrade_severity' then "#{name}: #{ItemMechanics.upgrades(m)}"
       end
     end
     parts << "the dice are rolled only against a higher Tier" if ench[:only_vs_higher_tier]

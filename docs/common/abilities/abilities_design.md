@@ -31,7 +31,7 @@ Sibling domains:
 | Attack roll | The spell is a spell attack, answered with a defense instead of a save. |
 | Damage type | The type of its damage (Chapter 10). |
 
-An **advanced** spell can be learned only from classes that allow it and never from feats; clerics may learn those cast with invocation. A **language-dependent** spell does nothing to a target that cannot understand you. A **mind-affecting** spell works on the mind, as every enchantment spell does, and reaches even an ethereal creature in full. A **willing** spell does nothing to a creature that refuses it.
+An **advanced** spell can be learned only from classes that allow it and never from feats; clerics may learn those cast with invocation, and druids know those cast with druidic. A **language-dependent** spell does nothing to a target that cannot understand you. A **mind-affecting** spell works on the mind, as every enchantment spell does, and reaches even an ethereal creature in full. A **willing** spell does nothing to a creature that refuses it.
 
 **Components.** Unless its entry says otherwise, a spell has verbal and somatic components (words and gestures): you cannot cast it if you cannot speak, or cannot move your hands freely.
 
@@ -211,7 +211,7 @@ Chapter 9 gives the forms an item can take.
 - **Wand.** While it is equipped, its spell is yours to cast for one of the wand’s charges and none of your mana. A charge is the spell’s mana cost, stored in the wand. An empty wand does nothing until someone casts Recharge on it, which stores the mana the spell restores. Its crafter’s check sets how many charges it can hold: the net successes, with the wand’s own inherent bonus as a penalty, less the number a wand of its tier takes before it gains charges, at least {{Minimum Wand Charges}} and at most {{Maximum Wand Charges}}.
 - **Potion, oil, orb and scroll.** They cost no mana and are used up. Drinking a potion, throwing an orb or reading a scroll is a main action of at least {{Main Action Minimum}} dice; an oil is applied to a creature or an object. A scroll takes its spell’s casting time if that is longer. A potion works on whoever drinks it, who holds the channel if its spell is channeled.
 - **Rank.** A potion’s spell is cast at a rank of at least {{Potion Minimum Rank}}, where *tier* is the potion’s tier. The minimum counts only for what the spell reads rank for, such as how long it lasts; the cast keeps your own dice cap and competency.
-- **Magic toxicity.** A potion or an oil adds magic toxicity to the creature it affects, on top of its spell’s: by the item’s tier from 0 up, {{Consumable Saturation > Base}}. The creature’s own reductions never bring it below {{Consumable Saturation > Minimum}}, plus the spell’s own minimum if it has one; a caster’s reductions do not apply. Both are multiplied by {{Consumable Saturation > Lower Tier Multiplier}} for a creature of a lower tier than the item. A scroll or a wand adds none of its own, but its spell’s toxicity always applies.
+- **Magic toxicity.** A potion or an oil adds magic toxicity to the creature it affects, on top of its spell’s: by the item’s tier from 0 up, {{Consumable Saturation > Base}}. Its minimum toxicity is {{Consumable Saturation > Minimum}}, plus the spell’s own; a caster’s reductions do not apply. Both are multiplied by {{Consumable Saturation > Lower Tier Multiplier}} for a creature of a lower tier than the item. A scroll or a wand adds none of its own, but its spell’s toxicity always applies.
 
 ## Talents
 
@@ -256,7 +256,7 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `attack_roll` | bool | no | Default `false`. |
 | `trigger` | Trigger Spec | no | Presence makes the Ability fire during another action; see Triggers below. |
 | `damage_type` | string | no | Key into the damage_types catalog. Required when any damage Effect omits explicit Severity. |
-| `threshold` | non-neg int | conditional | Required when `damage_type` is physical, bludgeoning, slashing or piercing; rejected otherwise. |
+| `threshold` | positive int | no | Only when `damage_type` is physical, bludgeoning, slashing or piercing, and only to differ from the type's own ([equipment_design.md](../equipment/equipment_design.md), *Damage Type Defaults*); rejected otherwise. |
 | `damage_mod` | `none` / `quarter` / `half` | no | Which mod of the casting attribute the Spell adds to its default damage (none, Quarter Mod or Half Mod). Absent means Quarter Mod. Kept out of the description. |
 | `effects` | list of Effect | no | Unconditional Effects — apply regardless of save. In Combat a cast lays the Conditions named here only for a `polarity: forced` Spell without a Save (Faint Jingle). |
 | `condition_values` | mapping | no | The number a Condition the Spell lays carries, by Effect Name (Steady Jingle: `{ jingled: 2 }`). |
@@ -265,7 +265,7 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `effect_hash` | dict | no | Named values referenced from `description` and Effect strings. |
 | `channel` | Channel Block | no | Presence makes the Ability a Channeled Ability. |
 | `prerequisite` | string | no | Catalog Ability name of a lower-Tier Spell this Spell is based upon. The prerequisite Spell must sometimes be learned before this one can be. |
-| `advanced` | bool | spell only | Default `false`. An advanced Spell is learned only by a Class whose `spell_selection` declares `advanced: true` (see `creatures_advancement.yaml`). Set in a Variant Override, it marks that version alone. A Cleric's pool does not read it: an advanced Spell cast with Invocation is common to every Cleric like any other (Paralysis), and one listed for a domain is that domain's. |
+| `advanced` | bool | spell only | Default `false`. An advanced Spell is learned only by a Class whose `spell_selection` declares `advanced: true` (see `creatures_advancement.yaml`). Set in a Variant Override, it marks that version alone. A Cleric's pool does not read it: an advanced Spell cast with Invocation is common to every Cleric like any other, and one listed for a domain is that domain's. An Attuned Caster does not read it either. |
 | `inherits_from` | string | no | Catalog Ability name of a parent Ability whose fields seed this entry's defaults. The Abilities module resolves a child by starting with the parent's resolved Ability, then shallow-overriding with the child's declared fields. Used for talent families. |
 | `mana_cost` | integer | no | Default `0`. Mana spent on activation (Talents only — Spells use the per-Tier Mana Cost table in `abilities_config.yaml`). |
 | `required_condition` | string | no | Names a Condition the user must currently hold for this Ability to be available. Combat surfaces the Ability only when the Creature has the named Condition active. Example: `rage` for talents that only function while raging. |
@@ -291,6 +291,7 @@ The schema for entries in `spells.yaml` and `talents.yaml`. Looked up by display
 | `strike` | Strike Block | no | The Spell attacks by itself while it lasts. See *Strike Block*. |
 | `affliction` | string | no | The Affliction the Spell inflicts. See *Affliction Spells*. |
 | `poison_relief` | integer | no | Potency taken off each poison on a target. See *Poison Relief*. |
+| `mending` | Mending Block | no | The Spell heals at the start of its target's turns. See *Mending*. |
 | `target_escape_save` | Target Escape Save | no | When present, the Ability's target may spend the indicated action on its own turn to attempt a new save; success ends the effect early. |
 | `grants_equipment` | list of string | no | Equipment IDs the Ability grants to the Creature. Used by the Natural Attack Talent and similar; the granting Class or Race fills in the list. Schema defined here; aggregation and weapon lookup are deferred to the Equipment domain. |
 
@@ -331,8 +332,7 @@ A Spell's own `tier` in an `add` Formula is the `tier` its Effect Hash reads (*E
 | `condition` | enum or absent | `on_fail` or `on_fumble`. Absent means unconditional. |
 | `save_target` | enum | Who rolls the save. Default `target` (the Ability's named target). Other values: `observers` (creatures who perceive the effect), `area_creatures` (every creature in the Ability's `area`), `caster` (the caster rolls). |
 | `duration` | Duration or absent | How long the Conditions this Save lays last. Absent: the Ability's own `duration`. |
-| `condition_durations` | mapping or absent | A duration of its own for a Condition this Save lays, by Effect Name: Stiffen hampers for its whole duration, and a fumble stuns for 1 turn. |
-| `above` | mapping or absent | Other results for a target whose score in `attribute` is higher than `score`: `{ attribute, score, <outcome_key>… }`, `fail` required. They replace every result of the Save Spec for that target. The score is the Effective Attribute, Ability Damage taken off (Lesser Paralyze: a Creature whose Wisdom is drained to 10 can be paralyzed). |
+| `above` | mapping or absent | Other results for a target whose score in `attribute` is higher than `score`: `{ attribute, score, <outcome_key>… }`, `fail` required. They replace every result of the Save Spec for that target. The score is the Effective Attribute, Ability Damage taken off (Hold Creature, `score: 9`: a Creature whose Wisdom is drained to 9 is paralyzed by a plain failure). |
 | `attacked_alone` | bool | Default `false`. A Condition this Save lays that ends when its Creature or an ally is attacked (lulled) ends only when the Creature itself is (Calm Crowd). |
 | `ends_suppressed` | bool | Default `false`. What the Condition this Save lays suppresses ends, fear and emotion effects alike (Perfect Order; `../conditions/conditions_design.md` → *Suppressed Effects*). |
 | `damage_on_success` | `none` | A made save takes none of the Spell's default damage, where it otherwise takes half (Overwhelming Grief). |
@@ -388,6 +388,17 @@ A bonus on saves against poison counts on the poison's own saves.
 ### Poison Relief
 
 A Spell with `poison_relief` takes that much potency off every Affliction of category `poison` its targets carry, once, as it is cast (Purge Poison). A poison at 0 ends.
+
+### Mending
+
+A Spell with `mending` heals at the start of its target's turns while it lasts (Regrowth).
+
+| Field | Type | Description |
+|---|---|---|
+| `minor`, `moderate`, `major` | [amount, N] | Damage of that severity healed on every Nth turn. |
+| `cures` | list of string | Conditions taken off on the last turn. |
+
+Its `duration` counts the target's own turns, from the next one it starts, and its `modifiers` last as long. Outside a fight each Round the clock moves is a turn; the dead heal nothing. Each heal is an ordinary one (`../conditions/conditions_design.md` → *Healing*). An Oversaturated target gains nothing from the cast; once it is cast, later toxicity does not stop it. Cast again on the same creature it starts over, and never runs twice. It shows as the Condition `regrowth`, and ends with it.
 
 ### Strike Block
 
@@ -704,7 +715,8 @@ The Abilities module enforces the rules linking damage Effects to the damage_typ
 
 - A Catalog Ability may declare a `damage_type` matching a name in the catalog.
 - A damage Effect's Severity comes from the **explicit per-Effect form** (`"<formula> <severity> damage"`) when present, otherwise from the Ability's `damage_type`'s default Severity.
-- A Catalog Ability whose `damage_type` is **`physical`**, `bludgeoning`, `slashing` or `piercing` must additionally declare a non-negative integer `threshold`. Physical damage opts into Runtime Bucketing, so Severity is decided at damage-application time by Combat — but the Threshold input is data the Ability itself must carry.
+- A Catalog Ability whose `damage_type` is **`physical`**, `bludgeoning`, `slashing` or `piercing` opts into Runtime Bucketing: Combat decides the Severity as the damage lands, with the Damage Type's own Threshold unless the Ability declares a positive `threshold`. No damage has a Threshold of 0.
+- Damage given by Severity (an Effect Hash's `minor_damage`, `moderate_damage`, `major_damage`: Harm) has no Damage Type and lands at the Severities it names.
 - A `threshold` field on a non-physical Ability is a validation error.
 - Every damage Effect must have a determinable Severity (explicit per-Effect or via the Ability's `damage_type`).
 - A Catalog Ability with `attack_roll: true` and **no** declared damage Effects is allowed — Combat computes the default Spell damage: Quarter Mod + every bonus on the casting roll + the hit's Degree of Success (*The Elemental Ladder* names the rungs that use the Half Mod).
@@ -806,7 +818,7 @@ Flat numeric bonuses while the Creature has the Ability are handled by Modifiers
 - Loading and validating `spells.yaml`, `talents.yaml`, `stateful_abilities.yaml`, `modifier_abilities.yaml`, `roll_tables.yaml`, and `abilities_config.yaml`.
 - Loading and validating **Roll Tables** (`roll_tables.yaml`): named die-tables an Ability rolls on. A Catalog Ability points at one, or at several in the order they are rolled, through its `roll_table:` field (a Talent like Kesser's Gambit → the *Kesser Reversal Table*; a Spell like Hearsay → *Town Spirits*, then *Spirit Interests*). Each table declares a `die` and its `entries`, keyed by face: a key is a face or an inclusive range of faces such as `2-3`, and together the keys cover `1..die` exactly once. A row carries a `name`, and may carry an `effect` or a `roll` list of tables to roll next; a row may be its `name` alone (the spirit a table lands on). The validator rejects a key that is neither a face nor a range, a face outside `1..die`, a face with no row or with more than one, a row with no `name`, a `roll` that is not a list of table names, and any Ability whose `roll_table` names a table that does not exist. A table named only in a row's `roll` need not exist yet. Exposed through `Abilities.roll_table(name)`, `Abilities.roll_table_row(table, face)` (the row a face lands on), `Abilities.roll_tables_for(ability)` (every table an Ability names, in order) and `Abilities.roll_table_for(ability)` (the one table an Ability fires on as a Reaction; none for a Spell, whose caster rolls its tables). The combat-side roll + resource spend lives in the Encounter domain (`../ui/encounter_roll_table_stub.md` for a Reaction's table; `../encounter/encounter_design.md` → *Roll Tables of a Spell* for the tables a Spell's caster rolls, `roll` chains included); Abilities only stores the table.
 - Schema validation: rejecting unknown Types, Schools, Casting Skills, Item Forms, Properties, Save Attributes, Save Outcome Keys, Action Aliases, Real-Time Aliases, Range names, Area Shapes, Damage Type names, Trigger Event names, Bonus Type names, Polarity values; checking Variant parallel-list lengths; rejecting overrides of structural fields; rejecting universal-entry leaks; rejecting Abilities that declare both `tier` (as a list) and `aspects`; rejecting `school`/`items`/`item_only`/`polarity` on Talents.
-- Validating Severity rules: every damage Effect has a determinable Severity; a physical `damage_type` requires `threshold`; `threshold` rejected on non-physical Abilities.
+- Validating Severity rules: every damage Effect has a determinable Severity; `threshold` rejected on non-physical Abilities.
 - Resolving Variants: applying Overrides, constructing names, performing `{name}` and `{aspect}` substitution.
 - Resolving Effect Hash with axis-indexed picks and cross-reference Formula evaluation.
 - Classifying Effects (none / named / damage), parsing optional inline Severity from damage Effect strings.

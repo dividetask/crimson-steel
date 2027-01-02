@@ -84,7 +84,7 @@ Saturation Resistance:
   prerequisites: [{attribute: cha}]
   repeatable: true
   effects: [{target: toxicity_reduction, add: 1}]
-  description: "Magic toxicity inflicted upon you is reduced by 1, down to the spell's or effect's minimum."
+  description: "Magic toxicity inflicted upon you is reduced by 1."
 
 Toughness:
   skill: martial

@@ -269,11 +269,27 @@ module Equipment
         forms["Wand of #{spell}"]   = wand_form(spell, tier)
         forms["Potion of #{spell}"] = consumable_form(spell, tier) if items.include?('potion')
         forms["Oil of #{spell}"]    = consumable_form(spell, tier) if items.include?('oil')
+        rarity = spell_item_price_multiplier(sp)
+        forms.each_value { |d| d['price_multiplier'] = rarity if d['spell'] == spell } if rarity != 1
         Array(sp['former_names']).each do |old|
           forms.select { |k, _| k.end_with?(" of #{spell}") }.each { |k, d| forms[k.delete_suffix(spell) + old] ||= d.merge('former_name' => old) }
         end
       end
       forms
+    end
+
+    # A restricted or evil Spell has a price of its own. For any other, the
+    # cheapest way to cast it sets the price, a domain being one way more. See
+    # equipment_design.md -> Item Forms.
+    def spell_item_price_multiplier(spell_entry)
+      ways = Array(spell_entry['skills']).map(&:to_s)
+      if ways.include?('restricted_magic') || Array(spell_entry['descriptors']).include?('evil')
+        return @data['Restricted Spell Item Price Multiplier'] || 1
+      end
+
+      rates = @data['Spell Item Price Multipliers'] || {}
+      ways += ['domain'] if Array(spell_entry['domains']).any?
+      ways.filter_map { |w| rates[w] || rates[w[/\A[a-z]+_/]] }.min || 1
     end
 
     # The Tiers a Spell comes as a Scroll at: all but its `no_scroll` versions.

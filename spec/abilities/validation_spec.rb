@@ -33,9 +33,10 @@ RSpec.describe 'Abilities::Catalog#validate!' do
       expect_invalid({ 'X' => { 'type' => 'gizmo' } }, 'unknown type')
     end
 
-    it 'requires a threshold for physical damage_type' do
-      expect_invalid({ 'X' => { 'type' => 'spell', 'damage_type' => 'physical' } },
-                     'requires a threshold')
+    it 'takes a physical damage_type without a threshold, and refuses a threshold of 0' do
+      expect { build_ability_catalog({ 'X' => { 'type' => 'spell', 'damage_type' => 'physical' } }).validate! }.not_to raise_error
+      expect_invalid({ 'X' => { 'type' => 'spell', 'damage_type' => 'physical', 'threshold' => 0 } },
+                     'threshold must be a positive integer')
     end
 
     it 'rejects a damage_mod other than quarter or half, on the Ability or a Variant Override' do

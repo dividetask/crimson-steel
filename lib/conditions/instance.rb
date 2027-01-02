@@ -558,9 +558,36 @@ module Conditions
         healed: { minor: minor, moderate: moderate } }
     end
 
+    # ===== Mend Turns =====
+    # The next +count+ turns of a Spell that heals at the start of the
+    # Creature's turns (abilities_design.md → Mending). Called before the turn
+    # is counted off, so which turn this is comes from the turns left; `done`
+    # keeps a turn that has already mended from mending again when a fight ends
+    # in the middle of it. Returns what healed and was cured, nil without one.
+    def mend_turns(count)
+      entry = entries_named('regrowth').find { |e| (e[:metadata] || {})['mending'] } or return nil
+      md    = entry[:metadata]
+      total = md['turns'].to_i
+      first = total - entry[:turns_left].to_i + 1
+      turns = (first...(first + count)).select { |n| n > md['done'].to_i && n.between?(1, total) }
+      return nil if turns.empty?
+      healed = sev_zero_map
+      turns.each do |n|
+        due = SEVERITIES.each_with_object({}) do |sev, h|
+          amount, every = md['mending'][sev.to_s]
+          h[sev] = amount if amount && (n % every).zero?
+        end
+        apply_heal(due).each { |sev, v| healed[sev] += v } if due.any?
+      end
+      md['done'] = turns.last
+      cured = turns.last == total ? Array(md['mending']['cures']) & active_effect_names.map(&:to_s) : []
+      remove_effects_named(cured) if cured.any?
+      { healed: healed, cured: cured }
+    end
+
     # ===== Regenerate (hourly Major) =====
-    # Regeneration mends 1 Major hit-point damage per whole hour of elapsed
-    # game time. `now_round` is the absolute game Round; `rounds_per_hour`
+    # Regeneration mends 1 Major hit-point damage and cures blindness per whole
+    # hour of elapsed game time. `now_round` is the absolute game Round; `rounds_per_hour`
     # converts hours to Rounds. The next-due Round is stored on the
     # Creature's state (`regen_major_round`) so the cadence survives across
     # turns, rests, and reloads — this is the "last fired at" bookkeeping.
@@ -585,6 +612,7 @@ module Conditions
           set_hp_counter(:major, @state.hp_damage[:major] - 1)
           healed += 1
         end
+        remove_effects_named('blind') unless regeneration_blocked?
         @state.regen_major_round += rounds_per_hour
       end
       { healed_major: healed, blocked: regeneration_blocked? }

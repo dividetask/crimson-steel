@@ -83,6 +83,7 @@ RSpec.describe 'A Spell that strikes by itself', type: :request do
     before = spent
     expect(left).to contain_exactly(@failed[:id], @fumbled[:id])
     expect(strike!(@failed)).to eq(200)
+    expect(JSON.parse(last_response.body)['threshold']).to eq(3) # bludgeoning's own
     expect(hurt(@failed)).to be_positive
     expect(spent).to eq(before)
     expect(left).to eq([@fumbled[:id]])

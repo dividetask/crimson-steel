@@ -1260,7 +1260,7 @@ end
     # (no breakage) until a Check Resolution engine is wired in. On a
     # failed save the matching Concentration ends / Long Cast cancels
     # with reason: damage; those notifications are returned for dispatch.
-    def apply_damage(combatant_id, raw, type, threshold: 0, save_resolver: ->(_) { true }, extra_resilience: 0)
+    def apply_damage(combatant_id, raw, type, threshold: nil, save_resolver: ->(_) { true }, extra_resilience: 0, split: nil)
       c = find!(combatant_id)
       creature = lookup!(c[:creature_id])
       # `extra_resilience` is a one-shot Damage Resilience for this hit only
@@ -1268,7 +1268,7 @@ end
       resilience = defender_damage_resilience(creature) + condition_resilience(c[:creature_id]) + extra_resilience.to_i
 
       result = Severity.compute(raw: raw, type: type, threshold: threshold,
-                                damage_resilience: resilience, target_tags: damage_tags(creature))
+                                damage_resilience: resilience, target_tags: damage_tags(creature), split: split)
       inst = conditions_for(c[:creature_id])
       inst.apply_hit_point_damage(result[:severity_map]) unless result[:severity_map].empty?
       result[:side_effects].each do |fx|
@@ -1493,16 +1493,16 @@ end
       supporting = attacker[:successes].to_i + ench_succ + allies.sum { |a| a[:successes].to_i }
       net = supporting - opposing
       enchantment = weapon[:enchantment]
-      threshold = weapon[:threshold].to_i
       # Danger Sense's one-shot Damage Resilience adds to the bucketing for this
       # attack only (it is not a lingering Condition).
       # Shield Focus: Damage Resilience against a hit the Block did not stop.
       extra_resil += failed_block_resilience(p[:target_id]) if declared && choice == 'block'
       resil = defender_resilience(p[:target_id]) + extra_resil
+      dtype = (Array(weapon[:damage_types]).first || weapon[:damage_type] || 'physical').to_s
+      threshold = Severity.threshold_for(dtype, weapon[:threshold])
       # The DM may set the whole bucket (Threshold + Damage Resilience) on the
       # damage screen; one-shot Reaction Resilience still adds to it.
       threshold = over[:threshold].to_i - defender_resilience(p[:target_id]) if over.key?(:threshold)
-      dtype = (Array(weapon[:damage_types]).first || weapon[:damage_type] || 'physical').to_s
       # Affliction the weapon injects on a hit (e.g. a spider's venom). Drives
       # the poison input the attack resolution shows beside damage / bleed.
       poison_name = weapon[:affliction].to_s
@@ -1752,7 +1752,7 @@ end
       # Successes per target (cast_attack_target).
       if spell[:default_damage] && !attack_roll
         default_fx = { kind: 'damage', damage_type: (spell[:damage_type] || 'force').to_s,
-                       threshold: spell[:threshold].to_i,
+                       threshold: spell[:threshold],
                        amount: Cast.default_spell_damage(casting_stat: casting_stat,
                                                          bonus: spell[:cast_bonus], successes: caster[:successes],
                                                          damage_mod: spell[:damage_mod]) }
@@ -1858,6 +1858,12 @@ end
           e.merge(turns: duration_turns(e[:duration], mod_binds))
         end
         t.merge(effects: fx)
+      end
+
+      # A mending lasts so many of the target's own turns (abilities_design.md → Mending).
+      resolved = resolved.map do |t|
+        next t if Array(t[:effects]).none? { |e| e[:kind].to_s == 'mending' }
+        t.merge(effects: t[:effects].map { |e| e[:kind].to_s == 'mending' ? e.merge(turns: duration_turns(e[:duration], mod_binds).to_i) : e })
       end
 
       # Temporary-HP buffs (Ward) carry a turns-based `duration`; compute the
@@ -1995,12 +2001,12 @@ end
     # Severity bucketing for a hypothetical hit, without applying it — mirrors
     # the front of apply_damage so the preview shows the same Minor/Moderate/
     # Major split the commit will produce.
-    def preview_severity(combatant_id, raw, type, threshold, extra_resilience: 0)
+    def preview_severity(combatant_id, raw, type, threshold, extra_resilience: 0, split: nil)
       c = combatant_for(combatant_id) or return {}
       creature = lookup!(c[:creature_id])
       Severity.compute(raw: raw, type: type, threshold: threshold,
                        damage_resilience: defender_damage_resilience(creature) + condition_resilience(c[:creature_id]) + extra_resilience.to_i,
-                       target_tags: damage_tags(creature))[:severity_map]
+                       target_tags: damage_tags(creature), split: split)[:severity_map]
     rescue StandardError
       {}
     end
@@ -2082,7 +2088,7 @@ end
       elsif commit
         apply_damage(target_id, amount, rider[:damage_type].to_s)[:severity_map]
       else
-        preview_severity(target_id, amount, rider[:damage_type].to_s, 0)
+        preview_severity(target_id, amount, rider[:damage_type].to_s, nil)
       end
     end
 
@@ -2433,7 +2439,7 @@ end
     # What the start of its turn does to a Combatant's Creature, whether or
     # not it can act (encounter_design.md → Conditions on a turn): Effects
     # that expire this Round end, Burning burns, the Acid Counter bites,
-    # Regeneration mends.
+    # Regeneration mends, then a Spell that heals each turn.
     def turn_start_upkeep(c)
       round = current_abs_round
       cleared = round ? conditions_for(c[:creature_id]).clear_expired_effects(round) : []
@@ -2442,7 +2448,8 @@ end
       lingering = apply_lingering_areas(c, round)
       afflicting = apply_afflicting_areas(c, round)
       { cleared: cleared, burning: burning, acid: acid, lingering: lingering, afflicting: afflicting,
-        regeneration: apply_round_regeneration(c[:creature_id], round) }
+        regeneration: apply_round_regeneration(c[:creature_id], round),
+        mending: conditions_for(c[:creature_id]).then { |i| i.mend_turns(1) if i.respond_to?(:mend_turns) } }
     end
 
     # The Acid Counter halves, and what is left of it is dealt as Minor
@@ -2492,8 +2499,7 @@ end
 
     def doubled_by?(c, races)
       return false if Array(races).empty?
-      race = lookup!(c[:creature_id])&.race
-      Array(races).any? { |r| Creatures::Races.descends_from?(race, r) }
+      (Array(races) & damage_tags(lookup!(c[:creature_id]))).any?
     end
 
     # A Creature that starts its turn inside an Area that afflicts takes a
@@ -3019,7 +3025,10 @@ end
     def creature_dead?(combatant_id)
       creature = combatant_creature(combatant_id)
       return false unless creature
-      inst = conditions_for(combatant_for(combatant_id)[:creature_id])
+      creature_dead_of?(creature, conditions_for(combatant_for(combatant_id)[:creature_id]))
+    end
+
+    def creature_dead_of?(creature, inst)
       inst.dead?(max_hit_points: (creature.max_hit_points rescue 0),
                  attribute_scores: attr_scores(creature),
                  toxicity_threshold: tox_threshold(inst, creature))
@@ -3669,7 +3678,7 @@ end
     # at all; its damage, and any other Spell, lands as usual.
     def withhold_healing(targets, saturated, spell)
       targets.map do |t|
-        heals = spell[:bleed_reduction].to_i.positive? || Array(t[:effects]).any? { |e| %w[heal mana].include?(e[:kind].to_s) }
+        heals = spell[:bleed_reduction].to_i.positive? || Array(t[:effects]).any? { |e| %w[heal mana mending].include?(e[:kind].to_s) }
         next t unless heals && saturated.include?(t[:id])
         t.merge(oversaturated: true, effects: Array(t[:effects]).select { |e| e[:kind].to_s == 'damage' })
       end
@@ -3678,9 +3687,14 @@ end
     # The cast's Magic Toxicity lands on each target, never the caster
     # (conditions_design.md → Magic Toxicity), less the target's own reducer
     # (Saturation Resistance) but not below `floor`. Returns the totals and
-    # each target's own (`targets`). A target that made its Save takes none.
+    # each target's own (`targets`). A Save that halves the Spell (Harm) halves
+    # none of it; any other made Save lets none land, and neither does a Spell
+    # the target reflected.
     def cast_toxicity(targets, amount, floor, commit:)
-      landing = targets.reject { |t| t[:outcome].to_s.start_with?('saved', 'reflected') }
+      landing = targets.reject do |t|
+        outcome = t[:outcome].to_s
+        outcome.start_with?('reflected') || (outcome.start_with?('saved') && outcome != 'saved_halved')
+      end
       rows = amount.to_i.positive? ? landing.map { |t| target_toxicity(t[:id], amount.to_i, floor.to_i, commit) } : []
       { requested: rows.sum { |r| r[:requested].to_i },
         charisma_damage: rows.sum { |r| r[:charisma_damage].to_i },
@@ -3798,7 +3812,7 @@ end
       dmg = Cast.default_spell_damage(casting_stat: casting_stat, bonus: t[:cast_bonus] || spell[:cast_bonus],
                                       successes: successes, damage_mod: spell[:damage_mod])
       [{ kind: 'damage', damage_type: (spell[:damage_type] || 'force').to_s,
-         threshold: spell[:threshold].to_i, amount: dmg }] + base_effects
+         threshold: spell[:threshold], amount: dmg }] + base_effects
     end
 
     # The creature a burst is aimed at takes at least half damage whatever its
@@ -3927,7 +3941,7 @@ end
       when 'damage'
         type = (eff[:damage_type] || 'physical').to_s
         raw  = eff[:amount].to_i
-        out  = apply_damage(target_id, raw, type, threshold: eff[:threshold].to_i,
+        out  = apply_damage(target_id, raw, type, threshold: Severity.threshold_for(type, eff[:threshold]), split: eff[:split],
                             extra_resilience: eff[:extra_resilience].to_i)
         { kind: 'damage', amount: raw, damage_type: type, severity_map: out[:severity_map] }
       when 'affliction'
@@ -3935,6 +3949,10 @@ end
         eff.slice(:kind, :name, :amount, :on_turn)
       when 'poison_relief'
         eff.slice(:kind, :amount).merge(removed: relieve_poisons(target_id, inst, eff[:amount].to_i))
+      when 'mending'
+        inst.apply_named_effect('regrowth', source_id: 'mending', turns: own_turns(target_id, eff[:turns]),
+                                metadata: { 'mending' => JSON.parse(eff[:mending].to_json), 'turns' => eff[:turns] })
+        eff.slice(:kind, :turns)
       when 'slay'
         slay!(target_id, inst)
         { kind: 'slay' }
@@ -3978,6 +3996,8 @@ end
         Array(eff[:modifiers]).each do |m|
           inst.apply_effect('target_key' => m[:target_key], 'bonus_type' => m[:bonus_type],
                             'amount' => m[:amount], 'ends_on_round' => m[:ends_on_round],
+                            'turns_left' => own_turns(target_id, m[:turns]),
+                            'metadata' => (m[:turns] ? { 'effect_name' => 'regrowth' } : {}),
                             'source_id' => "#{cast_source_id(spell)}:#{Array(m[:target_key]).join('+')}")
         end
         { kind: 'modifiers', modifiers: eff[:modifiers] }
@@ -3990,8 +4010,10 @@ end
     # modifier's `add` is evaluated against the caster bindings (literals pass
     # through; formulas like `caster_tier` resolve), a non-`all`
     # descriptor narrows the target_key, and a turns-based duration sets expiry.
+    # `own_turns`: it lasts that many of the target's turns, not Rounds.
     def resolve_modifier_effect(eff, binds)
-      ends = modifier_ends_on_round(eff[:duration], binds)
+      turns = duration_turns(eff[:duration], binds) if eff[:own_turns]
+      ends  = modifier_ends_on_round(eff[:duration], binds) unless turns
       mods = Array(eff[:modifiers]).filter_map do |raw|
         m = (raw.transform_keys(&:to_s) rescue raw)
         target = m['target'] or next
@@ -4000,7 +4022,7 @@ end
         next if amount.nil?
         descriptors = Array(m['descriptors']).map(&:to_s).reject { |d| d == 'all' }
         tkey = descriptors.empty? ? target.to_s : descriptors
-        { target_key: tkey, bonus_type: btype.to_s, amount: amount, ends_on_round: ends }
+        { target_key: tkey, bonus_type: btype.to_s, amount: amount, ends_on_round: ends, turns: turns }.compact
       end
       { kind: 'modifiers', modifiers: mods }
     end
@@ -4068,7 +4090,7 @@ end
         when 'damage'
           type = (eff[:damage_type] || 'physical').to_s
           { kind: 'damage', amount: eff[:amount].to_i, damage_type: type,
-            severity_map: preview_severity(t[:id], eff[:amount].to_i, type, eff[:threshold].to_i,
+            severity_map: preview_severity(t[:id], eff[:amount].to_i, type, Severity.threshold_for(type, eff[:threshold]), split: eff[:split],
                                             extra_resilience: eff[:extra_resilience].to_i) }
         when 'heal'    then { kind: 'heal', severity_map: eff[:severity_map] || {} }
         when 'mana'    then { kind: 'mana', amount: eff[:amount].to_i }
@@ -4078,6 +4100,7 @@ end
         when 'slay' then { kind: 'slay' }
         when 'affliction' then eff.slice(:kind, :name, :amount, :on_turn)
         when 'poison_relief' then eff.slice(:kind, :amount)
+        when 'mending' then eff.slice(:kind, :turns)
         end
       end.compact
       cast_target_result(t, applied)

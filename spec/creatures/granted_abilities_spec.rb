@@ -32,6 +32,46 @@ RSpec.describe 'Creatures granted_abilities', type: :model do
     expect(names).not_to include('Improved Spiritual Weapon', 'Improved Ward')
   end
 
+  describe 'an Attuned Caster' do
+    def druid(tier, key = 'druid', **choices)
+      Creatures::Accessor.new(record(tier: tier, classes: { key => { level: 3, skills: ['druidic'], choices: choices } }))
+    end
+
+    def spells_of(accessor) = accessor.granted_abilities.select { |g| CreatureSheet.spell_info(g[:name]) }
+
+    # Every variant that lists druidic, read from the Catalog itself.
+    def druidic_variants(tier)
+      Abilities.catalog.catalog.select { |_, e| e['type'] == 'spell' && Array(e['skills']).include?('druidic') }.keys
+               .flat_map { |n| Creatures::SpellPoints.versions(n) }.select { |v| v[:tier] <= tier }.map { |v| v[:name] }
+    end
+
+    it 'knows every druidic spell at every Tier up to its own, with nothing picked' do
+      (0..3).each do |tier|
+        known = spells_of(druid(tier))
+        expect(known.map { |g| g[:name] }).to match_array(druidic_variants(tier))
+        expect(known.map { |g| g[:source] }.uniq).to eq(['class:druid'])
+      end
+      expect(spells_of(druid(1)).map { |g| g[:name] }).to include('Fire Dart', 'Fire Burst', 'Knit Flesh')
+    end
+
+    it 'takes an advanced spell too, and no draft' do
+      real = Abilities.list(type: 'spell')
+      extra = [{ 'name' => 'Fire', 'skills' => ['druidic'], 'advanced' => true },
+               { 'name' => 'Cold', 'skills' => ['druidic'], 'status' => 'draft' }]
+      allow(Abilities).to receive(:list).and_return(real.reject { |s| %w[Fire Cold].include?(s['name']) } + extra)
+      series = Creatures::SpellPoints.attuned_series('mode' => 'attuned', 'filter' => 'druidic')
+      expect(series).to include('Fire')
+      expect(series).not_to include('Cold')
+    end
+
+    it 'includes its Archetypes, and ignores picks left on the Class Entry' do
+      %w[ranger domain_druid].each do |key|
+        expect(spells_of(druid(1, key)).map { |g| g[:name] }).to match_array(druidic_variants(1))
+      end
+      expect(druid(1, 'druid', 'spellcasting' => ['Petty Mockery']).has_ability('Petty Mockery')).to be(false)
+    end
+  end
+
   it "cleric candidates are the class list plus each chosen domain's series" do
     cls = Creatures::Advancement.look_up_class('cleric')
     list = Creatures::Deities.candidate_series(cls, %w[War Healing])
@@ -40,8 +80,8 @@ RSpec.describe 'Creatures granted_abilities', type: :model do
     # Surgery is cast with Healing only (author, 2026-12-11).
     expect(list).not_to include('Might', 'Surgery', 'Illusion of Calm')
     expect(Creatures::Deities.domain_candidates('Trickery')).to eq(['Illusion of Calm', 'Web', 'Disguise'])
-    # Advanced, and common to every cleric (author, 2026-12-30).
-    expect(Creatures::Deities.candidate_series(cls, [])).to include('Paralysis')
+    # Cast with Invocation, and so common to every cleric (author, 2027-01-02).
+    expect(Creatures::Deities.candidate_series(cls, [])).to include('Daze')
     expect(Creatures::Deities.domain_candidates('Strength')).to eq(%w[Grasp Might])
   end
 

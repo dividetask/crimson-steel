@@ -54,6 +54,7 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
   end
 
   def target_conditions = @cond['2'].active_conditions
+  def wisdom(n) = allow_any_instance_of(Creatures::Accessor).to receive(:attribute_value).and_wrap_original { |m, a| a.to_s == 'wis' ? n : m.call(a) }
 
   describe 'the cold and lightning ladders' do
     def names = target_conditions.map { |c| c[:name] }
@@ -113,13 +114,16 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     expect(target_conditions).to eq([])
   end
 
-  it 'halves Harm on a target that saves, and lands none of its toxicity' do
+  it 'halves Harm on a target that saves, and lands all of its toxicity' do
     full = cast('Lesser Harm', save: 0, commit: false)
     expect(full['outcome']).to eq('failed_save')
+    expect(full['applied'].first['severity_map']).to eq('minor' => 4, 'moderate' => 2)
+    expect(full['applied'].map { |e| e['kind'] }).to eq(['damage']) # no bleeding
     out = cast('Lesser Harm', save: 5)
+    expect(out['applied'].first['severity_map']).to eq('minor' => 2, 'moderate' => 1)
     expect(out['outcome']).to eq('saved_halved')
     expect(out['applied'].first['amount']).to eq(full['applied'].first['amount'] / 2)
-    expect(@cond['2'].state.magic_toxicity).to eq(0)
+    expect(@cond['2'].state.magic_toxicity).to eq(5)
   end
 
   it 'lays every Condition of a list outcome (a laughing fit is stunned and prone)' do
@@ -129,37 +133,31 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
     expect(@cond['2'].free_saves.map { |f| f[:conditions].map { |c| c[:name] } }).to eq([%w[stunned]])
   end
 
-  describe 'other results above a score (`above`: Lesser Paralyze, Wisdom 10)' do
-    def wisdom(n) = allow_any_instance_of(Creatures::Accessor).to receive(:attribute_value).and_wrap_original { |m, a| a.to_s == 'wis' ? n : m.call(a) }
-
-    it 'paralyzes a target at the score, with a free save, and leaves one that saves alone' do
-      wisdom(10)
-      cast('Lesser Paralyze', save: 0)
-      expect(target_conditions).to eq([{ name: 'paralyzed', turns_left: 4 }])
-      expect(@cond['2'].free_saves(at: 'end of turn').size).to eq(1)
-      expect(@cond['2'].free_saves(at: 'start of turn')).to eq([])
-      @cond.delete('2')
-      cast('Lesser Paralyze', save: 5)
-      expect(target_conditions).to eq([])
+  # Each: a failed save, a fumble and a made save.
+  describe 'Daze, from Stun up: a Wisdom of 10 makes it milder, and saves step it down' do
+    { 'Stun'          => { 9 => %w[stunned paralyzed distracted], 10 => ['distracted', 'stunned', nil] },
+      'Hold Creature' => { 9 => %w[paralyzed paralyzed distracted], 10 => ['stunned', 'paralyzed', nil] },
+      'Mass Paralyze' => { 9 => %w[paralyzed paralyzed distracted], 10 => ['stunned', 'paralyzed', nil] } }.each do |spell, scores|
+      it "#{spell} lays what each result names, for its duration" do
+        scores.each do |score, results|
+          wisdom(score)
+          [0, -2, 5].zip(results).each do |save, condition|
+            @cond.delete('2')
+            cast(spell, save: save)
+            expect(target_conditions).to eq(condition ? [{ name: condition, turns_left: 4 }] : [])
+          end
+        end
+      end
     end
 
-    it 'stuns one above it, and hampers it on a made save' do
-      wisdom(11)
-      cast('Lesser Paralyze', save: 0)
-      expect(target_conditions).to eq([{ name: 'stunned', turns_left: 4 }])
-      @cond.delete('2')
-      cast('Lesser Paralyze', save: 5)
-      expect(target_conditions).to eq([{ name: 'hampered', turns_left: 4 }])
-      @cond['2'].end_free_save(@cond['2'].free_saves(at: 'end of turn').first[:key])
-      expect(target_conditions).to eq([])
-    end
-
-    it 'is not asked by Paralyze' do
-      wisdom(20)
-      cast('Paralyze', save: 0)
-      expect(target_conditions.map { |c| c[:name] }).to eq(%w[paralyzed])
-      @cond['2'].end_free_save(@cond['2'].free_saves(at: 'end of turn').first[:key])
-      expect(target_conditions).to eq([])
+    it 'steps from paralyzed to stunned to distracted to nothing' do
+      wisdom(9)
+      cast('Hold Creature', save: 0)
+      left = 3.times.map do
+        @cond['2'].end_free_save(@cond['2'].free_saves(at: 'end of turn').first[:key])
+        target_conditions.map { |c| c[:name] }
+      end
+      expect(left).to eq([['stunned'], ['distracted'], []])
     end
   end
 
@@ -252,6 +250,16 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
       @cond['2'].end_free_save(@cond['2'].free_saves(at: 'end of turn').first[:key])
       expect(target_conditions.map { |c| c[:name] }).to eq(left), spell
     end
+  end
+
+  it 'knocks prone on a fumble against Laughing Fit, and the fit ends without it' do
+    cast('Laughing Fit', save: -2)
+    expect(target_conditions.map { |c| c[:name] }).to contain_exactly('distracted', 'prone')
+    @cond['2'].end_free_save(@cond['2'].free_saves(at: 'end of turn').first[:key])
+    expect(target_conditions.map { |c| c[:name] }).to eq(['prone'])
+    @cond.clear
+    cast('Laughing Fit', save: 0)
+    expect(target_conditions.map { |c| c[:name] }).to eq(['distracted'])
   end
 
   it 'lays Confusion with an end of turn save that ends it, at every Tier but 0' do

@@ -22,9 +22,15 @@ RSpec.describe 'Magic Toxicity of a cast' do
     expect(toxicity({ 'name' => 'Ward', 'tier' => 1 })).to eq([0, 0])
   end
 
-  it "takes Improved Healing's Tier × 2 off, never below 1, and not off a Potion" do
+  it "takes Improved Healing's Tier × 2 off, and not off a Potion" do
     expect(toxicity({ 'name' => 'Heal', 'tier' => 2, 'polarity' => 'positive' }, improved: true)).to eq([6, 4])
     expect(toxicity({ 'name' => 'Heal', 'tier' => 0, 'polarity' => 'positive' }, improved: true)).to eq([1, 1])
     expect(toxicity({ 'name' => 'Heal', 'tier' => 2 }, item: [4, 2], improved: true)).to eq([14, 6])
+  end
+
+  it "stops Improved Healing at the Spell's minimum" do
+    spell = { 'name' => 'Mend', 'tier' => 2, 'polarity' => 'positive' }
+    allow(app).to receive(:spell_variant_definition).and_return('effect_hash' => { 'saturation' => 5, 'minimum_saturation' => 3 })
+    expect(toxicity(spell, improved: true)).to eq([3, 3])
   end
 end

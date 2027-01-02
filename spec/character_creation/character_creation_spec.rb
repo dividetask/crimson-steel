@@ -89,8 +89,8 @@ RSpec.describe CharacterCreation, type: :model do
       expect(names).to include('Charm')
       # Arcane spells only: nothing cast with Invocation, Druidic or Perform alone.
       expect(names).not_to include('Heal', 'Entangle', 'Mockery')
-      hold = sel[:series].find { |s| s[:series] == 'Paralysis' }
-      expect(hold[:versions].select { |v| v[:locked] }.map { |v| v[:name] }).to eq(['Lesser Paralyze', 'Paralyze'])
+      hold = sel[:series].find { |s| s[:series] == 'Daze' }
+      expect(hold[:versions].select { |v| v[:locked] }.map { |v| v[:name] }).to eq(['Hold Creature', 'Mass Paralyze'])
     end
 
     it 'gives Bards level^2 / 2 + 4 Spell Points on Perform spells' do

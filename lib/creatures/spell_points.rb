@@ -59,6 +59,14 @@ module Creatures
         .select { |n| sel['advanced'] || version_entry(n)[:list].any? { |v| !v[:advanced] } }
     end
 
+    # Series an Attuned Caster's Class knows without a pick. `advanced` is not
+    # read: the Class knows every spell of its Skill (creatures_advancement.yaml).
+    def attuned_series(sel)
+      Abilities.list(type: 'spell').filter_map do |sp|
+        sp['name'] if sp['status'].to_s != 'draft' && in_pool?(sel, sp)
+      end
+    end
+
     # The Skills whose spells a Prepared Caster studies: `skill`, one key or
     # a list. A bare Set Skill key (`craft_`) is every Skill of its set.
     def study_skills(sel) = Array(sel['skill'] || 'arcana').map(&:to_s)

@@ -17,7 +17,7 @@ Sibling domains:
 @player
 Every point of damage has a **severity**: **minor**, **moderate** or **major**. The more severe it is, the slower it heals. Your hit points are your maximum (Chapter 6) less all the damage you carry.
 
-Physical damage is split by severity. One share is the weapon’s threshold plus the target’s damage resilience (Chapter 9). The first share is minor damage, the next share is moderate, and the rest is major. A spell or ability that deals physical damage names its own threshold.
+Physical damage is split by severity. One share is the threshold of the weapon or of the damage type, plus the target’s damage resilience (Chapter 9). The first share is minor damage, the next share is moderate, and the rest is major.
 
 *Example.* A hit deals you 6 physical damage. The weapon’s threshold is 3 and your damage resilience is 1, so a share is 4: you take 4 minor and 2 moderate damage.
 
@@ -34,7 +34,7 @@ A heal names an amount for each severity. Apply the most severe first. What an a
 
 *Example.* A spell heals 1 major, 1 moderate and 1 minor damage, and you carry 3 moderate damage. The major point flows down, so you heal 2 moderate damage. The minor point is lost.
 
-**Regeneration.** A creature that regenerates heals its tier + {{Regeneration Minor Per Turn Bonus}} minor damage at the start of each of its turns, 1 moderate damage every {{Regeneration Moderate Interval Turns}} turns and 1 major damage every hour. It heals nothing while it carries an unhealed acid or fire wound.
+**Regeneration.** A creature that regenerates heals its tier + {{Regeneration Minor Per Turn Bonus}} minor damage at the start of each of its turns, 1 moderate damage every {{Regeneration Moderate Interval Turns}} turns and 1 major damage every hour. At the end of each hour any lost limbs regrow and any blindness is cured. None of this happens while it carries an unhealed acid or fire wound. It always has a Morale bonus to saves against bleeding and poison of twice its tier.
 
 ## Ability damage
 
@@ -51,6 +51,8 @@ An attribute reaching zero from damage or spell effects leaves you prone and par
 @player
 **Magic toxicity** is the residue magic leaves in a body. Healing spells, recharge spells and the Harm spell inflict toxicity, as do potions and oils.
 
+A spell or item’s **minimum toxicity** is the least it can inflict. Nothing reduces its toxicity below that.
+
 Your **toxicity threshold** is your Charisma × ({{Toxicity Threshold > Added To Tier}} + your tier), and never less than {{Toxicity Threshold > Minimum}}.
 
 - At or over your threshold you are **oversaturated**: magic that heals you or restores your mana has no beneficial effect, but still adds its toxicity.
@@ -64,7 +66,7 @@ Your **toxicity threshold** is your Charisma × ({{Toxicity Threshold > Added To
 
 **Toxicity Damage.** All of an increase on an Oversaturated Creature is dealt to it as Charisma Ability Damage at the `Toxicity Damage Severity`, whatever added it. An increase that takes it to or past the threshold deals none.
 
-A Creature that saved against a Spell takes none of its toxicity: the caller does not make the call.
+A Creature whose Save negates a Spell takes none of its toxicity: the caller does not make the call. One whose Save halves it (Harm) takes all of its toxicity.
 
 ## Afflictions
 
@@ -892,7 +894,7 @@ The `regeneration` Ability (`stateful_abilities.yaml`) states the rates; the con
 - `regen_turns` counts the turns toward the next Moderate and returns to zero when the interval completes. It counts every turn — also a turn on which nothing mends.
 - While the Creature carries an unhealed acid or fire wound, Regeneration is suppressed: nothing mends, and the suppressed turns bank nothing.
 
-**Major Damage mends by the clock.** *Regenerate Hourly Majors* mends 1 Major Damage for each whole hour the game clock has passed since the count started.
+**Major Damage mends by the clock.** *Regenerate Hourly Majors* mends 1 Major Damage for each whole hour the game clock has passed since the count started, and takes `blind` off the Creature on each. Limbs are not tracked: the DM regrows them.
 
 - `regen_major_round` is the Round the next Major is due. Each due Round the clock has reached mends 1 Major and moves it on an hour, so asking again in the same Round mends nothing more.
 - The count starts the first time it is asked for: an hour after `since`. The wait that starts it mends for the hours it covers.
