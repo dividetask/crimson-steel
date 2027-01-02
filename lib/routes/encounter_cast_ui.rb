@@ -1086,7 +1086,7 @@ helpers do
   def cast_defense_branch(key, name, inputs, speed:, save:, pool:, extra_bpl: [], caster_bpl: nil)
     di   = inputs || { dice_cap: 0 }
     dcmp = di[:competency_modifier] ? [di[:competency_modifier]] : []
-    dcmp += Array(extra_bpl)
+    dcmp += Array(di[:shield_bonus]) + Array(extra_bpl)
     cap  = di[:dice_cap].to_i
     mk = lambda do |dice, label, disabled|
       # A rolled defense restores the caster's base list (sheds the No-defense

@@ -141,7 +141,7 @@ export class ActionBuilder {
     });
     const head = '<tr><th>ROLL</th>' +
                  (src.penalty ? '<th class="cb-luck-penalty">UNSETTLING WORDS</th>' : '') +
-                 '<th>BARDIC INSPIRATION</th></tr>';
+                 '<th>' + (src.bard ? 'BARDIC INSPIRATION' : 'LUCK') + '</th></tr>';
     const html = '<div class="cb-luck-heading">' + esc(src.label || '') + '</div>' +
                  '<table class="cb-luck-table"><thead>' + head + '</thead><tbody>' + rows.join('') + '</tbody></table>';
     return { html: html, any: any };
@@ -229,7 +229,7 @@ export class ActionBuilder {
       if (k.indexOf('luck:') !== 0) return;
       const parts = String(choices[k]).split('|');
       if (parts[1] === 'none' || parts.length < 4) return;
-      out.push({ source_id: parts[0] === 'dm' ? null : parseInt(parts[0], 10),
+      out.push({ source_id: parts[0] === 'dm' ? null : parts[0].indexOf('item:') === 0 ? parts[0] : parseInt(parts[0], 10),
                  sign: parts[1], amount: parseInt(parts[2], 10) || 0, roll_id: parts[3] });
     });
     return out;

@@ -466,6 +466,7 @@ helpers do
       Array(payload['targets']).each { |t| t['effects'] = Array(t['effects']) + laid } unless laid.empty?
     end
     condition_values!(payload, variant)
+    mark_reflecting_targets!(payload, spell, save_meta, area_hash)
 
     slay_payload!(payload, variant, area_hash) if variant && variant['slay']
 
@@ -521,6 +522,44 @@ helpers do
         spell['name'] = spell_variant_name(spell['name'], spell['tier']).to_s if item
       end
     end
+  end
+
+  # Mirror Shield (equipment_design.md → Named Items): the targets whose
+  # Critical turns this Spell on its caster. One with an attack roll can be
+  # Blocked; one with a Dexterity save must be aimed beside its bearer.
+  def mark_reflecting_targets!(payload, spell, save_meta, area)
+    targets = Array(payload['targets'])
+    dex = save_meta && save_meta['attribute'].to_s == 'dex'
+    targets.each do |t|
+      c = encounter_state.combatant(t['id'].to_i) or next
+      name, = Equipment::NamedItems.equipped(c[:creature_id], 'reflects_spells')
+      next unless name
+      t['reflects'] = name if t['save'] ? dex && aimed_beside?(payload, area, t, targets.first) : spell['attack_roll']
+    end
+  end
+
+  # Whether the Spell is aimed at +target+'s own space or a square next to it:
+  # the point its Area is centered on, or the creature it is aimed at. A cone,
+  # or an Area around its caster, is aimed at no square.
+  def aimed_beside?(payload, area, target, aimed_at)
+    if area.is_a?(Hash)
+      return false if area['shape'].to_s == 'cone' || area['anchor'].to_s == 'caster'
+    elsif payload['placement'].nil?
+      return true
+    end
+    spot = payload['placement']
+    return true if spot.nil? && aimed_at['id'].to_i == target['id'].to_i
+    mine = active_token(target['id']) or return false
+    from = spot ? { x: spot['x'].to_f, y: spot['y'].to_f, size: 0 } : active_token(aimed_at['id'])
+    return false unless from
+    reach = spot ? 1 : 0
+    %i[x y].all? { |k| [from[k] - (mine[k] + mine[:size]), mine[k] - (from[k] + from[:size])].max <= reach }
+  end
+
+  def active_token(combatant_id)
+    c = encounter_state.combatant(combatant_id.to_i) or return nil
+    map_id = Atlas.state.active_map_id or return nil
+    Atlas.state.list_tokens(map_id: map_id).find { |t| t[:creature_id].to_s == c[:creature_id].to_s }
   end
 
   # abilities_design.md → `condition_values`: the number a Condition the Spell lays carries.

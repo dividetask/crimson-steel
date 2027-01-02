@@ -30,7 +30,7 @@ helpers do
   # (encounter_design.md → Sheathed and drawn weapons).
   def sheathe_prompt(creature_id)
     return nil unless encounter_state.sheathe_asked?(creature_id)
-    drawn = equipped_weapons(creature_id).select { |w| w[:sheathed] == false }.map { |w| w[:display_name] }.uniq
+    drawn = equipped_weapons(creature_id).select { |w| w[:sheathed] == false && !w[:ammo_name] }.map { |w| w[:display_name] }.uniq
     drawn.empty? ? nil : drawn
   end
 

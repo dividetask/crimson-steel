@@ -15,7 +15,7 @@ Either way, everything below happens in the builder — the one on the DM's Enco
 
 - **The builder is in charge.** The steps run in the builder's order.
 - **A player's choice goes to their tablet.** When the builder reaches a step that is another player's choice, that player is asked on their tablet:
-  - the target's **Defense** (No defense, Dodge, Block, Parry, Ring of Parry, Better Lucky Than Good — each with its dice);
+  - the target's **Defense** (No defense, Dodge, Block, Parry, Ring of Parry, Better Lucky Than Good — each with its dice). **Ring of Parry** has no dice to choose: it is one button that names its dice and says it is free, offered with an empty Combat Pool too, until its one use of the day is spent, while the wearer has a drawn weapon that can parry;
   - an ally's **Shield** (a Spiritual Shield): whether to interpose it, and with how many dice;
   - each **Luck** source's **Bardic Inspiration** (and Unsettling Words).
 
@@ -159,7 +159,7 @@ A check rolled on the tablet (a Skill, an Attribute's check or save) is a **Test
 | Sent to the DM's Roll Log | Yes — `POST /dm/roll`, the same fields the web sheet's compact roll sends | Never; not shared with anyone |
 | Can be rolled again | No — one roll, like the web sheet's compact roll; **Replay** throws the same dice again | Yes; Public Roll stays on offer after any number of Test Rolls |
 
-A public roll asks first (`POST /api/checks`). The DM approves it — with a fudge, with the roll's Circumstance set to a new value (which moves the TN the tablet rolls at), or neither — or denies it, in the notice on every DM page or on the DM tablet. Once approved, the Circumstance the DM set is listed like any other Bonus or Penalty; a fudge is never shown. Nothing is rolled until the player taps **Roll**; then the tablet rolls, landing the dice in the fudge's band, and sends it with its `check_id`. Denied, Test Roll and Public Roll are offered again. Closing the window while it waits withdraws the ask, and a new ask replaces the Character's earlier one. The DM tablet's own rolls from a sheet do not ask. An action's Roll waits for the DM's Approve the same way.
+A public roll asks first (`POST /api/checks`). The DM approves it — with a fudge, with the roll's Circumstance set to a new value (which moves the TN the tablet rolls at), or neither — or denies it, in the notice on every DM page or on the DM tablet. Once approved, the Circumstance the DM set is listed like any other Bonus or Penalty; a fudge is never shown, nor is a boast's Bonus ([equipment_design.md](../common/equipment/equipment_design.md) → *Named Items*). Nothing is rolled until the player taps **Roll**; then the tablet rolls, landing the dice in the fudge's band, and sends it with its `check_id`. Denied, Test Roll and Public Roll are offered again. Closing the window while it waits withdraws the ask, and a new ask replaces the Character's earlier one. The DM tablet's own rolls from a sheet do not ask. An action's Roll waits for the DM's Approve the same way.
 
 ### The dice table
 

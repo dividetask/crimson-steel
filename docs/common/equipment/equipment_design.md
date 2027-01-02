@@ -958,6 +958,23 @@ Stack is removed after the effect is posted; the effect still runs its full
 duration. Activating a Tattoo whose effect is already running on the bearer is
 allowed and stacks per Conditions' normal Bonus Type rules.
 
+### Named Items
+
+@implementation
+What an Item does beyond its Type is listed under `Named Items` in `equipment_config.yaml`, keyed by the Stack's own name (`name_override`). It works only under exactly that name. A worn Item works while equipped; ammunition works from the Inventory. A bearer whose magic is suppressed gets nothing from any of them, nor from one above its Tier (*Items above your tier*).
+
+| Key | Effect |
+|---|---|
+| `luck_on_damage` | When the wearer takes damage in Combat it has that much Luck on **each** of its own attack Rolls in its next turn, whichever Round that turn falls in. It is no pool: an attack spends none of it. Damaged in its own turn, it waits for the one after. |
+| `enhancement` | A shield's +X: +X Guidance on the wearer's Block. As for any Modifier of a Block, it crosses to the attack as a Penalty. |
+| `reflects_spells` | A Critical (Dice Resolution's *Tell a Critical*) on the wearer's Roll turns a Spell on its caster. The Roll is a **Block** against a Spell with an attack Roll, or a **Dexterity save** against a Spell aimed at the wearer's own space or a square beside it: the point its Area is centered on, or the creature it is aimed at. A cone, or an Area around its caster, is aimed at no square. The wearer takes nothing. The caster rolls nothing: after a Block it is hit with the Block's winning margin as the Spell's Successes, after a save it takes what a failed save would give. Others the Spell caught roll as usual. |
+| `ignores_tier` | The target's higher Tier gives it no Modifier and no inherent Damage Reduction against this ammunition. |
+| `critical_modifier` | The damage of each Critical on the attack dice, in place of the Critical Modifier. Emotional extra dice keep their own. |
+| `affliction` | A hit that wounds carries this poison, as strong as the wound's Bleeding, as any poisoned weapon's does. |
+| `boast` | A check of one of `skills` made to boast of past or invented achievements gets the wearer's Tier × `per_tier` as a Bonus of its own Type, so it always counts in full. **Hidden:** the Bonus is on no sheet, item card or Bonus list a player sees; only the TN moves. The DM says which checks are boasts: *Boasting* or *Not boasting* when approving a public roll, the *(boasting)* pairs of the DM tablet's group checks, and the *(boasting)* Skills of the DM Page's Skill action. |
+
+Each Stack of named ammunition is offered as a choice of its own for the weapon that fires it, with the better of the two Enhancements. The attack uses one up whether it hits or misses.
+
 ### Generated Display Name
 
 When `name_override` is null:

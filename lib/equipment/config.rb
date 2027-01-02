@@ -133,6 +133,7 @@ module Equipment
     def armor         ; @data['Armor'] || {}                  ; end
     def weapon_properties ; @data['Weapon Properties'] || {}  ; end
     def ammunition_block ; @data['Ammunition'] || {}          ; end
+    def named_items      ; @data['Named Items'] || {}         ; end
     def weapon_categories ; @data['Weapon Categories'] || {}  ; end
     def weapon_tags   ; @data['Weapon Tags'] || {}            ; end
     def weapon_groups ; @data['Weapon Groups'] || {}          ; end

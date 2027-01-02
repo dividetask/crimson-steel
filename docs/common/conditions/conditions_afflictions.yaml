@@ -89,6 +89,14 @@ Afflictions:
       attribute: "con"
       severity: "minor"
 
+  # On Poison Arrows (equipment_config.yaml → Named Items).
+  arrow_poison:
+    category: "poison"
+    effect:
+      kind: "ability_damage"
+      attribute: "con"
+      severity: "moderate"
+
   sleep_venom:
     category: "poison"
     effect:
