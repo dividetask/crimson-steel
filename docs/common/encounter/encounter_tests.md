@@ -436,6 +436,10 @@ The names the builders give a dice choice (`encounter_design.md` → *Light and 
 - Moderate fills 3..6 (3 points).
 - Major: remaining 1. Conditions receives `{minor: 3, moderate: 3, major: 1}`.
 
+**No damage has a Threshold of 0.** Strangling Vines name none: 7 bludgeoning damage on a creature of Damage Resilience 1 uses bludgeoning's 3, a bucket of 4: `{minor: 4, moderate: 3}`. Untyped physical damage takes the lowest of the types'.
+
+**Harm names its Severities.** Improved Harm deals 24: 16 minor and 8 moderate, never major and with no bleeding. Reduced to 20: 16 and 4. Doubled to 48: 32 and 16.
+
 **Acid damage routes through Conditions' Acid Counter.** Defender takes 6 acid damage. Catalog: acid severity = moderate with `apply_acid_counter`. Conditions receives `APPLY_HIT_POINT_DAMAGE {moderate: 6}` and `APPLY_ACID_DAMAGE(6)`.
 
 **Shock shortens the next turn.** A Creature with a Combat Pool of 8 and 3 Shock starts its turn: 5 dice remain and its Shock is 0. With 11 Shock: no dice remain and 3 Shock stays; at its next *Start Turn* 5 dice remain and its Shock is 0. A Creature with no Shock starts with all 8.

@@ -17,7 +17,7 @@ Sibling domains:
 @player
 Every point of damage has a **severity**: **minor**, **moderate** or **major**. The more severe it is, the slower it heals. Your hit points are your maximum (Chapter 6) less all the damage you carry.
 
-Physical damage is split by severity. One share is the weapon’s threshold plus the target’s damage resilience (Chapter 9). The first share is minor damage, the next share is moderate, and the rest is major. A spell or ability that deals physical damage names its own threshold.
+Physical damage is split by severity. One share is the threshold of the weapon or of the damage type, plus the target’s damage resilience (Chapter 9). The first share is minor damage, the next share is moderate, and the rest is major.
 
 *Example.* A hit deals you 6 physical damage. The weapon’s threshold is 3 and your damage resilience is 1, so a share is 4: you take 4 minor and 2 moderate damage.
 

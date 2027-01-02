@@ -779,7 +779,7 @@ helpers do
     held = encounter_state.concentration_entry(payload.dig('caster', 'id').to_i, payload['channel_id'])
     acc  = (Creatures.lookup(combatant_for_id_creature(payload.dig('caster', 'id'))) rescue nil)
     stat = (acc&.attribute_value((Proficiencies.attribute_for(spell['cast_skill']) || :cha).to_sym) rescue 0).to_i
-    hurt = { 'kind' => 'damage', 'damage_type' => Array(variant['damage_type']).compact.first.to_s, 'threshold' => 0,
+    hurt = { 'kind' => 'damage', 'damage_type' => Array(variant['damage_type']).compact.first.to_s,
              'amount' => Encounter::Cast.default_spell_damage(casting_stat: stat, bonus: spell['cast_bonus'], damage_mod: mod) }
     names = Array(variant['save']).flat_map { |s| Array(s['fail']) }.map(&:to_s)
     under = Array(held_cast_present_targets(held)).select do |id|
@@ -993,7 +993,7 @@ helpers do
       if e.key?('damage')
         d = (e['damage'] || {}).transform_keys(&:to_s)
         [{ 'kind' => 'damage', 'amount' => d['amount'].to_i,
-           'damage_type' => (d['type'] || 'physical'), 'threshold' => 0 }]
+           'damage_type' => (d['type'] || 'physical') }]
       elsif e.key?('temp_hp')
         [{ 'kind' => 'temp_hp', 'amount' => e['temp_hp'].to_i }]
       elsif e.key?('mana')
@@ -1005,8 +1005,8 @@ helpers do
           heal = sev.each_with_object({}) { |(k, v), h| h[k] = -v if v.negative? }
           [{ 'kind' => 'heal', 'severity_map' => heal }]
         else
-          [{ 'kind' => 'damage', 'amount' => sev.values.select(&:positive?).sum,
-             'damage_type' => 'physical', 'threshold' => 0 }]
+          split = sev.select { |_, n| n.positive? }
+          [{ 'kind' => 'damage', 'amount' => split.values.sum, 'damage_type' => 'untyped', 'split' => split }]
         end
       else
         []

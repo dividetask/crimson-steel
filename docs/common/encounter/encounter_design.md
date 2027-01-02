@@ -638,7 +638,7 @@ Returns: boolean. False while a Condition sets the Creature's movement to nothin
 
 ### Apply Damage
 
-Inputs: defender Combat ID, raw damage integer, Damage Type name, optional `threshold` (used only for Damage Types that Runtime-Bucket).
+Inputs: defender Combat ID, raw damage integer, Damage Type name, optional `threshold` (used only for Damage Types that Runtime-Bucket; without one, the Damage Type's own).
 
 Behavior: Run the *Severity Calculation* pipeline (see Operations) and call Conditions' `APPLY_HIT_POINT_DAMAGE` with the resulting `{minor, moderate, major}` map. Apply Damage Type Mechanic side effects (e.g. Acid → call Conditions' `APPLY_ACID_DAMAGE`; Cold → call Conditions' Shock apply). If the defender has any Concentration entries or Casting entries, trigger one Concentration Save per entry (see *Concentration Damage Save* in Operations); on a failed save, call *End Concentration* for the matching Concentration entry, or *Cancel Long Cast* with `reason: damage` for the matching Casting entry.
 
@@ -1108,7 +1108,8 @@ Combat takes raw damage + Damage Type and turns it into per-Severity Hit Point D
      the damage divided by it, rounded down, lands at `to`).
    - Runtime-Bucketed (e.g. Physical and its sub-types): read Threshold
      (caller-supplied — from the weapon for weapon attacks, from the
-     ability's `threshold` for ability damage) and Damage Resilience
+     ability's `threshold` for ability damage, else the Damage Type's own;
+     never 0) and Damage Resilience
      (read from the defender's Creature). Fill Minor up to
      `Threshold + Damage Resilience`, then Moderate up to another
      `Threshold + Damage Resilience`, then everything else into Major.

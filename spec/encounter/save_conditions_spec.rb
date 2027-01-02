@@ -117,7 +117,10 @@ RSpec.describe 'POST /encounter/resolve_cast — Conditions from a Save', type: 
   it 'halves Harm on a target that saves, and lands all of its toxicity' do
     full = cast('Lesser Harm', save: 0, commit: false)
     expect(full['outcome']).to eq('failed_save')
+    expect(full['applied'].first['severity_map']).to eq('minor' => 4, 'moderate' => 2)
+    expect(full['applied'].map { |e| e['kind'] }).to eq(['damage']) # no bleeding
     out = cast('Lesser Harm', save: 5)
+    expect(out['applied'].first['severity_map']).to eq('minor' => 2, 'moderate' => 1)
     expect(out['outcome']).to eq('saved_halved')
     expect(out['applied'].first['amount']).to eq(full['applied'].first['amount'] / 2)
     expect(@cond['2'].state.magic_toxicity).to eq(5)

@@ -167,7 +167,7 @@ modifiers:
 
 **A damage expression with explicit Severity records it verbatim.** `"3*rank major damage"` classifies as a Damage Object with `severity: 'major'`, `formula: "3*rank"`. The explicit Severity wins over any `damage_type` default.
 
-**Physical damage carries Threshold via the Ability, not the Effect string.** A Spell with `damage_type: physical` and `threshold: 4` has its Threshold available on the Ability; the Damage Object still has `severity: null` for non-explicit forms — physical Severity is decided at damage-application time by Combat (Runtime Bucketing).
+**Physical damage carries Threshold via the Ability, not the Effect string.** A Spell with `damage_type: physical` and `threshold: 4` has its Threshold available on the Ability; the Damage Object still has `severity: null` for non-explicit forms — physical Severity is decided at damage-application time by Combat (Runtime Bucketing). Without a `threshold` it is the Damage Type's own; a `threshold` of 0 is a validation error.
 
 **A damage Effect with neither explicit Severity nor an Ability `damage_type` is a validation error at load time.**
 

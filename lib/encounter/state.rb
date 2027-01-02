@@ -1244,7 +1244,7 @@ end
     # (no breakage) until a Check Resolution engine is wired in. On a
     # failed save the matching Concentration ends / Long Cast cancels
     # with reason: damage; those notifications are returned for dispatch.
-    def apply_damage(combatant_id, raw, type, threshold: 0, save_resolver: ->(_) { true }, extra_resilience: 0)
+    def apply_damage(combatant_id, raw, type, threshold: nil, save_resolver: ->(_) { true }, extra_resilience: 0, split: nil)
       c = find!(combatant_id)
       creature = lookup!(c[:creature_id])
       # `extra_resilience` is a one-shot Damage Resilience for this hit only
@@ -1252,7 +1252,7 @@ end
       resilience = defender_damage_resilience(creature) + condition_resilience(c[:creature_id]) + extra_resilience.to_i
 
       result = Severity.compute(raw: raw, type: type, threshold: threshold,
-                                damage_resilience: resilience, target_tags: damage_tags(creature))
+                                damage_resilience: resilience, target_tags: damage_tags(creature), split: split)
       inst = conditions_for(c[:creature_id])
       inst.apply_hit_point_damage(result[:severity_map]) unless result[:severity_map].empty?
       result[:side_effects].each do |fx|
@@ -1462,16 +1462,16 @@ end
       supporting = attacker[:successes].to_i + ench_succ + allies.sum { |a| a[:successes].to_i }
       net = supporting - opposing
       enchantment = weapon[:enchantment]
-      threshold = weapon[:threshold].to_i
       # Danger Sense's one-shot Damage Resilience adds to the bucketing for this
       # attack only (it is not a lingering Condition).
       # Shield Focus: Damage Resilience against a hit the Block did not stop.
       extra_resil += failed_block_resilience(p[:target_id]) if declared && choice == 'block'
       resil = defender_resilience(p[:target_id]) + extra_resil
+      dtype = (Array(weapon[:damage_types]).first || weapon[:damage_type] || 'physical').to_s
+      threshold = Severity.threshold_for(dtype, weapon[:threshold])
       # The DM may set the whole bucket (Threshold + Damage Resilience) on the
       # damage screen; one-shot Reaction Resilience still adds to it.
       threshold = over[:threshold].to_i - defender_resilience(p[:target_id]) if over.key?(:threshold)
-      dtype = (Array(weapon[:damage_types]).first || weapon[:damage_type] || 'physical').to_s
       # Affliction the weapon injects on a hit (e.g. a spider's venom). Drives
       # the poison input the attack resolution shows beside damage / bleed.
       poison_name = weapon[:affliction].to_s
@@ -1713,7 +1713,7 @@ end
       # Successes per target (cast_attack_target).
       if spell[:default_damage] && !attack_roll
         default_fx = { kind: 'damage', damage_type: (spell[:damage_type] || 'force').to_s,
-                       threshold: spell[:threshold].to_i,
+                       threshold: spell[:threshold],
                        amount: Cast.default_spell_damage(casting_stat: casting_stat,
                                                          bonus: spell[:cast_bonus], successes: caster[:successes],
                                                          damage_mod: spell[:damage_mod]) }
@@ -1954,12 +1954,12 @@ end
     # Severity bucketing for a hypothetical hit, without applying it — mirrors
     # the front of apply_damage so the preview shows the same Minor/Moderate/
     # Major split the commit will produce.
-    def preview_severity(combatant_id, raw, type, threshold, extra_resilience: 0)
+    def preview_severity(combatant_id, raw, type, threshold, extra_resilience: 0, split: nil)
       c = combatant_for(combatant_id) or return {}
       creature = lookup!(c[:creature_id])
       Severity.compute(raw: raw, type: type, threshold: threshold,
                        damage_resilience: defender_damage_resilience(creature) + condition_resilience(c[:creature_id]) + extra_resilience.to_i,
-                       target_tags: damage_tags(creature))[:severity_map]
+                       target_tags: damage_tags(creature), split: split)[:severity_map]
     rescue StandardError
       {}
     end
@@ -2041,7 +2041,7 @@ end
       elsif commit
         apply_damage(target_id, amount, rider[:damage_type].to_s)[:severity_map]
       else
-        preview_severity(target_id, amount, rider[:damage_type].to_s, 0)
+        preview_severity(target_id, amount, rider[:damage_type].to_s, nil)
       end
     end
 
@@ -3660,7 +3660,7 @@ end
       dmg = Cast.default_spell_damage(casting_stat: casting_stat, bonus: t[:cast_bonus] || spell[:cast_bonus],
                                       successes: successes, damage_mod: spell[:damage_mod])
       [{ kind: 'damage', damage_type: (spell[:damage_type] || 'force').to_s,
-         threshold: spell[:threshold].to_i, amount: dmg }] + base_effects
+         threshold: spell[:threshold], amount: dmg }] + base_effects
     end
 
     # The creature a burst is aimed at takes at least half damage whatever its
@@ -3789,7 +3789,7 @@ end
       when 'damage'
         type = (eff[:damage_type] || 'physical').to_s
         raw  = eff[:amount].to_i
-        out  = apply_damage(target_id, raw, type, threshold: eff[:threshold].to_i,
+        out  = apply_damage(target_id, raw, type, threshold: Severity.threshold_for(type, eff[:threshold]), split: eff[:split],
                             extra_resilience: eff[:extra_resilience].to_i)
         { kind: 'damage', amount: raw, damage_type: type, severity_map: out[:severity_map] }
       when 'affliction'
@@ -3938,7 +3938,7 @@ end
         when 'damage'
           type = (eff[:damage_type] || 'physical').to_s
           { kind: 'damage', amount: eff[:amount].to_i, damage_type: type,
-            severity_map: preview_severity(t[:id], eff[:amount].to_i, type, eff[:threshold].to_i,
+            severity_map: preview_severity(t[:id], eff[:amount].to_i, type, Severity.threshold_for(type, eff[:threshold]), split: eff[:split],
                                             extra_resilience: eff[:extra_resilience].to_i) }
         when 'heal'    then { kind: 'heal', severity_map: eff[:severity_map] || {} }
         when 'mana'    then { kind: 'mana', amount: eff[:amount].to_i }

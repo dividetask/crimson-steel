@@ -78,7 +78,10 @@ module Encounter
       case e[:kind].to_s
       when 'damage'
         if e.key?(:severity_map) then e[:severity_map] = halve_severity_map(e[:severity_map])
-        elsif e.key?(:amount)    then e[:amount] = halve_amount(e[:amount]) end
+        elsif e.key?(:amount)
+          e[:amount] = halve_amount(e[:amount])
+          e[:split]  = halve_severity_map(e[:split]) if e[:split]
+        end
       when 'heal'
         e[:severity_map] = halve_severity_map(e[:severity_map])
       when 'mana', 'temp_hp'

@@ -479,7 +479,6 @@ Rending Chord:
   subschool: amplification
   duration: instant
   damage_type: slashing
-  threshold: 5 # as a slashing weapon's
   skills: [perform_string, perform_dance]
   save: [{ attribute: dex, fail: full, success: halved }]
   variant_overrides:
